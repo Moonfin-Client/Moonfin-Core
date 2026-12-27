@@ -97,6 +97,20 @@ void main() {
     });
   });
 
+  group('JellyfinLiveTvApi.getChannels', () {
+    test('sends AddCurrentProgram only when asked to', () async {
+      final cap = _Capture();
+      final api = JellyfinLiveTvApi(Dio()..interceptors.add(cap));
+
+      await api.getChannels(addCurrentProgram: false);
+      expect(cap.last!.path, '/LiveTv/Channels');
+      expect(cap.last!.queryParameters['AddCurrentProgram'], false);
+
+      await api.getChannels();
+      expect(cap.last!.queryParameters.containsKey('AddCurrentProgram'), false);
+    });
+  });
+
   group('JellyfinLiveTvApi series timers', () {
     test('posts the server defaults to /LiveTv/SeriesTimers', () async {
       final cap = _Capture()

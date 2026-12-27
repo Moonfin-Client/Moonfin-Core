@@ -16,6 +16,7 @@ class EmbyLiveTvApi implements LiveTvApi {
     String? fields,
     bool? enableTotalRecordCount,
     String? userId,
+    bool? addCurrentProgram,
   }) async {
     final response = await _dio.get('/LiveTv/Channels', queryParameters: {
       'StartIndex': ?startIndex,
@@ -25,6 +26,7 @@ class EmbyLiveTvApi implements LiveTvApi {
       'Fields': ?fields,
       'EnableTotalRecordCount': ?enableTotalRecordCount,
       'UserId': ?userId,
+      'AddCurrentProgram': ?addCurrentProgram,
     });
     return response.data as Map<String, dynamic>;
   }
@@ -93,7 +95,11 @@ class EmbyLiveTvApi implements LiveTvApi {
   }) async {
     final response = await _dio.get(
       '/LiveTv/Programs/Recommended',
-      queryParameters: {'Limit': ?limit, 'IsAiring': ?isAiring},
+      queryParameters: {
+        'Limit': ?limit,
+        'IsAiring': ?isAiring,
+        'Fields': 'PrimaryImageAspectRatio',
+      },
     );
     return response.data as Map<String, dynamic>;
   }
@@ -119,6 +125,7 @@ class EmbyLiveTvApi implements LiveTvApi {
     bool? isMovie,
     bool? isSports,
     bool? isKids,
+    bool? isInProgress,
   }) async {
     final response = await _dio.get('/LiveTv/Recordings', queryParameters: {
       'Limit': ?limit,
@@ -128,6 +135,7 @@ class EmbyLiveTvApi implements LiveTvApi {
       'IsMovie': ?isMovie,
       'IsSports': ?isSports,
       'IsKids': ?isKids,
+      'IsInProgress': ?isInProgress,
     });
     return response.data as Map<String, dynamic>;
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/retro_artwork/retro_artwork_activity_gate.dart';
@@ -13,6 +14,7 @@ import 'package:moonfin/data/services/retro_artwork/retro_artwork_data_source.da
 import 'package:moonfin/data/services/retro_artwork/retro_artwork_transport.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/games/game_detail_screen.dart';
 import 'package:moonfin/ui/widgets/focus/focusable_button.dart';
 import 'package:moonfin/ui/widgets/game/retro_artwork_image.dart';
@@ -1049,6 +1051,59 @@ void main() {
       },
     );
   });
+
+  testWidgets(
+    'a saved EmulatorJS choice only applies where there is a WebView',
+    (tester) async {
+      final hasWebView = defaultTargetPlatform != TargetPlatform.linux;
+      when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+        (_) async => _gameDetail(userBackendOverride: 'emulatorjs'),
+      );
+      when(
+        () =>
+            gamesApi.getSave(hasWebView ? 'ejs-arcade-game' : 'lr-arcade-game'),
+      ).thenAnswer((_) async => const [1]);
+
+      Uri? opened;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                const GameDetailScreen(libraryId: 'library', gameId: 'game'),
+          ),
+          GoRoute(
+            path: Destinations.gamePlayer,
+            builder: (_, state) {
+              opened = state.uri;
+              return const SizedBox();
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(
+        opened!.queryParameters['backend'],
+        hasWebView ? 'emulatorjs' : isNull,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.linux,
+      TargetPlatform.windows,
+    }),
+  );
 
   testWidgets('artwork completing while idle still repaints the poster', (
     tester,

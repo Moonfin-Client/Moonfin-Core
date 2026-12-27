@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/util/subtitle_appearance_schedule.dart';
+import 'package:server_core/server_core.dart';
 
 void main() {
   group('subtitleAppearanceDelays', () {
@@ -71,4 +74,62 @@ void main() {
       expect(calls, 0);
     });
   });
+
+  group('awaitNewSubtitleStream', () {
+    Future<Map<String, dynamic>?> wait(
+      Map<String, dynamic> item, {
+      String? mediaSourceId,
+    }) {
+      final client = _Client();
+      final items = _ItemsApi();
+      when(() => client.itemsApi).thenReturn(items);
+      when(
+        () => items.getItem(any(), fields: any(named: 'fields')),
+      ).thenAnswer((_) async => item);
+      return awaitNewSubtitleStream(
+        client: client,
+        item: AggregatedItem(id: 'i', serverId: 's', rawData: const {}),
+        existingIndexes: {2},
+        mediaSourceId: mediaSourceId,
+      );
+    }
+
+    Map<String, dynamic> subtitle(int index) => {
+      'Type': 'Subtitle',
+      'Index': index,
+    };
+
+    test('looks at the version playing', () async {
+      final found = await wait({
+        'MediaStreams': [subtitle(2), subtitle(9)],
+        'MediaSources': [
+          {
+            'Id': 'a',
+            'MediaStreams': [subtitle(2), subtitle(9)],
+          },
+          {
+            'Id': 'b',
+            'MediaStreams': [subtitle(2), subtitle(5)],
+          },
+        ],
+      }, mediaSourceId: 'b');
+      expect(found?['Index'], 5);
+    });
+
+    test('an unknown version, or one with no streams, uses the item', () async {
+      final item = {
+        'MediaStreams': [subtitle(2), subtitle(4)],
+        'MediaSources': [
+          {'Id': 'a', 'MediaStreams': <Object>[]},
+        ],
+      };
+      for (final id in [null, 'a', 'gone']) {
+        expect((await wait(item, mediaSourceId: id))?['Index'], 4);
+      }
+    });
+  });
 }
+
+class _Client extends Mock implements MediaServerClient {}
+
+class _ItemsApi extends Mock implements ItemsApi {}

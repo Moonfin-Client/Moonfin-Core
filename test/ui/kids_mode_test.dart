@@ -1,14 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/services/synced_fields.dart';
+import 'package:moonfin/data/services/kids_ask.dart';
+import 'package:moonfin/data/utils/kids_shows.dart';
+import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/home_section_config.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/data/models/aggregated_library.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/detail_buttons.dart';
+import 'package:moonfin/ui/widgets/kids_ask_dialog.dart';
 import 'package:moonfin/util/live_tv_library.dart';
 import 'package:moonfin/util/pin_code_util.dart';
+import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<UserPreferences> _prefs() async {
@@ -24,7 +30,6 @@ Future<UserPreferences> _prefs() async {
 /// The rows Kids Mode is meant to leave standing, spelled out here so the
 /// tests fail if the allow list quietly grows.
 bool _kidsModeKeeps(HomeSectionType type) =>
-    type == HomeSectionType.libraryTilesSmall ||
     type == HomeSectionType.latestMedia ||
     type == HomeSectionType.resume ||
     type == HomeSectionType.nextUp;
@@ -60,6 +65,204 @@ void main() {
         syncedFields.any((f) => f.pref == UserPreferences.kidsModeEnabled),
         isFalse,
       );
+    });
+  });
+
+  group('My Shows', () {
+    AggregatedItem show(String id) =>
+        AggregatedItem(id: id, serverId: 's', rawData: {'Id': id, 'Name': id});
+    Map<String, dynamic> played(String seriesId, [int count = 1]) => {
+      'SeriesId': seriesId,
+      'UserData': {'PlayCount': count},
+    };
+    List<String> ids(List<AggregatedItem> items) =>
+        [for (final item in items) item.id];
+
+    test('puts the shows watched most first', () {
+      final ranked = mostWatchedFirst(
+        [show('a'), show('b'), show('c')],
+        [played('c'), played('c'), played('b')],
+      );
+      expect(ids(ranked), ['c', 'b', 'a']);
+    });
+
+    test('counts an episode watched again for every time', () {
+      final ranked = mostWatchedFirst(
+        [show('a'), show('b')],
+        [played('a'), played('a'), played('b', 3)],
+      );
+      expect(ids(ranked), ['b', 'a']);
+    });
+
+    test('leaves shows nobody watched in the order they came', () {
+      final ranked = mostWatchedFirst(
+        [show('d'), show('a'), show('c'), show('b')],
+        [played('b'), played('other')],
+      );
+      expect(ids(ranked), ['b', 'd', 'a', 'c']);
+    });
+
+    test('the letter pad matches the start of any word, in wall order', () {
+      final wall = [
+        for (final name in [
+          'Bluey',
+          'PAW Patrol',
+          "Blue's Clues",
+          'Clifford the Big Red Dog',
+          'Spider-Man',
+          'Pokémon',
+          'SpongeBob SquarePants',
+        ])
+          AggregatedItem(id: name, serverId: 's', rawData: {'Name': name}),
+      ];
+      List<String> spell(String letters) =>
+          ids(kidsSpellMatches(wall, letters));
+
+      expect(spell(''), ids(wall));
+      expect(spell('B'), ['Bluey', "Blue's Clues", 'Clifford the Big Red Dog']);
+      expect(spell('BLUES'), ["Blue's Clues"]);
+      expect(spell('PAW P'), ['PAW Patrol']);
+      expect(spell('PAW '), ['PAW Patrol']);
+      expect(spell('SPIDERMAN'), ['Spider-Man']);
+      expect(spell('POKE'), ['Pokémon']);
+      expect(spell('SQUARE'), ['SpongeBob SquarePants']);
+      expect(spell('XQ'), isEmpty);
+    });
+  });
+
+  group('My Movies', () {
+    AggregatedItem movie(String id, [int? plays]) => AggregatedItem(
+      id: id,
+      serverId: 's',
+      rawData: {
+        'Id': id,
+        'Name': id,
+        if (plays != null) 'UserData': {'PlayCount': plays},
+      },
+    );
+
+    test('puts the movies played most first, the rest as they came', () {
+      final ranked = mostPlayedFirst([
+        movie('a'),
+        movie('b', 1),
+        movie('c'),
+        movie('d', 4),
+      ]);
+      expect([for (final m in ranked) m.id], ['d', 'b', 'a', 'c']);
+    });
+
+    test('asks for a long pick in batches and keeps it in name order', () async {
+      final items = _FakeItems();
+      final picked = [for (var i = 249; i >= 0; i--) 'm${'$i'.padLeft(3, '0')}'];
+      final movies = await loadKidsMovies(_FakeClient(items), picked);
+
+      expect(items.batches.map((b) => b.length), [100, 100, 50]);
+      expect(movies.map((m) => m.id), [...picked.reversed]);
+    });
+  });
+
+  group('Kids Home', () {
+    AggregatedItem watched(String id, String lastPlayed) => AggregatedItem(
+      id: id,
+      serverId: 's',
+      rawData: {
+        'Id': id,
+        'UserData': {'LastPlayedDate': lastPlayed},
+      },
+    );
+
+    test('keeps watching whatever was played last, started or up next', () {
+      final resume = [
+        watched('older', '2026-12-01T10:00:00.0000000Z'),
+        watched('started', '2026-12-03T10:00:00.0000000Z'),
+      ];
+      expect(
+        kidsKeepWatching(resume, [
+          watched('next', '2026-12-02T10:00:00.0000000Z'),
+        ])?.id,
+        'started',
+      );
+      expect(
+        kidsKeepWatching(resume, [
+          watched('next', '2026-12-05T10:00:00.0000000Z'),
+        ])?.id,
+        'next',
+      );
+      expect(kidsKeepWatching(const [], const []), isNull);
+    });
+
+    test('the new movies are the newest of every batch of picks', () async {
+      final picked = [for (var i = 0; i < 250; i++) 'm${'$i'.padLeft(3, '0')}']
+        ..shuffle();
+      final movies = await loadKidsNewMovies(
+        _FakeClient(_FakeItems()),
+        picked,
+        count: 2,
+      );
+      expect(movies.map((m) => m.id), ['m249', 'm248']);
+    });
+  });
+
+  group('My Games', () {
+    GameSummary game(String id, String title) =>
+        GameSummary(id: id, title: title, system: 'nes', core: '', fileName: '');
+    final games = _FakeGames({
+      'lib1': [game('g1', 'Tetris'), game('g2', 'Duck Hunt')],
+      'lib2': [game('g3', 'asteroids')],
+    });
+    List<String> ids(List<KidsGame> list) => [for (final g in list) g.game.id];
+
+    test('with none picked, every game the account can open, by title', () async {
+      final list = await loadKidsGames(games, const []);
+      expect(ids(list), ['g3', 'g2', 'g1']);
+      expect(list.first.libraryId, 'lib2');
+    });
+
+    test('with some picked, only those', () async {
+      expect(ids(await loadKidsGames(games, const ['g1', 'g3'])), ['g3', 'g1']);
+    });
+
+    test('a library that fails leaves the others standing', () async {
+      final broken = _FakeGames({
+        'lib1': [game('g1', 'Tetris')],
+        'bad': null,
+      });
+      expect(ids(await loadKidsGames(broken, const [])), ['g1']);
+    });
+
+    test('no game library means no games', () async {
+      expect(await loadKidsGames(_FakeGames({}), const []), isEmpty);
+    });
+
+    test('each cover keeps its box art shape when the server knows it', () async {
+      final withArt = _FakeGames(
+        {
+          'lib1': [game('g1', 'Tetris'), game('g2', 'Duck Hunt')],
+        },
+        manifests: {
+          'nes': const GameArtworkManifest(
+            generation: '1',
+            entries: [
+              GameArtworkManifestEntry(
+                gameId: 'g1',
+                artwork: {
+                  'boxart': GameArtworkDescriptor(
+                    state: 'thumbnailReady',
+                    width: 400,
+                    height: 300,
+                  ),
+                },
+              ),
+            ],
+          ),
+        },
+      );
+      final list = await loadKidsGames(withArt, const []);
+      expect({for (final g in list) g.game.id: g.boxartAspect}, {
+        'g1': 400 / 300,
+        'g2': null,
+      });
+      expect((await loadKidsGames(games, const [])).first.boxartAspect, isNull);
     });
   });
 
@@ -123,7 +326,6 @@ void main() {
       ], kidsMode: true);
 
       final types = prefs.activeHomeSectionConfigs.map((c) => c.type);
-      expect(types, contains(HomeSectionType.libraryTilesSmall));
       expect(types, isNot(contains(HomeSectionType.liveTv)));
       expect(types, isNot(contains(HomeSectionType.seerrTrending)));
       expect(types, isNot(contains(HomeSectionType.activeRecordings)));
@@ -174,91 +376,7 @@ void main() {
       expect(prefs.effectiveShowDetailRatings, isFalse);
     });
 
-    test('adds My Media when the user had turned it off', () async {
-      // The navbar loses its libraries entry in Kids Mode, so without this
-      // there's no way into a library at all.
-      final prefs = await withSections(const [
-        HomeSectionConfig(
-          type: HomeSectionType.libraryTilesSmall,
-          enabled: false,
-          order: 0,
-        ),
-        HomeSectionConfig(type: HomeSectionType.resume, enabled: true, order: 1),
-      ], kidsMode: true);
-
-      final types = prefs.activeHomeSectionConfigs.map((c) => c.type);
-      expect(types.first, HomeSectionType.libraryTilesSmall);
-    });
-
-    test('adds nothing when a library row is already there', () async {
-      const sections = [
-        HomeSectionConfig(
-          type: HomeSectionType.latestMedia,
-          enabled: true,
-          order: 0,
-        ),
-        HomeSectionConfig(
-          type: HomeSectionType.libraryTilesSmall,
-          enabled: true,
-          order: 1,
-        ),
-      ];
-      final off = await withSections(sections, kidsMode: false);
-      final before = off.activeHomeSectionConfigs.map((c) => c.type).toList();
-
-      final on = await withSections(sections, kidsMode: true);
-      final after = on.activeHomeSectionConfigs.map((c) => c.type).toList();
-
-      // A library row is already standing, so nothing is added. It does move
-      // to the front, which is the one thing Kids Mode changes about order.
-      expect(after.toSet(), before.where(_kidsModeKeeps).toSet());
-      expect(after.first, HomeSectionType.libraryTilesSmall);
-    });
-
-    test('puts My Media first even when the account had it last', () async {
-      final prefs = await withSections(const [
-        HomeSectionConfig(
-          type: HomeSectionType.resume,
-          enabled: true,
-          order: 0,
-        ),
-        HomeSectionConfig(
-          type: HomeSectionType.latestMedia,
-          enabled: true,
-          order: 1,
-        ),
-        HomeSectionConfig(
-          type: HomeSectionType.libraryTilesSmall,
-          enabled: true,
-          order: 2,
-        ),
-      ], kidsMode: true);
-
-      // Saved rows are merged with the defaults, so what follows is not fixed.
-      // The point is that the way into the libraries leads whatever order the
-      // account gave it.
-      final types = prefs.activeHomeSectionConfigs.map((c) => c.type).toList();
-      expect(types.first, HomeSectionType.libraryTilesSmall);
-      expect(types.skip(1), isNot(contains(HomeSectionType.libraryTilesSmall)));
-    });
-
-    test('drops the small library row in favour of the artwork one', () async {
-      // A child picks a library by what it looks like, so the row that draws
-      // artwork is the one that stays.
-      final prefs = await withSections(const [
-        HomeSectionConfig(
-          type: HomeSectionType.libraryButtons,
-          enabled: true,
-          order: 0,
-        ),
-      ], kidsMode: true);
-
-      final types = prefs.activeHomeSectionConfigs.map((c) => c.type);
-      expect(types, isNot(contains(HomeSectionType.libraryButtons)));
-      expect(types, contains(HomeSectionType.libraryTilesSmall));
-    });
-
-    test('keeps the libraries, the latest and the unfinished', () async {
+    test('keeps the latest and the unfinished', () async {
       // One row of every family the home screen can show.
       final prefs = await withSections(const [
         HomeSectionConfig(
@@ -336,7 +454,6 @@ void main() {
       ], kidsMode: true);
 
       expect(prefs.activeHomeSectionConfigs.map((c) => c.type), [
-        HomeSectionType.libraryTilesSmall,
         HomeSectionType.latestMedia,
         HomeSectionType.resume,
         HomeSectionType.nextUp,
@@ -547,6 +664,23 @@ void main() {
     });
   });
 
+  test('the media bar is off in Kids Mode and comes back after', () async {
+    final prefs = await _prefs();
+    await prefs.set(
+      UserPreferences.mediaBarMode,
+      UserPreferences.mediaBarModeMakd,
+    );
+
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    expect(prefs.effectiveMediaBarMode, UserPreferences.mediaBarModeOff);
+    expect(
+      prefs.get(UserPreferences.mediaBarMode),
+      UserPreferences.mediaBarModeMakd,
+    );
+
+    await prefs.set(UserPreferences.kidsModeEnabled, false);
+    expect(prefs.effectiveMediaBarMode, UserPreferences.mediaBarModeMakd);
+  });
 
   group('the details screen style', () {
     Future<UserPreferences> withKidsMode(bool on) async {
@@ -751,4 +885,106 @@ void main() {
       expect(DetailButton.admin.isOffered, isTrue);
     });
   });
+
+  group('asking a grown-up', () {
+    test('the grown-ups stay on this server and user', () async {
+      final prefs = await _prefs();
+      final effective = prefs.getEffectivePreference(
+        UserPreferences.kidsModeGrownUps,
+      );
+      expect(effective.key, isNot(UserPreferences.kidsModeGrownUps.key));
+    });
+
+    test('the titles come from the synced list in the admin order', () {
+      const stored =
+          '[{"userId":"a","title":"Mom"},{"userId":"b","title":" Tio "},'
+          '{"userId":"c","title":""}]';
+      expect(kidsGrownUpTitles(stored), ['Mom', 'Tio']);
+      expect(kidsGrownUpTitles(''), isEmpty);
+      expect(kidsGrownUpTitles('not json'), isEmpty);
+    });
+
+    test('the titles read like a child would say them', () {
+      final l10n = AppLocalizationsEn();
+      expect(kidsGrownUpNames(['Mom'], l10n), 'Mom');
+      expect(kidsGrownUpNames(['Mom', 'Dad'], l10n), 'Mom or Dad');
+      expect(kidsGrownUpNames(['Mom', 'Dad', 'Tio'], l10n), 'Mom, Dad or Tio');
+    });
+
+    test('only kids asks take the kids path', () {
+      expect(isKidsAskId('kids:abc'), isTrue);
+      expect(isKidsAskId('42'), isFalse);
+      expect(isKidsAskId(null), isFalse);
+      expect(KidsAskState.fromJson(null).hasEnded, isTrue);
+      final denied = KidsAskState.fromJson({
+        'id': 'abc',
+        'status': 'denied',
+        'kidName': 'Mia',
+        'answeredBy': 'Dad',
+      });
+      expect(denied.denied, isTrue);
+      expect(denied.answeredBy, 'Dad');
+    });
+  });
+}
+
+/// Hands back each requested id as an item named after it.
+class _FakeItems implements ItemsApi {
+  final batches = <List<String>>[];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName != #getItems) return super.noSuchMethod(invocation);
+    final ids = invocation.namedArguments[#ids] as List<String>;
+    batches.add(ids);
+    return Future.value({
+      'Items': [
+        for (final id in ids) {'Id': id, 'Name': id, 'DateCreated': id},
+      ],
+    });
+  }
+}
+
+class _FakeClient implements MediaServerClient {
+  _FakeClient(this.itemsApi);
+
+  @override
+  final ItemsApi itemsApi;
+
+  @override
+  String get baseUrl => 'http://server';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Game libraries by id. A null list is a library whose games fail to load.
+class _FakeGames implements GamesApi {
+  _FakeGames(this.libraries, {this.manifests = const {}});
+
+  final Map<String, List<GameSummary>?> libraries;
+
+  /// Artwork manifests by system. Any other system has none, like an older
+  /// server.
+  final Map<String, GameArtworkManifest> manifests;
+
+  @override
+  Future<GameArtworkManifest?> getArtworkManifest(
+    String libraryId, {
+    required String systemId,
+    String? knownGeneration,
+    Object? cancellationOwner,
+  }) async => manifests[systemId] ?? (throw StateError('no manifest'));
+
+  @override
+  Future<List<GameLibrary>> getLibraries() async => [
+    for (final id in libraries.keys) GameLibrary(id: id, name: id),
+  ];
+
+  @override
+  Future<List<GameSummary>> getGames(String libraryId, {String? system}) async =>
+      libraries[libraryId] ?? (throw StateError('no games'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

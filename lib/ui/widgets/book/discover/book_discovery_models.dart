@@ -1,13 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 const bookDiscoverPageSize = 24;
 
 const bookDiscoverSubjectsPrefKey = 'book_discover_subjects';
 const bookDiscoverAudiobookGenresPrefKey = 'book_discover_audiobook_genres';
-
-const bookDiscoverAccent = Color(0xFF32B9E8);
 
 const bookDiscoverGenrePool = <String>[
   'architecture',
@@ -133,18 +130,8 @@ const librivoxGenrePool = <String>[
   'Westerns',
 ];
 
-const audiobookPlaceholderColors = <Color>[
-  Color(0xFF1A5C9A),
-  Color(0xFF2E7D32),
-  Color(0xFF6A1B9A),
-  Color(0xFF00695C),
-  Color(0xFFC62828),
-  Color(0xFF4527A0),
-  Color(0xFF558B2F),
-  Color(0xFF283593),
-  Color(0xFF4E342E),
-  Color(0xFF00838F),
-];
+List<Color> get audiobookPlaceholderColors =>
+    ThemeRegistry.active.book.placeholderPalette;
 
 String displayBookGenre(String slug) {
   final overridden = bookDiscoverSubjectLabelOverrides[slug];
@@ -367,101 +354,5 @@ class LibrivoxBook {
     if (hours > 0) return '${hours}h ${minutes}m';
     if (minutes > 0) return '${minutes}m';
     return '${totalTimeSecs}s';
-  }
-}
-
-class HoverMarqueeText extends StatefulWidget {
-  final String text;
-  final TextStyle style;
-
-  const HoverMarqueeText({super.key, required this.text, required this.style});
-
-  @override
-  State<HoverMarqueeText> createState() => _HoverMarqueeTextState();
-}
-
-class _HoverMarqueeTextState extends State<HoverMarqueeText> {
-  final ScrollController _controller = ScrollController();
-  bool _hovering = false;
-  bool _running = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _runMarquee() async {
-    if (_running || !_hovering) return;
-    _running = true;
-    try {
-      while (_hovering && mounted) {
-        if (!_controller.hasClients) break;
-        final max = _controller.position.maxScrollExtent;
-        if (max <= 0) break;
-
-        final forwardMs = (max * 24).clamp(700, 4200).toInt();
-        final backwardMs = (max * 18).clamp(500, 3200).toInt();
-
-        await _controller.animateTo(
-          max,
-          duration: Duration(milliseconds: forwardMs),
-          curve: Curves.linear,
-        );
-        if (!_hovering || !mounted) break;
-        await Future.delayed(const Duration(milliseconds: 240));
-        if (!_hovering || !mounted) break;
-        await _controller.animateTo(
-          0,
-          duration: Duration(milliseconds: backwardMs),
-          curve: Curves.easeOut,
-        );
-        if (!_hovering || !mounted) break;
-        await Future.delayed(const Duration(milliseconds: 200));
-      }
-    } finally {
-      _running = false;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) {
-        _hovering = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            unawaited(_runMarquee());
-          }
-        });
-      },
-      onExit: (_) {
-        _hovering = false;
-        if (_controller.hasClients) {
-          _controller.animateTo(
-            0,
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-          );
-        }
-      },
-      child: ClipRect(
-        child: SingleChildScrollView(
-          controller: _controller,
-          scrollDirection: Axis.horizontal,
-          physics: const NeverScrollableScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Text(
-              widget.text,
-              softWrap: false,
-              overflow: TextOverflow.visible,
-              maxLines: 1,
-              style: widget.style,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

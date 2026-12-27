@@ -49,20 +49,14 @@ class _SpotlightSummaryCardState extends State<SpotlightSummaryCard>
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    // The detail screens paint neon focus in the accent rather than the
-    // theme's focus border colour the mixin returns.
-    final accent = isNeon ? AppColorScheme.accent : focusColor;
+    final accent = focusColor;
     final active = showFocusBorder;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     const duration = FocusTheme.animationDuration;
     const curve = Curves.easeOutCubic;
     final compact = widget.compact;
     final textTheme = Theme.of(context).textTheme;
     final borderColor = active ? accent : Colors.white.withValues(alpha: 0.12);
-    final scale = _pressed
-        ? 0.98
-        : (cardFocusExpansion && active ? 1.03 : 1.0);
+    final scale = _pressed ? 0.98 : 1.0;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -107,7 +101,7 @@ class _SpotlightSummaryCardState extends State<SpotlightSummaryCard>
                       width: active ? 2.5 : 1.0,
                     ),
                   ),
-                  boxShadow: active && !isNeon
+                  boxShadow: active && !AppColorScheme.edgeGlow
                       ? [
                           BoxShadow(
                             color: accent.withValues(alpha: 0.35),
@@ -121,24 +115,15 @@ class _SpotlightSummaryCardState extends State<SpotlightSummaryCard>
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      // A slow zoom on focus and hover when card focus expansion
-                      // is enabled. Skipped when disabled or under reduce motion.
-                      AnimatedScale(
-                        scale: cardFocusExpansion && active && !reduceMotion
-                            ? 1.06
-                            : 1.0,
-                        duration: const Duration(milliseconds: 400),
-                        curve: curve,
-                        child: widget.imageUrl != null
-                            ? OfflineAwareImage(
-                                imageUrl: widget.imageUrl!,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.topCenter,
-                                errorWidget: (context, url, error) =>
-                                    _fallback(context),
-                              )
-                            : _fallback(context),
-                      ),
+                      widget.imageUrl != null
+                          ? OfflineAwareImage(
+                              imageUrl: widget.imageUrl!,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                              errorWidget: (context, url, error) =>
+                                  _fallback(context),
+                            )
+                          : _fallback(context),
                       DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(

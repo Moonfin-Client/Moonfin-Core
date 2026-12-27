@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import '../../widgets/offline_aware_image.dart';
 import 'package:flutter/material.dart' hide RepeatMode;
@@ -28,6 +29,7 @@ import '../../../util/playback_time_label.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/add_to_playlist_dialog.dart';
 import '../../widgets/marquee_text.dart';
+import '../../widgets/music/music_navigation.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/player_volume_control.dart';
 import '../../widgets/remote_play_to_session_dialog.dart';
@@ -36,6 +38,7 @@ import '../../widgets/playback/lyrics_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import 'audiobook_player_view.dart';
+import 'playback_ended_by_server.dart';
 
 class AudioPlayerScreen extends StatefulWidget {
   const AudioPlayerScreen({super.key});
@@ -49,6 +52,7 @@ enum _TvAudioFocusArea { panelBody, progress, dock }
 enum _DockAction {
   favorite,
   addToPlaylist,
+  goTo,
   shuffle,
   previous,
   playPause,
@@ -92,12 +96,23 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   bool _wideShowQueue = false;
   int? _hoveredQueueIndex;
   final _tvLyricScrollController = ScrollController();
-  Timer? _sleepTimer;
+  // Static so the timer keeps running after an album or artist page replaces
+  // this screen.
+  static Timer? _sleepTimer;
   Timer? _persistVolumeTimer;
   double _playerVolume = 100.0;
   double _volumeBeforeMute = 100.0;
-  bool _radioFetchInFlight = false;
-  String? _radioSeededItemId;
+  bool _castOwnsTransport = false;
+  bool _castDragStarted = false;
+  double? _castDragPositionMs;
+  String? _castDragTargetId;
+  String? _castDragItemId;
+  late final Listenable _castChanges = Listenable.merge([
+    _castService.activeKindNotifier,
+    _castService.castItemNotifier,
+    _castService.remoteStateNotifier,
+    _castService.remotePositionNotifier,
+  ]);
 
   PlayerState get _state => _manager.state;
   QueueService get _queue => _manager.queueService;
@@ -129,7 +144,9 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         _syncTvQueueFocusIndex();
         _rebuild();
         _loadLyricsIfNeeded();
-        unawaited(_maybeExtendWithRadio());
+      }),
+      _manager.endedByServerStream.listen((message) {
+        if (mounted) showPlaybackEndedByServer(context, message);
       }),
       _manager.sessionEndedStream.listen((_) {
         if (!mounted || _isExitingPlayback) return;
@@ -137,7 +154,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       }),
     ]);
     unawaited(_activeMedia3Backend?.setVolume(100.0));
-    if (PlatformDetection.isDesktop) {
+    if (PlatformDetection.isDesktop || PlatformDetection.isWeb) {
       _playerVolume = _prefs
           .get(UserPreferences.playerVolume)
           .clamp(0.0, 100.0)
@@ -151,6 +168,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         _tvOverlayFocus.requestFocus();
       });
     }
+    _castChanges.addListener(_onCastChanged);
+    _takeCastTransport(notify: false);
     _loadLyricsIfNeeded();
   }
 
@@ -167,9 +186,9 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   }
 
   void _seekTvRelative(int deltaMs) {
-    final totalMs = _state.duration.inMilliseconds;
+    final totalMs = _transportDuration(_resolveCurrentItem()).inMilliseconds;
     if (totalMs <= 0) return;
-    final currentMs = _state.position.inMilliseconds;
+    final currentMs = _transportPosition.inMilliseconds;
     final targetMs = (currentMs + deltaMs).clamp(0, totalMs).toInt();
     unawaited(_manager.seekTo(Duration(milliseconds: targetMs)));
   }
@@ -183,6 +202,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   List<_DockAction> _dockActions(AggregatedItem? item) => [
     if (item != null) _DockAction.favorite,
     if (item != null && !_manager.isOfflinePlayback) _DockAction.addToPlaylist,
+    if (_hasTrackLinks(item)) _DockAction.goTo,
     ..._transportActions,
     // Without lyrics Up Next is the only panel, so there's nothing to toggle.
     if (_tvLyricsAvailable) ...[_DockAction.lyrics, _DockAction.queue],
@@ -197,7 +217,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   int _currentLyricLineIndex() {
     final lyrics = _lyrics;
     if (lyrics == null || !lyrics.isSynced) return 0;
-    final pos = _state.position;
+    final pos = _transportPosition;
     var idx = 0;
     for (var i = lyrics.lines.length - 1; i >= 0; i--) {
       if (pos >= lyrics.lines[i].start) {
@@ -244,6 +264,15 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     InlineBackInterceptor.remove(_exitTvPanelFromBack);
     setState(() => _tvFocusArea = _TvAudioFocusArea.progress);
   }
+
+  // Album and artist pages come from the server, so offline playback has
+  // nothing to open.
+  bool get _linksAvailable => !_manager.isOfflinePlayback;
+
+  bool _hasTrackLinks(AggregatedItem? item) =>
+      item != null &&
+      _linksAvailable &&
+      (item.albumLinkId != null || item.artistLinks.isNotEmpty);
 
   void _enterTvPanel() {
     InlineBackInterceptor.push(_exitTvPanelFromBack);
@@ -311,12 +340,14 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
             ),
           );
         }
+      case _DockAction.goTo:
+        if (item != null) unawaited(showTrackLinksSheet(context, item));
       case _DockAction.shuffle:
         _manager.toggleShuffle();
       case _DockAction.previous:
         unawaited(_manager.previous());
       case _DockAction.playPause:
-        unawaited(_state.isPlaying ? _manager.pause() : _manager.resume());
+        unawaited(_isPlayingShown ? _manager.pause() : _manager.resume());
       case _DockAction.next:
         unawaited(_manager.next());
       case _DockAction.repeat:
@@ -563,59 +594,16 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     }
   }
 
-  /// When the queue is nearing its end (and repeat is off, online), seeds an
-  /// Instant Mix "radio" off the current track and appends fresh tracks so the
-  /// queue never dead-ends. Guarded so each seed only extends the queue once.
-  Future<void> _maybeExtendWithRadio() async {
-    if (_radioFetchInFlight || _manager.isOfflinePlayback) return;
-    if (_queue.repeatMode != RepeatMode.none) return;
-    final items = _queue.items;
-    final idx = _queue.currentIndex;
-    if (idx < 0 || items.isEmpty) return;
-    if (items.length - 1 - idx > 2) return; // only near the end
-    final seed = _resolveCurrentItem();
-    if (seed == null || _radioSeededItemId == seed.id) return;
-
-    _radioFetchInFlight = true;
-    _radioSeededItemId = seed.id;
-    try {
-      final client = _clientForItem(seed);
-      final data = await client.instantMixApi.getInstantMix(seed.id, limit: 25);
-      final rawList = (data['Items'] as List?) ?? const [];
-      final existingIds =
-          items.whereType<AggregatedItem>().map((e) => e.id).toSet();
-      final additions = <AggregatedItem>[];
-      for (final raw in rawList) {
-        if (raw is! Map) continue;
-        final map = Map<String, dynamic>.from(raw);
-        final id = map['Id']?.toString();
-        if (id == null || existingIds.contains(id)) continue;
-        existingIds.add(id);
-        additions.add(
-          AggregatedItem(
-            id: id,
-            serverId: map['ServerId']?.toString() ?? seed.serverId,
-            rawData: map,
-          ),
-        );
-      }
-      if (additions.isNotEmpty && mounted) {
-        _queue.addItems(additions);
-      }
-    } catch (_) {
-      _radioSeededItemId = null; // allow a later retry
-    } finally {
-      _radioFetchInFlight = false;
-    }
-  }
-
   void _setSleepTimer(Duration? duration) {
     _sleepTimer?.cancel();
     _sleepTimer = null;
     if (duration != null && duration > Duration.zero) {
       _sleepTimer = Timer(duration, () {
         _sleepTimer = null;
-        unawaited(_manager.pause());
+        // Leave alone a video that started after the music stopped.
+        if (_resolveCurrentItem()?.isAudioLike ?? false) {
+          unawaited(_manager.pause());
+        }
         if (mounted) setState(() {});
       });
     }
@@ -623,7 +611,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   }
 
   Future<void> _showOverflowSheet(AggregatedItem item) async {
-    const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+    const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0];
     const sleepOptions = <String, Duration?>{
       'Off': null,
       '15 min': Duration(minutes: 15),
@@ -631,6 +619,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       '60 min': Duration(minutes: 60),
     };
 
+    final l10n = AppLocalizations.of(context);
     await showFocusRestoringModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorScheme.surface,
@@ -701,6 +690,36 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  if (_linksAvailable && item.albumLinkId != null)
+                    ListTile(
+                      leading: AdaptiveIcon(
+                        Icons.album_rounded,
+                        color: AppColorScheme.onSurface,
+                      ),
+                      title: Text(
+                        l10n.goToAlbum,
+                        style: TextStyle(color: AppColorScheme.onSurface),
+                      ),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        openTrackAlbum(context, item);
+                      },
+                    ),
+                  if (_linksAvailable && item.artistLinks.isNotEmpty)
+                    ListTile(
+                      leading: AdaptiveIcon(
+                        Icons.person_rounded,
+                        color: AppColorScheme.onSurface,
+                      ),
+                      title: Text(
+                        l10n.goToArtist,
+                        style: TextStyle(color: AppColorScheme.onSurface),
+                      ),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        unawaited(openTrackArtist(context, item));
+                      },
+                    ),
                   ListTile(
                     leading: AdaptiveIcon(
                       Icons.playlist_add_rounded,
@@ -797,10 +816,11 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
 
   @override
   void dispose() {
+    _castChanges.removeListener(_onCastChanged);
+    if (_castOwnsTransport) _manager.setTransportInterceptor(null);
     for (final sub in _subs) {
       sub.cancel();
     }
-    _sleepTimer?.cancel();
     _persistVolumeTimer?.cancel();
     InlineBackInterceptor.remove(_exitTvPanelFromBack);
     _tvOverlayFocus.dispose();
@@ -810,6 +830,10 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   }
 
   AggregatedItem? _resolveCurrentItem() {
+    if (_castOwnsTransport) {
+      final castItem = _castService.castItemNotifier.value;
+      if (castItem != null) return castItem;
+    }
     final currentItem = _queue.currentItem;
     if (currentItem is AggregatedItem) return currentItem;
     final meta = _manager.currentOfflineMetadata;
@@ -933,8 +957,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     );
   }
 
-  /// Phone portrait: full-bleed art that fades into the ambient background,
-  /// with the title row on top of the fade. Lyrics and Up Next replace the art.
+  /// Phone portrait: square art over a blurred, faded copy of itself,
+  /// with the title row under it. Lyrics and Up Next replace the art.
   Widget _buildMobileBody(
     AggregatedItem? item,
     String? artUrl, {
@@ -947,7 +971,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         ? LyricsView(
             lyrics: _lyrics!,
             positionStream: _state.positionStream,
-            position: _state.position,
+            position: _transportPosition,
             onSeekToLine: (d) => unawaited(_manager.seekTo(d)),
           )
         : null;
@@ -968,36 +992,63 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               : Stack(
                   fit: StackFit.expand,
                   children: [
-                    ShaderMask(
-                      shaderCallback: (rect) => const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white,
-                          Colors.white,
-                          Colors.transparent,
-                        ],
-                        stops: [0.0, 0.62, 1.0],
-                      ).createShader(rect),
-                      blendMode: BlendMode.dstIn,
-                      child: _artImage(artUrl, localPoster),
+                    // The ambient background animates every frame, so the blur
+                    // gets its own layer. The fade goes inside the blur so the
+                    // backdrop ends fully clear at the bottom.
+                    RepaintBoundary(
+                      child: Opacity(
+                        opacity: 0.45,
+                        child: ImageFiltered(
+                          imageFilter: ui.ImageFilter.blur(
+                            sigmaX: 40,
+                            sigmaY: 40,
+                            tileMode: TileMode.decal,
+                          ),
+                          child: ShaderMask(
+                            shaderCallback: (rect) => const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white,
+                                Colors.white,
+                                Colors.transparent,
+                              ],
+                              stops: [0.0, 0.62, 1.0],
+                            ).createShader(rect),
+                            blendMode: BlendMode.dstIn,
+                            child: _artImage(artUrl, localPoster),
+                          ),
+                        ),
+                      ),
                     ),
-                    Positioned(
-                      top: topInset,
-                      left: 0,
-                      right: 0,
-                      child: _buildMobileTopBar(item),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: _buildMobileMeta(item),
+                    Column(
+                      children: [
+                        SizedBox(height: topInset),
+                        _buildMobileTopBar(item),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final artSize = math
+                                  .min(
+                                    constraints.maxWidth -
+                                        AppSpacing.space2xl * 2,
+                                    constraints.maxHeight -
+                                        AppSpacing.spaceLg * 2,
+                                  )
+                                  .clamp(0.0, double.infinity);
+                              return Center(
+                                child: _artCard(artSize, artUrl, localPoster),
+                              );
+                            },
+                          ),
+                        ),
+                        _buildMobileMeta(item),
+                      ],
                     ),
                   ],
                 ),
         ),
-        _buildProgressBar(),
+        _buildProgressBar(item),
         _buildTransportControls(item),
         _buildMobileActions(item),
         const SizedBox(height: AppSpacing.spaceLg),
@@ -1080,19 +1131,28 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
             color: AppColorScheme.onSurface,
           ),
         ),
-        Text(
-          _artistLine(item),
+        _MetaLink(
+          onTap: item != null && _linksAvailable && item.artistLinks.isNotEmpty
+              ? () => unawaited(openTrackArtist(context, item))
+              : null,
+          builder: (style) => Text(
+            _artistLine(item),
+            style: style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w500,
             color: AppColorScheme.accent,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
-        if (item?.album != null)
-          MarqueeText(
-            text: item!.album!,
+        if (item != null && item.album != null)
+          _MetaLink(
+            onTap: _linksAvailable && item.albumLinkId != null
+                ? () => openTrackAlbum(context, item)
+                : null,
+            builder: (style) => MarqueeText(text: item.album!, style: style),
             style: TextStyle(
               fontSize: 16,
               color: AppColorScheme.onSurface.withValues(alpha: 0.5),
@@ -1269,22 +1329,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: artSize,
-                            height: artSize,
-                            decoration: BoxDecoration(
-                              borderRadius: AppRadius.circular(16),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: AppColors.black,
-                                  blurRadius: 30,
-                                  offset: Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: _artImage(artUrl, localPoster),
-                          ),
+                          _artCard(artSize, artUrl, localPoster),
                           const SizedBox(height: 14),
                           _buildTitleBlock(item),
                         ],
@@ -1312,7 +1357,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildProgressBar(),
+              _buildProgressBar(item),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.spaceLg,
@@ -1330,6 +1375,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                             children: slots([
                               _DockAction.favorite,
                               _DockAction.addToPlaylist,
+                              _DockAction.goTo,
                             ]),
                           ),
                         ),
@@ -1375,6 +1421,25 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _artCard(double size, String? artUrl, String? localPoster) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.black,
+            blurRadius: 30,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: _artImage(artUrl, localPoster),
     );
   }
 
@@ -1462,7 +1527,65 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       subtitleStreamIndex: _manager.subtitleStreamIndex,
     );
     await pauseLocalPlaybackForCastHandoff();
+    _takeCastTransport();
   }
+
+  // Routes transport and now-playing display to the active cast receiver
+  // rather than the paused local player. AirPlay plays through the local
+  // player, so it needs none of this.
+  void _takeCastTransport({bool notify = true}) {
+    if (!mounted || _castOwnsTransport || _manager.hasTransportInterceptor) {
+      return;
+    }
+    final kind = _castService.activeKind;
+    if (kind == null || kind == CastTargetKind.airPlay) return;
+    _manager.setTransportInterceptor(_castTransport);
+    if (notify) {
+      setState(() => _castOwnsTransport = true);
+    } else {
+      _castOwnsTransport = true;
+    }
+  }
+
+  void _onCastChanged() {
+    if (!_castOwnsTransport) return;
+    if (_castService.activeKind == null) {
+      _manager.setTransportInterceptor(null);
+      _castOwnsTransport = false;
+      _castDragPositionMs = null;
+      _castDragTargetId = null;
+      _castDragItemId = null;
+    } else if (_castDragPositionMs != null &&
+        (_castService.activeTargetNotifier.value?.id != _castDragTargetId ||
+            _castService.castItemNotifier.value?.id != _castDragItemId)) {
+      _castDragPositionMs = null;
+      _castDragTargetId = null;
+      _castDragItemId = null;
+    }
+    if (mounted) {
+      setState(() {});
+      unawaited(_loadLyricsIfNeeded());
+    }
+  }
+
+  Future<bool> _castTransport(TransportAction action, {Duration? position}) =>
+      runCastTransport(
+        _castService,
+        action,
+        _runCastAction,
+        position: position,
+      );
+
+  bool get _isPlayingShown => _castOwnsTransport
+      ? castReportsPlaying(_castService)
+      : _state.isPlaying;
+
+  Duration get _transportPosition => _castOwnsTransport
+      ? Duration(microseconds: _castService.remotePositionNotifier.value ~/ 10)
+      : _state.position;
+
+  Duration _transportDuration(AggregatedItem? item) =>
+      _castOwnsTransport ? (item?.runtime ?? _state.duration) : _state.duration;
 
   IconData _castIcon(CastTargetKind? kind) => switch (kind) {
     CastTargetKind.googleCast => Icons.cast_connected,
@@ -1692,7 +1815,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   }
 
   void _applyPlayerVolume() {
-    if (!PlatformDetection.isDesktop) return;
+    if (!PlatformDetection.isDesktop && !PlatformDetection.isWeb) return;
     unawaited(_manager.backend?.setVolume(_playerVolume));
   }
 
@@ -1728,7 +1851,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         lyrics: lyrics,
         textAlign: TextAlign.start,
         positionStream: _state.positionStream,
-        position: _state.position,
+        position: _transportPosition,
         onSeekToLine: (d) => unawaited(_manager.seekTo(d)),
       );
     }
@@ -1768,9 +1891,11 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     );
   }
 
-  Widget _buildProgressBar() {
-    final pos = _state.position;
-    final dur = _state.duration;
+  Widget _buildProgressBar(AggregatedItem? item) {
+    final pos = _castOwnsTransport && _castDragPositionMs != null
+        ? Duration(milliseconds: _castDragPositionMs!.round())
+        : _transportPosition;
+    final dur = _transportDuration(item);
     final maxMs = dur.inMilliseconds.toDouble();
     final isTvFocused =
         _isWidePlayer &&
@@ -1799,8 +1924,41 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                   ? pos.inMilliseconds.toDouble().clamp(0, maxMs)
                   : 0,
               max: maxMs > 0 ? maxMs : 1,
+              onChangeStart: (v) {
+                if (!_castOwnsTransport) return;
+                _castDragStarted = true;
+                _castDragTargetId =
+                    _castService.activeTargetNotifier.value?.id;
+                _castDragItemId = _castService.castItemNotifier.value?.id;
+                setState(() => _castDragPositionMs = v);
+              },
               onChanged: (v) {
+                if (_castDragStarted) {
+                  if (_castOwnsTransport && _castDragPositionMs != null) {
+                    setState(() => _castDragPositionMs = v);
+                  }
+                  return;
+                }
                 _manager.seekTo(Duration(milliseconds: v.toInt()));
+              },
+              onChangeEnd: (v) {
+                if (!_castDragStarted) return;
+                final valid = _castOwnsTransport &&
+                    _castDragPositionMs != null &&
+                    _castService.activeTargetNotifier.value?.id ==
+                        _castDragTargetId &&
+                    _castService.castItemNotifier.value?.id == _castDragItemId;
+                _castDragStarted = false;
+                setState(() {
+                  _castDragPositionMs = null;
+                  _castDragTargetId = null;
+                  _castDragItemId = null;
+                });
+                if (valid) {
+                  unawaited(
+                    _manager.seekTo(Duration(milliseconds: v.toInt())),
+                  );
+                }
               },
             ),
           ),
@@ -1910,6 +2068,10 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         Icons.playlist_add,
         tooltip: l10n.addToPlaylist,
       ),
+      _DockAction.goTo => button(
+        Icons.album_outlined,
+        tooltip: l10n.goToAlbumOrArtist,
+      ),
       _DockAction.shuffle => button(
         Icons.shuffle,
         color: _queue.isShuffled ? accent : dim,
@@ -1920,7 +2082,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         height: playSize,
         decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
         child: button(
-          _state.isPlaying ? Icons.pause : Icons.play_arrow,
+          _isPlayingShown ? Icons.pause : Icons.play_arrow,
           size: playSize * 0.62,
         ),
       ),
@@ -2097,6 +2259,54 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         setState(() => _queue.reorder(oldIndex, newIndex));
       },
       itemBuilder: (context, index) => buildTile(index),
+    );
+  }
+}
+
+/// A line of the title block that opens a page when it has one to open,
+/// underlined while the pointer is over it. The D-pad reaches the same pages
+/// through the dock's Go To button.
+class _MetaLink extends StatefulWidget {
+  final VoidCallback? onTap;
+  final TextStyle style;
+  final Widget Function(TextStyle style) builder;
+
+  const _MetaLink({
+    required this.onTap,
+    required this.style,
+    required this.builder,
+  });
+
+  @override
+  State<_MetaLink> createState() => _MetaLinkState();
+}
+
+class _MetaLinkState extends State<_MetaLink> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    if (onTap == null) return widget.builder(widget.style);
+    return Semantics(
+      link: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: widget.builder(
+            _hovered
+                ? widget.style.copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationColor: widget.style.color,
+                  )
+                : widget.style,
+          ),
+        ),
+      ),
     );
   }
 }

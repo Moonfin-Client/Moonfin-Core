@@ -528,10 +528,6 @@
     "@discoverySubjects": {
         "description": "Title for the book discovery subject picker panel"
     },
-    "pickDiscoverySubjects": "Valige, milliseid teemavooge Discoveris kuvada.",
-    "@pickDiscoverySubjects": {
-        "description": "Instruction text in discovery subject picker"
-    },
     "apply": "Rakenda",
     "@apply": {
         "description": "Button label to apply selected options"
@@ -547,27 +543,6 @@
     "audiobookGenres": "Audioraamatu žanrid",
     "@audiobookGenres": {
         "description": "Title for audiobook genre picker panel"
-    },
-    "pickAudiobookGenres": "Valige, milliseid žanre Audiobook Discoveris kuvada.",
-    "@pickAudiobookGenres": {
-        "description": "Instruction text in audiobook genre picker"
-    },
-    "discoverAudiobooks": "Avastage heliraamatuid",
-    "@discoverAudiobooks": {
-        "description": "Section title for audiobook discovery"
-    },
-    "librivoxDescription": "LibriVoxi populaarsed üldkasutatavad pealkirjad.",
-    "@librivoxDescription": {
-        "description": "Subtitle for audiobook discovery section"
-    },
-    "titlesCount": "{count} pealkirjad",
-    "@titlesCount": {
-        "description": "Label showing number of titles",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
     },
     "scrollLeft": "Kerige vasakule",
     "@scrollLeft": {
@@ -744,10 +719,6 @@
     "discover": "Avastage",
     "@discover": {
         "description": "Section title for book discovery"
-    },
-    "trendingTitlesOpenLibrary": "Populaarsed pealkirjad teemade kaupa Open Libraryst.",
-    "@trendingTitlesOpenLibrary": {
-        "description": "Subtitle for book discovery section"
     },
     "noBookmarkedItems": "Järjehoidjatesse lisatud üksusi pole veel",
     "@noBookmarkedItems": {
@@ -3412,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Näita teeke tööriistaribal",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Näita teeke tööriistaribal",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navbari läbipaistmatus",
@@ -3499,14 +3470,6 @@
     "showLibrariesFromAllServers": "Kuva kõigi ühendatud serverite teegid",
     "@showLibrariesFromAllServers": {
         "description": "Description for multi-server libraries"
-    },
-    "enableFolderView": "Luba kaustavaade",
-    "@enableFolderView": {
-        "description": "Setting for enabling folder view"
-    },
-    "showFolderBrowsingOption": "Kuva kaustade sirvimise valik",
-    "@showFolderBrowsingOption": {
-        "description": "Description for folder view"
     },
     "libraryVisibility": "Raamatukogu nähtavus",
     "@libraryVisibility": {
@@ -4230,10 +4193,6 @@
     "featuredContentAppearance": "Esiletõstetud sisu, välimus",
     "@featuredContentAppearance": {
         "description": "Media bar settings subtitle"
-    },
-    "posterSizeImageTypeFolderView": "Plakati suurus, pildi tüüp, kausta vaade",
-    "@posterSizeImageTypeFolderView": {
-        "description": "Library display settings subtitle"
     },
     "mdbListTmdbRatingSources": "MDBList, TMDB ja reitinguallikad",
     "@mdbListTmdbRatingSources": {
@@ -6605,9 +6564,9 @@
     "settingsPreferServerTranscode": "Eelista serveri ümberkodeerimist",
     "settingsDolbyVisionProfile7DirectPlay": "Dolby Vision Profiil 7 Otsesesitus",
     "settingsDolbyVisionProfile7DirectPlayDescription": "Määrab, kas Dolby Vision 7. profiili täiustuskihi vood peaksid esitust suunama.",
-    "settingsAutoAftkrtEnabled": "Automaatne (AFTKRT lubatud)",
-    "settingsEnabledOnThisDevice": "Selles seadmes lubatud",
-    "settingsDisabledPreferTranscode": "Keelatud (eelistage ümberkodeerimist)",
+    "settingsAutoAftkrtEnabled": "Automaatne",
+    "settingsEnabledOnThisDevice": "Lubatud",
+    "settingsDisabledPreferTranscode": "Väljas",
     "settingsResumeRewindDescription": "Mitu sekundit tuleks taasesituse jätkamisel (Jätka vaatamist või meediumiüksuse lehelt) tagasi kerida?",
     "settingsUnpauseRewindDescription": "Mitu sekundit tuleks tagasi kerida, kui jätkate taasesitust pärast pausinupu vajutamist?",
     "settingsSkipBackLengthDescription": "Mitu sekundit pärast tagasikerimise nupu vajutamist tagasi hüpata.",
@@ -7300,7 +7259,6 @@
     "failedToExtractCbrArchive": ".cbr arhiivi ekstraktimine ebaõnnestus.",
     "cb7ExtractionUnavailable": "CB7 ekstraheerimine pole sellel platvormil saadaval.",
     "cb7ExtractionPluginUnavailable": "CB7 ekstraheerimise pistikprogramm pole sellel platvormil saadaval.",
-    "closeGenrePanel": "Sule žanri paneel",
     "loadingShuffle": "Juhusliku esituse laadimine...",
     "libraryShuffleLabel": "KOGU SEGAMINE",
     "randomShuffleLabel": "JUHUSLIK SEGAMINE",
@@ -8203,7 +8161,7 @@
     "adminDrawerNfo": "NFO seaded",
     "adminActivitySeverityAll": "Kõik raskusastmed",
     "adminActivityDateRange": "Ajavahemik",
-    "adminRemoveDeviceConfirm": "Kas eemaldada seade '{name}'? Kasutaja peab selles seadmes uuesti sisse logima.",
+    "adminRemoveDeviceConfirm": "Kas eemaldada seade \"{name}\"? Kasutaja peab selles seadmes uuesti sisse logima.",
     "@adminRemoveDeviceConfirm": {
         "placeholders": {
             "name": {
@@ -8852,7 +8810,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Sinu kogu '{libraryName}' on seadistatud salvestama kujunduspilte otse meediakaustadesse (valik „Salvesta kujunduspildid meediakaustadesse“ on lubatud). Jellyfin kontrollis aga kirjutusõigust ja tal pole luba sellesse kataloogi faile kirjutada:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Sinu kogu \"{libraryName}\" on seadistatud salvestama kujunduspilte otse meediakaustadesse (valik „Salvesta kujunduspildid meediakaustadesse“ on lubatud). Jellyfin kontrollis aga kirjutusõigust ja tal pole luba sellesse kataloogi faile kirjutada:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -9265,5 +9223,599 @@
     "hdrOutputDisabled": "Mitteaktiivne — seadistuses välja lülitatud",
     "@hdrOutputDisabled": {
         "description": "Stream info value when the native HDR output preference is off"
+    },
+    "emulatorCoreDownloading": "Allalaadimine",
+    "playlistTypeVideo": "Video",
+    "@playlistTypeVideo": {
+        "description": "Filter checkbox label for video playlists"
+    },
+    "audioPlaylistsSection": "Heliesitusloendid",
+    "@audioPlaylistsSection": {
+        "description": "Section header above audio playlists when Group by Type is enabled"
+    },
+    "settingsAudioPassthroughMode": "Läbipääs",
+    "@settingsAudioPassthroughMode": {
+        "description": "Title of the audio passthrough mode selector"
+    },
+    "selectAllStudios": "Valige Kõik",
+    "filtersHeader": "Filtrid",
+    "mediaBarModeBanner": "Bänner",
+    "@mediaBarModeBanner": {
+        "description": "Media bar style option: Banner"
+    },
+    "filterTrailers": "Treilerid",
+    "@filterTrailers": {
+        "description": "Library filter for items that have a trailer."
+    },
+    "filterExtras": "Lisamaterjalid",
+    "@filterExtras": {
+        "description": "Library filter for items that have bonus features."
+    },
+    "seerrOriginalLanguage": "Algkeel",
+    "@seerrOriginalLanguage": {
+        "description": "Heading for the original language filter in the Seerr browse dialog."
+    },
+    "seerrRuntime": "Kestus",
+    "@seerrRuntime": {
+        "description": "Heading for the runtime window filter in the Seerr browse dialog."
+    },
+    "setupStyleClassic": "Klassikaline",
+    "@setupStyleClassic": {
+        "description": "Name of the original layout, offered in the setup wizard"
+    },
+    "setupStyleModern": "Moodne",
+    "@setupStyleModern": {
+        "description": "Name of the newer layout, offered in the setup wizard"
+    },
+    "adminMetadataDisplayOrderTv": "TV",
+    "adminMetadataLockFieldName": "Nimi",
+    "adminMetadataLockFieldGenres": "Žanrid",
+    "adminMetadataLockFieldCast": "Inimesed",
+    "adminMetadataLockFieldRuntime": "Kestus",
+    "adminMetadataLockFieldStudios": "Stuudiokorterid",
+    "adminMetadataLockFieldTags": "Sildid",
+    "seerrDownloading": "Allalaadimine",
+    "@seerrDownloading": {
+        "description": "Seerr download bar label when the server reports no usable file sizes"
+    },
+    "loadingAnimationSizeThumbnail": "Pisipilt",
+    "@loadingAnimationSizeThumbnail": {
+        "description": "Loading animation size option: Thumbnail"
+    },
+    "loadingAnimationSizeSmall": "Väike",
+    "@loadingAnimationSizeSmall": {
+        "description": "Loading animation size option: Small"
+    },
+    "loadingAnimationSizeMedium": "Keskmine",
+    "@loadingAnimationSizeMedium": {
+        "description": "Loading animation size option: Medium"
+    },
+    "loadingAnimationSizeLarge": "Suur",
+    "@loadingAnimationSizeLarge": {
+        "description": "Loading animation size option: Large"
+    },
+    "loadingAnimationPositionBouncing": "Põrkuv",
+    "@loadingAnimationPositionBouncing": {
+        "description": "Loading animation position: Bouncing DVD screensaver style"
+    },
+    "screensaverBackdrop": "Taust",
+    "@screensaverBackdrop": {
+        "description": "Setting for screensaver backdrop"
+    },
+    "screensaverBackdropBlack": "Must",
+    "@screensaverBackdropBlack": {
+        "description": "Screensaver backdrop: Black"
+    },
+    "screensaverBackdropMoonfin": "Moonfin",
+    "@screensaverBackdropMoonfin": {
+        "description": "Screensaver backdrop: Moonfin"
+    },
+    "autoDownloadKeepAll": "Kõik",
+    "@autoDownloadKeepAll": {
+        "description": "Option meaning no cap on kept unwatched episodes"
+    },
+    "autoDownloadDeleteNever": "Mitte kunagi",
+    "@autoDownloadDeleteNever": {
+        "description": "Delete-after-watching option: keep episodes"
+    },
+    "downloadNotificationRunning": "Allalaadimine",
+    "@downloadNotificationRunning": {
+        "description": "System notification title while a download transfers"
+    },
+    "spotlightCollectionsCard": "Kollektsioonid",
+    "@spotlightCollectionsCard": {
+        "description": "Title of the spotlight summary card that opens the parent collections modal"
+    },
+    "keyNameHome": "Avaleht",
+    "@keyNameHome": {
+        "description": "Key cap label for the Home key"
+    },
+    "animationSpeedMedium": "Keskmine",
+    "@animationSpeedMedium": {
+        "description": "Option label for medium/normal animation speed"
+    },
+    "animationSpeedOff": "Väljas",
+    "@animationSpeedOff": {
+        "description": "Option label for turning animations off / instant transitions"
+    },
+    "detailMetadataStatus": "Sarja olek",
+    "@detailMetadataStatus": {
+        "description": "Item label for series status badge in metadata row"
+    },
+    "detailMetadataGenres": "Žanrid",
+    "@detailMetadataGenres": {
+        "description": "Item label for genre tags in metadata row"
+    },
+    "upcomingEpisodeToday": "Täna",
+    "@upcomingEpisodeToday": {
+        "description": "Upcoming episode airs today"
+    },
+    "animeMarkerPending": "Ootel",
+    "@animeMarkerPending": {
+        "description": "Badge on an anime episode whose filler information the server has matched but not downloaded yet"
+    },
+    "savedMediaRead": "Lugege",
+    "@savedMediaRead": {
+        "description": "Row menu action that opens a downloaded book in the reader"
+    },
+    "sortByName": "Nimi",
+    "@sortByName": {
+        "description": "Sort option: alphabetical by title"
+    },
+    "achievementsAppearance": "Välimus",
+    "@achievementsAppearance": {
+        "description": "Row that opens the avatars and rank titles a profile can wear"
+    },
+    "achievementsStatsWatched": "Vaadatud",
+    "@achievementsStatsWatched": {
+        "description": "Section of counters for what a user has watched"
+    },
+    "guideRepeatBadge": "Korda",
+    "@guideRepeatBadge": {
+        "description": "Short badge label shown on a rerun in the guide hero band"
+    },
+    "bottomNavbarTabsAvailable": "Saadaval",
+    "@bottomNavbarTabsAvailable": {
+        "description": "Section header for tabs that can be pinned to the bottom bar"
+    },
+    "friendsDecline": "Keeldumine",
+    "@friendsDecline": {
+        "description": "Decline a friend request"
+    },
+    "chatGroupName": "Grupi nimi",
+    "@chatGroupName": {
+        "description": "Label of the group chat name field"
+    },
+    "chatLeave": "Lahku rühmast",
+    "@chatLeave": {
+        "description": "Action that leaves a group chat"
+    },
+    "detailSectionGroupOther": "muud",
+    "@detailSectionGroupOther": {
+        "description": "Group heading for Details screen sections that fit no other group"
+    },
+    "detailSectionLogo": "Logo",
+    "@detailSectionLogo": {
+        "description": "Details screen section: the title logo artwork"
+    },
+    "detailSectionPoster": "Plakat",
+    "@detailSectionPoster": {
+        "description": "Details screen section: the poster image beside the title"
+    },
+    "detailSectionUpNext": "Järgmine Üles",
+    "@detailSectionUpNext": {
+        "description": "Details screen section: the next up or next episode card"
+    },
+    "detailSectionLyrics": "Laulusõnad",
+    "@detailSectionLyrics": {
+        "description": "Details screen section: the lyrics panel for songs"
+    },
+    "detailSectionCast": "Cast",
+    "@detailSectionCast": {
+        "description": "Details screen section: the cast row, tab or card"
+    },
+    "detailSectionStudios": "Stuudiokorterid",
+    "@detailSectionStudios": {
+        "description": "Details screen section: studios and networks"
+    },
+    "detailSectionChapters": "Peatükid",
+    "@detailSectionChapters": {
+        "description": "Details screen section: chapters"
+    },
+    "detailSectionExtras": "Lisamaterjalid",
+    "@detailSectionExtras": {
+        "description": "Details screen section: trailers, featurettes and other extras"
+    },
+    "detailSectionCollections": "Kollektsioonid",
+    "@detailSectionCollections": {
+        "description": "Details screen section: the collections an item belongs to"
+    },
+    "detailSectionMoreLikeThis": "Rohkem sellist",
+    "@detailSectionMoreLikeThis": {
+        "description": "Details screen section: similar items from the library"
+    },
+    "detailSectionSeerrRecommendations": "Soovitused",
+    "@detailSectionSeerrRecommendations": {
+        "description": "Details screen Seerr section: recommended titles"
+    },
+    "detailSectionSeerrPersonAppearances": "Esinemised",
+    "@detailSectionSeerrPersonAppearances": {
+        "description": "Details screen Seerr section: a person's appearances"
+    },
+    "detailSectionBiography": "Biograafia",
+    "@detailSectionBiography": {
+        "description": "Details screen section: a person's biography"
+    },
+    "seasonalRowCountryOther": "muud",
+    "@seasonalRowCountryOther": {
+        "description": "Country option for a country the seasonal row does not list"
+    },
+    "settingsAdvancedSection": "Täiustatud",
+    "@settingsAdvancedSection": {
+        "description": "Section header on the Playback settings screen"
+    },
+    "playlistSortReleaseDate": "Väljalaske kuupäev",
+    "@playlistSortReleaseDate": {
+        "description": "Label for sorting playlist items by release date"
+    },
+    "playlistSortRuntime": "Kestus",
+    "@playlistSortRuntime": {
+        "description": "Label for sorting playlist items by runtime"
+    },
+    "playlistSortLastPlayed": "Viimati mängitud",
+    "@playlistSortLastPlayed": {
+        "description": "Label for sorting playlist items by last played date"
+    },
+    "rendererModeAuto": "Automaatne",
+    "@rendererModeAuto": {
+        "description": "Renderer option: let the app choose per device"
+    },
+    "libraryStyleClassic": "Klassikaline",
+    "@libraryStyleClassic": {
+        "description": "Library style option: the original header"
+    },
+    "libraryStyleModern": "Moodne",
+    "@libraryStyleModern": {
+        "description": "Library style option: one bar with labeled buttons"
+    },
+    "adminMetadataFieldArtists": "Esitajad",
+    "adminMetadataFieldAlbum": "Album",
+    "adminMetadataSectionRatings": "Hinnangud",
+    "adminLiveTvTabRecordings": "Salvestised",
+    "adminLogLevelNone": "Puudub",
+    "adminTaskResultFailed": "Ebaõnnestus",
+    "adminLogWatch": "Vaata",
+    "adminGroupLibrary": "Meediakogu",
+    "adminGroupPlayback": "Taasesitus",
+    "adminGroupPeople": "Inimesed",
+    "librarySortAlbum": "Album",
+    "@librarySortAlbum": {
+        "description": "Sort option for music: by album name"
+    },
+    "librarySortGenre": "Žanr",
+    "@librarySortGenre": {
+        "description": "Sort option: by genre"
+    },
+    "bookLibraryStyleClassic": "Klassikaline",
+    "@bookLibraryStyleClassic": {
+        "description": "Book library style option: the original shelves"
+    },
+    "homeRowsExternalLists": "Välised loendid",
+    "@homeRowsExternalLists": {
+        "description": "Home Rows editor: heading of the group of disabled rows from IMDb, TMDB, Letterboxd and MDBList lists"
+    },
+    "adminEmbyConnect": "Emby Ühendage",
+    "adminTranscodingHwaAdvanced": "Täiustatud",
+    "musicLibraryStyleClassic": "Klassikaline",
+    "@musicLibraryStyleClassic": {
+        "description": "Music library style option: the original rows"
+    },
+    "keyNameDelete": "Kustuta",
+    "@keyNameDelete": {
+        "description": "Key cap label for the Delete key"
+    },
+    "keyboardStyleClassic": "Klassikaline",
+    "@keyboardStyleClassic": {
+        "description": "Keyboard style option: the original in-app keyboard"
+    },
+    "recordPromptNow": "Nüüd",
+    "@recordPromptNow": {
+        "description": "Label of the Record prompt card for the program that is airing now"
+    },
+    "detailsBackdropFit": "Sobivad",
+    "@detailsBackdropFit": {
+        "description": "Backdrop Size option that shows the whole backdrop across the top of the details screen, fading into the page below it"
+    },
+    "externalRowSortName": "Nimi",
+    "externalRowSortReleaseDate": "Väljalaske kuupäev",
+    "externalRowSortShuffle": "Juhuesitus",
+    "siloApproveSignInApprove": "Kinnita",
+    "@siloApproveSignInApprove": {
+        "description": "Button in the Silo approve-a-sign-in dialog that approves the typed code"
+    },
+    "accountActive": "Aktiivne",
+    "@accountActive": {
+        "description": "Marks the account that is signed in now in the Switch User screen"
+    },
+    "detailScreenStylePremiere": "Esietendus",
+    "@detailScreenStylePremiere": {
+        "description": "Detail screen style option: the title centered over a full screen backdrop, with every section down the page under it"
+    },
+    "setupStylePremiere": "Esietendus",
+    "@setupStylePremiere": {
+        "description": "Name of the detail layout that centers the title over a full screen backdrop, offered in the setup wizard"
+    },
+    "calendarSettingsColorByType": "Tüüp",
+    "@calendarSettingsColorByType": {
+        "description": "Color by choice that colors episodes and movies differently"
+    },
+    "afterHoursPlay": "Esita",
+    "@afterHoursPlay": {
+        "description": "Button that starts playing a game in the arcade. Play as in playing a game, not playing media"
+    },
+    "afterHoursCastStatic": "Paigal",
+    "@afterHoursCastStatic": {
+        "description": "Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A cell of TV static. Keep it short, it shows as a heading in a small column"
+    },
+    "watchPartyType": "Tüüp",
+    "@watchPartyType": {
+        "description": "TV quick bar button that opens the keyboard to type a chat message"
+    },
+    "moveUp": "Liigu üles",
+    "@moveUp": {
+        "description": "Moves a button one place earlier in its row"
+    },
+    "moveDown": "Liigu alla",
+    "@moveDown": {
+        "description": "Moves a button one place later in its row"
+    },
+    "playlistTypeAudiobook": "Audioraamat",
+    "@playlistTypeAudiobook": {
+        "description": "Filter checkbox label for audiobook playlists"
+    },
+    "playlistTypeBook": "Raamat",
+    "@playlistTypeBook": {
+        "description": "Filter checkbox label for book playlists"
+    },
+    "adminMetadataPersonKindAuthor": "Autor",
+    "adminMetadataLockFieldOverview": "Ülevaade",
+    "screensaverGeneralSettings": "Üldsätted",
+    "@screensaverGeneralSettings": {
+        "description": "Section header for screensaver general settings"
+    },
+    "screensaverBackdropNeonPulse": "Neoonpulss",
+    "@screensaverBackdropNeonPulse": {
+        "description": "Screensaver backdrop: Neon Pulse"
+    },
+    "achievementsDailyQuests": "Igapäevane",
+    "@achievementsDailyQuests": {
+        "description": "Daily quests section"
+    },
+    "achievementsWeeklyQuests": "Iganädalane",
+    "@achievementsWeeklyQuests": {
+        "description": "Weekly quests section"
+    },
+    "achievementsTitles": "Pealkirjad",
+    "@achievementsTitles": {
+        "description": "Tab of the titles that can replace a rank name"
+    },
+    "achievementsStatUsers": "Kasutajad",
+    "@achievementsStatUsers": {
+        "description": "Counter label for how many people use the server"
+    },
+    "achievementsActivity": "Tegevus",
+    "@achievementsActivity": {
+        "description": "Screen listing badges unlocked across the server"
+    },
+    "bottomNavbarTabsAutomatic": "Automaatne",
+    "@bottomNavbarTabsAutomatic": {
+        "description": "Shown when the bottom bar tabs are picked from the navigation button settings"
+    },
+    "chatAdmin": "Logo",
+    "@chatAdmin": {
+        "description": "Marks a group chat admin"
+    },
+    "chatCreate": "Loo grupp",
+    "@chatCreate": {
+        "description": "Button that creates a group chat"
+    },
+    "trackActionViewDetails": "Kuva üksikasjad",
+    "achievementsUnlockedMore": "+{count} rohkem",
+    "@achievementsUnlockedMore": {
+        "description": "Follows the first few badge names when more were unlocked at once",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "detailSectionTagline": "Tunnuslause",
+    "@detailSectionTagline": {
+        "description": "Details screen section: the short tagline under the title"
+    },
+    "seasonalDensityNormal": "Tavaline",
+    "@seasonalDensityNormal": {
+        "description": "Seasonal effect density: the default amount"
+    },
+    "seasonalRowCountry": "Riik",
+    "@seasonalRowCountry": {
+        "description": "Setting for which country's holidays the seasonal row follows"
+    },
+    "seasonalRowCountryAuto": "Automaatne",
+    "@seasonalRowCountryAuto": {
+        "description": "Country option that reads the country from the device"
+    },
+    "adminExternalIdTypeBook": "Raamat",
+    "adminImageTypeMenu": "Menüü",
+    "adminGroupOverview": "Ülevaade",
+    "seriesRecordingAllEpisodes": "Kõik episoodid",
+    "@seriesRecordingAllEpisodes": {
+        "description": "Series recording choice that records every showing, repeats included"
+    },
+    "keyboardStyleGlass": "Klaas",
+    "@keyboardStyleGlass": {
+        "description": "Keyboard style option: a frosted glass panel with larger keys"
+    },
+    "sinceYouWatchedSourceLocal": "Moonfin soovitab",
+    "sinceYouWatchedSourceOnline": "TMDb sarnasus",
+    "calendarSettingsView": "Vaade",
+    "@calendarSettingsView": {
+        "description": "Calendar settings section header for how the calendar opens and lays out weeks"
+    },
+    "calendarSettingsSpecials": "Eripakkumised",
+    "@calendarSettingsSpecials": {
+        "description": "Calendar setting that lists special episodes, the ones in season 0"
+    },
+    "calendarSettingsActions": "Tegevused",
+    "@calendarSettingsActions": {
+        "description": "Calendar settings section header for what buttons and selecting an entry do"
+    },
+    "afterHoursStart": "Algus",
+    "@afterHoursStart": {
+        "description": "Button on the How to play card that starts the game. Start as in begin playing"
+    },
+    "topNavbarStyleClassic": "Klassikaline",
+    "@topNavbarStyleClassic": {
+        "description": "Top bar style: the standard centered pill of icon buttons"
+    },
+    "sidebarStyleClassic": "Klassikaline",
+    "@sidebarStyleClassic": {
+        "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "sharedKeep": "Hoidke",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Lisamiskuupäev (uusimad enne)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Lisamiskuupäev (vanimad enne)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Väljas",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
+    },
+    "goToAlbum": "Minge albumisse",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Mine Artist",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "downloadQualityMedium": "Keskmine",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Mobiilne",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreviewKeep": "Hoidke",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Vertikaalne",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerThemeOriginal": "Originaal",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "Raamat",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "homeRowOptions": "Valikud",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "Klassikaline",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "Teavitused",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Meediakogu",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Salvestised",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "muud",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "Üldine",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Probleemid",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Salvestised",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Inimesed",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Nüüd",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "animeMarkerFiller": "Täidedstext",
+    "@animeMarkerFiller": {
+        "description": "Badge on an anime episode that is filler, meaning it is not adapted from the source manga"
+    },
+    "animeMarkerMixed": "Segamini",
+    "@animeMarkerMixed": {
+        "description": "Badge on an anime episode that mixes source material with filler, so it still contains story"
+    },
+    "animeMarkerAnimeCanon": "Anime kaanon",
+    "@animeMarkerAnimeCanon": {
+        "description": "Badge on an anime episode that is not in the source manga but is part of the anime's own continuity"
+    },
+    "animeMarkerMangaCanon": "Manga Canon",
+    "@animeMarkerMangaCanon": {
+        "description": "Badge on an anime episode adapted from the source manga"
+    },
+    "animeMarkerSubbed": "Tellinud",
+    "@animeMarkerSubbed": {
+        "description": "Badge on an anime episode or season whose only audio is Japanese, so it is watched with subtitles"
+    },
+    "animeMarkerDubbed": "Dubleeritud",
+    "@animeMarkerDubbed": {
+        "description": "Badge on an anime episode or season that has an audio track in a language other than Japanese"
+    },
+    "animeMarkerSubbedAndDubbed": "Subtiitrid / Dubleeritud",
+    "@animeMarkerSubbedAndDubbed": {
+        "description": "Badge on anime that carries both the original Japanese audio and a dub, so it can be watched either way"
+    },
+    "quickConnectScanHint": "Või skannige see telefoniga, mis on teie serverisse sisse logitud",
+    "@quickConnectScanHint": {
+        "description": "Caption under the Quick Connect QR code that opens the server's web page with the code filled in"
+    },
+    "quickConnectTapOrScanHint": "Kinnita brauseris või skanni see teise seadmega",
+    "@quickConnectTapOrScanHint": {
+        "description": "Caption under the Quick Connect QR code on a phone or tablet, where tapping the code opens the server's web page with the code filled in"
+    },
+    "timesUpTitle": "Aeg on läbi",
+    "@timesUpTitle": {
+        "description": "Title of the screen that covers the app when the user's access schedule doesn't allow the current time"
     }
 }

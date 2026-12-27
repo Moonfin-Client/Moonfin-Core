@@ -8,6 +8,7 @@ import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
 import '../../../../widgets/navigation_layout.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_spacing.dart';
 import 'nouveau_people_card.dart';
 
@@ -96,6 +97,13 @@ class NouveauPeopleSectionState extends State<NouveauPeopleSection> {
     return true;
   }
 
+  static String? _personKey(Map<String, dynamic> person) {
+    final id = person['Id']?.toString().trim() ?? '';
+    final name = person['Name']?.toString().trim() ?? '';
+    if (id.isEmpty && name.isEmpty) return null;
+    return id.isNotEmpty ? 'id:$id' : 'name:${name.toLowerCase()}';
+  }
+
   List<Map<String, dynamic>> _mergeCreators(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
@@ -107,14 +115,8 @@ class NouveauPeopleSectionState extends State<NouveauPeopleSection> {
       required bool isWriter,
     }) {
       for (final person in people) {
-        final id = person['Id']?.toString().trim() ?? '';
-        final name = person['Name']?.toString().trim() ?? '';
-
-        if (id.isEmpty && name.isEmpty) {
-          continue;
-        }
-
-        final key = id.isNotEmpty ? 'id:$id' : 'name:${name.toLowerCase()}';
+        final key = _personKey(person);
+        if (key == null) continue;
 
         final entry = merged.putIfAbsent(
           key,
@@ -183,7 +185,12 @@ class NouveauPeopleSectionState extends State<NouveauPeopleSection> {
       final nameHeight = textScaler.scale(38).clamp(38.0, 56.0);
       final roleHeight = textScaler.scale(32).clamp(32.0, 48.0);
 
-      final cardHeight = avatarSize + 12 + nameHeight + 4 + roleHeight;
+      final gaps = NouveauPeopleCard.gaps(context);
+      final cardHeight = avatarSize +
+          gaps.avatarToName +
+          nameHeight +
+          gaps.nameToRole +
+          roleHeight;
 
       return _PeopleLayout(
         viewportWidth: availableWidth,
@@ -215,7 +222,11 @@ class NouveauPeopleSectionState extends State<NouveauPeopleSection> {
     final nameHeight = textScaler.scale(34).clamp(34.0, 54.0);
     final roleHeight = textScaler.scale(30).clamp(30.0, 48.0);
 
-    final cardHeight = avatarSize + 12 + nameHeight + roleHeight;
+    final cardHeight = avatarSize +
+        NouveauSpacing.peopleAvatarToName +
+        nameHeight +
+        NouveauSpacing.peopleNameToRole +
+        roleHeight;
 
     return _PeopleLayout(
       viewportWidth: availableWidth,
@@ -230,15 +241,22 @@ class NouveauPeopleSectionState extends State<NouveauPeopleSection> {
   @override
   Widget build(BuildContext context) {
     final creators = _mergeCreators(context);
+    // Cast and crew share one rail here, so someone who also directs or
+    // writes gets a single card under their crew role.
+    final crewKeys = {for (final c in creators) _personKey(c)};
+    final actors = [
+      for (final a in widget.actors)
+        if (!crewKeys.contains(_personKey(a))) a,
+    ];
 
-    final hasCast = widget.actors.isNotEmpty;
+    final hasCast = actors.isNotEmpty;
     final hasCreators = creators.isNotEmpty;
 
     if (!hasCast && !hasCreators) {
       return const SizedBox.shrink();
     }
 
-    final people = [...widget.actors, ...creators];
+    final people = [...actors, ...creators];
 
     final title = _title(context, hasCast: hasCast, hasCreators: hasCreators);
 
@@ -266,11 +284,7 @@ class NouveauPeopleSectionState extends State<NouveauPeopleSection> {
                     )
                   : textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
-            SizedBox(
-              height: layout.compact
-                  ? NouveauSpacing.mobileTitleToContent
-                  : NouveauSpacing.titleToContent,
-            ),
+            const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
             _buildRail(context, people, layout),
           ],
         );

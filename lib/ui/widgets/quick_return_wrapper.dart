@@ -33,6 +33,7 @@ class QuickReturnWrapper extends StatefulWidget {
     this.isAtStart,
     this.onReturn,
     this.hideNavbar = false,
+    this.onToggleNavbar,
   }) : assert(
          scrollController != null || isAtStart != null,
          'Give it a controller to watch or a notifier telling it where it is.',
@@ -55,12 +56,17 @@ class QuickReturnWrapper extends StatefulWidget {
   /// moving the offset.
   final VoidCallback? onReturn;
 
+  /// Hides the screen's navbar once it leaves its start and shows it again
+  /// when it is back. Never called on TV, where focus could still land on
+  /// the hidden navbar.
+  final ValueChanged<bool>? onToggleNavbar;
+
   @override
   State<QuickReturnWrapper> createState() => _QuickReturnWrapperState();
 }
 
 class _QuickReturnWrapperState extends State<QuickReturnWrapper>
-    with RouteAware {
+    with RouteAware, WidgetsBindingObserver {
   bool _isScrolledAway = false;
   bool _interceptorRegistered = false;
   bool _routeIsOnTop = true;
@@ -69,6 +75,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.scrollController?.addListener(_updateScrollState);
     widget.isAtStart?.addListener(_updateScrollState);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateScrollState());
@@ -106,6 +113,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _unregisterInterceptor();
     if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
     widget.scrollController?.removeListener(_updateScrollState);
@@ -131,7 +139,10 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   void _syncInterceptor() {
     final wanted = PlatformDetection.isTV && _isScrolledAway && _routeIsOnTop;
     if (wanted && !_interceptorRegistered) {
-      InlineBackInterceptor.push(_returnFromBack);
+      InlineBackInterceptor.push(
+        _returnFromBack,
+        wouldHandle: () => !(widget.topFocusNode?.hasFocus ?? false),
+      );
       _interceptorRegistered = true;
     } else if (!wanted) {
       _unregisterInterceptor();
@@ -142,6 +153,11 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
     if (!_interceptorRegistered) return;
     InlineBackInterceptor.remove(_returnFromBack);
     _interceptorRegistered = false;
+  }
+
+  @override
+  void handleStatusBarTap() {
+    if (mounted && _routeIsOnTop && _isScrolledAway) _returnToStart();
   }
 
   /// Focus on [topFocusNode] already means the screen is back at its start, so
@@ -161,6 +177,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
         : _offset > _kScrolledAwayThreshold;
     if (isAway != _isScrolledAway) {
       setState(() => _isScrolledAway = isAway);
+      if (!PlatformDetection.isTV) widget.onToggleNavbar?.call(!isAway);
     }
     _syncInterceptor();
   }

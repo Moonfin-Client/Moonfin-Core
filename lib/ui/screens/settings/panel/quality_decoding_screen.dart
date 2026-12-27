@@ -45,50 +45,36 @@ class _QualityDecodingScreen extends StatelessWidget {
                   MaxVideoResolution.res2160p => '2160p (4K)',
                 },
               ),
-              SwitchPreferenceTile(
-                preference: UserPreferences.liveTvDirectPlayEnabled,
-                title: l10n.settingsLiveTvDirect,
-                subtitle: l10n.settingsLiveTvDirectSubtitle,
-                icon: Icons.live_tv,
-              ),
+              if (!PlatformDetection.isWeb)
+                StringPickerPreferenceTile(
+                  preference: UserPreferences.bufferAhead,
+                  title: l10n.bufferAhead,
+                  description: l10n.bufferAheadDescription,
+                  icon: Icons.downloading,
+                  options: {
+                    'default': l10n.defaultLabel,
+                    '15': l10n.fifteenSeconds,
+                    '30': l10n.thirtySeconds,
+                    '60': l10n.durationMinutes(1),
+                    '120': l10n.durationMinutes(2),
+                    '300': l10n.durationMinutes(5),
+                    '600': l10n.durationMinutes(10),
+                    'whole': l10n.bufferAheadWholeVideo,
+                  },
+                ),
+              if (liveTvOnAnySignedInServer())
+                SwitchPreferenceTile(
+                  preference: UserPreferences.liveTvDirectPlayEnabled,
+                  title: l10n.settingsLiveTvDirect,
+                  subtitle: l10n.settingsLiveTvDirectSubtitle,
+                  icon: Icons.live_tv,
+                ),
             ],
           ),
 
-          const _SectionHeader('Decoding & Rendering'),
+          _SectionHeader(l10n.settingsDecodingAndRenderingSection),
           adaptiveListSection(
             children: [
-              if (PlatformDetection.isAndroid)
-                EnumPreferenceTile<PlaybackEnginePreference>(
-                  preference: UserPreferences.playbackEnginePreference,
-                  title: PlatformDetection.isTV
-                      ? l10n.settingsPlaybackEngineAndroidTv
-                      : l10n.settingsPlaybackEngineAndroidTv.replaceAll(
-                          'Android TV',
-                          'Android',
-                        ),
-                  description: PlatformDetection.isTV
-                      ? l10n.settingsPlaybackEngineAndroidTvDescription
-                      : l10n.settingsPlaybackEngineAndroidTvDescription
-                            .replaceAll('Android TV', 'Android'),
-                  icon: Icons.video_settings,
-                  labelOf: (v) => switch (v) {
-                    PlaybackEnginePreference.media3 =>
-                      l10n.settingsPlaybackEngineMedia3Recommended,
-                    PlaybackEnginePreference.mpv =>
-                      l10n.settingsPlaybackEngineMpvLegacy,
-                  },
-                ),
-              if (PlatformDetection.isIOS)
-                EnumPreferenceTile<ApplePlayerUi>(
-                  preference: UserPreferences.applePlayerUi,
-                  title: l10n.settingsApplePlayerUi,
-                  description: l10n.settingsApplePlayerUiDescription,
-                  icon: Icons.smart_display_outlined,
-                  labelOf: (v) => switch (v) {
-                    ApplePlayerUi.flutter => l10n.settingsApplePlayerUiStandard,
-                    ApplePlayerUi.native => l10n.settingsApplePlayerUiNative,
-                  },
-                ),
               // Hidden on Apple TV: AetherEngine always uses VideoToolbox for
               // hardware-capable codecs and software decode otherwise, so there
               // is no user-facing toggle to honor.
@@ -106,7 +92,63 @@ class _QualityDecodingScreen extends StatelessWidget {
                   subtitle: l10n.preferSoftwareDecodersSubtitle,
                   icon: Icons.memory,
                 ),
+              if (PlatformDetection.offersHevcSoftwareDecode)
+                SwitchPreferenceTile(
+                  preference: UserPreferences.hevcSoftwareDirectPlay,
+                  title: l10n.hevcSoftwareDirectPlay,
+                  subtitle: l10n.hevcSoftwareDirectPlaySubtitle,
+                  icon: Icons.memory,
+                ),
+              if (PlatformDetection.offersAv1SoftwareUhd)
+                SwitchPreferenceTile(
+                  preference: UserPreferences.av1SoftwareUhdDirectPlay,
+                  title: l10n.av1SoftwareUhdDirectPlay,
+                  subtitle: l10n.av1SoftwareUhdDirectPlaySubtitle,
+                  icon: Icons.memory,
+                ),
+              if (PlatformDetection.isApple || PlatformDetection.isAppleTV) ...[
+                SwitchPreferenceTile(
+                  preference: UserPreferences.upscaleLowResolutionVideo,
+                  title: l10n.upscaleLowResolutionVideo,
+                  subtitle: l10n.upscaleLowResolutionVideoSubtitle,
+                  icon: Icons.high_quality,
+                ),
+                SwitchPreferenceTile(
+                  preference: UserPreferences.upscaleFullHdVideo,
+                  title: l10n.upscaleFullHdVideo,
+                  subtitle: l10n.upscaleFullHdVideoSubtitle,
+                  icon: Icons.hd,
+                ),
+                SwitchPreferenceTile(
+                  preference: UserPreferences.upscaleAnimationLineArt,
+                  title: l10n.upscaleAnimationLineArt,
+                  subtitle: l10n.upscaleAnimationLineArtSubtitle,
+                  icon: Icons.brush,
+                ),
+              ],
+              if (PlatformDetection.isAppleTV || PlatformDetection.isMacOS)
+                StringPickerPreferenceTile(
+                  preference: UserPreferences.hdrToneMapPeakNits,
+                  title: l10n.hdrToneMapping,
+                  description: l10n.hdrToneMappingDescription,
+                  icon: Icons.hdr_on,
+                  options: {
+                    'off': l10n.off,
+                    '400': '400 nits',
+                    '600': '600 nits',
+                    '800': '800 nits',
+                    '1000': '1000 nits',
+                    '1500': '1500 nits',
+                  },
+                ),
               if (DisplayHdrProbe.isSupported) const _RedetectDisplayTile(),
+              if (PlatformDetection.isAppleTV)
+                SwitchPreferenceTile(
+                  preference: UserPreferences.cadenceSlowdown,
+                  title: l10n.cadenceSlowdown,
+                  subtitle: l10n.cadenceSlowdownSubtitle,
+                  icon: Icons.speed,
+                ),
               if (isAndroidTv)
                 EnumPreferenceTile<RefreshRateSwitchingBehavior>(
                   preference: UserPreferences.refreshRateSwitchingBehavior,
@@ -198,6 +240,14 @@ class _QualityDecodingScreen extends StatelessWidget {
                   subtitle: l10n.mapDolbyVisionP7Subtitle,
                   icon: Icons.hdr_strong,
                 ),
+                if (KnownDefects.hevcDoviHdr10PlusBug)
+                  SwitchPreferenceTile(
+                    preference:
+                        UserPreferences.media3StripDolbyVisionWithHdr10Plus,
+                    title: l10n.stripDolbyVisionHdr10PlusTitle,
+                    subtitle: l10n.stripDolbyVisionHdr10PlusSubtitle,
+                    icon: Icons.hdr_strong,
+                  ),
               ],
             ),
           ],

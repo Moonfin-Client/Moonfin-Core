@@ -3,6 +3,7 @@ package org.moonfin.nativevideo
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.system.Os
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -73,12 +74,16 @@ object Media3Bridge {
     private var passthroughCodecs: Set<String> = emptySet()
 
     // How bitstreams reach the AudioTrack: "platform" (raw codec encodings,
-    // the Android HAL packs) or "iec" (app-side IEC 61937 packing).
+    // the Android HAL packs), "iec" (app-side IEC 61937 packing) or
+    // "iec-truehd" (app-side packing for TrueHD only).
     @Volatile
     private var passthroughOutput = "platform"
 
     @Volatile
     private var downmixToStereo = false
+
+    @Volatile
+    private var nightMode = false
 
     @Volatile
     private var activeView: Media3VideoView? = null
@@ -119,6 +124,10 @@ object Media3Bridge {
 
     fun onPluginAttached(context: Context) {
         appContext = context.applicationContext
+        // libass finds system fonts through fontconfig, whose only writable
+        // cache dir comes from this variable. Without it every player that
+        // meets ASS subtitles rescans all of /system/fonts before playing.
+        runCatching { Os.setenv("XDG_CACHE_HOME", context.cacheDir.absolutePath, false) }
     }
 
     // A host whose engine is gone has nothing left to stop it, so it goes with
@@ -275,6 +284,8 @@ object Media3Bridge {
 
     fun downmixToStereoEnabled(): Boolean = downmixToStereo
 
+    fun nightModeEnabled(): Boolean = nightMode
+
     fun setSessionTunnelingDisabledEnabled(value: Boolean) {
         sessionTunnelingDisabled = value
     }
@@ -298,6 +309,20 @@ object Media3Bridge {
         if (call.method == "setUiMetadata") {
             uiMetadata = normalizeUiMetadata(call.arguments as? Map<*, *>)
             activeView?.refreshNowPlayingMetadata()
+            result.success(null)
+            return
+        }
+
+        if (call.method == "prefetchStartup") {
+            val args = call.arguments as? Map<*, *>
+            (args?.get("url") as? String)?.let { url ->
+                StartupPrefetch.prefetch(
+                    appContext,
+                    url,
+                    (args["bitrate"] as? Number)?.toLong() ?: 0L,
+                    indexOnly = args["indexOnly"] == true,
+                )
+            }
             result.success(null)
             return
         }
@@ -356,10 +381,13 @@ object Media3Bridge {
                     ?: emptySet()
             passthroughOutput =
                 (args?.get("passthroughOutput")?.toString()?.trim()?.lowercase())
-                    .takeIf { it == "platform" || it == "iec" }
+                    .takeIf { it == "platform" || it == "iec" || it == "iec-truehd" }
                     ?: "platform"
             (args?.get("downmixToStereo") as? Boolean)?.let {
                 downmixToStereo = it
+            }
+            (args?.get("nightMode") as? Boolean)?.let {
+                nightMode = it
             }
 
             val view = activeView
@@ -405,7 +433,12 @@ object Media3Bridge {
                     result.success(null)
                     return
                 }
-                Media3SlotPolicy.SourceRoute.TO_ACTIVE -> Unit
+                Media3SlotPolicy.SourceRoute.TO_ACTIVE -> {
+                    // appPaused releases the player but leaves the view in the
+                    // slot. The restart of a session stopped in the background
+                    // skips appResumed, so its source is what reaches it first.
+                    if (current != null && current.isReattachable()) current.ensurePlayerAlive()
+                }
             }
         }
 
@@ -453,6 +486,7 @@ object Media3Bridge {
             "disableTunnelingForSession",
             "addExternalSubtitle",
             "configureSubtitleStyle",
+            "updateRequestHeaders",
             -> {
                 queueCall(call.method, call.arguments)
                 result.success(null)

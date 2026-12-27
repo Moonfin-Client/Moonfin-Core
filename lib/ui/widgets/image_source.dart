@@ -58,8 +58,9 @@ ImageProvider offlineAwareImageProvider(
 class ArtworkDecode {
   ArtworkDecode._();
 
-  /// The widest artwork the server is ever asked for, so a bound derived from
-  /// a layout wider than that never asks the decoder to upscale.
+  /// The widest artwork the server is asked for, apart from a desktop's media
+  /// bar backdrops, so a bound derived from a layout wider than that never
+  /// asks the decoder to upscale.
   static const maxSourceWidth = 1920;
 
   /// Decode widths round up to a multiple of this.

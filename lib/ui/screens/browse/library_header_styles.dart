@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../mixins/focus_state_mixin.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
 import '../../widgets/focus/focus_theme.dart';
@@ -125,7 +126,9 @@ class ModernLibraryHeader extends StatelessWidget {
     if (!event.isActionable || !event.logicalKey.isDownKey) {
       return KeyEventResult.ignored;
     }
-    if (model.allLetterFocusNode.context == null) return KeyEventResult.ignored;
+    if (model.allLetterFocusNode.context?.mounted != true) {
+      return KeyEventResult.ignored;
+    }
     model.allLetterFocusNode.requestFocus();
     return KeyEventResult.handled;
   }
@@ -141,7 +144,10 @@ class ModernLibraryHeader extends StatelessWidget {
     final gap = SizedBox(width: 4 * scale);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 16 * scale, hPad, 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(hPad, 16 * scale, hPad, 4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -278,7 +284,7 @@ class CompactLibraryHeader extends StatelessWidget {
     const gap = SizedBox(width: 8);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, topPad, 16, 4),
+      padding: withSafeSides(context, EdgeInsets.fromLTRB(16, topPad, 16, 4)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -844,7 +850,7 @@ BoxDecoration _controlDecoration({
     radius: radius,
     color: focusColor,
     backgroundColor: focused ? AppColorScheme.onSurface : idle,
-    suppressFocusGlow: ThemeRegistry.active.id == ThemeRegistry.neonPulseId,
+    suppressFocusGlow: AppColorScheme.edgeGlow,
   );
   if (decoration.border != null) return decoration;
   return decoration.copyWith(

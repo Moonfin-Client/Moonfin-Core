@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 
+import '../../../preference/user_preferences.dart';
 import '../../../util/idiom/app_ui_idiom.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
@@ -14,6 +15,7 @@ import '../adaptive/sf_symbol.dart';
 import '../overlay_sheet.dart';
 import 'multi_select_dialog.dart';
 import 'preference_binding.dart';
+import 'settings_preview_scope.dart';
 
 Widget withBackClose(BuildContext dialogContext, Widget child) {
   final closeDialog = createDialogBackCloseHandler(dialogContext);
@@ -39,6 +41,13 @@ Widget withBackClose(BuildContext dialogContext, Widget child) {
         skipTraversal: true,
         onKeyEvent: (_, event) {
           if (!event.logicalKey.isBackKey) return KeyEventResult.ignored;
+          // A focused text field owns backspace, so it deletes rather than closes.
+          if (event.logicalKey == LogicalKeyboardKey.backspace &&
+              FocusManager.instance.primaryFocus?.context
+                      ?.findAncestorWidgetOfExactType<EditableText>() !=
+                  null) {
+            return KeyEventResult.ignored;
+          }
           if (event is KeyDownEvent || event is KeyUpEvent) {
             closeDialog();
             return KeyEventResult.handled;
@@ -136,7 +145,7 @@ Widget buildSettingsLeadingIconShell(
 }
 
 Color settingsHeadlineColor() =>
-    AppUiIdiomResolver.appleTvStyle && AppColorScheme.isNeonPulse
+    AppUiIdiomResolver.appleTvStyle && AppColorScheme.accentTitles
     ? AppColorScheme.accent
     : AppColorScheme.onSurface;
 
@@ -178,7 +187,7 @@ BoxDecoration _settingsTileDecoration(
   if (AppUiIdiomResolver.appleTvStyle) {
     if (!focused) return const BoxDecoration();
     return BoxDecoration(
-      color: AppColorScheme.isNeonPulse
+      color: AppColorScheme.accentTitles
           ? AppColorScheme.accent.withValues(alpha: 0.38)
           : AppColorScheme.surfaceVariant,
       borderRadius: AppRadius.circular(12),
@@ -263,7 +272,15 @@ Widget buildSettingsSelectionBubble(
   );
 }
 
-void _ensureFocusVisible(BuildContext context, {double alignment = 0.9}) {
+void ensureSettingsTileVisible(
+  BuildContext context, {
+  double alignment = 0.9,
+}) {
+  // Only a D-pad or keyboard scrolls here. On touch, autofocus fires again
+  // whenever a lazy list rebuilds the tile and would pull the list back to it.
+  if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
+    return;
+  }
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!context.mounted) return;
     Scrollable.ensureVisible(
@@ -382,6 +399,17 @@ class _SwitchPreferenceTileState extends State<SwitchPreferenceTile> {
 
   @override
   Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.subtitle,
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       enabled: widget.enabled,
       builder: (context, focused) {
@@ -442,6 +470,8 @@ class EnumPreferenceTile<T extends Enum> extends StatefulWidget {
   final ValueChanged<T>? onChangedValue;
   final List<T>? values;
   final bool autofocus;
+  final bool enabled;
+  final FocusNode? focusNode;
 
   const EnumPreferenceTile({
     super.key,
@@ -456,6 +486,8 @@ class EnumPreferenceTile<T extends Enum> extends StatefulWidget {
     this.onChangedValue,
     this.values,
     this.autofocus = false,
+    this.enabled = true,
+    this.focusNode,
   });
 
   @override
@@ -465,15 +497,17 @@ class EnumPreferenceTile<T extends Enum> extends StatefulWidget {
 class _EnumPreferenceTileState<T extends Enum>
     extends State<EnumPreferenceTile<T>> {
   late PreferenceBinding<T> _binding;
-  late final FocusNode _focusNode;
+  FocusNode? _internalFocusNode;
+  FocusNode get _effectiveFocusNode =>
+      widget.focusNode ??
+      (_internalFocusNode ??= FocusNode(
+        debugLabel: 'EnumPreferenceTile_${widget.preference.key}',
+      ));
   bool _pickerOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _focusNode = FocusNode(
-      debugLabel: 'EnumPreferenceTile_${widget.preference.key}',
-    );
     _binding = PreferenceBinding(
       GetIt.instance<PreferenceStore>(),
       widget.preference,
@@ -492,7 +526,7 @@ class _EnumPreferenceTileState<T extends Enum>
 
   @override
   void dispose() {
-    _focusNode.dispose();
+    _internalFocusNode?.dispose();
     _binding.dispose();
     super.dispose();
   }
@@ -500,14 +534,32 @@ class _EnumPreferenceTileState<T extends Enum>
   @override
   Widget build(BuildContext context) {
     final values = widget.values ?? widget.preference.values.toList();
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.description,
+        options: [for (final v in values) widget.labelOf(v)],
+        // A value the tile no longer offers reads as its first option.
+        currentIndex: () => values.contains(_binding.value)
+            ? values.indexOf(_binding.value)
+            : 0,
+      ),
+      child: _buildTile(context, values),
+    );
+  }
+
+  Widget _buildTile(BuildContext context, List<T> values) {
     return TvFocusHighlight(
+      enabled: widget.enabled,
       builder: (context, focused) => ValueListenableBuilder<T>(
         valueListenable: _binding,
         builder: (context, value, _) {
           final current = values.contains(value) ? value : values.first;
           final label = widget.labelOf(current);
           return ListTile(
-            focusNode: _focusNode,
+            enabled: widget.enabled,
+            focusNode: _effectiveFocusNode,
             autofocus: widget.autofocus,
             leading: widget.icon != null
                 ? buildSettingsLeadingIconShell(
@@ -530,7 +582,7 @@ class _EnumPreferenceTileState<T extends Enum>
             isThreeLine: widget.description != null,
             titleAlignment: ListTileTitleAlignment.center,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            onTap: () => _showPicker(context, current),
+            onTap: widget.enabled ? () => _showPicker(context, current) : null,
           );
         },
       ),
@@ -540,6 +592,8 @@ class _EnumPreferenceTileState<T extends Enum>
   void _showPicker(BuildContext context, T current) async {
     if (_pickerOpen) return;
     _pickerOpen = true;
+    final preview = SettingsPreviewScope.maybeOf(context);
+    final key = widget.preference.key;
     final result = await showSettingsPicker<T>(
       context,
       title: widget.title,
@@ -547,7 +601,11 @@ class _EnumPreferenceTileState<T extends Enum>
       current: current,
       labelOf: widget.dialogLabelOf ?? widget.labelOf,
       subtitleOf: widget.dialogSubtitleOf,
+      onTry: preview == null
+          ? null
+          : (value, index) => preview.tryValue(key, value, index: index),
     );
+    preview?.clearTry(key);
     _pickerOpen = false;
     if (!mounted || result == null || result == _binding.value) return;
     _binding.value = result;
@@ -555,9 +613,9 @@ class _EnumPreferenceTileState<T extends Enum>
     widget.onChangedValue?.call(result);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
-          !_focusNode.hasFocus &&
+          !_effectiveFocusNode.hasFocus &&
           (ModalRoute.of(context)?.isCurrent ?? true)) {
-        _focusNode.requestFocus();
+        _effectiveFocusNode.requestFocus();
       }
     });
   }
@@ -572,7 +630,9 @@ Future<T?> showSettingsPicker<T>(
   required List<T> values,
   required T current,
   required String Function(T value) labelOf,
-  String Function(T value)? subtitleOf,
+  String? Function(T value)? subtitleOf,
+  Widget Function(T value)? leadingOf,
+  void Function(T value, int index)? onTry,
 }) {
   final selectedIndex = values.indexOf(current);
   final autofocusIndex = selectedIndex >= 0 ? selectedIndex : 0;
@@ -582,65 +642,173 @@ Future<T?> showSettingsPicker<T>(
     useRootNavigator: false,
     builder: (ctx) => withBackClose(
       ctx,
-      SimpleDialog(
-        title: Text(title, style: _kSettingsTitleTextStyle),
+      SettingsPickerDialog(
+        title: title,
         children: values.asMap().entries.map((entry) {
           final i = entry.key;
           final v = entry.value;
-          final selected = v == current;
-          return TvFocusHighlight(
-            builder: (_, focused) {
-              final invert = focused && settingsTileInvertsOnFocus;
-              return ListTile(
-                autofocus: i == autofocusIndex,
-                focusColor: Colors.transparent,
-                hoverColor: Colors.transparent,
-                title: Text(
-                  labelOf(v),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: invert
-                        ? AppColors.black.withValues(alpha: 0.87)
-                        : AppColorScheme.onSurface,
-                  ),
-                ),
-                subtitle: subtitleOf != null
-                    ? Text(
-                        subtitleOf(v),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: invert
-                              ? AppColors.black.withValues(alpha: 0.54)
-                              : AppColorScheme.onSurface.withValues(
-                                  alpha: 0.6,
-                                ),
-                        ),
-                      )
-                    : null,
-                isThreeLine: subtitleOf != null,
-                trailing: selected
-                    ? Icon(
-                        Icons.check,
-                        color: invert
-                            ? AppColors.black.withValues(alpha: 0.54)
-                            : (AppUiIdiomResolver.isApple
-                                ? AppColorScheme.accent
-                                : null),
-                      )
-                    : null,
-                onTap: () {
-                  if (picked) return;
-                  picked = true;
-                  Navigator.pop(ctx, v);
-                },
-              );
-            },
+          return settingsPreviewOption(
+            onTry: onTry == null ? null : () => onTry(v, i),
+            child: SettingsPickerOption(
+              label: labelOf(v),
+              subtitle: subtitleOf?.call(v),
+              leading: leadingOf?.call(v),
+              selected: v == current,
+              autofocus: i == autofocusIndex,
+              onTap: () {
+                if (picked) return;
+                picked = true;
+                Navigator.pop(ctx, v);
+              },
+            ),
           );
         }).toList(),
       ),
     ),
   );
+}
+
+/// The glass theme's dialog is see-through, and borderless rows can't hide what's
+/// behind it, so pickers draw the theme's dialog color opaque.
+Color? settingsPickerBackground(BuildContext context) =>
+    Theme.of(context).dialogTheme.backgroundColor?.withValues(alpha: 1);
+
+class SettingsPickerDialog extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+
+  const SettingsPickerDialog({
+    super.key,
+    required this.title,
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SimpleDialog(
+      backgroundColor: settingsPickerBackground(context),
+      titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
+      contentPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      title: Text(
+        title,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+      ),
+      children: children,
+    );
+  }
+}
+
+/// The Apple idioms mark the current value with a trailing check like their
+/// native lists, so they get no radio.
+class SettingsPickerOption extends StatelessWidget {
+  final String label;
+  final String? subtitle;
+  final Widget? leading;
+  final bool selected;
+  final bool autofocus;
+  final VoidCallback onTap;
+
+  const SettingsPickerOption({
+    super.key,
+    required this.label,
+    this.subtitle,
+    this.leading,
+    required this.selected,
+    this.autofocus = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final appleCheck =
+        AppUiIdiomResolver.isApple || AppUiIdiomResolver.appleTvStyle;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: TvFocusHighlight(
+        quiet: true,
+        builder: (_, focused) {
+          final invert = focused && settingsTileInvertsOnFocus;
+          final ink = invert
+              ? AppColors.black.withValues(alpha: 0.87)
+              : AppColorScheme.onSurface;
+          final leadingParts = [
+            if (!appleCheck) _PickerRadio(selected: selected, invert: invert),
+            ?leading,
+          ];
+          return ListTile(
+            autofocus: autofocus,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+            minVerticalPadding: 12,
+            minLeadingWidth: 0,
+            horizontalTitleGap: 14,
+            leading: leadingParts.isEmpty
+                ? null
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 14,
+                    children: leadingParts,
+                  ),
+            title: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: ink,
+              ),
+            ),
+            subtitle: subtitle == null
+                ? null
+                : Text(
+                    subtitle!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ink.withValues(alpha: invert ? 0.6 : 0.65),
+                    ),
+                  ),
+            trailing: appleCheck && selected
+                ? Icon(Icons.check, color: AppColorScheme.accent)
+                : null,
+            onTap: onTap,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PickerRadio extends StatelessWidget {
+  final bool selected;
+  final bool invert;
+
+  const _PickerRadio({required this.selected, required this.invert});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = invert
+        ? AppColors.black.withValues(alpha: selected ? 0.87 : 0.5)
+        : selected
+        ? AppColorScheme.accent
+        : AppColorScheme.onSurface.withValues(alpha: 0.45);
+    return Container(
+      width: 18,
+      height: 18,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 2),
+      ),
+      child: selected
+          ? Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            )
+          : null,
+    );
+  }
 }
 
 class SliderPreferenceTile extends StatefulWidget {
@@ -680,6 +848,9 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   late final FocusNode _outerFocusNode;
   late final FocusNode _sliderInternalNode;
   bool _outerFocused = false;
+  // A held Left or Right repeats about 20 times a second. onChangeEnd
+  // usually pushes the settings sync, so it waits for the key to come up.
+  bool _changeEndPending = false;
 
   int get _step {
     if (widget.divisions != null && widget.divisions! > 0) {
@@ -722,8 +893,21 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
     super.dispose();
   }
 
+  void _endPendingChange() {
+    if (!_changeEndPending) return;
+    _changeEndPending = false;
+    widget.onChangeEnd?.call();
+  }
+
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (!widget.enabled) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) {
+      if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
+          event.logicalKey == LogicalKeyboardKey.arrowRight) {
+        _endPendingChange();
+      }
+      return KeyEventResult.ignored;
+    }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -746,7 +930,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
       );
       if (next != current) {
         _binding.value = next;
-        widget.onChangeEnd?.call();
+        _changeEndPending = true;
       }
       return KeyEventResult.handled;
     }
@@ -757,9 +941,16 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   Widget build(BuildContext context) {
     final invert =
         widget.enabled && _outerFocused && settingsTileInvertsOnFocus;
-    return Opacity(
-      opacity: widget.enabled ? 1.0 : 0.4,
-      child: _buildTile(context, invert: invert),
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.description,
+      ),
+      child: Opacity(
+        opacity: widget.enabled ? 1.0 : 0.4,
+        child: _buildTile(context, invert: invert),
+      ),
     );
   }
 
@@ -771,7 +962,9 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
       onKeyEvent: _onKeyEvent,
       onFocusChange: (focused) {
         if (focused) {
-          _ensureFocusVisible(context);
+          ensureSettingsTileVisible(context);
+        } else {
+          _endPendingChange();
         }
         if (_outerFocused != focused && mounted) {
           setState(() => _outerFocused = focused);
@@ -919,6 +1112,17 @@ class _StringPickerPreferenceTileState
       widget.preference,
       oldWidget.preference,
     );
+    // Several tiles can write one preference (the media segment actions),
+    // so re-read it when a sibling changed it rather than keep the value
+    // read in initState.
+    if (_binding.value !=
+        GetIt.instance<UserPreferences>().get(widget.preference)) {
+      _binding.dispose();
+      _binding = PreferenceBinding(
+        GetIt.instance<PreferenceStore>(),
+        widget.preference,
+      );
+    }
   }
 
   @override
@@ -929,6 +1133,20 @@ class _StringPickerPreferenceTileState
 
   @override
   Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.description,
+        options: widget.options.values.toList(),
+        currentIndex: () =>
+            widget.options.keys.toList().indexOf(_binding.value),
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       builder: (context, focused) => ValueListenableBuilder<String>(
         valueListenable: _binding,
@@ -965,37 +1183,19 @@ class _StringPickerPreferenceTileState
   void _showPicker(BuildContext context, String current) async {
     if (_pickerOpen) return;
     _pickerOpen = true;
-    final entries = widget.options.entries.toList();
-    final selectedIndex = entries.indexWhere((e) => e.key == current);
-    final autofocusIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    var picked = false;
-    final result = await showFocusRestoringDialog<String>(
-      context: context,
-      useRootNavigator: false,
-      builder: (ctx) => withBackClose(
-        ctx,
-        SimpleDialog(
-          title: Text(widget.title, style: _kSettingsTitleTextStyle),
-          children: entries.asMap().entries.map((entry) {
-            final i = entry.key;
-            final e = entry.value;
-            final selected = e.key == current;
-            return TvFocusHighlight(
-              builder: (_, _) => ListTile(
-                autofocus: i == autofocusIndex,
-                title: Text(e.value, style: _kSettingsTitleTextStyle),
-                trailing: selected ? const Icon(Icons.check) : null,
-                onTap: () {
-                  if (picked) return;
-                  picked = true;
-                  Navigator.pop(ctx, e.key);
-                },
-              ),
-            );
-          }).toList(),
-        ),
-      ),
+    final preview = SettingsPreviewScope.maybeOf(context);
+    final key = widget.preference.key;
+    final result = await showSettingsPicker<String>(
+      context,
+      title: widget.title,
+      values: widget.options.keys.toList(),
+      current: current,
+      labelOf: (v) => widget.options[v]!,
+      onTry: preview == null
+          ? null
+          : (value, index) => preview.tryValue(key, value, index: index),
     );
+    preview?.clearTry(key);
     _pickerOpen = false;
     if (!mounted || result == null) return;
     if (result != _binding.value) {
@@ -1015,6 +1215,7 @@ class MultiSelectPreferenceTile extends StatefulWidget {
   final Map<String, String> options;
   final String emptyLabel;
   final int? maxSelected;
+  final VoidCallback? onChanged;
 
   const MultiSelectPreferenceTile({
     super.key,
@@ -1025,6 +1226,7 @@ class MultiSelectPreferenceTile extends StatefulWidget {
     required this.options,
     required this.emptyLabel,
     this.maxSelected,
+    this.onChanged,
   });
 
   @override
@@ -1069,6 +1271,17 @@ class _MultiSelectPreferenceTileState extends State<MultiSelectPreferenceTile> {
 
   @override
   Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.description,
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       builder: (context, focused) => ValueListenableBuilder<String>(
         valueListenable: _binding,
@@ -1123,7 +1336,60 @@ class _MultiSelectPreferenceTileState extends State<MultiSelectPreferenceTile> {
       ...picked.where(result.contains),
       ...result.where((key) => !picked.contains(key)),
     ];
-    _binding.value = ordered.join(',');
+    final value = ordered.join(',');
+    if (value == _binding.value) return;
+    _binding.value = value;
+    widget.onChanged?.call();
+  }
+}
+
+/// A row that opens the page or picker for [preference].
+class ActionPreferenceTile extends StatelessWidget {
+  final Preference<Object?> preference;
+  final Widget icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const ActionPreferenceTile({
+    super.key,
+    required this.preference,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: preference.key,
+        title: title,
+        description: subtitle,
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
+    return TvFocusHighlight(
+      builder: (ctx, focused) => ListTile(
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        leading: buildSettingsLeadingIconShell(
+          context,
+          icon: icon,
+          focused: focused,
+          iconColor: focused && settingsTileInvertsOnFocus
+              ? AppColors.black.withValues(alpha: 0.54)
+              : AppColorScheme.onSurface.withValues(alpha: 0.78),
+        ),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        onTap: onTap,
+      ),
+    );
   }
 }
 
@@ -1186,6 +1452,20 @@ class _IntPickerPreferenceTileState extends State<IntPickerPreferenceTile> {
 
   @override
   Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.description,
+        options: widget.options.values.toList(),
+        currentIndex: () =>
+            widget.options.keys.toList().indexOf(_binding.value),
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       builder: (context, focused) => ValueListenableBuilder<int>(
         valueListenable: _binding,
@@ -1222,40 +1502,19 @@ class _IntPickerPreferenceTileState extends State<IntPickerPreferenceTile> {
   void _showPicker(BuildContext context, int current) async {
     if (_pickerOpen) return;
     _pickerOpen = true;
-    final entries = widget.options.entries.toList();
-    final selectedIndex = entries.indexWhere((e) => e.key == current);
-    final autofocusIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    var picked = false;
-    final result = await showFocusRestoringDialog<int>(
-      context: context,
-      useRootNavigator: false,
-      builder: (ctx) => withBackClose(
-        ctx,
-        SimpleDialog(
-          title: Text(widget.title, style: _kSettingsTitleTextStyle),
-          children: entries.asMap().entries.map((entry) {
-            final i = entry.key;
-            final e = entry.value;
-            final selected = e.key == current;
-            return TvFocusHighlight(
-              builder: (_, _) => ListTile(
-                autofocus: i == autofocusIndex,
-                title: Text(
-                  widget.dialogOptions?[e.key] ?? e.value,
-                  style: _kSettingsTitleTextStyle,
-                ),
-                trailing: selected ? const Icon(Icons.check) : null,
-                onTap: () {
-                  if (picked) return;
-                  picked = true;
-                  Navigator.pop(ctx, e.key);
-                },
-              ),
-            );
-          }).toList(),
-        ),
-      ),
+    final preview = SettingsPreviewScope.maybeOf(context);
+    final key = widget.preference.key;
+    final result = await showSettingsPicker<int>(
+      context,
+      title: widget.title,
+      values: widget.options.keys.toList(),
+      current: current,
+      labelOf: (v) => widget.dialogOptions?[v] ?? widget.options[v]!,
+      onTry: preview == null
+          ? null
+          : (value, index) => preview.tryValue(key, value, index: index),
     );
+    preview?.clearTry(key);
     _pickerOpen = false;
     if (!mounted || result == null) return;
     if (result != _binding.value) {
@@ -1275,12 +1534,17 @@ class TvFocusHighlight extends StatefulWidget {
   /// null keeps the shared settings margins.
   final EdgeInsetsGeometry? outerPadding;
 
+  /// Draws nothing until focused and then a plain fill with no border or
+  /// glow, for rows inside a picker dialog.
+  final bool quiet;
+
   const TvFocusHighlight({
     super.key,
     required this.builder,
     this.enabled = true,
     this.focusNode,
     this.outerPadding,
+    this.quiet = false,
   });
 
   @override
@@ -1309,7 +1573,7 @@ class _TvFocusHighlightState extends State<TvFocusHighlight> {
   void _onFocusChange(bool focused) {
     setState(() => _focused = focused);
     if (focused) {
-      _ensureFocusVisible(context);
+      ensureSettingsTileVisible(context);
     }
   }
 
@@ -1325,13 +1589,22 @@ class _TvFocusHighlightState extends State<TvFocusHighlight> {
       descendantsAreFocusable: widget.enabled,
       onFocusChange: _onFocusChange,
       child: Padding(
-        padding: widget.outerPadding ?? _settingsTileOuterPadding(context),
+        padding:
+            widget.outerPadding ??
+            (widget.quiet
+                ? const EdgeInsets.symmetric(vertical: 1)
+                : _settingsTileOuterPadding(context)),
         child: Opacity(
           opacity: widget.enabled ? 1.0 : 0.45,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 90),
             curve: Curves.easeOut,
-            decoration: _settingsTileDecoration(context, focused: focusVisible),
+            decoration: widget.quiet && settingsTileInvertsOnFocus
+                ? BoxDecoration(
+                    color: focusVisible ? AppColorScheme.buttonFocused : null,
+                    borderRadius: AppRadius.circular(12),
+                  )
+                : _settingsTileDecoration(context, focused: focusVisible),
             child: ListTileTheme.merge(
               textColor: highlighted
                   ? AppColors.black.withValues(alpha: 0.87)

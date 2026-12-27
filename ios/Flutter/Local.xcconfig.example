@@ -13,3 +13,12 @@ MOONFIN_DEVELOPMENT_TEAM = AltDevTeam
 
 // You won't be able to sign your own test build if you use the stock entitlements
 MOONFIN_ENTITLEMENTS = Runner/RunnerSideload.entitlements
+
+// Your team can't sign the stock App Group, so the widgets stay empty here.
+// To test them with a real library, copy MoonfinWidgets/MoonfinWidgets.entitlements
+// to Flutter/LocalWidgets.entitlements, put your own group ID in the copy and in
+// MOONFIN_WIDGET_APP_GROUP, and point both entitlement settings to
+// Flutter/LocalWidgets.entitlements. Use Xcode automatic signing to provision
+// the App Group for both the app and its widget extension.
+MOONFIN_WIDGET_APP_GROUP =
+MOONFIN_WIDGET_ENTITLEMENTS = Runner/RunnerSideload.entitlements

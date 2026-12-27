@@ -4,6 +4,7 @@ import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../detail_hold.dart';
 
 /// Arranges the Spotlight detail pieces for landscape (TV, desktop, any
 /// landscape device): full-bleed backdrop, a left hero column ending in the
@@ -46,37 +47,44 @@ class SpotlightLandscapeLayout extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         backdrop,
-        SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            controller: scrollController,
-            physics: PlatformDetection.isTV
-                ? const NeverScrollableScrollPhysics()
-                : const ScrollPhysics(),
-            padding: EdgeInsets.only(
-              top: (topInset - 12) / scale,
-              bottom: bottomContentInset(context),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(leftPadding, 10 / scale, 40, 0),
-                  child: SizedBox(
-                    width: heroWidth,
-                    child: hero,
+        DetailHold(
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              controller: scrollController,
+              physics: PlatformDetection.isTV
+                  ? const NeverScrollableScrollPhysics()
+                  : const ScrollPhysics(),
+              padding: EdgeInsets.only(
+                top: (topInset - 12) / scale,
+                bottom: bottomContentInset(context),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      leftPadding,
+                      10 / scale,
+                      40,
+                      0,
+                    ),
+                    child: SizedBox(
+                      width: heroWidth,
+                      child: hero,
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    leftPadding,
-                    20 / scale,
-                    40,
-                    40.0 / scale,
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      leftPadding,
+                      20 / scale,
+                      40,
+                      40.0 / scale,
+                    ),
+                    child: cards,
                   ),
-                  child: cards,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

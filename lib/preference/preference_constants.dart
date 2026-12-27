@@ -1,3 +1,5 @@
+import 'package:moonfin_design/moonfin_design.dart' show ThemeRegistry;
+
 enum SubtitleMode {
   flagged,
   always,
@@ -36,9 +38,13 @@ enum AudioPassthroughMode {
 /// - [iecPacker]: the app packs IEC 61937 itself and plays through an
 ///   ENCODING_IEC61937 track, bypassing buggy vendor packers. Under this mode
 ///   an eligible codec either rides the IEC path or decodes locally.
+/// - [iecTrueHd]: the app packs only TrueHD, every other codec takes the
+///   [platform] path. For devices whose HAL loses Atmos on raw TrueHD but
+///   can't play other IEC bitstreams.
 enum AudioPassthroughOutput {
   platform('platform'),
-  iecPacker('iec');
+  iecPacker('iec'),
+  iecTrueHd('iec-truehd');
 
   const AudioPassthroughOutput(this.wireName);
 
@@ -66,11 +72,26 @@ enum PlaybackEnginePreference {
   mpv,
 }
 
-/// Which player plays video on iPhone and iPad. Native is the player the
-/// Apple TV app uses.
+/// Which player plays video on iOS, Apple TV and macOS. Native is the one
+/// drawn by the system's own toolkit, flutter the one every platform has.
 enum ApplePlayerUi {
   flutter,
   native,
+}
+
+/// When Siri Remote clicks and swipes may seek on Apple TV. The stricter modes
+/// bring up hidden controls first, and pausedOnly also needs playback paused.
+enum AppleTvClickpadSeekMode {
+  always,
+  controlsVisible,
+  pausedOnly;
+
+  bool allowsSeek({required bool controlsVisible, required bool playing}) =>
+      switch (this) {
+        always => true,
+        AppleTvClickpadSeekMode.controlsVisible => controlsVisible,
+        pausedOnly => controlsVisible && !playing,
+      };
 }
 
 /// Where the play, skip and seek buttons sit on phones, tablets and desktop.
@@ -124,6 +145,20 @@ enum BottomNavbarStyle {
   strip,
 }
 
+/// How the top bar is drawn while [NavbarPosition.top] is in effect.
+enum TopNavbarStyle {
+  classic,
+  tabline,
+  atlas,
+}
+
+/// How the sidebar is drawn while [NavbarPosition.left] is in effect.
+enum SidebarStyle {
+  classic,
+  reel,
+  mosaic,
+}
+
 enum NextUpBehavior {
   extended,
   minimal,
@@ -143,7 +178,7 @@ enum PosterSize {
   final int portraitHeight;
   final int landscapeHeight;
 
-  /// Every size but Grandparents, which only the Classic home rows draw.
+  /// Every size but Grandparents, which only the home rows draw.
   static const gridValues = [small, medium, large, extraLarge];
 
   PosterSize get upToExtraLarge => this == grandparents ? extraLarge : this;
@@ -157,6 +192,10 @@ enum FavoritesViewStyle {
 enum HomeRowsStyle {
   v1,
   v2,
+  carousel;
+
+  /// Carousel rows are Modern rows with a details panel under the cards.
+  bool get usesModernCards => this != v1;
 }
 
 enum DesktopUiScale {
@@ -206,6 +245,9 @@ enum AutoHdrSwitchingBehavior {
   whenFullscreen,
   always,
 }
+
+/// What a Jellyfin user starts from Watch Parties. Synced as the plain name.
+enum WatchPartyServiceChoice { moonbase, syncplay }
 
 /// How phones and tablets are held while a game plays. [auto] follows the
 /// device, so the system rotation lock applies.
@@ -330,6 +372,8 @@ enum GlassSettledQuality { unset, minimal, standard, premium }
 enum OledMode { off, subtle, vivid }
 
 enum AppTheme {
+  /// Follows the active theme's focus border. Carried as `''` on the wire.
+  themeDefault(null),
   white(0xFFFFFFFF),
   black(0xFF000000),
   gray(0xFF808080),
@@ -347,8 +391,11 @@ enum AppTheme {
   neonPulseMagenta(0xFFFF2E92),
   eightBitGold(0xFFFFCD75);
 
-  const AppTheme(this.colorValue);
-  final int colorValue;
+  const AppTheme(this._colorValue);
+  final int? _colorValue;
+
+  int get colorValue =>
+      _colorValue ?? ThemeRegistry.active.borders.focusBorder.color.toARGB32();
 }
 
 enum VisualThemeId {
@@ -367,13 +414,36 @@ enum VisualThemeId {
 /// sectioned grid modals. [nouveau] is the full-screen layout, with every
 /// section stacked down the page rather than behind tabs or cards.
 /// [minimalist] strips the screen back to artwork, one play button and the
-/// episodes, and is what Kids Mode always shows. Stored per server and user.
+/// episodes, and is what Kids Mode always shows. [stage] leads with the poster,
+/// with play under it and the details beside it. [premiere] centers the title
+/// over a backdrop that fills the screen, with every section down the page
+/// under it. [quickLook] opens a drawer over the screen the title was picked
+/// on, with Modern a press away for the full page. [frost] floats the title in
+/// a glass window over a blurred copy of its art, with tabs under its buttons.
+/// [marquee] puts every part of the page behind a tab ringed with bulbs, over
+/// the title and a ticket-shaped Play button.
+/// Stored per server and user.
 enum DetailScreenStyle {
   classic,
   modern,
   spotlight,
   nouveau,
-  minimalist;
+  minimalist,
+  stage,
+  premiere,
+  quickLook,
+  frost,
+  marquee;
+}
+
+/// How an item's original title is shown when it differs from its localized
+/// title. Details screens support all four modes; libraries offer [off],
+/// [replace], and [parentheses]. Stored per server and user.
+enum OriginalTitleDisplay {
+  off,
+  replace,
+  subtitle,
+  parentheses;
 }
 
 /// Selectable header layout for the library browse screen.
@@ -413,11 +483,13 @@ enum MusicLibraryStyle {
   immersive;
 }
 
-/// Selectable algorithm source for similarity recommendation system.
+/// Selectable algorithm source for similarity recommendation system. Hybrid
+/// leads with the server's picks and tops them up from Moonfin's own.
 enum RecommendationSystemSource {
   local,
   server,
-  online;
+  online,
+  hybrid;
 }
 
 /// Default mobile (portrait phone) view for the Live TV guide: a Now/Next
@@ -549,7 +621,6 @@ enum HomeSectionType {
   imdbMostPopularMovies('imdb_most_popular_movies'),
   imdbMostPopularTvShows('imdb_most_popular_tv_shows'),
   imdbLowestRatedMovies('imdb_lowest_rated_movies'),
-  imdbTopEnglishMovies('imdb_top_english_movies'),
   tmdbPopularMovies('tmdb_popular_movies'),
   tmdbTopRatedMovies('tmdb_top_rated_movies'),
   tmdbNowPlayingMovies('tmdb_now_playing_movies'),
@@ -563,6 +634,28 @@ enum HomeSectionType {
   tmdbTrendingTvDaily('tmdb_trending_tv_daily'),
   tmdbTrendingTvWeekly('tmdb_trending_tv_weekly'),
   tmdbTrendingAllWeekly('tmdb_trending_all_weekly'),
+  mdblistWatchingNow('mdblist_watching_now'),
+  mdblistMostWatchedWeekMovies('mdblist_most_watched_week_movies'),
+  mdblistMostWatchedWeekShows('mdblist_most_watched_week_shows'),
+  mdblistMostWatchedYearMovies('mdblist_most_watched_year_movies'),
+  mdblistMostWatchedYearShows('mdblist_most_watched_year_shows'),
+  mdblistAnticipatedMovies('mdblist_anticipated_movies'),
+  mdblistAnticipatedShows('mdblist_anticipated_shows'),
+  mdblistStreamingChartsMovies('mdblist_streaming_charts_movies'),
+  mdblistStreamingChartsShows('mdblist_streaming_charts_shows'),
+  justwatchTopMovies('justwatch_top_movies'),
+  justwatchTopShows('justwatch_top_shows'),
+  tmdbTrendingAllDaily('tmdb_trending_all_daily'),
+  tmdbKoreanDramas('tmdb_korean_dramas'),
+  tmdbAnime('tmdb_anime'),
+  tmdbNewDigitalMovies('tmdb_new_digital_movies'),
+  tmdbHiddenGems('tmdb_hidden_gems'),
+  tmdbNetflix('tmdb_netflix'),
+  tmdbPrimeVideo('tmdb_prime_video'),
+  tmdbDisneyPlus('tmdb_disney_plus'),
+  tmdbHboMax('tmdb_hbo_max'),
+  tmdbAppleTv('tmdb_apple_tv'),
+  tmdbParamountPlus('tmdb_paramount_plus'),
   radarrCalendar('radarr_calendar'),
   sonarrCalendar('sonarr_calendar'),
   sinceYouWatched1('sinceyouwatched1'),
@@ -597,6 +690,157 @@ enum HomeSectionType {
     );
   }
 }
+
+/// The IMDb charts Moonbase serves, each asked for by its own serialized name.
+const imdbChartSections = [
+  HomeSectionType.imdbTop250Movies,
+  HomeSectionType.imdbTop250TvShows,
+  HomeSectionType.imdbMostPopularMovies,
+  HomeSectionType.imdbMostPopularTvShows,
+  HomeSectionType.imdbLowestRatedMovies,
+];
+
+/// The TMDB chart behind each TMDB section, as the path Moonbase asks TMDB for.
+const tmdbChartPaths = {
+  HomeSectionType.tmdbPopularMovies: 'movie/popular',
+  HomeSectionType.tmdbTopRatedMovies: 'movie/top_rated',
+  HomeSectionType.tmdbNowPlayingMovies: 'movie/now_playing',
+  HomeSectionType.tmdbUpcomingMovies: 'movie/upcoming',
+  HomeSectionType.tmdbPopularTv: 'tv/popular',
+  HomeSectionType.tmdbTopRatedTv: 'tv/top_rated',
+  HomeSectionType.tmdbAiringTodayTv: 'tv/airing_today',
+  HomeSectionType.tmdbOnTheAirTv: 'tv/on_the_air',
+  HomeSectionType.tmdbTrendingMovieDaily: 'trending/movie/day',
+  HomeSectionType.tmdbTrendingMovieWeekly: 'trending/movie/week',
+  HomeSectionType.tmdbTrendingTvDaily: 'trending/tv/day',
+  HomeSectionType.tmdbTrendingTvWeekly: 'trending/tv/week',
+  HomeSectionType.tmdbTrendingAllWeekly: 'trending/all/week',
+};
+
+/// A Home row Moonbase fills from an outside chart through its custom rows
+/// endpoint, asked for by [source], [type] and [params].
+class ExternalChart {
+  const ExternalChart(
+    this.title,
+    this.label,
+    this.source,
+    this.type, {
+    this.params = const {},
+    this.regional = false,
+  });
+
+  final String title;
+
+  /// Where the row comes from, shown under its name in the row picker.
+  final String label;
+  final String source;
+  final String type;
+  final Map<String, String> params;
+
+  /// Whether the chart depends on the viewer's country, which goes along as
+  /// the `region` param.
+  final bool regional;
+
+  /// Whether MDBList fills the row, so it needs an MDBList key rather than a
+  /// TMDB one.
+  bool get usesMdblist => source == 'mdblist' || source == 'justwatch';
+
+  /// Whether the row needs a Moonbase that announces `discoverChartsSupported`.
+  /// MDBList's official lists and plain TMDB charts work on any Moonbase.
+  bool get needsDiscoverCharts =>
+      source == 'justwatch' || source == 'tmdb_discover';
+}
+
+const _mdblistLabel = 'MDBList Lists';
+const _tmdbLabel = 'TMDB Lists';
+
+ExternalChart _official(String title, String list, String mediaType) =>
+    ExternalChart(
+      title,
+      _mdblistLabel,
+      'mdblist',
+      'list',
+      params: {'username': 'official', 'listname': list, 'mediatype': mediaType},
+    );
+
+ExternalChart _service(String name, String type) => ExternalChart(
+  'Popular on $name',
+  _tmdbLabel,
+  'tmdb_discover',
+  type,
+  regional: true,
+);
+
+/// The outside chart rows, by section.
+final externalCharts = <HomeSectionType, ExternalChart>{
+  HomeSectionType.mdblistMostWatchedWeekMovies:
+      _official('Most Watched Movies This Week', 'most-watched-week', 'movie'),
+  HomeSectionType.mdblistMostWatchedWeekShows:
+      _official('Most Watched Shows This Week', 'most-watched-week', 'show'),
+  HomeSectionType.mdblistMostWatchedYearMovies:
+      _official('Most Watched Movies This Year', 'most-watched', 'movie'),
+  HomeSectionType.mdblistMostWatchedYearShows:
+      _official('Most Watched Shows This Year', 'most-watched', 'show'),
+  HomeSectionType.mdblistAnticipatedMovies:
+      _official('Most Anticipated Movies', 'anticipated', 'movie'),
+  HomeSectionType.mdblistAnticipatedShows:
+      _official('Most Anticipated Shows', 'anticipated', 'show'),
+  HomeSectionType.mdblistStreamingChartsMovies:
+      _official('Streaming Chart Movies', 'streaming-charts', 'movie'),
+  HomeSectionType.mdblistStreamingChartsShows:
+      _official('Streaming Chart Shows', 'streaming-charts', 'show'),
+  HomeSectionType.justwatchTopMovies: const ExternalChart(
+    'Top Streaming Movies Today',
+    'JustWatch',
+    'justwatch',
+    'movie',
+    regional: true,
+  ),
+  HomeSectionType.justwatchTopShows: const ExternalChart(
+    'Top Streaming Shows Today',
+    'JustWatch',
+    'justwatch',
+    'show',
+    regional: true,
+  ),
+  HomeSectionType.tmdbTrendingAllDaily: const ExternalChart(
+    'Trending All (Daily)',
+    _tmdbLabel,
+    'tmdb_chart',
+    'trending/all/day',
+  ),
+  HomeSectionType.tmdbKoreanDramas: const ExternalChart(
+    'Korean Dramas',
+    _tmdbLabel,
+    'tmdb_discover',
+    'korean_dramas',
+  ),
+  HomeSectionType.tmdbAnime: const ExternalChart(
+    'Popular Anime',
+    _tmdbLabel,
+    'tmdb_discover',
+    'anime',
+  ),
+  HomeSectionType.tmdbNewDigitalMovies: const ExternalChart(
+    'New Digital Releases',
+    _tmdbLabel,
+    'tmdb_discover',
+    'new_digital_movies',
+    regional: true,
+  ),
+  HomeSectionType.tmdbHiddenGems: const ExternalChart(
+    'Hidden Gems',
+    _tmdbLabel,
+    'tmdb_discover',
+    'hidden_gems',
+  ),
+  HomeSectionType.tmdbNetflix: _service('Netflix', 'provider_netflix'),
+  HomeSectionType.tmdbPrimeVideo: _service('Prime Video', 'provider_prime_video'),
+  HomeSectionType.tmdbDisneyPlus: _service('Disney+', 'provider_disney_plus'),
+  HomeSectionType.tmdbHboMax: _service('HBO Max', 'provider_hbo_max'),
+  HomeSectionType.tmdbAppleTv: _service('Apple TV', 'provider_apple_tv'),
+  HomeSectionType.tmdbParamountPlus: _service('Paramount+', 'provider_paramount_plus'),
+};
 
 /// Every sort ends on SortName so items the server ranks equally keep a stable
 /// order between pages, which a bare key leaves to whatever the database
@@ -748,6 +992,23 @@ enum SortDirection {
   final String apiValue;
 }
 
+/// How a poster shows its Seerr status: [badge] is Seerr's own dot in a corner
+/// and [banner] runs the status across the top. Stored per server and user.
+enum SeerrBadgeStyle { badge, banner }
+
+enum ExternalRowSortBy {
+  none('Default (List Order)'),
+  name('Name'),
+  releaseDate('Release Date'),
+  rating('Rating'),
+  popularity('Popularity'),
+  shuffle('Shuffle');
+
+  const ExternalRowSortBy(this.displayName);
+
+  final String displayName;
+}
+
 enum PlayedStatusFilter {
   all,
   watched,
@@ -817,20 +1078,8 @@ enum FavoriteTypeFilter {
   musicAlbum,
   musicArtist,
   audio,
-  collection;
-
-  String get displayName => switch (this) {
-    all => 'All',
-    movie => 'Movies',
-    series => 'Series',
-    episode => 'Episodes',
-    person => 'People',
-    musicVideo => 'Music Videos',
-    musicAlbum => 'Albums',
-    musicArtist => 'Artists',
-    audio => 'Songs',
-    collection => 'Collections',
-  };
+  collection,
+  watchlist;
 
   List<String>? get itemTypes => switch (this) {
     all => null,
@@ -843,6 +1092,7 @@ enum FavoriteTypeFilter {
     musicArtist => ['MusicArtist'],
     audio => ['Audio'],
     collection => ['BoxSet'],
+    watchlist => null,
   };
 
   static FavoriteTypeFilter fromRowId(String id) {
@@ -1015,41 +1265,19 @@ enum ScreensaverTimeout {
 enum SinceYouWatchedSource {
   local,
   server,
-  online;
-
-  String get displayName => switch (this) {
-    SinceYouWatchedSource.local => 'Moonfin Recommends',
-    SinceYouWatchedSource.server => 'Jellyfin Recommends',
-    SinceYouWatchedSource.online => 'TMDb Similarity',
-  };
+  online,
 }
 
 enum SinceYouWatchedSourceType {
   movies,
   shows,
-  both;
-
-  String get displayName {
-    switch (this) {
-      case movies: return 'Movies';
-      case shows: return 'Shows';
-      case both: return 'Both';
-    }
-  }
+  both,
 }
 
 enum SinceYouWatchedSourceItem {
   recentlyWatched,
   favorites,
-  random;
-
-  String get displayName {
-    switch (this) {
-      case recentlyWatched: return 'Recently Watched';
-      case favorites: return 'Favorites';
-      case random: return 'Random';
-    }
-  }
+  random,
 }
 
 enum SinceYouWatchedNumRows {
@@ -1067,9 +1295,7 @@ enum SinceYouWatchedNumRows {
 
 enum RewatchSortBy {
   recentlyWatched,
-  random;
-
-  String get displayName => this == recentlyWatched ? 'Recently Watched' : 'Random';
+  random,
 }
 
 /// Which record dates a show in the recently released row of a TV library. A
@@ -1150,4 +1376,24 @@ enum ModernCardTransitionSpeed {
 
   const ModernCardTransitionSpeed(this.duration);
   final Duration duration;
+}
+
+/// What the Calendar button opens. The month grid sits behind both styles.
+enum CalendarStyle { agenda, countdown }
+
+enum CalendarWeekStart { locale, sunday, monday }
+
+/// [myShows] keeps episodes of series the user favorited or has watched.
+enum CalendarScope { everything, myShows }
+
+enum CalendarColorBy { type, status }
+
+enum CalendarImageType { poster, thumb }
+
+enum CalendarSelectAction { details, play }
+
+enum DateFormatSetting {
+  system,
+  monthDay,
+  dayMonth,
 }

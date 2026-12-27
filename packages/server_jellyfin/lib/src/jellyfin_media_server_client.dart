@@ -26,20 +26,27 @@ import 'api/jellyfin_admin_live_tv_api.dart';
 import 'api/jellyfin_admin_items_api.dart';
 import 'api/jellyfin_client_log_api.dart';
 import 'api/jellyfin_syncplay_api.dart';
+import 'jellyfin_language.dart';
 
 class JellyfinMediaServerClient extends MediaServerClient {
   final Dio _dio;
+  final String Function()? _acceptLanguage;
 
   @override
   final DeviceInfo deviceInfo;
 
   /// [interceptors] run after the client's own, so a test or a diagnostics
   /// harness sees each request as sent, auth header included.
+  ///
+  /// [acceptLanguage] gives the app's language tag, sent as `Accept-Language`
+  /// on GET requests so the server answers in that language.
   JellyfinMediaServerClient({
     required String baseUrl,
     required this.deviceInfo,
+    String Function()? acceptLanguage,
     List<Interceptor> interceptors = const [],
-  }) : _dio = Dio(BaseOptions(
+  }) : _acceptLanguage = acceptLanguage,
+       _dio = Dio(BaseOptions(
          baseUrl: baseUrl,
          followRedirects: false,
          // Only the connect. Waiting for a free slot happens before this
@@ -72,6 +79,17 @@ class JellyfinMediaServerClient extends MediaServerClient {
     return _progressPings % _progressPingLogInterval == 1;
   }
 
+  static String _clientErrorBody(Response<dynamic>? response) {
+    final status = response?.statusCode ?? 0;
+    final data = response?.data;
+    if (status < 400 || status >= 500 || (data is! String && data is! Map)) {
+      return '';
+    }
+    final text = '$data'.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (text.isEmpty) return '';
+    return ' ${text.length > 500 ? '${text.substring(0, 500)}...' : text}';
+  }
+
   void _setupInterceptors() {
     _dio.interceptors.add(redirectInterceptor(_dio));
     _dio.interceptors.add(InterceptorsWrapper(
@@ -81,6 +99,12 @@ class JellyfinMediaServerClient extends MediaServerClient {
           deviceInfo: deviceInfo,
           accessToken: _accessToken,
         );
+        final language = options.method == 'GET'
+            ? _acceptLanguage?.call()
+            : null;
+        if (language != null && language.isNotEmpty) {
+          options.headers['Accept-Language'] = jellyfinAcceptLanguage(language);
+        }
         if (!_isProgressPing(options.uri)) {
           ServerLog.network('→ ${options.method} ${options.uri}');
         }
@@ -98,7 +122,8 @@ class JellyfinMediaServerClient extends MediaServerClient {
       onError: (error, handler) {
         ServerLog.network(
           '✗ ${error.requestOptions.method} ${error.requestOptions.uri} '
-          '(${error.response?.statusCode ?? error.type.name})',
+          '(${error.response?.statusCode ?? error.type.name})'
+          '${_clientErrorBody(error.response)}',
           level: ServerLogLevel.error,
           error: error.message ?? error.toString(),
         );

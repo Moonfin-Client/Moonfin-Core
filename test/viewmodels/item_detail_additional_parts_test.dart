@@ -8,7 +8,7 @@ import 'package:moonfin/data/repositories/tmdb_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/preference/user_preferences.dart';
-import 'package:moonfin/ui/screens/detail/modern/modern_detail_content.dart';
+import 'package:moonfin/ui/screens/detail/detail_extras.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

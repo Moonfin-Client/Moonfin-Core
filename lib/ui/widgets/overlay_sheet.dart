@@ -23,6 +23,8 @@ class DialogBackSuppressor {
   /// that handles it would otherwise swallow the next real Back.
   static void newBackPress() => _count = 0;
 
+  static bool get hasPending => _count > 0;
+
   static bool consume() {
     if (_count > 0) {
       _count--;
@@ -39,10 +41,22 @@ class InlineBackInterceptor {
   InlineBackInterceptor._();
 
   static final List<bool Function()> _handlers = <bool Function()>[];
+  static final Map<bool Function(), bool Function()> _wouldHandle = {};
 
-  static void push(bool Function() onBack) => _handlers.add(onBack);
+  /// [wouldHandle] says, without side effects, whether [onBack] would take
+  /// Back right now; without it the handler counts as always taking it.
+  static void push(bool Function() onBack, {bool Function()? wouldHandle}) {
+    _handlers.add(onBack);
+    if (wouldHandle != null) _wouldHandle[onBack] = wouldHandle;
+  }
 
-  static void remove(bool Function() onBack) => _handlers.remove(onBack);
+  static void remove(bool Function() onBack) {
+    _handlers.remove(onBack);
+    _wouldHandle.remove(onBack);
+  }
+
+  static bool get wouldHandleBack =>
+      _handlers.any((h) => _wouldHandle[h]?.call() ?? true);
 
   static bool handleBack() {
     for (final handler in _handlers.reversed) {
@@ -84,6 +98,8 @@ void _safeRestoreFocus(FocusNode? node) {
 /// Use this everywhere [showDialog] is called from a TV-facing screen so
 /// keyboard/dpad focus returns to the originating widget instead of being
 /// lost to the route's default focus traversal.
+///
+/// [closeKeys] also close it, such as the remote button that opened it.
 Future<T?> showFocusRestoringDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -93,6 +109,7 @@ Future<T?> showFocusRestoringDialog<T>({
   bool useSafeArea = true,
   RouteSettings? routeSettings,
   String? barrierLabel,
+  Set<LogicalKeyboardKey> closeKeys = const {},
 }) {
   final previousFocus = FocusManager.instance.primaryFocus;
   return showAdaptiveDialog<T>(
@@ -101,6 +118,14 @@ Future<T?> showFocusRestoringDialog<T>({
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: (node, event) {
+        if (closeKeys.contains(event.logicalKey)) {
+          if (event is KeyDownEvent) Navigator.of(dialogContext).pop();
+          return KeyEventResult.handled;
+        }
+        // Left unhandled, Record reaches the media session, which pauses.
+        if (event.logicalKey == LogicalKeyboardKey.mediaRecord) {
+          return KeyEventResult.handled;
+        }
         if (!event.logicalKey.isBackKey) return KeyEventResult.ignored;
         if (event is KeyDownEvent) {
           // A focused text field owns backspace (it's editing, not "back");
@@ -112,7 +137,8 @@ Future<T?> showFocusRestoringDialog<T>({
             return KeyEventResult.ignored;
           }
           DialogBackSuppressor.markDismissed();
-          Navigator.of(dialogContext).pop();
+          // maybePop lets a busy dialog's PopScope keep it open.
+          Navigator.of(dialogContext).maybePop();
           return KeyEventResult.handled;
         }
         if (event is KeyUpEvent) {

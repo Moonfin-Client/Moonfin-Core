@@ -1,3 +1,4 @@
+import '../util/server_date.dart';
 import 'enums.dart';
 
 class PlaybackInfoRequest {
@@ -112,6 +113,13 @@ class PlaybackMediaSource {
   final int? defaultSubtitleStreamIndex;
   final List<String> transcodingReasons;
 
+  /// The file's length. Versions of one film that differ by more than a
+  /// minute are different cuts, not copies of the same one.
+  final int? runTimeTicks;
+
+  /// When the stream began, for a recording that's still being written.
+  final DateTime? wallClockStart;
+
   const PlaybackMediaSource({
     required this.id,
     this.name,
@@ -132,6 +140,8 @@ class PlaybackMediaSource {
     this.defaultAudioStreamIndex,
     this.defaultSubtitleStreamIndex,
     this.transcodingReasons = const [],
+    this.runTimeTicks,
+    this.wallClockStart,
   });
 
   factory PlaybackMediaSource.fromJson(Map<String, dynamic> json) =>
@@ -159,6 +169,8 @@ class PlaybackMediaSource {
             ? PlayMethod.fromServerString(json['PlayMethod'] as String?)
             : null,
         transcodingReasons: _parseTranscodingReasons(json),
+        runTimeTicks: (json['RunTimeTicks'] as num?)?.toInt(),
+        wallClockStart: parseServerDate(json['WallClockStart']),
       );
 
   /// Nothing probed and nothing to offer but a transcode, which is how an Emby
@@ -169,6 +181,43 @@ class PlaybackMediaSource {
       !supportsDirectPlay &&
       !supportsDirectStream &&
       (liveStreamId?.isEmpty ?? true);
+
+  /// How far apart two versions' lengths can be and still be copies of one cut.
+  static const sameCutTolerance = Duration(seconds: 60);
+
+  /// Picks the source to play from a PlaybackInfo answer.
+  ///
+  /// With no usable [preferredId] the first source is the server's own pick.
+  /// A later source only stands in for it when it is a copy of the same cut,
+  /// so a cut that has to transcode isn't swapped for another cut that
+  /// direct plays, which would resume the wrong film at the same timestamp.
+  static PlaybackMediaSource selectBest(
+    List<PlaybackMediaSource> sources, {
+    String? preferredId,
+  }) {
+    if (preferredId != null) {
+      final preferred = sources.where((s) => s.id == preferredId).firstOrNull;
+      if (preferred != null) return preferred;
+    }
+    final first = sources.first;
+    final firstTicks = first.runTimeTicks;
+    final toleranceTicks = sameCutTolerance.inMicroseconds * 10;
+    PlaybackMediaSource? directStream;
+    PlaybackMediaSource? transcode;
+    for (final s in sources) {
+      final ticks = s.runTimeTicks;
+      final sameCut =
+          identical(s, first) ||
+          firstTicks == null ||
+          ticks == null ||
+          (ticks - firstTicks).abs() <= toleranceTicks;
+      if (!sameCut) continue;
+      if (s.supportsDirectPlay) return s;
+      directStream ??= s.supportsDirectStream ? s : null;
+      transcode ??= s.supportsTranscoding ? s : null;
+    }
+    return directStream ?? transcode ?? first;
+  }
 
   static List<String> _parseTranscodingReasons(Map<String, dynamic> json) {
     // Jellyfin may return this as 'TranscodingReasons' or 'TranscodeReasons'.
@@ -193,6 +242,7 @@ class PlaybackStartReport {
   final String itemId;
   final String? mediaSourceId;
   final String? playSessionId;
+  final String? liveStreamId;
   final int? audioStreamIndex;
   final int? subtitleStreamIndex;
   final PlayMethod? playMethod;
@@ -202,6 +252,7 @@ class PlaybackStartReport {
     required this.itemId,
     this.mediaSourceId,
     this.playSessionId,
+    this.liveStreamId,
     this.audioStreamIndex,
     this.subtitleStreamIndex,
     this.playMethod,
@@ -212,6 +263,7 @@ class PlaybackStartReport {
         'ItemId': itemId,
         if (mediaSourceId != null) 'MediaSourceId': mediaSourceId,
         if (playSessionId != null) 'PlaySessionId': playSessionId,
+        if (liveStreamId != null) 'LiveStreamId': liveStreamId,
         if (audioStreamIndex != null) 'AudioStreamIndex': audioStreamIndex,
         if (subtitleStreamIndex != null)
           'SubtitleStreamIndex': subtitleStreamIndex,
@@ -224,6 +276,7 @@ class PlaybackProgressReport {
   final String itemId;
   final String? mediaSourceId;
   final String? playSessionId;
+  final String? liveStreamId;
   final int? audioStreamIndex;
   final int? subtitleStreamIndex;
   final int? positionTicks;
@@ -235,6 +288,7 @@ class PlaybackProgressReport {
     required this.itemId,
     this.mediaSourceId,
     this.playSessionId,
+    this.liveStreamId,
     this.audioStreamIndex,
     this.subtitleStreamIndex,
     this.positionTicks,
@@ -247,6 +301,7 @@ class PlaybackProgressReport {
         'ItemId': itemId,
         if (mediaSourceId != null) 'MediaSourceId': mediaSourceId,
         if (playSessionId != null) 'PlaySessionId': playSessionId,
+        if (liveStreamId != null) 'LiveStreamId': liveStreamId,
         if (audioStreamIndex != null) 'AudioStreamIndex': audioStreamIndex,
         if (subtitleStreamIndex != null) 'SubtitleStreamIndex': subtitleStreamIndex,
         if (positionTicks != null) 'PositionTicks': positionTicks,
@@ -260,6 +315,7 @@ class PlaybackStopReport {
   final String itemId;
   final String? mediaSourceId;
   final String? playSessionId;
+  final String? liveStreamId;
   final int? positionTicks;
 
   /// The item's length. Plex drops a position that comes without one.
@@ -269,6 +325,7 @@ class PlaybackStopReport {
     required this.itemId,
     this.mediaSourceId,
     this.playSessionId,
+    this.liveStreamId,
     this.positionTicks,
     this.runTimeTicks,
   });
@@ -277,6 +334,7 @@ class PlaybackStopReport {
         'ItemId': itemId,
         if (mediaSourceId != null) 'MediaSourceId': mediaSourceId,
         if (playSessionId != null) 'PlaySessionId': playSessionId,
+        if (liveStreamId != null) 'LiveStreamId': liveStreamId,
         if (positionTicks != null) 'PositionTicks': positionTicks,
         if (runTimeTicks != null) 'RunTimeTicks': runTimeTicks,
       };

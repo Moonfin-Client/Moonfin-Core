@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/platform_detection.dart';
 import '../adaptive/adaptive_dialog.dart';
 import '../overlay_sheet.dart';
 import 'clean_settings_typography.dart';
@@ -36,7 +37,11 @@ Future<Set<String>?> showMultiSelectDialog({
   final working = Set<String>.from(selected);
   return showFocusRestoringDialog<Set<String>>(
     context: context,
-    useRootNavigator: false,
+    // A phone's settings list sits under the live preview, too short for the
+    // buttons and the rows together, so the checklist opens over the screen.
+    useRootNavigator:
+        PlatformDetection.useMobileUi &&
+        !PlatformDetection.hasTabletSizedScreen(MediaQuery.sizeOf(context)),
     builder: (dialogContext) {
       var popped = false;
       final closeOnce = createDialogBackCloseHandler(dialogContext);
@@ -60,7 +65,14 @@ Future<Set<String>?> showMultiSelectDialog({
               return withCleanSettingsTypography(
                 builderContext,
                 AlertDialog.adaptive(
-                  title: Text(title),
+                  backgroundColor: settingsPickerBackground(builderContext),
+                  title: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   content: SizedBox(
                     width: double.maxFinite,
                     child: Column(
@@ -97,44 +109,50 @@ Future<Set<String>?> showMultiSelectDialog({
                             ),
                           ],
                         ),
+                        // The Apple alert sizes its content by its intrinsic
+                        // height, which a ListView can't report, so the rows
+                        // sit in a Column.
                         Flexible(
-                          child: ListView(
-                            shrinkWrap: true,
-                            children: orderedEntries.asMap().entries.map((
-                              entry,
-                            ) {
-                              final i = entry.key;
-                              final e = entry.value;
-                              final ticked = working.contains(e.key);
-                              final locked = full && !ticked;
-                              return TvFocusHighlight(
-                                builder: (ctx, focused) => CheckboxListTile(
-                                  autofocus: i == 0,
-                                  dense: true,
-                                  visualDensity: VisualDensity.compact,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 8.0,
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: orderedEntries.asMap().entries.map((
+                                entry,
+                              ) {
+                                final i = entry.key;
+                                final e = entry.value;
+                                final ticked = working.contains(e.key);
+                                final locked = full && !ticked;
+                                return TvFocusHighlight(
+                                  quiet: true,
+                                  builder: (ctx, focused) => CheckboxListTile(
+                                    autofocus: i == 0,
+                                    dense: true,
+                                    visualDensity: VisualDensity.compact,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 8.0,
+                                    ),
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    title: Opacity(
+                                      opacity: locked ? 0.4 : 1,
+                                      child: Text(e.value),
+                                    ),
+                                    value: ticked,
+                                    onChanged: (checked) {
+                                      if (checked == true && locked) return;
+                                      setDialogState(() {
+                                        if (checked == true) {
+                                          working.add(e.key);
+                                        } else {
+                                          working.remove(e.key);
+                                        }
+                                      });
+                                    },
                                   ),
-                                  controlAffinity:
-                                      ListTileControlAffinity.leading,
-                                  title: Opacity(
-                                    opacity: locked ? 0.4 : 1,
-                                    child: Text(e.value),
-                                  ),
-                                  value: ticked,
-                                  onChanged: (checked) {
-                                    if (checked == true && locked) return;
-                                    setDialogState(() {
-                                      if (checked == true) {
-                                        working.add(e.key);
-                                      } else {
-                                        working.remove(e.key);
-                                      }
-                                    });
-                                  },
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              }).toList(),
+                            ),
                           ),
                         ),
                       ],

@@ -1,10 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart'
-    show ImageType, MetadataRefreshMode, UserPolicy;
+    show ImageType, MetadataRefreshMode, UserConfiguration, UserPolicy;
 import 'package:server_plex/src/api/plex_admin_items_api.dart';
 import 'package:server_plex/src/api/plex_apis.dart';
 import 'package:server_plex/src/api/plex_items_api.dart';
 import 'package:server_plex/src/api/plex_trickplay_api.dart';
+import 'package:server_plex/src/plex_item_mapper.dart' show plexSectionPrefix;
 import 'package:test/test.dart';
 
 class _FakeServer extends Interceptor {
@@ -34,6 +35,13 @@ class _FakeServer extends Interceptor {
     );
   return (dio, requests);
 }
+
+Map<String, dynamic> _episode(String key, String title, [String? aired]) => {
+  'ratingKey': key,
+  'type': 'episode',
+  'title': title,
+  'originallyAvailableAt': ?aired,
+};
 
 void main() {
   test(
@@ -72,8 +80,264 @@ void main() {
     },
   );
 
+  group('grouping items into collections', () {
+    const listing = {
+      'totalSize': 140,
+      'Metadata': [
+        {'ratingKey': '9001', 'index': 501, 'type': 'collection'},
+        {'ratingKey': '9002', 'index': 502, 'type': 'collection'},
+      ],
+    };
+
+    Future<Map<String, dynamic>> browse(
+      PlexItemsApi api, {
+      String parentId = 'section-1',
+      List<String> types = const ['Movie', 'BoxSet'],
+      bool collapse = true,
+      int startIndex = 0,
+      List<String>? filters,
+      List<String>? genreIds,
+      String? searchTerm,
+      bool? isFavorite,
+      DateTime? minPremiereDate,
+    }) => api.getItems(
+      parentId: parentId,
+      includeItemTypes: types,
+      collapseBoxSetItems: collapse,
+      sortBy: 'SortName',
+      recursive: true,
+      startIndex: startIndex,
+      limit: 48,
+      filters: filters,
+      genreIds: genreIds,
+      searchTerm: searchTerm,
+      isFavorite: isFavorite,
+      minPremiereDate: minPremiereDate,
+    );
+
+    test('a library leaves out the titles in its collections', () async {
+      for (final (type, number) in [('Movie', 1), ('Series', 2)]) {
+        final (dio, requests) = _recordingDio(listing);
+
+        final result = await browse(PlexItemsApi(dio), types: [type, 'BoxSet']);
+
+        expect(requests, hasLength(2));
+        expect(requests.first.path, '/library/sections/1/all');
+        expect(requests.first.queryParameters, {'type': 18});
+        expect(requests.last.path, '/library/sections/1/all');
+        expect(requests.last.queryParameters, {
+          'type': '$number,18',
+          'sort': 'titleSort',
+          'collection!': '501,502',
+          'X-Plex-Container-Start': 0,
+          'X-Plex-Container-Size': 48,
+        });
+        expect(result['TotalRecordCount'], 140);
+      }
+    });
+
+    test('an ungrouped, filtered or searched library stays whole', () async {
+      final (dio, requests) = _recordingDio(listing);
+      final api = PlexItemsApi(dio);
+
+      await browse(api, collapse: false);
+      expect(requests.single.queryParameters, {
+        'type': '1,18',
+        'sort': 'titleSort',
+        'X-Plex-Container-Start': 0,
+        'X-Plex-Container-Size': 48,
+      });
+      await browse(api, types: ['Movie']);
+      await browse(api, filters: ['IsUnplayed']);
+      await browse(api, genreIds: ['genre-7']);
+      await browse(api, searchTerm: 'har');
+      await browse(api, isFavorite: true);
+      await browse(api, minPremiereDate: DateTime.utc(2026, 10, 4));
+
+      expect(requests, hasLength(7));
+      expect(
+        requests.any((r) => r.queryParameters.containsKey('collection!')),
+        isFalse,
+      );
+    });
+
+    test('no collections add no filter, and too many name the first', () async {
+      for (final (count, named) in [(0, null), (801, 800)]) {
+        final (dio, requests) = _recordingDio({
+          'Metadata': [
+            for (var i = 0; i < count; i++) {'index': i, 'type': 'collection'},
+          ],
+        });
+
+        await browse(PlexItemsApi(dio));
+
+        final filter = requests.last.queryParameters['collection!'] as String?;
+        expect(filter?.split(',').length, named);
+      }
+    });
+
+    test('later pages reuse the collections until the list restarts', () async {
+      final (dio, requests) = _recordingDio(listing);
+      final api = PlexItemsApi(dio);
+
+      await browse(api);
+      await browse(api, parentId: 'section-2');
+      await browse(api, startIndex: 48);
+      await browse(api, parentId: 'section-2', startIndex: 48);
+      expect(requests, hasLength(6));
+      expect(requests.last.queryParameters['collection!'], '501,502');
+
+      await browse(api);
+      expect(requests, hasLength(8));
+    });
+
+    test('a failed lookup fails the list and is asked again', () async {
+      var down = true;
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer(
+            (options, handler) => down
+                ? handler.reject(DioException(requestOptions: options))
+                : handler.resolve(
+                    Response(
+                      requestOptions: options,
+                      data: {'MediaContainer': listing},
+                    ),
+                  ),
+          ),
+        );
+      final api = PlexItemsApi(dio);
+
+      await expectLater(browse(api), throwsA(isA<DioException>()));
+      down = false;
+      expect((await browse(api))['Items'], hasLength(2));
+    });
+  });
+
+  group('folder view', () {
+    const listing = {
+      'Metadata': [
+        {'key': '/library/sections/2/folder?parent=571', 'title': 'Air'},
+        {'key': '/library/sections/2/folder?parent=572', 'title': 'Bay'},
+        {'ratingKey': '1715', 'type': 'movie', 'title': 'Cove'},
+        {'ratingKey': '1716', 'type': 'movie', 'title': 'Dune'},
+      ],
+    };
+
+    test('a library one level at a time lists its folders on disk', () async {
+      final (dio, requests) = _recordingDio(listing);
+      final api = PlexItemsApi(dio);
+
+      final all = await api.getItems(parentId: 'section-2', recursive: false);
+      expect(requests.single.path, '/library/sections/2/folder');
+      expect(requests.single.queryParameters, isEmpty);
+      expect(all['TotalRecordCount'], 4);
+      expect((all['Items'] as List).first, {
+        'Id': 'folder-2-571',
+        'Name': 'Air',
+        'Type': 'Folder',
+        'IsFolder': true,
+        'ParentId': 'section-2',
+        'ImageTags': <String, dynamic>{},
+      });
+
+      final folders = await api.getItems(
+        parentId: 'section-2',
+        recursive: false,
+        includeItemTypes: ['Folder', 'CollectionFolder'],
+      );
+      expect(
+        [for (final i in folders['Items'] as List) i['Id']],
+        ['folder-2-571', 'folder-2-572'],
+      );
+
+      final files = await api.getItems(
+        parentId: 'section-2',
+        recursive: false,
+        excludeItemTypes: ['Folder', 'CollectionFolder'],
+        startIndex: 1,
+        limit: 1,
+      );
+      expect(files['TotalRecordCount'], 2);
+      expect(files['StartIndex'], 1);
+      expect((files['Items'] as List).single['Name'], 'Dune');
+      expect(requests, hasLength(2));
+    });
+
+    test(
+      'a folder lists its own level and knows its name and parent',
+      () async {
+        final requests = <RequestOptions>[];
+        final dio = Dio()
+          ..interceptors.add(
+            _FakeServer((options, handler) {
+              requests.add(options);
+              final inAir = options.queryParameters['parent'] == '571';
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: {
+                    'MediaContainer': inAir
+                        ? {
+                            'Metadata': [
+                              {
+                                'key': '/library/sections/2/folder?parent=590',
+                                'title': 'Season 1',
+                              },
+                            ],
+                          }
+                        : listing,
+                  },
+                ),
+              );
+            }),
+          );
+        final api = PlexItemsApi(dio);
+
+        await api.getItems(parentId: 'section-2', recursive: false);
+        final inside = await api.getItems(parentId: 'folder-2-571');
+        expect(requests.last.path, '/library/sections/2/folder');
+        expect(requests.last.queryParameters, {'parent': '571'});
+        expect((inside['Items'] as List).single['Id'], 'folder-2-590');
+
+        final season = await api.getItem('folder-2-590');
+        expect(season['Name'], 'Season 1');
+        expect(season['ParentId'], 'folder-2-571');
+        final air = await api.getItem('folder-2-571');
+        expect(air['Name'], 'Air');
+        expect(air['ParentId'], 'section-2');
+        expect(requests, hasLength(2));
+      },
+    );
+
+    test('a folder not listed yet still leads back to its library', () async {
+      final (dio, requests) = _recordingDio({});
+
+      final folder = await PlexItemsApi(dio).getItem('folder-4-33806');
+      expect(folder['Type'], 'Folder');
+      expect(folder['ParentId'], 'section-4');
+      expect(requests, isEmpty);
+    });
+
+    test('a filtered folder answers with nothing', () async {
+      final (dio, requests) = _recordingDio(listing);
+
+      final result = await PlexItemsApi(dio).getItems(
+        parentId: 'section-2',
+        recursive: false,
+        filters: ['IsUnplayed'],
+      );
+      expect(result['Items'], isEmpty);
+      expect(requests, isEmpty);
+    });
+  });
+
   test('an album keeps Plex track order over a title sort', () async {
-    final (dio, requests) = _recordingDio(const {'Metadata': []});
+    final (dio, requests) = _recordingDio(const {
+      'Metadata': [
+        {'ratingKey': '1', 'type': 'track', 'title': 'One'},
+      ],
+    });
 
     await PlexItemsApi(dio).getItems(
       parentId: '22999',
@@ -82,6 +346,72 @@ void main() {
 
     expect(requests.single.path, '/library/metadata/22999/children');
     expect(requests.single.queryParameters.containsKey('sort'), isFalse);
+  });
+
+  test('a list asked for provider ids gets them', () async {
+    final (dio, requests) = _recordingDio({
+      'Metadata': [
+        {
+          'ratingKey': '7',
+          'type': 'movie',
+          'title': 'The Ledger of the Tides',
+          'Guid': [
+            {'id': 'tmdb://1005'},
+            {'id': 'imdb://tt9000002'},
+          ],
+        },
+      ],
+    });
+    final api = PlexItemsApi(dio);
+
+    final listed = await api.getItems(
+      parentId: 'section-1',
+      includeItemTypes: ['Movie'],
+      fields: 'SortName,ProviderIds',
+    );
+    await api.getItems(ids: ['7', '8'], fields: 'ProviderIds');
+    await api.getItems(parentId: 'section-1', includeItemTypes: ['Movie']);
+    await api.getItems(ids: ['7'], fields: 'UserData');
+
+    expect(requests[0].queryParameters['includeGuids'], 1);
+    expect(requests[1].path, '/library/metadata/7,8');
+    expect(requests[1].queryParameters['includeGuids'], 1);
+    expect(requests[2].queryParameters.containsKey('includeGuids'), isFalse);
+    expect(requests[3].queryParameters.containsKey('includeGuids'), isFalse);
+    final item = (listed['Items'] as List).single as Map;
+    expect(item['ProviderIds'], {'Tmdb': '1005', 'Imdb': 'tt9000002'});
+  });
+
+  test("a library's latest items get provider ids only when asked", () async {
+    final (dio, requests) = _recordingDio({
+      'Metadata': [
+        {
+          'ratingKey': '7',
+          'type': 'movie',
+          'title': 'The Ledger of the Tides',
+          'Guid': [
+            {'id': 'tmdb://1005'},
+          ],
+        },
+      ],
+    });
+    final api = PlexItemsApi(dio);
+
+    final latest = await api.getLatestItems(
+      parentId: 'section-1',
+      limit: 5,
+      fields: 'DateCreated,ProviderIds',
+    );
+    await api.getLatestItems(parentId: 'section-1', fields: 'DateCreated');
+    await api.getLatestItems(parentId: 'section-1');
+
+    expect(requests[0].path, '/library/sections/1/recentlyAdded');
+    expect(requests[0].queryParameters['includeGuids'], 1);
+    expect(requests[0].queryParameters['X-Plex-Container-Size'], 5);
+    expect(requests[1].queryParameters.containsKey('includeGuids'), isFalse);
+    expect(requests[2].queryParameters.containsKey('includeGuids'), isFalse);
+    final item = (latest['Items'] as List).single as Map;
+    expect(item['ProviderIds'], {'Tmdb': '1005'});
   });
 
   test('a search across libraries keeps only titles that match', () async {
@@ -137,7 +467,11 @@ void main() {
   });
 
   test('an artist lists its albums and all its tracks', () async {
-    final (dio, requests) = _recordingDio(const {'Metadata': []});
+    final (dio, requests) = _recordingDio(const {
+      'Metadata': [
+        {'ratingKey': '1', 'type': 'album', 'title': 'One'},
+      ],
+    });
     final api = PlexItemsApi(dio);
 
     await api.getItems(
@@ -321,6 +655,7 @@ void main() {
       expect(user.id, 'account');
       expect(user.policy?.enableContentDownloading, allowSync);
       expect(user.policy?.enableAllFolders, isTrue);
+      expect(user.policy?.enableLiveTvManagement, isTrue);
     }
   });
 
@@ -387,6 +722,82 @@ void main() {
           401,
         ),
       ),
+    );
+  });
+
+  test('the user configuration is saved to the store and read back by user, '
+      'with Plex defaults until one is saved', () async {
+    final saved = <String, Map<String, dynamic>>{};
+    final PlexUserConfigurationStore store = (
+      read: (userId) => saved[userId],
+      write: (userId, json) async => saved[userId] = json,
+    );
+    final (dio, requests) = _recordingDio(const {});
+    var userId = 'owner';
+    final api = PlexUsersApi(dio, () => userId, (_) {}, configStore: store);
+
+    expect((await api.getUserConfiguration()).hidePlayedInLatest, isFalse);
+    await api.updateUserConfiguration(
+      const UserConfiguration(
+        orderedViews: ['plex-section-2', 'plex-section-1'],
+        myMediaExcludes: ['plex-section-3'],
+      ),
+    );
+    final config = await api.getUserConfiguration();
+    expect(config.orderedViews, ['plex-section-2', 'plex-section-1']);
+    expect(config.myMediaExcludes, ['plex-section-3']);
+
+    userId = 'home-member';
+    expect((await api.getUserConfiguration()).orderedViews, isEmpty);
+    expect(requests, isEmpty);
+  });
+
+  test('views follow the saved order, with the rest after in server order, '
+      'and leave out hidden libraries unless asked', () async {
+    final (dio, _) = _recordingDio({
+      'Directory': [
+        {'key': '1', 'title': 'Movies', 'type': 'movie'},
+        {'key': '2', 'title': 'TV Shows', 'type': 'show'},
+        {'key': '3', 'title': 'Docs', 'type': 'movie'},
+      ],
+    });
+    Future<List<Object?>> idsFor(
+      List<String> order, {
+      List<String> hidden = const [],
+      bool includeHidden = false,
+    }) async {
+      final response = await PlexUserViewsApi(
+        dio,
+        () async =>
+            UserConfiguration(orderedViews: order, myMediaExcludes: hidden),
+      ).getUserViews(includeHidden: includeHidden);
+      return [for (final view in response['Items'] as List) view['Id']];
+    }
+
+    expect(await idsFor(const []), [
+      '${plexSectionPrefix}1',
+      '${plexSectionPrefix}2',
+      '${plexSectionPrefix}3',
+      'plex-playlists',
+      'livetv',
+    ]);
+    expect(await idsFor(['livetv', '${plexSectionPrefix}3']), [
+      'livetv',
+      '${plexSectionPrefix}3',
+      '${plexSectionPrefix}1',
+      '${plexSectionPrefix}2',
+      'plex-playlists',
+    ]);
+    final hidden = ['${plexSectionPrefix}2'];
+    expect(await idsFor(const [], hidden: hidden), [
+      '${plexSectionPrefix}1',
+      '${plexSectionPrefix}3',
+      'plex-playlists',
+      'livetv',
+    ]);
+    expect(
+      await idsFor(const [], hidden: hidden, includeHidden: true),
+      hasLength(5),
     );
   });
 
@@ -785,6 +1196,305 @@ void main() {
     });
   });
 
+  group("a collection's items", () {
+    // Answers the way Plex does: nothing under metadata for a smart
+    // collection, no leaves for any collection, and a 404 for anything else
+    // asked for as one.
+    late Map<String, List<Map<String, dynamic>>> lists;
+    (PlexItemsApi, List<RequestOptions>) server() {
+      final requests = <RequestOptions>[];
+      const smart = [
+        {'ratingKey': '1', 'type': 'movie', 'title': 'Alien', 'viewCount': 1},
+        {'ratingKey': '20', 'type': 'show', 'title': 'Andor'},
+        {'ratingKey': '30', 'type': 'season', 'title': 'Season 1'},
+        {'ratingKey': '2', 'type': 'movie', 'title': 'Zodiac'},
+      ];
+      lists = {
+        '/library/metadata/10': const [
+          {
+            'ratingKey': '10',
+            'type': 'collection',
+            'title': 'Smart Picks',
+            'smart': '1',
+          },
+        ],
+        '/library/metadata/10/children': const [],
+        '/library/metadata/10/allLeaves': const [],
+        '/library/collections/10/children': smart,
+        '/library/metadata/11': const [
+          {'ratingKey': '11', 'type': 'collection', 'title': 'Manual Picks'},
+        ],
+        '/library/metadata/11/children': [smart.first],
+        '/library/metadata/11/allLeaves': const [],
+        '/library/collections/11/children': [smart.first],
+        '/library/metadata/12/allLeaves': const [],
+        '/library/collections/12/children': const [
+          {'ratingKey': '50', 'type': 'artist', 'title': 'Daft Punk'},
+          {'ratingKey': '60', 'type': 'album', 'title': 'Discovery'},
+        ],
+        '/library/metadata/20/allLeaves': [
+          _episode('21', 'Kassa'),
+          {..._episode('22', 'Reckoning'), 'viewCount': 1},
+        ],
+        '/library/metadata/30/children': [_episode('31', 'Pilot')],
+        '/library/metadata/40/children': const [],
+        '/library/metadata/40/allLeaves': const [],
+        '/library/metadata/50/allLeaves': const [
+          {'ratingKey': '51', 'type': 'track', 'title': 'Around the World'},
+        ],
+        '/library/metadata/60/children': const [
+          {'ratingKey': '61', 'type': 'track', 'title': 'One More Time'},
+        ],
+      };
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, handler) {
+            requests.add(options);
+            final list = lists[options.path];
+            if (list == null) {
+              handler.reject(
+                DioException.badResponse(
+                  statusCode: 404,
+                  requestOptions: options,
+                  response: Response(
+                    requestOptions: options,
+                    statusCode: 404,
+                  ),
+                ),
+              );
+              return;
+            }
+            final start =
+                options.queryParameters['X-Plex-Container-Start'] as int?;
+            final size =
+                options.queryParameters['X-Plex-Container-Size'] as int?;
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {
+                  'MediaContainer': {
+                    if (size != null) 'totalSize': list.length,
+                    'Metadata': list
+                        .skip(start ?? 0)
+                        .take(size ?? list.length)
+                        .toList(),
+                  },
+                },
+              ),
+            );
+          }),
+        );
+      return (PlexItemsApi(dio), requests);
+    }
+
+    List<Object?> names(Map<String, dynamic> result) => [
+      for (final item in result['Items'] as List) (item as Map)['Name'],
+    ];
+    List<String> paths(List<RequestOptions> requests) => [
+      for (final request in requests) request.path,
+    ];
+    const playable = ['Episode', 'Movie', 'Video', 'Audio'];
+
+    test('a smart one is read as a collection on each page', () async {
+      final (api, requests) = server();
+
+      final first = await api.getItems(parentId: '10', startIndex: 0, limit: 3);
+      expect(names(first), ['Alien', 'Andor', 'Season 1']);
+      expect(first['TotalRecordCount'], 4);
+
+      final next = await api.getItems(parentId: '10', startIndex: 3, limit: 3);
+      expect(names(next), ['Zodiac']);
+      expect(next['TotalRecordCount'], 4);
+      expect(paths(requests), [
+        '/library/metadata/10/children',
+        '/library/collections/10/children',
+        '/library/metadata/10/children',
+        '/library/collections/10/children',
+      ]);
+    });
+
+    test('a regular one takes one request, past its end too', () async {
+      final (api, requests) = server();
+
+      expect(names(await api.getItems(parentId: '11')), ['Alien']);
+      final past = await api.getItems(parentId: '11', startIndex: 5, limit: 5);
+      expect(names(past), isEmpty);
+      expect(paths(requests), [
+        '/library/metadata/11/children',
+        '/library/metadata/11/children',
+      ]);
+    });
+
+    test('an empty item that is no collection stays empty', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(parentId: '40');
+
+      expect(result['Items'], isEmpty);
+      expect(result['TotalRecordCount'], 0);
+    });
+
+    test('playable items open its shows and seasons in order', () async {
+      final (api, requests) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+
+      expect(names(result), ['Alien', 'Kassa', 'Reckoning', 'Pilot', 'Zodiac']);
+      expect(result['TotalRecordCount'], 5);
+      expect(paths(requests), [
+        '/library/metadata/10/allLeaves',
+        '/library/collections/10/children',
+        '/library/metadata/20/allLeaves',
+        '/library/metadata/30/children',
+      ]);
+    });
+
+    test('playable items open its artists and albums too', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '12',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+
+      expect(names(result), ['Around the World', 'One More Time']);
+      expect(result['TotalRecordCount'], 2);
+    });
+
+    test('playable items are paged after they are opened', () async {
+      final (api, requests) = server();
+
+      final page = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+        startIndex: 1,
+        limit: 2,
+      );
+
+      expect(names(page), ['Kassa', 'Reckoning']);
+      expect(page['StartIndex'], 1);
+      expect(page['TotalRecordCount'], 5);
+      final collectionRequest = requests.firstWhere(
+        (r) => r.path == '/library/collections/10/children',
+      );
+      expect(
+        collectionRequest.queryParameters,
+        isNot(contains('X-Plex-Container-Size')),
+      );
+    });
+
+    test('watched playable items are left out when asked', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+        filters: ['IsUnplayed'],
+      );
+
+      expect(names(result), ['Kassa', 'Pilot', 'Zodiac']);
+      expect(result['TotalRecordCount'], 3);
+    });
+
+    test('episodes alone make no collection request', () async {
+      final (api, requests) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: ['Episode'],
+        limit: 2,
+      );
+
+      expect(result['Items'], isEmpty);
+      expect(result['TotalRecordCount'], 0);
+      expect(paths(requests), ['/library/metadata/10/allLeaves']);
+    });
+
+    test('playable items of a non collection stay empty', () async {
+      final (api, requests) = server();
+
+      final result = await api.getItems(
+        parentId: '40',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+
+      expect(result['Items'], isEmpty);
+      expect(result['TotalRecordCount'], 0);
+      expect(paths(requests), [
+        '/library/metadata/40/allLeaves',
+        '/library/collections/40/children',
+      ]);
+    });
+
+    test("an error reading a show's episodes surfaces", () async {
+      final (api, _) = server();
+      lists.remove('/library/metadata/20/allLeaves');
+
+      await expectLater(
+        api.getItems(
+          parentId: '10',
+          recursive: true,
+          includeItemTypes: playable,
+        ),
+        throwsA(isA<DioException>()),
+      );
+    });
+
+    test('a filtered read makes no collection request', () async {
+      final (api, requests) = server();
+
+      final byYear = await api.getItems(parentId: '10', years: [1800]);
+      final played = await api.getItems(parentId: '10', filters: ['IsPlayed']);
+      final playedLeaves = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+        filters: ['IsPlayed'],
+      );
+
+      expect(byYear['Items'], isEmpty);
+      expect(played['Items'], isEmpty);
+      expect(playedLeaves['Items'], isEmpty);
+      expect(paths(requests), [
+        '/library/metadata/10/children',
+        '/library/metadata/10/children',
+        '/library/metadata/10/allLeaves',
+      ]);
+    });
+
+    test('watched ones are left out when asked, before paging', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        filters: ['IsUnplayed'],
+        limit: 2,
+      );
+
+      expect(names(result), ['Andor', 'Season 1']);
+      expect(result['TotalRecordCount'], 3);
+    });
+
+    test('a smart collection detail item carries the smart flag', () async {
+      final (api, _) = server();
+
+      final smartDetail = await api.getItem('10');
+      final manualDetail = await api.getItem('11');
+
+      expect(smartDetail['IsSmart'], isTrue);
+      expect(manualDetail, isNot(contains('IsSmart')));
+    });
+  });
+
   group('playlists and collections', () {
     (PlexItemsApi, List<RequestOptions>) server() {
       final requests = <RequestOptions>[];
@@ -944,6 +1654,58 @@ void main() {
 
     expect(requests, isEmpty);
     expect(result['Items'], isEmpty);
+  });
+
+  test("a show's episodes since a date are read whole, then filtered and "
+      'paged', () async {
+    final (dio, requests) = _recordingDio({
+      'Metadata': [
+        _episode('1', 'Old', '2020-01-01'),
+        _episode('2', 'New', '2026-10-20'),
+        _episode('3', 'Newer', '2026-10-27'),
+        _episode('4', 'Undated'),
+      ],
+    });
+
+    final result = await PlexItemsApi(dio).getItems(
+      parentId: '17098',
+      includeItemTypes: ['Episode'],
+      recursive: true,
+      minPremiereDate: DateTime.utc(2026, 10, 4),
+      limit: 1,
+    );
+
+    final request = requests.single;
+    expect(request.path, '/library/metadata/17098/allLeaves');
+    expect(request.queryParameters, isNot(contains('X-Plex-Container-Size')));
+    expect((result['Items'] as List).map((item) => item['Name']), ['New']);
+    expect(result['TotalRecordCount'], 2);
+  });
+
+  test("a library's recent episodes keep Plex's paging and sort", () async {
+    final (dio, requests) = _recordingDio({
+      'totalSize': 900,
+      'Metadata': [
+        _episode('3', 'Newer', '2026-10-27'),
+        _episode('1', 'Old', '2020-01-01'),
+      ],
+    });
+
+    final result = await PlexItemsApi(dio).getItems(
+      parentId: 'section-2',
+      includeItemTypes: ['Episode'],
+      sortBy: 'PremiereDate',
+      sortOrder: 'Descending',
+      recursive: true,
+      minPremiereDate: DateTime.utc(2026, 10, 4),
+      limit: 300,
+    );
+
+    final request = requests.single;
+    expect(request.path, '/library/sections/2/all');
+    expect(request.queryParameters['sort'], 'originallyAvailableAt:desc');
+    expect(request.queryParameters['X-Plex-Container-Size'], 300);
+    expect((result['Items'] as List).map((item) => item['Name']), ['Newer']);
   });
 
   test('a season lists its episodes and a series all of them', () async {

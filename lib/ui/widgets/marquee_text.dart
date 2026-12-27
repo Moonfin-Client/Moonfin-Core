@@ -1,13 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Shared speed for the long-form program descriptions in Live TV.
-const double kLiveTvDescriptionMarqueeMillisPerPixel = 55.0;
+import 'bidi_text.dart';
 
-/// Speed for the program description in the quick channel changer overlay,
-/// half as fast as [kLiveTvDescriptionMarqueeMillisPerPixel].
-const double kChannelCarouselDescriptionMarqueeMillisPerPixel = 110.0;
+// About the pace subtitle guidelines allow, slow enough to read from across
+// the room.
+const double _readingCharsPerSecond = 17;
 
 class MarqueeText extends StatefulWidget {
   final String text;
@@ -15,8 +15,9 @@ class MarqueeText extends StatefulWidget {
 
   /// The number of lines visible before an overflowing value scrolls. The
   /// default is the original horizontal one-line marquee. Values above one
-  /// use the same pause/repeat timing to scroll vertically through wrapped
-  /// text, keeping the full visible line budget available to the caller.
+  /// scroll vertically through wrapped text at reading pace, holding the first
+  /// lines long enough to read them and stopping on the last one. In that mode
+  /// [millisPerPixel] is ignored and [pauseDurationMs] is the shortest hold.
   final int maxLines;
 
   /// Optional rich content rendered in place of [text], so one scrolling line
@@ -30,6 +31,10 @@ class MarqueeText extends StatefulWidget {
   final double millisPerPixel;
   final double gap;
   final int pauseDurationMs;
+
+  /// How many times the text runs through before it rests at the start, or
+  /// null to keep going for as long as it's shown.
+  final int? maxPasses;
   final bool showDotSeparator;
   final double dotSize;
   final TextAlign textAlign;
@@ -45,6 +50,7 @@ class MarqueeText extends StatefulWidget {
     this.millisPerPixel = 50,
     this.gap = 16.0,
     this.pauseDurationMs = 1500,
+    this.maxPasses,
     this.showDotSeparator = true,
     this.dotSize = 4.0,
     this.textAlign = TextAlign.start,
@@ -59,12 +65,12 @@ class _MarqueeTextState extends State<MarqueeText>
   late final ScrollController _controller;
   late final AnimationController _anim;
   Timer? _pauseTimer;
-  double _lastTextWidth = 0.0;
+  double _scrollExtent = 0.0;
+  int _holdMs = 0;
+  int _endHoldMs = 0;
   bool _overflows = false;
+  int _passes = 0;
   _MarqueeGroupState? _group;
-
-  double get _endOffset =>
-      widget.maxLines > 1 ? _lastTextWidth : _lastTextWidth + widget.gap;
 
   /// What gets painted and measured, the spans when given, otherwise [text].
   TextSpan get _span => widget.spans != null
@@ -137,36 +143,49 @@ class _MarqueeTextState extends State<MarqueeText>
       _pauseTimer = null;
       _anim.stop();
       _anim.value = 0.0;
+      _passes = 0;
     }
   }
 
   void _onTick() {
     if (_controller.hasClients) {
-      _controller.jumpTo(_anim.value * _endOffset);
+      _controller.jumpTo(_anim.value * _scrollExtent);
     }
   }
 
   void _onAnimationStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
+    if (widget.maxLines > 1) {
+      _pauseTimer = Timer(Duration(milliseconds: _endHoldMs), () {
+        _pauseTimer = null;
+        if (mounted) _restart();
+      });
+    } else {
+      _restart();
+    }
+  }
+
+  void _restart() {
     if (_controller.hasClients) _controller.jumpTo(0);
     _anim.value = 0;
+    _passes++;
     _scheduleScroll();
   }
 
   void _scheduleScroll() {
     if (!_overflows || _pauseTimer != null || _anim.isAnimating) return;
-    _pauseTimer = Timer(Duration(milliseconds: widget.pauseDurationMs), () {
+    final maxPasses = widget.maxPasses;
+    if (maxPasses != null && _passes >= maxPasses) return;
+    _pauseTimer = Timer(Duration(milliseconds: _holdMs), () {
       _pauseTimer = null;
       if (mounted && _overflows) _anim.forward(from: 0);
     });
   }
 
-  void _updateAnimation(double textWidth, double parentWidth) {
+  void _updateAnimation(double textExtent, double parentExtent) {
     if (!mounted) return;
 
-    _lastTextWidth = textWidth;
-
-    _overflows = textWidth > parentWidth;
+    _overflows = textExtent > parentExtent;
     if (!_overflows) {
       _pauseTimer?.cancel();
       _pauseTimer = null;
@@ -179,10 +198,31 @@ class _MarqueeTextState extends State<MarqueeText>
       return;
     }
 
-    if (!_anim.isAnimating && _controller.hasClients) {
+    // A pending hold may be the one on the last lines, which a rebuild
+    // mustn't cut short.
+    if (!_anim.isAnimating && _pauseTimer == null && _controller.hasClients) {
       _controller.jumpTo(0);
     }
-    final scrollDurationMs = (_endOffset * widget.millisPerPixel).toInt();
+    final int scrollDurationMs;
+    if (widget.maxLines > 1) {
+      // One pixel down brings in a whole line of words, so the pace and the
+      // holds come from reading time rather than from distance.
+      _scrollExtent = textExtent - parentExtent;
+      final msPerChar = 1000 / _readingCharsPerSecond;
+      final chars = widget.text.length;
+      final visibleMs = chars * parentExtent / textExtent * msPerChar;
+      scrollDurationMs = (chars * _scrollExtent / textExtent * msPerChar)
+          .round();
+      _holdMs = math.max(widget.pauseDurationMs, visibleMs.round());
+      _endHoldMs = math.max(
+        widget.pauseDurationMs,
+        (visibleMs / widget.maxLines).round(),
+      );
+    } else {
+      _scrollExtent = textExtent + widget.gap;
+      scrollDurationMs = (_scrollExtent * widget.millisPerPixel).toInt();
+      _holdMs = widget.pauseDurationMs;
+    }
     final newDuration = Duration(milliseconds: scrollDurationMs);
 
     if (_anim.duration != newDuration) {
@@ -192,7 +232,17 @@ class _MarqueeTextState extends State<MarqueeText>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Directionality(
+    textDirection: textDirectionOf(widget.text),
+    child: _marquee(
+      screenTextAlign(
+        widget.textAlign,
+        Directionality.maybeOf(context) ?? TextDirection.ltr,
+      ),
+    ),
+  );
+
+  Widget _marquee(TextAlign textAlign) {
     final span = _span;
 
     return LayoutBuilder(
@@ -239,13 +289,13 @@ class _MarqueeTextState extends State<MarqueeText>
                       style: widget.style,
                       maxLines: widget.maxLines,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: widget.textAlign,
+                      textAlign: textAlign,
                     )
                   : Text.rich(
                       span,
                       maxLines: widget.maxLines,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: widget.textAlign,
+                      textAlign: textAlign,
                     ),
             );
           }
@@ -259,7 +309,7 @@ class _MarqueeTextState extends State<MarqueeText>
               physics: const NeverScrollableScrollPhysics(),
               child: SizedBox(
                 width: parentWidth.isFinite ? parentWidth : null,
-                child: Text.rich(span, textAlign: widget.textAlign),
+                child: Text.rich(span, textAlign: textAlign),
               ),
             ),
           );
@@ -286,7 +336,7 @@ class _MarqueeTextState extends State<MarqueeText>
               span,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textAlign: widget.textAlign,
+              textAlign: textAlign,
             );
           }
           // The first copy is padded to the group's period so every line
@@ -323,13 +373,13 @@ class _MarqueeTextState extends State<MarqueeText>
                   style: widget.style,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: widget.textAlign,
+                  textAlign: textAlign,
                 )
               : Text.rich(
                   span,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: widget.textAlign,
+                  textAlign: textAlign,
                 );
         }
 

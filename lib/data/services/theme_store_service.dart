@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Color;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,20 +16,44 @@ class ThemeStoreCatalogEntry {
   final String? description;
   final String file;
 
+  /// Background, surface, accent and focus colors from `index-v2.json`.
+  /// Empty for a version 1 catalog.
+  final List<Color> swatch;
+
   const ThemeStoreCatalogEntry({
     required this.id,
     required this.displayName,
     this.description,
     required this.file,
+    this.swatch = const [],
   });
+
+  factory ThemeStoreCatalogEntry.fromJson(Map<dynamic, dynamic> entry) {
+    final swatch = entry['swatch'];
+    return ThemeStoreCatalogEntry(
+      id: entry['id']?.toString() ?? '',
+      displayName:
+          entry['displayName']?.toString() ?? entry['id']?.toString() ?? '',
+      description: entry['description']?.toString(),
+      file: entry['file']?.toString() ?? '',
+      swatch: swatch is Map
+          ? [
+              for (final key in const ['background', 'surface', 'accent', 'focus'])
+                ?tryParseThemeColor(swatch[key]),
+            ]
+          : const [],
+    );
+  }
 }
 
 /// Fetches the community theme catalog from the Moonfin Themes repo and keeps
 /// saved themes apart from the server themes that plugin sync rewrites.
 class ThemeStoreService {
-  ThemeStoreService(this._storagePaths);
+  ThemeStoreService(this._storagePaths, {@visibleForTesting Dio? dio})
+    : _http = dio ?? _dio;
 
   final StoragePathService _storagePaths;
+  final Dio _http;
 
   static const String _baseUrl =
       'https://raw.githubusercontent.com/Moonfin-Client/Themes/main/';
@@ -40,32 +66,78 @@ class ThemeStoreService {
     ),
   );
 
+  /// A catalog file is a theme in the catalog's own folders, so a stray path
+  /// can't point the app anywhere else on the host.
+  static final _catalogFile = RegExp(r'^(themes|v1)/[a-z0-9_-]+\.theme\.json$');
+
+  /// Reads `index-v2.json`, or `index.json` when the catalog has no v2 index.
   Future<List<ThemeStoreCatalogEntry>> fetchCatalog() async {
-    final response = await _dio.get<String>('${_baseUrl}index.json');
+    try {
+      return await _fetchIndex('index-v2.json');
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 404) rethrow;
+      return _fetchIndex('index.json');
+    }
+  }
+
+  Future<List<ThemeStoreCatalogEntry>> _fetchIndex(String name) async {
+    final response = await _http.get<String>('$_baseUrl$name');
     final decoded = jsonDecode(response.data ?? '{}');
     final themes = decoded is Map ? decoded['themes'] : null;
     if (themes is! List) return const [];
     return themes
         .whereType<Map>()
-        .map(
-          (entry) => ThemeStoreCatalogEntry(
-            id: entry['id']?.toString() ?? '',
-            displayName:
-                entry['displayName']?.toString() ?? entry['id']?.toString() ?? '',
-            description: entry['description']?.toString(),
-            file: entry['file']?.toString() ?? '',
-          ),
-        )
-        .where((e) => e.id.isNotEmpty && e.file.isNotEmpty)
+        .map(ThemeStoreCatalogEntry.fromJson)
+        .where((e) => e.id.isNotEmpty && _catalogFile.hasMatch(e.file))
         .toList();
   }
 
-  /// Fetches and validates a theme. Throws [ThemeSpecParseException] on a
-  /// malformed theme.
+  /// Fetches and validates a theme. Throws [ThemeSpecParseException] or
+  /// [FormatException] on a malformed theme and [DioException] when the
+  /// catalog can't be reached.
   Future<ThemeSpec> fetchThemeSpec(String file) async {
-    final response = await _dio.get<String>('$_baseUrl$file');
+    final response = await _http.get<String>('$_baseUrl$file');
     final decoded = jsonDecode(response.data ?? '');
-    return ThemeSpec.fromJson(Map<String, dynamic>.from(decoded as Map));
+    if (decoded is! Map) {
+      throw const ThemeSpecParseException('Theme must be a JSON object.');
+    }
+    return ThemeSpec.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  /// Saves the catalog theme with [id], for a pick made on another device.
+  /// Returns false when the catalog has no such theme. Throws when the
+  /// catalog can't be reached.
+  Future<bool> saveCatalogTheme(String id) async {
+    final entry = (await fetchCatalog()).where((e) => e.id == id).firstOrNull;
+    if (entry == null) return false;
+    final spec = await fetchThemeSpec(entry.file);
+    if (spec.id != id) return false;
+    await saveStoreTheme(spec);
+    return true;
+  }
+
+  static const _refreshedKey = 'theme_store_v2_refreshed';
+
+  /// 3.1 re-saved store themes through `toJson`, which dropped every key it
+  /// didn't know. This saves each one again from the catalog, once.
+  Future<void> refreshSavedThemesOnce() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_refreshedKey) ?? false) return;
+      final saved = _readSaved(prefs);
+      if (saved.isNotEmpty) {
+        for (final entry in await _fetchIndex('index-v2.json')) {
+          if (!saved.containsKey(entry.id)) continue;
+          try {
+            final spec = await fetchThemeSpec(entry.file);
+            if (spec.id == entry.id) await saveStoreTheme(spec);
+          } on DioException {
+            return;
+          } catch (_) {}
+        }
+      }
+      await prefs.setBool(_refreshedKey, true);
+    } catch (_) {}
   }
 
   // Saved themes live in preferences because tvOS clears the offline root on
@@ -98,8 +170,8 @@ class ThemeStoreService {
         try {
           final decoded = jsonDecode(await file.readAsString());
           if (decoded is! Map) continue;
-          final spec = ThemeSpec.fromJson(Map<String, dynamic>.from(decoded));
-          saved.putIfAbsent(spec.id, spec.toJson);
+          final json = Map<String, dynamic>.from(decoded);
+          saved.putIfAbsent(ThemeSpec.fromJson(json).id, () => json);
         } catch (_) {}
       }
       if (await prefs.setString(_prefsKey, jsonEncode(saved))) {
@@ -115,22 +187,29 @@ class ThemeStoreService {
       final prefs = await SharedPreferences.getInstance();
       final saved = _readSaved(prefs);
       await _migrateLegacyFiles(prefs, saved);
-      for (final json in saved.values) {
+      final dead = <String>[];
+      for (final MapEntry(:key, :value) in saved.entries) {
         try {
-          if (json is! Map) continue;
-          final spec = ThemeSpec.fromJson(Map<String, dynamic>.from(json));
-          if (ThemeRegistry.builtInIds.contains(spec.id)) continue;
-          ThemeRegistry.registerStoreTheme(spec);
-        } catch (_) {}
+          ThemeRegistry.registerStoreTheme(
+            ThemeSpec.fromJson(Map<String, dynamic>.from(value as Map)),
+          );
+        } catch (_) {
+          dead.add(key);
+        }
+      }
+      if (dead.isNotEmpty) {
+        saved.removeWhere((key, _) => dead.contains(key));
+        await prefs.setString(_prefsKey, jsonEncode(saved));
       }
     } catch (_) {}
   }
 
+  /// Registers first, so a reserved id throws before anything is written.
   Future<void> saveStoreTheme(ThemeSpec spec) async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = _readSaved(prefs)..[spec.id] = spec.toJson();
-    await prefs.setString(_prefsKey, jsonEncode(saved));
     ThemeRegistry.registerStoreTheme(spec);
+    final prefs = await SharedPreferences.getInstance();
+    final saved = _readSaved(prefs)..[spec.id] = spec.toStoredJson();
+    await prefs.setString(_prefsKey, jsonEncode(saved));
   }
 
   Future<void> deleteStoreTheme(String id) async {

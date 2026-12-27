@@ -150,6 +150,7 @@ void main() {
     when(() => vm.directors).thenReturn(const []);
     when(() => vm.writers).thenReturn(const []);
     when(() => vm.features).thenReturn(const []);
+    when(() => vm.extras).thenReturn(const []);
     when(() => vm.similar).thenReturn(const []);
     when(() => vm.reviews).thenReturn(const []);
     when(() => vm.similarSource).thenReturn(SimilarSource.jellyfin);
@@ -185,6 +186,7 @@ void main() {
     when(() => vm.ratings).thenReturn({});
     when(() => vm.supportsNumericUserRatings).thenReturn(false);
     when(() => vm.supportsPersonalRating).thenReturn(true);
+    when(() => vm.actionsSettled).thenReturn(true);
     when(() => vm.searchesYouTubeForTrailer).thenReturn(false);
     when(() => vm.isRatingMutationInProgress).thenReturn(false);
     when(() => vm.contextSeasonId).thenReturn(null);
@@ -290,5 +292,28 @@ void main() {
     await tester.pump();
 
     expect(find.text('Extended Cut'), findsOneWidget);
+  });
+
+  testWidgets('movie with runtime renders runtime and Ends at', (tester) async {
+    final movie = AggregatedItem(
+      id: 'movie-runtime',
+      serverId: 'server-1',
+      rawData: {
+        'Id': 'movie-runtime',
+        'Name': 'Whalefall',
+        'Type': 'Movie',
+        'RunTimeTicks': 106 * 60 * 1000 * 1000 * 10,
+      },
+    );
+    when(() => vm.item).thenReturn(movie);
+
+    await tester.pumpWidget(buildWidget());
+    await tester.pump();
+
+    expect(find.text('1h 46m'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^Ends at \d{1,2}:\d{2}( (AM|PM))?$')),
+      findsOneWidget,
+    );
   });
 }

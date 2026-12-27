@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_spacing.dart';
 
 class NouveauDiscoveryRail extends StatelessWidget {
@@ -82,11 +83,7 @@ class NouveauDiscoveryRail extends StatelessWidget {
                   : textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
 
-            SizedBox(
-              height: compact
-                  ? NouveauSpacing.mobileTitleToContent
-                  : NouveauSpacing.titleToContent,
-            ),
+            const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
 
             SizedBox(
               width: double.infinity,

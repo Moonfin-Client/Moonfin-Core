@@ -6,6 +6,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../../util/focus/dpad_keys.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
+import '../../../../widgets/scroll_edge_arrows.dart';
 
 class NouveauSegmentedSelector<T> extends StatefulWidget {
   final List<T> values;
@@ -13,6 +14,9 @@ class NouveauSegmentedSelector<T> extends StatefulWidget {
   final String Function(T value) labelBuilder;
   final Widget? Function(T value)? leadingBuilder;
   final ValueChanged<T> onValueActivated;
+
+  /// Select or a tap on the segment that's already selected.
+  final VoidCallback? onSelectedActivated;
   final bool Function()? onNavigateUp;
   final bool Function()? onNavigateDown;
   final bool allowLeftEdgeExit;
@@ -27,6 +31,7 @@ class NouveauSegmentedSelector<T> extends StatefulWidget {
     required this.selectedValue,
     required this.labelBuilder,
     required this.onValueActivated,
+    this.onSelectedActivated,
     this.leadingBuilder,
     this.onNavigateUp,
     this.onNavigateDown,
@@ -96,7 +101,7 @@ class NouveauSegmentedSelectorState<T>
   void requestFocusAt(T value) {
     final node = _focusNodeFor(value);
 
-    if (node.canRequestFocus && node.context != null) {
+    if (node.canRequestFocus && node.context?.mounted == true) {
       node.requestFocus();
     }
   }
@@ -106,6 +111,8 @@ class NouveauSegmentedSelectorState<T>
 
     if (value != widget.selectedValue) {
       widget.onValueActivated(value);
+    } else {
+      widget.onSelectedActivated?.call();
     }
   }
 
@@ -203,16 +210,20 @@ class NouveauSegmentedSelectorState<T>
       // Keeps segments scrolled past either end inside the pill's outline.
       child: ClipRRect(
         borderRadius: BorderRadius.circular(17),
-        child: SingleChildScrollView(
+        child: ScrollEdgeArrows(
           controller: _scrollController,
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var index = 0; index < widget.values.length; index++)
-                _buildSegment(context, index, widget.values[index]),
-            ],
+          size: widget.height - 4,
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var index = 0; index < widget.values.length; index++)
+                  _buildSegment(context, index, widget.values[index]),
+              ],
+            ),
           ),
         ),
       ),

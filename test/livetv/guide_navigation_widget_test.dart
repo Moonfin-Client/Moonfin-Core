@@ -16,6 +16,7 @@ import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_filter_rail.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_hero_preview.dart';
 import 'package:moonfin/ui/screens/livetv/guide/guide_window.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_guide_screen.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -182,6 +183,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer(
       (_) async => <String, dynamic>{
@@ -502,6 +504,38 @@ void main() {
     expect(_focusedLabel(), 'GuideFilter:0');
   });
 
+  testWidgets('DOWN from the controls row re-enters the grid after a full '
+      'reload put the rows back at the top', (tester) async {
+    await pumpGuide(tester);
+    _nodeLabelled(tester, 'GuideProgramRow0:0').requestFocus();
+    await tester.pumpAndSettle();
+    await pressDown(tester, 20);
+    expect(_focusedCell()?.row, 20);
+
+    // Cancelling a recording on the Cube reloaded the guide and brought the
+    // rows back scrolled to the top while the guide still remembered row 20.
+    // Put the rows in that state directly.
+    for (final state in tester.stateList<ScrollableState>(
+      find.byType(Scrollable),
+    )) {
+      if (state.position.axis == Axis.vertical && state.position.pixels > 0) {
+        state.position.jumpTo(0);
+      }
+    }
+    _nodeLabelled(tester, 'GuideWindowBar:1').requestFocus();
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+
+    final label = _focusedLabel() ?? '';
+    expect(
+      label == 'GuideChannel:20' || label.startsWith('GuideProgramRow20:'),
+      isTrue,
+      reason: 'focus stayed on $label instead of entering row 20',
+    );
+  });
+
   testWidgets('LEFT from the channel column jumps to the genre rail', (
     tester,
   ) async {
@@ -592,6 +626,56 @@ void main() {
       expect(_focusedLabel(), 'GuideWindowBar:2');
     },
   );
+
+  testWidgets('holding DOWN steps rows, then pages at a steady pace', (
+    tester,
+  ) async {
+    await pumpGuide(tester);
+    await establishAnchor(tester);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 180));
+    }
+    expect(_focusedCell()!.row, 4, reason: 'the first repeats move a row each');
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 16));
+    // Comes right behind a page, so it moves nothing.
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester);
+    final page = _focusedCell()!.row - 4;
+    expect(page, greaterThan(1));
+
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester);
+    expect(_focusedCell()!.row, 4 + 2 * page);
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('holding DOWN pages the channel column too', (tester) async {
+    await pumpGuide(tester);
+    _nodeLabelled(tester, 'GuideChannel:0').requestFocus();
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(_focusedLabel(), 'GuideChannel:1');
+
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester);
+    final label = _focusedLabel()!;
+    expect(label, startsWith('GuideChannel:'));
+    expect(int.parse(label.split(':').last), greaterThan(2));
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('the channel column handles ordinary vertical arrows', (
     tester,
@@ -701,6 +785,84 @@ void main() {
     expect(_focusedLabel(), 'GuideMiniPlayer');
   });
 
+  testWidgets('TV back returns to the tuned channel, then header, then exits', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    tester.view.physicalSize = const Size(900, 700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.liveTvLastChannelId,
+      'ch3',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LiveTvGuideScreen(),
+              ),
+            ),
+            child: const Text('open guide'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open guide'));
+    await tester.pumpAndSettle();
+    _nodeLabelled(tester, 'GuideChannel:4').requestFocus();
+    await tester.pumpAndSettle();
+    clearInteractions(liveTvApi);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'GuideChannel:3');
+    // Already live, so returning to the channel reloads nothing.
+    verifyNever(
+      () => liveTvApi.getChannels(
+        startIndex: any(named: 'startIndex'),
+        limit: any(named: 'limit'),
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
+      ),
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'GuideFilter:0');
+
+    // Down from the filters goes through the header, then returns to the
+    // channel row where Back left the grid, not the first channel.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'GuideWindowBar:0');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'GuideChannel:3');
+
+    // Re-entering the rows starts the same sequence again.
+    _nodeLabelled(tester, 'GuideChannel:4').requestFocus();
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'GuideChannel:3');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'GuideFilter:0');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveTvGuideScreen), findsNothing);
+  });
+
   testWidgets(
     'a back press is not consumed when the entry channel is filtered out',
     (tester) async {
@@ -718,6 +880,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => <String, dynamic>{
@@ -790,6 +953,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => <String, dynamic>{
@@ -1046,6 +1210,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => <String, dynamic>{

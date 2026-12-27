@@ -17,6 +17,7 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
     super.initState();
     _syncService = GetIt.instance<PluginSyncService>();
     _syncService.addListener(_onSyncChanged);
+    unawaited(SetupPreviewData.loadLibraries());
   }
 
   @override
@@ -32,7 +33,8 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
   List<BottomNavTab> _barTabs(UserPreferences prefs) =>
       BottomNavTabGates.fromPreferences(
         prefs,
-        seerrAvailable: _syncService.seerrAvailable,
+        seerrAvailable: _syncService.seerrEntryAvailable,
+        calendarAvailable: _syncService.calendarAvailable,
       ).resolvePins(prefs.get(UserPreferences.bottomNavbarTabs));
 
   String _bottomTabsSummary(AppLocalizations l10n, UserPreferences prefs) {
@@ -88,8 +90,33 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                   _pushPersonalizationSync();
                 },
               ),
-              // The picker above writes through its own binding, so this
-              // watches the preferences to follow it.
+              // The picker above writes through its own binding, so these
+              // watch the preferences to follow it.
+              ListenableBuilder(
+                listenable: prefs,
+                builder: (context, _) => switch (
+                    NavigationLayout.sanitizeNavbarPosition(
+                      prefs.get(UserPreferences.navbarPosition),
+                    )) {
+                  NavbarPosition.top => EnumPreferenceTile<TopNavbarStyle>(
+                    preference: UserPreferences.topNavbarStyle,
+                    title: l10n.topNavbarStyle,
+                    icon: Icons.web_asset_rounded,
+                    labelOf: (v) => topNavbarStyleLabel(l10n, v),
+                    dialogSubtitleOf: (v) => topNavbarStyleHint(l10n, v),
+                    onChanged: _pushPersonalizationSync,
+                  ),
+                  NavbarPosition.left => EnumPreferenceTile<SidebarStyle>(
+                    preference: UserPreferences.sidebarStyle,
+                    title: l10n.sidebarStyle,
+                    icon: Icons.view_quilt_rounded,
+                    labelOf: (v) => sidebarStyleLabel(l10n, v),
+                    dialogSubtitleOf: (v) => sidebarStyleHint(l10n, v),
+                    onChanged: _pushPersonalizationSync,
+                  ),
+                  NavbarPosition.bottom => const SizedBox.shrink(),
+                },
+              ),
               ListenableBuilder(
                 listenable: prefs,
                 builder: (context, _) => !NavigationLayout.usesBottomNavbar
@@ -162,9 +189,10 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
             },
           ),
           // The switches write through their own bindings, so this watches
-          // the preferences to show the shuffle picker and follow the pins.
+          // the preferences to show the shuffle picker and follow the pins,
+          // and the libraries to offer Live TV once it turns out to be set up.
           ListenableBuilder(
-            listenable: prefs,
+            listenable: Listenable.merge([prefs, SetupPreviewData.libraries]),
             builder: (context, _) {
               // Tabs on the bottom bar are set from the tab pins, so this only
               // lists what the bottom navbar hub holds.
@@ -177,7 +205,7 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                     preference: UserPreferences.showShuffleButton,
                     title: l10n.showShuffleButton,
                     subtitle: l10n.settingsShowShuffleButtonInNavigation,
-                    icon: Icons.shuffle,
+                    icon: Symbols.featured_seasonal_and_gifts_rounded,
                     onChanged: _pushPersonalizationSync,
                   ),
                   if (prefs.get(UserPreferences.showShuffleButton))
@@ -202,7 +230,8 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                       icon: Icons.favorite,
                       onChanged: _pushPersonalizationSync,
                     ),
-                  if (!onBar.contains(BottomNavTab.liveTv))
+                  if (SetupPreviewData.hasLiveTv &&
+                      !onBar.contains(BottomNavTab.liveTv))
                     SwitchPreferenceTile(
                       key: const ValueKey(BottomNavTab.liveTv),
                       preference: UserPreferences.showLiveTvButton,
@@ -215,35 +244,38 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                     SwitchPreferenceTile(
                       key: const ValueKey(BottomNavTab.libraries),
                       preference: UserPreferences.showLibrariesInToolbar,
-                      title: l10n.showLibrariesInToolbar,
+                      title: l10n.showLibrariesInButton,
                       subtitle: l10n.settingsShowLibrariesButtonInNavigation,
                       icon: Icons.video_library,
                       onChanged: _pushPersonalizationSync,
                     ),
-                  SwitchPreferenceTile(
-                    preference: UserPreferences.showSyncPlayButton,
-                    title: l10n.settingsSyncplayButton,
-                    subtitle: l10n.settingsSyncplayButtonSubtitle,
-                    icon: Icons.groups,
-                    onChanged: _pushPersonalizationSync,
-                  ),
-                  if (!onBar.contains(BottomNavTab.folders))
+                  // The bottom navbar keeps its Libraries sheet, so this only
+                  // applies to the top bar and the sidebar.
+                  if (!NavigationLayout.usesBottomNavbar &&
+                      prefs.get(UserPreferences.showLibrariesInToolbar))
                     SwitchPreferenceTile(
-                      key: const ValueKey(BottomNavTab.folders),
-                      preference: UserPreferences.enableFolderView,
-                      title: l10n.enableFolderView,
-                      subtitle: l10n.showFolderBrowsingOption,
-                      icon: Icons.folder,
+                      preference: UserPreferences.showLibrariesIndividually,
+                      title: l10n.showLibrariesIndividually,
+                      subtitle: l10n.showLibrariesIndividuallySubtitle,
+                      icon: Icons.video_library,
+                      onChanged: _pushPersonalizationSync,
+                    ),
+                  if (prefs.get(UserPreferences.syncPlayEnabled))
+                    SwitchPreferenceTile(
+                      preference: UserPreferences.showSyncPlayButton,
+                      title: l10n.settingsSyncplayButton,
+                      subtitle: l10n.settingsSyncplayButtonSubtitle,
+                      icon: Icons.groups,
                       onChanged: _pushPersonalizationSync,
                     ),
                   if (seerrEnabledOnAccount &&
-                      _syncService.seerrAvailable &&
+                      _syncService.seerrEntryAvailable &&
                       !onBar.contains(BottomNavTab.discover))
                     SwitchPreferenceTile(
                       key: const ValueKey(BottomNavTab.discover),
                       preference: UserPreferences.showSeerrButton,
-                      title: l10n.showSeerrButton,
-                      subtitle: l10n.settingsShowSeerrButtonInNavigation,
+                      title: seerrBrand(l10n.showSeerrButton),
+                      subtitle: seerrBrand(l10n.settingsShowSeerrButtonInNavigation),
                       iconBuilder: (size, color) => Image.asset(
                         'assets/icons/seerr.png',
                         width: size,
@@ -251,21 +283,34 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                       ),
                       onChanged: _pushPersonalizationSync,
                     ),
-                  if (PlatformDetection.supportsOfflineDownloads &&
-                      !PlatformDetection.isWeb)
+                  if (_syncService.calendarAvailable &&
+                      !onBar.contains(BottomNavTab.calendar))
+                    SwitchPreferenceTile(
+                      key: const ValueKey(BottomNavTab.calendar),
+                      preference: UserPreferences.showCalendarButton,
+                      title: l10n.showCalendarButton,
+                      subtitle: l10n.showCalendarButtonSubtitle,
+                      icon: Icons.calendar_month_rounded,
+                      onChanged: _pushPersonalizationSync,
+                    ),
+                  // Saved downloads keep the button even after downloading is turned off
+                  if (DownloadsNavSlot.isAvailable() ||
+                      DownloadsNavSlot.hasSavedMedia())
                     SwitchPreferenceTile(
                       preference: UserPreferences.showDownloadsButton,
                       title: l10n.showDownloadsButton,
                       icon: Icons.download_for_offline,
                       onChanged: _pushPersonalizationSync,
                     ),
-                  SwitchPreferenceTile(
-                    preference: UserPreferences.showServerMessagesButton,
-                    title: l10n.serverMessagesShowButton,
-                    subtitle: l10n.serverMessagesShowButtonSubtitle,
-                    icon: Icons.info_outline_rounded,
-                    onChanged: _pushPersonalizationSync,
-                  ),
+                  // Server messages come from the Moonfin plugin.
+                  if (moonfinPluginOnAnySignedInServer())
+                    SwitchPreferenceTile(
+                      preference: UserPreferences.showServerMessagesButton,
+                      title: l10n.serverMessagesShowButton,
+                      subtitle: l10n.serverMessagesShowButtonSubtitle,
+                      icon: Icons.info_outline_rounded,
+                      onChanged: _pushPersonalizationSync,
+                    ),
                   // Only where the plugin has friends on, so nobody is offered
                   // a button that would never show.
                   if (GetIt.instance<AchievementsService>().socialAvailable)

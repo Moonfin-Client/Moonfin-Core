@@ -528,10 +528,6 @@
     "@discoverySubjects": {
         "description": "Title for the book discovery subject picker panel"
     },
-    "pickDiscoverySubjects": "Kies watter onderwerpstrome om in Ontdek te wys.",
-    "@pickDiscoverySubjects": {
-        "description": "Instruction text in discovery subject picker"
-    },
     "apply": "Pas toe",
     "@apply": {
         "description": "Button label to apply selected options"
@@ -547,27 +543,6 @@
     "audiobookGenres": "Oudioboek genres",
     "@audiobookGenres": {
         "description": "Title for audiobook genre picker panel"
-    },
-    "pickAudiobookGenres": "Kies watter genres om in Oudioboek Ontdek te wys.",
-    "@pickAudiobookGenres": {
-        "description": "Instruction text in audiobook genre picker"
-    },
-    "discoverAudiobooks": "Ontdek oudioboeke",
-    "@discoverAudiobooks": {
-        "description": "Section title for audiobook discovery"
-    },
-    "librivoxDescription": "Gewilde publieke domein titels van LibriVox.",
-    "@librivoxDescription": {
-        "description": "Subtitle for audiobook discovery section"
-    },
-    "titlesCount": "{count} titels",
-    "@titlesCount": {
-        "description": "Label showing number of titles",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
     },
     "scrollLeft": "Blaai links",
     "@scrollLeft": {
@@ -744,10 +719,6 @@
     "discover": "Ontdek",
     "@discover": {
         "description": "Section title for book discovery"
-    },
-    "trendingTitlesOpenLibrary": "Gewilde titels volgens onderwerp vanaf Open Library.",
-    "@trendingTitlesOpenLibrary": {
-        "description": "Subtitle for book discovery section"
     },
     "noBookmarkedItems": "Nog geen geboekmerkte items nie",
     "@noBookmarkedItems": {
@@ -3412,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Wys biblioteke in Toolbar",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Wys biblioteke in Toolbar",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navbar Ondeursigtigheid",
@@ -3499,14 +3470,6 @@
     "showLibrariesFromAllServers": "Wys biblioteke vanaf alle gekoppelde bedieners",
     "@showLibrariesFromAllServers": {
         "description": "Description for multi-server libraries"
-    },
-    "enableFolderView": "Aktiveer gidsaansig",
-    "@enableFolderView": {
-        "description": "Setting for enabling folder view"
-    },
-    "showFolderBrowsingOption": "Wys gidsblaai-opsie",
-    "@showFolderBrowsingOption": {
-        "description": "Description for folder view"
     },
     "libraryVisibility": "Biblioteeksigbaarheid",
     "@libraryVisibility": {
@@ -4230,10 +4193,6 @@
     "featuredContentAppearance": "Uitgestalte inhoud, voorkoms",
     "@featuredContentAppearance": {
         "description": "Media bar settings subtitle"
-    },
-    "posterSizeImageTypeFolderView": "Plakkaatgrootte, beeldtipe, voueraansig",
-    "@posterSizeImageTypeFolderView": {
-        "description": "Library display settings subtitle"
     },
     "mdbListTmdbRatingSources": "MDBList, TMDB en graderingsbronne",
     "@mdbListTmdbRatingSources": {
@@ -6605,9 +6564,9 @@
     "settingsPreferServerTranscode": "Verkies bediener transkodeer",
     "settingsDolbyVisionProfile7DirectPlay": "Dolby Vision Profiel 7 Direkte speel",
     "settingsDolbyVisionProfile7DirectPlayDescription": "Beheer of Dolby Vision-profiel 7-verbeteringslaagstrome speel moet rig.",
-    "settingsAutoAftkrtEnabled": "Outo (AFTKRT geaktiveer)",
-    "settingsEnabledOnThisDevice": "Geaktiveer op hierdie toestel",
-    "settingsDisabledPreferTranscode": "Gedeaktiveer (verkies transkodeer)",
+    "settingsAutoAftkrtEnabled": "Outo",
+    "settingsEnabledOnThisDevice": "Geaktiveer",
+    "settingsDisabledPreferTranscode": "Af",
     "settingsResumeRewindDescription": "Hoeveel sekondes moet teruggedraai word wanneer terugspeel (vanaf Hou aan kyk of 'n media-itembladsy af) hervat word?",
     "settingsUnpauseRewindDescription": "Hoeveel sekondes moet teruggedraai word wanneer die afspeel hervat word nadat die pouse-knoppie gedruk is?",
     "settingsSkipBackLengthDescription": "Hoeveel sekondes om terug te spring nadat jy die terugspoelknoppie gedruk het.",
@@ -7300,7 +7259,6 @@
     "failedToExtractCbrArchive": "Kon nie .cbr-argief onttrek nie.",
     "cb7ExtractionUnavailable": "CB7-onttrekking is nie op hierdie platform beskikbaar nie.",
     "cb7ExtractionPluginUnavailable": "CB7-onttrekking-inprop is nie op hierdie platform beskikbaar nie.",
-    "closeGenrePanel": "Maak genrepaneel toe",
     "loadingShuffle": "Laai tans shuffle …",
     "libraryShuffleLabel": "BIBLIOTEEK-SKOMMEL",
     "randomShuffleLabel": "LUKRAAK SKOMMEL",
@@ -8203,7 +8161,7 @@
     "adminDrawerNfo": "NFO-instellings",
     "adminActivitySeverityAll": "Alle ernsgrade",
     "adminActivityDateRange": "Datumreeks",
-    "adminRemoveDeviceConfirm": "Verwyder toestel '{name}'? Die gebruiker sal weer op hierdie toestel moet aanmeld.",
+    "adminRemoveDeviceConfirm": "Verwyder toestel \"{name}\"? Die gebruiker sal weer op hierdie toestel moet aanmeld.",
     "@adminRemoveDeviceConfirm": {
         "placeholders": {
             "name": {
@@ -8856,7 +8814,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Jou '{libraryName}'-biblioteek is opgestel om kunswerk direk in die mediavouers te stoor ('Stoor kunswerk in mediavouers' is geaktiveer). Jellyfin het egter skryftoegang getoets en het nie toestemming om lêers na hierdie gids te skryf nie:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Jou \"{libraryName}\"-biblioteek is opgestel om kunswerk direk in die mediavouers te stoor ('Stoor kunswerk in mediavouers' is geaktiveer). Jellyfin het egter skryftoegang getoets en het nie toestemming om lêers na hierdie gids te skryf nie:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -9000,5 +8958,583 @@
     "imdbMostPopularMovies": "IMDb se gewildste flieks",
     "imdbMostPopularTvShows": "IMDb se gewildste TV-reekse",
     "imdbLowestRatedMovies": "IMDb se laagsgegradeerde flieks",
-    "imdbTopEnglishMovies": "IMDb se topgegradeerde Engelse flieks"
+    "imdbTopEnglishMovies": "IMDb se topgegradeerde Engelse flieks",
+    "detailScreenStylePremiere": "Première",
+    "@detailScreenStylePremiere": {
+        "description": "Detail screen style option: the title centered over a full screen backdrop, with every section down the page under it"
+    },
+    "loadingAnimationSizeThumbnail": "Kleinkiekie",
+    "@loadingAnimationSizeThumbnail": {
+        "description": "Loading animation size option: Thumbnail"
+    },
+    "loadingAnimationSizeLarge": "Groot",
+    "@loadingAnimationSizeLarge": {
+        "description": "Loading animation size option: Large"
+    },
+    "detailMetadataStatus": "Reeks Status",
+    "@detailMetadataStatus": {
+        "description": "Item label for series status badge in metadata row"
+    },
+    "detailSectionSeerrPersonAppearances": "Verskynings",
+    "@detailSectionSeerrPersonAppearances": {
+        "description": "Details screen Seerr section: a person's appearances"
+    },
+    "tags": "Merkers",
+    "@tags": {
+        "description": "Heading for the keyword tags a title is filed under"
+    },
+    "adminMetadataFieldArtists": "Kunstenaars",
+    "adminLiveTvTabRecordings": "Opnames",
+    "afterHoursPlay": "Speel",
+    "@afterHoursPlay": {
+        "description": "Button that starts playing a game in the arcade. Play as in playing a game, not playing media"
+    },
+    "bookLibraryStyleClassic": "Klassiek",
+    "@bookLibraryStyleClassic": {
+        "description": "Book library style option: the original shelves"
+    },
+    "performanceModeAuto": "Outo",
+    "@performanceModeAuto": {
+        "description": "Performance option: measure the device"
+    },
+    "settingsAudioPassthroughMode": "Deurloop",
+    "@settingsAudioPassthroughMode": {
+        "description": "Title of the audio passthrough mode selector"
+    },
+    "libraryStyleClassic": "Klassiek",
+    "@libraryStyleClassic": {
+        "description": "Library style option: the original header"
+    },
+    "homeRowsExternalLists": "Eksterne lyste",
+    "@homeRowsExternalLists": {
+        "description": "Home Rows editor: heading of the group of disabled rows from IMDb, TMDB, Letterboxd and MDBList lists"
+    },
+    "adminTranscodingHwaAdvanced": "Gevorderd",
+    "adminMetadataDisplayOrderTv": "TV",
+    "adminMetadataLockFieldStudios": "Ateljees",
+    "adminMetadataLockFieldTags": "Merkers",
+    "emulatorCoreDownloading": "Laai tans af",
+    "externalRowSortName": "Naam",
+    "externalRowSortReleaseDate": "Vrystellingsdatum",
+    "watchPartyType": "Tik",
+    "@watchPartyType": {
+        "description": "TV quick bar button that opens the keyboard to type a chat message"
+    },
+    "chatLeave": "Verlaat groep",
+    "@chatLeave": {
+        "description": "Action that leaves a group chat"
+    },
+    "seerrRuntime": "Looptyd",
+    "@seerrRuntime": {
+        "description": "Heading for the runtime window filter in the Seerr browse dialog."
+    },
+    "downloadNotificationRunning": "Laai tans af",
+    "@downloadNotificationRunning": {
+        "description": "System notification title while a download transfers"
+    },
+    "playlistSortReleaseDate": "Vrystellingsdatum",
+    "@playlistSortReleaseDate": {
+        "description": "Label for sorting playlist items by release date"
+    },
+    "playlistSortRuntime": "Looptyd",
+    "@playlistSortRuntime": {
+        "description": "Label for sorting playlist items by runtime"
+    },
+    "recordPromptNow": "Nou",
+    "@recordPromptNow": {
+        "description": "Label of the Record prompt card for the program that is airing now"
+    },
+    "calendarSettingsColorByType": "Tik",
+    "@calendarSettingsColorByType": {
+        "description": "Color by choice that colors episodes and movies differently"
+    },
+    "afterHoursCastStatic": "Staties",
+    "@afterHoursCastStatic": {
+        "description": "Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A cell of TV static. Keep it short, it shows as a heading in a small column"
+    },
+    "detailSectionMoreLikeThis": "Meer soos hierdie",
+    "@detailSectionMoreLikeThis": {
+        "description": "Details screen section: similar items from the library"
+    },
+    "detailSectionStudios": "Ateljees",
+    "@detailSectionStudios": {
+        "description": "Details screen section: studios and networks"
+    },
+    "loadingAnimationPositionBouncing": "Bonsend",
+    "@loadingAnimationPositionBouncing": {
+        "description": "Loading animation position: Bouncing DVD screensaver style"
+    },
+    "detailSectionSeerrRecommendations": "Aanbevelings",
+    "@detailSectionSeerrRecommendations": {
+        "description": "Details screen Seerr section: recommended titles"
+    },
+    "detailSectionUpNext": "Volgende",
+    "@detailSectionUpNext": {
+        "description": "Details screen section: the next up or next episode card"
+    },
+    "filterTrailers": "Lokprente",
+    "@filterTrailers": {
+        "description": "Library filter for items that have a trailer."
+    },
+    "sortByName": "Naam",
+    "@sortByName": {
+        "description": "Sort option: alphabetical by title"
+    },
+    "guideRepeatBadge": "Herhaal",
+    "@guideRepeatBadge": {
+        "description": "Short badge label shown on a rerun in the guide hero band"
+    },
+    "detailSectionLogo": "Logo",
+    "@detailSectionLogo": {
+        "description": "Details screen section: the title logo artwork"
+    },
+    "adminLogLevelNone": "Geen",
+    "setupStylePremiere": "Première",
+    "@setupStylePremiere": {
+        "description": "Name of the detail layout that centers the title over a full screen backdrop, offered in the setup wizard"
+    },
+    "filterExtras": "Ekstras",
+    "@filterExtras": {
+        "description": "Library filter for items that have bonus features."
+    },
+    "setupStyleClassic": "Klassiek",
+    "@setupStyleClassic": {
+        "description": "Name of the original layout, offered in the setup wizard"
+    },
+    "librarySortAlbum": "Album",
+    "@librarySortAlbum": {
+        "description": "Sort option for music: by album name"
+    },
+    "playlistSortLastPlayed": "Laas gespeel",
+    "@playlistSortLastPlayed": {
+        "description": "Label for sorting playlist items by last played date"
+    },
+    "animeMarkerPending": "Hangende",
+    "@animeMarkerPending": {
+        "description": "Badge on an anime episode whose filler information the server has matched but not downloaded yet"
+    },
+    "interfaceLayoutTv": "TV",
+    "@interfaceLayoutTv": {
+        "description": "Interface layout option: 10-foot TV layout"
+    },
+    "autoDownloadDeleteNever": "Nooit nie",
+    "@autoDownloadDeleteNever": {
+        "description": "Delete-after-watching option: keep episodes"
+    },
+    "loadingAnimationSizeMedium": "Medium",
+    "@loadingAnimationSizeMedium": {
+        "description": "Loading animation size option: Medium"
+    },
+    "musicLibraryStyleClassic": "Klassiek",
+    "@musicLibraryStyleClassic": {
+        "description": "Music library style option: the original rows"
+    },
+    "interfaceLayoutDesktop": "Rekenaar",
+    "@interfaceLayoutDesktop": {
+        "description": "Interface layout option: desktop layout"
+    },
+    "libraryStyleModern": "Moderne",
+    "@libraryStyleModern": {
+        "description": "Library style option: one bar with labeled buttons"
+    },
+    "seerrDownloading": "Laai tans af",
+    "@seerrDownloading": {
+        "description": "Seerr download bar label when the server reports no usable file sizes"
+    },
+    "screensaverBackdropMoonfin": "Moonfin",
+    "@screensaverBackdropMoonfin": {
+        "description": "Screensaver backdrop: Moonfin"
+    },
+    "detailMetadataGenres": "Genres",
+    "@detailMetadataGenres": {
+        "description": "Item label for genre tags in metadata row"
+    },
+    "adminMetadataLockFieldCast": "Mense",
+    "adminTaskResultFailed": "Misluk",
+    "adminLogWatch": "Kyk",
+    "adminGroupLibrary": "Biblioteek",
+    "adminGroupPlayback": "Afspeel",
+    "adminGroupPeople": "Mense",
+    "librarySortGenre": "Genre",
+    "@librarySortGenre": {
+        "description": "Sort option: by genre"
+    },
+    "accountActive": "Aktief",
+    "@accountActive": {
+        "description": "Marks the account that is signed in now in the Switch User screen"
+    },
+    "keyboardStyleClassic": "Klassiek",
+    "@keyboardStyleClassic": {
+        "description": "Keyboard style option: the original in-app keyboard"
+    },
+    "spotlightCollectionsCard": "Versamelings",
+    "@spotlightCollectionsCard": {
+        "description": "Title of the spotlight summary card that opens the parent collections modal"
+    },
+    "keyNameDelete": "Skrap",
+    "@keyNameDelete": {
+        "description": "Key cap label for the Delete key"
+    },
+    "savedMediaRead": "Lees",
+    "@savedMediaRead": {
+        "description": "Row menu action that opens a downloaded book in the reader"
+    },
+    "detailSectionLyrics": "Lirieke",
+    "@detailSectionLyrics": {
+        "description": "Details screen section: the lyrics panel for songs"
+    },
+    "keyNameHome": "Tuis",
+    "@keyNameHome": {
+        "description": "Key cap label for the Home key"
+    },
+    "detailSectionChapters": "Hoofstukke",
+    "@detailSectionChapters": {
+        "description": "Details screen section: chapters"
+    },
+    "seasonalRowCountryOther": "Ander",
+    "@seasonalRowCountryOther": {
+        "description": "Country option for a country the seasonal row does not list"
+    },
+    "adminMetadataLockFieldName": "Naam",
+    "detailSectionPoster": "Plakkaat",
+    "@detailSectionPoster": {
+        "description": "Details screen section: the poster image beside the title"
+    },
+    "detailSectionExtras": "Ekstras",
+    "@detailSectionExtras": {
+        "description": "Details screen section: trailers, featurettes and other extras"
+    },
+    "achievementsStatsWatched": "Gekyk",
+    "@achievementsStatsWatched": {
+        "description": "Section of counters for what a user has watched"
+    },
+    "externalRowSortShuffle": "Skommel",
+    "detailsBackdropFit": "Gepas",
+    "@detailsBackdropFit": {
+        "description": "Backdrop Size option that shows the whole backdrop across the top of the details screen, fading into the page below it"
+    },
+    "seerrOriginalLanguage": "Oorspronklike taal",
+    "@seerrOriginalLanguage": {
+        "description": "Heading for the original language filter in the Seerr browse dialog."
+    },
+    "animationSpeedOff": "Af",
+    "@animationSpeedOff": {
+        "description": "Option label for turning animations off / instant transitions"
+    },
+    "mediaBarModeBanner": "Banier",
+    "@mediaBarModeBanner": {
+        "description": "Media bar style option: Banner"
+    },
+    "siloApproveSignInApprove": "Keur goed",
+    "@siloApproveSignInApprove": {
+        "description": "Button in the Silo approve-a-sign-in dialog that approves the typed code"
+    },
+    "performanceMode": "Werkverrigting",
+    "@performanceMode": {
+        "description": "Label for the device performance setting"
+    },
+    "friendsDecline": "Weier",
+    "@friendsDecline": {
+        "description": "Decline a friend request"
+    },
+    "chatGroupName": "Groepnaam",
+    "@chatGroupName": {
+        "description": "Label of the group chat name field"
+    },
+    "animationSpeedMedium": "Medium",
+    "@animationSpeedMedium": {
+        "description": "Option label for medium/normal animation speed"
+    },
+    "audioPlaylistsSection": "Oudio-snitlyste",
+    "@audioPlaylistsSection": {
+        "description": "Section header above audio playlists when Group by Type is enabled"
+    },
+    "rendererModeAuto": "Outo",
+    "@rendererModeAuto": {
+        "description": "Renderer option: let the app choose per device"
+    },
+    "loadingAnimationSizeSmall": "Klein",
+    "@loadingAnimationSizeSmall": {
+        "description": "Loading animation size option: Small"
+    },
+    "detailSectionGroupOther": "Ander",
+    "@detailSectionGroupOther": {
+        "description": "Group heading for Details screen sections that fit no other group"
+    },
+    "detailSectionCast": "Cast",
+    "@detailSectionCast": {
+        "description": "Details screen section: the cast row, tab or card"
+    },
+    "upcomingEpisodeToday": "Vandag",
+    "@upcomingEpisodeToday": {
+        "description": "Upcoming episode airs today"
+    },
+    "screensaverBackdrop": "Agtergrond",
+    "@screensaverBackdrop": {
+        "description": "Setting for screensaver backdrop"
+    },
+    "adminMetadataFieldAlbum": "Album",
+    "adminMetadataSectionRatings": "Graderings",
+    "adminMetadataLockFieldRuntime": "Looptyd",
+    "adminMetadataLockFieldGenres": "Genres",
+    "playlistTypeVideo": "Video",
+    "@playlistTypeVideo": {
+        "description": "Filter checkbox label for video playlists"
+    },
+    "bottomNavbarTabsAvailable": "Beskikbaar",
+    "@bottomNavbarTabsAvailable": {
+        "description": "Section header for tabs that can be pinned to the bottom bar"
+    },
+    "detailSectionCollections": "Versamelings",
+    "@detailSectionCollections": {
+        "description": "Details screen section: the collections an item belongs to"
+    },
+    "castMembers": "Cast",
+    "@castMembers": {
+        "description": "Section title for the list of actors and performers in movie and TV metadata. Not the casting-to-a-device action"
+    },
+    "filtersHeader": "Filters",
+    "achievementsAppearance": "Voorkoms",
+    "@achievementsAppearance": {
+        "description": "Row that opens the avatars and rank titles a profile can wear"
+    },
+    "setupStyleModern": "Moderne",
+    "@setupStyleModern": {
+        "description": "Name of the newer layout, offered in the setup wizard"
+    },
+    "autoDownloadKeepAll": "Almal",
+    "@autoDownloadKeepAll": {
+        "description": "Option meaning no cap on kept unwatched episodes"
+    },
+    "detailSectionBiography": "Biografie",
+    "@detailSectionBiography": {
+        "description": "Details screen section: a person's biography"
+    },
+    "screensaverBackdropBlack": "Swart",
+    "@screensaverBackdropBlack": {
+        "description": "Screensaver backdrop: Black"
+    },
+    "adminEmbyConnect": "Emby Koppel",
+    "selectAllStudios": "Kies Alles",
+    "settingsAdvancedSection": "Gevorderd",
+    "@settingsAdvancedSection": {
+        "description": "Section header on the Playback settings screen"
+    },
+    "moveUp": "Beweeg op",
+    "@moveUp": {
+        "description": "Moves a button one place earlier in its row"
+    },
+    "moveDown": "Beweeg af",
+    "@moveDown": {
+        "description": "Moves a button one place later in its row"
+    },
+    "playlistTypeAudiobook": "Oudioboek",
+    "@playlistTypeAudiobook": {
+        "description": "Filter checkbox label for audiobook playlists"
+    },
+    "playlistTypeBook": "Boek",
+    "@playlistTypeBook": {
+        "description": "Filter checkbox label for book playlists"
+    },
+    "interfaceLayoutAutomatic": "Outomaties",
+    "@interfaceLayoutAutomatic": {
+        "description": "Interface layout option: detect from the device"
+    },
+    "adminMetadataPersonKindAuthor": "Skrywer",
+    "adminMetadataLockFieldOverview": "Oorsig",
+    "screensaverGeneralSettings": "Algemene instellings",
+    "@screensaverGeneralSettings": {
+        "description": "Section header for screensaver general settings"
+    },
+    "screensaverBackdropNeonPulse": "Neon polsslag",
+    "@screensaverBackdropNeonPulse": {
+        "description": "Screensaver backdrop: Neon Pulse"
+    },
+    "achievementsDailyQuests": "Daagliks",
+    "@achievementsDailyQuests": {
+        "description": "Daily quests section"
+    },
+    "achievementsWeeklyQuests": "Weekliks",
+    "@achievementsWeeklyQuests": {
+        "description": "Weekly quests section"
+    },
+    "achievementsTitles": "Titels",
+    "@achievementsTitles": {
+        "description": "Tab of the titles that can replace a rank name"
+    },
+    "achievementsStatUsers": "Gebruikers",
+    "@achievementsStatUsers": {
+        "description": "Counter label for how many people use the server"
+    },
+    "achievementsActivity": "Aktiwiteit",
+    "@achievementsActivity": {
+        "description": "Screen listing badges unlocked across the server"
+    },
+    "bottomNavbarTabsAutomatic": "Outomaties",
+    "@bottomNavbarTabsAutomatic": {
+        "description": "Shown when the bottom bar tabs are picked from the navigation button settings"
+    },
+    "chatAdmin": "Admin",
+    "@chatAdmin": {
+        "description": "Marks a group chat admin"
+    },
+    "chatCreate": "Skep groep",
+    "@chatCreate": {
+        "description": "Button that creates a group chat"
+    },
+    "trackActionViewDetails": "Bekyk besonderhede",
+    "achievementsUnlockedMore": "+{count} meer",
+    "@achievementsUnlockedMore": {
+        "description": "Follows the first few badge names when more were unlocked at once",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "detailSectionTagline": "Byskrif",
+    "@detailSectionTagline": {
+        "description": "Details screen section: the short tagline under the title"
+    },
+    "seasonalDensityNormal": "Normaal",
+    "@seasonalDensityNormal": {
+        "description": "Seasonal effect density: the default amount"
+    },
+    "seasonalRowCountry": "Land",
+    "@seasonalRowCountry": {
+        "description": "Setting for which country's holidays the seasonal row follows"
+    },
+    "seasonalRowCountryAuto": "Outomaties",
+    "@seasonalRowCountryAuto": {
+        "description": "Country option that reads the country from the device"
+    },
+    "adminExternalIdTypeBook": "Boek",
+    "adminImageTypeMenu": "Kieslys",
+    "adminGroupOverview": "Oorsig",
+    "seriesRecordingAllEpisodes": "Alle episodes",
+    "@seriesRecordingAllEpisodes": {
+        "description": "Series recording choice that records every showing, repeats included"
+    },
+    "keyboardStyleGlass": "Glas",
+    "@keyboardStyleGlass": {
+        "description": "Keyboard style option: a frosted glass panel with larger keys"
+    },
+    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
+    "sinceYouWatchedSourceOnline": "TMDb-ooreenkoms",
+    "calendarSettingsView": "Uitsig",
+    "@calendarSettingsView": {
+        "description": "Calendar settings section header for how the calendar opens and lays out weeks"
+    },
+    "calendarSettingsSpecials": "Spesiale aanbiedinge",
+    "@calendarSettingsSpecials": {
+        "description": "Calendar setting that lists special episodes, the ones in season 0"
+    },
+    "calendarSettingsActions": "Aksies",
+    "@calendarSettingsActions": {
+        "description": "Calendar settings section header for what buttons and selecting an entry do"
+    },
+    "afterHoursStart": "Begin",
+    "@afterHoursStart": {
+        "description": "Button on the How to play card that starts the game. Start as in begin playing"
+    },
+    "topNavbarStyleClassic": "Klassiek",
+    "@topNavbarStyleClassic": {
+        "description": "Top bar style: the standard centered pill of icon buttons"
+    },
+    "sidebarStyleClassic": "Klassiek",
+    "@sidebarStyleClassic": {
+        "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "sharedKeep": "Hou",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Datum bygevoeg (nuutste eerste)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Datum bygevoeg (oudste eerste)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Af",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
+    },
+    "goToAlbum": "Gaan na Album",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Gaan na Kunstenaar",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "downloadQualityMedium": "Medium",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Selfoon",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreviewKeep": "Hou",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerThemeOriginal": "Oorspronklik",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "Boek",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "homeRowOptions": "Opsies",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "Klassiek",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "Kennisgewings",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Biblioteek",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Opnames",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Ander",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "Algemeen",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Kwessies",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Opnames",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Mense",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Nou",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    }
 }

@@ -20,6 +20,7 @@ class AppleTvQueueSnapshot {
     this.nextTitle = '',
     this.nextEpisodeInfo = '',
     this.nextImageUrl = '',
+    this.knowsNextAirDate = false,
   });
 
   final int currentIndex;
@@ -33,6 +34,9 @@ class AppleTvQueueSnapshot {
   final String nextTitle;
   final String nextEpisodeInfo;
   final String nextImageUrl;
+
+  /// Whether the host knows when the episode after this one airs.
+  final bool knowsNextAirDate;
 }
 
 /// Side effects the controller can request. The host wires these to the
@@ -43,6 +47,14 @@ abstract class AppleTvPromptCommands {
     required String title,
     required String episodeInfo,
     required String imageUrl,
+    required bool isMinimal,
+    required String countdownStyle,
+    required int timeoutMs,
+  });
+
+  /// The same card for an episode with nothing after it in the queue, saying
+  /// when the next one airs.
+  Future<void> showNextAirDate({
     required bool isMinimal,
     required String countdownStyle,
     required int timeoutMs,
@@ -76,7 +88,9 @@ abstract class AppleTvPromptCommands {
   /// controller never captures a target item, matching the Flutter player.
   Future<void> advanceNext();
 
-  Future<void> exitPlayback();
+  /// [finished] is for leaving by skipping the rest of the item: the stop
+  /// then reports its end, so the server counts it played.
+  Future<void> exitPlayback({bool finished = false});
 
   void setSuppressAutoNext(bool value);
 
@@ -109,6 +123,7 @@ class AppleTvPlaybackPromptController {
 
   bool _showNextUp = false;
   bool _nextUpDismissed = false;
+  bool _markedPlayed = false;
   bool _isNextUpAdvancing = false;
   int consecutiveEpisodes = 0;
   DateTime? _suppressSeekPromptsUntil;
@@ -119,43 +134,39 @@ class AppleTvPlaybackPromptController {
   MediaSegmentType? _skipSegmentType;
   Completer<bool>? _stillWatchingCompleter;
   bool _disposed = false;
+  Duration _duration = Duration.zero;
 
   void onPositionTick(Duration position, Duration duration) {
     if (_disposed) return;
-    _checkSegments(position);
+    _duration = duration;
+    _checkSegments(position, duration);
     _checkNextUp(position, duration);
   }
 
   void _checkNextUp(Duration position, Duration duration) {
-    if (!_shouldShowNextUp()) return;
-
-    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     if (duration <= Duration.zero) return;
 
-    final remaining = duration - position;
+    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     final threshold = behavior == NextUpBehavior.extended
         ? const Duration(seconds: 1)
         : const Duration(milliseconds: 500);
+    if (duration - position > threshold) return;
 
-    final activeSegment = _segmentService()?.activeSegment;
-    final inOutro = activeSegment?.type == MediaSegmentType.outro;
-    if (inOutro && remaining > threshold) {
-      return;
-    }
-
-    if (remaining <= threshold) {
+    if (_shouldShowNextUp()) {
       _presentNextUp();
+    } else if (_shouldShowNextAirDate()) {
+      _presentNextAirDate();
     }
   }
 
+  bool get _mayShowCard =>
+      !_areSeekPromptsSuppressed() &&
+      _prefs.get(UserPreferences.nextUpBehavior) != NextUpBehavior.disabled &&
+      !_nextUpDismissed &&
+      !_showNextUp;
+
   bool _shouldShowNextUp() {
-    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
-    if (_areSeekPromptsSuppressed() ||
-        behavior == NextUpBehavior.disabled ||
-        _nextUpDismissed ||
-        _showNextUp) {
-      return false;
-    }
+    if (!_mayShowCard) return false;
 
     final snapshot = _queueSnapshot();
     if (snapshot.currentIsPreroll) {
@@ -163,6 +174,38 @@ class AppleTvPlaybackPromptController {
     }
 
     return _hasDistinctNext(snapshot);
+  }
+
+  bool _shouldShowNextAirDate() {
+    if (!_mayShowCard) return false;
+    final snapshot = _queueSnapshot();
+    return snapshot.knowsNextAirDate && !_hasDistinctNext(snapshot);
+  }
+
+  void _presentNextAirDate() {
+    final timeoutMs = _prefs.get(UserPreferences.nextUpTimeout);
+    _openCard(timeoutMs, onTimeout: handleNextUpCancel);
+    unawaited(
+      _commands.showNextAirDate(
+        isMinimal:
+            _prefs.get(UserPreferences.nextUpBehavior) ==
+            NextUpBehavior.minimal,
+        countdownStyle: _prefs.get(UserPreferences.mediaSegmentCountdown).name,
+        timeoutMs: timeoutMs,
+      ),
+    );
+  }
+
+  /// Holds the player on the last frame, so the card isn't closed with it.
+  void _openCard(int timeoutMs, {required void Function() onTimeout}) {
+    _commands.setSuppressAutoNext(true);
+    _showNextUp = true;
+    _clearSkipSegment();
+    _nextUpTimer?.cancel();
+    if (timeoutMs <= 0) return;
+    _nextUpTimer = Timer(Duration(milliseconds: timeoutMs), () {
+      if (!_disposed && _showNextUp) onTimeout();
+    });
   }
 
   bool _hasDistinctNext(AppleTvQueueSnapshot snapshot) {
@@ -203,9 +246,16 @@ class AppleTvPlaybackPromptController {
     final isMinimal = behavior == NextUpBehavior.minimal;
     final timeoutMs = _prefs.get(UserPreferences.nextUpTimeout);
 
-    _commands.setSuppressAutoNext(true);
-    _showNextUp = true;
-    _clearSkipSegment();
+    _openCard(
+      timeoutMs,
+      onTimeout: () {
+        if (_prefs.get(UserPreferences.autoplayNextEpisode)) {
+          unawaited(handleNextUpPlay());
+        } else {
+          handleNextUpCancel();
+        }
+      },
+    );
     unawaited(
       _commands.showNextUp(
         title: snapshot.nextTitle,
@@ -216,18 +266,6 @@ class AppleTvPlaybackPromptController {
         timeoutMs: timeoutMs,
       ),
     );
-
-    _nextUpTimer?.cancel();
-    if (timeoutMs > 0) {
-      _nextUpTimer = Timer(Duration(milliseconds: timeoutMs), () {
-        if (_disposed || !_showNextUp) return;
-        if (_prefs.get(UserPreferences.autoplayNextEpisode)) {
-          unawaited(handleNextUpPlay());
-        } else {
-          handleNextUpCancel();
-        }
-      });
-    }
   }
 
   Future<void> handleNextUpPlay() async {
@@ -251,6 +289,11 @@ class AppleTvPlaybackPromptController {
 
   void handleNextUpDismiss() {
     if (_disposed) return;
+    // The episode has ended, so there's nothing to go back to.
+    if (_showNextUp && !_hasDistinctNext(_queueSnapshot())) {
+      handleNextUpCancel();
+      return;
+    }
     _commands.setSuppressAutoNext(false);
     _nextUpTimer?.cancel();
     _showNextUp = false;
@@ -264,7 +307,8 @@ class AppleTvPlaybackPromptController {
     _showNextUp = false;
     _nextUpDismissed = true;
     unawaited(_commands.hideNextUp());
-    unawaited(_commands.exitPlayback());
+    _markCurrentPlayed();
+    unawaited(_commands.exitPlayback(finished: true));
   }
 
   /// A viewer reaching for the remote has answered the prompt's question.
@@ -278,6 +322,7 @@ class AppleTvPlaybackPromptController {
     if (behavior == StillWatchingBehavior.disabled) return true;
     if (consecutiveEpisodes < behavior.episodes) return true;
 
+    final pendingItemId = _queueSnapshot().currentId;
     _commands.pause();
     final presented = await _commands.showStillWatching();
     if (_disposed) return false;
@@ -295,12 +340,18 @@ class AppleTvPlaybackPromptController {
     _stillWatchingCompleter = null;
     if (_disposed) return false;
 
+    // A group or remote can move the queue while the prompt is up. Stop still
+    // stops, but only the episode it asked about counts as finished, and
+    // continue doesn't advance a second time.
+    final sameItem = _queueSnapshot().currentId == pendingItemId;
     if (shouldContinue) {
       consecutiveEpisodes = 0;
+      if (!sameItem) return false;
       _commands.resume();
       return true;
     }
-    unawaited(_commands.exitPlayback());
+    if (sameItem) _markCurrentPlayed();
+    unawaited(_commands.exitPlayback(finished: sameItem));
     return false;
   }
 
@@ -317,13 +368,14 @@ class AppleTvPlaybackPromptController {
     _commands.setSuppressAutoNext(false);
     consecutiveEpisodes++;
     _nextUpDismissed = false;
+    _markedPlayed = false;
     _nextUpTimer?.cancel();
     _showNextUp = false;
     unawaited(_commands.hideNextUp());
     _clearSkipSegment();
   }
 
-  void _checkSegments(Duration position) {
+  void _checkSegments(Duration position, Duration duration) {
     final service = _segmentService();
     if (service == null) return;
 
@@ -331,22 +383,28 @@ class AppleTvPlaybackPromptController {
     final replaceSkipOutroWithNextUp = _prefs.get(
       UserPreferences.replaceSkipOutroWithNextUp,
     );
+    final skipTo = result.skipTo == null
+        ? null
+        : skipLandingBeforeEnd(result.skipTo!, duration);
 
-    if (result.shouldSkip && result.skipTo != null) {
+    if (result.shouldSkip && skipTo != null) {
       final isOutro = result.segment?.type == MediaSegmentType.outro;
       if (replaceSkipOutroWithNextUp && isOutro && _showNextUp) {
         return;
       }
+      if (isOutro) _markCurrentPlayed();
       if (replaceSkipOutroWithNextUp && isOutro && _shouldShowNextUp()) {
-        unawaited(_commands.seekTo(result.skipTo!));
+        unawaited(_commands.seekTo(skipTo));
         _presentNextUp();
         return;
       }
-      if (isOutro && !_hasDistinctNext(_queueSnapshot())) {
-        unawaited(_commands.exitPlayback());
+      if (isOutro &&
+          !_hasDistinctNext(_queueSnapshot()) &&
+          outroRunsToEnd(result.skipTo, duration)) {
+        unawaited(_commands.exitPlayback(finished: true));
         return;
       }
-      unawaited(_commands.seekTo(result.skipTo!));
+      unawaited(_commands.seekTo(skipTo));
       _clearSkipSegment();
       return;
     }
@@ -365,7 +423,7 @@ class AppleTvPlaybackPromptController {
         return;
       }
       _skipSegmentVisible = true;
-      _skipTo = result.skipTo;
+      _skipTo = skipTo;
       _skipSegmentType = result.segment!.type;
       unawaited(
         _commands.showSkipSegment(
@@ -392,6 +450,17 @@ class AppleTvPlaybackPromptController {
     }
   }
 
+  // Skipping the credits counts as finishing, even when they start before the
+  // server's own played threshold.
+  void _markCurrentPlayed() {
+    if (_markedPlayed) return;
+    _markedPlayed = true;
+    final currentId = _queueSnapshot().currentId;
+    if (currentId != null && currentId.isNotEmpty) {
+      _commands.markPlayed(currentId);
+    }
+  }
+
   void handleSkipSegment() {
     if (_disposed) return;
     _noteViewerActivity();
@@ -403,12 +472,7 @@ class AppleTvPlaybackPromptController {
         _skipSegmentType == MediaSegmentType.outro ||
         _segmentService()?.activeSegment?.type == MediaSegmentType.outro;
 
-    if (isOutro) {
-      final currentId = _queueSnapshot().currentId;
-      if (currentId != null && currentId.isNotEmpty) {
-        _commands.markPlayed(currentId);
-      }
-    }
+    if (isOutro) _markCurrentPlayed();
 
     if (replaceSkipOutroWithNextUp && isOutro && _shouldShowNextUp()) {
       final skipTo = _skipTo;
@@ -419,8 +483,10 @@ class AppleTvPlaybackPromptController {
       return;
     }
 
-    if (isOutro && !_hasDistinctNext(_queueSnapshot())) {
-      unawaited(_commands.exitPlayback());
+    if (isOutro &&
+        !_hasDistinctNext(_queueSnapshot()) &&
+        outroRunsToEnd(_skipTo, _duration)) {
+      unawaited(_commands.exitPlayback(finished: true));
       return;
     }
 

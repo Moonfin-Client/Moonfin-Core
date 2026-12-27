@@ -4,6 +4,18 @@ import 'dart:math';
 /// library views carry this prefix to keep the two apart.
 const plexSectionPrefix = 'section-';
 
+/// Account-scoped virtual library, outside Plex section and numeric item IDs.
+const plexPlaylistsViewId = 'plex-playlists';
+
+Map<String, dynamic> plexPlaylistsView() => {
+  'Id': plexPlaylistsViewId,
+  'Name': 'Playlists',
+  'Type': 'CollectionFolder',
+  'CollectionType': 'playlists',
+  'IsFolder': true,
+  'ImageTags': <String, dynamic>{},
+};
+
 /// Cast and crew are Plex tags, whose ids also overlap item ratingKeys.
 const plexPersonPrefix = 'person-';
 
@@ -21,6 +33,31 @@ const plexPartPrefix = 'part-';
       ? null
       : (match[1]!, int.parse(match[2]!), int.parse(match[3]!));
 }
+
+/// A folder on disk, which Plex only knows by its library and a directory id
+/// of its own.
+const plexFolderPrefix = 'folder-';
+
+/// The library and directory a folder id points at.
+(String, String)? plexFolderOf(String? id) {
+  final match = RegExp(
+    '^$plexFolderPrefix(\\d+)-(\\d+)\$',
+  ).firstMatch(id ?? '');
+  return match == null ? null : (match[1]!, match[2]!);
+}
+
+Map<String, dynamic> plexFolderToJellyfin(
+  String id,
+  String name,
+  String parentId,
+) => {
+  'Id': id,
+  'Name': name,
+  'Type': 'Folder',
+  'IsFolder': true,
+  'ParentId': parentId,
+  'ImageTags': <String, dynamic>{},
+};
 
 /// The item and version behind a media source id, which is the ratingKey and
 /// the version's place among the item's Media. A bare ratingKey is the first.
@@ -168,6 +205,8 @@ Map<String, dynamic> plexItemToJellyfin(Map<String, dynamic> m) {
     'Id': id,
     'Name': m['title'],
     if (m['titleSort'] != null) 'SortName': m['titleSort'],
+    // A track's originalTitle is its artist, read below.
+    if (!isTrack) 'OriginalTitle': ?m['originalTitle'],
     'Type': _itemTypes[type] ?? 'Video',
     'IsFolder': _folderTypes.contains(type),
     if (type == 'movie' || type == 'episode' || type == 'clip')
@@ -179,6 +218,7 @@ Map<String, dynamic> plexItemToJellyfin(Map<String, dynamic> m) {
     if (m['playlistItemID'] != null) 'PlaylistItemId': '${m['playlistItemID']}',
     // Removing either only drops the list, never the media in it.
     if (type == 'playlist' || type == 'collection') 'CanDelete': true,
+    if (type == 'collection' && _isSmart(m['smart'])) 'IsSmart': true,
     if (m['summary'] != null) 'Overview': m['summary'],
     if (m['year'] != null) 'ProductionYear': m['year'],
     'PremiereDate': ?_date(m['originallyAvailableAt']),
@@ -286,6 +326,8 @@ Map<String, dynamic> plexItemToJellyfin(Map<String, dynamic> m) {
     if (partCount > 1) 'PartCount': partCount,
   };
 }
+
+bool _isSmart(Object? value) => value == true || value == 1 || value == '1';
 
 List<String> _tags(Object? list) => [
   for (final tag in list as List? ?? const [])

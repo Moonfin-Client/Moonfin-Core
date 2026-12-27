@@ -10,6 +10,7 @@ import 'package:moonfin/data/models/aggregated_library.dart';
 import 'package:moonfin/data/repositories/user_views_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
@@ -44,6 +45,12 @@ class _FakePluginSyncService extends ChangeNotifier
   bool get seerrAvailable => false;
 
   @override
+  bool get seerrEntryAvailable => false;
+
+  @override
+  bool get calendarAvailable => false;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -59,6 +66,13 @@ class _FakePlaybackManager extends Fake implements PlaybackManager {
   @override
   final QueueService queueService = QueueService();
 }
+
+const _movies = AggregatedLibrary(
+  id: 'movies',
+  name: 'Movies',
+  collectionType: 'movies',
+  serverId: 's1',
+);
 
 Widget _host(Widget chrome) {
   return MaterialApp(
@@ -172,18 +186,38 @@ void main() {
     expect(_homeLabel, findsNothing);
   });
 
+  // The app scales all text by the UI scale, so the test does too.
+  for (final style in [TopNavbarStyle.classic, TopNavbarStyle.tabline]) {
+    testWidgets('on TV Libraries lines up with the other ${style.name} labels '
+        'at every UI scale', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      (GetIt.instance<UserViewsRepository>() as _FakeUserViewsRepository)
+          .views = [_movies];
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.topNavbarStyle, style);
+      await prefs.set(UserPreferences.navbarAlwaysExpanded, true);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      for (final scale in DesktopUiScale.values) {
+        await prefs.set(UserPreferences.desktopUiScale, scale);
+        tester.platformDispatcher.textScaleFactorTestValue = scale.scaleFactor;
+        await tester.pumpWidget(const SizedBox());
+        await pumpToolbar(tester);
+        await tester.pump();
+
+        final home = tester.getRect(_homeLabel);
+        final libraries = tester.getRect(find.text('Libraries'));
+        expect(libraries.top, closeTo(home.top, 0.5), reason: scale.name);
+        expect(libraries.height, home.height, reason: scale.name);
+      }
+    });
+  }
+
   testWidgets('the libraries label stays out while its dropdown is open', (
     tester,
   ) async {
     (GetIt.instance<UserViewsRepository>() as _FakeUserViewsRepository).views =
-        const [
-          AggregatedLibrary(
-            id: 'movies',
-            name: 'Movies',
-            collectionType: 'movies',
-            serverId: 's1',
-          ),
-        ];
+        [_movies];
     await pumpToolbar(tester);
     await tester.pump();
 
@@ -205,5 +239,22 @@ void main() {
     await tester.pump();
 
     expect(librariesLabel, findsOneWidget);
+  });
+
+  testWidgets("a TV toolbar keeps only its own margin from the screen's sides", (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    tester.view.padding = const FakeViewPadding(left: 48, right: 48);
+    await pumpToolbar(tester);
+
+    final overscan = find.byWidgetPredicate(
+      (widget) =>
+          widget is Padding &&
+          widget.padding ==
+              const EdgeInsets.symmetric(horizontal: 48, vertical: 27),
+    );
+    expect(tester.getTopLeft(overscan).dx, 0);
+    expect(tester.getTopRight(overscan).dx, 1600);
   });
 }

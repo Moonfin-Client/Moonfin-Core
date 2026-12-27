@@ -1,0 +1,9 @@
+# Starting playback runs through all of this once per title, and interpreted
+# it adds about a second before the first frame on TV boxes, so it's compiled
+# ahead of time.
+HSPLandroidx/media3/**->**(**)**
+Landroidx/media3/**
+HSPLorg/moonfin/nativevideo/**->**(**)**
+Lorg/moonfin/nativevideo/**
+HSPLio/github/peerless2012/ass/**->**(**)**
+Lio/github/peerless2012/ass/**

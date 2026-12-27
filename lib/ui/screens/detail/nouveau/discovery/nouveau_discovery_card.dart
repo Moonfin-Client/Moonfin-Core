@@ -10,6 +10,7 @@ import '../../../../../util/item_watch_state.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/seerr/seerr_image_urls.dart';
 import '../shared/nouveau_poster_card.dart';
+import '../../../../../preference/seerr_preferences.dart';
 
 class NouveauDiscoveryCard extends StatelessWidget {
   final AggregatedItem item;
@@ -82,7 +83,6 @@ class NouveauDiscoveryCard extends StatelessWidget {
     behavior: prefs.get(UserPreferences.watchedIndicatorBehavior),
     isPlayed: item.isPlayed,
     itemType: item.type,
-    unplayedCount: item.unplayedItemCount,
   );
 
   Widget? _buildSeerrBadge(BuildContext context) {
@@ -110,7 +110,7 @@ class NouveauDiscoveryCard extends StatelessWidget {
         ],
       ),
       child: Text(
-        l10n.seerr,
+        seerrBrand(l10n.seerr),
         style: const TextStyle(
           color: Colors.white,
           fontSize: 10.5,

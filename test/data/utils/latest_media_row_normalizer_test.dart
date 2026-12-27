@@ -1,6 +1,34 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/utils/latest_media_row_normalizer.dart';
+import 'package:moonfin/data/utils/merged_copies.dart';
+import 'package:server_core/server_core.dart';
+
+class _ItemsApi extends Mock implements ItemsApi {}
+
+Future<Map<String, dynamic>> _seriesLookup(_ItemsApi api) =>
+    api.getItems(ids: any(named: 'ids'), fields: 'UserData,ProviderIds');
+
+void _answerSeries(
+  _ItemsApi api,
+  Map<String, int> unplayedById, {
+  Map<String, String> tmdbById = const {},
+}) {
+  when(() => _seriesLookup(api)).thenAnswer(
+    (_) async => {
+      'Items': [
+        for (final MapEntry(key: id, value: unplayed) in unplayedById.entries)
+          {
+            'Id': id,
+            'Type': 'Series',
+            'UserData': {'Played': false, 'UnplayedItemCount': unplayed},
+            if (tmdbById[id] case final tmdb?) 'ProviderIds': {'Tmdb': tmdb},
+          },
+      ],
+    },
+  );
+}
 
 AggregatedItem _createItem({
   required String id,
@@ -16,6 +44,9 @@ AggregatedItem _createItem({
   String? parentBackdropItemId,
   List<String>? parentBackdropImageTags,
   List<String>? backdropImageTags,
+  String? parentLogoImageTag,
+  String? parentLogoItemId,
+  String serverId = 'server1',
 }) {
   final imageTags = <String, dynamic>{};
   if (primaryImageTag != null) {
@@ -24,7 +55,7 @@ AggregatedItem _createItem({
 
   return AggregatedItem(
     id: id,
-    serverId: 'server1',
+    serverId: serverId,
     rawData: {
       'Id': id,
       'Name': name,
@@ -40,6 +71,8 @@ AggregatedItem _createItem({
       'ParentBackdropItemId': ?parentBackdropItemId,
       'ParentBackdropImageTags': ?parentBackdropImageTags,
       'BackdropImageTags': ?backdropImageTags,
+      'ParentLogoImageTag': ?parentLogoImageTag,
+      'ParentLogoItemId': ?parentLogoItemId,
     },
   );
 }
@@ -72,6 +105,18 @@ void main() {
       expect(
         latestMediaFetchLimitForCollection(null, defaultLimit: 15, maxLimit: 100),
         equals(15),
+      );
+    });
+
+    test('expands limit when hideWatched is true', () {
+      expect(
+        latestMediaFetchLimitForCollection(
+          'movies',
+          defaultLimit: 15,
+          maxLimit: 100,
+          hideWatched: true,
+        ),
+        equals(60),
       );
     });
   });
@@ -282,6 +327,67 @@ void main() {
       expect(result.single.thumbImageTag, equals('darkThumb123'));
     });
 
+    test('an episode carries the show logo onto the series card', () {
+      final episode = _createItem(
+        id: 'ep-dark-3',
+        name: 'Truths',
+        type: 'Episode',
+        seriesId: 'series-dark',
+        seriesName: 'Dark',
+        parentLogoImageTag: 'darkLogo789',
+        parentLogoItemId: 'series-dark',
+      );
+
+      final result = normalizeLatestMediaItems(
+        [episode],
+        collectionType: 'tvshows',
+        limit: 10,
+      );
+
+      expect(result.single.id, equals('series-dark'));
+      expect(result.single.logoImageTag, equals('darkLogo789'));
+    });
+
+    test('a season carries the show logo onto the series card', () {
+      final season = _createItem(
+        id: 'season-dark-2',
+        name: 'Season 2',
+        type: 'Season',
+        seriesId: 'series-dark',
+        seriesName: 'Dark',
+        parentLogoImageTag: 'darkLogo789',
+        parentLogoItemId: 'series-dark',
+      );
+
+      final result = normalizeLatestMediaItems(
+        [season],
+        collectionType: 'tvshows',
+        limit: 10,
+      );
+
+      expect(result.single.logoImageTag, equals('darkLogo789'));
+    });
+
+    test('an episode ignores a logo that is not the show\'s', () {
+      final episode = _createItem(
+        id: 'ep-dark-4',
+        name: 'Origins',
+        type: 'Episode',
+        seriesId: 'series-dark',
+        seriesName: 'Dark',
+        parentLogoImageTag: 'otherLogo',
+        parentLogoItemId: 'collection-1',
+      );
+
+      final result = normalizeLatestMediaItems(
+        [episode],
+        collectionType: 'tvshows',
+        limit: 10,
+      );
+
+      expect(result.single.logoImageTag, isNull);
+    });
+
     test('an episode ignores a thumb tag belonging to its season', () {
       final episode = _createItem(
         id: 'ep-dark-2',
@@ -400,5 +506,297 @@ void main() {
         reason: 'the tag names the episode, not the series',
       );
     });
+
+    test('hideWatched filters out played movies and fully watched series', () {
+      const playedMovie = AggregatedItem(
+        id: 'm1',
+        serverId: 'server1',
+        rawData: {
+          'Id': 'm1',
+          'Name': 'Played Movie',
+          'Type': 'Movie',
+          'UserData': {'Played': true},
+        },
+      );
+      const unplayedMovie = AggregatedItem(
+        id: 'm2',
+        serverId: 'server1',
+        rawData: {
+          'Id': 'm2',
+          'Name': 'Unplayed Movie',
+          'Type': 'Movie',
+          'UserData': {'Played': false},
+        },
+      );
+      const watchedSeries = AggregatedItem(
+        id: 's1',
+        serverId: 'server1',
+        rawData: {
+          'Id': 's1',
+          'Name': 'Watched Series',
+          'Type': 'Series',
+          'UserData': {'Played': false, 'UnplayedItemCount': 0},
+          'ChildCount': 3,
+        },
+      );
+      const partialSeries = AggregatedItem(
+        id: 's2',
+        serverId: 'server1',
+        rawData: {
+          'Id': 's2',
+          'Name': 'Partial Series',
+          'Type': 'Series',
+          'UserData': {'Played': false, 'UnplayedItemCount': 2},
+          'ChildCount': 3,
+        },
+      );
+
+      final result = normalizeLatestMediaItems(
+        [playedMovie, unplayedMovie, watchedSeries, partialSeries],
+        limit: 10,
+        hideWatched: true,
+      );
+
+      expect(result.map((i) => i.id).toList(), equals(['m2', 's2']));
+    });
+  });
+
+  group('withSeriesDetails', () {
+    late _ItemsApi api;
+
+    setUp(() => api = _ItemsApi());
+
+    List<AggregatedItem> latestTvRow() => normalizeLatestMediaItems(
+      [
+        _createItem(
+          id: 'e1',
+          name: 'Episode',
+          type: 'Episode',
+          seriesId: 's1',
+          seriesName: 'From an Episode',
+        ),
+        _createItem(
+          id: 'se1',
+          name: 'Season 2',
+          type: 'Season',
+          seriesId: 's2',
+          seriesName: 'From a Season',
+        ),
+        _createItem(id: 's3', name: 'Sent as a Series', type: 'Series'),
+      ],
+      collectionType: 'tvshows',
+      limit: 10,
+    );
+
+    test('series cards from episodes and seasons take the show counts', () async {
+      _answerSeries(api, {'s1': 7, 's2': 9});
+
+      final result = await withSeriesDetails(latestTvRow(), (_) => api);
+
+      expect(result.map((i) => i.unplayedItemCount), [7, 9, null]);
+      verify(
+        () => api.getItems(ids: ['s1', 's2'], fields: 'UserData,ProviderIds'),
+      ).called(1);
+    });
+
+    test('a card from one new episode folds with another server’s show', () async {
+      // The episode's own ids, which the card drops.
+      final episode = _createItem(
+        id: 'e1',
+        name: 'Episode',
+        type: 'Episode',
+        seriesId: 's1',
+        seriesName: 'Lantern Bay',
+      );
+      episode.rawData['ProviderIds'] = {'Tmdb': '9001'};
+      final fromEpisode = normalizeLatestMediaItems(
+        [episode],
+        collectionType: 'tvshows',
+        limit: 10,
+      );
+      expect(fromEpisode.single.providerIds, isEmpty);
+      final shown = AggregatedItem(
+        id: 'other-show',
+        serverId: 'server2',
+        rawData: {
+          'Id': 'other-show',
+          'Name': 'Lantern Bay',
+          'Type': 'Series',
+          'ProviderIds': {'Tmdb': '4242'},
+        },
+      );
+      _answerSeries(api, {'s1': 1}, tmdbById: {'s1': '4242'});
+
+      final detailed = await withSeriesDetails(
+        [...fromEpisode, shown],
+        (serverId) => serverId == 'server1' ? api : null,
+      );
+      final folded = foldCopies(detailed);
+
+      expect(folded.single.id, 's1');
+      expect(
+        copiesOf(folded.single).map((copy) => copy.serverId),
+        ['server1', 'server2'],
+      );
+    });
+
+    test('a show the server knows no ids for keeps the card as it was', () async {
+      _answerSeries(api, {});
+      final row = latestTvRow();
+
+      expect(await withSeriesDetails(row, (_) => api), same(row));
+    });
+
+    test('a row of shows sent as series asks for nothing', () async {
+      final row = [_createItem(id: 's3', name: 'Series', type: 'Series')];
+
+      expect(await withSeriesDetails(row, (_) => api), same(row));
+      verifyZeroInteractions(api);
+    });
+
+    test('a failed lookup keeps the cards', () async {
+      when(() => _seriesLookup(api)).thenThrow(Exception('offline'));
+      final row = latestTvRow();
+
+      expect(await withSeriesDetails(row, (_) => api), same(row));
+    });
+
+    test('each server is asked about its own cards', () async {
+      final other = _ItemsApi();
+      _answerSeries(api, {'s1': 3});
+      _answerSeries(other, {'s1': 8});
+      final card = latestTvRow().first;
+      final row = [
+        card,
+        AggregatedItem(id: 's1', serverId: 'server2', rawData: card.rawData),
+      ];
+
+      final result = await withSeriesDetails(
+        row,
+        (serverId) => serverId == 'server1' ? api : other,
+      );
+
+      expect(result.map((i) => i.unplayedItemCount), [3, 8]);
+    });
+  });
+
+  group('latestAddedDate', () {
+    AggregatedItem item(Map<String, dynamic> dates) =>
+        AggregatedItem(id: 'a', serverId: 's', rawData: dates);
+
+    test('a show with a new season goes by its newest episode', () {
+      final show = item({
+        'DateCreated': '2023-02-01T00:00:00Z',
+        'DateLastMediaAdded': '2026-12-03T00:00:00Z',
+      });
+      expect(latestAddedDate(show), DateTime.utc(2026, 12, 3));
+    });
+
+    test('an older last added date never pulls a card back', () {
+      final movie = item({
+        'DateCreated': '2026-12-01T00:00:00Z',
+        'DateLastMediaAdded': '2026-11-01T00:00:00Z',
+      });
+      expect(latestAddedDate(movie), DateTime.utc(2026, 12, 1));
+    });
+  });
+
+  group('mergeNewestFirst', () {
+    AggregatedItem card(String id, String? created) => AggregatedItem(
+      id: id,
+      serverId: 's',
+      rawData: {'DateCreated': ?created},
+    );
+    List<String> ids(List<AggregatedItem> items) => [
+      for (final item in items) item.id,
+    ];
+
+    test('a season the server ranked first stays ahead of its own row', () {
+      final shows = [
+        card('season', '2026-09-13T00:00:00Z'),
+        card('episode', '2026-11-30T00:00:00Z'),
+        card('older', '2026-11-01T00:00:00Z'),
+      ];
+      final anime = [
+        card('newest', '2026-12-01T00:00:00Z'),
+        card('middle', '2026-11-15T00:00:00Z'),
+      ];
+
+      expect(ids(mergeNewestFirst([shows, anime], latestAddedDate)), [
+        'newest',
+        'season',
+        'episode',
+        'middle',
+        'older',
+      ]);
+    });
+
+    test('an undated card keeps its place in its row', () {
+      expect(
+        ids(
+          mergeNewestFirst([
+            [card('a', '2026-11-01T00:00:00Z')],
+            [
+              card('undated', null),
+              card('b', '2026-10-01T00:00:00Z'),
+              card('last', null),
+            ],
+          ], latestAddedDate),
+        ),
+        ['a', 'undated', 'b', 'last'],
+      );
+    });
+  });
+
+  test('two servers whose shows share an id keep a card each', () {
+    final cards = normalizeLatestMediaItems(
+      [
+        for (final server in ['a', 'b'])
+          _createItem(
+            id: 'ep-$server',
+            name: 'Pilot',
+            type: 'Episode',
+            seriesId: 'show-7',
+            seriesName: 'Lantern Hollow',
+            serverId: server,
+          ),
+      ],
+      collectionType: 'tvshows',
+      limit: 15,
+    );
+
+    expect(cards.map((card) => '${card.serverId}/${card.id}'), [
+      'a/show-7',
+      'b/show-7',
+    ]);
+  });
+
+  test('a book in a file per chapter is one card with no length', () {
+    AggregatedItem file(String id, String name, String folder) =>
+        AggregatedItem(
+          id: id,
+          serverId: 'a',
+          rawData: {
+            'Id': id,
+            'Name': name,
+            'Type': 'AudioBook',
+            'Album': 'Winter Harbor',
+            'Path': '$folder/$name.mp3',
+            'RunTimeTicks': 1200000000,
+          },
+        );
+
+    final cards = normalizeLatestMediaItems([
+      file('chapter-2', 'Chapter 2', '/books/Winter Harbor'),
+      file('chapter-1', 'Chapter 1', '/books/Winter Harbor'),
+      file('other', 'Winter Harbor', '/books/Another Winter Harbor'),
+    ], limit: 2);
+
+    expect(cards.map((card) => '${card.id} ${card.name}'), [
+      'chapter-1 Winter Harbor',
+      'other Winter Harbor',
+    ]);
+    expect(cards.first.runtime, isNull);
+    expect(cards.last.runtime, const Duration(minutes: 2));
   });
 }

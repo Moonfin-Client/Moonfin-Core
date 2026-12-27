@@ -198,6 +198,26 @@ class _HdrOverlayCaptureState extends State<HdrOverlayCapture>
   }
 }
 
+/// Where [context]'s box is, in physical pixels relative to the top-level
+/// window's client area. Null before its first layout.
+Rect? _physicalRect(BuildContext context) {
+  final box = context.findRenderObject() as RenderBox?;
+  if (box == null || !box.hasSize) return null;
+  // The size is measured in the tree's own points, so it takes the ratio
+  // that carries whatever scale the tree is under. The origin comes back
+  // from localToGlobal already in the view's points, so it takes the view's
+  // own ratio or the scale lands on it twice.
+  final ratio = MediaQuery.devicePixelRatioOf(context);
+  final origin =
+      box.localToGlobal(Offset.zero) * View.of(context).devicePixelRatio;
+  return Rect.fromLTWH(
+    origin.dx,
+    origin.dy,
+    box.size.width * ratio,
+    box.size.height * ratio,
+  );
+}
+
 /// Reports where the video should be, so the native window can be moved there.
 ///
 /// Takes the place of the `Video` widget while native HDR output is running:
@@ -259,21 +279,8 @@ class _HdrVideoGeometryState extends State<HdrVideoGeometry> {
       return;
     }
 
-    final box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) return;
-    // The size is measured in the tree's own points, so it takes the ratio
-    // that carries whatever scale the tree is under. The origin comes back
-    // from localToGlobal already in the view's points, so it takes the view's
-    // own ratio or the scale lands on it twice.
-    final ratio = MediaQuery.devicePixelRatioOf(context);
-    final origin =
-        box.localToGlobal(Offset.zero) * View.of(context).devicePixelRatio;
-    final rect = Rect.fromLTWH(
-      origin.dx,
-      origin.dy,
-      box.size.width * ratio,
-      box.size.height * ratio,
-    );
+    final rect = _physicalRect(context);
+    if (rect == null) return;
     // Re-report the rect when coming back from hidden, since the claim that
     // shows the window again rides on it.
     if (rect == _last && _lastShown == true) return;
@@ -327,8 +334,94 @@ class _HdrVideoGeometryState extends State<HdrVideoGeometry> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _report();
         });
-        return const SizedBox.expand();
+        return const SizedBox.expand(
+          child: CustomPaint(painter: _NonEmptyFramePainter()),
+        );
       },
     );
   }
+}
+
+/// Reports where the video is while it plays on the texture, so a switch to
+/// the native output can put the window there before it starts.
+///
+/// Linux only, where the switch waits for the window's first frame only once
+/// the window has a place: an HDR title the server called SDR switches after
+/// it has started on the texture. Elsewhere this is just [child].
+class HdrTextureGeometry extends StatefulWidget {
+  const HdrTextureGeometry({
+    super.key,
+    required this.onGeometry,
+    required this.onDetached,
+    required this.child,
+  });
+
+  /// Called with the video rect, as [HdrVideoGeometry.onGeometry] gives it,
+  /// whenever it changes.
+  final void Function(Rect rect) onGeometry;
+
+  /// Called when this widget goes away.
+  final VoidCallback onDetached;
+
+  final Widget child;
+
+  @override
+  State<HdrTextureGeometry> createState() => _HdrTextureGeometryState();
+}
+
+class _HdrTextureGeometryState extends State<HdrTextureGeometry> {
+  Rect? _last;
+
+  void _report() {
+    final rect = _physicalRect(context);
+    if (rect == null || rect == _last) return;
+    _last = rect;
+    widget.onGeometry(rect);
+  }
+
+  @override
+  void dispose() {
+    if (PlatformDetection.isLinux) widget.onDetached();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!PlatformDetection.isLinux) return widget.child;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _report();
+        });
+        return widget.child;
+      },
+    );
+  }
+}
+
+/// Keeps a frame from ever being empty while the video shows through.
+///
+/// Flutter's Linux embedder keeps showing the previous frame when a frame
+/// draws nothing: the engine hands it no layers and it leaves its framebuffer
+/// as it was (flutter/flutter#191870, fixed in Flutter 3.50). Over the native
+/// video that is every frame once the controls hide, so they would stay on
+/// screen, frozen. Windows showed the same stuck controls (#2282) and this
+/// guard fixes them there too, so it applies everywhere. A clear counts as
+/// drawing, yet leaves the pixel transparent. Drop it once Flutter is on 3.50
+/// and the Windows case is confirmed fixed without it.
+class _NonEmptyFramePainter extends CustomPainter {
+  const _NonEmptyFramePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 1, 1),
+      Paint()
+        ..color = const Color(0xFF000000)
+        ..blendMode = BlendMode.clear,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_NonEmptyFramePainter oldDelegate) => false;
 }

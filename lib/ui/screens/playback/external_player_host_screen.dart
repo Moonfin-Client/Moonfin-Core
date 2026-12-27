@@ -168,6 +168,7 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           subtitleStreamIndex: _manager.pendingSubtitleStreamIndex,
           startTimeTicks: startTicks,
           mediaSourceId: _manager.pendingMediaSourceId,
+          pinMediaSource: _manager.pendingMediaSourcePinned,
           enableDirectPlay: true,
           enableDirectStream: true,
         );
@@ -263,6 +264,7 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           break;
         }
 
+        _manager.forgetMediaSource();
         final hasNext = _manager.queueService.next();
         if (!hasNext) {
           break;

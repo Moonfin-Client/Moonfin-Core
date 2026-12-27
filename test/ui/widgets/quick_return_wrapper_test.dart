@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -52,6 +53,15 @@ Future<ScrollController> _pumpWrapper(
   await tester.pump();
   return controller;
 }
+
+Future<void> _tapStatusBar(WidgetTester tester) =>
+    tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.statusBar.name,
+      SystemChannels.statusBar.codec.encodeMethodCall(
+        const MethodCall('handleScrollToTop'),
+      ),
+      (_) {},
+    );
 
 void main() {
   tearDown(() => PlatformDetection.setTvMode(false));
@@ -146,6 +156,7 @@ void main() {
 
       controller.jumpTo(500);
       await tester.pump();
+      expect(InlineBackInterceptor.wouldHandleBack, isTrue);
       expect(InlineBackInterceptor.handleBack(), isTrue);
       await tester.pumpAndSettle();
       expect(top.hasFocus, isTrue);
@@ -154,6 +165,7 @@ void main() {
       // the handler, so every later Back repeated it instead of leaving.
       controller.jumpTo(500);
       await tester.pump();
+      expect(InlineBackInterceptor.wouldHandleBack, isFalse);
       expect(InlineBackInterceptor.handleBack(), isFalse);
     });
 
@@ -247,6 +259,32 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('toggles the navbar once per trip from the start, and never '
+      'on TV', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final reports = <bool>[];
+    await tester.pumpWidget(
+      _app(
+        QuickReturnWrapper(
+          scrollController: controller,
+          onToggleNavbar: reports.add,
+          child: _scrollingBody(controller),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    controller.jumpTo(500);
+    controller.jumpTo(900);
+    controller.jumpTo(0);
+    expect(reports, [false, true]);
+
+    PlatformDetection.setTvMode(true);
+    controller.jumpTo(500);
+    expect(reports, [false, true]);
   });
 
   test('a handler with nothing to do passes Back to the one below it', () {
@@ -388,6 +426,33 @@ void main() {
       // Since a dialog is on top, QuickReturnWrapper should not register its interceptor.
       expect(InlineBackInterceptor.handleBack(), isFalse);
       expect(returned, 0);
+    });
+  });
+
+  group('status-bar tap', () {
+    testWidgets('returns to the start', (tester) async {
+      final controller = await _pumpWrapper(tester);
+      controller.jumpTo(2000);
+      await tester.pump();
+
+      await _tapStatusBar(tester);
+      await tester.pumpAndSettle();
+      expect(controller.offset, 0);
+    });
+
+    testWidgets('does nothing while another route is on top', (tester) async {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      final controller = await _pumpWrapper(tester, navigatorKey: navigatorKey);
+      controller.jumpTo(2000);
+      await tester.pump();
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      );
+      await tester.pumpAndSettle();
+
+      await _tapStatusBar(tester);
+      await tester.pumpAndSettle();
+      expect(controller.offset, 2000);
     });
   });
 }

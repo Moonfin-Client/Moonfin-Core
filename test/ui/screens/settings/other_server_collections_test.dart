@@ -119,7 +119,8 @@ void main() {
 
     expect(find.text('Local'), findsOneWidget);
     expect(find.text('Marvel'), findsOneWidget);
-    expect(find.text('Collections row from Other'), findsOneWidget);
+    // Plugin rows show their row type after where they come from.
+    expect(find.textContaining('Collections row from Other'), findsOneWidget);
     expect(
       prefs.homeSectionsConfig.map((c) => c.stableId),
       contains('pluginDynamic:collections:http://other:collection:Marvel'),

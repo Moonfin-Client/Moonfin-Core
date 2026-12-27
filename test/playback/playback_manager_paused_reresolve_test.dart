@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
 class _TestBackend extends Fake implements PlayerBackend {
   final List<String> playedUrls = <String>[];
   final List<bool> autoPlayValues = <bool>[];
+  final subtitleSessions = <int>[];
   int resumeCalls = 0;
   bool playing = false;
   Duration currentPosition = Duration.zero;
@@ -77,6 +80,7 @@ class _TestBackend extends Fake implements PlayerBackend {
     final autoPlay = payload['autoPlay'] != false;
     playedUrls.add(payload['url'] as String);
     autoPlayValues.add(autoPlay);
+    subtitleSessions.add(payload['subtitleDelaySessionId'] as int);
     currentPosition = startPosition;
     // The real backends load the source and only start it when asked, which
     // is the behaviour under test.
@@ -94,13 +98,22 @@ class _TestBackend extends Fake implements PlayerBackend {
     playing = true;
   }
 
+  /// Holds the next stop until completed.
+  Completer<void>? stopGate;
+
   @override
   Future<void> stop() async {
+    final gate = stopGate;
+    stopGate = null;
+    await gate?.future;
     playing = false;
   }
 
   @override
   Future<void> setSubtitleRendererMode(SubtitleRendererMode mode) async {}
+
+  @override
+  Future<void> setSecondarySubtitleDelay(double seconds) async {}
 
   @override
   Future<void> waitForTracksReady() async {}
@@ -121,6 +134,7 @@ class _TestResolver extends MediaStreamResolver {
     int? subtitleStreamIndex,
     int? startTimeTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,
@@ -220,5 +234,99 @@ void main() {
     expect(resolver.calls, 2);
     expect(backend.autoPlayValues, [true, true]);
     expect(backend.isPlaying, isTrue);
+  });
+
+  test('subtitle session survives track, quality and background reloads', () async {
+    await startPlayback();
+    await manager.setSecondarySubtitleDelay(0.75);
+    final first = backend.subtitleSessions.last;
+    await manager.changeAudioTrack(3);
+    await manager.changeBitrate(8);
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true);
+    expect(backend.subtitleSessions, everyElement(first));
+    expect(manager.secondarySubtitleDelaySeconds, 0.75);
+
+    // Explicitly starting the same item again is a new session too.
+    await manager.playFromQueue(0);
+    expect(backend.subtitleSessions.last, isNot(first));
+    expect(manager.secondarySubtitleDelaySeconds, 0);
+
+    await manager.playItems([
+      {'Id': 'episode-1', 'Type': 'Episode'},
+      {'Id': 'episode-2', 'Type': 'Episode'},
+    ]);
+    final next = backend.subtitleSessions.last;
+    expect(next, isNot(first));
+    await manager.nextInQueue();
+    expect(backend.subtitleSessions.last, isNot(next));
+  });
+
+  test('a background stop comes back paused only when asked to', () async {
+    await startPlayback();
+    // Leaving the app pauses it, which isn't the viewer's choice.
+    await manager.pause();
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true);
+    expect(backend.autoPlayValues.last, isTrue);
+    expect(manager.viewerPaused, isFalse);
+
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true, autoPlay: false);
+    expect(backend.autoPlayValues.last, isFalse);
+    expect(manager.viewerPaused, isTrue);
+
+    // The app's own switch to a transcode starts the item a second time.
+    manager.setTranscodeSelector((_) => 'test');
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true, autoPlay: false);
+    expect(backend.autoPlayValues.last, isFalse);
+  });
+
+  test('a stream change keeps its spot and whether it plays while the old '
+      'stream closes', () async {
+    await startPlayback();
+    for (final playing in [true, false]) {
+      if (!playing) await manager.pause();
+      final gate = backend.stopGate = Completer<void>();
+      final change = manager.changeBitrate(playing ? 8 : 4);
+      await pumpEventQueue();
+      expect(manager.isStarting, isTrue);
+      expect(manager.lastStartAutoPlay, playing);
+      expect(manager.lastStartPosition, const Duration(seconds: 90));
+      gate.complete();
+      await change;
+      expect(manager.isStarting, isFalse);
+    }
+  });
+
+  test('a background stop drops the stream changes made before it', () async {
+    await startPlayback();
+    final gate = backend.stopGate = Completer<void>();
+    final running = manager.changeAudioTrack(3);
+    final queued = manager.changeBitrate(8);
+    await pumpEventQueue();
+    final stopped = manager.stopForBackground(manager.queueService.currentItem);
+    await pumpEventQueue();
+    gate.complete();
+    await Future.wait([stopped, running, queued]);
+    expect(resolver.calls, 1);
+
+    await manager.startQueuedPlayback(freshResolution: true);
+    expect(resolver.calls, 2);
+  });
+
+  test('Next from a paused item counts as playing while it starts', () async {
+    await manager.playItems([
+      {'Id': 'episode-1', 'Type': 'Episode'},
+      {'Id': 'episode-2', 'Type': 'Episode'},
+    ]);
+    await manager.pause();
+    final gate = backend.stopGate = Completer<void>();
+    final next = manager.nextInQueue();
+    await pumpEventQueue();
+    expect(manager.viewerPaused, isFalse);
+    gate.complete();
+    await next;
   });
 }

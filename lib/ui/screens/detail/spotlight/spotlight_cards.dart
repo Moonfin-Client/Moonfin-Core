@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../../data/models/aggregated_item.dart';
@@ -11,26 +13,27 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/media_source_summary.dart';
+import '../../../../util/focus/dpad_keys.dart';
+import '../../../../util/playback_time_label.dart';
+import '../../../../util/seerr_credits.dart';
 import '../../../widgets/detail_reviews.dart';
+import '../../../widgets/focus/focusable_toolbar_button.dart';
 import '../../../widgets/seerr/seerr_collection_banner.dart';
-import '../../../widgets/seerr/seerr_item_chips.dart';
+import '../../../widgets/seerr/seerr_facts.dart';
 import '../../../widgets/seerr/seerr_item_status.dart'
     show SeerrDetailPieces, seerrItemSeasonStatus, seerrItemTabState;
 import '../../../widgets/seerr/seerr_stats_card.dart';
-import '../../../widgets/seerr/seerr_streaming_row.dart';
 import '../../../widgets/seerr/seerr_tags_dialog.dart' show SeerrTagsContent;
+import '../collection_sort_dialog.dart';
+import '../detail_extras.dart';
 import '../item_detail_screen.dart'
     show DetailTrackList, selectedMediaSourceForItem;
-import '../modern/modern_detail_content.dart'
-    show
-        extraCategoriesOrder,
-        getExtraCategory,
-        getExtraCategoryLabel,
-        studioLogoIndex;
+import '../modern/modern_detail_content.dart' show studioLogoIndex;
 import 'spotlight_images.dart';
 import 'widgets/spotlight_file_details_section.dart';
 import 'widgets/spotlight_modal_grids.dart';
 import 'widgets/spotlight_section_modal.dart';
+import '../../../../preference/seerr_preferences.dart';
 
 /// The item-level actions a Spotlight summary card's modal content can invoke.
 /// Every implementation closes the modal before navigating or starting
@@ -52,9 +55,10 @@ class SpotlightCardActions {
   final void Function(String studioName) openStudio;
   final void Function(Duration position) playFromChapter;
   final void Function(AggregatedItem extra) playExtra;
-  final void Function(int index) playTrack;
-  final void Function(int index) playPlaylistTrack;
+  final void Function(int index, {bool fromStart}) playTrack;
+  final void Function(int index, {bool fromStart}) playPlaylistTrack;
   final FocusNode Function(String trackId) trackFocusNode;
+  final FocusNode? collectionSortFocusNode;
 
   const SpotlightCardActions({
     required this.openItem,
@@ -68,6 +72,7 @@ class SpotlightCardActions {
     required this.playTrack,
     required this.playPlaylistTrack,
     required this.trackFocusNode,
+    this.collectionSortFocusNode,
   });
 }
 
@@ -93,15 +98,6 @@ class SpotlightCardSpec {
   });
 
   String get effectiveModalTitle => modalTitle ?? title;
-}
-
-/// A runtime for a card subtitle or the hero's metadata row: "1h 32m", "2h",
-/// or "48m".
-String spotlightRuntimeLabel(Duration d) {
-  final h = d.inHours;
-  final m = d.inMinutes % 60;
-  if (h > 0) return m > 0 ? '${h}h ${m}m' : '${h}h';
-  return '${m}m';
 }
 
 /// Builds the Spotlight summary cards for [item] from the view model's
@@ -220,6 +216,12 @@ class _SpotlightCardsBuilder {
 
   bool _shows(DetailSection section) => _visibility.shows(section);
 
+  String get _personSortOption =>
+      prefs.get(UserPreferences.personPageSortOption);
+
+  List<AggregatedItem> _sortJellyfin(List<AggregatedItem> list) =>
+      sortJellyfinFilmography(list, _personSortOption);
+
   late final SeerrMediaDetailState? _seerrState = seerrItemTabState(vm);
 
   /// The Seerr parts that have data and that the viewer left on.
@@ -229,11 +231,21 @@ class _SpotlightCardsBuilder {
     l10n,
   );
 
+  // The pieces only turn chips and stats on once Seerr has answered.
+  late final int _seerrTagCount = _seerrPieces.chips
+      ? SeerrTagsContent.chipCount(_seerrState!)
+      : 0;
+  late final int _seerrFactCount = _seerrPieces.stats
+      ? SeerrStatsCard.factCount(_seerrState!, l10n)
+      : 0;
+
   /// Which cards this item gets and in what order, each still unbuilt so a
   /// caller after one card doesn't pay for the rest.
   Map<String, SpotlightCardSpec? Function()> _cardFactories() {
     if (vm.isSeerrOnly) {
       return {
+        if (item.type == 'BoxSet') 'boxset_items': _boxSetItemsCard,
+        if (item.type == 'Series') 'seasons': _seasonsCard,
         'seerr_details': _seerrDetailsCard,
         'people': _peopleCard,
         'similar': _similarCard,
@@ -279,6 +291,9 @@ class _SpotlightCardsBuilder {
         'boxset_items': _boxSetItemsCard,
         'people': _boxSetPeopleCard,
         'playlist_order': _boxSetPlaylistOrderCard,
+      },
+      'BookSeries' => {
+        'books': _booksCard,
       },
       _ => {
         'people': _peopleCard,
@@ -332,6 +347,7 @@ class _SpotlightCardsBuilder {
     bool landscapeCells = false,
     ValueChanged<AggregatedItem>? onTap,
     Map<int, int>? seerrSeasonStatus,
+    bool creditLabels = false,
   }) {
     return SpotlightModalSection(
       title: title,
@@ -345,6 +361,7 @@ class _SpotlightCardsBuilder {
         firstFocusNode: firstFocusNode,
         onItemTap: onTap ?? actions.openItem,
         seerrSeasonStatus: seerrSeasonStatus,
+        creditLabels: creditLabels,
       ),
     );
   }
@@ -365,11 +382,14 @@ class _SpotlightCardsBuilder {
       }
     }
 
+    final isEpisode = item.type == 'Episode';
+    final fallbackDirector = isEpisode ? l10n.episodeDirector : l10n.director;
+    final fallbackWriter = isEpisode ? l10n.episodeWriter : l10n.writer;
     for (final d in vm.directors) {
-      add(d, l10n.director);
+      add(d, fallbackDirector);
     }
     for (final w in vm.writers) {
-      add(w, l10n.writer);
+      add(w, fallbackWriter);
     }
     return merged.values
         .map(
@@ -434,8 +454,9 @@ class _SpotlightCardsBuilder {
     final chapters = _shows(DetailSection.chapters)
         ? item.chapters
         : const <Map<String, dynamic>>[];
+    if (_shows(DetailSection.extras)) vm.pickSeason(vm.nextUpSeason);
     final extras = _shows(DetailSection.extras)
-        ? vm.features
+        ? vm.extras
         : const <AggregatedItem>[];
     if (chapters.isEmpty && extras.isEmpty) return null;
 
@@ -443,11 +464,6 @@ class _SpotlightCardsBuilder {
       if (chapters.isNotEmpty) l10n.spotlightChaptersCount(chapters.length),
       if (extras.isNotEmpty) l10n.spotlightExtrasCount(extras.length),
     ].join(' · ');
-
-    final byCategory = <String, List<AggregatedItem>>{};
-    for (final extra in extras) {
-      byCategory.putIfAbsent(getExtraCategory(extra), () => []).add(extra);
-    }
 
     return SpotlightCardSpec(
       id: 'chapters_extras',
@@ -476,15 +492,14 @@ class _SpotlightCardsBuilder {
               onChapterTap: actions.playFromChapter,
             ),
           ),
-        for (final category in extraCategoriesOrder)
-          if (byCategory.containsKey(category))
-            _mediaSection(
-              getExtraCategoryLabel(category, l10n),
-              byCategory[category]!,
-              aspectRatio: 16 / 9,
-              landscapeCells: true,
-              onTap: actions.playExtra,
-            ),
+        for (final group in groupExtras(extras, l10n))
+          _mediaSection(
+            group.label,
+            group.items,
+            aspectRatio: 16 / 9,
+            landscapeCells: true,
+            onTap: actions.playExtra,
+          ),
       ],
     );
   }
@@ -573,52 +588,31 @@ class _SpotlightCardsBuilder {
     if (state == null) return null;
 
     final pieces = _seerrPieces;
-    final tagCount = pieces.chips ? SeerrTagsContent.chipCount(state) : 0;
-    final factCount = pieces.stats ? SeerrStatsCard.factCount(state, l10n) : 0;
     final collection = pieces.collection ? state.movie?.collection : null;
-    if (tagCount == 0 &&
-        factCount == 0 &&
+    if (_seerrTagCount == 0 &&
+        _seerrFactCount == 0 &&
         !pieces.streaming &&
         collection == null) {
       return null;
     }
 
-    final subtitle = [
-      if (factCount > 0) l10n.spotlightFactsCount(factCount),
-      if (tagCount > 0) l10n.spotlightTagsCount(tagCount),
-    ].join(' · ');
-
     return SpotlightCardSpec(
       id: 'seerr_details',
       title: l10n.details,
-      subtitle: subtitle,
+      subtitle: _seerrFactsSubtitle,
       imageUrl: fallbackImageUrl,
       icon: Icons.info_outline,
       sections: [
         // The modal hands its opening d-pad focus to the first section that
         // can take it. That's the chips, or the banner once the chips are
         // hidden, since the stats in between have nothing to focus.
-        if (tagCount > 0)
-          SpotlightModalSection(
-            title: l10n.genresAndTags,
-            count: tagCount,
-            builder: (context, firstFocusNode) => SeerrTagsContent(
-              state: state,
-              firstFocusNode: firstFocusNode,
-              onTagTap: actions.openSeerrBrowse,
-            ),
-          ),
-        if (factCount > 0)
-          SpotlightModalSection(
-            focusable: false,
-            builder: (context, _) => SeerrStatsCard(state: state),
-          ),
-        if (pieces.streaming)
-          SpotlightModalSection(
-            focusable: false,
-            builder: (context, _) =>
-                SeerrStreamingRow(providers: state.streamingProviders),
-          ),
+        if (_seerrTagCount > 0) _seerrTagsSection(state),
+        for (final part in SeerrFacts.shown(pieces, const {
+          SeerrFactsPart.facts,
+          SeerrFactsPart.streaming,
+        }))
+          if (part != SeerrFactsPart.facts || _seerrFactCount > 0)
+            _seerrFactSection(state, part),
         if (collection != null)
           SpotlightModalSection(
             builder: (context, firstFocusNode) => SeerrCollectionBanner(
@@ -632,6 +626,39 @@ class _SpotlightCardsBuilder {
     );
   }
 
+  String get _seerrFactsSubtitle {
+    final counted = [
+      if (_seerrFactCount > 0) l10n.spotlightFactsCount(_seerrFactCount),
+      if (_seerrTagCount > 0) l10n.spotlightTagsCount(_seerrTagCount),
+    ];
+    if (counted.isNotEmpty) return counted.join(' · ');
+    // The card can show for its streaming services alone.
+    if (_seerrPieces.streaming) return l10n.streaming;
+    return '';
+  }
+
+  /// What Seerr files a title under. A tap closes the card before Seerr's
+  /// browse opens.
+  SpotlightModalSection _seerrTagsSection(SeerrMediaDetailState state) =>
+      SpotlightModalSection(
+        title: l10n.genresAndTags,
+        count: _seerrTagCount,
+        builder: (context, firstFocusNode) => SeerrTagsContent(
+          state: state,
+          firstFocusNode: firstFocusNode,
+          onTagTap: actions.openSeerrBrowse,
+        ),
+      );
+
+  SpotlightModalSection _seerrFactSection(
+    SeerrMediaDetailState state,
+    SeerrFactsPart part,
+  ) => SpotlightModalSection(
+    focusable: false,
+    builder: (context, _) =>
+        SeerrFacts(state: state, pieces: _seerrPieces, parts: {part}),
+  );
+
   SpotlightCardSpec? _similarCard() {
     final similar = _shows(DetailSection.moreLikeThis)
         ? vm.similar
@@ -641,14 +668,16 @@ class _SpotlightCardsBuilder {
     final seerrRecommendations = pieces.recommendations
         ? seerrState!.recommendations
         : const <SeerrDiscoverItem>[];
-    final seerrSimilar = pieces.similar
-        ? seerrState!.similar
-        : const <SeerrDiscoverItem>[];
-    if (similar.isEmpty &&
-        seerrRecommendations.isEmpty &&
-        seerrSimilar.isEmpty) {
-      return null;
-    }
+    final seerrSimilar = pieces.similarItems;
+    // What Seerr knows about the title itself, ahead of the lists. A
+    // Seerr-only title carries these on its own Details card, so folding
+    // them in here too would show them twice.
+    final facts = !vm.isSeerrOnly && seerrState != null
+        ? SeerrFacts.shown(pieces)
+        : const <SeerrFactsPart>{};
+    final titleCount =
+        similar.length + seerrRecommendations.length + seerrSimilar.length;
+    if (titleCount == 0 && facts.isEmpty) return null;
     final imageUrl = similar.isNotEmpty
         ? spotlightLandscapeImageUrl(
             _imageApi,
@@ -670,47 +699,31 @@ class _SpotlightCardsBuilder {
       SimilarSource.moonfin => l10n.recommendationSystemMoonfin,
       SimilarSource.tmdb => l10n.recommendationSystemTmdb,
     };
+    // With every list hidden, Seerr's facts are all that's left.
+    final factsOnly = titleCount == 0;
     return SpotlightCardSpec(
       id: 'similar',
-      title: l10n.recommendations,
-      subtitle: l10n.spotlightTitlesCount(
-        similar.length + seerrRecommendations.length + seerrSimilar.length,
-      ),
+      title: factsOnly ? l10n.details : l10n.recommendations,
+      subtitle: factsOnly
+          ? _seerrFactsSubtitle
+          : l10n.spotlightTitlesCount(titleCount),
       imageUrl: imageUrl ?? fallbackImageUrl,
-      icon: Icons.auto_awesome_outlined,
+      icon: factsOnly ? Icons.info_outline : Icons.auto_awesome_outlined,
       sections: [
-        // What Seerr knows about the title itself, ahead of the lists. A
-        // Seerr-only title carries these on its own Details card, so folding
-        // them in here too would show them twice.
-        if (!vm.isSeerrOnly && seerrState != null) ...[
-          if (pieces.chips)
-            SpotlightModalSection(
-              builder: (context, firstFocusNode) => SeerrItemChips(
-                state: seerrState,
-                firstFocusNode: firstFocusNode,
-              ),
-            ),
-          if (pieces.stats)
-            SpotlightModalSection(
-              focusable: false,
-              builder: (context, _) => SeerrStatsCard(state: seerrState),
-            ),
-          if (pieces.streaming)
-            SpotlightModalSection(
-              focusable: false,
-              builder: (context, _) =>
-                  SeerrStreamingRow(providers: seerrState.streamingProviders),
-            ),
-        ],
+        for (final part in facts)
+          if (part == SeerrFactsPart.tags)
+            _seerrTagsSection(seerrState!)
+          else
+            _seerrFactSection(seerrState!, part),
         if (similar.isNotEmpty) _mediaSection(librarySectionTitle, similar),
         if (seerrRecommendations.isNotEmpty)
           _seerrSection(
-            l10n.spotlightRecommendationsSeerr,
+            seerrBrand(l10n.spotlightRecommendationsSeerr),
             seerrRecommendations,
           ),
         if (seerrSimilar.isNotEmpty)
           _seerrSection(
-            similar.isEmpty ? l10n.similar : l10n.spotlightSimilarSeerr,
+            similar.isEmpty ? l10n.similar : seerrBrand(l10n.spotlightSimilarSeerr),
             seerrSimilar,
           ),
       ],
@@ -743,9 +756,7 @@ class _SpotlightCardsBuilder {
     final collections = vm.parentCollections;
     if (collections.isEmpty) return null;
     final imageUrl = _firstCollectionImage(collections) ?? fallbackImageUrl;
-    final showMissing = prefs.get(
-      UserPreferences.seerrShowMissingCollectionItems,
-    );
+    final showMissing = vm.showsMissingCollectionItems(prefs);
     return SpotlightCardSpec(
       id: 'collections',
       title: l10n.spotlightCollectionsCard,
@@ -831,12 +842,16 @@ class _SpotlightCardsBuilder {
     final episodes = allEpisodes.isNotEmpty ? allEpisodes : vm.episodes;
     if (episodes.isEmpty) return null;
 
-    final defaultSeason = item.parentIndexNumber ?? 1;
+    final defaultSeason =
+        allEpisodes.isNotEmpty ? 0 : (item.parentIndexNumber ?? 1);
     final sorted = [...episodes]..sort((a, b) {
       final sa = a.parentIndexNumber ?? defaultSeason;
       final sb = b.parentIndexNumber ?? defaultSeason;
       if (sa != sb) return sa.compareTo(sb);
-      return (a.indexNumber ?? 0).compareTo(b.indexNumber ?? 0);
+      final ea = a.indexNumber ?? 0;
+      final eb = b.indexNumber ?? 0;
+      if (ea != eb) return ea.compareTo(eb);
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
 
     final Map<int, List<AggregatedItem>> seasonGroups = {};
@@ -906,9 +921,7 @@ class _SpotlightCardsBuilder {
     for (final t in tracks) {
       totalMs += t.runtime?.inMilliseconds ?? 0;
     }
-    final durationLabel = spotlightRuntimeLabel(
-      Duration(milliseconds: totalMs),
-    );
+    final durationLabel = formatRuntimeShort(Duration(milliseconds: totalMs));
     return SpotlightCardSpec(
       id: 'tracks',
       title: l10n.trackList,
@@ -929,6 +942,8 @@ class _SpotlightCardsBuilder {
             groupByDisc: item.type == 'MusicAlbum',
             getFocusNode: actions.trackFocusNode,
             onPlayTrack: actions.playTrack,
+            onPlayTrackFromStart: (index) =>
+                actions.playTrack(index, fromStart: true),
           ),
         ),
       ],
@@ -957,6 +972,8 @@ class _SpotlightCardsBuilder {
             showAlbum: true,
             getFocusNode: actions.trackFocusNode,
             onPlayTrack: actions.playTrack,
+            onPlayTrackFromStart: (index) =>
+                actions.playTrack(index, fromStart: true),
             reorderable: canManage,
             onReorder: canManage
                 ? (oldIndex, newIndex) => vm.reorderPlaylistTrack(
@@ -982,14 +999,15 @@ class _SpotlightCardsBuilder {
   SpotlightCardSpec? _albumsCard() {
     final albums = vm.albums;
     if (albums.isEmpty) return null;
+    final title = artistAlbumsTitle(l10n, albums);
     return SpotlightCardSpec(
       id: 'albums',
-      title: l10n.albums,
-      subtitle: l10n.spotlightAlbumsCount(albums.length),
+      title: title,
+      subtitle: artistAlbumsCount(l10n, albums),
       imageUrl:
           spotlightItemImageUrl(_imageApi, albums.first) ?? fallbackImageUrl,
       icon: Icons.album_outlined,
-      sections: [_mediaSection(l10n.albums, albums, aspectRatio: 1.0)],
+      sections: [_mediaSection(title, albums, aspectRatio: 1.0)],
     );
   }
 
@@ -1006,9 +1024,9 @@ class _SpotlightCardsBuilder {
         );
 
   SpotlightCardSpec? _personFilmographyCard() {
-    final movies = vm.filmographyMovies;
-    final series = vm.filmographySeries;
-    final other = vm.filmography;
+    final movies = _sortJellyfin(vm.filmographyMovies);
+    final series = _sortJellyfin(vm.filmographySeries);
+    final other = _sortJellyfin(vm.filmography);
     final hasLibrary = movies.isNotEmpty || series.isNotEmpty;
     if (!hasLibrary && other.isEmpty) {
       return null;
@@ -1036,29 +1054,30 @@ class _SpotlightCardsBuilder {
         if (movies.isNotEmpty) _mediaSection(l10n.movies, movies),
         if (series.isNotEmpty) _mediaSection(l10n.series, series),
         if (!hasLibrary && other.isNotEmpty)
-          _mediaSection(l10n.spotlightFilmography, other),
+          _mediaSection(l10n.spotlightFilmography, other, creditLabels: true),
       ],
     );
   }
 
   SpotlightCardSpec? _personAppearancesCard() {
     if (!_shows(DetailSection.seerrPersonAppearances)) return null;
-    if (seerrAppearances.isEmpty) return null;
+    final items = arrangeSeerrCredits(seerrAppearances, prefs, isCrew: false);
+    if (items.isEmpty) return null;
 
     final imageUrl = _personCardBackdrops['appearances'] ??
-        _firstSeerrPoster(seerrAppearances) ??
+        _firstSeerrPoster(items) ??
         fallbackImageUrl;
 
     return SpotlightCardSpec(
       id: 'appearances',
-      title: l10n.appearancesSeerr,
-      subtitle: l10n.spotlightItemsCount(seerrAppearances.length),
+      title: seerrBrand(l10n.appearancesSeerr),
+      subtitle: l10n.spotlightItemsCount(items.length),
       imageUrl: imageUrl,
       icon: Icons.star_outline,
       sections: [
         _seerrSection(
-          l10n.appearancesSeerr,
-          seerrAppearances,
+          seerrBrand(l10n.appearancesSeerr),
+          items,
           showCredit: true,
         ),
       ],
@@ -1067,22 +1086,23 @@ class _SpotlightCardsBuilder {
 
   SpotlightCardSpec? _personCrewCard() {
     if (!_shows(DetailSection.seerrPersonCrew)) return null;
-    if (seerrCrewCredits.isEmpty) return null;
+    final items = arrangeSeerrCredits(seerrCrewCredits, prefs, isCrew: true);
+    if (items.isEmpty) return null;
 
     final imageUrl = _personCardBackdrops['crew'] ??
-        _firstSeerrPoster(seerrCrewCredits) ??
+        _firstSeerrPoster(items) ??
         fallbackImageUrl;
 
     return SpotlightCardSpec(
       id: 'crew',
-      title: l10n.crewContributionsSeerr,
-      subtitle: l10n.spotlightItemsCount(seerrCrewCredits.length),
+      title: seerrBrand(l10n.crewContributionsSeerr),
+      subtitle: l10n.spotlightItemsCount(items.length),
       imageUrl: imageUrl,
       icon: Icons.movie_creation_outlined,
       sections: [
         _seerrSection(
-          l10n.crewContributionsSeerr,
-          seerrCrewCredits,
+          seerrBrand(l10n.crewContributionsSeerr),
+          items,
           showCredit: true,
         ),
       ],
@@ -1097,11 +1117,36 @@ class _SpotlightCardsBuilder {
     return null;
   }
 
+  SpotlightCardSpec? _booksCard() {
+    final books = vm.seriesBooks;
+    if (books.isEmpty) return null;
+    return SpotlightCardSpec(
+      id: 'books',
+      title: l10n.books,
+      subtitle: l10n.spotlightTitlesCount(books.length),
+      imageUrl:
+          spotlightLandscapeImageUrl(
+            _imageApi,
+            item,
+            fallbackUrl: fallbackImageUrl,
+          ) ??
+          spotlightLandscapeImageUrl(
+            _imageApi,
+            books[0],
+            fallbackUrl: fallbackImageUrl,
+          ) ??
+          fallbackImageUrl ??
+          _firstItemLandscape(books),
+      icon: Icons.book,
+      sections: [
+        _mediaSection(l10n.books, books),
+      ],
+    );
+  }
+
   SpotlightCardSpec? _boxSetItemsCard() {
     final libraryItems = vm.collectionItems;
-    final showMissing = prefs.get(
-      UserPreferences.seerrShowMissingCollectionItems,
-    );
+    final showMissing = vm.showsMissingCollectionItems(prefs);
     // Slotted in by release date, the same way the parent-collection card
     // orders its own missing titles.
     final items = showMissing
@@ -1124,7 +1169,13 @@ class _SpotlightCardsBuilder {
       title: l10n.spotlightMoviesAndShows,
       subtitle: subtitle,
       imageUrl:
-          _firstItemLandscape(items) ?? fallbackImageUrl,
+          spotlightLandscapeImageUrl(
+            _imageApi,
+            item,
+            fallbackUrl: fallbackImageUrl,
+          ) ??
+          fallbackImageUrl ??
+          _firstItemLandscape(items),
       icon: Icons.collections_bookmark_outlined,
       sections: [
         if (movies.isNotEmpty) _mediaSection(l10n.movies, movies),
@@ -1181,30 +1232,114 @@ class _SpotlightCardsBuilder {
 
   SpotlightCardSpec? _boxSetPlaylistOrderCard() {
     if (!_shows(DetailSection.playlistOrder)) return null;
-    final items = vm.playlistItems;
-    if (items.isEmpty) return null;
+    final hasPlaylistItems = vm.playlistItems.isNotEmpty;
+    final tracks = vm.collectionPlaylistItems;
+    final collectionImageUrl =
+        spotlightLandscapeImageUrl(
+          _imageApi,
+          item,
+          fallbackUrl: fallbackImageUrl,
+        ) ??
+        fallbackImageUrl;
+    final trackImageUrls = tracks
+        .map((t) => spotlightLandscapeImageUrl(_imageApi, t))
+        .whereType<String>();
+
     return SpotlightCardSpec(
       id: 'playlist_order',
       title: l10n.spotlightPlaylistOrder,
-      subtitle: l10n.spotlightItemsCount(items.length),
+      subtitle: l10n.spotlightItemsCount(tracks.length),
+      // Prefers art that differs from the Movies & Shows card beside it.
       imageUrl:
-          spotlightLandscapeImageUrl(
-            _imageApi,
-            items.first,
-            fallbackUrl: fallbackImageUrl,
-          ),
+          trackImageUrls.where((url) => url != collectionImageUrl).firstOrNull ??
+          trackImageUrls.firstOrNull ??
+          fallbackImageUrl,
       icon: Icons.format_list_numbered,
       sections: [
         SpotlightModalSection(
           title: l10n.spotlightPlaylistOrder,
-          count: items.length,
-          builder: (context, firstFocusNode) => DetailTrackList(
-            tracks: items,
-            imageApi: _imageApi,
-            showAlbum: true,
-            getFocusNode: actions.trackFocusNode,
-            onPlayTrack: actions.playPlaylistTrack,
-          ),
+          count: tracks.length,
+          headerActionBuilder: (context) {
+            final firstTrackId = tracks.firstOrNull?.id;
+            return Focus(
+              canRequestFocus: false,
+              onKeyEvent: (_, event) {
+                if (firstTrackId != null &&
+                    event is KeyDownEvent &&
+                    event.logicalKey.isDownKey) {
+                  actions.trackFocusNode(firstTrackId).requestFocus();
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: InkWell(
+                canRequestFocus: false,
+                onTap: () => showCollectionSortDialog(context, vm: vm),
+                borderRadius: AppRadius.circular(8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FocusableToolbarButton(
+                      icon: Icons.sort_rounded,
+                      focusNode: actions.collectionSortFocusNode,
+                      size: 30,
+                      iconSize: 18,
+                      tooltip: l10n.playlistSortOptions,
+                      onTap: () => showCollectionSortDialog(context, vm: vm),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.sortCurrent(
+                        getCollectionSortLabel(vm.collectionSort, l10n),
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+          builder: (context, firstFocusNode) {
+            if (vm.playlistSortRefreshing ||
+                (vm.playlistIndexBuilding && !hasPlaylistItems)) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return DetailTrackList(
+              tracks: tracks,
+              imageApi: _imageApi,
+              isPlaylist: true,
+              showAlbum: true,
+              getFocusNode: actions.trackFocusNode,
+              onPlayTrack: (index) => hasPlaylistItems
+                  ? actions.playPlaylistTrack(index)
+                  : actions.openItem(tracks[index]),
+              onPlayTrackFromStart: hasPlaylistItems
+                  ? (index) => actions.playPlaylistTrack(index, fromStart: true)
+                  : null,
+              reorderable: hasPlaylistItems && vm.collectionSort == CollectionSortOption.custom,
+              onReorder: hasPlaylistItems
+                  ? (oldIndex, newIndex) {
+                      var target = newIndex;
+                      if (target > oldIndex) {
+                        target -= 1;
+                      }
+                      vm.reorderCollectionPlaylistItem(oldIndex, target);
+                    }
+                  : null,
+              onMoveUp: hasPlaylistItems
+                  ? (index) =>
+                      vm.reorderCollectionPlaylistItem(index, index - 1)
+                  : null,
+              onMoveDown: hasPlaylistItems
+                  ? (index) =>
+                      vm.reorderCollectionPlaylistItem(index, index + 1)
+                  : null,
+              onFirstTrackUp: () => actions.collectionSortFocusNode?.requestFocus(),
+            );
+          },
         ),
       ],
     );

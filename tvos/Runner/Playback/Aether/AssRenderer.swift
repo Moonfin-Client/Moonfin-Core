@@ -19,7 +19,9 @@ final class AssRenderer {
     private var frameWidth: Int32 = 0
     private var frameHeight: Int32 = 0
 
-    func configure(header: Data?, fontsDir: String? = nil) -> Bool {
+    /// The file's own fonts go in before the bundled ones, so a file font
+    /// that shares a bundled font's name wins.
+    func configure(header: Data?, attachments: [(filename: String, data: Data)] = []) -> Bool {
         close()
         guard let library = ass_library_init() else { return false }
         self.library = library
@@ -28,21 +30,14 @@ final class AssRenderer {
             return false
         }
         self.renderer = renderer
-        // Falling back to bundledFontsDirectory() here would drop embedded fonts,
-        // mis-rendering any \fn-styled subtitle line with a substituted system font.
-        if let fontsDir = fontsDir ?? SubtitleFontLocator.bundledFontsDirectory() {
-            ass_set_fonts_dir(library, fontsDir)
-            ass_set_fonts(
-                renderer,
-                "\(fontsDir)/NotoSans-Regular.ttf",
-                SubtitleFontLocator.fontFamily,
-                1,
-                nil,
-                1
-            )
-        } else {
-            ass_set_fonts(renderer, nil, "Sans", 1, nil, 1)
+        for font in attachments + SubtitleFontLocator.bundledFonts() {
+            font.data.withUnsafeBytes { raw in
+                ass_add_font(
+                    library, font.filename, raw.bindMemory(to: CChar.self).baseAddress,
+                    Int32(raw.count))
+            }
         }
+        ass_set_fonts(renderer, nil, SubtitleFontLocator.fallbackFamily, 1, nil, 1)
         guard let track = ass_new_track(library) else {
             close()
             return false
@@ -129,18 +124,27 @@ final class AssRenderer {
         dest.initialize(repeating: 0, count: bytesPerRow * height)
         defer { dest.deallocate() }
 
+        let canvas = CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height))
+        var hasVisibleImage = false
         var node: UnsafeMutablePointer<ASS_Image>? = first
         while let current = node {
             let image = current.pointee
             blend(image, into: dest, width: width, height: height, bytesPerRow: bytesPerRow)
+            if image.bitmap != nil, image.w > 0, image.h > 0, (image.color & 0xFF) < 255 {
+                let rect = CGRect(
+                    x: CGFloat(image.dst_x), y: CGFloat(image.dst_y),
+                    width: CGFloat(image.w), height: CGFloat(image.h)).intersection(canvas)
+                if !rect.isNull, !rect.isEmpty { hasVisibleImage = true }
+            }
             node = image.next
         }
+        guard hasVisibleImage else { return nil }
 
         guard let provider = CGDataProvider(
             data: Data(bytes: dest, count: bytesPerRow * height) as CFData
         ) else { return nil }
 
-        return CGImage(
+        guard let result = CGImage(
             width: width,
             height: height,
             bitsPerComponent: 8,
@@ -152,7 +156,8 @@ final class AssRenderer {
             decode: nil,
             shouldInterpolate: false,
             intent: .defaultIntent
-        )
+        ) else { return nil }
+        return result
     }
 
     private func blend(
@@ -197,7 +202,9 @@ final class AssRenderer {
         }
     }
 #else
-    func configure(header: Data?, fontsDir: String? = nil) -> Bool { false }
+    func configure(header: Data?, attachments: [(filename: String, data: Data)] = []) -> Bool {
+        false
+    }
     func setFrameSize(width: Int32, height: Int32) {}
     func processEvent(_ assLine: String, startMs: Int64, durationMs: Int64) {}
     func render(atTimeMs ms: Int64) -> AssRenderResult { .unchanged }

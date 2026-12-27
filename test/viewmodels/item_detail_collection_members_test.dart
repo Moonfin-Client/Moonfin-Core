@@ -18,6 +18,7 @@ class _ItemsApi extends Mock implements ItemsApi {}
 class _PluginSyncService extends Mock implements PluginSyncService {}
 
 void main() {
+  setUpAll(() => registerFallbackValue(_Client()));
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _Client client;
@@ -92,8 +93,11 @@ void main() {
 
   test('the playlist keeps the server order until another sort is picked',
       () async {
-    when(() => GetIt.instance<PluginSyncService>().pluginAvailable)
-        .thenReturn(false);
+    when(
+      () => GetIt.instance<PluginSyncService>().collectionOrderSupported(
+        any(),
+      ),
+    ).thenReturn(false);
     when(
       () => itemsApi.getItems(
         parentId: 'boxset-1',
@@ -151,5 +155,58 @@ void main() {
 
     await vm.setCollectionSort(CollectionSortOption.server);
     expect(order(), ['late', 'ep', 'early']);
+  });
+
+  test('reading the rest of a collection stops at a page that fails',
+      () async {
+    final page = [
+      for (var i = 0; i < 50; i++) {'Id': 'film-$i', 'Type': 'Movie'},
+    ];
+    when(
+      () => itemsApi.getItems(
+        parentId: 'boxset-1',
+        startIndex: 0,
+        limit: any(named: 'limit'),
+        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+      ),
+    ).thenAnswer((_) async => {'Items': page, 'TotalRecordCount': 120});
+    when(
+      () => itemsApi.getItems(
+        parentId: 'boxset-1',
+        startIndex: 50,
+        limit: any(named: 'limit'),
+        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+      ),
+    ).thenThrow(Exception('offline'));
+
+    final tmdb = TmdbRepository(client);
+    final vm = ItemDetailViewModel(
+      itemId: 'boxset-1',
+      client: client,
+      mutations: ItemMutationRepository(client),
+      mdbListRepository: MdbListRepository(client, tmdb),
+      tmdbRepository: tmdb,
+    );
+    await vm.load();
+    for (var i = 0; i < 100 && vm.collectionItems.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    await vm.loadAllCollectionItems();
+    // A rebuild after the failure asks again, which must not fetch again.
+    await vm.loadAllCollectionItems();
+
+    expect(vm.collectionItems, hasLength(50));
+    expect(vm.collectionPagesPending, isFalse);
+    Future<void> secondPage() => itemsApi.getItems(
+      parentId: 'boxset-1',
+      startIndex: 50,
+      limit: any(named: 'limit'),
+      fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+    );
+    verify(secondPage).called(1);
+
+    await vm.loadMoreCollectionItems();
+    verify(secondPage).called(1);
   });
 }

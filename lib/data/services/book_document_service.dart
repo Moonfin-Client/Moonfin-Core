@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:kindle_unpack/kindle_unpack.dart';
 import 'package:server_core/server_core.dart';
 
@@ -24,6 +25,9 @@ class BookDocumentStyle {
   final bool justify;
   final bool bold;
 
+  /// Keeps the book's own fonts, spacing and alignment.
+  final bool publisher;
+
   final String? backgroundCss;
   final String? foregroundCss;
   final String? linkCss;
@@ -36,6 +40,7 @@ class BookDocumentStyle {
     this.maxWidthPx = 800,
     this.justify = false,
     this.bold = false,
+    this.publisher = false,
     this.backgroundCss,
     this.foregroundCss,
     this.linkCss,
@@ -44,11 +49,45 @@ class BookDocumentStyle {
   static const BookDocumentStyle defaults = BookDocumentStyle();
 }
 
+/// A table of contents entry. [anchor] is the id inside the chapter file the
+/// entry points at, when it points past the chapter's start.
+typedef EpubTocEntry = ({
+  String title,
+  int chapterIndex,
+  int depth,
+  String? anchor,
+});
+
+const _namedEntities = {
+  'amp': '&',
+  'lt': '<',
+  'gt': '>',
+  'quot': '"',
+  'apos': "'",
+  'nbsp': ' ',
+};
+
+/// Decodes the named and numeric character references a table of contents
+/// title can carry. Unknown names are left as written.
+String _decodeHtmlEntities(String text) => text.replaceAllMapped(
+  RegExp(r'&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);'),
+  (m) {
+    final ref = m.group(1)!;
+    if (!ref.startsWith('#')) return _namedEntities[ref] ?? m.group(0)!;
+    final hex = ref.startsWith('#x') || ref.startsWith('#X');
+    final code = int.tryParse(ref.substring(hex ? 2 : 1), radix: hex ? 16 : 10);
+    return code == null || code > 0x10FFFF
+        ? m.group(0)!
+        : String.fromCharCode(code);
+  },
+);
+
 class BookDocumentService {
   static Future<Uint8List> downloadBytes(
     List<Uri> uris,
     Map<String, String> headers,
   ) async {
+    if (kIsWeb) return downloadBytesOverHttp(http.Client(), uris, headers);
     final client = HttpClient()..userAgent = serverUserAgent;
     try {
       HttpException? lastError;
@@ -82,6 +121,32 @@ class BookDocumentService {
     }
   }
 
+  /// The browser's way to download, since dart:io's HttpClient doesn't exist
+  /// there. Browsers set the User-Agent themselves. Closes [client].
+  @visibleForTesting
+  static Future<Uint8List> downloadBytesOverHttp(
+    http.Client client,
+    List<Uri> uris,
+    Map<String, String> headers,
+  ) async {
+    try {
+      http.ClientException? lastError;
+      for (final uri in uris) {
+        final response = await client.get(uri, headers: headers);
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          return response.bodyBytes;
+        }
+        lastError = http.ClientException(
+          'HTTP ${response.statusCode} while downloading book data from $uri',
+          uri,
+        );
+      }
+      throw lastError ?? http.ClientException('Failed to download book data');
+    } finally {
+      client.close();
+    }
+  }
+
   /// Convert a Kindle document (MOBI/AZW/AZW3/KF8) into EPUB bytes so it can be
   /// rendered through the normal EPUB pipeline. Parsing is CPU heavy, so run
   /// this off the UI isolate with compute(). Throws if the file is DRM
@@ -94,6 +159,7 @@ class BookDocumentService {
     List<Uri> uris,
     Map<String, String> headers,
   ) async {
+    if (kIsWeb) return probeExtensionOverHttp(http.Client(), uris, headers);
     final client = HttpClient()..userAgent = serverUserAgent;
     try {
       for (final uri in uris) {
@@ -121,28 +187,61 @@ class BookDocumentService {
         final mime = response.headers.contentType?.mimeType.toLowerCase();
         await response.drain<void>();
 
-        final fromDisposition =
-            BookReaderService.extractExtensionFromContentDisposition(disposition);
-        if (BookReaderService.isSupportedExtension(fromDisposition)) {
-          return fromDisposition;
-        }
-
-        final fromMime = BookReaderService.extensionFromMime(mime);
-        if (BookReaderService.isSupportedExtension(fromMime)) {
-          return fromMime;
-        }
-
-        final fromUri = BookReaderService.extractExtensionFromFileName(
-          uri.pathSegments.isEmpty ? uri.path : uri.pathSegments.last,
-        );
-        if (BookReaderService.isSupportedExtension(fromUri)) {
-          return fromUri;
-        }
+        final extension = _extensionFromResponse(uri, disposition, mime);
+        if (extension != null) return extension;
       }
     } finally {
       client.close(force: true);
     }
 
+    return null;
+  }
+
+  /// The browser's way to probe, for the same reason as
+  /// [downloadBytesOverHttp]. Closes [client].
+  @visibleForTesting
+  static Future<String?> probeExtensionOverHttp(
+    http.Client client,
+    List<Uri> uris,
+    Map<String, String> headers,
+  ) async {
+    try {
+      for (final uri in uris) {
+        final response = await client.get(
+          uri,
+          headers: {...headers, 'Range': 'bytes=0-0'},
+        );
+        if (response.statusCode < 200 || response.statusCode >= 400) continue;
+
+        final mime = response.headers['content-type']?.split(';').first.trim();
+        final extension = _extensionFromResponse(
+          uri,
+          response.headers['content-disposition'],
+          mime,
+        );
+        if (extension != null) return extension;
+      }
+    } finally {
+      client.close();
+    }
+
+    return null;
+  }
+
+  static String? _extensionFromResponse(
+    Uri uri,
+    String? disposition,
+    String? mime,
+  ) {
+    for (final extension in [
+      BookReaderService.extractExtensionFromContentDisposition(disposition),
+      BookReaderService.extensionFromMime(mime),
+      BookReaderService.extractExtensionFromFileName(
+        uri.pathSegments.isEmpty ? uri.path : uri.pathSegments.last,
+      ),
+    ]) {
+      if (BookReaderService.isSupportedExtension(extension)) return extension;
+    }
     return null;
   }
 
@@ -160,7 +259,7 @@ class BookDocumentService {
   /// returned by [extractEpubChapterHtml], and a [depth] for indentation
   /// (0 = top-level, 1 = sub-section, etc.).
   /// Returns an empty list if no TOC can be found.
-  static List<({String title, int chapterIndex, int depth})> extractEpubTocEntries(
+  static List<EpubTocEntry> extractEpubTocEntries(
     Uint8List bytes,
   ) {
     try {
@@ -229,11 +328,18 @@ class BookDocumentService {
     }
   }
 
-  static List<({String title, int chapterIndex, int depth})> _parseNcxEntries(
+  static String? _tocAnchor(String href) {
+    final hash = href.indexOf('#');
+    return hash < 0 || hash == href.length - 1
+        ? null
+        : href.substring(hash + 1);
+  }
+
+  static List<EpubTocEntry> _parseNcxEntries(
     String ncx,
     Map<String, int> hrefToIndex,
   ) {
-    final result = <({String title, int chapterIndex, int depth})>[];
+    final result = <EpubTocEntry>[];
     var depth = 0;
     String? pendingTitle;
     final tokenReg = RegExp(
@@ -251,15 +357,21 @@ class BookDocumentService {
       } else if (m.group(1) != null) {
         pendingTitle = m.group(1)!.replaceAll(RegExp(r'<[^>]+>'), '').trim();
       } else if (m.group(2) != null && pendingTitle != null) {
-        var src = m.group(2)!;
+        var src = m.group(2)!.trim();
+        final anchor = _tocAnchor(src);
         if (src.contains('#')) src = src.substring(0, src.indexOf('#'));
-        src = Uri.decodeFull(src.trim());
+        src = Uri.decodeFull(src);
         final basename = src.contains('/')
             ? src.substring(src.lastIndexOf('/') + 1)
             : src;
         final idx = hrefToIndex[src] ?? hrefToIndex[basename];
         if (idx != null && pendingTitle.isNotEmpty) {
-          result.add((title: pendingTitle, chapterIndex: idx, depth: depth - 1));
+          result.add((
+            title: _decodeHtmlEntities(pendingTitle),
+            chapterIndex: idx,
+            depth: depth - 1,
+            anchor: anchor,
+          ));
         }
         pendingTitle = null;
       }
@@ -267,11 +379,11 @@ class BookDocumentService {
     return result;
   }
 
-  static List<({String title, int chapterIndex, int depth})> _parseEpub3NavEntries(
+  static List<EpubTocEntry> _parseEpub3NavEntries(
     String navHtml,
     Map<String, int> hrefToIndex,
   ) {
-    final result = <({String title, int chapterIndex, int depth})>[];
+    final result = <EpubTocEntry>[];
     final tocNavStart = RegExp(
       r'<nav\b[^>]*epub:type="[^"]*toc[^"]*"',
       caseSensitive: false,
@@ -289,9 +401,10 @@ class BookDocumentService {
       } else if (tag.startsWith('</ol')) {
         if (listDepth > 0) listDepth--;
       } else if (m.group(1) != null) {
-        var href = m.group(1)!;
+        var href = m.group(1)!.trim();
+        final anchor = _tocAnchor(href);
         if (href.contains('#')) href = href.substring(0, href.indexOf('#'));
-        href = Uri.decodeFull(href.trim());
+        href = Uri.decodeFull(href);
         final basename = href.contains('/')
             ? href.substring(href.lastIndexOf('/') + 1)
             : href;
@@ -300,7 +413,12 @@ class BookDocumentService {
             .replaceAll(RegExp(r'<[^>]+>'), '')
             .trim();
         if (idx != null && title.isNotEmpty) {
-          result.add((title: title, chapterIndex: idx, depth: (listDepth - 1).clamp(0, 10)));
+          result.add((
+            title: _decodeHtmlEntities(title),
+            chapterIndex: idx,
+            depth: (listDepth - 1).clamp(0, 10),
+            anchor: anchor,
+          ));
         }
       }
     }
@@ -617,8 +735,13 @@ class BookDocumentService {
     final background = s.backgroundCss ?? themeColors.background;
     final foreground = s.foregroundCss ?? themeColors.foreground;
     final link = s.linkCss ?? themeColors.link;
-    final textAlign = s.justify ? 'justify' : 'initial';
-    final fontWeight = s.bold ? '600' : 'normal';
+    final typography = s.publisher
+        ? ''
+        : '''
+      font-family: ${s.fontFamilyCss} !important;
+      font-weight: ${s.bold ? '600' : 'normal'};
+      line-height: ${s.lineHeight} !important;
+      text-align: ${s.justify ? 'justify' : 'initial'};''';
 
     return '''<!DOCTYPE html>
 <html>
@@ -633,12 +756,8 @@ class BookDocumentService {
       -webkit-text-size-adjust: 100%;
       background: $background !important;
     }
-    body {
-      font-family: ${s.fontFamilyCss} !important;
+    body {$typography
       font-size: ${s.fontSizePx}px !important;
-      font-weight: $fontWeight;
-      line-height: ${s.lineHeight} !important;
-      text-align: $textAlign;
       padding: ${s.marginPx}px;
       margin: 0 auto;
       max-width: ${s.maxWidthPx}px;

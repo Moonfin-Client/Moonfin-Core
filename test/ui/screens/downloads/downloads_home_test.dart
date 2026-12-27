@@ -180,7 +180,7 @@ void main() {
     expect(find.text('Pilot'), findsOneWidget);
     expect(find.text("Cat's in the Bag..."), findsOneWidget);
     // An episode outside its show has to say which show it belongs to.
-    expect(find.text('Breaking Bad • S1 E1'), findsOneWidget);
+    expect(find.text('Breaking Bad • S1:E1'), findsOneWidget);
   });
 
   testWidgets('a movie row reads year, rating and type off the metadata', (

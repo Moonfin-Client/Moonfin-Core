@@ -528,10 +528,6 @@
     "@discoverySubjects": {
         "description": "Title for the book discovery subject picker panel"
     },
-    "pickDiscoverySubjects": "Escolha quais feeds de assuntos serão exibidos no Discover.",
-    "@pickDiscoverySubjects": {
-        "description": "Instruction text in discovery subject picker"
-    },
     "apply": "Aplicar",
     "@apply": {
         "description": "Button label to apply selected options"
@@ -547,27 +543,6 @@
     "audiobookGenres": "Gêneros de audiolivros",
     "@audiobookGenres": {
         "description": "Title for audiobook genre picker panel"
-    },
-    "pickAudiobookGenres": "Escolha quais gêneros mostrar no Audiobook Discover.",
-    "@pickAudiobookGenres": {
-        "description": "Instruction text in audiobook genre picker"
-    },
-    "discoverAudiobooks": "Descubra audiolivros",
-    "@discoverAudiobooks": {
-        "description": "Section title for audiobook discovery"
-    },
-    "librivoxDescription": "Títulos populares de domínio público do LibriVox.",
-    "@librivoxDescription": {
-        "description": "Subtitle for audiobook discovery section"
-    },
-    "titlesCount": "{count} títulos",
-    "@titlesCount": {
-        "description": "Label showing number of titles",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
     },
     "scrollLeft": "Role para a esquerda",
     "@scrollLeft": {
@@ -744,10 +719,6 @@
     "discover": "Descobrir",
     "@discover": {
         "description": "Section title for book discovery"
-    },
-    "trendingTitlesOpenLibrary": "Títulos populares por assunto da Open Library.",
-    "@trendingTitlesOpenLibrary": {
-        "description": "Subtitle for book discovery section"
     },
     "noBookmarkedItems": "Ainda não há itens marcados como favoritos",
     "@noBookmarkedItems": {
@@ -3412,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostrar bibliotecas na barra de ferramentas",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostrar bibliotecas na barra de ferramentas",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacidade da barra de navegação",
@@ -3499,14 +3470,6 @@
     "showLibrariesFromAllServers": "Mostrar bibliotecas de todos os servidores conectados",
     "@showLibrariesFromAllServers": {
         "description": "Description for multi-server libraries"
-    },
-    "enableFolderView": "Ativar visualização de pasta",
-    "@enableFolderView": {
-        "description": "Setting for enabling folder view"
-    },
-    "showFolderBrowsingOption": "Mostrar opção de navegação em pastas",
-    "@showFolderBrowsingOption": {
-        "description": "Description for folder view"
     },
     "libraryVisibility": "Visibilidade da Biblioteca",
     "@libraryVisibility": {
@@ -4230,10 +4193,6 @@
     "featuredContentAppearance": "Conteúdo em destaque, aparência",
     "@featuredContentAppearance": {
         "description": "Media bar settings subtitle"
-    },
-    "posterSizeImageTypeFolderView": "Tamanho do pôster, tipo de imagem, visualização de pasta",
-    "@posterSizeImageTypeFolderView": {
-        "description": "Library display settings subtitle"
     },
     "mdbListTmdbRatingSources": "MDBList, TMDB e fontes de classificação",
     "@mdbListTmdbRatingSources": {
@@ -7300,7 +7259,6 @@
     "failedToExtractCbrArchive": "Falha ao extrair o arquivo .cbr.",
     "cb7ExtractionUnavailable": "A extração de CB7 não está disponível nesta plataforma.",
     "cb7ExtractionPluginUnavailable": "O plug-in de extração de CB7 não está disponível nesta plataforma.",
-    "closeGenrePanel": "Fechar o painel de gêneros",
     "loadingShuffle": "Carregando modo aleatório...",
     "libraryShuffleLabel": "ALEATÓRIO POR BIBLIOTECA",
     "randomShuffleLabel": "TOTALMENTE ALEATÓRIO",
@@ -8203,7 +8161,7 @@
     "adminDrawerNfo": "Configurações de NFO",
     "adminActivitySeverityAll": "Todas as severidades",
     "adminActivityDateRange": "Período",
-    "adminRemoveDeviceConfirm": "Remover o dispositivo '{name}'? O usuário precisará entrar novamente neste dispositivo.",
+    "adminRemoveDeviceConfirm": "Remover o dispositivo \"{name}\"? O usuário precisará entrar novamente neste dispositivo.",
     "@adminRemoveDeviceConfirm": {
         "placeholders": {
             "name": {
@@ -8856,7 +8814,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Sua biblioteca '{libraryName}' está configurada para salvar as imagens diretamente nas pastas de mídia (a opção 'Salvar imagens nas pastas de mídia' está ativada). No entanto, o Jellyfin testou o acesso de gravação e não tem permissão para gravar arquivos neste diretório:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Sua biblioteca \"{libraryName}\" está configurada para salvar as imagens diretamente nas pastas de mídia (a opção 'Salvar imagens nas pastas de mídia' está ativada). No entanto, o Jellyfin testou o acesso de gravação e não tem permissão para gravar arquivos neste diretório:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -9262,7 +9220,7 @@
             }
         }
     },
-    "recommendationSystemJellyfin": "Jellyfin Recomenda",
+    "recommendationSystemJellyfin": "Recomendações do servidor",
     "@recommendationSystemJellyfin": {
         "description": "Recommendation system option: Jellyfin Recommends"
     },
@@ -10886,7 +10844,7 @@
     "@removeAllDownloadedGames": {
         "description": "Button that deletes every downloaded game from the device"
     },
-    "removeDownloadedGameConfirm": "Remover este jogo baixado?",
+    "removeDownloadedGameConfirm": "Remover {title} deste dispositivo? Ele será baixado novamente na próxima vez que você jogar.",
     "@removeDownloadedGameConfirm": {
         "description": "Confirmation prompt before deleting a single downloaded game, where title is the game name",
         "placeholders": {
@@ -10899,7 +10857,7 @@
     "@removeAllDownloadedGamesConfirm": {
         "description": "Confirmation prompt before deleting every downloaded game"
     },
-    "settingsMediaSegmentTypeAction": "Ação para tipo de segmento de mídia",
+    "settingsMediaSegmentTypeAction": "Segmentos de {segment}",
     "@settingsMediaSegmentTypeAction": {
         "description": "Setting label for what to do with one type of media segment",
         "placeholders": {
@@ -10917,7 +10875,7 @@
     "settingsRedetectDisplayDescription": "Executa novamente a detecção dos recursos HDR da tela",
     "settingsDisplayIsSdr": "Tela SDR",
     "settingsDisplayIsSdrDescription": "Este dispositivo está usando uma tela SDR",
-    "settingsDisplayRedetected": "Tela detectada novamente",
+    "settingsDisplayRedetected": "Tela detectada novamente: {formats}",
     "@settingsDisplayRedetected": {
         "placeholders": {
             "formats": {
@@ -10978,7 +10936,7 @@
     "@achievementsBadges": {
         "description": "Badges section title"
     },
-    "achievementsBadgeCount": "Quantidade de insígnias",
+    "achievementsBadgeCount": "{unlocked} de {total} emblemas",
     "@achievementsBadgeCount": {
         "description": "How many badges are unlocked out of the total",
         "placeholders": {
@@ -11002,7 +10960,7 @@
     "@achievementsUnlockedNotification": {
         "description": "Title of the notification for one newly unlocked badge"
     },
-    "achievementsUnlockedCount": "Conquistas desbloqueadas",
+    "achievementsUnlockedCount": "{count, plural, =1{1 conquista desbloqueada} other{{count} conquistas desbloqueadas}}",
     "@achievementsUnlockedCount": {
         "description": "Title of the notification for several badges unlocked at once",
         "placeholders": {
@@ -11011,7 +10969,7 @@
             }
         }
     },
-    "achievementsUnlockedMore": "Mais conquistas desbloqueadas",
+    "achievementsUnlockedMore": "+{count} a mais",
     "@achievementsUnlockedMore": {
         "description": "Follows the first few badge names when more were unlocked at once",
         "placeholders": {
@@ -11024,7 +10982,7 @@
     "@achievementsQuests": {
         "description": "Quests section title"
     },
-    "achievementsQuestCount": "Quantidade de missões",
+    "achievementsQuestCount": "{count} concluídos",
     "@achievementsQuestCount": {
         "description": "How many quests are completed",
         "placeholders": {
@@ -11053,7 +11011,7 @@
     "@achievementsLibraryCompletion": {
         "description": "Library completion section title"
     },
-    "achievementsLibraryCount": "Itens da biblioteca",
+    "achievementsLibraryCount": "{count} bibliotecas",
     "@achievementsLibraryCount": {
         "description": "How many libraries have a completion percentage",
         "placeholders": {
@@ -11062,7 +11020,7 @@
             }
         }
     },
-    "achievementsScore": "Pontuação",
+    "achievementsScore": "{score} pontos",
     "@achievementsScore": {
         "description": "The score a user has earned",
         "placeholders": {
@@ -11079,7 +11037,7 @@
     "@achievementsTopRank": {
         "description": "Shown instead of progress when the user is at the highest rank"
     },
-    "achievementsPointsToNextRank": "Pontos para a próxima posição",
+    "achievementsPointsToNextRank": "{points} pontos para {tier}",
     "@achievementsPointsToNextRank": {
         "description": "Points needed to reach the next rank tier",
         "placeholders": {
@@ -11091,7 +11049,7 @@
             }
         }
     },
-    "achievementsCurrentStreak": "Sequência atual",
+    "achievementsCurrentStreak": "{days} dias consecutivos",
     "@achievementsCurrentStreak": {
         "description": "The current watch streak",
         "placeholders": {
@@ -11100,7 +11058,7 @@
             }
         }
     },
-    "achievementsBestStreak": "Melhor sequência",
+    "achievementsBestStreak": "Melhor: {days} dias",
     "@achievementsBestStreak": {
         "description": "The best watch streak",
         "placeholders": {
@@ -11129,7 +11087,7 @@
     "@achievementsHiddenBadge": {
         "description": "Placeholder name for a secret badge that is still locked"
     },
-    "achievementsUnlockedOn": "Desbloqueada em",
+    "achievementsUnlockedOn": "Desbloqueado {date}",
     "@achievementsUnlockedOn": {
         "description": "When a badge was unlocked",
         "placeholders": {
@@ -11138,7 +11096,7 @@
             }
         }
     },
-    "achievementsPoints": "Pontos",
+    "achievementsPoints": "{points} pts",
     "@achievementsPoints": {
         "description": "Points a badge is worth",
         "placeholders": {
@@ -11155,7 +11113,7 @@
     "@achievementsWeeklyQuests": {
         "description": "Weekly quests section"
     },
-    "achievementsQuestReward": "Recompensa da missão",
+    "achievementsQuestReward": "+{points}",
     "@achievementsQuestReward": {
         "description": "Points a quest pays out",
         "placeholders": {
@@ -11240,7 +11198,7 @@
     "@achievementsOwned": {
         "description": "State of an avatar or title that is held but not worn"
     },
-    "achievementsEarnedAt": "Obtido em",
+    "achievementsEarnedAt": "Conquistado com {score} pontos totais",
     "@achievementsEarnedAt": {
         "description": "What a user has to reach to unlock a cosmetic without paying",
         "placeholders": {
@@ -11401,7 +11359,7 @@
     "@achievementsActivitySubtitle": {
         "description": "Subtitle on the row that opens the activity feed"
     },
-    "achievementsActivityUnlocked": "Desbloqueou",
+    "achievementsActivityUnlocked": "{user} desbloqueou {badge}",
     "@achievementsActivityUnlocked": {
         "description": "One line of the activity feed",
         "placeholders": {
@@ -11421,7 +11379,7 @@
     "@achievementsShopSubtitle": {
         "description": "Subtitle on the row that opens the shop"
     },
-    "achievementsShopPack": "Pacote",
+    "achievementsShopPack": "{name} ×{count}",
     "@achievementsShopPack": {
         "description": "A shop item that grants more than one of a power-up",
         "placeholders": {
@@ -11477,7 +11435,7 @@
     "@achievementsStreakFreezeBody": {
         "description": "What the Streak Freeze power-up does"
     },
-    "achievementsPowerUpHeld": "Power-up disponível",
+    "achievementsPowerUpHeld": "{count, plural, =0{Nenhum disponível} =1{1 disponível} other{{count} disponíveis}}",
     "@achievementsPowerUpHeld": {
         "description": "How many of a power-up the user owns",
         "placeholders": {
@@ -11522,7 +11480,7 @@
     "@achievementsPeriodYear": {
         "description": "Recap period: the last year"
     },
-    "achievementsDaysWatched": "Dias assistidos",
+    "achievementsDaysWatched": "{count} dias assistidos",
     "@achievementsDaysWatched": {
         "description": "How many days the user watched something",
         "placeholders": {
@@ -11531,7 +11489,7 @@
             }
         }
     },
-    "achievementsBadgesEarned": "Insígnias conquistadas",
+    "achievementsBadgesEarned": "{count} emblemas conquistados",
     "@achievementsBadgesEarned": {
         "description": "How many badges were earned in the recap period",
         "placeholders": {
@@ -11572,7 +11530,7 @@
     "@friendsMessages": {
         "description": "Entry that opens the list of chats"
     },
-    "friendsUnreadCount": "Mensagens não lidas",
+    "friendsUnreadCount": "{count, plural, =0{Nenhuma mensagem não lida} =1{1 mensagem não lida} other{{count} mensagens não lidas}}",
     "@friendsUnreadCount": {
         "description": "How many chat messages are unread",
         "placeholders": {
@@ -11585,7 +11543,7 @@
     "@friendsRequests": {
         "description": "Entry that opens pending friend requests"
     },
-    "friendsRequestCount": "Solicitações pendentes",
+    "friendsRequestCount": "{count, plural, =0{Nada pendente} =1{1 aguardando você} other{{count} aguardando você}}",
     "@friendsRequestCount": {
         "description": "How many friend requests wait for an answer",
         "placeholders": {
@@ -11622,7 +11580,7 @@
     "@friendsNone": {
         "description": "Shown when the friends list is empty"
     },
-    "friendsWatching": "Assistindo",
+    "friendsWatching": "Assistindo {title}",
     "@friendsWatching": {
         "description": "Status line of a friend who is playing something",
         "placeholders": {
@@ -11631,7 +11589,7 @@
             }
         }
     },
-    "friendsLastWatched": "Assistiu por último",
+    "friendsLastWatched": "Assistiu por último: {title}",
     "@friendsLastWatched": {
         "description": "Status line of an offline friend with the last thing they played",
         "placeholders": {
@@ -11640,7 +11598,7 @@
             }
         }
     },
-    "friendsLastSeen": "Visto por último",
+    "friendsLastSeen": "Visto por último {time}",
     "@friendsLastSeen": {
         "description": "Status line of an offline friend, with a relative time such as 5m ago",
         "placeholders": {
@@ -11681,7 +11639,7 @@
     "@friendsCancelRequest": {
         "description": "Take back a friend request the user sent"
     },
-    "friendsRequestFrom": "Solicitação de",
+    "friendsRequestFrom": "{name} quer adicionar você como amigo",
     "@friendsRequestFrom": {
         "description": "Title of the dialog answering a friend request",
         "placeholders": {
@@ -11690,7 +11648,7 @@
             }
         }
     },
-    "friendsCancelRequestBody": "Deseja cancelar esta solicitação de amizade?",
+    "friendsCancelRequestBody": "Cancelar a solicitação enviada para {name}?",
     "@friendsCancelRequestBody": {
         "description": "Body of the dialog cancelling a sent friend request",
         "placeholders": {
@@ -11707,7 +11665,7 @@
     "@friendsNoMatches": {
         "description": "Shown when the people search finds nobody"
     },
-    "friendsRequestSent": "Solicitação de amizade enviada",
+    "friendsRequestSent": "Solicitação enviada para {name}",
     "@friendsRequestSent": {
         "description": "Shown after sending a friend request",
         "placeholders": {
@@ -11724,7 +11682,7 @@
     "@friendsSendMessage": {
         "description": "Action that opens a chat with a friend"
     },
-    "friendsOpenItem": "Abrir item",
+    "friendsOpenItem": "Abrir {title}",
     "@friendsOpenItem": {
         "description": "Action that opens what a friend is watching",
         "placeholders": {
@@ -11737,7 +11695,7 @@
     "@friendsRemove": {
         "description": "Action that removes a friend"
     },
-    "friendsRemoveBody": "Deseja remover este usuário da sua lista de amigos?",
+    "friendsRemoveBody": "Remover {name} dos seus amigos? Você poderá adicioná-lo novamente depois.",
     "@friendsRemoveBody": {
         "description": "Body of the dialog removing a friend",
         "placeholders": {
@@ -11754,7 +11712,7 @@
     "@friendsUnblock": {
         "description": "Action that unblocks a user"
     },
-    "friendsBlockBody": "Deseja bloquear este usuário?",
+    "friendsBlockBody": "Bloquear {name}? Vocês não poderão trocar mensagens diretamente. Os grupos em comum continuarão disponíveis.",
     "@friendsBlockBody": {
         "description": "Body of the dialog blocking a user",
         "placeholders": {
@@ -11763,7 +11721,7 @@
             }
         }
     },
-    "friendsUnblockBody": "Deseja desbloquear este usuário?",
+    "friendsUnblockBody": "Desbloquear {name}?",
     "@friendsUnblockBody": {
         "description": "Body of the dialog unblocking a user",
         "placeholders": {
@@ -11776,7 +11734,7 @@
     "@friendsBlocked": {
         "description": "Section header listing blocked users"
     },
-    "friendsProfileHidden": "Perfil oculto",
+    "friendsProfileHidden": "{name} mantém o perfil privado.",
     "@friendsProfileHidden": {
         "description": "Shown when another user hides their profile",
         "placeholders": {
@@ -11853,7 +11811,7 @@
     "@chatYou": {
         "description": "Stands for the signed-in user in chats and member lists"
     },
-    "chatYouSaid": "Você disse",
+    "chatYouSaid": "Você: {text}",
     "@chatYouSaid": {
         "description": "Preview of the last chat message when the user sent it",
         "placeholders": {
@@ -11930,7 +11888,7 @@
     "@chatGroupName": {
         "description": "Label of the group chat name field"
     },
-    "chatMemberCount": "Membros",
+    "chatMemberCount": "{count, plural, =1{1 membro} other{{count} membros}}",
     "@chatMemberCount": {
         "description": "How many people are in a group chat",
         "placeholders": {
@@ -11983,7 +11941,7 @@
     "@chatPickMembers": {
         "description": "Hint on the new group screen"
     },
-    "chatNewMessageFrom": "Nova mensagem de",
+    "chatNewMessageFrom": "Nova mensagem de {name}",
     "@chatNewMessageFrom": {
         "description": "Title of the banner for a new chat message",
         "placeholders": {
@@ -12001,7 +11959,7 @@
         "description": "Shown when a picked chat image has an unsupported type"
     },
     "audiobookFullTimeline": "Linha do tempo completa do audiolivro",
-    "dateCreatedFormat": "Data de criação",
+    "dateCreatedFormat": "Adicionado em: {date}",
     "@dateCreatedFormat": {
         "placeholders": {
             "date": {}
@@ -12015,7 +11973,7 @@
             }
         }
     },
-    "transcodeAudioCodecHintPassthrough": "Este codec pode ser enviado diretamente sem transcodificação",
+    "transcodeAudioCodecHintPassthrough": "Dica: se o seu receptor de áudio ou soundbar for compatível com {codec}, ative o Passthrough de áudio nas configurações de Áudio.",
     "@transcodeAudioCodecHintPassthrough": {
         "placeholders": {
             "codec": {
@@ -12023,7 +11981,7 @@
             }
         }
     },
-    "transcodeAudioChannelsExceeded": "Quantidade de canais de áudio excedida",
+    "transcodeAudioChannelsExceeded": "A quantidade de canais de áudio ({channels}ch) excede o limite do reprodutor.",
     "@transcodeAudioChannelsExceeded": {
         "placeholders": {
             "channels": {
@@ -12044,7 +12002,7 @@
             }
         }
     },
-    "transcodeBitrateExceededWithValues": "A taxa de bits excede o limite suportado",
+    "transcodeBitrateExceededWithValues": "A taxa de bits do arquivo ({fileBitrate}) excede o limite de transmissão configurado ({maxBitrate}).",
     "@transcodeBitrateExceededWithValues": {
         "placeholders": {
             "fileBitrate": {
@@ -12335,7 +12293,7 @@
     "@decrease": {
         "description": "Action that decreases a numeric personal rating."
     },
-    "personalRatingOutOfTen": "de 10",
+    "personalRatingOutOfTen": "{rating} / 10",
     "@personalRatingOutOfTen": {
         "description": "Numeric personal rating displayed on a scale out of ten.",
         "placeholders": {
@@ -12344,7 +12302,7 @@
             }
         }
     },
-    "personalRatingOutOfFive": "de 5",
+    "personalRatingOutOfFive": "{rating} / 5",
     "@personalRatingOutOfFive": {
         "description": "Personal rating displayed on a five-star scale.",
         "placeholders": {
@@ -12641,7 +12599,7 @@
     "@autoDownloadStop": {
         "description": "Row in the download sheet of a series that is already subscribed; tapping removes the subscription"
     },
-    "autoDownloadKeepUnwatchedSubtitle": "Mantém episódios não assistidos baixados",
+    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Baixa todos os novos episódios} =1{Baixa novos episódios, até 1 não assistido por vez} other{Baixa novos episódios, até {count} não assistidos por vez}}",
     "@autoDownloadKeepUnwatchedSubtitle": {
         "description": "Subtitle under the auto-download row explaining the keep-unwatched rule",
         "placeholders": {
@@ -12650,7 +12608,7 @@
             }
         }
     },
-    "autoDownloadStopSubtitle": "Interrompe novos downloads automáticos para esta série",
+    "autoDownloadStopSubtitle": "Ativado • {quality}",
     "@autoDownloadStopSubtitle": {
         "description": "Subtitle under the stop auto-download row showing the subscription's quality",
         "placeholders": {
@@ -12675,7 +12633,7 @@
     "@autoDownloadQualityTitle": {
         "description": "Title of the quality sheet when it is opened to create an auto-download subscription"
     },
-    "autoDownloadEnabledFor": "Download automático ativado para",
+    "autoDownloadEnabledFor": "Download automático ativado para {title}",
     "@autoDownloadEnabledFor": {
         "description": "Snackbar after subscribing a series",
         "placeholders": {
@@ -12684,7 +12642,7 @@
             }
         }
     },
-    "autoDownloadStoppedFor": "Download automático interrompido para",
+    "autoDownloadStoppedFor": "Download automático interrompido para {title}",
     "@autoDownloadStoppedFor": {
         "description": "Snackbar after unsubscribing a series",
         "placeholders": {
@@ -12761,7 +12719,7 @@
     "@autoDownloadNeverChecked": {
         "description": "Subtitle when no subscription check has run"
     },
-    "autoDownloadLastCheck": "Última verificação",
+    "autoDownloadLastCheck": "Última verificação {when}: {queued, plural, =0{nada novo} =1{1 episódio na fila} other{{queued} episódios na fila}}",
     "@autoDownloadLastCheck": {
         "description": "Subtitle summarising the last subscription check",
         "placeholders": {
@@ -12773,7 +12731,7 @@
             }
         }
     },
-    "autoDownloadLastCheckFailed": "Falha na última verificação",
+    "autoDownloadLastCheckFailed": "A última verificação {when} falhou: {error}",
     "@autoDownloadLastCheckFailed": {
         "description": "Subtitle when the last subscription check hit an error",
         "placeholders": {
@@ -12809,7 +12767,7 @@
     "@downloadNotificationRunning": {
         "description": "System notification title while a download transfers"
     },
-    "downloadNotificationRunningBatch": "Downloads em andamento",
+    "downloadNotificationRunningBatch": "Baixando ({done}/{total})",
     "@downloadNotificationRunningBatch": {
         "description": "System notification title while a batch transfers; done is the 1-based position of the current item",
         "placeholders": {
@@ -12821,7 +12779,7 @@
             }
         }
     },
-    "downloadNotificationProgress": "Progresso do download",
+    "downloadNotificationProgress": "{name} — {percent}%",
     "@downloadNotificationProgress": {
         "description": "System notification body with the item label (for example Series S1E1) and its percentage",
         "placeholders": {
@@ -12833,7 +12791,7 @@
             }
         }
     },
-    "downloadNotificationTransfer": "Transferindo",
+    "downloadNotificationTransfer": "{name} — {progress} · {timeRemaining}",
     "@downloadNotificationTransfer": {
         "description": "System notification body for a transfer the native engine reports on. The engine fills in progress (a percentage such as 42%) and timeRemaining (mm:ss) itself.",
         "placeholders": {
@@ -12848,7 +12806,7 @@
             }
         }
     },
-    "downloadNotificationStarting": "Iniciando download",
+    "downloadNotificationStarting": "{name}...",
     "@downloadNotificationStarting": {
         "description": "System notification body before the size of a download is known",
         "placeholders": {
@@ -12857,7 +12815,7 @@
             }
         }
     },
-    "downloadNotificationCompleteTitle": "Download concluído",
+    "downloadNotificationCompleteTitle": "{count, plural, =1{Download concluído} other{Downloads concluídos}}",
     "@downloadNotificationCompleteTitle": {
         "description": "System notification title once a download or a batch has finished",
         "placeholders": {
@@ -12866,7 +12824,7 @@
             }
         }
     },
-    "downloadNotificationSaved": "Salvo para uso offline",
+    "downloadNotificationSaved": "{name} salvo para uso offline",
     "@downloadNotificationSaved": {
         "description": "System notification body for one finished download; name is the item label (for example Series S1E1)",
         "placeholders": {
@@ -12875,7 +12833,7 @@
             }
         }
     },
-    "downloadNotificationSavedCount": "Itens salvos",
+    "downloadNotificationSavedCount": "{count, plural, =1{1 item salvo para uso offline} other{{count} itens salvos para uso offline}}",
     "@downloadNotificationSavedCount": {
         "description": "System notification body for a finished batch of mixed items",
         "placeholders": {
@@ -12884,7 +12842,7 @@
             }
         }
     },
-    "downloadNotificationSeriesEpisodes": "Episódios da série baixados",
+    "downloadNotificationSeriesEpisodes": "{series}: {count, plural, =1{1 episódio} other{{count} episódios}}",
     "@downloadNotificationSeriesEpisodes": {
         "description": "System notification body for a finished batch that all belongs to one series",
         "placeholders": {
@@ -12900,7 +12858,7 @@
     "@downloadNotificationFailedTitle": {
         "description": "System notification title for a failed download"
     },
-    "downloadNotificationFailedBody": "Não foi possível concluir o download",
+    "downloadNotificationFailedBody": "{name}: {error}",
     "@downloadNotificationFailedBody": {
         "description": "System notification body for a failed download",
         "placeholders": {
@@ -12924,7 +12882,7 @@
     "@downloadStorageLimitReached": {
         "description": "Error shown when a download would exceed the storage limit set in the download settings"
     },
-    "downloadNotEnoughStorage": "Espaço de armazenamento insuficiente",
+    "downloadNotEnoughStorage": "Espaço insuficiente: {needed} necessários, {free} livres",
     "@downloadNotEnoughStorage": {
         "description": "Error shown when a download would not fit on the device; needed and free are formatted sizes",
         "placeholders": {
@@ -12940,7 +12898,7 @@
     "@autoDownloadStorageFullTitle": {
         "description": "System notification title when the automatic check has to hold new episodes back"
     },
-    "autoDownloadStorageFullBody": "Não há espaço suficiente para continuar os downloads automáticos",
+    "autoDownloadStorageFullBody": "{count, plural, =1{{name} precisa de {size}.} other{{count} episódios estão aguardando espaço.}} Libere espaço ou aumente o limite de downloads.",
     "@autoDownloadStorageFullBody": {
         "description": "System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1E1) and size its formatted size",
         "placeholders": {
@@ -13513,7 +13471,7 @@
     "@secondarySubtitleTrack": {
         "description": "Title of the picker for the secondary subtitle track"
     },
-    "decreaseValue": "Diminuir valor",
+    "decreaseValue": "Diminuir {setting}",
     "@decreaseValue": {
         "description": "Tooltip for the button that lowers a setting's value",
         "placeholders": {
@@ -13522,7 +13480,7 @@
             }
         }
     },
-    "increaseValue": "Aumentar valor",
+    "increaseValue": "Aumentar {setting}",
     "@increaseValue": {
         "description": "Tooltip for the button that raises a setting's value",
         "placeholders": {
@@ -13611,7 +13569,7 @@
     "@searchMusic": {
         "description": "Placeholder and label for the search control in a music library"
     },
-    "bookSeriesCount": "Quantidade de séries de livros",
+    "bookSeriesCount": "{count, plural, =1{1 série} other{{count} séries}}",
     "@bookSeriesCount": {
         "description": "How many series a book library holds",
         "placeholders": {
@@ -13620,7 +13578,7 @@
             }
         }
     },
-    "bookInProgressCount": "Livros em andamento",
+    "bookInProgressCount": "{count} em andamento",
     "@bookInProgressCount": {
         "description": "How many books or audiobooks are started but not finished",
         "placeholders": {
@@ -13629,7 +13587,7 @@
             }
         }
     },
-    "bookBrowseAllTitles": "Explorar todos os títulos",
+    "bookBrowseAllTitles": "{count, plural, =1{Explorar 1 título} other{Explorar todos os {count} títulos}}",
     "@bookBrowseAllTitles": {
         "description": "Link from the book library to the full title grid",
         "placeholders": {
@@ -13686,7 +13644,7 @@
     "@pluginConnected": {
         "description": "Status line on the Settings Sync screen when the server plugin answers"
     },
-    "pluginConnectedVersion": "Versão do plugin conectado",
+    "pluginConnectedVersion": "Conectado, versão {version}",
     "@pluginConnectedVersion": {
         "description": "Status line on the Settings Sync screen with the server plugin's version",
         "placeholders": {
@@ -13731,7 +13689,7 @@
     "@profileSaveSubtitle": {
         "description": "Line under the Save button saying which way the settings go"
     },
-    "resetNamedProfile": "Redefinir perfil selecionado",
+    "resetNamedProfile": "Redefinir perfil {profile}",
     "@resetNamedProfile": {
         "description": "Button that resets the chosen settings profile, for example Reset TV Profile",
         "placeholders": {
@@ -13759,7 +13717,7 @@
     "adminGeneralAutoUpdate": "Atualização automática",
     "adminGeneralAutoRestart": "Reinicialização automática",
     "adminGeneralAutoRestartHelp": "Reiniciar automaticamente quando necessário",
-    "adminTaskTriggerSystemEvent": "Evento do sistema",
+    "adminTaskTriggerSystemEvent": "Após um evento do sistema ({event})",
     "@adminTaskTriggerSystemEvent": {
         "placeholders": {
             "event": {
@@ -13773,7 +13731,7 @@
     "adminEmbyBackupNow": "Fazer backup agora",
     "adminEmbyFullBackup": "Backup completo",
     "adminEmbyLightBackups": "Backups leves",
-    "adminEmbyBackupServerVersion": "Versão do servidor no backup",
+    "adminEmbyBackupServerVersion": "Emby {version}",
     "@adminEmbyBackupServerVersion": {
         "placeholders": {
             "version": {
@@ -13781,7 +13739,7 @@
             }
         }
     },
-    "adminEmbyRestoreConfirm": "Confirmar restauração do backup",
+    "adminEmbyRestoreConfirm": "Restaurar {name}? Isso substitui as bibliotecas, configurações, usuários e senhas deste servidor, e o servidor é desligado ao terminar. Talvez seja necessário iniciá-lo novamente por conta própria.",
     "@adminEmbyRestoreConfirm": {
         "placeholders": {
             "name": {
@@ -13819,7 +13777,7 @@
     "adminLibForcedSubtitlesOnly": "Apenas legendas forçadas",
     "adminLibImportCollections": "Importar coleções",
     "adminLibThumbnailInterval": "Intervalo de geração de miniaturas",
-    "adminLibThumbnailEverySeconds": "Gerar miniaturas a cada intervalo de segundos",
+    "adminLibThumbnailEverySeconds": "A cada {count} segundos",
     "@adminLibThumbnailEverySeconds": {
         "placeholders": {
             "count": {
@@ -13870,7 +13828,7 @@
     "adminSyncJobsDownloads": "Downloads",
     "adminSyncJobsEmpty": "Nenhuma tarefa de sincronização encontrada",
     "adminSyncJobCancel": "Cancelar tarefa",
-    "adminSyncJobCancelConfirm": "Tem certeza de que deseja cancelar esta tarefa?",
+    "adminSyncJobCancelConfirm": "Cancelar {name} e removê-lo da lista?",
     "@adminSyncJobCancelConfirm": {
         "placeholders": {
             "name": {
@@ -13882,7 +13840,7 @@
     "adminSyncJobReady": "Pronto",
     "adminSyncJobTransferring": "Transferindo...",
     "adminSyncJobCompletedWithError": "Concluído com erro",
-    "adminSyncJobItemCount": "Quantidade de itens",
+    "adminSyncJobItemCount": "{count, plural, =1{1 item} other{{count} itens}}",
     "@adminSyncJobItemCount": {
         "placeholders": {
             "count": {
@@ -13959,7 +13917,7 @@
     "embyPremiereSaveAnyway": "Salvar mesmo assim",
     "embyPremiereEnterKey": "Inserir chave do Emby Premiere",
     "adminPremiereNote": "Alguns recursos exigem uma licença ativa do Emby Premiere",
-    "adminExternalIdLabel": "Identificador externo",
+    "adminExternalIdLabel": "ID de {name}",
     "@adminExternalIdLabel": {
         "placeholders": {
             "name": {
@@ -13976,7 +13934,7 @@
     "adminPlaybackHwAccelWarning": "A aceleração por hardware pode exigir drivers e dispositivos compatíveis",
     "adminLibMetadataChangeHelp": "Configure como as alterações nos metadados serão aplicadas",
     "adminLibFetcherSettings": "Configurações dos provedores de metadados",
-    "adminLibImageOptionsTitle": "Opções de imagens",
+    "adminLibImageOptionsTitle": "Opções de imagem para {type}",
     "@adminLibImageOptionsTitle": {
         "placeholders": {
             "type": {
@@ -14019,7 +13977,7 @@
     "adminMetadataItemLocked": "Metadados bloqueados",
     "adminMetadataNameOrIdRequired": "Informe um nome ou identificador",
     "adminLibMetadataReaders": "Leitores de metadados",
-    "adminLibSimilarProvidersFor": "Provedores de conteúdos semelhantes para",
+    "adminLibSimilarProvidersFor": "Provedores de itens semelhantes: {type}",
     "@adminLibSimilarProvidersFor": {
         "placeholders": {
             "type": {
@@ -14039,7 +13997,7 @@
     "adminLibDownloadLanguages": "Idiomas para download",
     "adminLibraryFolderRequired": "É necessário selecionar uma pasta para a biblioteca",
     "adminRenameLibraryWarning": "Renomear a biblioteca pode afetar configurações e referências existentes",
-    "adminDeleteLibraryConfirm": "Tem certeza de que deseja excluir esta biblioteca?",
+    "adminDeleteLibraryConfirm": "Remover a biblioteca \"{name}\"? Os arquivos no disco não são excluídos.",
     "@adminDeleteLibraryConfirm": {
         "placeholders": {
             "name": {
@@ -14053,7 +14011,7 @@
     "adminRefreshModeMissing": "Buscar metadados ausentes",
     "adminReplaceTrickplayImages": "Substituir imagens de pré-visualização da reprodução",
     "adminRefreshDialogHelp": "Escolha como os metadados e imagens da biblioteca serão atualizados",
-    "adminActivityCount": "Quantidade de atividades",
+    "adminActivityCount": "{shown} de {total}",
     "@adminActivityCount": {
         "placeholders": {
             "shown": {
@@ -14083,7 +14041,7 @@
     "adminLiveTvMapChannels": "Mapear canais",
     "adminLiveTvNoTunerChannels": "Nenhum canal encontrado no sintonizador",
     "adminLiveTvXmltvPathHelp": "Informe o caminho ou endereço do arquivo XMLTV",
-    "adminLiveTvSdCreateAccount": "Criar conta no Schedules Direct",
+    "adminLiveTvSdCreateAccount": "Crie uma conta em {url}",
     "@adminLiveTvSdCreateAccount": {
         "placeholders": {
             "url": {
@@ -14105,7 +14063,7 @@
     "adminLiveTvSectionGuide": "Guia de programação",
     "adminLiveTvSectionDefaultRecording": "Configurações padrão de gravação",
     "adminLiveTvSectionMetadata": "Metadados",
-    "adminUserLastActivity": "Última atividade do usuário",
+    "adminUserLastActivity": "Última atividade: {time}",
     "@adminUserLastActivity": {
         "placeholders": {
             "time": {
@@ -14133,7 +14091,7 @@
     "adminLogLevelCritical": "Crítico",
     "adminLogLevelNone": "Nenhum",
     "adminActivityAllUsers": "Todos os usuários",
-    "adminTaskLastRan": "Última execução",
+    "adminTaskLastRan": "Última execução: {time}, com duração de {duration}.",
     "@adminTaskLastRan": {
         "placeholders": {
             "time": {
@@ -14147,7 +14105,7 @@
     "adminTaskResultFailed": "Falhou",
     "adminTaskResultCancelled": "Cancelada",
     "adminTaskResultAborted": "Interrompida",
-    "adminDurationSecondsShort": "s",
+    "adminDurationSecondsShort": "{seconds}s",
     "@adminDurationSecondsShort": {
         "placeholders": {
             "seconds": {
@@ -14157,7 +14115,7 @@
     },
     "adminDeleteTaskTrigger": "Excluir acionador da tarefa",
     "adminDeleteTaskTriggerConfirm": "Tem certeza de que deseja excluir este acionador?",
-    "adminTaskTriggerEveryMinutes": "A cada intervalo de minutos",
+    "adminTaskTriggerEveryMinutes": "A cada {minutes} minutos",
     "@adminTaskTriggerEveryMinutes": {
         "placeholders": {
             "minutes": {
@@ -14165,7 +14123,7 @@
             }
         }
     },
-    "adminTaskTriggerEveryHours": "A cada intervalo de horas",
+    "adminTaskTriggerEveryHours": "A cada {hours} horas",
     "@adminTaskTriggerEveryHours": {
         "placeholders": {
             "hours": {
@@ -14173,7 +14131,7 @@
             }
         }
     },
-    "adminTaskMinutesValue": "Valor em minutos",
+    "adminTaskMinutesValue": "{minutes} minutos",
     "@adminTaskMinutesValue": {
         "placeholders": {
             "minutes": {
@@ -14181,7 +14139,7 @@
             }
         }
     },
-    "adminTaskHoursValue": "Valor em horas",
+    "adminTaskHoursValue": "{hours} horas",
     "@adminTaskHoursValue": {
         "placeholders": {
             "hours": {
@@ -14284,7 +14242,7 @@
     "adminPageDescRepositories": "Gerencie os repositórios de plugins",
     "adminPageDescBackups": "Crie e restaure backups do servidor",
     "adminPageDescLogs": "Consulte os registros de eventos e diagnósticos do servidor",
-    "adminSearchSettingsHint": "Pesquisar configurações...",
+    "adminSearchSettingsHint": "Pesquisar {count} configurações",
     "@adminSearchSettingsHint": {
         "placeholders": {
             "count": {
@@ -14315,7 +14273,7 @@
     "@clientCertTitle": {
         "description": "Title of the dialog that imports a TLS client certificate for a server"
     },
-    "clientCertHost": "Servidor",
+    "clientCertHost": "Certificado para {host}",
     "@clientCertHost": {
         "description": "Names the server host the client certificate will be presented to",
         "placeholders": {
@@ -14372,7 +14330,7 @@
     "@clientCertRequired": {
         "description": "Shown on the sign-in screens when the server turned the connection away for lack of a client certificate"
     },
-    "clientCertExpired": "Certificado expirado",
+    "clientCertExpired": "O certificado deste servidor expirou em {date}. Substitua-o para continuar.",
     "@clientCertExpired": {
         "description": "Shown on the sign-in screen when the server turned the connection away and the stored certificate has expired",
         "placeholders": {
@@ -14397,7 +14355,7 @@
     "@clientCertSubject": {
         "description": "Label for the name on a client certificate"
     },
-    "clientCertExpires": "Data de expiração",
+    "clientCertExpires": "Expira em {date}",
     "@clientCertExpires": {
         "description": "When a client certificate stops being valid",
         "placeholders": {
@@ -14425,7 +14383,7 @@
     "analyticsLibraryShare": "Participação na biblioteca",
     "analyticsTopRating": "Maior avaliação",
     "analyticsTypicalRuntime": "Duração média",
-    "analyticsShareOfItems": "Proporção de itens",
+    "analyticsShareOfItems": "{percent}% dos itens",
     "@analyticsShareOfItems": {
         "placeholders": {
             "percent": {
@@ -14449,7 +14407,7 @@
     "@smartDownloadsKeepReady": {
         "description": "Setting for how many unwatched episodes of a series stay downloaded after one is watched"
     },
-    "smartDownloadsKeepReadySubtitle": "Mantenha conteúdos baixados e disponíveis para assistir offline",
+    "smartDownloadsKeepReadySubtitle": "{count, plural, =1{Mantém o próximo episódio baixado} other{Mantém os próximos {count} episódios baixados}}",
     "@smartDownloadsKeepReadySubtitle": {
         "description": "Subtitle under the episodes to keep ready setting",
         "placeholders": {
@@ -14678,7 +14636,7 @@
     "@playlistSortRandom": {
         "description": "Label for sorting playlist items randomly"
     },
-    "playlistFilterActiveCount": "Quantidade de filtros ativos",
+    "playlistFilterActiveCount": "{count, plural, =1{1 ativo} other{{count} ativos}}",
     "@playlistFilterActiveCount": {
         "description": "Indicator of how many filters are currently active on a playlist",
         "placeholders": {
@@ -14738,5 +14696,622 @@
     "librarySortLength": "Duração",
     "@librarySortLength": {
         "description": "Sort option for music: by track or album length"
+    },
+    "keyNameDelete": "Excluir",
+    "@keyNameDelete": {
+        "description": "Key cap label for the Delete key"
+    },
+    "playbackInfoChannel": "Canal",
+    "@playbackInfoChannel": {
+        "description": "Playback information row label: the Live TV channel being watched"
+    },
+    "playbackInfoDevice": "Dispositivo",
+    "@playbackInfoDevice": {
+        "description": "Playback information row label: this device's model and operating system"
+    },
+    "playerTransportDocked": "Acoplado",
+    "@playerTransportDocked": {
+        "description": "Option that puts the play, skip and seek buttons in the bottom bar with the other player buttons"
+    },
+    "keyboardStyleClassic": "Clássico",
+    "@keyboardStyleClassic": {
+        "description": "Keyboard style option: the original in-app keyboard"
+    },
+    "keyboardStyleDocked": "Acoplado",
+    "@keyboardStyleDocked": {
+        "description": "Keyboard style option: a full-width keyboard docked to the bottom of the screen"
+    },
+    "recordPromptNow": "Agora",
+    "@recordPromptNow": {
+        "description": "Label of the Record prompt card for the program that is airing now"
+    },
+    "recordPromptTomorrow": "Amanhã",
+    "@recordPromptTomorrow": {
+        "description": "When the future showing airs, used in the Record Now and ... button"
+    },
+    "detailsBackdropFit": "Ajustar",
+    "@detailsBackdropFit": {
+        "description": "Backdrop Size option that shows the whole backdrop across the top of the details screen, fading into the page below it"
+    },
+    "externalRowSortName": "Nome",
+    "externalRowSortReleaseDate": "Data de lançamento",
+    "externalRowSortRating": "Avaliação",
+    "externalRowSortPopularity": "Popularidade",
+    "externalRowSortShuffle": "Embaralhar",
+    "musicSortYear": "Ano",
+    "@musicSortYear": {
+        "description": "Albums screen sort: by release year, newest first"
+    },
+    "musicFilter": "Filtro",
+    "@musicFilter": {
+        "description": "Albums screen button that opens the genre filter"
+    },
+    "setupCurrent": "Atual",
+    "@setupCurrent": {
+        "description": "Tag beside the option that is chosen right now in a setup wizard list"
+    },
+    "signingIn": "Entrando...",
+    "@signingIn": {
+        "description": "Shown under the user list while a tapped user is being signed in"
+    },
+    "hideHomeUnwatchedCount": "Ocultar contagem de não assistidos",
+    "@hideHomeUnwatchedCount": {
+        "description": "Setting title to hide the unwatched episode count badge on home screen posters"
+    },
+    "siloApproveSignInApprove": "Aprovar",
+    "@siloApproveSignInApprove": {
+        "description": "Button in the Silo approve-a-sign-in dialog that approves the typed code"
+    },
+    "siloTooManyAttemptsWait": "Muitas tentativas. Tente novamente em {wait}.",
+    "@siloTooManyAttemptsWait": {
+        "description": "Shown when Silo refuses a request because of too many attempts (HTTP 429); wait is siloWaitSeconds or siloWaitMinutes",
+        "placeholders": {
+            "wait": {
+                "type": "String"
+            }
+        }
+    },
+    "siloPinHint": "PIN",
+    "@siloPinHint": {
+        "description": "Field label in the Silo profile PIN dialog"
+    },
+    "siloPinUnlock": "Desbloquear",
+    "@siloPinUnlock": {
+        "description": "Button in the Silo profile PIN dialog that checks the PIN"
+    },
+    "accountActive": "Ativo",
+    "@accountActive": {
+        "description": "Marks the account that is signed in now in the Switch User screen"
+    },
+    "detailScreenStylePremiere": "Estreia",
+    "@detailScreenStylePremiere": {
+        "description": "Detail screen style option: the title centered over a full screen backdrop, with every section down the page under it"
+    },
+    "setupStylePremiere": "Estreia",
+    "@setupStylePremiere": {
+        "description": "Name of the detail layout that centers the title over a full screen backdrop, offered in the setup wizard"
+    },
+    "mergedCalendarRow": "Próximos lançamentos",
+    "@mergedCalendarRow": {
+        "description": "Home row title when the Radarr and Sonarr calendars are merged"
+    },
+    "arrCalendarsRowSubtitle": "Calendários do Radarr e Sonarr",
+    "@arrCalendarsRowSubtitle": {
+        "description": "Subtitle under the home row that merges the Radarr and Sonarr calendars"
+    },
+    "upcomingCalendars": "Próximos calendários",
+    "@upcomingCalendars": {
+        "description": "Settings screen for the Radarr and Sonarr calendar home rows"
+    },
+    "upcomingCalendarsDescription": "Escolher o que as linhas do Radarr e do Sonarr mostram.",
+    "@upcomingCalendarsDescription": {
+        "description": "Subtitle of the Upcoming Calendars settings entry"
+    },
+    "sinceYouWatchedRowTitle": "Desde que você assistiu",
+    "@sinceYouWatchedRowTitle": {
+        "description": "Home row title for a Since You Watched row before its source item is known"
+    },
+    "sinceYouWatchedSource": "Fonte de recomendações",
+    "sinceYouWatchedSourceLocal": "Recomendações do Moonfin",
+    "sinceYouWatchedSourceServer": "Recomendações do servidor",
+    "sinceYouWatchedSourceOnline": "Similaridade TMDb",
+    "sinceYouWatchedSourceType": "Tipo de fonte",
+    "sinceYouWatchedSourceTypeDescription": "Escolha o tipo de conteúdo para recomendar",
+    "sinceYouWatchedSourceItem": "Item de origem",
+    "sinceYouWatchedSourceItemDescription": "Escolha o conteúdo que servirá de base para as recomendações",
+    "sinceYouWatchedRecentlyWatched": "Assistidos recentemente",
+    "sinceYouWatchedIncludeWatched": "Incluir já assistidos",
+    "sinceYouWatchedIncludeWatchedSubtitle": "Incluir itens assistidos nas recomendações",
+    "calendarUnitMinutes": "min",
+    "@calendarUnitMinutes": {
+        "description": "Unit under the minutes number of the calendar countdown"
+    },
+    "calendarSettingsView": "Visualização",
+    "@calendarSettingsView": {
+        "description": "Calendar settings section header for how the calendar opens and lays out weeks"
+    },
+    "calendarSettingsScope": "Mostrar",
+    "@calendarSettingsScope": {
+        "description": "Calendar setting that limits the calendar to the user's own series. The choices are Everything and My shows"
+    },
+    "calendarSettingsSpecials": "Especiais",
+    "@calendarSettingsSpecials": {
+        "description": "Calendar setting that lists special episodes, the ones in season 0"
+    },
+    "calendarSettingsColorByType": "Tipo",
+    "@calendarSettingsColorByType": {
+        "description": "Color by choice that colors episodes and movies differently"
+    },
+    "syncPlayParticipantYou": "Você",
+    "@syncPlayParticipantYou": {
+        "description": "Small label on the signed-in user's own chip in the SyncPlay participant list"
+    },
+    "subtitleBold": "Texto em negrito",
+    "@subtitleBold": {
+        "description": "Toggle that draws subtitles in a bold weight."
+    },
+    "afterHoursPlay": "Reproduzir",
+    "@afterHoursPlay": {
+        "description": "Button that starts playing a game in the arcade. Play as in playing a game, not playing media"
+    },
+    "afterHoursCastSkipIntro": "Pular introdução",
+    "@afterHoursCastSkipIntro": {
+        "description": "Name of a powerup in the Buffer Run arcade game, shown on its How to play card, named after the Skip Intro button. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastStatic": "Estático",
+    "@afterHoursCastStatic": {
+        "description": "Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A cell of TV static. Keep it short, it shows as a heading in a small column"
+    },
+    "watchPartyType": "Tipo",
+    "@watchPartyType": {
+        "description": "TV quick bar button that opens the keyboard to type a chat message"
+    },
+    "settingsDecodingAndRenderingSection": "Decodificação e renderização",
+    "@settingsDecodingAndRenderingSection": {
+        "description": "Section header on the Quality & Decoding settings screen"
+    },
+    "settingsAudioStreamSection": "Fluxo de áudio",
+    "@settingsAudioStreamSection": {
+        "description": "Section header on the Audio settings screen for the default audio track choices"
+    },
+    "settingsAudioOutputSection": "Saída de áudio",
+    "@settingsAudioOutputSection": {
+        "description": "Section header on the Audio settings screen for the passthrough mode"
+    },
+    "settingsPassthroughSettingsSection": "Configurações de passagem direta",
+    "@settingsPassthroughSettingsSection": {
+        "description": "Section header on the Audio settings screen for the per-codec passthrough switches"
+    },
+    "settingsRewatchSection": "Reassistir",
+    "@settingsRewatchSection": {
+        "description": "Section header on the Home Sections settings screen for the Rewatch row"
+    },
+    "seerrDownloadFailed": "Falha no download",
+    "@seerrDownloadFailed": {
+        "description": "Label on the Seerr download bar when the download client reports the download as failed"
+    },
+    "seriesRecordingAllEpisodes": "Todos os episódios",
+    "@seriesRecordingAllEpisodes": {
+        "description": "Series recording choice that records every showing, repeats included"
+    },
+    "rommUnlink": "Desvincular conta",
+    "@rommUnlink": {
+        "description": "Button that unlinks the user's RomM account"
+    },
+    "keyboardStyleGlass": "Glass",
+    "@keyboardStyleGlass": {
+        "description": "Keyboard style option: a frosted glass panel with larger keys"
+    },
+    "homeScreenBackdropFullScreen": "Completo",
+    "@homeScreenBackdropFullScreen": {
+        "description": "Home Screen Backdrop option that fills the whole screen with the focused item's backdrop"
+    },
+    "detailsBackdropFullScreen": "Completo",
+    "@detailsBackdropFullScreen": {
+        "description": "Backdrop Size option that zooms the backdrop to fill the whole details screen"
+    },
+    "settingsPreviewSaved": "Salvo",
+    "@settingsPreviewSaved": {
+        "description": "Tag on the option that is saved while another option is being tried in the Settings live preview"
+    },
+    "calendarReleaseDigital": "Digital",
+    "@calendarReleaseDigital": {
+        "description": "Release format before the date in the Radarr calendar row, e.g. 'Digital · Tomorrow (Nov 4)'"
+    },
+    "calendarSettingsActions": "Ações",
+    "@calendarSettingsActions": {
+        "description": "Calendar settings section header for what buttons and selecting an entry do"
+    },
+    "afterHoursStart": "Início",
+    "@afterHoursStart": {
+        "description": "Button on the How to play card that starts the game. Start as in begin playing"
+    },
+    "topNavbarStyleClassic": "Clássico",
+    "@topNavbarStyleClassic": {
+        "description": "Top bar style: the standard centered pill of icon buttons"
+    },
+    "sidebarStyleClassic": "Clássico",
+    "@sidebarStyleClassic": {
+        "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "siloSectionTopRatedMovies": "Filmes mais bem avaliados",
+    "@siloSectionTopRatedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRatedTv": "TV mais bem avaliada",
+    "@siloSectionTopRatedTv": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "sharedKeep": "Manter",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortOrder": "Ordem de classificação",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortRandom": "Aleatório",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "mediaBarSortDateAddedNewest": "Data de adição (mais recentes primeiro)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Data de adição (mais antigas primeiro)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Desativado",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
+    },
+    "goToAlbum": "Ir para o álbum",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Ir para o Artista",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "recommendationSystemHybrid": "Híbrido",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "downloadQualityMedium": "Médio",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Celular",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "focusColorThemeDefault": "Tema padrão",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "themePreview": "Pré-visualização",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "themePreviewKeep": "Manter",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Vertical",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerContents": "Conteúdo",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "readerThemeOriginal": "Original",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemeCalm": "Calmo",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerFontSystem": "Sistema",
+    "@readerFontSystem": {
+        "description": "Book reader font choice that uses the device font"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "Livro",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "readerZoom": "Zoom",
+    "@readerZoom": {
+        "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
+    },
+    "homeRowOptions": "Opções",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "marqueePerson": "Pessoa",
+    "@marqueePerson": {
+        "description": "First tab label on a person's Marquee details page"
+    },
+    "marqueeArtist": "Artista",
+    "@marqueeArtist": {
+        "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+    },
+    "shufflePickAllLibraries": "Excluir de todas as bibliotecas",
+    "@shufflePickAllLibraries": {
+        "description": "Help me pick shuffle: answer that searches every library"
+    },
+    "seriesStatusUnreleased": "Não lançado",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
+    },
+    "appIconClassic": "Clássico",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "appIconAurora": "Aurora",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "notificationsTitle": "Notificações",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Biblioteca",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Gravações",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Outro",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "quietHoursStart": "Começa",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "notificationChannelGeneral": "Geral",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Problemas",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Gravações",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Cor da sobreposição",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Opacidade da sobreposição",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Pessoas",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Agora",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "unknownCodec": "Codec desconhecido",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Filmes favoritos",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Séries favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episódios favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Pessoas favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Videoclipes favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbuns favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Músicas favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "continueWatchingDefaultAction": "Ação Padrão",
+    "@continueWatchingDefaultAction": {
+        "description": "Setting for default click action on Continue Watching and Next Up items"
+    },
+    "continueWatchingDefaultActionDescription": "O que acontece ao selecionar Continuar Assistindo ou Próximo",
+    "@continueWatchingDefaultActionDescription": {
+        "description": "Description for Continue Watching and Next Up default click action setting"
+    },
+    "goToDetailsScreen": "Ir para Detalhes",
+    "@goToDetailsScreen": {
+        "description": "Option to navigate to the details screen for an item"
+    },
+    "playImmediately": "Tocar imediatamente",
+    "@playImmediately": {
+        "description": "Option to play an item immediately"
+    },
+    "animeMarkerSubbedShort": "Sub",
+    "@animeMarkerSubbedShort": {
+        "description": "Short form of the Subbed badge"
+    },
+    "animeMarkerDubbedShort": "Dublado",
+    "@animeMarkerDubbedShort": {
+        "description": "Short form of the Dubbed badge"
+    },
+    "animeMarkerSubbedAndDubbedShort": "Sub e Dublado",
+    "@animeMarkerSubbedAndDubbedShort": {
+        "description": "Short form of the Subbed/Dubbed badge"
+    },
+    "setupTvHint": "Cima e baixo para prever · OK para selecionar · Voltar duas vezes pula",
+    "@setupTvHint": {
+        "description": "Remote control hint at the bottom of the setup wizard on TVs"
+    },
+    "setupNavbarTopHint": "Abas ao longo do topo da tela.",
+    "@setupNavbarTopHint": {
+        "description": "What the Top Bar navigation position gives you"
+    },
+    "setupNavbarLeftHint": "Uma fina barra de ícones no lado esquerdo.",
+    "@setupNavbarLeftHint": {
+        "description": "What the Left Sidebar navigation position gives you"
+    },
+    "setupMediaBarMoonfinHint": "Arte grande com título, detalhes e visão geral ao longo dela.",
+    "@setupMediaBarMoonfinHint": {
+        "description": "What the Moonfin media bar style looks like"
+    },
+    "setupMediaBarMakdHint": "Arte grande precedida por um grande logo do título.",
+    "@setupMediaBarMakdHint": {
+        "description": "What the MakD media bar style looks like"
+    },
+    "setupMediaBarBookshelfHint": "Títulos aparecem como livros em uma prateleira, com o destacado aparente.",
+    "@setupMediaBarBookshelfHint": {
+        "description": "What the Bookshelf media bar style looks like"
+    },
+    "setupMediaBarGalleryHint": "Título em destaque aberto, com os próximos alinhados ao seu lado.",
+    "@setupMediaBarGalleryHint": {
+        "description": "What the Gallery media bar style looks like"
+    },
+    "setupMediaBarBannerHint": "Um banner mais curto sobre as linhas, para que a tela acomode mais deles.",
+    "@setupMediaBarBannerHint": {
+        "description": "What the Banner media bar style looks like"
+    },
+    "setupMediaBarAyaHint": "Arte primeiro em um painel emoldurado, com suas linhas logo abaixo.",
+    "@setupMediaBarAyaHint": {
+        "description": "What the Aya media bar style looks like"
+    },
+    "setupMediaBarOffHint": "Sem área de destaque. A tela inicial abre direto nas suas linhas.",
+    "@setupMediaBarOffHint": {
+        "description": "What turning the media bar off does to the Home screen"
+    },
+    "detailScreenStyleStage": "Palco",
+    "@detailScreenStyleStage": {
+        "description": "Detail screen style option: the poster leads, with play under it and the details beside it"
+    },
+    "setupStyleStage": "Palco",
+    "@setupStyleStage": {
+        "description": "Name of the poster-led detail layout, offered in the setup wizard"
+    },
+    "homeRowsStyleCarousel": "Carrossel",
+    "@homeRowsStyleCarousel": {
+        "description": "Name of the home row style that shows a large details panel under each row's posters"
+    },
+    "carInstantMix": "Mix instantâneo",
+    "@carInstantMix": {
+        "description": "Car tile that plays a mix of similar songs, seeded from the last song played"
+    },
+    "removeRequest": "Remover Pedido",
+    "@removeRequest": {
+        "description": "Button and dialog title for deleting a failed Silo request"
+    },
+    "setupTopNavbarStyleQuestion": "Qual deve ser a aparência da barra do topo?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "Qual deve ser a aparência da barra lateral?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "contextMenuGoToSeason": "Ir para Temporada",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "playerLoadingStream": "Carregando transmissão...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "imdbListsTitle": "Listas do IMDb",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "tmdbListsTitle": "Listas TMDB",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "seerrRowsSubtitle": "Configure as linhas de descoberta do Seerr.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Linhas personalizadas",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "rewatchRowTitle": "Reassistir",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Exibir linha de reassistir",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Mostrar linha de reassistir nas seções iniciais",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Escolha o método de ordenação para itens concluídos",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Assistidos recentemente",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Aleatório",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Incluir filmes",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Mostrar filmes assistidos na linha de reassistir",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Incluir séries",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Mostrar séries assistidas na linha de reassistir",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Incluir coleções",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Mostrar coleções assistidas na linha de reassistir",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "stillWatchingPromptDescription": "Perguntar para continuar assistindo após X episódios consecutivos.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
     }
 }

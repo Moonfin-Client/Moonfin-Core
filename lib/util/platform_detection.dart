@@ -11,6 +11,12 @@ class PlatformDetection {
 
   static const double _mobileFormFactorBreakpoint = 600;
 
+  /// Whether a touch screen of this size has room for the layouts desktop
+  /// uses, as a tablet or an opened folding phone does. Takes the live size,
+  /// since a fold changes it while the app runs.
+  static bool hasTabletSizedScreen(Size size) =>
+      size.shortestSide >= _mobileFormFactorBreakpoint;
+
   static const bool isAppleTV = bool.fromEnvironment('MOONFIN_TVOS');
 
   /// True for the dedicated Android TV flavor produced by the Android TV
@@ -40,8 +46,13 @@ class PlatformDetection {
   /// Flathub's ID isn't the native org.moonfin.linux.
   static String? get flatpakAppId => isLinux ? linuxFlatpakAppId() : null;
   static bool get isFlatpak => flatpakAppId != null;
+  static bool get isSnap => isLinux && linuxIsSnap();
+  static Future<Map<String, String>?> hostOsRelease() =>
+      isLinux ? linuxHostOsRelease() : Future.value();
 
-  static String get linuxSessionType => '';
+  static String? get cpuArch => isWindows || isLinux ? cpuArchitecture() : null;
+
+  static String get linuxSessionType => isLinux ? linuxSessionTypeRaw() : '';
 
   static String get pathSeparator => isWindows ? '\\' : '/';
 
@@ -56,19 +67,32 @@ class PlatformDetection {
   /// UI and is handled by [isAppleTV]/[useLeanbackUi].
   static bool get isApple => isIOS || isMacOS;
 
+  /// Apple decides on its own what reaches a receiver as a bitstream, so the
+  /// app's passthrough settings don't apply there.
+  static bool get systemDecidesPassthrough => isApple || isAppleTV;
+
   static bool get isTV {
     if (isAppleTV || isForcedTv) {
       return true;
     }
     return switch (_interfaceLayout) {
       InterfaceLayout.tv => true,
-      InterfaceLayout.desktop || InterfaceLayout.phone => false,
+      InterfaceLayout.desktop => false,
+      // A remote can't reach the phone layout's tab bar, so a TV-only device
+      // would be stuck there with no way back to this setting.
+      InterfaceLayout.phone => _isTv && !_supportsTouchLayout,
       InterfaceLayout.automatic => _isTv,
     };
   }
 
   static bool _isTv = false;
   static void setTvMode(bool value) => _isTv = value;
+
+  static bool _supportsTouchLayout = true;
+  static void setSupportsTouchLayout(bool value) =>
+      _supportsTouchLayout = value;
+
+  static bool get canUsePhoneLayout => isAndroid && _supportsTouchLayout;
 
   /// The user's layout override. The compile time platforms above are never
   /// overridden, so this only steers the two where detection has to guess.
@@ -146,6 +170,8 @@ class PlatformDetection {
   static bool get supportsHevcMain10 => _capabilityBool('supportsHevcMain10');
   static int get hevcMainLevel => _capabilityInt('hevcMainLevel');
   static int get hevcMain10Level => _capabilityInt('hevcMain10Level');
+  static bool get offersHevcSoftwareDecode =>
+      _capabilityBool('offersHevcSoftwareDecode');
   static bool get supportsHevcDolbyVision =>
       _capabilityBool('supportsHevcDolbyVision');
   static bool get supportsHevcDolbyVisionEl =>
@@ -155,15 +181,21 @@ class PlatformDetection {
       _capabilityBool('supportsHevcHdr10Plus');
 
   static bool get supportsAv1 => _capabilityBool('supportsAv1');
+  /// Android only: an AV1 decoder that isn't software-only.
+  static bool get supportsAv1Hardware => _capabilityBool('supportsAv1Hardware');
   static bool get supportsAv1Main10 => _capabilityBool('supportsAv1Main10');
   static bool get supportsAv1DolbyVision =>
       _capabilityBool('supportsAv1DolbyVision');
   static bool get supportsAv1Hdr10 => _capabilityBool('supportsAv1Hdr10');
   static bool get supportsAv1Hdr10Plus =>
       _capabilityBool('supportsAv1Hdr10Plus');
+  static bool get offersAv1SoftwareUhd =>
+      (isIOS || isAppleTV) && supportsAv1 && maxResolutionAv1Height < 2160;
 
   static bool get supportsVc1 => _capabilityBool('supportsVc1');
   static bool get supportsMpeg4 => _capabilityBool('supportsMpeg4');
+  static bool get mpeg4AspDropsBFrames =>
+      _capabilityBool('mpeg4AspDropsBFrames');
 
   static int get maxResolutionAvcWidth =>
       _resolutionInt('maxResolutionAvc', 'width');
@@ -220,6 +252,10 @@ class PlatformDetection {
   static String? get deviceBoard => _capabilityString('deviceBoard');
   static String? get deviceHardware => _capabilityString('deviceHardware');
   static String? get deviceSocModel => _capabilityString('deviceSocModel');
+
+  /// Amazon starts every Fire TV model name with AFT.
+  static bool get isFireTv =>
+      isAndroid && (deviceModel?.toUpperCase().startsWith('AFT') ?? false);
 
   static void setDisplayHdrTypes(Iterable<String>? values) {
     _hasDisplayHdrCapabilities = values != null;
@@ -357,7 +393,8 @@ class PlatformDetection {
     return 0;
   }
 
-  static Size? get _screenLogicalSize {
+  /// The app window's size in logical pixels, or null before there is one.
+  static Size? get screenLogicalSize {
     final view = WidgetsBinding.instance.platformDispatcher.implicitView;
     if (view == null) return null;
     final pixelRatio = view.devicePixelRatio == 0 ? 1.0 : view.devicePixelRatio;
@@ -378,7 +415,7 @@ class PlatformDetection {
     if (_interfaceLayout == InterfaceLayout.desktop) return false;
     if (isDesktop) return false;
     if (isAndroid || isIOS) return true;
-    final size = _screenLogicalSize;
+    final size = screenLogicalSize;
     if (size == null) return _isMobilePlatformSignal;
     if (size.shortestSide <= 0) return _isMobilePlatformSignal;
     return size.shortestSide < _mobileFormFactorBreakpoint;
@@ -389,9 +426,18 @@ class PlatformDetection {
   static bool get useDesktopUi => !_hasMobileFormFactor && !isTV;
   static bool get useMobileUi => _hasMobileFormFactor && !isTV;
 
-  /// Offline media is available on phones, tablets, desktops, and Android TV.
-  /// Other TV platforms do not currently provide the download backend.
-  static bool get supportsOfflineDownloads => !isTV || isAndroid || isForcedTv;
+  /// The form factor a synced profile or a theme's scope names: `tv`,
+  /// `mobile` or `desktop`.
+  static String get formFactor => isTV
+      ? 'tv'
+      : useMobileUi
+      ? 'mobile'
+      : 'desktop';
+
+  /// Offline media is available on phones, tablets, desktops in any layout,
+  /// and Android TV. Other TV platforms don't provide the download backend.
+  static bool get supportsOfflineDownloads =>
+      !isTV || isAndroid || isDesktop || isForcedTv;
 
   static bool get useNativeVideoSurface => isAndroid && isTV;
 
@@ -409,11 +455,14 @@ class PlatformDetection {
   /// user-overridable on desktop through [canOverrideInterfaceLayout], so any
   /// Windows user picking the TV layout would activate this by accident.
   ///
+  /// On Linux the "window" is a Wayland subsurface media_kit_video draws into,
+  /// which X11 has no counterpart for.
+  ///
   /// This only says the platform is capable. Whether the window is actually
   /// used is decided per session - see `HdrOutputController`.
   /// [UserPreferences.videoRenderer] is the off switch. There is deliberately
   /// no compile-time one.
-  static bool get supportsNativeHdrWindow => isWindows;
+  static bool get supportsNativeHdrWindow => isWindows || isLinuxWayland;
 
   /// Apple platforms use the shared AVPlayer-based preview/theme channels
   /// (`moonfin/appletv_preview`, `moonfin/appletv_theme_music`) instead of a

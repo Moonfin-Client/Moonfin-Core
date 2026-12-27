@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../preference/user_preferences.dart';
 import '../models/aggregated_library.dart';
 
 /// The user's own views. Anything hidden from My Media is left out unless
@@ -51,9 +53,10 @@ Future<Set<String>?> _excludesFrom(Future<UserConfiguration> config) async {
 Future<Map<String, dynamic>> loadVisibleUserViews(
   MediaServerClient client,
 ) async {
-  final viewsFuture = client.userViewsApi.getUserViews(includeHidden: true);
-  final excludes = await _excludesFrom(client.usersApi.getUserConfiguration());
-  final response = await viewsFuture;
+  final (response, excludes) = await (
+    client.userViewsApi.getUserViews(includeHidden: true),
+    _excludesFrom(client.usersApi.getUserConfiguration()),
+  ).wait;
 
   if (excludes == null) return client.userViewsApi.getUserViews();
   return _filterExcludedViews(response, excludes);
@@ -118,9 +121,10 @@ class UserViewsRepository extends ChangeNotifier {
   /// The raw views response with anything hidden from My Media removed, for
   /// callers that build rows straight from the server shape.
   Future<Map<String, dynamic>> getVisibleViewsResponse() async {
-    final responseFuture = _hiddenResponse();
-    final excludes = await _excludesFrom(cachedUserConfiguration());
-    final response = await responseFuture;
+    final (response, excludes) = await (
+      _hiddenResponse(),
+      _excludesFrom(cachedUserConfiguration()),
+    ).wait;
     if (excludes == null) return _client.userViewsApi.getUserViews();
     return _filterExcludedViews(response, excludes);
   }
@@ -145,11 +149,32 @@ class UserViewsRepository extends ChangeNotifier {
   Future<Set<String>> getMyMediaExcludes() async =>
       await _excludesFrom(cachedUserConfiguration()) ?? const {};
 
-  Future<UserConfiguration> getUserConfiguration() =>
-      _inFlightConfig ??= _client.usersApi
-          .getUserConfiguration()
-          .then((config) => _cachedConfig = config)
-          .whenComplete(() => _inFlightConfig = null);
+  Future<UserConfiguration> getUserConfiguration() {
+    final initiatingProfileScope =
+        GetIt.instance.isRegistered<UserPreferences>()
+            ? GetIt.instance<UserPreferences>().activeProfileScopeSuffix()
+            : null;
+    return _inFlightConfig ??= _client.usersApi
+        .getUserConfiguration()
+        .then((config) {
+          _cachedConfig = config;
+          if (GetIt.instance.isRegistered<UserPreferences>()) {
+            final prefs = GetIt.instance<UserPreferences>();
+            if (!prefs.containsPreference(
+                  UserPreferences.hideWatchedInRecentRows,
+                  scopedOnly: true,
+                ) &&
+                config.hidePlayedInLatest) {
+              prefs.seedHideWatchedFromServer(
+                config,
+                expectedProfileScope: initiatingProfileScope,
+              );
+            }
+          }
+          return config;
+        })
+        .whenComplete(() => _inFlightConfig = null);
+  }
 
   Future<void> updateUserConfiguration(UserConfiguration config) async {
     await _client.usersApi.updateUserConfiguration(config);

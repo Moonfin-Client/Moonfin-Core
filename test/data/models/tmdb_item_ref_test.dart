@@ -21,6 +21,10 @@ void main() {
         TmdbItemRef.tryParse('tmdb:person:6384'),
         const TmdbItemRef(TmdbItemKind.person, '6384'),
       );
+      expect(
+        TmdbItemRef.tryParse('tmdb:collection:10'),
+        const TmdbItemRef(TmdbItemKind.collection, '10'),
+      );
     });
 
     test('still reads the older person-only form', () {
@@ -44,7 +48,12 @@ void main() {
     });
 
     test('round trips through the route id', () {
-      for (final id in ['tmdb:movie:603', 'tmdb:tv:1399', 'tmdb:person:6384']) {
+      for (final id in [
+        'tmdb:movie:603',
+        'tmdb:tv:1399',
+        'tmdb:person:6384',
+        'tmdb:collection:10',
+      ]) {
         expect(TmdbItemRef.tryParse(id)!.itemId, id);
       }
     });

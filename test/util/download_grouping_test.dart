@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/database/offline_database.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/util/download_grouping.dart';
 
 /// Only the columns the grouping reads are filled in.
@@ -49,6 +51,8 @@ DownloadedItem _episode(
 );
 
 void main() {
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
   test('episodes of one series collapse into a single row', () {
     final groups = groupDownloads([
       _episode('e1', seriesId: 'sh1', season: 1, episode: 1),
@@ -135,33 +139,35 @@ void main() {
 
   test('the number label reads the way an episode list does', () {
     expect(
-      episodeNumberLabel(_episode('e', seriesId: 's', season: 2, episode: 5)),
-      'S2 E5',
+      episodeNumberLabel(l10n, _episode('e', seriesId: 's', season: 2, episode: 5)),
+      'S2:E5',
     );
     expect(
-      episodeNumberLabel(_episode('e', seriesId: 's', episode: 5)),
-      'E5',
+      episodeNumberLabel(l10n, _episode('e', seriesId: 's', episode: 5)),
+      'Episode 5',
     );
-    expect(episodeNumberLabel(_episode('e', seriesId: 's')), isNull);
+    expect(episodeNumberLabel(l10n, _episode('e', seriesId: 's')), isNull);
   });
 
   test('a notification names the show and number, not the episode title', () {
     expect(
       downloadNotificationLabel(
+        l10n,
         name: 'Pilot',
         seriesName: 'Series',
         season: 1,
         episode: 1,
       ),
-      'Series S1E1',
+      'Series S1:E1',
     );
     // Without a full number there is nothing better than the title.
     expect(
-      downloadNotificationLabel(name: 'Pilot', seriesName: 'Series', season: 1),
+      downloadNotificationLabel(l10n, name: 'Pilot', seriesName: 'Series', season: 1),
       'Pilot',
     );
     expect(
       downloadNotificationLabel(
+        l10n,
         name: 'Pilot',
         seriesName: ' ',
         season: 1,
@@ -169,6 +175,6 @@ void main() {
       ),
       'Pilot',
     );
-    expect(downloadNotificationLabel(name: 'A Movie'), 'A Movie');
+    expect(downloadNotificationLabel(l10n, name: 'A Movie'), 'A Movie');
   });
 }

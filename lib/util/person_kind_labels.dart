@@ -1,0 +1,30 @@
+import '../l10n/app_localizations.dart';
+
+/// Every PersonKind the server defines except Unknown, with its label.
+List<(String, String)> personKindLabels(AppLocalizations l10n) => [
+  ('Actor', l10n.adminMetadataPersonKindActor),
+  ('Director', l10n.adminMetadataPersonKindDirector),
+  ('Composer', l10n.adminMetadataPersonKindComposer),
+  ('Writer', l10n.adminMetadataPersonKindWriter),
+  ('GuestStar', l10n.adminMetadataPersonKindGuestStar),
+  ('Producer', l10n.adminMetadataPersonKindProducer),
+  ('Conductor', l10n.adminMetadataPersonKindConductor),
+  ('Lyricist', l10n.adminMetadataPersonKindLyricist),
+  ('Arranger', l10n.adminMetadataPersonKindArranger),
+  ('Engineer', l10n.adminMetadataPersonKindEngineer),
+  ('Mixer', l10n.adminMetadataPersonKindMixer),
+  ('Remixer', l10n.adminMetadataPersonKindRemixer),
+  ('Creator', l10n.adminMetadataPersonKindCreator),
+  ('Artist', l10n.adminMetadataPersonKindArtist),
+  ('AlbumArtist', l10n.adminMetadataPersonKindAlbumArtist),
+  ('Author', l10n.adminMetadataPersonKindAuthor),
+  ('Illustrator', l10n.adminMetadataPersonKindIllustrator),
+  ('Penciller', l10n.adminMetadataPersonKindPenciller),
+  ('Inker', l10n.adminMetadataPersonKindInker),
+  ('Colorist', l10n.adminMetadataPersonKindColorist),
+  ('Letterer', l10n.adminMetadataPersonKindLetterer),
+  ('CoverArtist', l10n.adminMetadataPersonKindCoverArtist),
+  ('Editor', l10n.adminMetadataPersonKindEditor),
+  ('Translator', l10n.adminMetadataPersonKindTranslator),
+  ('Narrator', l10n.adminMetadataPersonKindNarrator),
+];

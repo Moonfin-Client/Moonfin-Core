@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playback_core/playback_core.dart';
@@ -7,19 +8,24 @@ import 'package:server_core/server_core.dart' show ServerType;
 import '../../auth/repositories/server_repository.dart';
 import '../../auth/repositories/session_repository.dart';
 import '../../auth/repositories/user_repository.dart';
+import '../../data/models/aggregated_item.dart';
 import '../../data/services/connectivity_service.dart';
-import '../../data/services/media_server_client_factory.dart';
+import '../../data/services/plugin_sync_service.dart';
 import '../../data/services/remote_search_session.dart';
 import '../../data/services/retro_artwork/retro_artwork_activity_gate.dart';
 import '../../di/injection.dart';
+import '../../di/providers.dart';
 import '../../playback/apple_player_ui.dart';
 import '../../playback/external_player_policy.dart';
 import '../../preference/user_preferences.dart';
 import '../../preference/preference_constants.dart';
+import '../../preview/preview_mode.dart';
+import '../../preview/preview_scenes.dart';
 import '../../util/game_cores.dart';
 import '../../util/platform_detection.dart';
 import '../screens/admin/admin_nav.dart';
 import '../screens/admin/admin_routes.dart';
+import '../../util/signed_in_server_features.dart';
 import '../screens/auth/emby_connect_screen.dart';
 import '../screens/auth/plex_sign_in_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -28,17 +34,25 @@ import '../screens/auth/server_select_screen.dart';
 import '../screens/auth/startup_screen.dart';
 import '../screens/web_diagnostics_screen.dart';
 import '../screens/browse/all_genres_screen.dart';
+import '../screens/calendar/calendar_screen.dart';
 import '../screens/browse/collection_screen.dart';
 import '../screens/browse/favorites_screen.dart';
+import '../screens/notifications/kids_ask_screen.dart';
+import '../screens/notifications/notification_history_screen.dart';
 import '../screens/browse/folder_browse_screen.dart';
 import '../screens/browse/library_browse_screen.dart';
 import '../screens/browse/library_genres_screen.dart';
 import '../screens/browse/library_letters_screen.dart';
 import '../screens/browse/library_suggestions_screen.dart';
+import '../screens/browse/book_category_screen.dart';
 import '../screens/browse/book_library_screen.dart';
+import '../screens/browse/music_category_screen.dart';
 import '../screens/browse/music_library_screen.dart';
+import '../widgets/book/book_navigation.dart';
+import '../widgets/music/music_navigation.dart';
 import '../../data/models/tmdb_item_ref.dart';
 import '../screens/detail/item_detail_screen.dart';
+import '../screens/detail/layout/detail_layout.dart';
 import '../screens/games/game_library_screen.dart';
 import '../screens/games/game_system_screen.dart';
 import '../screens/games/game_detail_screen.dart';
@@ -47,14 +61,14 @@ import '../screens/playback/game_emulator_screen.dart';
 import '../screens/playback/native_game_player_screen.dart';
 import '../screens/detail/item_list_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/home/kids_home_screen.dart';
 import '../screens/seerr/seerr_browse_screen.dart';
-import '../screens/seerr/seerr_collection_screen.dart';
 import '../screens/seerr/seerr_discover_screen.dart';
-import '../screens/seerr/seerr_person_screen.dart';
 import '../screens/seerr/seerr_requests_screen.dart';
 import '../screens/livetv/live_tv_channel_player_loader.dart';
 import '../screens/livetv/live_tv_guide_screen.dart';
 import '../screens/livetv/live_tv_player_screen.dart';
+import '../../data/viewmodels/book_browse_view_model.dart' show BookScope;
 import '../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../screens/livetv/live_tv_recordings_screen.dart';
 import '../screens/livetv/live_tv_schedule_screen.dart';
@@ -70,6 +84,7 @@ import '../screens/playback/trailer_player_screen.dart';
 import '../screens/playback/video_player_screen.dart';
 import '../screens/playback/appletv_player_host_screen.dart';
 import '../screens/playback/appletv_livetv_player_host_screen.dart';
+import '../screens/search/kids_shows_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/settings_side_panel.dart';
 import '../screens/setup/setup_wizard_gate.dart';
@@ -77,6 +92,7 @@ import '../screens/setup/setup_wizard_screen.dart';
 import 'destinations.dart';
 import 'focus_route_observer.dart';
 import 'route_lifecycle_observer.dart';
+import '../screens/watch_party/watch_together_route.dart';
 
 const _authRoutes = {
   Destinations.startup,
@@ -95,7 +111,8 @@ const _authRoutes = {
 /// through to Home costs nothing next to stranding them outside it.
 bool _shouldRunSetupWizard() {
   try {
-    final client = GetIt.instance<MediaServerClientFactory>().getActiveClient();
+    final client = SetupWizardGate.activeClient();
+    if (client == null) return false;
     return GetIt.instance<SetupWizardGate>().shouldRun(client);
   } catch (_) {
     return false;
@@ -138,16 +155,54 @@ CustomTransitionPage<T> _opaqueFullScreenPage<T>({
     // go_router only auto-names builder-based routes, not pageBuilder ones.
     name: state.name ?? state.uri.path,
     opaque: true,
-    // No barrier on Windows. The route is opaque with a zero-length
-    // transition, so the barrier is never visible - but it paints an opaque
-    // black ModalBarrier under the page, which would paint out the video
-    // behind the transparent player screen native HDR output relies on.
-    barrierColor: PlatformDetection.isWindows ? null : Colors.black,
+    // No barrier where native HDR output exists. The route is opaque with a
+    // zero-length transition, so the barrier is never visible - but it paints
+    // an opaque black ModalBarrier under the page, which would paint out the
+    // video behind the transparent player screen native HDR output relies on.
+    barrierColor: PlatformDetection.supportsNativeHdrWindow
+        ? null
+        : Colors.black,
     transitionDuration: Duration.zero,
     reverseTransitionDuration: Duration.zero,
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>
         child,
     child: child,
+  );
+}
+
+/// A title's page. Quick Look opens it as a drawer over the screen it was
+/// picked on, unless the full page was asked for, and anything else gets the
+/// page go_router builds for a plain route.
+Page<void> _detailPage(
+  GoRouterState state,
+  Widget Function({bool quickLook}) screen,
+) {
+  final prefs = GetIt.instance<UserPreferences>();
+  final quickLook =
+      prefs.effectiveDetailScreenStyle == DetailScreenStyle.quickLook &&
+      activeDetailsLayout(prefs) == null &&
+      state.uri.queryParameters['full'] != 'true';
+  if (!quickLook) {
+    return MaterialPage<void>(
+      key: state.pageKey,
+      name: state.name ?? state.path,
+      arguments: <String, String>{
+        ...state.pathParameters,
+        ...state.uri.queryParameters,
+      },
+      restorationId: state.pageKey.value,
+      child: screen(),
+    );
+  }
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    name: state.name ?? state.path,
+    opaque: false,
+    transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        child,
+    child: screen(quickLook: true),
   );
 }
 
@@ -163,6 +218,8 @@ final appRouter = GoRouter(
   redirect: (context, state) {
     final path = state.uri.path;
     if (_authRoutes.contains(path)) return null;
+    // The old Folders screen, for a bookmark or a link from an older app.
+    if (path == '/folders') return Destinations.home;
 
     final session = GetIt.instance<SessionRepository>();
     if (session.activeUserId == null) {
@@ -172,14 +229,21 @@ final appRouter = GoRouter(
     // Has to sit above every other rule and below the signed-out one: the
     // wizard needs a user to set up, and nothing else is worth showing until
     // it has had its turn. Exempting its own path is what stops it redirecting
-    // to itself forever.
-    if (path != Destinations.setup && _shouldRunSetupWizard()) {
+    // to itself forever. The theme preview is never set up.
+    if (path != Destinations.setup &&
+        !PreviewMode.active &&
+        _shouldRunSetupWizard()) {
       return Destinations.setup;
     }
 
     if (path.startsWith('/admin')) {
       final user = getIt<UserRepository>().currentUser;
-      if (user == null || !user.isAdministrator || !_adminAvailable()) {
+      // Silo is administered from its own web app, so a deep link to
+      // Moonfin's admin screens (Jellyfin/Emby admin APIs) would only fail.
+      if (user == null ||
+          !user.isAdministrator ||
+          !_adminAvailable() ||
+          !activeServerSupports((f) => f.supportsAdmin)) {
         return Destinations.home;
       }
     }
@@ -272,24 +336,62 @@ final appRouter = GoRouter(
       },
     ),
 
+    if (PreviewMode.active)
+      GoRoute(
+        path: PreviewScenes.playerRoute,
+        builder: (context, state) => const PreviewPlayerScene(),
+      ),
+
     // General
     GoRoute(
       path: Destinations.home,
       builder: (context, state) {
-        final session = GetIt.instance<SessionRepository>();
-        return HomeScreen(key: ValueKey(session.activeUserId ?? ''));
+        final key = ValueKey(
+          GetIt.instance<SessionRepository>().activeUserId ?? '',
+        );
+        return Consumer(
+          builder: (context, ref, _) => ref.watch(kidsModeProvider)
+              ? KidsHomeScreen(key: key)
+              : HomeScreen(key: key),
+        );
       },
     ),
     GoRoute(
-      path: Destinations.search,
-      builder: (context, state) => SearchScreen(
-        key: state.extra is RemoteSearchSession ? ObjectKey(state.extra) : null,
-        remoteSearch: state.extra is RemoteSearchSession
-            ? state.extra as RemoteSearchSession
-            : null,
-        initialQuery: state.uri.queryParameters['query'],
-        scopedLibraryId: state.uri.queryParameters['libraryId'],
+      path: Destinations.watchParty,
+      builder: (context, state) => WatchPartyLinkScreen(
+        code: state.uri.queryParameters['code'],
+        serverId: state.uri.queryParameters['serverId'],
+        address: state.uri.queryParameters['address'],
+        switched: state.uri.queryParameters['userId'] != null,
       ),
+    ),
+    GoRoute(
+      path: Destinations.search,
+      builder: (context, state) {
+        final params = state.uri.queryParameters;
+        final search = SearchScreen(
+          // A link to search while it's open reuses this page, so the URI key
+          // gives the screen a fresh state that reads the new query.
+          key: state.extra is RemoteSearchSession
+              ? ObjectKey(state.extra)
+              : ValueKey(state.uri.toString()),
+          remoteSearch: state.extra is RemoteSearchSession
+              ? state.extra as RemoteSearchSession
+              : null,
+          initialQuery: params['query'],
+          scopedLibraryId: params['libraryId'],
+          preferRequests: params['tab'] == 'requests',
+          startVoice: params['voice'] == '1',
+        );
+        // In Kids Mode a plain trip to search from the nav bar opens My Shows.
+        // A query, a library or a remote search still means search, and so
+        // does turning the mode off while My Shows is open.
+        if (params.isNotEmpty || state.extra != null) return search;
+        return Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(kidsModeProvider) ? const KidsShowsScreen() : search,
+        );
+      },
     ),
 
     // Browsing
@@ -338,12 +440,41 @@ final appRouter = GoRouter(
       builder: (context, state) => const AllGenresScreen(),
     ),
     GoRoute(
+      path: Destinations.calendar,
+      builder: (context, state) => const CalendarScreen(),
+      routes: [
+        GoRoute(
+          path: 'month',
+          builder: (context, state) => const CalendarMonthScreen(),
+        ),
+      ],
+    ),
+    GoRoute(
       path: Destinations.allFavorites,
       builder: (context, state) => const FavoritesScreen(),
     ),
     GoRoute(
-      path: Destinations.folderView,
-      builder: (context, state) => const FolderBrowseScreen(folderId: 'root'),
+      path: Destinations.notifications,
+      builder: (context, state) => const NotificationHistoryScreen(),
+    ),
+    GoRoute(
+      path: Destinations.kidsAsk,
+      builder: (context, state) =>
+          KidsAskScreen(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: Destinations.kidsShows,
+      builder: (context, state) =>
+          const KidsShowsScreen(activeRoute: Destinations.home),
+    ),
+    GoRoute(
+      path: Destinations.kidsMovies,
+      builder: (context, state) =>
+          const KidsShowsScreen(movies: true, activeRoute: Destinations.home),
+    ),
+    GoRoute(
+      path: Destinations.kidsGames,
+      builder: (context, state) => const KidsGamesScreen(),
     ),
     GoRoute(
       path: Destinations.folderBrowse,
@@ -368,6 +499,30 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(
+      path: Destinations.musicCategoryBrowse,
+      redirect: (context, state) =>
+          MusicCategoryKind.parse(state.pathParameters['category']) == null
+          ? Destinations.musicLibrary(state.pathParameters['libraryId']!)
+          : null,
+      builder: (context, state) => MusicCategoryScreen(
+        libraryId: state.pathParameters['libraryId']!,
+        kind: MusicCategoryKind.parse(state.pathParameters['category'])!,
+        show: state.uri.queryParameters['show'],
+      ),
+    ),
+    GoRoute(
+      path: Destinations.bookCategoryBrowse,
+      redirect: (context, state) =>
+          BookCategoryKind.parse(state.pathParameters['category']) == null
+          ? Destinations.bookLibrary(state.pathParameters['libraryId']!)
+          : null,
+      builder: (context, state) => BookCategoryScreen(
+        libraryId: state.pathParameters['libraryId']!,
+        kind: BookCategoryKind.parse(state.pathParameters['category'])!,
+        scope: BookScope.values.asNameMap()[state.uri.queryParameters['scope']],
+      ),
+    ),
+    GoRoute(
       path: Destinations.bookBrowse,
       builder: (context, state) {
         final libraryId = state.pathParameters['libraryId']!;
@@ -387,8 +542,10 @@ final appRouter = GoRouter(
         final genreId = state.uri.queryParameters['genreId']!;
         final parentId = state.uri.queryParameters['parentId'];
         final includeType = state.uri.queryParameters['includeType'];
+        final serverId = state.uri.queryParameters['serverId'];
         return LibraryBrowseScreen(
           libraryId: parentId ?? '',
+          serverId: serverId,
           genreId: genreId,
           genreName: genreName,
           includeItemTypes: includeType != null ? [includeType] : null,
@@ -399,28 +556,41 @@ final appRouter = GoRouter(
       path: Destinations.studioBrowse,
       builder: (context, state) {
         final studioName = state.pathParameters['studioName']!;
-        return LibraryBrowseScreen(libraryId: '', studioName: studioName);
+        final serverId = state.uri.queryParameters['serverId'];
+        return LibraryBrowseScreen(
+          libraryId: '',
+          serverId: serverId,
+          studioName: studioName,
+        );
       },
     ),
 
     // Item details
     GoRoute(
       path: Destinations.itemDetail,
-      builder: (context, state) {
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
         final itemId = state.pathParameters['itemId']!;
         final serverId = state.uri.queryParameters['serverId'];
         final autoPlay = state.uri.queryParameters['autoPlay'] == 'true';
         final contextSeasonId = state.uri.queryParameters['seasonContext'];
+        final libraryId = state.uri.queryParameters['libraryId'];
         return ItemDetailScreen(
           // The browsed season decides which episode list this screen loads, so
           // a change of context has to remount rather than reuse the view model.
-          key: ValueKey('$itemId|${contextSeasonId ?? ''}'),
+          // So does another server's copy, which can share the item id.
+          key: ValueKey('$itemId|${serverId ?? ''}|${contextSeasonId ?? ''}'),
           itemId: itemId,
           serverId: serverId,
           autoPlay: autoPlay,
           contextSeasonId: contextSeasonId,
+          quickLook: quickLook,
+          libraryId: libraryId,
+          // Autoplay starts from the full item, so it waits for it.
+          cardItem: autoPlay || state.extra is! AggregatedItem
+              ? null
+              : state.extra as AggregatedItem,
         );
-      },
+      }),
       routes: [
         GoRoute(
           path: 'list',
@@ -551,9 +721,7 @@ final appRouter = GoRouter(
             final startIndex = extra['startIndex'] as int? ?? 0;
             // Decided before branching so the channel loader below reads the
             // same answer this route latched.
-            final useNativePlayer =
-                PlatformDetection.isAppleTV ||
-                useNativeApplePlayerForRoute(state.pageKey);
+            final useNativePlayer = useNativeApplePlayerForRoute(state.pageKey);
             final Widget child;
             if (channels != null) {
               child = useNativePlayer
@@ -583,9 +751,7 @@ final appRouter = GoRouter(
       path: Destinations.videoPlayer,
       pageBuilder: (context, state) => _opaqueFullScreenPage<void>(
         state: state,
-        child:
-            PlatformDetection.isAppleTV ||
-                useNativeApplePlayerForRoute(state.pageKey)
+        child: useNativeApplePlayerForRoute(state.pageKey)
             ? const AppleTvPlayerHostScreen()
             : const VideoPlayerScreen(),
       ),
@@ -606,13 +772,7 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final itemId = state.pathParameters['itemId']!;
         final serverId = state.uri.queryParameters['serverId'];
-        final extra = state.extra as Map<String, dynamic>?;
-        return BookReaderScreen(
-          itemId: itemId,
-          serverId: serverId,
-          initialPosition: extra?['initialPosition'] as int?,
-          initialMode: extra?['initialMode'] as String?,
-        );
+        return BookReaderScreen(itemId: itemId, serverId: serverId);
       },
     ),
     GoRoute(
@@ -657,6 +817,11 @@ final appRouter = GoRouter(
     // Seerr
     GoRoute(
       path: Destinations.seerrDiscover,
+      // Silo with requests off has nothing to discover, only its issues.
+      redirect: (context, state) =>
+          GetIt.instance<PluginSyncService>().seerrIssuesOnly
+          ? Destinations.seerrRequests
+          : null,
       builder: (context, state) => const SeerrDiscoverScreen(),
     ),
     GoRoute(
@@ -679,7 +844,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: Destinations.seerrMediaDetail,
-      builder: (context, state) {
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
         final rawId = state.pathParameters['itemId']!;
         final kind = state.uri.queryParameters['mediaType'] == 'tv'
             ? TmdbItemKind.tv
@@ -689,29 +854,39 @@ final appRouter = GoRouter(
           key: ValueKey(ref.itemId),
           itemId: ref.itemId,
           seerrTitle: state.uri.queryParameters['title'],
+          quickLook: quickLook,
         );
-      },
+      }),
     ),
+    // A collection or a person only in Seerr opens on the same details page
+    // as anything else, which the picker draws.
     GoRoute(
       path: Destinations.seerrCollectionDetail,
-      builder: (context, state) {
-        final collectionId = state.pathParameters['collectionId']!;
-        return SeerrCollectionScreen(collectionId: collectionId);
-      },
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
+        final ref = TmdbItemRef(
+          TmdbItemKind.collection,
+          state.pathParameters['collectionId']!,
+        );
+        return ItemDetailScreen(
+          key: ValueKey(ref.itemId),
+          itemId: ref.itemId,
+          quickLook: quickLook,
+        );
+      }),
     ),
     GoRoute(
       path: Destinations.seerrPersonDetail,
-      builder: (context, state) {
-        final personId = state.pathParameters['personId']!;
-        final prefs = GetIt.instance<UserPreferences>();
-        if (prefs.get(UserPreferences.detailScreenStyle) != DetailScreenStyle.classic) {
-          return ItemDetailScreen(
-            key: ValueKey('tmdb:$personId'),
-            itemId: 'tmdb:$personId',
-          );
-        }
-        return SeerrPersonScreen(personId: personId);
-      },
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
+        final ref = TmdbItemRef(
+          TmdbItemKind.person,
+          state.pathParameters['personId']!,
+        );
+        return ItemDetailScreen(
+          key: ValueKey(ref.itemId),
+          itemId: ref.itemId,
+          quickLook: quickLook,
+        );
+      }),
     ),
   ],
 );

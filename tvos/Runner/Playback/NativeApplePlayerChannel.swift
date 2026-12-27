@@ -1,15 +1,32 @@
+import AVFoundation
 import AetherEngine
+import Combine
+import VideoToolbox
+
+#if os(macOS)
+import AppKit
+import FlutterMacOS
+typealias PlayerRootController = NSViewController
+#else
 import Flutter
 import UIKit
+typealias PlayerRootController = UIViewController
+#endif
 
 @MainActor
 final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private let control: FlutterMethodChannel
     private let events: FlutterEventChannel
     private nonisolated(unsafe) var eventSink: FlutterEventSink?
-    private let rootProvider: () -> UIViewController?
+    private let rootProvider: () -> PlayerRootController?
+    private let textures: FlutterTextureRegistry?
 
     private var player: AetherPlayerWrapper?
+    /// Set while the player is off screen for Flutter UI with playback still
+    /// running, which is how the Live TV guide keeps the channel playing.
+    private var suspendedFrames: EngineFrameTexture?
+    private var isSuspended = false
+    private var parkedView: AetherPlayerView?
 
     /// The wrapper this channel is playing through, if any.
     var activePlayer: AetherPlayerWrapper? { player }
@@ -30,16 +47,21 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private var lastPromptStrings: [String: Any]?
     private var lastTimeSlots: [String: Any]?
     private var lastCinemaSkipState: [String: Any]?
+    private var lastWatchParty: [String: Any]?
     static var lastCommand = "-"
 
     /// The root is looked up per presentation because on iOS the Flutter window
     /// can be missing when CarPlay starts the engine and come later.
-    init(messenger: FlutterBinaryMessenger, rootProvider: @escaping () -> UIViewController?) {
+    init(
+        messenger: FlutterBinaryMessenger, textures: FlutterTextureRegistry?,
+        rootProvider: @escaping () -> PlayerRootController?
+    ) {
         control = FlutterMethodChannel(
             name: "moonfin/native_apple_player_control", binaryMessenger: messenger)
         events = FlutterEventChannel(
             name: "moonfin/native_apple_player_events", binaryMessenger: messenger)
         self.rootProvider = rootProvider
+        self.textures = textures
         super.init()
         control.setMethodCallHandler { [weak self] call, result in
             if call.method == "getCapabilities" {
@@ -56,6 +78,10 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                 Task { @MainActor in
                     result(self?.playerVC?.presentStillWatching() ?? false)
                 }
+                return
+            }
+            if call.method == "suspend" {
+                Task { @MainActor in self?.suspend(result: result) }
                 return
             }
             if call.method == "setVolume" {
@@ -105,12 +131,41 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             present(audioOnly: (args["audioOnly"] as? Bool) ?? false)
         case "dismiss":
             dismiss()
+        case "resume":
+            resumePresentation()
+        case "setReconnecting":
+            playerVC?.setReconnecting(args["label"] as? String)
+        case "setWatchParty":
+            lastWatchParty = args["party"] as? [String: Any]
+            playerVC?.applyWatchParty(lastWatchParty)
+        case "showWatchPartyEvent":
+            if args["type"] as? String == "glyphs" {
+                let glyphs = (args["glyphs"] as? [String: FlutterStandardTypedData]) ?? [:]
+                WatchPartyGlyphs.store(glyphs.mapValues { $0.data })
+            } else {
+                playerVC?.showWatchPartyEvent(args)
+            }
+        case "showMessage":
+            playerVC?.presentMessage(
+                (args["message"] as? String) ?? "",
+                title: args["title"] as? String,
+                actionLabel: args["actionLabel"] as? String,
+                closeLabel: (args["closeLabel"] as? String) ?? "OK"
+            ) { [weak self] in
+                self?.send(["event": "messageAction"])
+            }
         case "remoteNavigation":
             if let command = args["command"] as? String {
                 playerVC?.handleRemoteNavigation(command)
             }
         case "setSource":
             setSource(args)
+        case "updateRequestHeaders":
+            var headers: [String: String] = [:]
+            if let raw = args["headers"] as? [String: Any] {
+                for (key, value) in raw { headers[key] = "\(value)" }
+            }
+            player?.updateRequestHeaders(headers)
         case "setEngineLogForwarding":
             setEngineLogForwarding((args["enabled"] as? Bool) == true)
         case "setAllowUntrustedTls":
@@ -123,13 +178,11 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             playerVC?.applyUiMetadata(args)
             player?.applyNowPlayingMetadata(args)
         case "showNextUp":
-            playerVC?.showNextUpCard(
-                title: (args["title"] as? String) ?? "",
-                episodeInfo: (args["episodeInfo"] as? String) ?? "",
-                imageUrl: (args["imageUrl"] as? String) ?? "",
-                isMinimal: (args["isMinimal"] as? Bool) ?? false,
-                countdownStyle: (args["countdownStyle"] as? String) ?? "both",
-                timeoutMs: (args["timeoutMs"] as? NSNumber)?.intValue ?? 0)
+            playerVC?.showNextUpCard(args)
+        case "updateNextUp":
+            playerVC?.updateNextUpCard(args)
+        case "showToast":
+            playerVC?.showToast((args["text"] as? String) ?? "")
         case "hideNextUp":
             playerVC?.hideNextUpCard()
         case "setCinemaSkipState":
@@ -158,6 +211,8 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         case "showRemoteSubtitles":
             let results = (args["results"] as? [[String: Any]]) ?? []
             playerVC?.presentRemoteSubtitleResults(results)
+        case "showSubtitleCues":
+            playerVC?.showSubtitleCues(args)
         case "showSubtitleProgress":
             playerVC?.showSubtitleProgress((args["message"] as? String) ?? "Working\u{2026}")
         case "hideSubtitleProgress":
@@ -215,6 +270,17 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             player?.setClosedCaptionTrack((args["id"] as? NSNumber)?.int32Value ?? 0)
         case "disableSubtitleTrack":
             player?.disableSubtitles()
+        case "setSecondarySubtitle":
+            player?.setSecondarySubtitle(
+                embeddedTrackId: (args["embeddedTrackId"] as? NSNumber)?.intValue,
+                url: (args["url"] as? String).flatMap { urlFrom($0) })
+        case "setSecondarySubtitleDelay":
+            player?.setSecondarySubtitleDelay(ms(args["delayMs"]))
+        case "configureSecondarySubtitleStyle":
+            player?.configureSecondarySubtitleStyle(
+                fontSize: (args["fontSize"] as? NSNumber)?.doubleValue,
+                verticalOffset: (args["verticalOffset"] as? NSNumber)?.doubleValue,
+                textColor: (args["textColor"] as? NSNumber)?.intValue)
         case "setAudioDelay":
             player?.setAudioDelay(ms(args["delayMs"]))
         case "setSubtitleDelay":
@@ -261,8 +327,15 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             strokeColor: (args["strokeColor"] as? NSNumber)?.intValue,
             fontSize: (args["fontSize"] as? NSNumber)?.doubleValue,
             fontWeight: (args["fontWeight"] as? NSNumber)?.intValue,
-            verticalOffset: (args["verticalOffset"] as? NSNumber)?.doubleValue)
+            verticalOffset: (args["verticalOffset"] as? NSNumber)?.doubleValue,
+            strokeScale: (args["strokeScale"] as? NSNumber)?.doubleValue,
+            shadowColor: (args["shadowColor"] as? NSNumber)?.intValue,
+            shadowOffset: (args["shadowOffset"] as? NSNumber)?.doubleValue,
+            shadowBlur: (args["shadowBlur"] as? NSNumber)?.doubleValue,
+            fontPath: args["fontPath"] as? String,
+            boldFontPath: args["boldFontPath"] as? String)
         vc?.baseSubtitlePos = player.baseSubtitlePos
+        vc?.reapplySubtitleClearance()
     }
 
     private func present(audioOnly: Bool) {
@@ -284,94 +357,14 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             return
         }
         let vc = NativeApplePlayerViewController(player: created)
+        #if !os(macOS)
         vc.modalPresentationStyle = .overFullScreen
-        vc.onExit = { [weak self] in self?.send(["event": "userExited"]) }
-        vc.onNext = { [weak self] in self?.send(["event": "next"]) }
-        vc.onPrevious = { [weak self] in self?.send(["event": "previous"]) }
-        vc.onSelectAudio = { [weak self] index in
-            self?.send(["event": "selectAudio", "index": index])
+        #endif
+        created.nowPlaying.onSelectSubtitle = { [weak vc] index in
+            vc?.selectSubtitleFromRemote(index) ?? false
         }
-        vc.onSelectSubtitle = { [weak self] index in
-            self?.send(["event": "selectSubtitle", "index": index])
-        }
-        // Keeps the stored delay on the Dart side in step with what the user
-        // set here. Audio delay has no control on this path, so it stays zero.
-        vc.onSubtitleDelayChanged = { [weak self] delayMs in
-            self?.send([
-                "event": "syncDelays",
-                "audioDelayMs": 0,
-                "subtitleDelayMs": delayMs,
-            ])
-        }
-        vc.onSetSpeed = { [weak self] speed in
-            self?.send(["event": "setSpeed", "speed": speed])
-        }
-        vc.onSetBitrate = { [weak self] mbps in
-            self?.send(["event": "setBitrate", "mbps": mbps])
-        }
-        vc.onSelectChannel = { [weak self] channelId in
-            self?.send(["event": "selectChannel", "channelId": channelId])
-        }
-        vc.onOpenGuide = { [weak self] in
-            self?.send(["event": "openGuide"])
-        }
-        vc.onToggleFavorite = { [weak self] in
-            self?.send(["event": "toggleFavorite"])
-        }
-        vc.onStillWatchingContinue = { [weak self] in
-            self?.send(["event": "stillWatchingContinue"])
-        }
-        vc.onStillWatchingStop = { [weak self] in
-            self?.send(["event": "stillWatchingStop"])
-        }
-        vc.onNextUpPlay = { [weak self] in
-            self?.send(["event": "nextUpPlay"])
-        }
-        vc.onNextUpCancel = { [weak self] in
-            self?.send(["event": "nextUpCancel"])
-        }
-        vc.onNextUpDismiss = { [weak self] in
-            self?.send(["event": "nextUpDismiss"])
-        }
-        vc.onSkipSegmentSelect = { [weak self] in
-            self?.send(["event": "skipSegment"])
-        }
-        vc.onCinemaSkipAction = { [weak self] action, generation in
-            self?.send([
-                "event": "cinemaSkipAction",
-                "action": action,
-                "generation": generation,
-            ])
-        }
-        vc.onUserSeek = { [weak self] positionMs in
-            self?.send(["event": "userSeeked", "positionMs": positionMs])
-        }
-        vc.onSearchSubtitles = { [weak self] in
-            self?.send(["event": "searchSubtitles"])
-        }
-        vc.onDownloadSubtitle = { [weak self] id in
-            self?.send(["event": "downloadSubtitle", "id": id])
-        }
-        vc.onSyncplayLeave = { [weak self] in
-            self?.send(["event": "syncplayLeave"])
-        }
-        vc.onSyncplayIgnoreWait = { [weak self] value in
-            self?.send(["event": "syncplayIgnoreWait", "value": value])
-        }
-        vc.onOpenCastPerson = { [weak self] personId in
-            self?.send(["event": "openCastPerson", "personId": personId])
-        }
-        vc.onOpenEpisodes = { [weak self] in
-            self?.send(["event": "openEpisodes"])
-        }
-        vc.onSelectEpisodesSeason = { [weak self] seasonId in
-            self?.send(["event": "selectEpisodesSeason", "seasonId": seasonId])
-        }
-        vc.onSelectEpisode = { [weak self] episodeId in
-            self?.send(["event": "selectEpisode", "episodeId": episodeId])
-        }
-        vc.onEpisodesClosed = { [weak self] in
-            self?.send(["event": "episodesClosed"])
+        vc.onEvent = { [weak self] event in
+            self?.send(event)
         }
         if let meta = lastMetadata {
             vc.applyUiMetadata(meta)
@@ -391,6 +384,9 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         if let cinema = lastCinemaSkipState {
             vc.applyCinemaSkipState(cinema)
         }
+        if let party = lastWatchParty {
+            vc.applyWatchParty(party)
+        }
         guard let presenter = presentingController() else {
             created.shutdown()
             player = nil
@@ -401,21 +397,33 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             return
         }
         playerVC = vc
+        show(vc, over: presenter) { [weak self] in
+            self?.startStateTimer()
+            self?.send(["event": "presented"])
+            self?.onPlayerChanged?()
+        }
+    }
+
+    private func show(
+        _ vc: NativeApplePlayerViewController, over presenter: PlayerRootController,
+        completion: (() -> Void)? = nil
+    ) {
+        #if os(macOS)
+        vc.show(over: presenter)
+        completion?()
+        #else
         #if os(iOS)
         let presented: UIViewController = IosNativePlayerHostController(content: vc)
         #else
         let presented: UIViewController = vc
         #endif
-        presenter.present(presented, animated: false) { [weak self] in
-            Task { @MainActor in
-                self?.startStateTimer()
-                self?.send(["event": "presented"])
-                self?.onPlayerChanged?()
-            }
+        presenter.present(presented, animated: false) {
+            Task { @MainActor in completion?() }
         }
+        #endif
     }
 
-    private func presentingController() -> UIViewController? {
+    private func presentingController() -> PlayerRootController? {
         var top = rootProvider()
         #if os(iOS)
         // Something like the AirPlay picker can already be up over Flutter,
@@ -429,8 +437,19 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
 
     private func dismiss() {
         lastCinemaSkipState = nil
+        lastWatchParty = nil
         stopStateTimer()
         player?.shutdown()
+        suspendedFrames?.teardown()
+        suspendedFrames = nil
+        unpark()
+        #if !os(macOS)
+        let wasSuspended = isSuspended
+        #endif
+        isSuspended = false
+        #if os(iOS)
+        IosNativePlayerHostController.orientationLock = nil
+        #endif
         let vc = playerVC
         playerVC = nil
         player = nil
@@ -438,16 +457,25 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         lastClosedCaptionCount = -1
         didComplete = false
         if let vc {
+            // A prompt answers for itself when it leaves unanswered, which the
+            // session being torn down must not hear.
+            vc.onEvent = nil
+            #if os(macOS)
+            vc.remove()
+            send(["event": "dismissed"])
+            #else
             // A sheet or panel can be up over the player, and dismissing the
             // player itself would only close that. Dismissing from whatever
             // presented the player closes the whole stack. On iOS the player
             // sits inside the scaling host, which is what was presented.
             let top = vc.parent ?? vc
-            if let presenter = top.presentingViewController {
-                // Still Watching answers "continue" when it leaves unanswered,
-                // which the session being torn down must not hear.
-                vc.onStillWatchingContinue = nil
-                vc.onStillWatchingStop = nil
+            if wasSuspended {
+                // Already off screen, so there's nothing for UIKit to dismiss.
+                #if os(iOS)
+                vc.restoreBrightness()
+                #endif
+                send(["event": "dismissed"])
+            } else if let presenter = top.presentingViewController {
                 presenter.dismiss(animated: false) { [weak self] in
                     Task { @MainActor in self?.send(["event": "dismissed"]) }
                 }
@@ -456,10 +484,85 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                     Task { @MainActor in self?.send(["event": "dismissed"]) }
                 }
             }
+            #endif
         } else {
             send(["event": "dismissed"])
         }
         onPlayerChanged?()
+    }
+
+    /// The remote's Guide button, which tvOS sends as an app activity rather
+    /// than a press. It still reaches a Live TV player that stepped aside for
+    /// its guide.
+    func handleGuideButton() {
+        guard playerVC?.isLive == true else { return }
+        send(["event": "guideButton"])
+    }
+
+    /// Takes the player off screen while the engine keeps playing, so Flutter
+    /// can show the Live TV guide or a dialog over the live picture.
+    private func suspend(result: @escaping FlutterResult) {
+        guard let vc = playerVC, !isSuspended else {
+            result(suspendedFrames?.textureId)
+            return
+        }
+        isSuspended = true
+        vc.keepsPlayingWhileHidden = true
+        if let textures {
+            suspendedFrames = EngineFrameTexture(textures: textures)
+        }
+        hostLog("suspended, frames \(suspendedFrames == nil ? "unavailable" : "shared")")
+        #if os(macOS)
+        // Its view stays in the window behind Flutter, so the engine can keep
+        // drawing into it.
+        vc.stepAside()
+        result(suspendedFrames?.textureId)
+        #else
+        let top = vc.parent ?? vc
+        guard let presenter = top.presentingViewController else {
+            result(suspendedFrames?.textureId)
+            return
+        }
+        presenter.dismiss(animated: false) { [weak self] in
+            Task { @MainActor in
+                self?.parkBehindFlutter(in: presenter.view.window)
+                result(self?.suspendedFrames?.textureId)
+            }
+        }
+        #endif
+    }
+
+    #if !os(macOS)
+    /// The software path's display layer only takes new frames while it's in
+    /// a window, so the engine draws under Flutter's view while the player is
+    /// away. Unbinding hands the picture back to the player's own view.
+    private func parkBehindFlutter(in window: UIWindow?) {
+        guard isSuspended, let window, let engine = AetherPlayerWrapper.sharedEngine(),
+            engine.softwarePiPSource != nil
+        else { return }
+        let view = AetherPlayerView(frame: window.bounds)
+        window.insertSubview(view, at: 0)
+        engine.bind(view: view)
+        parkedView = view
+    }
+    #endif
+
+    private func unpark() {
+        guard let view = parkedView else { return }
+        parkedView = nil
+        AetherPlayerWrapper.sharedEngine()?.unbind(view: view)
+        view.removeFromSuperview()
+    }
+
+    private func resumePresentation() {
+        guard isSuspended, let vc = playerVC else { return }
+        isSuspended = false
+        unpark()
+        suspendedFrames?.teardown()
+        suspendedFrames = nil
+        vc.keepsPlayingWhileHidden = false
+        guard let presenter = presentingController() else { return }
+        show(vc, over: presenter)
     }
 
     /// Engine lines otherwise only reach the device console, which a remote
@@ -508,7 +611,25 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                 audioBridgeLossless: (args["audioBridgeLossless"] as? Bool) ?? false,
                 dolbyVisionBaseLayerOnly: (args["dolbyVisionBaseLayerOnly"] as? Bool) ?? false,
                 externalSubtitles: AetherPlayerWrapper.externalSubtitleTracks(
-                    from: args["externalSubtitles"])))
+                    from: args["externalSubtitles"]),
+                subtitleDelay: ((args["subtitleDelayMs"] as? NSNumber)?.doubleValue ?? 0) / 1000,
+                audioDelay: ms(args["audioDelayMs"]),
+                secondarySubtitle: AetherPlayerWrapper.secondarySubtitleConfiguration(from: args),
+                cadenceSlowdown: (args["cadenceSlowdown"] as? Bool) ?? false,
+                cadenceTip: AetherPlayerWrapper.cadenceTip(from: args),
+                upscaleLowResolution: (args["upscaleLowResolution"] as? Bool) ?? false,
+                upscaleFullHD: (args["upscaleFullHD"] as? Bool) ?? false,
+                upscaleLineArt: (args["upscaleLineArt"] as? Bool) ?? false,
+                toneMapPeakNits: (args["toneMapPeakNits"] as? NSNumber)?.doubleValue,
+                nightMode: (args["nightMode"] as? Bool) ?? false,
+                binaural: (args["binaural"] as? Bool) ?? false,
+                loudnessTargetLUFS: (args["loudnessTargetLufs"] as? NSNumber)?.doubleValue,
+                atmosLayout: (args["atmosSpeakerLayout"] as? String)
+                    .flatMap(SpatialSpeakerLayout.init(rawValue:)),
+                declaredDuration: (args["declaredDurationMs"] as? NSNumber).map {
+                    $0.doubleValue / 1000
+                },
+                forwardBufferSegments: (args["forwardBufferSegments"] as? NSNumber)?.intValue))
         player.setForceSubtitlesDisabledOnStart(
             (args["forceSubtitlesDisabledOnStart"] as? Bool) ?? false)
         player.setReplayGainDb((args["normalizationGainDb"] as? NSNumber)?.doubleValue)
@@ -528,20 +649,17 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             if let speed = (args["speed"] as? NSNumber)?.floatValue, speed != 1.0 {
                 player.setRate(speed)
             }
-            if let delayMs = (args["subtitleDelayMs"] as? NSNumber)?.doubleValue,
-                delayMs != 0
-            {
-                player.setSubtitleDelay(delayMs / 1000.0)
-            }
         }
     }
 
     private func startStateTimer() {
         stateTimer?.invalidate()
-        stateTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) {
-            [weak self] _ in
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.pushState() }
         }
+        // An open menu on the Mac holds up the default mode.
+        RunLoop.main.add(timer, forMode: .common)
+        stateTimer = timer
     }
 
     private func stopStateTimer() {
@@ -602,13 +720,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             send([
                 "event": "tracksChanged",
                 "textTrackCount": textCount,
-                "closedCaptionTracks": p.closedCaptionTracks.map { track in
-                    [
-                        "id": Int(track.id),
-                        "label": track.name,
-                        "language": track.language ?? "",
-                    ]
-                },
+                "closedCaptionTracks": p.closedCaptionTracks.map(\.captionPayload),
             ])
         }
 
@@ -620,6 +732,169 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         if p.state == .error, !didReportTerminalError {
             didReportTerminalError = true
             send(["event": "error", "error": "Playback error"])
+        }
+    }
+}
+
+/// The picture the engine is playing, as a Flutter texture. While the player
+/// is suspended this is what keeps the live channel moving in the guide's
+/// mini player, from the same stream rather than a second tune.
+@MainActor
+final class EngineFrameTexture: NSObject, FlutterTexture {
+    private let textures: FlutterTextureRegistry
+    private(set) var textureId: Int64 = -1
+    // Flutter copies frames on its raster thread while the main thread swaps
+    // or clears the output.
+    private let outputLock = NSLock()
+    nonisolated(unsafe) private var lockedOutput: AVPlayerItemVideoOutput?
+    nonisolated private var output: AVPlayerItemVideoOutput? {
+        get {
+            outputLock.lock()
+            defer { outputLock.unlock() }
+            return lockedOutput
+        }
+        set {
+            outputLock.lock()
+            lockedOutput = newValue
+            outputLock.unlock()
+        }
+    }
+    private var item: AVPlayerItem?
+    private var itemSubscription: AnyCancellable?
+    private var displayLink: CADisplayLink?
+
+    // The software path has no AVPlayer item, so its picture is read off the
+    // engine's display layer instead and copied down to the mini player's size.
+    private static let softwareFrameSize = (width: 640, height: 360)
+    private var softwareLayer: AVSampleBufferDisplayLayer?
+    private var softwareSubscription: AnyCancellable?
+    private var lastDisplayed: CVPixelBuffer?
+    private var transfer: VTPixelTransferSession?
+    private var framePool: CVPixelBufferPool?
+    nonisolated(unsafe) private var lockedSoftwareFrame: CVPixelBuffer?
+    nonisolated private var softwareFrame: CVPixelBuffer? {
+        get {
+            outputLock.lock()
+            defer { outputLock.unlock() }
+            return lockedSoftwareFrame
+        }
+        set {
+            outputLock.lock()
+            lockedSoftwareFrame = newValue
+            outputLock.unlock()
+        }
+    }
+
+    /// Nil when the engine has no picture to share yet.
+    init?(textures: FlutterTextureRegistry) {
+        guard let engine = AetherPlayerWrapper.sharedEngine(),
+            engine.currentAVPlayerItem != nil || engine.softwarePiPSource != nil
+        else { return nil }
+        self.textures = textures
+        super.init()
+        textureId = textures.register(self)
+        // The engine swaps items in place on an audio switch or a recovery.
+        itemSubscription = engine.$currentAVPlayerItem
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] item in self?.attach(to: item) }
+        softwareSubscription = engine.$softwarePiPSource
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] source in
+                self?.softwareLayer = source?.layer
+                self?.lastDisplayed = nil
+            }
+        #if os(macOS)
+        let link = NSScreen.main?.displayLink(target: self, selector: #selector(onFrame))
+        #else
+        let link: CADisplayLink? = CADisplayLink(target: self, selector: #selector(onFrame))
+        #endif
+        link?.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    private func attach(to newItem: AVPlayerItem?) {
+        guard newItem !== item else { return }
+        if let item, let output { item.remove(output) }
+        item = newItem
+        output = nil
+        guard let newItem else { return }
+        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any],
+        ])
+        newItem.add(output)
+        self.output = output
+    }
+
+    @objc private func onFrame() {
+        if let output, let item {
+            if output.hasNewPixelBuffer(forItemTime: item.currentTime()) {
+                textures.textureFrameAvailable(textureId)
+            }
+            return
+        }
+        guard let shown = softwareLayer?.sampleBufferRenderer.displayedPixelBuffer(),
+            shown !== lastDisplayed
+        else { return }
+        lastDisplayed = shown
+        guard let frame = scaledCopy(of: shown) else { return }
+        softwareFrame = frame
+        textures.textureFrameAvailable(textureId)
+    }
+
+    /// The software path hands over planar YUV, often 10-bit, which a Flutter
+    /// texture can't draw, so the frame goes to BGRA on the way down in size.
+    private func scaledCopy(of source: CVPixelBuffer) -> CVPixelBuffer? {
+        if transfer == nil {
+            VTPixelTransferSessionCreate(allocator: nil, pixelTransferSessionOut: &transfer)
+        }
+        if framePool == nil {
+            let size = Self.softwareFrameSize
+            let attributes: [String: Any] = [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+                kCVPixelBufferWidthKey as String: size.width,
+                kCVPixelBufferHeightKey as String: size.height,
+                kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any],
+            ]
+            CVPixelBufferPoolCreate(nil, nil, attributes as CFDictionary, &framePool)
+        }
+        var copy: CVPixelBuffer?
+        guard let transfer, let framePool,
+            CVPixelBufferPoolCreatePixelBuffer(nil, framePool, &copy) == kCVReturnSuccess,
+            let copy,
+            VTPixelTransferSessionTransferImage(transfer, from: source, to: copy) == noErr
+        else { return nil }
+        return copy
+    }
+
+    nonisolated func copyPixelBuffer() -> Unmanaged<CVPixelBuffer>? {
+        guard let output else {
+            return softwareFrame.map { Unmanaged.passRetained($0) }
+        }
+        let time = output.itemTime(forHostTime: CACurrentMediaTime())
+        guard output.hasNewPixelBuffer(forItemTime: time),
+            let buffer = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil)
+        else { return nil }
+        return Unmanaged.passRetained(buffer)
+    }
+
+    func teardown() {
+        displayLink?.invalidate()
+        displayLink = nil
+        itemSubscription = nil
+        softwareSubscription = nil
+        softwareLayer = nil
+        lastDisplayed = nil
+        softwareFrame = nil
+        if let transfer { VTPixelTransferSessionInvalidate(transfer) }
+        transfer = nil
+        framePool = nil
+        if let item, let output { item.remove(output) }
+        item = nil
+        output = nil
+        if textureId >= 0 {
+            textures.unregisterTexture(textureId)
+            textureId = -1
         }
     }
 }

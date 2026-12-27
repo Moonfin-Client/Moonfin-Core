@@ -46,6 +46,7 @@ abstract class ItemsApi {
     bool? isHd,
     bool? is4K,
     bool? is3D,
+    bool? enableUserData,
   });
 
   /// The values a library actually holds for the facet filters, so the picker
@@ -121,6 +122,7 @@ abstract class ItemsApi {
     String? enableImageTypes,
     int? imageTypeLimit,
     bool recursive = false,
+    bool? hideWatched,
   });
 
   Future<Map<String, dynamic>> getSeasons(String seriesId, {String? fields});
@@ -166,10 +168,13 @@ abstract class ItemsApi {
     bool? isFavorite,
   });
 
+  /// [fields] replaces the default field list, for a caller that only needs
+  /// the entry ids.
   Future<Map<String, dynamic>> getPlaylistItems(
     String playlistId, {
     int? startIndex,
     int? limit,
+    String? fields,
   });
 
   Future<Map<String, dynamic>> createPlaylist({
@@ -242,6 +247,7 @@ abstract class ItemsApi {
     String itemId, {
     required String language,
     bool? isPerfectMatch,
+    String? mediaSourceId,
   });
 
   Future<void> downloadRemoteSubtitle(String itemId, String subtitleId);

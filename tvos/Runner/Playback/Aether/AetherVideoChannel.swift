@@ -1,8 +1,3 @@
-// tvOS drives playback through NativeApplePlayerChannel and its native player UI,
-// so this channel is only built for the two platforms where Flutter owns the
-// OSD and the video arrives through a platform view.
-#if os(iOS) || os(macOS)
-
 import AVFoundation
 import AetherEngine
 import VideoToolbox
@@ -17,7 +12,8 @@ import UIKit
 import AppKit
 #endif
 
-/// Playback channel driving the shared AetherPlayerWrapper on iOS and macOS.
+/// Playback channel driving the shared AetherPlayerWrapper for the Flutter
+/// player on iOS, macOS and tvOS.
 /// One wrapper lives for the app's lifetime while video surfaces attach and
 /// detach around it, so background audio and PiP survive a route pop.
 @MainActor
@@ -61,7 +57,13 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
         super.init()
         control.setMethodCallHandler { [weak self] call, result in
             if call.method == "getCapabilities" {
+                #if os(tvOS)
+                // An Apple TV can be plugged into any screen, so this asks the
+                // display rather than assuming HDR the way a phone can.
+                result(VideoCapabilityDetector.deviceProfileCapabilities())
+                #else
                 result(AetherVideoCapabilities.deviceProfileCapabilities())
+                #endif
                 return
             }
             result(nil)
@@ -101,6 +103,12 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
         switch call.method {
         case "setSource":
             setSource(args)
+        case "updateRequestHeaders":
+            var headers: [String: String] = [:]
+            if let raw = args["headers"] as? [String: Any] {
+                for (key, value) in raw { headers[key] = "\(value)" }
+            }
+            player.updateRequestHeaders(headers)
         case "play":
             player.resume()
         case "pause":
@@ -138,6 +146,17 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
             player.setClosedCaptionTrack((args["id"] as? NSNumber)?.int32Value ?? 0)
         case "disableSubtitleTrack":
             player.disableSubtitles()
+        case "setSecondarySubtitle":
+            player.setSecondarySubtitle(
+                embeddedTrackId: (args["embeddedTrackId"] as? NSNumber)?.intValue,
+                url: (args["url"] as? String).flatMap { urlFrom($0) })
+        case "setSecondarySubtitleDelay":
+            player.setSecondarySubtitleDelay(ms(args["delayMs"]))
+        case "configureSecondarySubtitleStyle":
+            player.configureSecondarySubtitleStyle(
+                fontSize: (args["fontSize"] as? NSNumber)?.doubleValue,
+                verticalOffset: (args["verticalOffset"] as? NSNumber)?.doubleValue,
+                textColor: (args["textColor"] as? NSNumber)?.intValue)
         case "setAudioDelay":
             player.setAudioDelay(ms(args["delayMs"]))
         case "setSubtitleDelay":
@@ -149,7 +168,13 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
                 strokeColor: (args["strokeColor"] as? NSNumber)?.intValue,
                 fontSize: (args["fontSize"] as? NSNumber)?.doubleValue,
                 fontWeight: (args["fontWeight"] as? NSNumber)?.intValue,
-                verticalOffset: (args["verticalOffset"] as? NSNumber)?.doubleValue)
+                verticalOffset: (args["verticalOffset"] as? NSNumber)?.doubleValue,
+                strokeScale: (args["strokeScale"] as? NSNumber)?.doubleValue,
+                shadowColor: (args["shadowColor"] as? NSNumber)?.intValue,
+                shadowOffset: (args["shadowOffset"] as? NSNumber)?.doubleValue,
+                shadowBlur: (args["shadowBlur"] as? NSNumber)?.doubleValue,
+                fontPath: args["fontPath"] as? String,
+                boldFontPath: args["boldFontPath"] as? String)
         case "setAllowUntrustedTls":
             EngineTLS.serverTrustEvaluator = EngineTrustPolicy.evaluator(from: args)
         case "setClientCertificates":
@@ -215,7 +240,25 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
                 audioBridgeLossless: (args["audioBridgeLossless"] as? Bool) ?? false,
                 dolbyVisionBaseLayerOnly: (args["dolbyVisionBaseLayerOnly"] as? Bool) ?? false,
                 externalSubtitles: AetherPlayerWrapper.externalSubtitleTracks(
-                    from: args["externalSubtitles"])))
+                    from: args["externalSubtitles"]),
+                subtitleDelay: ((args["subtitleDelayMs"] as? NSNumber)?.doubleValue ?? 0) / 1000,
+                audioDelay: ms(args["audioDelayMs"]),
+                secondarySubtitle: AetherPlayerWrapper.secondarySubtitleConfiguration(from: args),
+                cadenceSlowdown: (args["cadenceSlowdown"] as? Bool) ?? false,
+                cadenceTip: AetherPlayerWrapper.cadenceTip(from: args),
+                upscaleLowResolution: (args["upscaleLowResolution"] as? Bool) ?? false,
+                upscaleFullHD: (args["upscaleFullHD"] as? Bool) ?? false,
+                upscaleLineArt: (args["upscaleLineArt"] as? Bool) ?? false,
+                toneMapPeakNits: (args["toneMapPeakNits"] as? NSNumber)?.doubleValue,
+                nightMode: (args["nightMode"] as? Bool) ?? false,
+                binaural: (args["binaural"] as? Bool) ?? false,
+                loudnessTargetLUFS: (args["loudnessTargetLufs"] as? NSNumber)?.doubleValue,
+                atmosLayout: (args["atmosSpeakerLayout"] as? String)
+                    .flatMap(SpatialSpeakerLayout.init(rawValue:)),
+                declaredDuration: (args["declaredDurationMs"] as? NSNumber).map {
+                    $0.doubleValue / 1000
+                },
+                forwardBufferSegments: (args["forwardBufferSegments"] as? NSNumber)?.intValue))
         player.setForceSubtitlesDisabledOnStart(
             (args["forceSubtitlesDisabledOnStart"] as? Bool) ?? false)
         player.setReplayGainDb((args["normalizationGainDb"] as? NSNumber)?.doubleValue)
@@ -263,10 +306,13 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
             "positionMs": Int((p.currentTime * 1000).rounded()),
             "durationMs": Int((p.duration * 1000).rounded()),
             "bufferedMs": Int((p.duration * Double(p.bufferProgress) * 1000).rounded()),
+            "bufferedPositionMs": Int((p.bufferedPosition * 1000).rounded()),
             "isPlaying": isPlaying,
             "isBuffering": isBuffering,
             "isSubtitleLoading": p.isSubtitleLoading,
+            "rebuffers": p.rebufferCount,
         ]
+        if let bps = p.networkActivityBps { state["networkActivityBps"] = bps }
         if let range = p.seekableLiveRange {
             state["liveWindowStartMs"] = Int((range.lowerBound * 1000).rounded())
             state["liveEdgeMs"] = Int((range.upperBound * 1000).rounded())
@@ -285,13 +331,7 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
             send([
                 "event": "tracksChanged",
                 "textTrackCount": textCount,
-                "closedCaptionTracks": p.closedCaptionTracks.map { track in
-                    [
-                        "id": Int(track.id),
-                        "label": track.name,
-                        "language": track.language ?? "",
-                    ]
-                },
+                "closedCaptionTracks": p.closedCaptionTracks.map(\.captionPayload),
             ])
         }
 
@@ -334,11 +374,15 @@ enum AetherVideoCapabilities {
         #endif
     }
 
-    // Even an M1 decodes heavy 4K HDR10 AV1 at about 2.9x real time, so only
-    // Intel Macs and iOS devices without AV1 hardware keep the 1080p SDR cap.
+    // Even an M1 decodes heavy 4K HDR10 AV1 at about 2.9x real time, so Apple
+    // Silicon Macs and M1 or M2 iPads lift the 1080p SDR cap. Those iPads are
+    // the only iOS devices with 8 GB or more and no AV1 hardware. iOS reports a
+    // little under the real size, which is why the check is 7 GB.
     private static var softwareAv1HandlesUhd: Bool {
         #if os(macOS) && arch(arm64)
             return true
+        #elseif os(iOS)
+            return ProcessInfo.processInfo.physicalMemory >= 7 << 30
         #else
             return false
         #endif
@@ -381,5 +425,3 @@ enum AetherVideoCapabilities {
         ]
     }
 }
-
-#endif

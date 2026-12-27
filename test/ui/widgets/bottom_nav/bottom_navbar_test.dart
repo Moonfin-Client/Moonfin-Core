@@ -142,7 +142,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('Shuffle'), findsOneWidget);
+      expect(find.text('Surprise me'), findsOneWidget);
       expect(find.text('Genres'), findsOneWidget);
       expect(find.text('Remote Control'), findsOneWidget);
       // No Jellyfin client is signed in here, so Quick Connect has nothing
@@ -161,7 +161,7 @@ void main() {
       await tester.tap(find.text('You'));
       await tester.pumpAndSettle();
 
-      final tile = hubTile('Shuffle');
+      final tile = hubTile('Surprise me');
       final icon = find.descendant(
         of: tile,
         matching: find.byType(AdaptiveIcon),
@@ -169,7 +169,7 @@ void main() {
       expect(tester.getCenter(icon).dx, tester.getCenter(tile).dx);
       expect(
         tester.getRect(icon).bottom,
-        lessThan(tester.getRect(find.text('Shuffle')).top),
+        lessThan(tester.getRect(find.text('Surprise me')).top),
       );
     });
 
@@ -189,11 +189,11 @@ void main() {
       );
       expect(
         tester.getSize(wrapped).height,
-        tester.getSize(find.text('Shuffle')).height * 2,
+        tester.getSize(find.text('Genres')).height * 2,
       );
       final height = tester.getSize(hubTile('Remote Control')).height;
       expect(height, greaterThan(72));
-      expect(tester.getSize(hubTile('Shuffle')).height, height);
+      expect(tester.getSize(hubTile('Surprise me')).height, height);
       expect(tester.getSize(hubTile('Genres')).height, height);
     });
 
@@ -360,7 +360,7 @@ void main() {
         cycle[1 % cycle.length].withValues(alpha: 0.75),
       );
       expect(theme.indicatorColor(2), cycle[2 % cycle.length]);
-      expect(theme.neonEdge, isNotNull);
+      expect(theme.edgeGlow, isNotNull);
     });
 
     testWidgets('the pixel theme draws its own border', (tester) async {

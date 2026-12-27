@@ -50,6 +50,18 @@ String librarySortLabel(LibrarySortBy sortBy, AppLocalizations l10n) {
   };
 }
 
+/// Returns a localized display label for an external row sort option.
+String externalRowSortLabel(ExternalRowSortBy sortBy, AppLocalizations l10n) {
+  return switch (sortBy) {
+    ExternalRowSortBy.none => l10n.externalRowSortDefault,
+    ExternalRowSortBy.name => l10n.externalRowSortName,
+    ExternalRowSortBy.releaseDate => l10n.externalRowSortReleaseDate,
+    ExternalRowSortBy.rating => l10n.externalRowSortRating,
+    ExternalRowSortBy.popularity => l10n.externalRowSortPopularity,
+    ExternalRowSortBy.shuffle => l10n.externalRowSortShuffle,
+  };
+}
+
 /// Returns a localized display label for a played status filter.
 String playlistPlayedStatusLabel(
   PlayedStatusFilter status,
@@ -321,7 +333,7 @@ class PlaylistSortFilterBar extends StatelessWidget {
           _PlaylistPillButton(
             focusNode: sortFocusNode,
             icon: Icons.sort_rounded,
-            label: 'Sort: ${librarySortLabel(sortBy, l10n)}',
+            label: l10n.playlistSortPill(librarySortLabel(sortBy, l10n)),
             trailing: sortBy != LibrarySortBy.random &&
                     (sortBy != LibrarySortBy.playlistOrder ||
                         sortDirection == SortDirection.descending)
@@ -344,7 +356,7 @@ class PlaylistSortFilterBar extends StatelessWidget {
           _PlaylistPillButton(
             focusNode: filterFocusNode,
             icon: Icons.filter_list_rounded,
-            label: 'Filter: ${_filterSummary(l10n)}',
+            label: l10n.playlistFilterPill(_filterSummary(l10n)),
             trailing: const Icon(
               Icons.arrow_drop_down_rounded,
               size: 16,
@@ -420,7 +432,6 @@ class _PlaylistPillButtonState extends State<_PlaylistPillButton>
     final accent = AppColorScheme.accent;
     final isFocused = showFocusBorder;
     final isHovered = hovered;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
 
     Color effectiveFocusColor;
     try {
@@ -446,7 +457,7 @@ class _PlaylistPillButtonState extends State<_PlaylistPillButton>
                 : Colors.white.withValues(alpha: 0.05);
 
     final foregroundColor = isFocused
-        ? (isNeon ? accent : Colors.white)
+        ? (AppColorScheme.accentTitles ? accent : Colors.white)
         : widget.isActive
             ? accent
             : Colors.white.withValues(alpha: 0.88);
@@ -493,7 +504,7 @@ class _PlaylistPillButtonState extends State<_PlaylistPillButton>
               radius: 18,
               color: borderColor,
               backgroundColor: bgColor,
-              suppressFocusGlow: isNeon,
+              suppressFocusGlow: AppColorScheme.edgeGlow,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

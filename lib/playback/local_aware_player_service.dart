@@ -14,19 +14,32 @@ class LocalAwarePlayerService implements PlayerService {
   final OfflineRepository _offlineRepo;
   final bool Function() _canReachServer;
 
-  /// Told which item stopped once its stop has been reported, so whatever
-  /// reacts to a finished episode reads the server's played state after it.
-  final void Function(dynamic mediaItem)? _onStopped;
+  /// Told which item stopped, how it played and where, once its stop has been
+  /// reported, so whatever reacts to a finished episode reads the server's
+  /// played state after it.
+  final void Function(
+    dynamic mediaItem,
+    StreamResolutionResult resolution,
+    Duration position,
+  )?
+  _onStopped;
 
   LocalAwarePlayerService(
     this._inner,
     this._offlineRepo, {
     required bool Function() canReachServer,
-    void Function(dynamic mediaItem)? onStopped,
+    void Function(
+      dynamic mediaItem,
+      StreamResolutionResult resolution,
+      Duration position,
+    )?
+    onStopped,
   }) : _canReachServer = canReachServer,
        _onStopped = onStopped;
 
+  /// Skips a zero position, which would overwrite the row's resume point.
   Future<void> _recordLocal(dynamic mediaItem, int positionTicks) async {
+    if (positionTicks <= 0) return;
     try {
       final itemId = MediaStreamResolver.extractItemId(mediaItem);
       await _offlineRepo.updatePlaybackPosition(itemId, positionTicks);
@@ -132,7 +145,7 @@ class LocalAwarePlayerService implements PlayerService {
         ),
       );
     } finally {
-      _onStopped?.call(mediaItem);
+      _onStopped?.call(mediaItem, resolution, position);
     }
   }
 

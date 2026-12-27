@@ -37,7 +37,7 @@ internal object ImpellerPolicy {
     /** Vulkan 1.1, in the encoding of FEATURE_VULKAN_HARDWARE_VERSION. */
     const val VULKAN_1_1 = 0x401000
 
-    private val powerVrOnVulkan = listOf("BXE", "BXM", "BXS", "BXT", "CXT", "DXT")
+    private val powerVrOnVulkan = listOf("CXT", "DXT")
     private val adrenoModel = Regex("""Adreno \(TM\) (\d+)""")
 
     fun deviceQualifies(
@@ -54,7 +54,7 @@ internal object ImpellerPolicy {
 
     /**
      * Whether Impeller keeps this GPU on Vulkan. The engine moves PowerVR
-     * before the B-Series and Adreno 650 and older onto OpenGL ES, which is
+     * before the C-Series and Adreno 650 and older onto OpenGL ES, which is
      * the backend that stutters on TV boxes, so only GPUs known to stay on
      * Vulkan qualify and anything unfamiliar keeps Skia.
      */
@@ -93,12 +93,11 @@ private class RendererLoader :
             report("Skia (set in settings)")
             return "--enable-impeller=false"
         }
-        val metaData = context.packageManager
-            .getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
-            .metaData
-        if (metaData?.getBoolean(ENABLE_IMPELLER_KEY, false) == true) {
-            report("Impeller (manifest)")
-            return null
+        // An unanswered check falls through to the TV box rules. A phone missing
+        // Impeller costs less than a box landing on the GLES path.
+        if (isTelevisionOrNull(context) == false) {
+            report("Impeller (not a TV)")
+            return "--enable-impeller=true"
         }
         val qualifies = ImpellerPolicy.deviceQualifies(
             sdkInt = Build.VERSION.SDK_INT,
@@ -178,8 +177,6 @@ private class RendererLoader :
 
     companion object {
         private const val TAG = "MoonfinRenderer"
-        private const val ENABLE_IMPELLER_KEY =
-            "io.flutter.embedding.android.EnableImpeller"
 
         // UserPreferences.rendererMode, which shared_preferences stores under
         // the flutter. prefix.

@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 enum ReaderPageTheme { original, paper, quiet, calm, night }
 
-enum ReaderFontFamily { system, serif, sans, mono }
+/// [publisher] keeps the book's own fonts, spacing and alignment.
+enum ReaderFontFamily { system, serif, sans, mono, publisher }
 
 enum ReaderLineSpacing { tight, normal, relaxed }
 
@@ -119,9 +120,10 @@ class ReaderSettings {
   String get fontFamilyCss => switch (fontFamily) {
     ReaderFontFamily.system =>
       "-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif",
-    ReaderFontFamily.serif => "Georgia, 'Times New Roman', serif",
+    ReaderFontFamily.serif => "Literata, Georgia, 'Times New Roman', serif",
     ReaderFontFamily.sans => "system-ui, 'Helvetica Neue', Arial, sans-serif",
     ReaderFontFamily.mono => "'SF Mono', Menlo, Consolas, monospace",
+    ReaderFontFamily.publisher => 'inherit',
   };
 
   ReaderThemeColors resolveColors(Brightness platformBrightness) {

@@ -3,8 +3,10 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/gallery_detail.dart';
 import '../../../data/models/media_bar_slide_item.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../util/overview_text.dart';
 import '../../../util/platform_detection.dart';
+import 'media_bar_new_release_label.dart';
 
 class GalleryActiveCard extends StatelessWidget {
   final MediaBarSlideItem item;
@@ -117,6 +119,13 @@ class _LeftColumn extends StatelessWidget {
             shadows: shadows,
           ),
         ),
+        if (item.newRelease case final release?) ...[
+          const SizedBox(height: 12),
+          MediaBarNewReleaseLine(
+            release: release,
+            showMessage: !PlatformDetection.useMobileUi,
+          ),
+        ],
         const SizedBox(height: 12),
         _BadgeRow(item: item, accent: accent),
         if (ratings != null) ...[
@@ -218,6 +227,7 @@ class _RightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final d = detail;
 
     return Container(
@@ -236,10 +246,10 @@ class _RightCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (d.director != null)
-                  _labelValue(theme, 'DIRECTOR', d.director!),
+                  _labelValue(theme, l10n.director, d.director!),
                 if (d.cast.isNotEmpty) ...[
                   if (d.director != null) const SizedBox(height: 12),
-                  _labelValue(theme, 'STARRING', d.cast.join(', ')),
+                  _labelValue(theme, l10n.starring, d.cast.join(', ')),
                 ],
               ],
             ),

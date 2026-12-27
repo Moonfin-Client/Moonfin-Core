@@ -38,11 +38,15 @@ class LocalSearchField extends StatefulWidget {
 class _LocalSearchFieldState extends State<LocalSearchField> {
   final GlobalKey<CustomTVTextFieldState> _fallbackTvFieldKey = GlobalKey();
   late final UserPreferences _prefs = GetIt.instance<UserPreferences>();
-  late String _lastReportedText = widget.controller.text;
+  // Read when the field mounts. A lazy initializer would first run inside the
+  // listener, after the text had changed, and swallow that first change, which
+  // is all a keyboard that hands its text over in one piece ever sends.
+  late String _lastReportedText;
 
   @override
   void initState() {
     super.initState();
+    _lastReportedText = widget.controller.text;
     widget.controller.addListener(_handleControllerChanged);
     if (PlatformDetection.isTV) {
       widget.focusNode.addListener(_handleFocusChanged);
@@ -55,6 +59,7 @@ class _LocalSearchFieldState extends State<LocalSearchField> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_handleControllerChanged);
       widget.controller.addListener(_handleControllerChanged);
+      _lastReportedText = widget.controller.text;
     }
     if (oldWidget.focusNode != widget.focusNode && PlatformDetection.isTV) {
       oldWidget.focusNode.removeListener(_handleFocusChanged);
@@ -110,7 +115,7 @@ class _LocalSearchFieldState extends State<LocalSearchField> {
           controller: widget.controller,
           isFocused: hasFocus,
           inputPurpose: InputPurpose.search,
-          preferSystemIme: _prefs.get(UserPreferences.preferSystemImeKeyboard),
+          keyboardStyle: _prefs.get(UserPreferences.keyboardStyle),
           popParentOnKeyboardClose: false,
           hint: effectiveHint,
           prefixIcon: Icon(Icons.search, color: foreground),
@@ -140,6 +145,10 @@ class _LocalSearchFieldState extends State<LocalSearchField> {
         return TextField(
           controller: widget.controller,
           focusNode: widget.focusNode,
+          // Touch leaves a field focused by default, and the keyboard would then
+          // open again over the results on the way back from one. Waiting for
+          // the finger to lift lets a back swipe close the keyboard first.
+          onTapUpOutside: (_) => widget.focusNode.unfocus(),
           style: TextStyle(color: foreground, fontSize: 17),
           decoration: InputDecoration(
             hintText: effectiveHint,

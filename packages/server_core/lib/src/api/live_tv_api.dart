@@ -7,6 +7,7 @@ abstract class LiveTvApi {
     String? fields,
     bool? enableTotalRecordCount,
     String? userId,
+    bool? addCurrentProgram,
   });
 
   /// A genre flag ([isMovie], [isSeries], [isSports], [isNews], [isKids]) makes
@@ -52,6 +53,7 @@ abstract class LiveTvApi {
     bool? isMovie,
     bool? isSports,
     bool? isKids,
+    bool? isInProgress,
   });
 
   Future<Map<String, dynamic>> getTimers();

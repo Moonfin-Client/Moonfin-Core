@@ -26,6 +26,16 @@ class GlassRecipe {
   /// backdrop blur would otherwise do on frost/liquid tiers.
   static const sheenTint = Color(0x66101620);
 
+  /// Scaled-down fallback over a dark tint, under a white veil: keeps the
+  /// pane legible over bright artwork without any blur to hide it.
+  static Color sheenFill(Color fallback, {Color? veil}) => Color.alphaBlend(
+    veil ?? (kIsWeb ? webVeil : sheenVeil),
+    Color.alphaBlend(
+      fallback.withValues(alpha: fallback.a * sheenBaseOpacity),
+      sheenTint,
+    ),
+  );
+
   static const hairlineTop = Color(0x59FFFFFF);
   static const hairlineBottom = Color(0x0FFFFFFF);
 
@@ -106,20 +116,12 @@ Widget glassPane({
         child: content,
       );
     case GlassTier.sheen:
-      // Scaled-down fallback over a dark tint, under a white veil: keeps the
-      // pane legible over bright artwork without any blur to hide it.
-      final scaled = fallbackColor.withValues(
-        alpha: fallbackColor.a * GlassRecipe.sheenBaseOpacity,
-      );
-      final base = Color.alphaBlend(scaled, GlassRecipe.sheenTint);
-      final veil =
-          veilOverride ?? (kIsWeb ? GlassRecipe.webVeil : GlassRecipe.sheenVeil);
       return _pane(
         radius: radius,
         cornerRadius: cornerRadius,
         shadow: shadow,
         backdrop: ColoredBox(
-          color: Color.alphaBlend(veil, base),
+          color: GlassRecipe.sheenFill(fallbackColor, veil: veilOverride),
         ),
         tint: tint,
         reinforced: reinforced,

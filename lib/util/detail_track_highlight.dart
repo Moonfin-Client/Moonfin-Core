@@ -12,6 +12,7 @@ import 'subtitle_track_logic.dart';
 int? highlightedAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   String? seriesId,
+  String? originalLanguage,
   int? selectedIndex,
   int? activePlaybackIndex,
 }) {
@@ -44,6 +45,7 @@ int? highlightedAudioIndex({
         prefs.get(UserPreferences.preferDefaultAudioTrack) as bool? ?? false,
     preferAudioDescription:
         prefs.get(UserPreferences.preferAudioDescription) as bool? ?? false,
+    originalLanguage: originalLanguage,
     explicitAudioIndex: null,
     lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
     lastExplicitAudioTitle: manager.lastExplicitAudioTitle,

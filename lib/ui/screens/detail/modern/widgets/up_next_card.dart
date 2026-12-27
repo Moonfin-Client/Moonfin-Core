@@ -90,6 +90,7 @@ class _UpNextCardState extends State<UpNextCard> {
         onNavigateDown: widget.onNavigateDown,
         borderRadius: radius.topLeft.x,
         suppressFocusGlow: true,
+        disableScale: true,
         child: GestureDetector(
           onTap: widget.onTap,
           child: Container(
@@ -98,11 +99,9 @@ class _UpNextCardState extends State<UpNextCard> {
               borderRadius: AppRadius.circular(radius.topLeft.x),
               border: Border.all(
                 color: hasFocus
-                    ? (ThemeRegistry.active.id == ThemeRegistry.neonPulseId
-                        ? const Color(0xFFFF2E92)
-                        : AppColorScheme.accent)
-                    : (ThemeRegistry.active.id == ThemeRegistry.neonPulseId
-                        ? const Color(0xFF00F0FF)
+                    ? AppColorScheme.accent
+                    : (AppColorScheme.edgeGlow
+                        ? AppColorScheme.accentSecondary
                         : Colors.white.withValues(alpha: 0.12)),
                 width: 1.25,
               ),
@@ -166,6 +165,7 @@ class _UpNextCardState extends State<UpNextCard> {
       onNavigateDown: widget.onNavigateDown,
       borderRadius: radius.topLeft.x,
       suppressFocusGlow: true,
+      disableScale: true,
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(
@@ -176,8 +176,8 @@ class _UpNextCardState extends State<UpNextCard> {
               border: Border.all(
                 color: hasFocus
                     ? Colors.transparent
-                    : (ThemeRegistry.active.id == ThemeRegistry.neonPulseId
-                        ? const Color(0xFF00F0FF)
+                    : (AppColorScheme.edgeGlow
+                        ? AppColorScheme.accentSecondary
                         : Colors.white.withValues(alpha: 0.12)),
                 width: 1.25,
               ),

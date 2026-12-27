@@ -1,0 +1,290 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart' hide RepeatMode;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/playback/player_media_row.dart';
+import 'package:moonfin/ui/screens/playback/video_queue_panel.dart';
+import 'package:playback_core/playback_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+AggregatedItem movie(String id, String name) => AggregatedItem(
+  id: id,
+  serverId: 'fixture',
+  rawData: {'Id': id, 'Name': name, 'Type': 'Movie'},
+);
+
+Widget host(
+  QueueService queue, {
+  Future<void> Function(int)? select,
+  bool Function()? canNavigate,
+  Listenable? navigationChanges,
+}) => MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  locale: const Locale('en'),
+  home: Scaffold(
+    body: SizedBox(
+      height: 420,
+      child: VideoQueuePanel(
+        queue: queue,
+        canNavigate: canNavigate,
+        navigationChanges: navigationChanges,
+        onSelect: (index) async => select?.call(index),
+      ),
+    ),
+  ),
+);
+
+IconButton stepButton(WidgetTester tester, IconData icon) =>
+    tester.widget<IconButton>(find.widgetWithIcon(IconButton, icon));
+
+void main() {
+  late QueueService queue;
+
+  setUp(() async {
+    await GetIt.instance.reset();
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
+    queue = QueueService();
+  });
+  tearDown(() async {
+    queue.dispose();
+    await GetIt.instance.reset();
+  });
+
+  testWidgets(
+    'picking a row plays that item and the playing one is left alone',
+    (tester) async {
+      queue.setQueue([movie('a', 'A'), movie('b', 'B'), movie('c', 'C')]);
+      final picked = <int>[];
+      await tester.pumpWidget(host(queue, select: (i) async => picked.add(i)));
+      await tester.tap(find.text('C'));
+      await tester.tap(find.text('A'));
+      await tester.pumpAndSettle();
+      expect(picked, [2]);
+    },
+  );
+
+  testWidgets('previous and next step through the queue and stop at its ends', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    final picked = <int>[];
+    await tester.pumpWidget(
+      host(
+        queue,
+        select: (i) async {
+          picked.add(i);
+          queue.jumpTo(i);
+        },
+      ),
+    );
+    expect(stepButton(tester, Icons.skip_previous).onPressed, isNull);
+    await tester.tap(find.byTooltip('Next queue item'));
+    await tester.pumpAndSettle();
+    expect(picked, [1]);
+    expect(stepButton(tester, Icons.skip_next).onPressed, isNull);
+    await tester.tap(find.byTooltip('Previous queue item'));
+    await tester.pumpAndSettle();
+    expect(picked, [1, 0]);
+  });
+
+  testWidgets('with repeat all, next wraps to the first item', (tester) async {
+    queue
+      ..setQueue([movie('a', 'A'), movie('b', 'B')], startIndex: 1)
+      ..toggleRepeat();
+    expect(queue.repeatMode, RepeatMode.repeatAll);
+    final picked = <int>[];
+    await tester.pumpWidget(host(queue, select: (i) async => picked.add(i)));
+    await tester.tap(find.byTooltip('Next queue item'));
+    await tester.pumpAndSettle();
+    expect(picked, [0]);
+  });
+
+  testWidgets('stepping scrolls the item it starts into view', (tester) async {
+    queue
+      ..setQueue(List.generate(8, (i) => movie('$i', 'Row $i')), startIndex: 7)
+      ..toggleRepeat();
+    await tester.pumpWidget(host(queue, select: (_) async {}));
+    expect(find.text('Row 0'), findsNothing);
+    await tester.tap(find.byTooltip('Next queue item'));
+    await tester.pumpAndSettle();
+    expect(find.text('Row 0'), findsOneWidget);
+  });
+
+  testWidgets('a second press while one is starting is ignored', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B'), movie('c', 'C')]);
+    final gate = Completer<void>();
+    final picked = <int>[];
+    await tester.pumpWidget(
+      host(
+        queue,
+        select: (i) async {
+          picked.add(i);
+          await gate.future;
+        },
+      ),
+    );
+    await tester.tap(find.text('B'));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.tap(find.text('C'));
+    await tester.pump();
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(picked, [1]);
+  });
+
+  testWidgets('a failed start shows an error and that row can be tried again', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    var calls = 0;
+    await tester.pumpWidget(
+      host(
+        queue,
+        select: (i) async {
+          calls++;
+          queue.jumpTo(i);
+          if (calls == 1) throw StateError('fixture start failed');
+        },
+      ),
+    );
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(find.text('Error'), findsOneWidget);
+    expect(queue.currentIndex, 1);
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.text('Error'), findsNothing);
+  });
+
+  testWidgets('the error clears when the queue changes', (tester) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    await tester.pumpWidget(
+      host(queue, select: (_) async => throw StateError('fixture')),
+    );
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(find.text('Error'), findsOneWidget);
+    queue.addItems([movie('c', 'C')]);
+    await tester.pumpAndSettle();
+    expect(find.text('Error'), findsNothing);
+  });
+
+  testWidgets('a queue it can only look at still scrolls with the D-pad', (
+    tester,
+  ) async {
+    queue.setQueue(List.generate(30, (i) => movie('$i', 'Row $i')));
+    var calls = 0;
+    await tester.pumpWidget(
+      host(queue, canNavigate: () => false, select: (_) async => calls++),
+    );
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 8; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(Focus.of(tester.element(find.text('Row 8'))).hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.tap(find.text('Row 8'));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    expect(stepButton(tester, Icons.skip_next).onPressed, isNull);
+  });
+
+  testWidgets('it becomes read only as soon as a party takes over', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    final allowed = ValueNotifier(true);
+    addTearDown(allowed.dispose);
+    var calls = 0;
+    await tester.pumpWidget(
+      host(
+        queue,
+        canNavigate: () => allowed.value,
+        navigationChanges: allowed,
+        select: (_) async => calls++,
+      ),
+    );
+    expect(stepButton(tester, Icons.skip_next).onPressed, isNotNull);
+    allowed.value = false;
+    await tester.pump();
+    expect(stepButton(tester, Icons.skip_next).onPressed, isNull);
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+  });
+
+  testWidgets('episodes say their show, season and number', (tester) async {
+    queue.setQueue([
+      AggregatedItem(
+        id: 'e',
+        serverId: 'fixture',
+        rawData: {
+          'Id': 'e',
+          'Name': 'Pilot',
+          'Type': 'Episode',
+          'SeriesName': 'The Show',
+          'ParentIndexNumber': 1,
+          'IndexNumber': 2,
+        },
+      ),
+    ]);
+    await tester.pumpWidget(host(queue));
+    expect(find.textContaining('The Show'), findsOneWidget);
+    expect(find.text('Pilot'), findsOneWidget);
+  });
+
+  testWidgets('a short queue sizes to its rows instead of the whole dialog', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A')]);
+    await tester.pumpWidget(host(queue));
+    final panel = tester.getSize(
+      find
+          .descendant(
+            of: find.byType(VideoQueuePanel),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(panel.height, lessThan(420));
+  });
+
+  testWidgets('a row without an action still takes focus', (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: PlayerMediaRow(
+            item: movie('a', 'A'),
+            imageUrl: null,
+            isPlaying: false,
+            showOverview: false,
+            focusNode: node,
+            onSelect: null,
+          ),
+        ),
+      ),
+    );
+    node.requestFocus();
+    await tester.pump();
+    expect(node.hasFocus, isTrue);
+  });
+}

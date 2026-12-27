@@ -144,6 +144,15 @@ void main() {
       expect(isArcadeFamilyCore('nes'), isFalse);
     });
 
+    test('isPlayStationDiscFile takes disc images and refuses a PSN .pkg', () {
+      expect(isPlayStationDiscFile('Crash Bandicoot (USA).CUE'), isTrue);
+      expect(isPlayStationDiscFile('Crash Bandicoot (Track 1).bin'), isTrue);
+      expect(isPlayStationDiscFile('Final Fantasy VII (Disc 1).chd'), isTrue);
+      expect(isPlayStationDiscFile('EBOOT.PBP'), isTrue);
+      expect(isPlayStationDiscFile('GZnkJzlCwmDBOkwvDBGq.pkg'), isFalse);
+      expect(isPlayStationDiscFile('readme'), isFalse);
+    });
+
     // FBNeo's license asks that frontends not redistribute the core, and the
     // Apple builds can only run what ships inside the bundle, so they leave it
     // out. Android and desktop are unaffected because the user downloads the
@@ -258,6 +267,28 @@ void main() {
         legacyGameStateKey('opaque-token', 'atari2600'),
         'lr-opaque-token',
       );
+    });
+  });
+
+  group('iOS routing', () {
+    test('a bundled core is found by its framework file', () {
+      final app = Directory.systemTemp.createTempSync('ios_app');
+      addTearDown(() => app.deleteSync(recursive: true));
+      File(
+        '${app.path}/Frameworks/mgba_libretro.framework/mgba_libretro',
+      ).createSync(recursive: true);
+
+      expect(iosCoreIsBundled('mgba', appDirectory: app.path), isTrue);
+      expect(iosCoreIsBundled('fceumm', appDirectory: app.path), isFalse);
+    });
+
+    test('a core the build left out goes to EmulatorJS', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      expect(appleBundledCores.contains('mgba'), isTrue);
+      expect(nativeCoreReachable('gba'), isFalse);
+      expect(usesNativeGameBackendFor('gba'), isFalse);
     });
   });
 
@@ -442,8 +473,9 @@ Set<String> _defaultFetchCores(String relativePath) {
 }
 
 void _coreOptionDefaultsTests() {
+  const n64 = 'mupen64plus_next';
+
   group('withCoreOptionDefaults', () {
-    const n64 = 'mupen64plus_next';
     const cacheKey = 'mupen64plus-MaxTxCacheSize';
 
     test('applies the app default when the user has no settings', () {
@@ -484,34 +516,79 @@ void _coreOptionDefaultsTests() {
       );
     });
 
-    test('Windows defaults N64 to the software renderer', () {
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      final merged = withCoreOptionDefaults(n64, {
-        'mupen64plus-rsp-plugin': 'hle',
-      })!;
-      expect(merged['mupen64plus-rdp-plugin'], 'angrylion');
-      expect(merged['mupen64plus-rsp-plugin'], 'hle');
-      expect(merged[cacheKey], '1500');
-    });
-
-    test('other platforms keep the core renderer defaults', () {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      final merged = withCoreOptionDefaults(n64, null)!;
-      expect(merged.containsKey('mupen64plus-rdp-plugin'), isFalse);
-      expect(merged.containsKey('mupen64plus-rsp-plugin'), isFalse);
-    });
-
     test('every defaulted core is actually in the catalog', () {
       // A typo in a core id would silently never apply.
       final ids = gameCoreCatalog.map((c) => c.coreId).toSet();
       for (final coreId in [
         ...coreOptionDefaults.keys,
-        ...windowsCoreOptionDefaults.keys,
+        ...softwareRenderingCoreOptions.keys,
       ]) {
         expect(ids, contains(coreId), reason: '$coreId is not a known core');
       }
+    });
+  });
+
+  group('softwareRenderingOverrides', () {
+    const software = {
+      'mupen64plus-rdp-plugin': 'angrylion',
+      'mupen64plus-rsp-plugin': 'parallel',
+    };
+
+    for (final platform in [
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+      TargetPlatform.macOS,
+    ]) {
+      test('${platform.name} always runs N64 on the software renderer', () {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        expect(
+          softwareRenderingOverrides(n64, hardwareRenderingEnabled: true),
+          software,
+        );
+      });
+    }
+
+    test('Android overrides only with hardware rendering off', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      expect(
+        softwareRenderingOverrides(n64, hardwareRenderingEnabled: true),
+        isEmpty,
+      );
+      expect(
+        softwareRenderingOverrides(n64, hardwareRenderingEnabled: false),
+        software,
+      );
+    });
+
+    test('a core with no GPU renderer is never overridden', () {
+      expect(
+        softwareRenderingOverrides('snes9x', hardwareRenderingEnabled: false),
+        isEmpty,
+      );
+    });
+  });
+
+  group('optionsToSave', () {
+    test('saves what was saved before the override, or nothing', () {
+      final saved = optionsToSave(
+        {
+          'mupen64plus-rdp-plugin': 'angrylion',
+          'mupen64plus-rsp-plugin': 'parallel',
+          'mupen64plus-MaxTxCacheSize': '1500',
+        }.entries,
+        {'mupen64plus-rdp-plugin': 'gliden64', 'mupen64plus-rsp-plugin': null},
+      );
+      expect(saved, {
+        'mupen64plus-rdp-plugin': 'gliden64',
+        'mupen64plus-MaxTxCacheSize': '1500',
+      });
+    });
+
+    test('saves every option as is when nothing was overridden', () {
+      final options = {'a': 'b', 'c': 'd'};
+      expect(optionsToSave(options.entries, const {}), options);
     });
   });
 }

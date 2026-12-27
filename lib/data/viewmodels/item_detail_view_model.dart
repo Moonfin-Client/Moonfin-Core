@@ -5,7 +5,11 @@ import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 import 'package:dio/dio.dart';
+import 'package:server_silo/server_silo.dart';
 
+import '../../auth/repositories/server_repository.dart';
+import '../../auth/services/silo_token_storage.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/detail_section_layout.dart';
 import '../../preference/preference_constants.dart';
@@ -13,21 +17,28 @@ import '../../preference/user_preferences.dart';
 import '../models/aggregated_item.dart';
 import '../models/lyrics.dart';
 import '../models/tmdb_item_ref.dart';
+import '../offline/connectivity_aware_media_server_client.dart';
 import '../services/blocked_content_gate.dart';
+import '../services/media_server_client_factory.dart';
 import '../services/row_data_source.dart';
+import '../services/series_track_sync.dart';
 import '../repositories/item_mutation_repository.dart';
 import '../repositories/mdblist_repository.dart';
 import '../repositories/tmdb_repository.dart';
 import '../repositories/seerr_repository.dart';
 import '../utils/blocked_ratings.dart';
+import '../utils/episode_cast_utils.dart';
 import '../utils/playlist_utils.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../util/episode_playability.dart';
+import '../../util/seerr_credits.dart';
+import '../../util/trace.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
-import 'seerr_discover_view_model.dart';
 import 'seerr_media_detail_view_model.dart';
+import 'book_browse_view_model.dart';
+import '../utils/split_audiobooks.dart';
 import '../models/upcoming_episode_info.dart';
 import '../services/upcoming_episode_service.dart';
 
@@ -173,6 +184,15 @@ List<AggregatedItem> mergeMissingByReleaseOrder(
   return merged;
 }
 
+/// Whether a TMDB collection describes a box set with [overlap] of its parts
+/// among [movieCount] movies. At least half the movies have to be parts, so a
+/// big hand-made list that holds two films of a franchise doesn't adopt it.
+@visibleForTesting
+bool seerrCollectionFits({required int overlap, required int movieCount}) =>
+    overlap > 0 &&
+    (movieCount < 2 || overlap >= 2) &&
+    overlap * 2 >= movieCount;
+
 /// The parts of a TMDB collection the library lacks, as Seerr-backed items.
 /// Ids are bare TMDB numbers carrying a `SeerrMediaType`, the shape every
 /// other Seerr item in the app has, so the Seerr detail route resolves them.
@@ -187,7 +207,7 @@ List<AggregatedItem> seerrMissingCollectionItems({
   for (final part in parts) {
     final tmdbId = part.id.toString();
     if (libraryTmdbIds.contains(tmdbId)) continue;
-    if (blockNsfw && SeerrDiscoverViewModel.isNsfw(part)) continue;
+    if (blockNsfw && part.isNsfw) continue;
     final releaseDate = part.releaseDate;
     missing.add(
       AggregatedItem(
@@ -214,6 +234,104 @@ List<AggregatedItem> seerrMissingCollectionItems({
   return missing;
 }
 
+/// A collection that's only in Seerr as a box set item, so a details page
+/// draws it the way it draws one from the library.
+@visibleForTesting
+AggregatedItem seerrCollectionItem(String itemId, SeerrCollection collection) =>
+    AggregatedItem(
+      id: itemId,
+      serverId: 'seerr',
+      rawData: {
+        'Id': itemId,
+        'Name': collection.name ?? '',
+        'Type': 'BoxSet',
+        'Overview': collection.overview,
+        'PosterPath': collection.posterPath,
+        'BackdropPath': collection.backdropPath,
+        'ProviderIds': {'Tmdb': '${collection.id}'},
+        'SeerrMediaType': 'collection',
+        'UserData': const {'Played': false, 'IsFavorite': false},
+        'MediaSources': const [],
+        'MediaStreams': const [],
+        'CanDelete': false,
+      },
+    );
+
+/// A Seerr title's directors and writers in the shape a library item's people
+/// take, each person once per role.
+@visibleForTesting
+List<Map<String, dynamic>> seerrCrewPeople(Iterable<SeerrCrewMember> crew) {
+  final seen = <String>{};
+  return [
+    for (final c in crew)
+      if (switch (c) {
+            SeerrCrewMember(job: 'Director') => 'Director',
+            SeerrCrewMember(department: 'Writing') => 'Writer',
+            _ => null,
+          }
+          case final type?
+          when seen.add('$type:${c.id}'))
+        {
+          'Id': '${c.id}',
+          'Name': c.name,
+          'Role': c.job,
+          'Type': type,
+          'ProfilePath': c.profilePath,
+        },
+  ];
+}
+
+/// Which engine fills a detail page's "More like this" row.
+///
+/// The setting's default, Moonfin Recommends, matches genres across the
+/// library on the device. On Silo the server's own engine
+/// (`/recommendations/similar`, embeddings blended with co-watching) is what
+/// Silo's apps show and what the profile's access already shapes, so Moonfin
+/// Recommends means Silo's engine there. TMDb Similarity stays TMDb, and kids
+/// mode keeps the local algorithm and its parental-rating cap.
+@visibleForTesting
+RecommendationSystemSource similarItemsSource({
+  required RecommendationSystemSource setting,
+  required bool kidsMode,
+  required ServerType serverType,
+}) {
+  if (kidsMode) return RecommendationSystemSource.local;
+  if (serverType == ServerType.silo &&
+      setting == RecommendationSystemSource.local) {
+    return RecommendationSystemSource.server;
+  }
+  return setting;
+}
+
+/// Two lists of picks as one, [primary] first, with nothing in it twice and
+/// no more than [limit] of them.
+@visibleForTesting
+List<AggregatedItem> mergeRecommendations(
+  List<AggregatedItem> primary,
+  List<AggregatedItem> secondary,
+  int limit,
+) {
+  final seen = <String>{};
+  return [
+    for (final item in [...primary, ...secondary])
+      if (seen.add(item.id)) item,
+  ].take(limit).toList();
+}
+
+/// An author's page holds audiobooks where an artist's holds albums.
+bool areAudiobooks(List<AggregatedItem> albums) =>
+    albums.isNotEmpty && albums.every((a) => a.type == 'AudioBook');
+
+/// "Audiobooks" for an author, "Albums" for an artist.
+String artistAlbumsTitle(AppLocalizations l10n, List<AggregatedItem> albums) =>
+    areAudiobooks(albums) ? l10n.audiobooks : l10n.albums;
+
+/// "3 books" for an author, "3 albums" for an artist.
+String artistAlbumsCount(AppLocalizations l10n, List<AggregatedItem> albums) =>
+    areAudiobooks(albums)
+    ? l10n.bookSeriesItemCount(albums.length)
+    : l10n.spotlightAlbumsCount(albums.length);
+
 class ItemDetailViewModel extends ChangeNotifier {
   static const _episodeOverviewFields = 'Overview,RunTimeTicks,UserData';
 
@@ -224,10 +342,22 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   final String itemId;
 
+  /// The version the viewer picked in the version selector, or the one in
+  /// progress that the page picked for them.
+  String? pickedMediaSourceId;
+
+  /// The version whose progress [item] shows, when it isn't the opened item's
+  /// own. Only Jellyfin 12 and up has one.
+  AggregatedItem? _progressVersion;
+
   /// The season the viewer was browsing when they opened this item. Only set
   /// when it differs from the item's own season, which happens for a special
   /// that DisplaySpecialsWithinSeasons lists inside a regular season.
   final String? contextSeasonId;
+
+  /// The copy of this item the card that opened the page already held. It
+  /// lets the page go up at once while the full item loads behind it.
+  AggregatedItem? _cardItem;
 
   String? _resolvedEpisodesSeasonId;
 
@@ -243,11 +373,72 @@ class ItemDetailViewModel extends ChangeNotifier {
   ItemDetailState _state = ItemDetailState.loading;
   ItemDetailState get state => _state;
 
+  /// Whether [item] is still the card's copy rather than the full item, so
+  /// nothing should act on it yet.
+  bool _isCardCopy = false;
+  bool get isCardCopy => _isCardCopy;
+
   AggregatedItem? _item;
   AggregatedItem? get item => _item;
 
+  List<AggregatedItem> _seriesBooks = const [];
+  List<AggregatedItem> get seriesBooks => _seriesBooks;
+
+  /// The book a series page shows and acts on: the one being read, else the
+  /// first unread one, else the first.
+  AggregatedItem? get seriesFeaturedBook {
+    if (_item?.type != 'BookSeries') return null;
+    return _seriesBooks
+            .where((book) => (book.playedPercentage ?? 0) > 0 && !book.isPlayed)
+            .firstOrNull ??
+        _seriesBooks.where((book) => !book.isPlayed).firstOrNull ??
+        _seriesBooks.firstOrNull;
+  }
+
+  /// A book series is put together from the library's books, so the server
+  /// has nothing under its id.
+  bool get _isBookSeries => itemId.startsWith('bookSeries:');
+
+  /// What favorite, played and rating changes go to. A series page shows its
+  /// featured book, and a Seerr person found in the library is saved under
+  /// the library's id.
+  String get _mutationId => seriesFeaturedBook?.id ?? _localPersonId ?? itemId;
+
+  /// The library [book] is filed in, so its series page knows where to look.
+  /// The route carries it when the book was opened from its library,
+  /// otherwise the book's ancestors do.
+  Future<String?> libraryIdOf(AggregatedItem book) async {
+    if (_libraryId != null) return _libraryId;
+    try {
+      final ancestors = await _client.itemsApi.getAncestors(book.id);
+      final library = ancestors
+          .where((ancestor) => ancestor['Type'] == 'CollectionFolder')
+          .firstOrNull;
+      return library?['Id']?.toString() ?? book.parentId;
+    } catch (_) {
+      return book.parentId;
+    }
+  }
+
   String? _localPersonId;
   String? get localPersonId => _localPersonId;
+
+  SeerrPersonCredits? _seerrCredits;
+
+  /// What Seerr lists a person acting in and working on, null until it has
+  /// answered or when Seerr isn't there to ask.
+  SeerrPersonCredits? get seerrCredits => _seerrCredits;
+
+  SeerrCollection? _seerrCollection;
+
+  /// The collection a Seerr-only collection page stands for.
+  SeerrCollection? get seerrCollection => _seerrCollection;
+
+  SeerrUser? _seerrUser;
+
+  /// Who is signed in to Seerr, which decides whether a Seerr-only
+  /// collection offers its request.
+  SeerrUser? get seerrUser => _seerrUser;
 
   int? _selectedAudioIndex;
   int? get selectedAudioIndex => _selectedAudioIndex;
@@ -313,12 +504,43 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// turns true on a fetch that worked, because a failed one is tried again.
   bool get seriesEpisodesLoaded => _seriesEpisodesLoaded;
 
+  /// Whether the last [loadAllSeriesEpisodes] failed. It doesn't notify, so
+  /// a caller that wants to show the failure awaits the load and reads this.
+  bool get seriesEpisodesFailed => _seriesEpisodesFailed;
+  bool _seriesEpisodesFailed = false;
+
   /// All episodes of a Series across every season, in the server's
   /// season/episode order. Empty until [loadAllSeriesEpisodes] completes.
   List<AggregatedItem> get seriesEpisodes => _seriesEpisodes;
 
+  /// Compares two episodes by season ([AggregatedItem.parentIndexNumber]),
+  /// episode number ([AggregatedItem.indexNumber]), and finally [AggregatedItem.name]
+  /// as a tie-breaker.
+  static int compareEpisodes(AggregatedItem a, AggregatedItem b) {
+    final sa = a.parentIndexNumber ?? 0;
+    final sb = b.parentIndexNumber ?? 0;
+    if (sa != sb) return sa.compareTo(sb);
+    final ea = a.indexNumber ?? 0;
+    final eb = b.indexNumber ?? 0;
+    if (ea != eb) return ea.compareTo(eb);
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  }
+
+  /// Compares two special features by index number ([AggregatedItem.indexNumber]),
+  /// and finally [AggregatedItem.name] as a tie-breaker.
+  static int compareFeatures(AggregatedItem a, AggregatedItem b) {
+    final ea = a.indexNumber ?? 0;
+    final eb = b.indexNumber ?? 0;
+    if (ea != eb) return ea.compareTo(eb);
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  }
+
   AggregatedItem? _nextUp;
   AggregatedItem? get nextUp => _nextUp;
+
+  /// Counts Next Up requests, so an older answer that arrives late can't
+  /// replace the one a refresh asked for after it.
+  int _nextUpRequest = 0;
 
   Map<String, double> _ratings = const {};
   Map<String, double> get ratings => _ratings;
@@ -343,6 +565,8 @@ class ItemDetailViewModel extends ChangeNotifier {
   int _collectionTotalCount = 0;
   bool _collectionHasMore = false;
   bool _collectionLoadingMore = false;
+  bool _collectionPageStalled = false;
+  int _collectionLoad = 0;
 
   // --- Playlist index ---
 
@@ -354,11 +578,14 @@ class ItemDetailViewModel extends ChangeNotifier {
   static const _indexScanBatchSize = 8;
 
   /// Member types that play on their own. A series is swapped for its episodes.
-  static const _playableTypes = {'Movie', 'Audio', 'Video', 'MusicVideo'};
+  static const _playableTypes = {'Movie', 'Audio', 'Video', 'MusicVideo', 'Episode'};
 
   /// True while the index is being built. The playlist area shows a spinner.
   bool _playlistIndexBuilding = false;
   bool get playlistIndexBuilding => _playlistIndexBuilding;
+  bool _playlistFallbackTriggered = false;
+  bool _playlistSortRefreshing = false;
+  bool get playlistSortRefreshing => _playlistSortRefreshing;
 
   /// The id and sort keys of every playable item in the order the server lists
   /// them, kept so the order can change without fetching anything again. Null
@@ -367,6 +594,7 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Ids in the order the playlist currently shows, which pages are read from.
   List<String>? _flattenedIds;
+  List<String>? get flattenedIds => _flattenedIds;
 
   /// Ids in the order the user arranged them, either dragged here or saved on
   /// the server. Kept apart from [_flattenedIds] so switching to another sort
@@ -409,22 +637,9 @@ class ItemDetailViewModel extends ChangeNotifier {
             if (dirNames.add(name)) directors.add(person);
           case 'Writer':
             if (writNames.add(name)) writers.add(person);
+          case 'Actor' || 'GuestStar':
+            if (actorNames.add(name)) actors.add(person);
         }
-      }
-    }
-    for (final child in _collectionItems) {
-      final people = child.rawData['People'] as List?;
-      if (people == null) continue;
-      for (final person in people.cast<Map<String, dynamic>>()) {
-        final type = person['Type'] as String?;
-        if (type != 'Actor' && type != 'GuestStar') continue;
-        final name = person['Name'] as String?;
-        if (name == null ||
-            dirNames.contains(name) ||
-            writNames.contains(name)) {
-          continue;
-        }
-        if (actorNames.add(name)) actors.add(person);
       }
     }
 
@@ -436,18 +651,39 @@ class ItemDetailViewModel extends ChangeNotifier {
   List<AggregatedItem> _playlistItems = const [];
   List<AggregatedItem> get playlistItems => _playlistItems;
 
+  /// What the collection's Playlist tab shows. Until the playlist has items,
+  /// that's the collection's own playable members.
+  List<AggregatedItem> get collectionPlaylistItems => _playlistItems.isNotEmpty
+      ? _playlistItems
+      : _collectionItems.where((i) => _playableTypes.contains(i.type)).toList();
+
   CollectionSortOption _collectionSort = CollectionSortOption.server;
   CollectionSortOption get collectionSort => _collectionSort;
 
   List<ParentCollection> _parentCollections = const [];
 
-  /// Bumped on every publication of [_parentCollections], so a Seerr pass
-  /// started for an earlier load can tell it has gone stale.
+  bool _parentCollectionsRequested = false;
+
+  /// A reload invalidates both the membership scan and its Seerr follow-up.
   int _parentCollectionsLoad = 0;
   List<ParentCollection> get parentCollections => _parentCollections;
 
   List<AggregatedItem> _features = const [];
   List<AggregatedItem> get features => _features;
+
+  /// What the extras rows show. On a show's page that's the show's own, then
+  /// those of the season picked there, since a season folder can hold extras
+  /// of its own.
+  List<AggregatedItem> get extras => _pickedSeasonExtras.isEmpty
+      ? _features
+      : [..._features, ..._pickedSeasonExtras];
+
+  int? _pickedSeason;
+  List<AggregatedItem> _pickedSeasonExtras = const [];
+
+  /// The extras of the season [pickSeason] last picked, without the show's.
+  List<AggregatedItem> get pickedSeasonExtras => _pickedSeasonExtras;
+  final _seasonExtras = <String, List<AggregatedItem>>{};
 
   LyricsData _lyrics = LyricsData.empty;
   LyricsData get lyrics => _lyrics;
@@ -460,15 +696,42 @@ class ItemDetailViewModel extends ChangeNotifier {
   bool get supportsNumericUserRatings =>
       _client.userLibraryApi.supportsNumericUserRatings;
 
-  /// Plex has no likes, and its own rating already stands in for favorites.
-  bool get supportsPersonalRating => _client.serverType != ServerType.plex;
+  bool get supportsPersonalRating =>
+      _client.features.supportsPersonalRatingFor(_item?.type);
 
-  /// Plex can only favorite media, never people.
-  bool get supportsPersonFavorites => _client.serverType != ServerType.plex;
+  bool get supportsFractionalRatings =>
+      _client.features.supportsFractionalRatings;
+
+  /// Whether this person's heart can save: the server keeps favorites for
+  /// people, and the person is on it rather than only in Seerr.
+  bool get supportsPersonFavorites =>
+      _client.features.supportsPersonFavorites &&
+      TmdbItemRef.tryParse(item?.id ?? itemId) == null;
+
+  /// Whether this person's Seerr page is somewhere else to go: they have a
+  /// TMDB id, Seerr is set up, and this page didn't open from Seerr.
+  bool get canOpenSeerrPersonPage =>
+      (item?.tmdbId?.isNotEmpty ?? false) &&
+      TmdbItemRef.tryParse(itemId) == null &&
+      GetIt.instance<PluginSyncService>().seerrAvailable;
 
   /// Plex keeps no YouTube links, so a trailer it doesn't have is searched
   /// for on YouTube instead.
-  bool get searchesYouTubeForTrailer => _client.serverType == ServerType.plex;
+  bool get searchesYouTubeForTrailer =>
+      !_client.features.supportsRemoteTrailers;
+
+  /// Whether this collection's cards offer "Remove from collection". A
+  /// server can limit editing to some collections (Silo: the profile's own
+  /// manual ones), and a smart collection fills itself from its filters.
+  /// Otherwise any collection page offers it.
+  bool get canRemoveFromCollection {
+    final collection = _item;
+    if (collection == null || collection.type != 'BoxSet') return false;
+    if (collection.rawData['IsSmart'] == true) return false;
+    final api = _client.itemsApi;
+    return api is! EditableCollectionsApi ||
+        (api as EditableCollectionsApi).canEditCollection(collection.rawData);
+  }
 
   bool _isRatingMutationInProgress = false;
   bool get isRatingMutationInProgress => _isRatingMutationInProgress;
@@ -479,6 +742,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       _tracks.every(hasPlaylistEntryId);
 
   final String? _serverId;
+  final String? _libraryId;
   bool _isDisposed = false;
 
   /// What the server probed in place of the item's placeholder source, kept so
@@ -489,6 +753,91 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// lands, and null forever when Seerr is off or doesn't know the title.
   SeerrMediaDetailViewModel? _seerr;
   SeerrMediaDetailViewModel? get seerr => _seerr;
+
+  /// Silo's issue reporting for this profile; null until it loads, and on
+  /// other servers. On Silo it takes the place of Seerr's Report issue.
+  SiloIssueStatus? _siloIssues;
+
+  /// The issue target kind of this item on a Silo server that takes reports
+  /// (`movie`, `series`, `season` or `episode`), else null.
+  String? get siloIssueKind {
+    if (_siloIssues?.canReport != true || _isSeerrOnly) return null;
+    return switch (_item?.type) {
+      'Movie' => 'movie',
+      'Series' => 'series',
+      'Season' => 'season',
+      'Episode' => 'episode',
+      _ => null,
+    };
+  }
+
+  /// The categories this server's reports take, in its order.
+  List<String> get siloIssueCategories => _siloIssues?.categories ?? const [];
+
+  /// Whether a new report in [category] also goes to the admins' issue
+  /// tracker.
+  bool siloIssueGoesToTracker(String category) =>
+      _siloIssues?.sharesWithTracker(category) ?? false;
+
+  Future<void> _loadSiloIssueStatus() async {
+    final silo = siloClientOf(_client);
+    if (silo == null || _siloIssues != null || _isSeerrOnly) return;
+    const reportable = {'Movie', 'Series', 'Season', 'Episode'};
+    if (!reportable.contains(_item?.type)) return;
+    try {
+      final status = await silo.issuesApi.status();
+      if (_isDisposed) return;
+      _siloIssues = status;
+      notifyListeners();
+    } catch (_) {
+      // No button is the right answer when the status can't be read.
+    }
+  }
+
+  /// Reports an issue with this item to Silo. [submissionId] keeps a retry of
+  /// the same report from making a second one. Throws
+  /// [SiloIssueReportError] when Silo refuses it.
+  Future<void> submitSiloIssue({
+    required String submissionId,
+    required String category,
+    String? description,
+  }) async {
+    final silo = siloClientOf(_client);
+    final kind = siloIssueKind;
+    final item = _item;
+    if (silo == null || kind == null || item == null) {
+      throw const SiloIssueReportError(SiloIssueReportFailure.disabled);
+    }
+    try {
+      await silo.issuesApi.create(
+        submissionId: submissionId,
+        kind: kind,
+        contentId: item.id,
+        category: category,
+        description: description,
+      );
+    } on SiloIssueReportError catch (e) {
+      // Turned off since the page loaded: drop the button.
+      if (e.failure == SiloIssueReportFailure.disabled && !_isDisposed) {
+        _siloIssues = SiloIssueStatus.off;
+        notifyListeners();
+      }
+      rethrow;
+    }
+  }
+
+  /// Longest the action row waits on its late inputs. Long enough for the
+  /// server's own lookups, short enough that the row still feels instant. A
+  /// slower Seerr answer adds its buttons when it lands.
+  static const actionsWaitCap = Duration(milliseconds: 250);
+
+  /// Whether everything that adds, removes or relabels an action button, or
+  /// adds a line like the ratings to the page, has come back (or
+  /// [actionsWaitCap] ran out), so the page can show complete rather than
+  /// gaining a button or a line a moment later. Stays true for reloads of
+  /// the same item, so switching version doesn't hide the row again.
+  bool _actionsSettled = false;
+  bool get actionsSettled => _actionsSettled;
 
   /// Whether this screen stands in for a title that is not in the library, in
   /// which case there is nothing to play, mark watched or download.
@@ -594,16 +943,73 @@ class ItemDetailViewModel extends ChangeNotifier {
   void _onSeerrChanged() {
     final seerr = _seerr;
     if (_isSeerrOnly && _seerrResolvedLibraryId == null && seerr != null) {
-      _seerrResolvedLibraryId = _libraryIdFromSeerr(seerr.state);
+      unawaited(_findInLibrary(seerr.state).then(_swapToLibrary));
+      // Public settings can arrive after the title. Keep its rating in step
+      // with the discovery country when that happens or details refresh.
+      final item = _item;
+      final rating = seerr.state.parentalRating;
+      if (item != null && item.officialRating != rating) {
+        _item = AggregatedItem(
+          id: item.id,
+          serverId: item.serverId,
+          rawData: {...item.rawData, 'OfficialRating': rating},
+        );
+      }
     }
     notifyListeners();
   }
 
   // Seerr hands back the media server's own id for a title it knows is there.
-  static String? _libraryIdFromSeerr(SeerrMediaDetailState state) {
-    final id =
-        state.mediaInfo?.jellyfinMediaId ?? state.mediaInfo?.jellyfinMediaId4k;
-    return id == null || id.isEmpty ? null : id;
+  // There can be one for each quality.
+  static List<String> _libraryIdsFromSeerr(SeerrMediaDetailState state) => [
+    for (final id in {
+      state.mediaInfo?.jellyfinMediaId,
+      state.mediaInfo?.jellyfinMediaId4k,
+    })
+      if (id != null && id.isNotEmpty) id,
+  ];
+
+  void _swapToLibrary(String? id) {
+    if (id == null || _isDisposed || _seerrResolvedLibraryId != null) return;
+    _seerrResolvedLibraryId = id;
+    notifyListeners();
+  }
+
+  /// The first id Seerr names that the media server still has, if any. Seerr
+  /// can keep the id of a title that was removed since, and swapping to it
+  /// would trade a page the title can be requested from for a "Not Found".
+  ///
+  /// Asked once for as long as Seerr reports the same ids and status. A title
+  /// that comes back can get its old id again, but its status moves too.
+  Future<String?> _findInLibrary(SeerrMediaDetailState state) {
+    final info = state.mediaInfo;
+    final ids = _libraryIdsFromSeerr(state);
+    final key = (ids.join(','), info?.status, info?.status4k);
+    final asked = _libraryLookup;
+    if (asked != null && _libraryLookupKey == key) return asked;
+    _libraryLookupKey = key;
+    return _libraryLookup = () async {
+      for (final id in ids) {
+        if (_isDisposed) break;
+        if (await _isInLibrary(id)) return id;
+      }
+      return null;
+    }();
+  }
+
+  (String, int?, int?)? _libraryLookupKey;
+  Future<String?>? _libraryLookup;
+
+  /// Only the server saying it has no such item counts as gone. The downloads
+  /// catalog says the same of anything not downloaded, so it doesn't count.
+  /// The item's own page is the one to report any other failure.
+  Future<bool> _isInLibrary(String id) async {
+    try {
+      await _client.itemsApi.getItem(id, fields: '');
+    } on DioException catch (e) {
+      return e.response?.statusCode != 404 || shouldUseOfflineCatalog();
+    } catch (_) {}
+    return true;
   }
 
   ItemDetailViewModel({
@@ -614,7 +1020,10 @@ class ItemDetailViewModel extends ChangeNotifier {
     required ItemMutationRepository mutations,
     required MdbListRepository mdbListRepository,
     required TmdbRepository tmdbRepository,
+    String? libraryId,
+    this._cardItem,
   }) : _serverId = serverId,
+       _libraryId = libraryId,
        _client = client,
        _mutations = mutations,
        _mdbListRepository = mdbListRepository,
@@ -632,15 +1041,29 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_isDisposed) return;
     var changed = false;
 
-    final item = userDataSync.applyOrNull(_item);
-    if (!identical(item, _item)) {
+    _progressVersion = userDataSync.applyOrNull(_progressVersion);
+    final item = _withVersionProgress(userDataSync.applyOrNull(_item));
+    // With another version's progress laid over it, the item is a new copy
+    // each time, even when it shows the same.
+    if (!identical(item, _item) &&
+        !mapEquals(
+          item?.rawData['UserData'] as Map?,
+          _item?.rawData['UserData'] as Map?,
+        )) {
       _item = item;
       changed = true;
     }
     final nextUp = userDataSync.applyOrNull(_nextUp);
     if (!identical(nextUp, _nextUp)) {
+      final justPlayed =
+          _nextUp?.isPlayed == false && nextUp?.isPlayed == true;
       _nextUp = nextUp;
       changed = true;
+      // A played mark only lands here once the server has it, so the next
+      // episode can be fetched right away, even when marked from this page.
+      if (justPlayed && !_syncingUserData && _item?.type == 'Series') {
+        unawaited(_loadNextUp());
+      }
     }
 
     List<AggregatedItem> patch(List<AggregatedItem> list) {
@@ -659,6 +1082,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _collectionItems = patch(_collectionItems);
     _playlistItems = patch(_playlistItems);
     _features = patch(_features);
+    _seriesBooks = patch(_seriesBooks);
     final collections = [..._parentCollections];
     var collectionsChanged = false;
     for (var i = 0; i < collections.length; i++) {
@@ -675,10 +1099,33 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Does nothing until a change has actually been recorded, so coming back to
   /// the page normally costs no request.
-  Future<void> syncUserDataIfStale() async {
-    if (_isDisposed || _syncingUserData || !_userDataStale) return;
+  ///
+  /// A change recorded while a pass is out may postdate what that pass read,
+  /// so it gets a pass of its own once the current one ends, and the returned
+  /// future waits for that one. A pass already out is waited for even when
+  /// nothing is stale, since another caller may have just started it.
+  Future<void> syncUserDataIfStale() {
+    if (_isDisposed) return Future.value();
+    final active = _userDataPass;
+    if (active != null) {
+      return active.then(
+        (_) => syncUserDataIfStale(),
+        onError: (Object _) => syncUserDataIfStale(),
+      );
+    }
+    if (!_userDataStale) return Future.value();
+    return _userDataPass = _syncUserData().whenComplete(
+      () => _userDataPass = null,
+    );
+  }
+
+  Future<void>? _userDataPass;
+
+  Future<void> _syncUserData() async {
+    // Cleared before reading, so a change marked during the read survives it.
+    _userDataStale = false;
     final ids = <String>{
-      itemId,
+      if (!_isBookSeries) itemId,
       if (_nextUp != null) _nextUp!.id,
       for (final list in [
         _episodes,
@@ -691,6 +1138,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         _collectionItems,
         _playlistItems,
         _features,
+        _seriesBooks,
       ])
         for (final item in list) item.id,
       for (final collection in _parentCollections)
@@ -701,8 +1149,10 @@ class ItemDetailViewModel extends ChangeNotifier {
       await userDataSync.refreshFromServer(_client, ids);
     } finally {
       _syncingUserData = false;
-      _userDataStale = false;
     }
+    // A change to an episode's watched state can move the series on, and
+    // only the server knows which episode comes next.
+    if (!_isDisposed && _item?.type == 'Series') await _loadNextUp();
   }
 
   /// Builds the screen for a title that is not in the library at all, out of
@@ -723,12 +1173,8 @@ class ItemDetailViewModel extends ChangeNotifier {
 
     // Nothing else is set for a title already in the library, so the screen
     // stays on its loading state until it has swapped itself out.
-    final libraryId = _libraryIdFromSeerr(state);
-    if (libraryId != null) {
-      _seerrResolvedLibraryId = libraryId;
-      notifyListeners();
-      return;
-    }
+    _swapToLibrary(await _findInLibrary(state));
+    if (_isDisposed || _seerrResolvedLibraryId != null) return;
 
     _item = AggregatedItem(
       id: itemId,
@@ -742,6 +1188,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _seasons = _seerrSeasons(state);
     _seasonsLoaded = true;
     _state = ItemDetailState.ready;
+    _actionsSettled = true;
     notifyListeners();
 
     // Everything else in _loadSecondary needs a library id, but ratings and
@@ -772,8 +1219,13 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (year != null) 'ProductionYear': year,
       'PremiereDate': s.releaseDate ?? s.firstAirDate,
       'CommunityRating': s.voteAverage,
+      'OfficialRating': s.parentalRating,
       'Genres': [for (final g in s.genres) g.name],
-      'Studios': [for (final n in s.networks) {'Name': n.name}],
+      'Studios': [
+        for (final n in s.networks) {'Name': n.name},
+        for (final c in s.movie?.productionCompanies ?? const <SeerrStudio>[])
+          {'Name': c.name},
+      ],
       'Taglines': [?s.tagline],
       'People': [
         for (final c in s.credits?.cast ?? const [])
@@ -784,6 +1236,7 @@ class ItemDetailViewModel extends ChangeNotifier {
             'Type': 'Actor',
             'ProfilePath': c.profilePath,
           },
+        ...seerrCrewPeople(s.credits?.crew ?? const []),
       ],
       if (runtimeMinutes != null && runtimeMinutes > 0)
         'RunTimeTicks': runtimeMinutes * 600000000,
@@ -809,15 +1262,100 @@ class ItemDetailViewModel extends ChangeNotifier {
                 'Type': 'Season',
                 'IndexNumber': season.seasonNumber,
                 'ChildCount': season.episodeCount,
+                'PosterPath': season.posterPath,
               },
             ),
       ];
 
-  Future<void> load({String? mediaSourceId}) async {
+  /// Builds a collection that's only in Seerr as a box set, with every part
+  /// as a missing title, so the page draws it like any other collection.
+  Future<void> _loadSeerrCollection(TmdbItemRef ref) async {
+    final id = int.tryParse(ref.id);
+    if (id == null) throw Exception('Invalid TMDB ID');
+    _isSeerrOnly = true;
+    final repo = await GetIt.instance.getAsync<SeerrRepository>();
+    await repo.ensureInitialized();
+    // The user decides whether Request Collection shows, so it loads with the
+    // collection. A button that turns up later finds focus already moved down
+    // the page and the title scrolled away.
+    final user = _seerrUser == null
+        ? repo.getCurrentUser().then<SeerrUser?>(
+            (u) => u,
+            onError: (Object _) => null,
+          )
+        : null;
+    final collection = await repo.getCollectionDetails(id);
+    if (_isDisposed) return;
+    _seerrCollection = collection;
+    _item = seerrCollectionItem(itemId, collection);
+    _missingCollectionItems = _seerrOnlyCollectionParts(collection);
+    _seerrUser ??= await user;
+    if (_isDisposed) return;
+    _state = ItemDetailState.ready;
+    _actionsSettled = true;
+    notifyListeners();
+  }
+
+  /// Fetches a Seerr-only collection again, after a request, so its titles
+  /// show where each one now stands.
+  Future<void> reloadSeerrCollection() async {
+    final ref = TmdbItemRef.tryParse(itemId);
+    final id = int.tryParse(ref?.id ?? '');
+    if (ref?.kind != TmdbItemKind.collection || id == null) return;
+    try {
+      final repo = await GetIt.instance.getAsync<SeerrRepository>();
+      final collection = await repo.getCollectionDetails(id);
+      if (_isDisposed) return;
+      _seerrCollection = collection;
+      _missingCollectionItems = _seerrOnlyCollectionParts(collection);
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// A collection that's only in Seerr has nothing in the library, so every
+  /// part of it is missing.
+  List<AggregatedItem> _seerrOnlyCollectionParts(SeerrCollection collection) =>
+      seerrMissingCollectionItems(
+        parts: collection.parts.where(
+          (p) => p.mediaInfo?.status != SeerrMediaStatus.blocklisted,
+        ),
+        libraryTmdbIds: const {},
+        blockNsfw: GetIt.instance<SeerrPreferences>().blockNsfw,
+      );
+
+  Future<void> _loadSeerrPersonCredits() async {
+    final item = _item;
+    final personId = int.tryParse(item?.tmdbId ?? '');
+    if (item == null || personId == null) return;
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<PluginSyncService>() ||
+        !getIt<PluginSyncService>().seerrAvailable) {
+      return;
+    }
+    try {
+      final repo = await getIt.getAsync<SeerrRepository>();
+      await repo.ensureInitialized();
+      final credits = await loadSeerrPersonCredits(repo, personId);
+      if (_isDisposed || _item?.id != item.id) return;
+      _seerrCredits = credits;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[ItemDetailViewModel] Seerr person credits failed: $e');
+    }
+  }
+
+  Future<void> load({String? mediaSourceId}) =>
+      traceAsync('mf.detail.load', () => _load(mediaSourceId: mediaSourceId));
+
+  Future<void> _load({String? mediaSourceId}) async {
     _similarInitialLoadComplete = false;
     _state = ItemDetailState.loading;
+    _castLoadGeneration++;
+    _parentActors = const [];
     _collectionItems = const [];
     _missingCollectionItems = const [];
+    _parentCollectionsRequested = false;
+    _parentCollectionsLoad++;
     _parentCollections = const [];
     _flattenedIds = null;
     _customOrderIds = null;
@@ -826,15 +1364,40 @@ class ItemDetailViewModel extends ChangeNotifier {
     _collectionTotalCount = 0;
     _collectionHasMore = false;
     _collectionLoadingMore = false;
+    _collectionLoad++;
+    _collectionPageStalled = false;
     _playlistIndexBuilding = false;
+    _playlistFallbackTriggered = false;
+    _playlistSortRefreshing = false;
     _playlistFetchedCount = 0;
     _playlistHasMore = false;
     _playlistLoadingMore = false;
     _playlistItems = const [];
+    // Only the first load has a card behind it.
+    final card = _cardItem?.id == itemId ? _cardItem : null;
+    _cardItem = null;
+    final gate = GetIt.instance.isRegistered<BlockedContentGate>()
+        ? GetIt.instance<BlockedContentGate>()
+        : null;
+    // A person's page asks Seerr for their credits as soon as it's built, so a
+    // card copy would ask twice.
+    if (card != null &&
+        gate != null &&
+        card.type != 'Person' &&
+        _cardCopyIsDecided(card) &&
+        !gate.isBlockedNow(card)) {
+      _item = card;
+      _isCardCopy = true;
+      _state = ItemDetailState.ready;
+    }
     notifyListeners();
 
     try {
       final tmdbRef = TmdbItemRef.tryParse(itemId);
+      if (tmdbRef?.kind == TmdbItemKind.collection) {
+        await _loadSeerrCollection(tmdbRef!);
+        return;
+      }
       if (tmdbRef != null && tmdbRef.kind != TmdbItemKind.person) {
         await _loadSeerrOnly(tmdbRef);
         return;
@@ -856,6 +1419,7 @@ class ItemDetailViewModel extends ChangeNotifier {
           'ProfilePath': seerrPerson.profilePath,
           'PremiereDate': seerrPerson.birthday,
           'EndDate': seerrPerson.deathday,
+          'ProductionLocations': [?seerrPerson.placeOfBirth],
         };
 
         _item = AggregatedItem(
@@ -899,21 +1463,35 @@ class ItemDetailViewModel extends ChangeNotifier {
             );
           } catch (_) {}
         }
+      } else if (_isBookSeries && _libraryId != null) {
+        final series = await BookBrowseViewModel(
+          libraryId: _libraryId,
+          dataSource: GetIt.instance<RowDataSource>(),
+          client: _client,
+        ).loadSeries(itemId.substring('bookSeries:'.length));
+        if (series == null) {
+          throw Exception(currentAppLocalizations().seriesNotFound);
+        }
+        _seriesBooks = series.books;
+        _item = series.series;
       } else {
+        // Starts the series lookup an unrated episode needs alongside the item
+        // rather than after it. The check below then answers from its cache.
+        if (card != null && gate != null) unawaited(gate.isBlocked(card));
         final data = await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
-        final candidate = AggregatedItem(
-          id: itemId,
-          serverId: _serverId ?? _client.baseUrl,
-          rawData: data,
-        );
+        await _loadProgressVersion(data);
+        final candidate = _withVersionProgress(
+          AggregatedItem(
+            id: itemId,
+            serverId: _serverId ?? _client.baseUrl,
+            rawData: data,
+          ),
+        )!;
         // Checked before the item is published and before the secondary loads
         // fan out, so nothing downstream can read the title and nothing goes
         // off fetching episodes for a page that will never be shown. No gate
         // registered means a boot ordering this knows nothing about, and
         // refusing the screen outright would be worse than the gap.
-        final gate = GetIt.instance.isRegistered<BlockedContentGate>()
-            ? GetIt.instance<BlockedContentGate>()
-            : null;
         if (gate != null && await gate.isBlocked(candidate)) {
           _item = null;
           _state = ItemDetailState.blocked;
@@ -929,15 +1507,107 @@ class ItemDetailViewModel extends ChangeNotifier {
       _selectedSubtitleIndex = savedSubIndex == -2 ? null : savedSubIndex;
       final savedAudioIndex = prefs.getItemAudioStreamIndex(itemId);
       _selectedAudioIndex = savedAudioIndex == -2 ? null : savedAudioIndex;
+      _isCardCopy = false;
       _state = ItemDetailState.ready;
       notifyListeners();
 
-      _loadSecondary();
+      traceAsync('mf.detail.loadSecondary', _loadSecondary);
     } catch (e) {
       _error = e;
+      // The card was only standing in for the item, so a failed load drops it.
+      if (_isCardCopy) _item = null;
+      _isCardCopy = false;
       _state = ItemDetailState.error;
       notifyListeners();
     }
+  }
+
+  Future<void> _loadProgressVersion(Map<String, dynamic> data) async {
+    final picked = pickedMediaSourceId;
+    final version = await _progressVersionOf(data);
+    // Another version was picked meanwhile, and its own load sets the progress.
+    if (pickedMediaSourceId != picked) return;
+    _progressVersion = version;
+    pickedMediaSourceId ??= version?.id;
+  }
+
+  /// The version of [data] to take the progress from, or null when that's the
+  /// opened item itself. It's the picked version, or else the first one if
+  /// it's in progress, since the server lists that one first.
+  Future<AggregatedItem?> _progressVersionOf(Map<String, dynamic> data) async {
+    final picked = pickedMediaSourceId;
+    final sources = data['MediaSources'];
+    if (sources is! List || sources.length < 2) return null;
+    if (!_keepsProgressPerVersion) return null;
+    final id = picked ?? (sources.first as Map)['Id']?.toString();
+    if (id == null || id == itemId) return null;
+    Map<String, dynamic> version;
+    try {
+      version = await _client.itemsApi.getItem(id);
+    } catch (_) {
+      // Without its progress a picked version starts over, rather than from
+      // the opened one's position.
+      version = const {};
+    }
+    final item = AggregatedItem(
+      id: id,
+      serverId: _serverId ?? _client.baseUrl,
+      rawData: version,
+    );
+    return picked == null && (item.playbackPositionTicks ?? 0) <= 0
+        ? null
+        : item;
+  }
+
+  bool get _keepsProgressPerVersion {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<ServerRepository>() ||
+        !getIt.isRegistered<MediaServerClientFactory>()) {
+      return false;
+    }
+    final server = getIt<ServerRepository>().getServer(
+      getIt<MediaServerClientFactory>().serverIdOf(_client),
+    );
+    return FeatureDetector(
+      serverType: _client.serverType,
+      serverVersion: server?.version ?? '',
+    ).keepsProgressPerVersion;
+  }
+
+  /// [item] with the progress of [_progressVersion], and the length it's
+  /// measured against. The rest, like the heart, stays the opened item's own.
+  AggregatedItem? _withVersionProgress(AggregatedItem? item) {
+    final version = _progressVersion;
+    if (item == null || version == null) return item;
+    final own = item.rawData['UserData'];
+    final progress = version.rawData['UserData'];
+    final merged = <String, dynamic>{
+      if (own is Map) ...own.cast<String, dynamic>(),
+      for (final key in const [
+        'PlaybackPositionTicks',
+        'PlayedPercentage',
+        'LastPlayedDate',
+      ])
+        key: progress is Map ? progress[key] : null,
+    };
+    return AggregatedItem(
+      id: item.id,
+      serverId: item.serverId,
+      rawData: {
+        ...item.rawData,
+        'RunTimeTicks': ?version.rawData['RunTimeTicks'],
+        'UserData': merged,
+      },
+    );
+  }
+
+  // While any rating is blocked, only a card that carries its own rating is
+  // drawn. An unrated one may be rated on the full item or judged by its
+  // series, so it waits for that answer rather than flashing a title that's
+  // about to go.
+  static bool _cardCopyIsDecided(AggregatedItem card) {
+    final own = card.officialRating?.trim();
+    return !activeParentalFilter.isActive || (own != null && own.isNotEmpty);
   }
 
   static const _probedSourceTypes = {
@@ -1003,47 +1673,80 @@ class ItemDetailViewModel extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// Copies the series' audio and subtitle choice that Silo keeps into this
+  /// device's settings before anything plays.
+  Future<void> _syncSeriesTrackChoices() async {
+    final item = _item;
+    if (item == null) return;
+    final seriesId = item.type == 'Series' ? item.id : item.seriesId;
+    if (seriesId == null || seriesId.isEmpty) return;
+    final changed = await syncSeriesTrackChoices(
+      _client,
+      seriesId,
+      GetIt.instance<UserPreferences>(),
+    );
+    if (changed && !_isDisposed) notifyListeners();
+  }
+
   Future<void> _loadSecondary() async {
     final type = _item?.type;
     final futures = <Future>[];
-    unawaited(_loadProbedMediaSources());
+    // The loads that change which action buttons show or what they say, or
+    // add a line like the ratings to the page. Only quick ones belong here:
+    // parent collections stay out, since finding them can mean scanning every
+    // collection in the library.
+    final actionInputs = <Future>[];
+    Future<void> forActions(Future<void> load) {
+      actionInputs.add(load);
+      return load;
+    }
+
+    unawaited(forActions(_loadProbedMediaSources()));
     // Deliberately outside the Future.wait below, so a slow Seerr server never
     // holds up library content that is already here.
-    unawaited(_loadSeerrOverlay());
+    unawaited(forActions(_loadSeerrOverlay()));
+    unawaited(forActions(_loadSiloIssueStatus()));
     if (type == 'Person') {
       futures.add(_loadFilmography());
-      futures.add(_loadPersonAccounts());
+      futures.add(forActions(_loadPersonAccounts()));
+      // Not awaited, so a slow Seerr server never holds the library's titles.
+      unawaited(_loadSeerrPersonCredits());
     } else if (type == 'Series') {
       unawaited(_loadReviews());
-      futures.add(_loadRatings());
-      futures.add(_loadSeasons());
-      futures.add(_loadNextUp());
+      unawaited(_syncSeriesTrackChoices());
+      futures.add(forActions(_loadRatings()));
+      futures.add(forActions(_loadSeasons()));
+      futures.add(forActions(_loadNextUp()));
       futures.add(_loadSimilar());
-      futures.add(_loadFeatures());
-      futures.add(_loadParentCollection());
-      unawaited(_loadUpcomingEpisode());
+      futures.add(forActions(_loadFeatures()));
+      unawaited(forActions(_loadUpcomingEpisode()));
     } else if (type == 'Season') {
-      futures.add(_loadRatings());
-      futures.add(_loadEpisodes());
-      futures.add(_loadFeatures());
-    } else if (type == 'Episode') {
-      futures.add(_loadRatings());
-      futures.add(_loadEpisodes());
+      unawaited(_syncSeriesTrackChoices());
+      futures.add(forActions(_loadRatings()));
+      futures.add(forActions(_loadEpisodes()));
+      futures.add(_loadSeasonCast());
       futures.add(_loadSimilar());
-      futures.add(_loadFeatures());
+      futures.add(forActions(_loadFeatures()));
+    } else if (type == 'Episode') {
+      unawaited(_syncSeriesTrackChoices());
+      futures.add(forActions(_loadRatings()));
+      futures.add(_loadEpisodes());
+      futures.add(_loadParentCast());
+      futures.add(_loadSimilar());
+      futures.add(forActions(_loadFeatures()));
     } else if (type == 'MusicArtist') {
-      futures.add(_loadAlbums());
-      futures.add(_loadTracks(artistId: itemId));
+      futures.add(forActions(_loadAlbums()));
+      futures.add(forActions(_loadTracks(artistId: itemId)));
       futures.add(_loadSimilar());
     } else if (type == 'MusicAlbum' || type == 'Playlist') {
-      futures.add(_loadTracks());
+      futures.add(forActions(_loadTracks()));
     } else if (type == 'AudioBook') {
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(_loadSimilar());
     } else if (type == 'Audio') {
       futures.add(_loadLyrics());
     } else if (type == 'BoxSet') {
-      futures.add(_loadCollectionItems());
+      futures.add(forActions(_loadCollectionItems()));
       // Deliberately not awaited, so a slow Seerr server never holds the
       // collection's own members back.
       unawaited(_loadBoxSetSeerrItems());
@@ -1052,25 +1755,38 @@ class ItemDetailViewModel extends ChangeNotifier {
         type == 'Movie' ||
         type == 'Trailer' ||
         type == 'Video') {
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(_loadSimilar());
-      futures.add(_loadFeatures());
-      if (type != 'MusicVideo') {
-        futures.add(_loadParentCollection());
-      }
+      futures.add(forActions(_loadFeatures()));
       if (type == 'Movie') unawaited(_loadReviews());
     } else {
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(_loadSimilar());
     }
+    unawaited(_settleActions(actionInputs));
     await Future.wait(futures);
+  }
+
+  Future<void> _settleActions(List<Future> inputs) async {
+    if (!_actionsSettled) {
+      // Each input swallows its own error: Future.wait gives up on the first
+      // one, which would show the row before the slower inputs are back.
+      try {
+        await Future.wait(
+          inputs.map((f) => f.catchError((_) {})),
+        ).timeout(actionsWaitCap);
+      } catch (_) {}
+    }
+    if (_isDisposed || _actionsSettled) return;
+    _actionsSettled = true;
+    notifyListeners();
   }
 
   Future<void> _loadSeasons() async {
     try {
       final data = await _client.itemsApi.getSeasons(
         itemId,
-        fields: 'ChildCount,UserData',
+        fields: 'ChildCount,UserData,SpecialFeatureCount',
       );
       final items = (data['Items'] as List?) ?? [];
       _seasons = _mapItems(items, fallbackRating: _item?.officialRating);
@@ -1079,6 +1795,55 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seasonsLoaded = true;
       notifyListeners();
     }
+    // A season picked before the seasons arrived has its extras looked up now.
+    if (_pickedSeason != null) unawaited(_loadPickedSeasonExtras());
+  }
+
+  /// The season a show's page with no season picker goes by: the one up
+  /// next, else the first that isn't Specials.
+  int? get nextUpSeason {
+    final numbers = [for (final s in _seasons) ?s.indexNumber]..sort();
+    if (numbers.isEmpty) return null;
+    final next = _nextUp?.parentIndexNumber;
+    if (numbers.contains(next)) return next;
+    return numbers.firstWhere((n) => n > 0, orElse: () => numbers.first);
+  }
+
+  /// The season a show's page has picked, by number. Safe to call while
+  /// building, since the lookup waits until the frame is done.
+  void pickSeason(int? number) {
+    if (_item?.type != 'Series' || number == _pickedSeason) return;
+    _pickedSeason = number;
+    // The last season's extras go now rather than when this one's land.
+    final season = _seasons.where((s) => s.indexNumber == number).firstOrNull;
+    final shown = _pickedSeasonExtras;
+    _pickedSeasonExtras = _seasonExtras[season?.id] ?? const [];
+    if (!identical(shown, _pickedSeasonExtras)) {
+      scheduleMicrotask(notifyListeners);
+    }
+    scheduleMicrotask(_loadPickedSeasonExtras);
+  }
+
+  /// Asks only for a season the server says has extras, and each one once.
+  Future<void> _loadPickedSeasonExtras() async {
+    final number = _pickedSeason;
+    final season = _seasons.where((s) => s.indexNumber == number).firstOrNull;
+    var extras = const <AggregatedItem>[];
+    if (season != null &&
+        ((season.rawData['SpecialFeatureCount'] as num?) ?? 0) > 0) {
+      extras = _seasonExtras[season.id] ?? const [];
+      if (!_seasonExtras.containsKey(season.id)) {
+        try {
+          final items = await _client.itemsApi.getSpecialFeatures(season.id);
+          extras = _mapItems(items)..sort(compareFeatures);
+          _seasonExtras[season.id] = extras;
+        } catch (_) {}
+      }
+    }
+    if (number != _pickedSeason) return;
+    if (extras.isEmpty && _pickedSeasonExtras.isEmpty) return;
+    _pickedSeasonExtras = extras;
+    notifyListeners();
   }
 
   Future<void> _loadEpisodes() async {
@@ -1132,11 +1897,13 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// and the Spotlight More Episodes modal. No-op once already loaded.
   Future<void> loadAllSeriesEpisodes() async {
     final item = _item;
-    if (item == null) return;
+    // A show only in Seerr goes by its TMDB id, which the server doesn't know.
+    if (item == null || _isSeerrOnly) return;
     final seriesId = item.type == 'Series' ? itemId : item.seriesId;
     if (seriesId == null || seriesId.isEmpty) return;
     if (_seriesEpisodesRequested) return;
     _seriesEpisodesRequested = true;
+    _seriesEpisodesFailed = false;
     try {
       final data = await _client.itemsApi.getEpisodes(
         seriesId,
@@ -1154,6 +1921,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       // build, so the next rebuild gets another go, and notifying here would
       // turn that into a loop against a server that is down.
       _seriesEpisodesRequested = false;
+      _seriesEpisodesFailed = true;
     }
   }
 
@@ -1163,8 +1931,44 @@ class ItemDetailViewModel extends ChangeNotifier {
     return loadAllSeriesEpisodes();
   }
 
+  int _castLoadGeneration = 0;
+  List<Map<String, dynamic>> _parentActors = const [];
+  List<Map<String, dynamic>> get parentActors => _parentActors;
+
+  Future<void> _loadParentCast() async {
+    final item = _item;
+    if (item == null) return;
+    final generation = ++_castLoadGeneration;
+    final actors = await resolveParentCast(
+      client: _client,
+      seasonId: item.seasonId,
+      seriesId: item.seriesId,
+    );
+    if (_isDisposed || generation != _castLoadGeneration || actors.isEmpty) return;
+    _parentActors = actors;
+    notifyListeners();
+  }
+
+  Future<void> _loadSeasonCast() async {
+    final item = _item;
+    if (item == null) return;
+    final hasActors = item.people.any((p) {
+      final t = p['Type'] as String?;
+      return t == 'Actor' || t == 'GuestStar';
+    });
+    if (hasActors) return;
+    final generation = ++_castLoadGeneration;
+    final actors = await resolveParentCast(
+      client: _client,
+      seriesId: item.seriesId,
+    );
+    if (_isDisposed || generation != _castLoadGeneration || actors.isEmpty) return;
+    _parentActors = actors;
+    notifyListeners();
+  }
+
   Future<void> _loadNextUp() async {
-    final previousId = _nextUp?.id;
+    final request = ++_nextUpRequest;
     AggregatedItem? nextUp;
     try {
       final data = await _client.itemsApi.getNextUp(
@@ -1184,8 +1988,13 @@ class ItemDetailViewModel extends ChangeNotifier {
           nextUp = candidate;
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      // A failed refresh keeps the Next Up already shown.
+      return;
+    }
 
+    if (_isDisposed || request != _nextUpRequest) return;
+    final previousId = _nextUp?.id;
     _nextUp = nextUp;
     if (previousId != _nextUp?.id) {
       notifyListeners();
@@ -1214,14 +2023,15 @@ class ItemDetailViewModel extends ChangeNotifier {
     try {
       final data = await _client.itemsApi.getItems(
         artistIds: [itemId],
-        includeItemTypes: ['MusicAlbum'],
+        // An author's audiobooks are filed under an artist too.
+        includeItemTypes: ['MusicAlbum', 'AudioBook'],
         sortBy: 'ProductionYear,SortName',
         sortOrder: 'Descending',
         recursive: true,
-        fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
+        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,Path',
       );
       final items = (data['Items'] as List?) ?? [];
-      _albums = _mapItems(items);
+      _albums = oneCardPerBook(_mapItems(items));
       notifyListeners();
     } catch (_) {}
   }
@@ -1233,7 +2043,7 @@ class ItemDetailViewModel extends ChangeNotifier {
           : artistId != null
           ? await _client.itemsApi.getItems(
               artistIds: [artistId],
-              includeItemTypes: ['Audio'],
+              includeItemTypes: ['Audio', 'AudioBook'],
               sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
               recursive: true,
               fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
@@ -1374,15 +2184,22 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> setCollectionSort(CollectionSortOption option) async {
     if (_collectionSort == option) return;
     _collectionSort = option;
-    // A saved order arrives ready to use, so the scan is only worth paying for
-    // when the sort actually needs the keys.
-    if (option != CollectionSortOption.custom) {
-      await _ensurePlaylistIndexEntries();
-    }
-    _rebuildFlattenedIds();
-    _resetPlaylistPaging();
+    _playlistSortRefreshing = true;
     notifyListeners();
-    await loadMorePlaylistItems();
+    try {
+      // A saved order arrives ready to use, so the scan is only worth paying for
+      // when the sort actually needs the keys.
+      if (option != CollectionSortOption.custom) {
+        await _ensurePlaylistIndexEntries();
+      }
+      _rebuildFlattenedIds();
+      _resetPlaylistPaging();
+      notifyListeners();
+      await loadMorePlaylistItems();
+    } finally {
+      _playlistSortRefreshing = false;
+      notifyListeners();
+    }
   }
 
   /// Points [_flattenedIds] at the active sort. Every option lands here, so the
@@ -1412,7 +2229,11 @@ class ItemDetailViewModel extends ChangeNotifier {
       case CollectionSortOption.server || CollectionSortOption.custom:
         break;
     }
-    _flattenedIds = sorted.map((e) => e.id).toList();
+    final seenIds = <String>{};
+    _flattenedIds = [
+      for (final e in sorted)
+        if (seenIds.add(e.id)) e.id,
+    ];
   }
 
   /// Drops the loaded pages so the next fetch starts at the head of the index.
@@ -1449,7 +2270,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     try {
       final syncService = GetIt.instance<PluginSyncService>();
       final order = _customOrderIds;
-      if (syncService.pluginAvailable && order != null) {
+      if (syncService.collectionOrderSupported(_client) && order != null) {
         // The whole order goes up, otherwise the server forgets where the items
         // that haven't been paged in yet belong.
         await syncService.saveCustomCollectionOrder(_client, itemId, order);
@@ -1528,7 +2349,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       await _client.itemsApi.removeFromCollection(itemId, [item.id]);
       final syncService = GetIt.instance<PluginSyncService>();
       final order = _customOrderIds;
-      if (syncService.pluginAvailable && order != null) {
+      if (syncService.collectionOrderSupported(_client) && order != null) {
         await syncService.saveCustomCollectionOrder(_client, itemId, order);
       }
     } catch (_) {
@@ -1559,6 +2380,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// [_collectionItems]; playlist content is managed by [_buildPlaylistIndex]
   /// and [_fetchPlaylistPage].
   Future<void> _fetchCollectionPage() async {
+    final load = _collectionLoad;
     // Deliberately not recursive and not filtered by type. The server returns
     // exactly the collection's own members this way, episodes included, where
     // a recursive read either drags in every episode of a member series or,
@@ -1569,6 +2391,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       limit: _collectionPageSize,
       fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
     );
+    if (_isDisposed || load != _collectionLoad) return;
     final newItems = _mapItems((data['Items'] as List?) ?? []);
     final total = data['TotalRecordCount'] as int?;
     if (total != null) _collectionTotalCount = total;
@@ -1579,8 +2402,20 @@ class ItemDetailViewModel extends ChangeNotifier {
         ? _collectionFetchedCount < _collectionTotalCount
         : newItems.length == _collectionPageSize;
     _collectionItems = [..._collectionItems, ...newItems];
+    if ((_playlistIndexEntries == null || _playlistIndexEntries!.isEmpty) &&
+        !_playlistIndexBuilding &&
+        !_playlistFallbackTriggered) {
+      _playlistFallbackTriggered = true;
+      _buildPlaylistIndex();
+    }
     notifyListeners();
   }
+
+  /// Whether a collection's page slots in the titles the library lacks. A
+  /// collection that's only in Seerr is nothing but those, so it shows them
+  /// whatever the setting says.
+  bool showsMissingCollectionItems(UserPreferences prefs) =>
+      _isSeerrOnly || prefs.get(UserPreferences.seerrShowMissingCollectionItems);
 
   bool get _showMissingCollectionItems =>
       GetIt.instance<UserPreferences>().get(
@@ -1634,11 +2469,13 @@ class ItemDetailViewModel extends ChangeNotifier {
       final repo = await GetIt.instance.getAsync<SeerrRepository>();
       await repo.ensureInitialized();
       for (final collection in collections) {
+        if (!_isParentCollectionsLoadCurrent(load)) return;
         final collectionId = await _resolveSeerrCollectionId(
           repo,
           boxSetTmdbId: collection.boxSetItem.tmdbId,
           members: collection.items,
         );
+        if (!_isParentCollectionsLoadCurrent(load)) return;
         if (collectionId == null) continue;
         final missing = await _fetchMissingCollectionItems(
           repo,
@@ -1646,7 +2483,7 @@ class ItemDetailViewModel extends ChangeNotifier {
           collection.items,
         );
         if (missing.isEmpty) continue;
-        if (_isDisposed || load != _parentCollectionsLoad) return;
+        if (!_isParentCollectionsLoadCurrent(load)) return;
         _parentCollections = [
           for (final current in _parentCollections)
             current.id == collection.id
@@ -1716,10 +2553,9 @@ class ItemDetailViewModel extends ChangeNotifier {
     final overlap = collection.parts
         .where((part) => memberTmdbIds.contains(part.id.toString()))
         .length;
-    // One match is enough for a single-film set, two otherwise. Nothing
-    // matching means this collection describes something else entirely.
-    if (overlap == 0) return const [];
-    if (movieCount > 1 && overlap < 2) return const [];
+    if (!seerrCollectionFits(overlap: overlap, movieCount: movieCount)) {
+      return const [];
+    }
     return seerrMissingCollectionItems(
       parts: collection.parts,
       libraryTmdbIds: memberTmdbIds,
@@ -1734,11 +2570,10 @@ class ItemDetailViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // A saved order already lists movie and episode ids in story order, so it
-      // can stand in for the index and skip enumerating the collection. The
-      // entries only get built if the user later picks a different sort.
+      // A saved order still needs the scan to find members added since it was
+      // saved. They go on the end in release order so they aren't lost.
       final syncService = GetIt.instance<PluginSyncService>();
-      if (syncService.pluginAvailable) {
+      if (syncService.collectionOrderSupported(_client)) {
         try {
           final customOrder = await syncService.fetchCustomCollectionOrder(
             _client,
@@ -1746,7 +2581,18 @@ class ItemDetailViewModel extends ChangeNotifier {
           );
           if (customOrder != null && customOrder.isNotEmpty) {
             _customOrderIds = customOrder;
-            _flattenedIds = List<String>.from(customOrder);
+            await _ensurePlaylistIndexEntries();
+            final customSet = customOrder.toSet();
+            final remaining = (_playlistIndexEntries ?? [])
+                .where((e) => !customSet.contains(e.id))
+                .toList()
+              ..sort(_PlaylistItemIndexEntry.compareReleaseAscending);
+            final seenIds = <String>{};
+            _flattenedIds = [
+              for (final id in [...customOrder, ...remaining.map((e) => e.id)])
+                if (seenIds.add(id)) id,
+            ];
+            _customOrderIds = _flattenedIds;
             _collectionSort = CollectionSortOption.custom;
           }
         } catch (_) {}
@@ -1823,7 +2669,13 @@ class ItemDetailViewModel extends ChangeNotifier {
             item,
       ];
 
-      _playlistIndexEntries = flat
+      final seenIds = <String>{};
+      final uniqueFlat = [
+        for (final item in flat)
+          if (seenIds.add(item.id)) item,
+      ];
+
+      _playlistIndexEntries = uniqueFlat
           .map(
             (i) => _PlaylistItemIndexEntry(
               id: i.id,
@@ -1834,6 +2686,22 @@ class ItemDetailViewModel extends ChangeNotifier {
           )
           .toList();
     } catch (_) {}
+    if (_playlistIndexEntries == null || _playlistIndexEntries!.isEmpty) {
+      if (_collectionItems.isNotEmpty) {
+        final seenIds = <String>{};
+        _playlistIndexEntries = _collectionItems
+            .where((i) => _playableTypes.contains(i.type) && seenIds.add(i.id))
+            .map(
+              (i) => _PlaylistItemIndexEntry(
+                id: i.id,
+                name: i.name,
+                premiereDate: i.premiereDate,
+                productionYear: i.productionYear,
+              ),
+            )
+            .toList();
+      }
+    }
   }
 
   /// Reads the next run of ids into [_playlistItems].
@@ -1895,14 +2763,32 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Called by the UI scroll listener to load the next grid page.
   Future<void> loadMoreCollectionItems() async {
-    if (_collectionLoadingMore || !_collectionHasMore) return;
+    if (_isDisposed || _collectionLoadingMore || !_collectionHasMore) return;
+    final load = _collectionLoad;
+    final before = _collectionFetchedCount;
     _collectionLoadingMore = true;
     notifyListeners();
     try {
       await _fetchCollectionPage();
     } catch (_) {}
+    if (_isDisposed || load != _collectionLoad) return;
+    _collectionPageStalled = _collectionFetchedCount == before;
     _collectionLoadingMore = false;
     notifyListeners();
+  }
+
+  /// A failed or empty page leaves the loaded cards available to browse.
+  /// Only an explicit request for more can retry that page.
+  bool get collectionPagesPending => _collectionHasMore && !_collectionPageStalled;
+
+  Future<void> loadAllCollectionItems() async {
+    final load = _collectionLoad;
+    while (load == _collectionLoad &&
+        collectionPagesPending &&
+        !_collectionLoadingMore &&
+        !_isDisposed) {
+      await loadMoreCollectionItems();
+    }
   }
 
   /// Called by the UI scroll listener to load the next playlist page.
@@ -2012,41 +2898,45 @@ class ItemDetailViewModel extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> _loadParentCollection() async {
+  bool _isParentCollectionsLoadCurrent(int load) =>
+      !_isDisposed && load == _parentCollectionsLoad;
+
+  /// Loads membership only for a detail layout that draws the collections row.
+  /// The scan can run to hundreds of requests, so it yields to the page's own.
+  Future<void> loadParentCollections() =>
+      runAsBackgroundRequests(_loadParentCollections);
+
+  Future<void> _loadParentCollections() async {
     final item = _item;
-    if (item == null) {
-      _parentCollections = const [];
-      notifyListeners();
+    // Waits for the full item, so the card copy doesn't start a scan that
+    // competes with getItem.
+    if (_isDisposed ||
+        _state != ItemDetailState.ready ||
+        _isCardCopy ||
+        _parentCollectionsRequested ||
+        item == null ||
+        isSeerrOnly ||
+        !const {'Series', 'Movie', 'Trailer', 'Video'}.contains(item.type)) {
       return;
     }
+    _parentCollectionsRequested = true;
+    final load = _parentCollectionsLoad;
 
     try {
-      final Map<String, ({String name, Map<String, dynamic> rawData})> boxSetInfo = {};
-      final ancestors = await _client.itemsApi.getAncestors(item.id);
-      for (final ancestor in ancestors) {
-        if (ancestor['Type'] == 'BoxSet') {
-          final boxSetId = ancestor['Id']?.toString();
-          final name = ancestor['Name']?.toString();
-          if (boxSetId != null && boxSetId.isNotEmpty && name != null) {
-            final isMember = await _boxSetContainsItem(boxSetId, item.id);
-            if (isMember && !boxSetInfo.containsKey(boxSetId)) {
-              boxSetInfo[boxSetId] = (
-                name: name,
-                rawData: Map<String, dynamic>.from(ancestor),
-              );
-            }
-          }
-        }
-      }
-
-      final scannedCollections = await _findParentCollectionsByScanningBoxSets(item.id);
-      boxSetInfo.addAll(scannedCollections);
-
-      if (boxSetInfo.isEmpty) {
-        _parentCollections = const [];
-        notifyListeners();
-        return;
-      }
+      final (linked, folders) = await (
+        _findParentCollectionsOnServer(item.id).catchError(
+          (_) => <String, ({String name, Map<String, dynamic> rawData})>{},
+        ),
+        _findParentCollectionsByAncestors(item.id, load),
+      ).wait;
+      if (!_isParentCollectionsLoadCurrent(load) || folders == null) return;
+      final boxSetInfo = {
+        ...folders,
+        ...linked ??
+            await _findParentCollectionsByScanningBoxSets(item.id, load),
+      };
+      if (!_isParentCollectionsLoadCurrent(load)) return;
+      if (boxSetInfo.isEmpty) return;
 
       // Keep collections in a stable order so the rows don't shuffle around
       // between opens.
@@ -2083,15 +2973,71 @@ class ItemDetailViewModel extends ChangeNotifier {
         }());
       }
       await Future.wait(fetchFutures);
+      if (!_isParentCollectionsLoadCurrent(load)) return;
 
       final collections = ordered.whereType<ParentCollection>().toList();
 
       _parentCollections = collections;
 
       notifyListeners();
-      final load = ++_parentCollectionsLoad;
       unawaited(_loadMissingParentCollectionItems(collections, load));
     } catch (_) {}
+  }
+
+  /// The item's collections from the server, or null where it can't list them.
+  Future<Map<String, ({String name, Map<String, dynamic> rawData})>?>
+  _findParentCollectionsOnServer(String itemId) async {
+    final api = _client.itemsApi;
+    if (api is! ItemCollectionsApi) return null;
+    final serverId = _serverId;
+    final server =
+        serverId != null && GetIt.instance.isRegistered<ServerRepository>()
+        ? GetIt.instance<ServerRepository>().getServer(serverId)
+        : null;
+    if (server != null &&
+        !FeatureDetector(
+          serverType: server.serverType,
+          serverVersion: server.version,
+        ).supportsItemCollections) {
+      return null;
+    }
+    final collections = await (api as ItemCollectionsApi).getItemCollections(
+      itemId,
+      fields: 'BasicSyncInfo,PrimaryImageAspectRatio,ImageTags,ProviderIds',
+    );
+    if (collections == null) return null;
+    return {
+      for (final collection in collections)
+        if (collection['IsSmart'] != true)
+          if (collection['Id']?.toString() case final id? when id.isNotEmpty)
+            id: (name: collection['Name']?.toString() ?? '', rawData: collection),
+    };
+  }
+
+  /// Collections the item sits in as a folder, such as a `[boxset]` folder.
+  Future<Map<String, ({String name, Map<String, dynamic> rawData})>?>
+  _findParentCollectionsByAncestors(String itemId, int load) async {
+    final Map<String, ({String name, Map<String, dynamic> rawData})> boxSetInfo = {};
+    final ancestors = await _client.itemsApi.getAncestors(itemId);
+    if (!_isParentCollectionsLoadCurrent(load)) return null;
+    for (final ancestor in ancestors) {
+      if (ancestor['Type'] == 'BoxSet' && ancestor['IsSmart'] != true) {
+        final boxSetId = ancestor['Id']?.toString();
+        final name = ancestor['Name']?.toString();
+        if (boxSetId != null && boxSetId.isNotEmpty && name != null) {
+          final isMember = await _boxSetContainsItem(boxSetId, itemId);
+          if (!_isParentCollectionsLoadCurrent(load)) return null;
+          if (isMember && !boxSetInfo.containsKey(boxSetId)) {
+            boxSetInfo[boxSetId] = (
+              name: name,
+              rawData: Map<String, dynamic>.from(ancestor),
+            );
+          }
+        }
+      }
+    }
+
+    return boxSetInfo;
   }
 
   Future<bool> _boxSetContainsItem(String boxSetId, String itemId) async {
@@ -2113,13 +3059,14 @@ class ItemDetailViewModel extends ChangeNotifier {
     }
   }
 
-  Future<Map<String, ({String name, Map<String, dynamic> rawData})>> _findParentCollectionsByScanningBoxSets(String itemId) async {
+  Future<Map<String, ({String name, Map<String, dynamic> rawData})>>
+  _findParentCollectionsByScanningBoxSets(String itemId, int load) async {
     final Map<String, ({String name, Map<String, dynamic> rawData})> result = {};
     try {
       const pageSize = 200;
       var startIndex = 0;
 
-      while (true) {
+      while (_isParentCollectionsLoadCurrent(load)) {
         final data = await _client.itemsApi.getItems(
           includeItemTypes: ['BoxSet'],
           recursive: true,
@@ -2129,6 +3076,7 @@ class ItemDetailViewModel extends ChangeNotifier {
           limit: pageSize,
           enableTotalRecordCount: true,
         );
+        if (!_isParentCollectionsLoadCurrent(load)) break;
         final boxSets = (data['Items'] as List?) ?? const [];
         if (boxSets.isEmpty) {
           break;
@@ -2137,6 +3085,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         final candidates = <({String id, String name, Map<String, dynamic> rawData})>[];
         for (final raw in boxSets.whereType<Map>()) {
           final boxSet = raw.cast<String, dynamic>();
+          if (boxSet['IsSmart'] == true) continue;
           final boxSetId = boxSet['Id']?.toString();
           final boxSetName = boxSet['Name']?.toString();
           if (boxSetId == null || boxSetId.isEmpty || boxSetName == null) {
@@ -2145,10 +3094,10 @@ class ItemDetailViewModel extends ChangeNotifier {
           candidates.add((id: boxSetId, name: boxSetName, rawData: boxSet));
         }
 
-        // Cap how many membership lookups run at once so a large library
-        // doesn't fire a whole page of requests in one burst.
-        const maxConcurrent = 12;
+        // Leave room in the request queue for the page's other data.
+        const maxConcurrent = 3;
         for (var i = 0; i < candidates.length; i += maxConcurrent) {
+          if (!_isParentCollectionsLoadCurrent(load)) break;
           final batch = candidates.skip(i).take(maxConcurrent);
           await Future.wait(batch.map((candidate) async {
             final membership = await _client.itemsApi.getItems(
@@ -2219,9 +3168,11 @@ class ItemDetailViewModel extends ChangeNotifier {
     final parts = _loadAdditionalParts();
     try {
       final items = await _client.itemsApi.getSpecialFeatures(itemId);
+      final mapped = _mapItems(items).where((item) => item.id != itemId).toList()
+        ..sort(compareFeatures);
       _features = [
         ...await parts,
-        ..._mapItems(items).where((item) => item.id != itemId),
+        ...mapped,
       ];
       notifyListeners();
     } catch (_) {
@@ -2259,7 +3210,9 @@ class ItemDetailViewModel extends ChangeNotifier {
         sortOrder: 'Descending',
         recursive: true,
         limit: 100,
-        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+        // Overview for the guest episode cards, which have no hero to say it.
+        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People,Overview',
+        enableTotalRecordCount: false,
       );
       final items = (data['Items'] as List?) ?? [];
       // The cards don't know whose page they're on, so each title carries
@@ -2319,66 +3272,68 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   Future<void> _loadSimilar() async {
     try {
-      final item = _item;
+      var item = _item;
+      // A season has no likeness of its own, so it takes its show's.
+      final seriesId = item?.type == 'Season' ? item?.seriesId : null;
+      if (seriesId != null) {
+        try {
+          item = AggregatedItem(
+            id: seriesId,
+            serverId: _serverId ?? _client.baseUrl,
+            rawData: await _client.itemsApi.getItem(seriesId),
+          );
+        } catch (_) {}
+      }
+      final similarId = seriesId ?? itemId;
       if (item != null && (item.type == 'Movie' || item.type == 'Series')) {
         try {
           final prefs = GetIt.instance<UserPreferences>();
-          final sourceSetting = prefs.effectiveRecommendationSystemSource;
+          final sourceSetting = similarItemsSource(
+            setting: prefs.get(UserPreferences.recommendationSystemSource),
+            kidsMode: prefs.get(UserPreferences.kidsModeEnabled),
+            serverType: _client.serverType,
+          );
 
           if (sourceSetting == RecommendationSystemSource.server) {
-            final data = await _client.itemsApi.getSimilarItems(
-              itemId,
-              limit: _similarLimit,
-              bypass: 'moonfin',
-            );
-            final items = (data['Items'] as List?) ?? [];
-            _similar = _mapItems(items);
+            _similar = await _serverSimilar(similarId);
             _similarSource = SimilarSource.jellyfin;
             return;
           }
 
-          final isLocal = sourceSetting == RecommendationSystemSource.local;
-
-          // Auto-detect server recommendations via Moonbase if "Moonfin Recommends" is selected
-          // and Moonbase announces recommendationsSupported.
-          if (isLocal && GetIt.instance.isRegistered<PluginSyncService>()) {
-            final pluginSync = GetIt.instance<PluginSyncService>();
-            if (pluginSync.recommendationsSupported) {
-              try {
-                final data = await pluginSync.fetchSimilarItems(
-                  _client,
-                  itemId,
-                  limit: _similarLimit,
-                );
-                final items = (data?['Items'] as List?) ?? [];
-                if (items.isNotEmpty) {
-                  _similar = _mapItems(items);
-                  _similarSource = SimilarSource.moonfin;
-                  return;
-                }
-              } catch (e) {
-                debugPrint('[ItemDetailViewModel] Moonbase server recommendation failed, falling back to local: $e');
-              }
+          if (sourceSetting == RecommendationSystemSource.hybrid) {
+            final picks = await Future.wait([
+              _serverSimilar(similarId).catchError((_) => <AggregatedItem>[]),
+              _moonfinSimilar(item).catchError((_) => <AggregatedItem>[]),
+            ]);
+            final merged = mergeRecommendations(picks[0], picks[1], _similarLimit);
+            if (merged.isNotEmpty) {
+              _similar = merged;
+              _similarSource = SimilarSource.moonfin;
+              return;
             }
-          }
-
-          final serverId = _serverId ?? _client.baseUrl;
-          final dataSource = GetIt.instance<RowDataSource>();
-
-          final recommended = await dataSource.getRecommendations(
-            serverId: serverId,
-            baseItem: item,
-            isLocal: isLocal,
-            limit: _similarLimit,
-            includeWatched: true,
-          );
-          // Only short-circuit when we actually have results. An empty list (e.g.
-          // the online source without Seerr configured, or no local matches)
-          // falls through to Jellyfin's similar-items below.
-          if (recommended.isNotEmpty) {
-            _similar = recommended;
-            _similarSource = isLocal ? SimilarSource.moonfin : SimilarSource.tmdb;
-            return;
+          } else if (sourceSetting == RecommendationSystemSource.local) {
+            final recommended = await _moonfinSimilar(item);
+            if (recommended.isNotEmpty) {
+              _similar = recommended;
+              _similarSource = SimilarSource.moonfin;
+              return;
+            }
+          } else {
+            final recommended = await GetIt.instance<RowDataSource>()
+                .getRecommendations(
+                  serverId: _serverId ?? _client.baseUrl,
+                  baseItem: item,
+                  isLocal: false,
+                  limit: _similarLimit,
+                  includeWatched: true,
+                );
+            // An empty list, such as the online source without Seerr set up,
+            // falls through to the server's similar items below.
+            if (recommended.isNotEmpty) {
+              _similar = recommended;
+              _similarSource = SimilarSource.tmdb;
+              return;
+            }
           }
         } catch (e) {
           debugPrint('[ItemDetailViewModel] Custom recommendation system failed: $e');
@@ -2386,7 +3341,10 @@ class ItemDetailViewModel extends ChangeNotifier {
       }
 
       try {
-        final data = await _client.itemsApi.getSimilarItems(itemId, limit: _similarLimit);
+        final data = await _client.itemsApi.getSimilarItems(
+          similarId,
+          limit: _similarLimit,
+        );
         final items = (data['Items'] as List?) ?? [];
         _similar = _mapItems(items);
         _similarSource = SimilarSource.jellyfin;
@@ -2395,6 +3353,44 @@ class ItemDetailViewModel extends ChangeNotifier {
       _similarInitialLoadComplete = true;
       notifyListeners();
     }
+  }
+
+  /// The server's own similar items, without Moonfin's plugin standing in.
+  Future<List<AggregatedItem>> _serverSimilar(String id) async {
+    final data = await _client.itemsApi.getSimilarItems(
+      id,
+      limit: _similarLimit,
+      bypass: 'moonfin',
+    );
+    return _mapItems((data['Items'] as List?) ?? []);
+  }
+
+  /// Moonfin Recommends: Moonbase scores the library when it says it can, and
+  /// otherwise this device does.
+  Future<List<AggregatedItem>> _moonfinSimilar(AggregatedItem item) async {
+    if (GetIt.instance.isRegistered<PluginSyncService>()) {
+      final pluginSync = GetIt.instance<PluginSyncService>();
+      if (pluginSync.recommendationsSupported) {
+        try {
+          final data = await pluginSync.fetchSimilarItems(
+            _client,
+            item.id,
+            limit: _similarLimit,
+          );
+          final items = (data?['Items'] as List?) ?? [];
+          if (items.isNotEmpty) return _mapItems(items);
+        } catch (e) {
+          debugPrint('[ItemDetailViewModel] Moonbase server recommendation failed, falling back to local: $e');
+        }
+      }
+    }
+    return GetIt.instance<RowDataSource>().getRecommendations(
+      serverId: _serverId ?? _client.baseUrl,
+      baseItem: item,
+      isLocal: true,
+      limit: _similarLimit,
+      includeWatched: true,
+    );
   }
 
   Future<void> _loadRatings() async {
@@ -2476,12 +3472,12 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> toggleFavorite() async {
-    final item = _item;
+    final item = seriesFeaturedBook ?? _item;
     if (item == null) return;
     final newState = !item.isFavorite;
     _applyOptimisticUpdate({'IsFavorite': newState});
     try {
-      await _mutations.setFavorite(itemId, isFavorite: newState);
+      await _mutations.setFavorite(_mutationId, isFavorite: newState);
       await _reload();
     } catch (_) {
       _applyOptimisticUpdate({'IsFavorite': !newState});
@@ -2489,13 +3485,21 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> togglePlayed() async {
-    final item = _item;
+    final item = seriesFeaturedBook ?? _item;
     if (item == null) return;
     final newState = !item.isPlayed;
     _applyOptimisticUpdate({'Played': newState});
     try {
-      await _mutations.setPlayed(itemId, isPlayed: newState);
+      await _mutations.setPlayed(_mutationId, isPlayed: newState);
       await _reload();
+      // The server marks every episode underneath too, but only this id was
+      // published, so read the episodes and seasons back rather than wait
+      // for the socket to report each of them.
+      final type = _item?.type;
+      if (type == 'Series' || type == 'Season') {
+        _userDataStale = true;
+        await syncUserDataIfStale();
+      }
     } catch (_) {
       _applyOptimisticUpdate({'Played': !newState});
     }
@@ -2504,7 +3508,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> setThumbRating(bool likes) async {
     return _mutateRating(
       {'Likes': likes},
-      () => _mutations.setRating(itemId, likes: likes),
+      () => _mutations.setRating(_mutationId, likes: likes),
     );
   }
 
@@ -2517,14 +3521,14 @@ class ItemDetailViewModel extends ChangeNotifier {
         'Rating': rating,
         'Likes': rating >= AggregatedItem.likedRatingThreshold,
       },
-      () => _mutations.setNumericRating(itemId, rating: rating),
+      () => _mutations.setNumericRating(_mutationId, rating: rating),
     );
   }
 
   Future<void> clearRating() async {
     return _mutateRating(
       {'Rating': null, 'Likes': null},
-      () => _mutations.clearRating(itemId),
+      () => _mutations.clearRating(_mutationId),
     );
   }
 
@@ -2588,15 +3592,49 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> _reload() async {
+    if (_isBookSeries) return;
     try {
       final data = await _client.itemsApi.getItem(itemId);
-      _item = AggregatedItem(
-        id: itemId,
-        serverId: _serverId ?? _client.baseUrl,
-        rawData: _withProbedSources(data),
+      await _loadProgressVersion(data);
+      _item = _withVersionProgress(
+        AggregatedItem(
+          id: itemId,
+          serverId: _serverId ?? _client.baseUrl,
+          rawData: _withProbedSources(data),
+        ),
       );
       notifyListeners();
     } catch (_) {}
+  }
+
+  List<Map<String, dynamic>>? _cachedEpisodeDirectors;
+  List<Map<String, dynamic>>? _cachedEpisodeWriters;
+  AggregatedItem? _cachedEpisodeCrewItem;
+
+  void _ensureEpisodeCrew() {
+    if (identical(_cachedEpisodeCrewItem, _item)) return;
+    _cachedEpisodeCrewItem = _item;
+    final item = _item;
+    if (item?.type != 'Episode') {
+      _cachedEpisodeDirectors = null;
+      _cachedEpisodeWriters = null;
+      return;
+    }
+    final l10n = currentAppLocalizations();
+    _cachedEpisodeDirectors = item!.people
+        .where((p) => p['Type'] == 'Director')
+        .map((p) => <String, dynamic>{
+              ...p,
+              'Role': formatEpisodeDirectorRole(l10n, p['Role']?.toString()),
+            })
+        .toList(growable: false);
+    _cachedEpisodeWriters = item.people
+        .where((p) => p['Type'] == 'Writer')
+        .map((p) => <String, dynamic>{
+              ...p,
+              'Role': formatEpisodeWriterRole(l10n, p['Role']?.toString()),
+            })
+        .toList(growable: false);
   }
 
   List<Map<String, dynamic>> get directors {
@@ -2604,7 +3642,12 @@ class ItemDetailViewModel extends ChangeNotifier {
       _ensureBoxSetPeople();
       return _boxSetDirectors;
     }
-    return _item?.people.where((p) => p['Type'] == 'Director').toList() ?? const [];
+    final list = _item?.people.where((p) => p['Type'] == 'Director').toList() ?? const [];
+    if (_item?.type == 'Episode') {
+      _ensureEpisodeCrew();
+      return _cachedEpisodeDirectors ?? list;
+    }
+    return list;
   }
 
   List<Map<String, dynamic>> get writers {
@@ -2612,7 +3655,12 @@ class ItemDetailViewModel extends ChangeNotifier {
       _ensureBoxSetPeople();
       return _boxSetWriters;
     }
-    return _item?.people.where((p) => p['Type'] == 'Writer').toList() ?? const [];
+    final list = _item?.people.where((p) => p['Type'] == 'Writer').toList() ?? const [];
+    if (_item?.type == 'Episode') {
+      _ensureEpisodeCrew();
+      return _cachedEpisodeWriters ?? list;
+    }
+    return list;
   }
 
   List<Map<String, dynamic>> get actors {
@@ -2621,15 +3669,25 @@ class ItemDetailViewModel extends ChangeNotifier {
       return _boxSetActors;
     }
     final list = _item?.people ?? const [];
-    final dirNames = directors.map((d) => d['Name'] as String?).toSet();
-    final writNames = writers.map((w) => w['Name'] as String?).toSet();
-    return list.where((p) {
+    // Someone who also directs or writes stays, since styles with no crew
+    // row would lose them altogether.
+    final rawActors = list.where((p) {
       final type = p['Type'] as String?;
-      if (type != 'Actor' && type != 'GuestStar') return false;
-      final name = p['Name'] as String?;
-      if (dirNames.contains(name) || writNames.contains(name)) return false;
-      return true;
+      return type == 'Actor' || type == 'GuestStar';
     }).toList();
+
+    if (_item?.type == 'Episode') {
+      return mergeEpisodeCast(
+        episodeActors: rawActors,
+        parentActors: _parentActors,
+      );
+    }
+
+    if (_item?.type == 'Season' && rawActors.isEmpty) {
+      return _parentActors;
+    }
+
+    return rawActors;
   }
 
   List<AggregatedItem> get filmographyMovies =>
@@ -2643,6 +3701,15 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   List<AggregatedItem> get filmographyEpisodes =>
       _filmography.where((i) => i.type == 'Episode').toList();
+
+  /// Episodes from shows the person isn't credited on as a whole.
+  List<AggregatedItem> get filmographyGuestEpisodes {
+    final shows = {for (final s in filmographySeries) s.id};
+    return [
+      for (final e in filmographyEpisodes)
+        if (!shows.contains(e.seriesId)) e,
+    ];
+  }
 
   @override
   void notifyListeners() {

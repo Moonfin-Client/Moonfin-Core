@@ -62,6 +62,7 @@ class _FailingManager extends PlaybackManager {
     int? audioStreamIndex,
     int? subtitleStreamIndex,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool audioSelectionExplicit = false,
     bool subtitleSelectionExplicit = false,
     bool enableDirectPlay = true,
@@ -69,6 +70,7 @@ class _FailingManager extends PlaybackManager {
     bool enableTranscoding = true,
     bool autoPlay = true,
     bool carryTrackSelections = false,
+    bool stopCurrentAsFinished = false,
   }) async =>
       throw error;
 }

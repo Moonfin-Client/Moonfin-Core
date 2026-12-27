@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -14,6 +15,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -21,7 +23,11 @@ import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/quick_return_wrapper.dart';
+import '../../widgets/seerr/seerr_status_dot.dart';
+import '../../widgets/seerr/seerr_status_pill.dart';
+import '../../widgets/status_pill.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import '../../../preference/seerr_preferences.dart';
 
 const _tmdbPosterBase = 'https://image.tmdb.org/t/p/w342';
 Color get _navyBackground => AppColorScheme.background;
@@ -57,7 +63,9 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
   bool _initializing = true;
   final _scrollController = ScrollController();
   final _prefs = GetIt.instance<UserPreferences>();
-  SeerrDiscoverItem? _focusedItem;
+
+  /// Its own notifier, so moving between cards leaves the grid alone.
+  final _focusedItem = ValueNotifier<SeerrDiscoverItem?>(null);
 
   double get _cardWidth {
     final size = _prefs.resolveScreenPosterSize(UserPreferences.seerrPosterSize);
@@ -112,6 +120,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
     _vm?.removeListener(_onChanged);
     _vm?.dispose();
     _prefs.removeListener(_onChanged);
+    _focusedItem.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -233,11 +242,15 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
       builder: (context, constraints) {
         final isMobile = _isCompact(context);
         final gridPadding = isMobile ? 16.0 : _horizontalPadding;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gridPadding),
+        );
         final spacing = cardExpansion && !isMobile
             ? MediaCard.focusGap(cardWidth)
             : 12.0;
         final crossAxisCount = ((constraints.maxWidth -
-                    gridPadding * 2 +
+                    sides.horizontal +
                     spacing) /
                 (cardWidth + spacing))
             .floor()
@@ -245,7 +258,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
 
         final cellWidth =
             (constraints.maxWidth -
-                gridPadding * 2 -
+                sides.horizontal -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
         final hasSubtitles = s.items.any(
@@ -265,7 +278,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
           controller: _scrollController,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(gridPadding, topPadding, gridPadding, 16),
+              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
@@ -280,8 +293,6 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                   final cardExpansion = GetIt.instance<UserPreferences>()
                       .get(UserPreferences.cardFocusExpansion);
                   final resolvedFocusColor = Color(focusColor);
-                    final suppressFocusGlow =
-                      ThemeRegistry.active.borders.focusGlow.isNotEmpty;
                   return MediaCard(
                     title: item.displayTitle,
                     subtitle: _cardSubtitle(item, l10n),
@@ -295,7 +306,6 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     seerrStatus: item.mediaInfo?.status,
                     focusColor: resolvedFocusColor,
                     cardFocusExpansion: cardExpansion,
-                    suppressFocusGlow: suppressFocusGlow,
                     onKeyEvent: (_, event) {
                       // On TV, Back on a grid card sends focus up to the alpha
                       // bar's All chip when it's shown. The next Back, now on
@@ -303,7 +313,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                       if (PlatformDetection.isTV &&
                           event.isActionable &&
                           event.logicalKey.isBackKey &&
-                          _allLetterFocusNode.context != null) {
+                          _allLetterFocusNode.context?.mounted == true) {
                         _allLetterFocusNode.requestFocus();
                         return KeyEventResult.handled;
                       }
@@ -312,7 +322,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     onFocus: isMobile
                         ? null
                         : () {
-                            setState(() => _focusedItem = item);
+                            _focusedItem.value = item;
                             if (index >= s.items.length - 8) {
                               _vm?.loadMore();
                             }
@@ -320,13 +330,13 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     onHoverStart:
                         isMobile
                             ? null
-                            : () => setState(() => _focusedItem = item),
+                            : () => _focusedItem.value = item,
                     onHoverEnd:
                         isMobile
                             ? null
-                            : () => setState(() => _focusedItem = null),
+                            : () => _focusedItem.value = null,
                     onTap: () {
-                      final mt = item.mediaType ?? widget.mediaType ?? 'movie';
+                      final mt = item.mediaType ?? _vm!.mediaType;
                       context.push(
                         Destinations.seerrMedia(
                           item.id.toString(),
@@ -380,7 +390,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
 
 class _SeerrBrowseHeader extends StatelessWidget {
   final String title;
-  final SeerrDiscoverItem? focusedItem;
+  final ValueListenable<SeerrDiscoverItem?> focusedItem;
   final SeerrBrowseFilter filter;
   final String letterFilter;
   final FocusNode? allLetterFocusNode;
@@ -392,7 +402,7 @@ class _SeerrBrowseHeader extends StatelessWidget {
 
   const _SeerrBrowseHeader({
     required this.title,
-    this.focusedItem,
+    required this.focusedItem,
     required this.filter,
     required this.letterFilter,
     this.allLetterFocusNode,
@@ -418,7 +428,10 @@ class _SeerrBrowseHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -438,7 +451,10 @@ class _SeerrBrowseHeader extends StatelessWidget {
           ),
           if (!isMobile) ...[
             const SizedBox(height: 6),
-            _FocusedItemHud(item: focusedItem),
+            ValueListenableBuilder(
+              valueListenable: focusedItem,
+              builder: (context, item, _) => _FocusedItemHud(item: item),
+            ),
           ],
           const SizedBox(height: 6),
           Row(
@@ -551,10 +567,18 @@ class _MetadataRow extends StatelessWidget {
     }
 
     final status = item.mediaInfo?.status;
-    if (status == 4 || status == 5) {
-      children.add(_statusBadge(l10n.seerrAvailableStatus, AppColorScheme.statusAvailable));
-    } else if (status == 2 || status == 3) {
-      children.add(_statusBadge(l10n.seerrRequestedStatus, _seerrAccent));
+    if (const {
+      SeerrMediaStatus.pending,
+      SeerrMediaStatus.processing,
+      SeerrMediaStatus.partiallyAvailable,
+      SeerrMediaStatus.available,
+    }.contains(status)) {
+      children.add(
+        StatusPill(
+          label: seerrMediaStatusLabel(status, l10n),
+          color: seerrStatusColor(status),
+        ),
+      );
     }
 
     final mt = item.mediaType;
@@ -581,23 +605,6 @@ class _MetadataRow extends StatelessWidget {
     );
   }
 
-  Widget _statusBadge(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: AppRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          color: AppColorScheme.onSurface,
-        ),
-      ),
-    );
-  }
 }
 
 class _SeerrFilterChips extends StatelessWidget {
@@ -938,7 +945,10 @@ class _SeerrBrowseStatusBar extends StatelessWidget {
       SeerrBrowseFilter.requested => l10n.seerrRequestedStatus,
     };
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -1071,6 +1081,24 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
   ) {
     final divider = Divider(color: AppColorScheme.onSurface.withAlpha(20));
     return [
+      if (vm.filterType == 'genre' || vm.filterType == 'keyword') ...[
+        divider,
+        _sectionHeader(l10n.type),
+        for (final (type, label) in [
+          ('movie', l10n.movies),
+          ('tv', l10n.tvShows),
+        ])
+          _radioTile(
+            label: label,
+            selected: vm.mediaType == type,
+            onTap: () {
+              if (_popped) return;
+              _popped = true;
+              vm.setMediaType(type);
+              Navigator.of(context).pop();
+            },
+          ),
+      ],
       if (vm.filterGenres.isNotEmpty) ...[
         divider,
         _expanderTile(
@@ -1385,7 +1413,7 @@ class _SeerrSettingsDialogState extends State<_SeerrSettingsDialog> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: Text(
-                l10n.seerrSettings,
+                seerrBrand(l10n.seerrSettings),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,

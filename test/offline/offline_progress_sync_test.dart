@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -12,11 +13,13 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/database/offline_database.dart';
+import 'package:moonfin/data/offline/offline_media_segments.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/services/connectivity_service.dart';
 import 'package:moonfin/data/services/pending_rating_store.dart';
 import 'package:moonfin/data/services/sync_service.dart';
 import 'package:server_core/server_core.dart';
+import 'package:server_emby/server_emby.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockClient extends Mock implements MediaServerClient {}
@@ -28,6 +31,28 @@ class _MockPlaybackApi extends Mock implements PlaybackApi {}
 class _MockUserLibraryApi extends Mock implements UserLibraryApi {}
 
 class _MockConnectivity extends Mock implements Connectivity {}
+
+/// A user-library API that also takes offline progress in bulk (Silo).
+class _BulkUserLibraryApi extends Mock
+    implements UserLibraryApi, OfflineProgressSyncApi {
+  final calls = <List<OfflineProgressEntry>>[];
+
+  /// Item ids the server refuses.
+  final refused = <String>{};
+  Object? failure;
+
+  @override
+  int get offlineProgressBatchLimit => 2;
+
+  @override
+  Future<List<bool>> syncOfflineProgress(
+    List<OfflineProgressEntry> entries,
+  ) async {
+    calls.add(entries);
+    if (failure case final error?) throw error;
+    return [for (final e in entries) !refused.contains(e.itemId)];
+  }
+}
 
 const _min = 60 * 10000000;
 const _runtime = 100 * _min;
@@ -45,6 +70,8 @@ class _FakeServer {
   final List<Map<String, dynamic>> stopReports = [];
   final List<String> markedPlayed = [];
   final List<String> itemFetches = [];
+  final Map<String, List<Map<String, dynamic>>> segments = {};
+  bool segmentsDown = false;
   final playback = _MockPlaybackApi();
 
   /// Holds the user-data batch until completed, to keep a sync in flight.
@@ -65,6 +92,9 @@ class _FakeServer {
     final library = _MockUserLibraryApi();
     when(() => client.baseUrl).thenReturn(baseUrl);
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
+    // The connectivity probe pings through the client.
+    when(() => client.systemApi)
+        .thenReturn(EmbySystemApi(Dio(BaseOptions(baseUrl: baseUrl))));
     when(() => client.itemsApi).thenReturn(items);
     when(() => client.playbackApi).thenReturn(playback);
     when(() => client.userLibraryApi).thenReturn(library);
@@ -90,9 +120,14 @@ class _FakeServer {
       if (!userData.containsKey(id)) throw Exception('404');
       return {
         'Id': id,
+        'MediaType': 'Video',
         'RunTimeTicks': _runtime,
         'UserData': Map<String, dynamic>.from(userData[id]!),
       };
+    });
+    when(() => items.getMediaSegments(any())).thenAnswer((inv) async {
+      if (segmentsDown) throw Exception('503');
+      return segments[inv.positionalArguments.first as String] ?? const [];
     });
     when(() => playback.reportPlaybackStopped(any())).thenAnswer((inv) async {
       final info = inv.positionalArguments.first as Map<String, dynamic>;
@@ -178,6 +213,45 @@ void main() {
   Future<bool> localSynced(String id) async =>
       (await repo.getItem(id))!.progressSynced;
 
+  group('media segments', () {
+    late _FakeServer server;
+
+    setUp(() => server = _FakeServer('http://server-a.test'));
+
+    final intro = {
+      'Id': 's1',
+      'ItemId': 'm',
+      'Type': 'Intro',
+      'StartTicks': 0,
+      'EndTicks': 300000000,
+    };
+
+    Future<List<Map<String, dynamic>>> saved(String id) async =>
+        storedMediaSegmentsJson((await repo.getItem(id))!.metadataJson);
+
+    test('the refresh saves the server segments with the download', () async {
+      await download('m');
+      server.set('m');
+      server.segments['m'] = [intro];
+
+      await sync.refreshMetadata(server.client, serverId: 'server-a');
+
+      expect(await saved('m'), [intro]);
+    });
+
+    test('a failed segment request keeps the segments already saved', () async {
+      await download('m');
+      server.set('m');
+      server.segments['m'] = [intro];
+      await sync.refreshMetadata(server.client, serverId: 'server-a');
+
+      server.segmentsDown = true;
+      await sync.refreshMetadata(server.client, serverId: 'server-a');
+
+      expect(await saved('m'), [intro]);
+    });
+  });
+
   // The rules from PR #560: whichever side got further wins, and a completion
   // on either side beats a partial position on the other.
   group('furthest progress wins', () {
@@ -232,13 +306,26 @@ void main() {
       expect(await localTicks('m'), 0);
     });
 
-    test('finished offline beats a partial server position', () async {
+    test('a position of 0 never marks the item played', () async {
       await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
 
       await reconnect();
 
-      expect(server.markedPlayed, ['m']);
-      expect(server.played('m'), isTrue);
+      expect(server.markedPlayed, isEmpty);
+      expect(server.stopReports, isEmpty);
+      expect(server.played('m'), isFalse);
+      expect(await localTicks('m'), 20 * _min);
+    });
+
+    test('a position of 0 the server has no answer for sends nothing', () async {
+      await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
+      server.userData.remove('m');
+
+      await reconnect();
+
+      expect(server.stopReports, isEmpty);
+      expect(server.markedPlayed, isEmpty);
+      expect(await localSynced('m'), isTrue);
     });
 
     test('nothing watched offline: newer server progress comes down', () async {
@@ -265,6 +352,119 @@ void main() {
 
       expect(await localTicks('m'), 40 * _min);
       expect(await localSynced('m'), isFalse);
+    });
+  });
+
+  test('the refresh keeps subtitle streams the server item lacks', () async {
+    final server = _FakeServer('http://server-a.test')..set('m');
+    const subtitle = {'Type': 'Subtitle', 'Index': 5, 'IsExternal': true};
+    await download('m');
+    await repo.addMediaStreams('m', [subtitle]);
+
+    await sync.refreshMetadata(server.client, serverId: 'server-a');
+
+    final stored = jsonDecode((await repo.getItem('m'))!.metadataJson) as Map;
+    expect(stored['MediaStreams'], [subtitle]);
+  });
+
+  group('a server that takes offline progress in bulk', () {
+    late _FakeServer server;
+    late _BulkUserLibraryApi bulk;
+
+    setUp(() {
+      server = _FakeServer('http://server-a.test');
+      bulk = _BulkUserLibraryApi();
+      when(() => server.client.userLibraryApi).thenReturn(bulk);
+    });
+
+    Future<SyncResult> push() =>
+        sync.syncPlaybackProgress(server.client, serverId: 'server-a');
+
+    test('local progress goes in one request, no stop reports', () async {
+      await watchedOffline(
+        'a',
+        server,
+        serverTicks: 10 * _min,
+        ticks: 40 * _min,
+      );
+      await watchedOffline(
+        'b',
+        server,
+        serverTicks: 20 * _min,
+        ticks: 95 * _min,
+      );
+
+      final result = await push();
+
+      expect(result.synced, 2);
+      expect(server.stopReports, isEmpty);
+      expect(server.markedPlayed, isEmpty);
+      final entries = bulk.calls.single;
+      expect(entries.map((e) => e.itemId), ['a', 'b']);
+      expect(entries[0].position, const Duration(minutes: 40));
+      expect(entries[0].runtime, const Duration(minutes: 100));
+      expect(entries[0].played, isFalse);
+      expect(entries[1].position, const Duration(minutes: 95));
+      expect(await localSynced('a'), isTrue);
+      expect(await localSynced('b'), isTrue);
+    });
+
+    test('server ahead: adopted, nothing sent', () async {
+      await watchedOffline(
+        'm',
+        server,
+        serverTicks: 30 * _min,
+        ticks: 10 * _min,
+      );
+
+      await push();
+
+      expect(bulk.calls, isEmpty);
+      expect(await localTicks('m'), 30 * _min);
+    });
+
+    test('batches follow the server limit', () async {
+      for (final id in ['a', 'b', 'c']) {
+        await watchedOffline(id, server, serverTicks: 0, ticks: 5 * _min);
+      }
+
+      await push();
+
+      expect(bulk.calls.map((c) => c.length), [2, 1]);
+    });
+
+    test('an item the server refused stays queued', () async {
+      await watchedOffline('a', server, serverTicks: 0, ticks: 5 * _min);
+      await watchedOffline('b', server, serverTicks: 0, ticks: 6 * _min);
+      bulk.refused.add('b');
+
+      final result = await push();
+
+      expect(result.synced, 1);
+      expect(result.failed, 1);
+      expect(await localSynced('a'), isTrue);
+      expect(await localSynced('b'), isFalse);
+    });
+
+    test('a request that failed keeps everything queued', () async {
+      await watchedOffline('a', server, serverTicks: 0, ticks: 5 * _min);
+      bulk.failure = Exception('offline again');
+
+      final result = await push();
+
+      expect(result.failed, 1);
+      expect(await localSynced('a'), isFalse);
+      expect(await localTicks('a'), 5 * _min);
+    });
+
+    test('a position of 0 is left out of the bulk push', () async {
+      await watchedOffline('m', server, serverTicks: 0, ticks: 0);
+
+      await push();
+
+      expect(bulk.calls, isEmpty);
+      verifyNever(() => bulk.markPlayed(any()));
+      expect(await localSynced('m'), isTrue);
     });
   });
 
@@ -347,6 +547,7 @@ void main() {
     late HttpServer ping;
     late _MockConnectivity connectivity;
     var probes = 0;
+    var pingAnswers = true;
 
     setUp(() async {
       // The reporter is on iOS. flutter_test reports Android, where a null
@@ -357,10 +558,12 @@ void main() {
       HttpOverrides.global = null;
       await GetIt.instance.reset();
       probes = 0;
+      pingAnswers = true;
       ping = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       ping.listen((request) async {
         probes++;
-        request.response.statusCode = HttpStatus.ok;
+        request.response.statusCode =
+            pingAnswers ? HttpStatus.ok : HttpStatus.serviceUnavailable;
         await request.response.close();
       });
       connectivity = _MockConnectivity();
@@ -453,10 +656,13 @@ void main() {
       await signIn(service, server, 'server-a');
       await Future<void>.delayed(const Duration(milliseconds: 100));
 
+      // The server is on another machine, so losing the network cuts it off.
+      pingAnswers = false;
       flips.add([ConnectivityResult.none]);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(service.canReachServer, isFalse);
       await repo.updatePlaybackPosition('m', 40 * _min);
+      pingAnswers = true;
       flips.add([ConnectivityResult.wifi]);
       await until(() async => await localSynced('m'));
 

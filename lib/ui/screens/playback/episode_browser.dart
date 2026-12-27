@@ -9,8 +9,9 @@ import '../../../data/utils/blocked_ratings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../util/episode_playability.dart';
 import '../../../util/season_queue_context.dart';
+import '../../../util/episode_labels.dart';
 
-const _episodeFields = '$kSeasonQueueEpisodeFields,Overview';
+const _episodeFields = '$kSeasonQueueEpisodeFields,Overview,People';
 
 /// Only an episode of a series has a season to browse, so a movie, a channel
 /// or a track never gets the button. Nor does a download playing offline, or a
@@ -179,10 +180,9 @@ class EpisodeBrowserController extends ChangeNotifier {
 /// "Season 2 · Episode 5", leaving out whichever number the server has none for.
 String episodeBrowserLine(AppLocalizations l10n, AggregatedItem episode) {
   final season = episode.parentIndexNumber;
-  final number = episode.indexNumber;
   return [
     if (season != null) season == 0 ? l10n.specials : l10n.seasonNumber(season),
-    if (number != null) l10n.episodeNumber(number),
+    ?episode.episodeLabel(l10n),
   ].join(' · ');
 }
 

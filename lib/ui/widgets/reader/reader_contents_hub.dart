@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/reader_settings.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../util/platform_detection.dart';
+import 'reader_chrome_bar.dart';
 
 class ReaderHubEntry {
   final String title;
@@ -67,7 +69,7 @@ Future<void> showReaderContentsHub({
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Contents',
+      barrierLabel: AppLocalizations.of(context).readerContents,
       barrierColor: const Color(0xB3000000),
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (ctx, _, _) {
@@ -147,6 +149,56 @@ class _ContentsHubBody extends StatefulWidget {
 class _ContentsHubBodyState extends State<_ContentsHubBody> {
   _HubTab _tab = _HubTab.chapters;
   String _query = '';
+  // Deleting leaves the panel open, so it keeps its own lists to take rows
+  // out of.
+  late final List<ReaderHubEntry> _bookmarks = [...widget.bookmarks];
+  late final List<ReaderHubEntry> _highlights = [...widget.highlights];
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _currentRow = GlobalKey();
+  final FocusNode _currentFocus = FocusNode();
+  late final int _current = widget.chapters.indexWhere((e) => e.isCurrent);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_current >= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealCurrent());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _currentFocus.dispose();
+    super.dispose();
+  }
+
+  /// Opens the list at the chapter being read. Rows far down aren't built
+  /// yet, so it jumps near the row first and then brings it into view. On TV
+  /// the remote goes there too, since the row wasn't built in time to take
+  /// focus when the panel opened.
+  void _revealCurrent() {
+    if (!mounted || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    // Rows are 40 points high on macOS and 48 elsewhere, so the height comes
+    // from the laid out list.
+    final rowHeight =
+        (position.maxScrollExtent + position.viewportDimension) /
+        widget.chapters.length;
+    position.jumpTo(
+      (_current * rowHeight - position.viewportDimension / 3).clamp(
+        0.0,
+        position.maxScrollExtent,
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final row = _currentRow.currentContext;
+      if (mounted && row != null) {
+        Scrollable.ensureVisible(row, alignment: 0.3);
+        if (PlatformDetection.isTV) _currentFocus.requestFocus();
+      }
+    });
+  }
 
   Color get _accent => widget.accent;
   Color get _text => widget.textColor;
@@ -155,8 +207,8 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
 
   List<ReaderHubEntry> get _active => switch (_tab) {
     _HubTab.chapters => widget.chapters,
-    _HubTab.bookmarks => widget.bookmarks,
-    _HubTab.highlights => widget.highlights,
+    _HubTab.bookmarks => _bookmarks,
+    _HubTab.highlights => _highlights,
   };
 
   List<ReaderHubEntry> get _filtered {
@@ -167,6 +219,7 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,36 +228,38 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Row(
             children: [
-              _tabChip('Chapters', _HubTab.chapters),
+              _tabChip(l10n.chapters, _HubTab.chapters),
               const SizedBox(width: 8),
-              _tabChip('Bookmarks', _HubTab.bookmarks),
+              _tabChip(l10n.bookmarks, _HubTab.bookmarks),
               const SizedBox(width: 8),
-              _tabChip('Highlights', _HubTab.highlights),
+              _tabChip(l10n.readerHighlights, _HubTab.highlights),
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: TextField(
-            onChanged: (v) => setState(() => _query = v),
-            style: TextStyle(color: _text, fontSize: 14),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: 'Search',
-              hintStyle: TextStyle(color: _muted),
-              prefixIcon: Icon(Icons.search, color: _muted, size: 18),
-              filled: true,
-              fillColor: _fill,
-              contentPadding: const EdgeInsets.symmetric(vertical: 10),
-              border: OutlineInputBorder(
-                borderRadius: AppRadius.circular(12),
-                borderSide: BorderSide.none,
+        // A remote would open the keyboard just by passing through the field.
+        if (!PlatformDetection.isTV)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v),
+              style: TextStyle(color: _text, fontSize: 14),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: l10n.search,
+                hintStyle: TextStyle(color: _muted),
+                prefixIcon: Icon(Icons.search, color: _muted, size: 18),
+                filled: true,
+                fillColor: _fill,
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: AppRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
           ),
-        ),
-        Flexible(child: _list()),
-        _footer(),
+        Flexible(child: _list(l10n)),
+        _footer(l10n),
       ],
     );
   }
@@ -212,8 +267,11 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
   Widget _tabChip(String label, _HubTab tab) {
     final selected = _tab == tab;
     return Expanded(
-      child: GestureDetector(
+      child: readerPressable(
         onTap: () => setState(() => _tab = tab),
+        radius: 20,
+        // On TV the remote starts on the chapter being read when there is one.
+        autofocus: selected && (!PlatformDetection.isTV || _current < 0),
         child: Container(
           height: 34,
           alignment: Alignment.center,
@@ -234,28 +292,39 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
     );
   }
 
-  Widget _list() {
+  Widget _list(AppLocalizations l10n) {
     final items = _filtered;
     if (items.isEmpty) {
       final msg = switch (_tab) {
-        _HubTab.chapters => 'No table of contents available',
-        _HubTab.bookmarks => 'No bookmarks yet',
-        _HubTab.highlights => 'No highlights yet',
+        _HubTab.chapters => l10n.noTableOfContentsAvailable,
+        _HubTab.bookmarks => l10n.noBookmarksYet,
+        _HubTab.highlights => l10n.readerNoHighlights,
       };
       return Padding(
         padding: const EdgeInsets.all(28),
         child: Center(
-          child: Text(msg, style: TextStyle(color: _muted)),
+          child: Text(
+            msg,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: _muted),
+          ),
         ),
       );
     }
     return ListView.builder(
+      key: ValueKey(_tab),
+      controller: _scroll,
       shrinkWrap: true,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       itemCount: items.length,
       itemBuilder: (context, i) {
         final e = items[i];
+        // Several PDF outline entries can start on the page being read, and
+        // only the first can hold the key and the focus.
+        final current = _tab == _HubTab.chapters && i == _current;
         return ListTile(
+          key: current ? _currentRow : null,
+          focusNode: current ? _currentFocus : null,
           dense: true,
           contentPadding: EdgeInsets.fromLTRB(12.0 + e.depth * 14, 0, 8, 0),
           title: Text(
@@ -271,7 +340,13 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
           trailing: e.onDelete != null
               ? IconButton(
                   icon: Icon(Icons.delete_outline, color: _muted, size: 18),
-                  onPressed: e.onDelete,
+                  onPressed: () {
+                    setState(() {
+                      _bookmarks.remove(e);
+                      _highlights.remove(e);
+                    });
+                    e.onDelete!();
+                  },
                 )
               : (e.trailing != null
                     ? Text(
@@ -291,7 +366,7 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
     );
   }
 
-  Widget _footer() {
+  Widget _footer(AppLocalizations l10n) {
     return SafeArea(
       top: false,
       child: Container(
@@ -303,37 +378,46 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         child: Row(
           children: [
-            _footerAction(
-              widget.isPlayed ? Icons.check_circle : Icons.check_circle_outline,
-              widget.isPlayed ? 'Read' : 'Mark read',
-              () {
-                Navigator.of(context).maybePop();
-                widget.onToggleRead();
-              },
-            ),
-            const SizedBox(width: 18),
-            _footerAction(Icons.refresh, 'Reload', () {
-              Navigator.of(context).maybePop();
-              widget.onReload();
-            }),
-            if (widget.onExtraAction != null) ...[
-              const SizedBox(width: 18),
-              _footerAction(
-                widget.extraActionIcon ?? Icons.tune,
-                widget.extraActionLabel ?? 'More',
-                widget.onExtraAction!,
-              ),
-            ],
-            const Spacer(),
-            if (widget.progressLabel != null)
-              Flexible(
-                child: Text(
-                  widget.progressLabel!,
-                  textAlign: TextAlign.end,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: _muted, fontSize: 12),
+            // Longer translations scroll instead of overflowing.
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _footerAction(
+                      widget.isPlayed
+                          ? Icons.check_circle
+                          : Icons.check_circle_outline,
+                      widget.isPlayed ? l10n.read : l10n.readerMarkRead,
+                      () {
+                        Navigator.of(context).maybePop();
+                        widget.onToggleRead();
+                      },
+                    ),
+                    const SizedBox(width: 18),
+                    _footerAction(Icons.refresh, l10n.readerReload, () {
+                      Navigator.of(context).maybePop();
+                      widget.onReload();
+                    }),
+                    if (widget.onExtraAction != null) ...[
+                      const SizedBox(width: 18),
+                      _footerAction(
+                        widget.extraActionIcon ?? Icons.tune,
+                        widget.extraActionLabel ?? l10n.more,
+                        widget.onExtraAction!,
+                      ),
+                    ],
+                  ],
                 ),
               ),
+            ),
+            if (widget.progressLabel != null) ...[
+              const SizedBox(width: 12),
+              Text(
+                widget.progressLabel!,
+                style: TextStyle(color: _muted, fontSize: 12),
+              ),
+            ],
           ],
         ),
       ),
@@ -341,9 +425,9 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
   }
 
   Widget _footerAction(IconData icon, String label, VoidCallback onTap) {
-    return GestureDetector(
+    return readerPressable(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      radius: 8,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

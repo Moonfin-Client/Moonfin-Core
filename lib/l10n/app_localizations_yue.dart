@@ -34,7 +34,16 @@ class AppLocalizationsYue extends AppLocalizations {
   String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
 
   @override
-  String get animeMarkerPending => 'Pending';
+  String get animeMarkerSubbedShort => 'Sub';
+
+  @override
+  String get animeMarkerDubbedShort => 'Dub';
+
+  @override
+  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+
+  @override
+  String get animeMarkerPending => '待辦的';
 
   @override
   String get animeMarkerRecap => 'Recap';
@@ -47,6 +56,9 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get signIn => '登入';
+
+  @override
+  String get signingIn => 'Signing in...';
 
   @override
   String get empty => '空';
@@ -84,6 +96,22 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get timesUpMessage => 'This account isn\'t available right now.';
+
+  @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
 
   @override
   String timesUpResumesToday(String time) {
@@ -128,6 +156,84 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get whosWatching => '誰在看？';
+
+  @override
+  String get signedInOnThisDevice => 'Signed in on this device';
+
+  @override
+  String get pinRequired => 'PIN required';
+
+  @override
+  String get passwordRequired => 'Password required';
+
+  @override
+  String continueAsUser(String name) {
+    return 'Continue as $name';
+  }
+
+  @override
+  String switchToUser(String name) {
+    return 'Switch to $name';
+  }
+
+  @override
+  String signedInAsOnServer(String user, String server) {
+    return 'Signed in as $user on $server';
+  }
+
+  @override
+  String get accountActive => '積極的';
+
+  @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'This becomes your profile picture on this server.';
+
+  @override
+  String get avatarPickerPeople => '人們';
+
+  @override
+  String get avatarPickerAnimals => 'Animals';
+
+  @override
+  String get avatarPickerUse => 'Use this avatar';
+
+  @override
+  String get avatarPickerUpdated => 'Profile picture updated';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Upload a photo';
+
+  @override
+  String get avatarPickerNow => '現在';
+
+  @override
+  String get avatarPickerNew => 'New';
+
+  @override
+  String get avatarPickerYourPicture => 'Your picture now';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Keep your current picture';
 
   @override
   String get addUser => '新增用戶';
@@ -205,6 +311,11 @@ class AppLocalizationsYue extends AppLocalizations {
       '「經典」係 Moonfin 原本嘅置中版面。「現代」係自適應嘅電影感版面。';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => '經典';
 
   @override
@@ -238,7 +349,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get spotlightFilmography => 'Filmography';
 
   @override
-  String get spotlightCollectionsCard => 'Collections';
+  String get spotlightCollectionsCard => '收藏';
 
   @override
   String get spotlightPlaylistOrder => 'Playlist Order';
@@ -424,6 +535,32 @@ class AppLocalizationsYue extends AppLocalizations {
   String get detailScreenStyleMinimalist => 'Minimalist';
 
   @override
+  String get detailScreenStyleStage => 'Stage';
+
+  @override
+  String get detailScreenStylePremiere => '首播';
+
+  @override
+  String get detailScreenStyleQuickLook => 'Quick Look';
+
+  @override
+  String get detailScreenStyleFrost => 'Frost';
+
+  @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
+  String get quickLookOpenFullPage => 'Open full page';
+
+  @override
+  String get quickLookBackToClose => 'Back to close';
+
+  @override
+  String quickLookSeasonPlayed(int played, int total) {
+    return '$played of $total';
+  }
+
+  @override
   String get expandedTabs => '展開分頁';
 
   @override
@@ -436,6 +573,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get showTechnicalDetailsSubtitle => '喺橫幅摘要度顯示編解碼器、解析度同串流資訊';
 
   @override
+  String get detailShowFullDate => 'Show Full Date';
+
+  @override
+  String get detailShowFullDateSubtitle =>
+      'Show the full release or air date instead of only the year on details pages';
+
+  @override
   String get recommendationSystem => '推薦系統';
 
   @override
@@ -446,10 +590,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin Recommends';
 
   @override
-  String get recommendationSystemJellyfin => 'Jellyfin Recommends';
+  String get recommendationSystemJellyfin => 'Server Recommends';
 
   @override
   String get recommendationSystemTmdb => 'TMDb 相似度';
+
+  @override
+  String get recommendationSystemHybrid => 'Hybrid';
 
   @override
   String get recommendationsApplyParentalRatingCap => '套用家長分級上限？';
@@ -464,6 +611,49 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get interfaceStyleSubtitle =>
       '「自動」會配合你部裝置。揀「Apple」或者「Material」就可以指定外觀。';
+
+  @override
+  String get appIcon => 'App Icon';
+
+  @override
+  String get appIconClassic => '經典';
+
+  @override
+  String get appIconDeepSea => 'Deep Sea';
+
+  @override
+  String get appIconPearl => 'Pearl';
+
+  @override
+  String get appIconAurora => 'Aurora';
+
+  @override
+  String get appIconDusk => 'Dusk';
+
+  @override
+  String get appIconEmber => 'Ember';
+
+  @override
+  String get appIconLagoon => 'Lagoon';
+
+  @override
+  String get appIconGilded => 'Gilded';
+
+  @override
+  String get appIconNeon => 'Neon';
+
+  @override
+  String get appIconGraphite => 'Graphite';
+
+  @override
+  String get appIconBlossom => 'Blossom';
+
+  @override
+  String get appIconStarlight => 'Starlight';
+
+  @override
+  String get appIconAndroidCloses =>
+      'Moonfin will close to change its icon. Open it again from the new icon.';
 
   @override
   String get interfaceStyleAutomatic => '自動';
@@ -482,13 +672,13 @@ class AppLocalizationsYue extends AppLocalizations {
       'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
 
   @override
-  String get interfaceLayoutAutomatic => 'Automatic';
+  String get interfaceLayoutAutomatic => '自動';
 
   @override
-  String get interfaceLayoutTv => 'TV';
+  String get interfaceLayoutTv => '電視';
 
   @override
-  String get interfaceLayoutDesktop => 'Desktop';
+  String get interfaceLayoutDesktop => '桌面';
 
   @override
   String get interfaceLayoutPhone => 'Phone';
@@ -523,14 +713,14 @@ class AppLocalizationsYue extends AppLocalizations {
   String get glassQualityReduced => '精簡';
 
   @override
-  String get performanceMode => 'Performance';
+  String get performanceMode => '效能';
 
   @override
   String get performanceModeSubtitle =>
       'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
 
   @override
-  String get performanceModeAuto => 'Auto';
+  String get performanceModeAuto => '自動';
 
   @override
   String get performanceModeStandard => 'Standard';
@@ -546,7 +736,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
 
   @override
-  String get rendererModeAuto => 'Auto';
+  String get rendererModeAuto => '自動';
 
   @override
   String get rendererModeSkia => 'Skia';
@@ -566,10 +756,32 @@ class AppLocalizationsYue extends AppLocalizations {
   String get customThemeSubtitle => '自訂主題會改變成個 Moonfin 嘅視覺元素。揀一個啱你風格嘅選項啦。';
 
   @override
-  String get keyboardPreferSystemIme => '優先用系統鍵盤';
+  String get keyboardStyle => 'Keyboard Style';
 
   @override
-  String get keyboardPreferSystemImeDescription => '預設用你部裝置嘅輸入法嚟打字';
+  String get keyboardStyleDescription =>
+      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+
+  @override
+  String get keyboardStyleNative => 'Native';
+
+  @override
+  String get keyboardStyleClassic => '經典';
+
+  @override
+  String get keyboardStyleGlass => '玻璃';
+
+  @override
+  String get keyboardStyleDocked => 'Docked';
+
+  @override
+  String get keyboardSpace => 'space';
+
+  @override
+  String get keyboardHoldForAccents => 'hold for accents';
+
+  @override
+  String get keyboardClose => 'close';
 
   @override
   String get controller => 'Controller';
@@ -842,6 +1054,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get ended => '結束';
 
   @override
+  String get seriesStatusUnreleased => 'Unreleased';
+
+  @override
   String get sortAndFilter => '排序和過濾';
 
   @override
@@ -943,9 +1158,6 @@ class AppLocalizationsYue extends AppLocalizations {
   String get discoverySubjects => '發現主題';
 
   @override
-  String get pickDiscoverySubjects => '選擇要在「發現」中顯示的主題來源。';
-
-  @override
   String get apply => '套用';
 
   @override
@@ -956,20 +1168,6 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get audiobookGenres => '有聲書流派';
-
-  @override
-  String get pickAudiobookGenres => '選擇要在有聲書探索中顯示的流派。';
-
-  @override
-  String get discoverAudiobooks => '發現有聲書';
-
-  @override
-  String get librivoxDescription => '來自 LibriVox 的熱門公共領域標題。';
-
-  @override
-  String titlesCount(int count) {
-    return '$count 部作品';
-  }
 
   @override
   String get scrollLeft => '向左滾動';
@@ -1098,9 +1296,6 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get discover => '發現';
-
-  @override
-  String get trendingTitlesOpenLibrary => 'Open Library 中按主題劃分的熱門標題。';
 
   @override
   String get noBookmarkedItems => '還沒有加書籤的項目';
@@ -1469,7 +1664,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get cast => '投放';
 
   @override
-  String get castMembers => 'Cast';
+  String get castMembers => '投放';
 
   @override
   String get trailer => '預告片';
@@ -1517,6 +1712,15 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get goToSeries => '前往系列';
+
+  @override
+  String get goToAlbum => '前往相簿';
+
+  @override
+  String get goToArtist => '前往藝術家';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
 
   @override
   String get editMetadata => '編輯元數據';
@@ -1603,6 +1807,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get audioTrack => '音軌';
 
   @override
+  String get noOtherAudioTracks => 'No other audio tracks';
+
+  @override
   String get subtitleTrack => '字幕軌道';
 
   @override
@@ -1658,6 +1865,18 @@ class AppLocalizationsYue extends AppLocalizations {
   String get downloadQuality => '下載品質';
 
   @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => '中等的';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => '移動的';
+
+  @override
   String get originalFileNoReencoding => '原始文件，無需重新編碼';
 
   @override
@@ -1680,6 +1899,12 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get downloadUnwatchedMovies => 'All unwatched movies';
+
+  @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
 
   @override
   String get downloadScopeLoading => 'Loading items...';
@@ -1748,6 +1973,30 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get writers => '編劇';
+
+  @override
+  String get episodeDirector => 'Episode Director';
+
+  @override
+  String episodeDirectorWithRole(String role) {
+    return '$role (Episode Director)';
+  }
+
+  @override
+  String get episodeWriter => 'Episode Writer';
+
+  @override
+  String episodeWriterWithRole(String role) {
+    return '$role (Episode Writer)';
+  }
+
+  @override
+  String get guestStar => 'Guest Star';
+
+  @override
+  String guestStarWithRole(String role) {
+    return '$role (Guest Star)';
+  }
 
   @override
   String get studio => '工作室';
@@ -1834,6 +2083,15 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get carServerUnreachable => '連唔到你個伺服器';
+
+  @override
+  String get carListenNow => 'Listen Now';
+
+  @override
+  String get carRecentlyPlayed => 'Recently Played';
+
+  @override
+  String get carInstantMix => 'Instant Mix';
 
   @override
   String downloadsCount(int count) {
@@ -1949,6 +2207,15 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
+  String get playerQueue => 'Playback queue';
+
+  @override
+  String get playerPreviousQueueItem => 'Previous queue item';
+
+  @override
+  String get playerNextQueueItem => 'Next queue item';
+
+  @override
   String get queueIsEmpty => '隊列為空';
 
   @override
@@ -1993,6 +2260,11 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
+  }
+
+  @override
   String get audioDelay => '音訊延遲';
 
   @override
@@ -2015,6 +2287,12 @@ class AppLocalizationsYue extends AppLocalizations {
   String get unknown => '未知';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => '播放訊息';
 
   @override
@@ -2022,6 +2300,24 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
+
+  @override
+  String get showPlaybackStats => 'Show Playback Stats';
+
+  @override
+  String get hidePlaybackStats => 'Hide Playback Stats';
+
+  @override
+  String get playbackStatsNetworkActivity => 'Network Activity';
+
+  @override
+  String get playbackStatsBufferHealth => 'Buffer Health';
+
+  @override
+  String get playbackStatsBufferMemory => 'Buffer Memory';
+
+  @override
+  String get playbackStatsRebuffers => 'Rebuffers';
 
   @override
   String get keyboardShortcutsTitle => 'Keyboard shortcuts';
@@ -2070,7 +2366,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get keyNameBackspace => 'Backspace';
 
   @override
-  String get keyNameDelete => 'Delete';
+  String get keyNameDelete => '刪除';
 
   @override
   String get keyNamePageUp => 'Page Up';
@@ -2079,7 +2375,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get keyNamePageDown => 'Page Down';
 
   @override
-  String get keyNameHome => 'Home';
+  String get keyNameHome => '主頁';
 
   @override
   String get keyNameEnd => 'End';
@@ -2444,7 +2740,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get premiere => '首播';
 
   @override
-  String get guideRepeatBadge => 'Repeat';
+  String get guideRepeatBadge => '重複';
 
   @override
   String get guideTimeline => '指南時間表';
@@ -2525,7 +2821,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Which episodes should be recorded?';
 
   @override
-  String get seriesRecordingAllEpisodes => 'All Episodes';
+  String get seriesRecordingAllEpisodes => '所有集數';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
@@ -2597,6 +2893,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get watchChannelLive => 'Watch channel live';
 
   @override
+  String get liveTvWatchFromStart => 'Watch from the start';
+
+  @override
+  String get liveTvRecordingFromStartPrompt =>
+      'This program is being recorded, so you can watch it from the beginning.';
+
+  @override
   String get close => '關閉';
 
   @override
@@ -2616,6 +2919,20 @@ class AppLocalizationsYue extends AppLocalizations {
   String liveReconnecting(int attempt, int total) {
     return 'Reconnecting… ($attempt of $total)';
   }
+
+  @override
+  String playerMatchingDisplayRate(String fps) {
+    return 'Matching display to $fps fps…';
+  }
+
+  @override
+  String get playerLoadingStream => 'Loading Stream...';
+
+  @override
+  String get playerStoppingPrevious => 'Stopping previous playback...';
+
+  @override
+  String get playerRestoringPosition => 'Restoring position...';
 
   @override
   String get failedToLoadRecordings => '載入錄音失敗';
@@ -2686,6 +3003,11 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String searchFailedError(String error) {
     return '搜尋失敗：$error';
+  }
+
+  @override
+  String searchStillSearching(String sources) {
+    return 'Still searching $sources';
   }
 
   @override
@@ -2778,8 +3100,18 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season:E$first-$last';
+  }
+
+  @override
   String episodeNumber(int number) {
     return '第 $number 集';
+  }
+
+  @override
+  String episodeRangeLabel(int first, int last) {
+    return 'Episode $first-$last';
   }
 
   @override
@@ -2899,7 +3231,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get savedMediaPlayNextUnwatched => 'Play next unwatched';
 
   @override
-  String get savedMediaRead => 'Read';
+  String get savedMediaRead => '讀';
 
   @override
   String get savedMediaCancelDownload => 'Cancel download';
@@ -2908,7 +3240,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get sortBySize => 'Size';
 
   @override
-  String get sortByName => 'Name';
+  String get sortByName => '姓名';
 
   @override
   String get sortByDateAdded => 'Date added';
@@ -3034,7 +3366,17 @@ class AppLocalizationsYue extends AppLocalizations {
   String get focusBorderColor => '焦點邊框顏色';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => '觀察指標';
+
+  @override
+  String get showPosterLabels => 'Poster Labels';
+
+  @override
+  String get showPosterLabelsSubtitle =>
+      'Show the labels on posters, such as 4K or HDR.';
 
   @override
   String get always => '總是';
@@ -3122,16 +3464,16 @@ class AppLocalizationsYue extends AppLocalizations {
   String get loadingAnimationSize => 'Animation Size';
 
   @override
-  String get loadingAnimationSizeThumbnail => 'Thumbnail';
+  String get loadingAnimationSizeThumbnail => '縮圖';
 
   @override
-  String get loadingAnimationSizeSmall => 'Small';
+  String get loadingAnimationSizeSmall => '小的';
 
   @override
-  String get loadingAnimationSizeMedium => 'Medium';
+  String get loadingAnimationSizeMedium => '中等的';
 
   @override
-  String get loadingAnimationSizeLarge => 'Large';
+  String get loadingAnimationSizeLarge => '大的';
 
   @override
   String get loadingAnimationPosition => 'Animation Position';
@@ -3164,7 +3506,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get loadingAnimationPositionBottomRight => 'Bottom-Right';
 
   @override
-  String get loadingAnimationPositionBouncing => 'Bouncing';
+  String get loadingAnimationPositionBouncing => '彈跳';
 
   @override
   String get loadingAnimationSpeed => 'Animation Speed';
@@ -3218,10 +3560,21 @@ class AppLocalizationsYue extends AppLocalizations {
   String get seasonalDensityLight => 'Light';
 
   @override
-  String get seasonalDensityNormal => 'Normal';
+  String get seasonalDensityNormal => '普通的';
 
   @override
   String get seasonalDensityHeavy => 'Heavy';
+
+  @override
+  String get seasonalFollower => 'Focus Follower';
+
+  @override
+  String get seasonalFollowerDescription =>
+      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+
+  @override
+  String get seasonalFollowerPointerDescription =>
+      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
 
   @override
   String get seasonalRow => 'Seasonal Row';
@@ -3234,10 +3587,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get seasonalRowSubtitle => 'Seasonal';
 
   @override
-  String get seasonalRowCountry => 'Country';
+  String get seasonalRowCountry => '國家／地區';
 
   @override
-  String get seasonalRowCountryAuto => 'Automatic';
+  String get seasonalRowCountryAuto => '自動';
 
   @override
   String get countryUnitedStates => 'United States';
@@ -3246,13 +3599,20 @@ class AppLocalizationsYue extends AppLocalizations {
   String get countryCanada => 'Canada';
 
   @override
-  String get seasonalRowCountryOther => 'Other';
+  String get seasonalRowCountryOther => '其他';
 
   @override
   String get seasonalRowHolidays => 'Holidays';
 
   @override
   String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+
+  @override
+  String get seasonalRowAllYear => 'Show All Year';
+
+  @override
+  String get seasonalRowAllYearDescription =>
+      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
 
   @override
   String get holidayNewYear => 'New Year\'s';
@@ -3378,6 +3738,16 @@ class AppLocalizationsYue extends AppLocalizations {
   String get playerRecroppingBlackBars => 'Recropping black bars';
 
   @override
+  String get playerBlackBarsCropped => 'Black bars cropped';
+
+  @override
+  String get playerNoBlackBarsFound => 'No black bars found';
+
+  @override
+  String get playerBlackBarsNotDetected =>
+      'Couldn\'t detect black bars. Try again in a brighter scene';
+
+  @override
   String get stretch => '拉緊';
 
   @override
@@ -3464,6 +3834,13 @@ class AppLocalizationsYue extends AppLocalizations {
       'Slide up or down on the player to change brightness on the left and volume on the right';
 
   @override
+  String get playerSwipeSeek => 'Swipe to Seek';
+
+  @override
+  String get playerSwipeSeekDescription =>
+      'Slide left or right on the player to go back or ahead while the controls are hidden';
+
+  @override
   String get invertGestureIndicators => 'Invert Gesture Indicators';
 
   @override
@@ -3505,6 +3882,10 @@ class AppLocalizationsYue extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -3534,14 +3915,14 @@ class AppLocalizationsYue extends AppLocalizations {
   String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
 
   @override
-  String get detailMetadataStatus => 'Series Status';
+  String get detailMetadataStatus => '系列狀態';
 
   @override
   String get detailMetadataStatusSubtitle =>
       'Shows whether the series is continuing, ended, or returning';
 
   @override
-  String get detailMetadataGenres => 'Genres';
+  String get detailMetadataGenres => '流派';
 
   @override
   String get detailMetadataSeerrAvailability => 'Seerr Availability';
@@ -3581,31 +3962,31 @@ class AppLocalizationsYue extends AppLocalizations {
   String get detailSectionGroupCollection => 'Collection pages';
 
   @override
-  String get detailSectionGroupOther => 'Other';
+  String get detailSectionGroupOther => '其他';
 
   @override
-  String get detailSectionLogo => 'Logo';
+  String get detailSectionLogo => '標識';
 
   @override
   String get detailSectionLogoSubtitle => 'Shows the title as text when off';
 
   @override
-  String get detailSectionTagline => 'Tagline';
+  String get detailSectionTagline => '標語';
 
   @override
-  String get detailSectionPoster => 'Poster';
+  String get detailSectionPoster => '海報';
 
   @override
   String get detailSectionVersionBadge => 'Version badge';
 
   @override
-  String get detailSectionUpNext => 'Next Up';
+  String get detailSectionUpNext => '下一步';
 
   @override
-  String get detailSectionLyrics => 'Lyrics';
+  String get detailSectionLyrics => '歌詞';
 
   @override
-  String get detailSectionCast => 'Cast';
+  String get detailSectionCast => '投放';
 
   @override
   String get detailSectionCastSubtitle => 'Also on collection pages';
@@ -3614,19 +3995,19 @@ class AppLocalizationsYue extends AppLocalizations {
   String get detailSectionCrew => 'Directors & writers';
 
   @override
-  String get detailSectionStudios => 'Studios';
+  String get detailSectionStudios => '工作室';
 
   @override
-  String get detailSectionChapters => 'Chapters';
+  String get detailSectionChapters => '章節';
 
   @override
-  String get detailSectionExtras => 'Extras';
+  String get detailSectionExtras => '特別收錄';
 
   @override
-  String get detailSectionCollections => 'Collections';
+  String get detailSectionCollections => '收藏';
 
   @override
-  String get detailSectionMoreLikeThis => 'More Like This';
+  String get detailSectionMoreLikeThis => '更多類似的';
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
@@ -3658,7 +4039,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get seerrStreamingOn => 'Streaming on';
 
   @override
-  String get detailSectionSeerrRecommendations => 'Recommendations';
+  String get detailSectionSeerrRecommendations => '建議';
 
   @override
   String get detailSectionSeerrSimilar => 'Similar titles';
@@ -3667,7 +4048,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get detailSectionSeerrCollection => 'Collection banner';
 
   @override
-  String get detailSectionSeerrPersonAppearances => 'Appearances';
+  String get detailSectionSeerrPersonAppearances => '演出作品';
 
   @override
   String get detailSectionSeerrPersonCrew => 'Crew credits';
@@ -3676,7 +4057,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get detailSectionPersonPagesSubtitle => 'On person pages';
 
   @override
-  String get detailSectionBiography => 'Biography';
+  String get detailSectionBiography => '傳';
 
   @override
   String get detailSectionBirthplace => 'Birthplace';
@@ -3686,6 +4067,10 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -3708,16 +4093,88 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
-  String get upcomingEpisodeToday => 'Today';
+  String get upcomingEpisodeToday => '今天';
 
   @override
   String get upcomingEpisodeTomorrow => 'Tomorrow';
 
   @override
-  String get moveUp => 'Move Up';
+  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
 
   @override
-  String get moveDown => 'Move Down';
+  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+
+  @override
+  String get mergedCalendarRow => 'Upcoming Releases';
+
+  @override
+  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+
+  @override
+  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+
+  @override
+  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+
+  @override
+  String calendarReleaseIn(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'In $days days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0 ($date)';
+  }
+
+  @override
+  String get calendarReleaseCinema => 'Cinema';
+
+  @override
+  String get calendarReleaseDigital => 'Digital';
+
+  @override
+  String get calendarReleasePhysical => 'Physical';
+
+  @override
+  String get upcomingCalendars => 'Upcoming Calendars';
+
+  @override
+  String get upcomingCalendarsDescription =>
+      'Choose what the Radarr and Sonarr rows show.';
+
+  @override
+  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+
+  @override
+  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+
+  @override
+  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+
+  @override
+  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+
+  @override
+  String get radarrCalendarHideDownloaded =>
+      'Hide Movies Already on the Server';
+
+  @override
+  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+
+  @override
+  String get sonarrCalendarHideDownloaded =>
+      'Hide Episodes Already on the Server';
+
+  @override
+  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+
+  @override
+  String get moveUp => '向上移動';
+
+  @override
+  String get moveDown => '下移';
 
   @override
   String get buttonOrderHint =>
@@ -3725,7 +4182,7 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a SyncPlay group';
+      'Only shows while you\'re in a watch party';
 
   @override
   String get orientationLock => 'Orientation Lock';
@@ -3749,7 +4206,8 @@ class AppLocalizationsYue extends AppLocalizations {
   String get preferDefaultAudioTrack => '優先用預設音軌';
 
   @override
-  String get preferDefaultAudioTrackDescription => '優先用原聲音軌，唔用本地配音。';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription => '優先用口述影像音軌';
@@ -3915,11 +4373,25 @@ class AppLocalizationsYue extends AppLocalizations {
   String get settingsAudioDtsHdPassthrough => 'DTS-HD MA 直通';
 
   @override
-  String get settingsAudioPassthroughMode => 'Passthrough';
+  String get settingsAudioPassthroughMode => '直通';
 
   @override
   String get settingsAudioPassthroughModeDescription =>
       'How compressed surround sound reaches your TV or receiver.';
+
+  @override
+  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+
+  @override
+  String get settingsAudioDelayDecodedDescription =>
+      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+
+  @override
+  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+
+  @override
+  String get settingsAudioDelayPassthroughDescription =>
+      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -3932,6 +4404,10 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get settingsAudioPassthroughModeManual =>
       'Manual (choose formats below)';
+
+  @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Passthrough Output';
@@ -3949,6 +4425,33 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHd =>
+      'App packer for TrueHD only';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdLabel =>
+      'App (TrueHD only)';
+
+  @override
+  String get settingsAudioPassthroughOutputPlatformHint =>
+      'Works with most TVs and receivers. Start here.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecHint =>
+      'Try this if passthrough is silent or glitchy with Automatic.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdHint =>
+      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+
+  @override
+  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+
+  @override
+  String get settingsAudioPassthroughFallbackDescription =>
+      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
 
   @override
   String get settingsDownmixToStereoDescription =>
@@ -4129,6 +4632,10 @@ class AppLocalizationsYue extends AppLocalizations {
       'Preferred Secondary Subtitle Language';
 
   @override
+  String get secondarySubtitlesEnabledSubtitle =>
+      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+
+  @override
   String get defaultToNoSubtitles => '預設為無字幕';
 
   @override
@@ -4138,13 +4645,16 @@ class AppLocalizationsYue extends AppLocalizations {
   String get subtitleSize => '字幕大小';
 
   @override
-  String get primarySubtitleSlot => 'Primary';
+  String get primarySubtitleSlot => 'Primary Track';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary';
+  String get secondarySubtitleSlot => 'Secondary Track';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitle Track';
+  String get secondarySubtitleTrack => 'Secondary Subtitles';
+
+  @override
+  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
 
   @override
   String decreaseValue(String setting) {
@@ -4461,7 +4971,14 @@ class AppLocalizationsYue extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
+
+  @override
+  String get showLibrariesIndividually => 'Show Libraries Individually';
+
+  @override
+  String get showLibrariesIndividuallySubtitle =>
+      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
 
   @override
   String get navbarAlwaysExpanded => '永遠展開導覽列標籤';
@@ -4474,6 +4991,12 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get navbarColor => '導覽列顏色';
+
+  @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
 
   @override
   String get gray => '灰色的';
@@ -4533,6 +5056,38 @@ class AppLocalizationsYue extends AppLocalizations {
   String get showLibrariesFromAllServers => '顯示所有連接伺服器的庫';
 
   @override
+  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+
+  @override
+  String get mergeLibrariesByTypeDescription =>
+      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+
+  @override
+  String mergedServerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'On $count servers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedCopiesNotChanged(String servers) {
+    return 'Not changed on $servers';
+  }
+
+  @override
+  String get recentlyAddedAndReleased => 'Recently Added and Released';
+
+  @override
+  String get hideWatchedInRecentRows => 'Hide Watched';
+
+  @override
+  String get hideWatchedInRecentRowsDescription =>
+      'Hide watched content from Recently Added and Recently Released home rows.';
+
+  @override
   String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
 
   @override
@@ -4554,10 +5109,10 @@ class AppLocalizationsYue extends AppLocalizations {
       'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
 
   @override
-  String get libraryStyleClassic => 'Classic';
+  String get libraryStyleClassic => '經典';
 
   @override
-  String get libraryStyleModern => 'Modern';
+  String get libraryStyleModern => '現代';
 
   @override
   String get libraryStyleDocked => 'Docked';
@@ -4570,7 +5125,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
 
   @override
-  String get bookLibraryStyleClassic => 'Classic';
+  String get bookLibraryStyleClassic => '經典';
 
   @override
   String get bookLibraryStyleReadingRoom => 'Reading Room';
@@ -4586,7 +5141,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
 
   @override
-  String get musicLibraryStyleClassic => 'Classic';
+  String get musicLibraryStyleClassic => '經典';
 
   @override
   String get musicLibraryStyleQuickAccess => 'Quick Access';
@@ -4644,12 +5199,6 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get libraryJumpToLetter => 'Jump to letter';
-
-  @override
-  String get enableFolderView => '啟用資料夾視圖';
-
-  @override
-  String get showFolderBrowsingOption => '顯示資料夾瀏覽選項';
 
   @override
   String get groupItemsIntoCollections => '將項目歸入合輯';
@@ -4729,6 +5278,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get mediaBarModeDescription => '在 Moonfin、MakD 之間進行選擇，或關閉媒體列';
 
   @override
+  String get peekHomeRows => 'Peek Home Rows';
+
+  @override
+  String get peekHomeRowsDescription =>
+      'Show the top half of the first row along the bottom of the media bar';
+
+  @override
   String get mediaBarModeMoonfin => 'Moonfin';
 
   @override
@@ -4744,7 +5300,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get mediaBarModeGallery => 'Gallery';
 
   @override
-  String get mediaBarModeBanner => 'Banner';
+  String get mediaBarModeBanner => '橫幅';
 
   @override
   String get mediaBarModeAya => 'Aya';
@@ -4763,6 +5319,90 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get mediaBarSourceRandom => 'Random';
+
+  @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Order in which selected media bar slides are displayed';
+
+  @override
+  String get mediaBarSortDefault => 'Source Default';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => '加入日期（由新到舊）';
+
+  @override
+  String get mediaBarSortDateAddedOldest => '加入日期（由舊到新）';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+
+  @override
+  String get mediaBarNewReleaseBanner => 'New Release Banner';
+
+  @override
+  String get mediaBarNewReleaseDaysDescription =>
+      'How long after an episode airs it still counts as new.';
+
+  @override
+  String get mediaBarNewSeries => 'New Series';
+
+  @override
+  String get mediaBarNewSeason => 'New Season';
+
+  @override
+  String get mediaBarNewEpisode => 'New Episode';
+
+  @override
+  String get mediaBarNewEpisodes => 'New Episodes';
+
+  @override
+  String get mediaBarNewMovie => 'New Movie';
+
+  @override
+  String get mediaBarNewReleasesSection => 'New Releases';
+
+  @override
+  String get mediaBarSourceNewReleasesAll => 'New Releases';
+
+  @override
+  String get mediaBarNewReleaseBannerAllDescription =>
+      'Flag new series, seasons, episodes and movies.';
+
+  @override
+  String get mediaBarNewReleaseKinds => 'Labels';
+
+  @override
+  String get mediaBarNewEpisodeDays => 'New Episode Window';
+
+  @override
+  String get mediaBarNewMovieDays => 'New Movie Window';
+
+  @override
+  String get mediaBarNewMovieDaysDescription =>
+      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+
+  @override
+  String get mediaBarNewMovieDetail => 'Show Tagline';
+
+  @override
+  String get mediaBarNewMovieDetailDescription =>
+      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Series you\'ve started or marked as favorite come first.';
 
   @override
   String get moviesAndTvShows => '電影和電視節目';
@@ -4934,10 +5574,19 @@ class AppLocalizationsYue extends AppLocalizations {
       'Customize padding between home rows';
 
   @override
+  String get homeRowsPaddingClassic => 'Classic Row Padding';
+
+  @override
+  String get homeRowsPaddingModern => 'Modern Row Padding';
+
+  @override
   String get homeRowsGenresAndStudios => 'Genres and Studios';
 
   @override
-  String get homeRowsExternalLists => 'External Lists';
+  String get homeRowsExternalLists => '外部清單';
+
+  @override
+  String get homeRowsStreamingServices => 'Streaming Services';
 
   @override
   String get perRowSettings => '每行設定';
@@ -5033,6 +5682,24 @@ class AppLocalizationsYue extends AppLocalizations {
   String get dimmingLevel => '調光等級';
 
   @override
+  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+
+  @override
+  String get screensaverDuringAudioDescription =>
+      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+
+  @override
+  String get sleepAfterIdle => 'Let TV Sleep After';
+
+  @override
+  String get sleepAfterIdleDescriptionAndroid =>
+      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+
+  @override
+  String get sleepAfterIdleDescriptionAppleTv =>
+      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+
+  @override
   String get maxAgeRating => '最大年齡等級';
 
   @override
@@ -5059,7 +5726,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get clockModeBouncing => '彈跳';
 
   @override
-  String get screensaverGeneralSettings => 'General Settings';
+  String get screensaverGeneralSettings => '常規設定';
 
   @override
   String get screensaverVisualComponents => 'Visual Components';
@@ -5068,10 +5735,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get screensaverLibraryContent => 'Library Content';
 
   @override
-  String get screensaverBackdrop => 'Backdrop';
+  String get screensaverBackdrop => '背景';
 
   @override
-  String get screensaverBackdropBlack => 'Black';
+  String get screensaverBackdropBlack => '黑色的';
 
   @override
   String get screensaverBackdropMoonfin => 'Moonfin';
@@ -5080,7 +5747,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get screensaverBackdropCalm => 'Calm';
 
   @override
-  String get screensaverBackdropNeonPulse => 'Neon Pulse';
+  String get screensaverBackdropNeonPulse => '霓虹脈動';
 
   @override
   String get screensaverBackdropAurora => 'Aurora';
@@ -5146,6 +5813,28 @@ class AppLocalizationsYue extends AppLocalizations {
   String get additionalRatings => '附加評級';
 
   @override
+  String get mdblistWatchingNow => 'Watching on MDBList';
+
+  @override
+  String watchingNowWatchersCount(int count) {
+    return '$count watching';
+  }
+
+  @override
+  String watchingNowLiveSummary(String users, String movies, String shows) {
+    return '$users watching now · $movies movies · $shows shows';
+  }
+
+  @override
+  String watchingNowLiveSummaryToday(
+    String users,
+    String movies,
+    String shows,
+  ) {
+    return '$users watched today · $movies movies · $shows shows';
+  }
+
+  @override
   String get showMdbListAndTmdbRatings => '顯示 MDBList 和 TMDB 評級';
 
   @override
@@ -5180,6 +5869,9 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get pluginNotDetectedDescription => '目前未偵測到伺服器插件。本地設定仍然使用其保存的值或內建預設值。';
+
+  @override
+  String get moonbaseAddress => 'Moonbase Address';
 
   @override
   String get pluginConnected => 'Connected';
@@ -5256,7 +5948,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get networks => '網路';
 
   @override
-  String get tags => 'Tags';
+  String get tags => '標籤';
 
   @override
   String get genresAndTags => 'Genres and Tags';
@@ -5300,7 +5992,17 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show season availability badges on media details pages';
+      'Show the Seerr status on posters and seasons across the app';
+
+  @override
+  String get seerrBadgeStyle => 'Badge Style';
+
+  @override
+  String get seerrBadgeStyleDescription =>
+      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+
+  @override
+  String get seerrBadgeStyleBadge => 'Badge';
 
   @override
   String get seerrNotificationsSection => '通知';
@@ -5329,6 +6031,200 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get seerrNotifyNewMediaSubtitle =>
       'Anything new added to the server library';
+
+  @override
+  String get seerrTestNotification => 'Send Test Notification';
+
+  @override
+  String get seerrTestNotificationDesc =>
+      'Verify in-app and background push delivery';
+
+  @override
+  String seerrTestNotificationSentBody(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString devices',
+      one: '1 device',
+    );
+    return 'Dispatched to $_temp0.';
+  }
+
+  @override
+  String get seerrTestNotificationPushDisabled =>
+      'In-app notification sent. Server push is not enabled.';
+
+  @override
+  String get seerrTestNotificationFailed => 'Failed to send test notification';
+
+  @override
+  String get seerrPushServerStatus => 'Server Push';
+
+  @override
+  String get seerrPushDeviceStatus => 'Device Push';
+
+  @override
+  String get seerrPushDeviceRegistered => 'Registered';
+
+  @override
+  String get seerrPushDeviceNotRegistered => 'Not registered';
+
+  @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get notificationsSettingsSubtitle =>
+      'Alerts from your server, quiet hours, and history';
+
+  @override
+  String get notificationsSeerrLink =>
+      'Choose which request, issue, and library alerts you get';
+
+  @override
+  String get notificationsLibrarySection => '媒體庫';
+
+  @override
+  String get notificationsNewEpisodes => 'New Episodes';
+
+  @override
+  String get notificationsNewEpisodesDescription =>
+      'Movies always notify. Shows you watch are ones you favorited or have started.';
+
+  @override
+  String get notificationsNewEpisodesAll => 'All shows';
+
+  @override
+  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+
+  @override
+  String get notificationsRecordings => '錄影';
+
+  @override
+  String get notificationsRecordingsSubtitle =>
+      'When a recording you scheduled finishes or fails';
+
+  @override
+  String get notificationsOtherSection => '其他';
+
+  @override
+  String get quietHours => 'Quiet Hours';
+
+  @override
+  String get quietHoursSubtitle =>
+      'Hold phone notifications and send one summary when they end';
+
+  @override
+  String get quietHoursStart => 'Starts';
+
+  @override
+  String get quietHoursEnd => 'Ends';
+
+  @override
+  String get notificationHistory => 'Notification History';
+
+  @override
+  String notificationHistoryUnread(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString unread',
+      one: '1 unread',
+      zero: 'Nothing unread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationHistoryEmpty => 'No notifications yet';
+
+  @override
+  String testNotificationSent(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString devices',
+      one: '1 device',
+    );
+    return 'Sent to $_temp0.';
+  }
+
+  @override
+  String testNotificationRemoved(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString devices are no longer registered and were removed.',
+      one: '1 device is no longer registered and was removed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testNotificationUnreachable(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString devices couldn\'t be reached.',
+      one: '1 device couldn\'t be reached.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testNotificationNoDevices =>
+      'In-app notification sent. No devices are registered for push.';
+
+  @override
+  String get notificationChannelGeneral => '一般';
+
+  @override
+  String get notificationChannelRequests => 'New requests';
+
+  @override
+  String get notificationChannelRequestUpdates => 'Request updates';
+
+  @override
+  String get notificationChannelIssues => '問題';
+
+  @override
+  String get notificationChannelNewMedia => 'New media';
+
+  @override
+  String get notificationChannelReminders => 'Reminders';
+
+  @override
+  String get notificationChannelMessages => 'Server messages';
+
+  @override
+  String get notificationChannelWatchParty => 'Watch parties';
+
+  @override
+  String get notificationChannelRecordings => '錄影';
 
   @override
   String loggedInAs(String username) {
@@ -5443,9 +6339,6 @@ class AppLocalizationsYue extends AppLocalizations {
   String get featuredContentAppearance => '特色內容、外觀';
 
   @override
-  String get posterSizeImageTypeFolderView => '海報尺寸、圖像類型、資料夾視圖';
-
-  @override
   String gbValue(String value) {
     return '$value GB';
   }
@@ -5480,7 +6373,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get seerrRequestedStatus => '已請求';
 
   @override
-  String get seerrDownloading => 'Downloading';
+  String get seerrDownloading => '正在下載';
 
   @override
   String seerrDownloadingSize(String done, String total) {
@@ -5504,6 +6397,58 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get seerrImportingStatus => '匯入緊';
+
+  @override
+  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+
+  @override
+  String get seerrDownloadStalled => 'Stalled';
+
+  @override
+  String get seerrDownloadFailed => 'Download failed';
+
+  @override
+  String get seerrImportBlocked => 'Import blocked';
+
+  @override
+  String get seerrNotFoundYet => 'Not found yet';
+
+  @override
+  String get seerrSearchingIndexers => 'Searching indexers';
+
+  @override
+  String seerrNotFoundYetSearched(String when) {
+    return 'Not found yet · searched $when';
+  }
+
+  @override
+  String get seerrNotAvailableYet => 'Not available yet';
+
+  @override
+  String seerrAvailableOn(String date) {
+    return 'Available $date';
+  }
+
+  @override
+  String seerrNextEpisodeOn(String date) {
+    return 'Next episode $date';
+  }
+
+  @override
+  String get seerrGetDifferentRelease => 'Get a different release';
+
+  @override
+  String seerrGetDifferentReleaseConfirm(String service, String release) {
+    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+  }
+
+  @override
+  String seerrGetDifferentReleaseDone(String service) {
+    return 'Removed. $service is searching for another release.';
+  }
+
+  @override
+  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
 
   @override
   String itemsCount(int count) {
@@ -5580,6 +6525,27 @@ class AppLocalizationsYue extends AppLocalizations {
   String get keep => '保持';
 
   @override
+  String get removeRequest => 'Remove Request';
+
+  @override
+  String removeFailedRequestForTitle(String title) {
+    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+  }
+
+  @override
+  String get removeFailedRequestRefused =>
+      'The request wasn\'t removed. It was retried, or part of it arrived.';
+
+  @override
+  String removeOthersFailedRequestForTitle(String title, String name) {
+    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+  }
+
+  @override
+  String get removeFailedRequestError =>
+      'Couldn\'t remove the request. Try again.';
+
+  @override
   String get itemNotFoundInLibrary => '在您的 Moonfin 庫中找不到項目';
 
   @override
@@ -5621,6 +6587,18 @@ class AppLocalizationsYue extends AppLocalizations {
       'Series Continuing · Future Seasons Can Be Requested';
 
   @override
+  String get seerrSeriesMatchDescription =>
+      'We couldn\'t match this series automatically. Pick the right one below.';
+
+  @override
+  String get seerrSeriesNoMatch =>
+      'We couldn\'t find a match for this series, so it can\'t be requested.';
+
+  @override
+  String get seerrSeriesMatchFailed =>
+      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+
+  @override
   String get advancedOptions => '進階選項';
 
   @override
@@ -5643,11 +6621,6 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get crewSection => '全體人員';
-
-  @override
-  String ageValue(int age) {
-    return '$age 歲';
-  }
 
   @override
   String get noRequests => '沒有要求';
@@ -5742,11 +6715,6 @@ class AppLocalizationsYue extends AppLocalizations {
   String get requestCollection => '請求成個合輯';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total 部電影 · $available 部可以睇';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return '請求 $count 部電影';
   }
@@ -5767,9 +6735,6 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
-  String get collectionAllRequested => '所有電影都已經可以睇，或者已經請求咗';
-
-  @override
   String get reportIssue => '回報問題';
 
   @override
@@ -5777,6 +6742,90 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get issueTypeAudio => '聲音';
+
+  @override
+  String get issueTypeMetadata => 'Details or artwork';
+
+  @override
+  String get issueTypeVersion => 'Wrong version or edition';
+
+  @override
+  String get issueDetailsOptional => 'Details (optional)';
+
+  @override
+  String get issueDetailsRequiredHint =>
+      'Describe the issue to report it under Other.';
+
+  @override
+  String issueDetailsTooLong(int max) {
+    return 'Use $max characters or fewer.';
+  }
+
+  @override
+  String get issueReportPrivate =>
+      'Only you and the admins can see your report.';
+
+  @override
+  String get issueReportSharedWithTracker =>
+      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+
+  @override
+  String get issueReported => 'Issue reported';
+
+  @override
+  String get issueStatusDismissed => 'Dismissed';
+
+  @override
+  String issueReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reports',
+      one: '1 report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportedByNameAndOthers(String name, int count) {
+    return 'Reported by $name and $count more';
+  }
+
+  @override
+  String get issueCommentSharedWithTracker =>
+      'Comments also go to the issue tracker your server\'s admins use.';
+
+  @override
+  String get withdrawIssueAction => 'Withdraw issue';
+
+  @override
+  String get withdrawIssueConfirm =>
+      'Withdraw this issue? Your report and comments will be deleted.';
+
+  @override
+  String get deleteSiloIssueConfirm =>
+      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+
+  @override
+  String get issueReportDisabled => 'Issues are turned off on this server.';
+
+  @override
+  String get issueReportUnavailable =>
+      'This title isn\'t available to you anymore.';
+
+  @override
+  String get issueReportQuota =>
+      'You have too many open issues. You can report more once some are resolved.';
+
+  @override
+  String get issueReportLater =>
+      'You can\'t report more issues right now. Try again later.';
+
+  @override
+  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+
+  @override
+  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
 
   @override
   String get whatsWrong => '有咩問題？';
@@ -6221,7 +7270,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminTagMode => 'Tag mode';
 
   @override
-  String get adminEmbyConnect => 'Emby Connect';
+  String get adminEmbyConnect => 'Emby 連接';
 
   @override
   String get adminEmbyConnectUser => 'Emby Connect username or email';
@@ -6310,7 +7359,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
 
   @override
-  String get adminTranscodingHwaAdvanced => 'Advanced';
+  String get adminTranscodingHwaAdvanced => '進階';
 
   @override
   String get adminTranscodingHwaHelp =>
@@ -6706,7 +7755,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminExternalIdTypeReleaseGroup => 'Release Group';
 
   @override
-  String get adminExternalIdTypeBook => 'Book';
+  String get adminExternalIdTypeBook => '書籍';
 
   @override
   String get adminPlaybackHwAccelWarning =>
@@ -6746,7 +7795,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminImageTypeDisc => 'Disc';
 
   @override
-  String get adminImageTypeMenu => 'Menu';
+  String get adminImageTypeMenu => '選單';
 
   @override
   String get adminActivityMediaDetails => 'Media details';
@@ -6762,13 +7811,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminMetadataFieldDateAdded => 'Date added';
 
   @override
-  String get adminMetadataFieldArtists => 'Artists';
+  String get adminMetadataFieldArtists => '歌手';
 
   @override
   String get adminMetadataFieldAlbumArtists => 'Album artists';
 
   @override
-  String get adminMetadataFieldAlbum => 'Album';
+  String get adminMetadataFieldAlbum => '專輯';
 
   @override
   String get adminMetadataFieldSeriesName => 'Series name';
@@ -6820,7 +7869,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Separate several names with a semicolon.';
 
   @override
-  String get adminMetadataSectionRatings => 'Ratings';
+  String get adminMetadataSectionRatings => '評級';
 
   @override
   String get adminMetadataItemLocked =>
@@ -6912,7 +7961,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminLiveTvTabSources => 'Tuners and guide';
 
   @override
-  String get adminLiveTvTabRecordings => 'Recordings';
+  String get adminLiveTvTabRecordings => '錄影';
 
   @override
   String get adminLiveTvAddTuner => 'Add tuner device';
@@ -7080,7 +8129,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminLogLevelCritical => 'Critical';
 
   @override
-  String get adminLogLevelNone => 'None';
+  String get adminLogLevelNone => '冇';
 
   @override
   String get adminActivityAllUsers => 'All users';
@@ -7091,7 +8140,7 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
-  String get adminTaskResultFailed => 'Failed';
+  String get adminTaskResultFailed => '失敗';
 
   @override
   String get adminTaskResultCancelled => 'Cancelled';
@@ -7349,7 +8398,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminRestoreSucceeded => 'Restore completed';
 
   @override
-  String get adminLogWatch => 'Watch';
+  String get adminLogWatch => '睇';
 
   @override
   String get adminLogStopWatching => 'Stop watching';
@@ -7362,16 +8411,16 @@ class AppLocalizationsYue extends AppLocalizations {
       'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
 
   @override
-  String get adminGroupOverview => 'Overview';
+  String get adminGroupOverview => '概述';
 
   @override
-  String get adminGroupLibrary => 'Library';
+  String get adminGroupLibrary => '媒體庫';
 
   @override
-  String get adminGroupPlayback => 'Playback';
+  String get adminGroupPlayback => '回放';
 
   @override
-  String get adminGroupPeople => 'People';
+  String get adminGroupPeople => '人們';
 
   @override
   String get adminGroupSystem => 'System';
@@ -9391,7 +10440,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminMetadataDisplayOrderProduction => 'Production';
 
   @override
-  String get adminMetadataDisplayOrderTv => 'TV';
+  String get adminMetadataDisplayOrderTv => '電視';
 
   @override
   String get adminMetadataDisplayOrderAlternate => 'Alternate';
@@ -9473,7 +10522,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminMetadataPersonKindAlbumArtist => 'Album artist';
 
   @override
-  String get adminMetadataPersonKindAuthor => 'Author';
+  String get adminMetadataPersonKindAuthor => '作者';
 
   @override
   String get adminMetadataPersonKindIllustrator => 'Illustrator';
@@ -9517,19 +10566,19 @@ class AppLocalizationsYue extends AppLocalizations {
       'Uncheck a field to lock it and prevent its data from being changed.';
 
   @override
-  String get adminMetadataLockFieldName => 'Name';
+  String get adminMetadataLockFieldName => '姓名';
 
   @override
-  String get adminMetadataLockFieldOverview => 'Overview';
+  String get adminMetadataLockFieldOverview => '概述';
 
   @override
-  String get adminMetadataLockFieldGenres => 'Genres';
+  String get adminMetadataLockFieldGenres => '流派';
 
   @override
   String get adminMetadataLockFieldOfficialRating => 'Parental rating';
 
   @override
-  String get adminMetadataLockFieldCast => 'People';
+  String get adminMetadataLockFieldCast => '人們';
 
   @override
   String get adminMetadataLockFieldProductionLocations =>
@@ -9539,13 +10588,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get adminMetadataLockFieldBirthLocation => 'Birth location';
 
   @override
-  String get adminMetadataLockFieldRuntime => 'Runtime';
+  String get adminMetadataLockFieldRuntime => '運行時';
 
   @override
-  String get adminMetadataLockFieldStudios => 'Studios';
+  String get adminMetadataLockFieldStudios => '工作室';
 
   @override
-  String get adminMetadataLockFieldTags => 'Tags';
+  String get adminMetadataLockFieldTags => '標籤';
 
   @override
   String get adminMetadataGenres => '流派';
@@ -10441,13 +11490,34 @@ class AppLocalizationsYue extends AppLocalizations {
   String get syncPlayRepeat => '重複';
 
   @override
+  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+
+  @override
   String get syncPlayRepeatOne => '一';
+
+  @override
+  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
 
   @override
   String get syncPlayShuffleModeShuffled => '洗牌';
 
   @override
   String get syncPlayShuffleModeSorted => '已排序';
+
+  @override
+  String get syncPlayParticipantYou => 'You';
+
+  @override
+  String syncPlayGroupSubtitle(String participants, String detail) {
+    return '$participants · $detail';
+  }
+
+  @override
+  String get syncPlayNothingQueued => 'nothing queued yet';
+
+  @override
+  String get syncPlayOthersCanJoinHint =>
+      'Others can join from their SyncPlay screen while this group exists.';
 
   @override
   String get syncPlaySyncCurrentQueue => '同步目前播放隊列';
@@ -10473,6 +11543,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get syncPlayCreateNewGroup => '建立一個新群組';
 
   @override
+  String get syncPlayCreateGroupSubtitle =>
+      'Watch together with everyone who joins';
+
+  @override
   String get syncPlayGroupName => '團體名稱';
 
   @override
@@ -10485,13 +11559,26 @@ class AppLocalizationsYue extends AppLocalizations {
   String get syncPlayAvailableGroups => '可用群組';
 
   @override
+  String syncPlayAvailableGroupsCount(int count) {
+    return 'Available groups · $count';
+  }
+
+  @override
   String get syncPlayNoGroupsAvailable => '沒有可用的群組';
+
+  @override
+  String get syncPlayNoGroupsAvailableHint =>
+      'Groups other people create on this server will show up here.';
 
   @override
   String get syncPlayJoinGroupQuestion => '加入 SyncPlay 群組？';
 
   @override
   String get syncPlayJoinGroupWarning => '加入 SyncPlay 群組可能會取代您目前的播放佇列。繼續？';
+
+  @override
+  String get syncPlayJoinReplacesQueueNote =>
+      'Joining a group may replace your current playback queue.';
 
   @override
   String get syncPlayJoin => '加入';
@@ -10690,6 +11777,128 @@ class AppLocalizationsYue extends AppLocalizations {
   String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
 
   @override
+  String get kidsModeNoPin =>
+      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+
+  @override
+  String get kidsShowsTitle => 'My Shows';
+
+  @override
+  String get kidsShowsSayIt => 'Say it';
+
+  @override
+  String get kidsShowsSpellIt => 'Spell it';
+
+  @override
+  String get kidsShowsEmpty => 'No shows here yet';
+
+  @override
+  String get kidsSpellPickLetter => 'Pick a letter';
+
+  @override
+  String kidsSpellNoMatch(String letters) {
+    return 'Nothing called “$letters”';
+  }
+
+  @override
+  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+
+  @override
+  String get kidsMoviesTitle => 'My Movies';
+
+  @override
+  String get kidsMoviesEmpty => 'No movies here yet';
+
+  @override
+  String get kidsGamesTitle => 'My Games';
+
+  @override
+  String get kidsGamesEmpty => 'No games here yet';
+
+  @override
+  String kidsHomeGreeting(String name) {
+    return 'Hi, $name!';
+  }
+
+  @override
+  String kidsModeAsk(String names) {
+    return 'Ask $names';
+  }
+
+  @override
+  String get kidsModeAskSubtitle =>
+      'Sends them a message to turn off Kids Mode';
+
+  @override
+  String kidsModeAskOr(String first, String last) {
+    return '$first or $last';
+  }
+
+  @override
+  String kidsModeAskWaiting(String names) {
+    return 'Waiting for $names to answer';
+  }
+
+  @override
+  String kidsModeAskYes(String title) {
+    return '$title said yes';
+  }
+
+  @override
+  String kidsModeAskNo(String title) {
+    return '$title said not now';
+  }
+
+  @override
+  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+
+  @override
+  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+
+  @override
+  String kidsAskTitle(String name) {
+    return '$name wants to leave Kids Mode';
+  }
+
+  @override
+  String kidsAskBody(String name) {
+    return 'Approving turns off Kids Mode on the device $name is using.';
+  }
+
+  @override
+  String kidsAskApproved(String name) {
+    return 'Kids Mode is turning off for $name';
+  }
+
+  @override
+  String kidsAskDenied(String name) {
+    return 'Kids Mode stays on for $name';
+  }
+
+  @override
+  String kidsAskAlreadyAnswered(String title) {
+    return '$title already answered';
+  }
+
+  @override
+  String get kidsAskGone => 'This ask has ended';
+
+  @override
+  String get kidsAskInKidsMode =>
+      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+
+  @override
+  String kidsModePinToSwitchUser(String name) {
+    return 'Enter the Kids Mode PIN to switch to $name';
+  }
+
+  @override
+  String get kidsPlayerWords => 'Words on screen';
+
+  @override
+  String get kidsPlayerAlmostDone => 'Almost done!';
+
+  @override
   String get pinIncorrect => 'PIN 碼不正確';
 
   @override
@@ -10786,7 +11995,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get trackActionPlayNext => '播放下一個';
 
   @override
-  String get trackActionViewDetails => 'View Details';
+  String get trackActionViewDetails => '看詳情';
 
   @override
   String get trackActionAddToQueue => '添加到隊列';
@@ -10833,22 +12042,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get shuffleBy => '隨機播放';
 
   @override
-  String get shuffleSelectLibrary => '選擇庫';
-
-  @override
-  String get shuffleSelectGenre => '選擇類型';
-
-  @override
   String get shuffleLibrary => '媒體庫';
 
   @override
   String get shuffleGenre => '類型';
-
-  @override
-  String get shuffleNoLibraries => '沒有可用的相容庫。';
-
-  @override
-  String get shuffleNoGenres => '沒有找到適合此隨機播放模式的流派。';
 
   @override
   String get posterDisplayTitle => '展示';
@@ -10885,6 +12082,17 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get addToPlaylist => '新增到播放列表';
+
+  @override
+  String get removeFromPlaylist => 'Remove from Playlist';
+
+  @override
+  String removeFromPlaylistConfirm(String item, String playlist) {
+    return 'Remove $item from $playlist?';
+  }
+
+  @override
+  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
 
   @override
   String get lyricsNotAvailable => '沒有可用的歌詞';
@@ -10953,6 +12161,15 @@ class AppLocalizationsYue extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => '禁用頂部浮動';
 
   @override
+  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+
+  @override
+  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+
+  @override
+  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+
+  @override
   String get playerTooltipLockLandscape => '鎖風景';
 
   @override
@@ -10984,6 +12201,9 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => '從收藏夾中刪除';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => '前往系列';
@@ -11143,6 +12363,22 @@ class AppLocalizationsYue extends AppLocalizations {
   String get settingsTwentyFourHourClockSubtitle => '無論何時顯示時鐘，都使用 24 小時時間格式';
 
   @override
+  String get settingsDateFormat => 'Date Format';
+
+  @override
+  String get settingsDateFormatDescription =>
+      'Choose between month-day, day-month, or locale default for calendar and release dates';
+
+  @override
+  String get dateFormatSystem => 'Locale Default';
+
+  @override
+  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+
+  @override
+  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+
+  @override
   String get settingsShowShuffleButtonInNavigation => '在導覽列中顯示隨機播放按鈕';
 
   @override
@@ -11195,7 +12431,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
 
   @override
-  String get emulatorCoreDownloading => 'Downloading';
+  String get emulatorCoreDownloading => '正在下載';
 
   @override
   String get emulatorCoreUnavailable => 'Not available for this device';
@@ -11433,13 +12669,13 @@ class AppLocalizationsYue extends AppLocalizations {
       '控制 Dolby Vision 設定檔 7 增強層流是否應直接播放。';
 
   @override
-  String get settingsAutoAftkrtEnabled => '自動（AFTKRT 已啟用）';
+  String get settingsAutoAftkrtEnabled => '自動';
 
   @override
-  String get settingsEnabledOnThisDevice => '在此裝置上啟用';
+  String get settingsEnabledOnThisDevice => '已啟用';
 
   @override
-  String get settingsDisabledPreferTranscode => '已停用（首選轉碼）';
+  String get settingsDisabledPreferTranscode => '關';
 
   @override
   String get settingsResumeRewindDescription => '恢復播放時（從「繼續觀看」或媒體項目頁面），應倒回多少秒？';
@@ -11464,6 +12700,20 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get settingsSkipForwardLengthDescription => '按下快轉按鈕後快轉多少秒。';
+
+  @override
+  String get settingsHideControlsAfter => 'Hide Controls After';
+
+  @override
+  String get settingsHideControlsAfterDescription =>
+      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+
+  @override
+  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+
+  @override
+  String get settingsHdrControlsDimmingDescription =>
+      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder => '位元流 AC3 到外部解碼器';
@@ -11629,6 +12879,14 @@ class AppLocalizationsYue extends AppLocalizations {
       '喺唔支援 Dolby Vision 嘅裝置度，將 Dolby Vision profile 7 串流當做 HDR10 相容嘅 HEVC 嚟播。';
 
   @override
+  String get stripDolbyVisionHdr10PlusTitle =>
+      'Play Dolby Vision with HDR10+ as HDR10+';
+
+  @override
+  String get stripDolbyVisionHdr10PlusSubtitle =>
+      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+
+  @override
   String get subtitlesUseEmbeddedStyles => '用內嵌嘅字幕樣式';
 
   @override
@@ -11647,6 +12905,13 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get showMediaDetailsOnLibraryPageDescription => '喺媒體庫頁面頂部顯示已揀項目嘅詳情。';
+
+  @override
+  String get libraryCardTitles => 'Titles Under Posters';
+
+  @override
+  String get libraryCardTitlesDescription =>
+      'Show each item\'s title and details below its artwork in library grids.';
 
   @override
   String get useDetailedSubHeadings => '用詳細副標題';
@@ -11690,6 +12955,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get themeStoreInvalidMessage => '載入唔到呢個主題。';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return '已儲存「$themeName」。';
   }
@@ -11708,11 +12977,11 @@ class AppLocalizationsYue extends AppLocalizations {
   String get savedThemesTitle => '已儲存嘅主題';
 
   @override
-  String get savedThemesDescription =>
-      '呢啲係為目前伺服器由 Moonfin 外掛程式下載返嚟嘅主題。刪除淨係會移除呢個本機副本。';
+  String get savedThemesEmpty => '搵唔到呢部伺服器嘅已儲存主題。';
 
   @override
-  String get savedThemesEmpty => '搵唔到呢部伺服器嘅已儲存主題。';
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -11724,6 +12993,53 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get savedThemesManageSubtitle => '管理呢部裝置度已下載嘅外掛程式主題';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => '保持';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
+
+  @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
 
   @override
   String get themeEditor => '主題編輯器';
@@ -11744,6 +13060,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get homeRowsStyleModern => '現代';
 
   @override
+  String get homeRowsStyleCarousel => 'Carousel';
+
+  @override
   String get homeRowsSection => '主畫面列表';
 
   @override
@@ -11758,6 +13077,83 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get modernCardsOnMyMediaRowDescription =>
       'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+
+  @override
+  String get homeRowsAllRows => 'All rows';
+
+  @override
+  String get homeRowsAllRowsTypeDescription =>
+      'Rows set to Follow All rows use this';
+
+  @override
+  String get homeRowsAllRowsImageTypeDescription =>
+      'Card image for rows set to Follow All rows';
+
+  @override
+  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+
+  @override
+  String get homeRowTypeModernDescription => 'Short info line under the card';
+
+  @override
+  String get homeRowTypeClassicDescription =>
+      'Pick an image type, details at the top of Home';
+
+  @override
+  String get homeRowTypeClassicPlainDescription =>
+      'Cards keep their shape, no details';
+
+  @override
+  String get homeRowFollowAllRows => 'Follow All rows';
+
+  @override
+  String homeRowFollowAllRowsNow(String type) {
+    return '$type right now';
+  }
+
+  @override
+  String homeRowFollowAllRowsLine(String type) {
+    return 'Follow All rows ($type)';
+  }
+
+  @override
+  String get homeRowDetailsOn => 'Details on';
+
+  @override
+  String get homeRowDetailsOff => 'Details off';
+
+  @override
+  String get homeRowDetailsCarouselDescription =>
+      'Show the focused item\'s details in the panel under the row';
+
+  @override
+  String get homeRowDetailsModernDescription =>
+      'Show the focused item\'s ratings and overview under its card';
+
+  @override
+  String get homeRowDetailsClassicDescription =>
+      'Show the focused item\'s details at the top of Home';
+
+  @override
+  String get homeRowImageTypeDescription => 'Card image for this row';
+
+  @override
+  String get homeRowOptions => '選項';
+
+  @override
+  String get homeRowShowOnHome => 'Show on Home';
+
+  @override
+  String get homeRowMusicNote =>
+      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMyMediaNote =>
+      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMergedNextUpNote =>
+      'Merged with Continue Watching, which sets this row\'s look.';
 
   @override
   String get sortOrder => 'Sort Order';
@@ -11836,6 +13232,76 @@ class AppLocalizationsYue extends AppLocalizations {
   String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
 
   @override
+  String get sinceYouWatched => 'Since You Watched';
+
+  @override
+  String get sinceYouWatchedRowTitle => 'Since you watched';
+
+  @override
+  String sinceYouWatchedItemRowTitle(String title) {
+    return 'Since you watched \"$title\"';
+  }
+
+  @override
+  String sinceYouWatchedRowNumber(int number) {
+    return 'Since You Watched Row $number';
+  }
+
+  @override
+  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+
+  @override
+  String get displaySinceYouWatchedRowsSubtitle =>
+      'Show and customize Since You Watched rows in Home Sections.';
+
+  @override
+  String get sinceYouWatchedSource => 'Recommendation Source';
+
+  @override
+  String get sinceYouWatchedSourceDescription =>
+      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+
+  @override
+  String get sinceYouWatchedSourceLocal => 'Moonfin Recommends';
+
+  @override
+  String get sinceYouWatchedSourceServer => 'Server Recommends';
+
+  @override
+  String get sinceYouWatchedSourceOnline => 'TMDb 相似度';
+
+  @override
+  String get sinceYouWatchedSourceType => 'Source Type';
+
+  @override
+  String get sinceYouWatchedSourceTypeDescription =>
+      'Choose type of items to recommend';
+
+  @override
+  String get sinceYouWatchedSourceItem => 'Source Item';
+
+  @override
+  String get sinceYouWatchedSourceItemDescription =>
+      'Choose which source item to base recommendations on';
+
+  @override
+  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+
+  @override
+  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+
+  @override
+  String get sinceYouWatchedNumRowsDescription =>
+      'Choose how many Since You Watched rows to display (1-5)';
+
+  @override
+  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+
+  @override
+  String get sinceYouWatchedIncludeWatchedSubtitle =>
+      'Include watched items in recommendations';
+
+  @override
   String get studiosRowSorting => 'Studio Row Sorting';
 
   @override
@@ -11854,7 +13320,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Select which studios should be included on the home row.';
 
   @override
-  String get selectAllStudios => 'Select All';
+  String get selectAllStudios => '選擇全部';
 
   @override
   String get deselectAllStudios => 'Deselect All';
@@ -11872,7 +13338,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get unselectedStudiosFilter => 'Unselected Studios';
 
   @override
-  String get filtersHeader => 'Filters';
+  String get filtersHeader => '過濾器';
 
   @override
   String get showHeader => 'Show';
@@ -11915,6 +13381,60 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get audioRowsSortOrderDescription =>
       'Sort Audio rows in ascending or descending order.';
+
+  @override
+  String get sorting => 'Sorting';
+
+  @override
+  String get imdbRowsSorting => 'IMDb Row Sorting';
+
+  @override
+  String get imdbRowsSortingDescription =>
+      'Sort IMDb rows by name, release date, rating, and more.';
+
+  @override
+  String get imdbRowsSortOrderDescription =>
+      'Sort IMDb rows in ascending or descending order.';
+
+  @override
+  String get tmdbRowsSorting => 'TMDB Row Sorting';
+
+  @override
+  String get tmdbRowsSortingDescription =>
+      'Sort TMDB rows by name, release date, rating, and more.';
+
+  @override
+  String get tmdbRowsSortOrderDescription =>
+      'Sort TMDB rows in ascending or descending order.';
+
+  @override
+  String get seerrRowsSorting => 'Seerr Row Sorting';
+
+  @override
+  String get seerrRowsSortingDescription =>
+      'Sort Seerr rows by name, release date, rating, and more.';
+
+  @override
+  String get seerrRowsSortOrderDescription =>
+      'Sort Seerr rows in ascending or descending order.';
+
+  @override
+  String get externalRowSortDefault => 'Default (List Order)';
+
+  @override
+  String get externalRowSortName => '姓名';
+
+  @override
+  String get externalRowSortReleaseDate => '發布日期';
+
+  @override
+  String get externalRowSortRating => 'Rating';
+
+  @override
+  String get externalRowSortPopularity => 'Popularity';
+
+  @override
+  String get externalRowSortShuffle => '隨機播放';
 
   @override
   String get audioPlaylists => '音訊播放清單';
@@ -12000,6 +13520,103 @@ class AppLocalizationsYue extends AppLocalizations {
       '喺硬件解碼器之前先用 FFmpeg（音訊）同 libgav1（AV1）。如果 HDMI 音訊直通有問題就閂咗佢。';
 
   @override
+  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+
+  @override
+  String get hevcSoftwareDirectPlaySubtitle =>
+      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+
+  @override
+  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+
+  @override
+  String get av1SoftwareUhdDirectPlaySubtitle =>
+      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+
+  @override
+  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+
+  @override
+  String get cadenceSlowdownSubtitle =>
+      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+
+  @override
+  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+
+  @override
+  String get upscaleLowResolutionVideoSubtitle =>
+      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+
+  @override
+  String get upscaleFullHdVideo => 'Upscale 1080p video';
+
+  @override
+  String get upscaleFullHdVideoSubtitle =>
+      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+
+  @override
+  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+
+  @override
+  String get upscaleAnimationLineArtSubtitle =>
+      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+
+  @override
+  String get hdrToneMapping => 'HDR tone mapping';
+
+  @override
+  String get hdrToneMappingDescription =>
+      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+
+  @override
+  String get binauralHeadphones => 'Binaural audio for headphones';
+
+  @override
+  String get binauralHeadphonesSubtitle =>
+      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+
+  @override
+  String get atmosSpeakerLayout => 'Atmos speaker layout';
+
+  @override
+  String get atmosSpeakerLayoutDescription =>
+      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+
+  @override
+  String get loudnessTarget => 'Loudness target';
+
+  @override
+  String get loudnessTargetDescription =>
+      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+
+  @override
+  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+
+  @override
+  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+
+  @override
+  String get bufferAhead => 'Buffer Ahead';
+
+  @override
+  String get bufferAheadDescription =>
+      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+
+  @override
+  String get bufferAheadWholeVideo => 'Whole video';
+
+  @override
+  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+
+  @override
+  String get cadenceTipMessage =>
+      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+
+  @override
+  String get cadenceTipSlowdownHint =>
+      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+
+  @override
   String get useExternalPlayer => 'Use external player';
 
   @override
@@ -12034,6 +13651,46 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get preferExternalSubtitlesSubtitle =>
       'Prioritize external subtitle files over embedded tracks.';
+
+  @override
+  String get rewindSubtitles => 'Subtitles on Short Rewind';
+
+  @override
+  String get rewindSubtitlesDescription =>
+      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => '網頁診斷';
@@ -12221,6 +13878,473 @@ class AppLocalizationsYue extends AppLocalizations {
   String get watchWithGroup => '同群組一齊睇';
 
   @override
+  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+
+  @override
+  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+
+  @override
+  String get watchPartyLobby => 'In the lobby';
+
+  @override
+  String get watchPartyUpNextLabel => 'Up next';
+
+  @override
+  String get watchPartyRoomSettings => 'Room settings';
+
+  @override
+  String get watchPartyCodeOrLink => 'Room code or invite link';
+
+  @override
+  String get watchPartyCopyInvite => 'Copy invite link';
+
+  @override
+  String get watchPartyInviteCopied => 'Invite link copied';
+
+  @override
+  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+
+  @override
+  String get watchPartyVoteHelp =>
+      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+
+  @override
+  String get watchPartyGuestVoteHelp =>
+      'Vote for what you want to watch. The host plays one.';
+
+  @override
+  String get watchPartySearchMovies => 'Search movies';
+
+  @override
+  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+
+  @override
+  String get watchPartySuggested => 'Added to the Watch Party vote';
+
+  @override
+  String watchPartyVoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '$count vote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchParty => 'Watch Party';
+
+  @override
+  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+
+  @override
+  String get watchPartyRoomCode => 'Room code';
+
+  @override
+  String get watchPartyStart => 'Start a watch party';
+
+  @override
+  String get watchPartyPickTitle =>
+      'Open a title and choose Watch with group to pick what everyone watches.';
+
+  @override
+  String get watchPartyWaitingForHost =>
+      'Waiting for the host to pick something.';
+
+  @override
+  String get watchPartyShareCode =>
+      'Others join with this code from their Watch Party screen.';
+
+  @override
+  String get watchPartyReconnecting => 'Reconnecting...';
+
+  @override
+  String get watchPartyOffline => 'offline';
+
+  @override
+  String get watchPartyStartForEveryone => 'Start for everyone';
+
+  @override
+  String watchPartyResumeAt(String time) {
+    return 'Resume at $time';
+  }
+
+  @override
+  String get watchPartyStartFromBeginning => 'Start from the beginning';
+
+  @override
+  String watchPartyResumeWhere(String name) {
+    return 'Where $name left off, the earliest anyone here has reached.';
+  }
+
+  @override
+  String get watchPartyResumeEarliest =>
+      'The earliest point anyone here has reached.';
+
+  @override
+  String get watchPartyResumeYours =>
+      'Where you left off. Everyone starts from there.';
+
+  @override
+  String watchPartyResumeNotStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people haven\'t started it yet.',
+      one: '1 person hasn\'t started it yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchPartyBackToLobby => 'Back to the lobby';
+
+  @override
+  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+
+  @override
+  String get watchPartyEnd => 'End for everyone';
+
+  @override
+  String get watchPartyEnded => 'The Watch Party has ended.';
+
+  @override
+  String get watchPartyStaged => 'Picked for the Watch Party';
+
+  @override
+  String watchPartyUpNext(String title) {
+    return 'Up next: $title';
+  }
+
+  @override
+  String get watchParties => 'Watch Parties';
+
+  @override
+  String get watchPartyStartWith => 'Start parties with';
+
+  @override
+  String get watchPartyServiceMoonbaseHint =>
+      'Chat, reactions and voting. Runs on Moonbase.';
+
+  @override
+  String get watchPartyServiceSyncPlayHint =>
+      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+
+  @override
+  String get watchPartyServiceNote =>
+      'You can join rooms of both kinds. This only picks what you start.';
+
+  @override
+  String get watchPartyDuringParty => 'During a party';
+
+  @override
+  String get watchPartyChatOverlay => 'Show chat over the video';
+
+  @override
+  String get watchPartyChatOverlaySubtitle =>
+      'New messages show for a few seconds';
+
+  @override
+  String get watchPartyAlerts => 'Party alerts';
+
+  @override
+  String get watchPartyAlertsSubtitle =>
+      'Tell me when someone on this server starts one';
+
+  @override
+  String get watchPartyJoinWithCode => 'Join with a code';
+
+  @override
+  String get watchPartyOnThisServer => 'On this server';
+
+  @override
+  String watchPartyCountOnServer(int count) {
+    return '$count on this server';
+  }
+
+  @override
+  String get watchPartyRoomsHint =>
+      'You need access to the item to join. A room closes when its last person leaves.';
+
+  @override
+  String get watchPartyRoomsEmpty =>
+      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+
+  @override
+  String get watchPartyPasteHint =>
+      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+
+  @override
+  String watchPartyWatchingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count watching',
+      one: '$count watching',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String watchPartyHostsParty(String name) {
+    return '$name\'s party';
+  }
+
+  @override
+  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+
+  @override
+  String get watchPartyVotingNow => 'Voting on what to watch';
+
+  @override
+  String get watchPartyNeedsMoonbase =>
+      'Watch Parties need Moonbase on this server';
+
+  @override
+  String get watchPartyNeedsMoonbaseHint =>
+      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+
+  @override
+  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+
+  @override
+  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+
+  @override
+  String get watchPartyFull => 'This party is full.';
+
+  @override
+  String get watchPartyNoSuchCode => 'No room has that code.';
+
+  @override
+  String get watchPartyNoAccess =>
+      'You don\'t have access to what they\'re watching.';
+
+  @override
+  String get watchPartyRemoved => 'The host removed you from the party.';
+
+  @override
+  String get watchPartyYours => 'Your watch party';
+
+  @override
+  String get watchPartyInviteHint =>
+      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+
+  @override
+  String get watchPartySendInvite => 'Send the invite';
+
+  @override
+  String get watchPartyScanInvite =>
+      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+
+  @override
+  String get watchPartyStartsTogether =>
+      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+
+  @override
+  String get watchPartyStatusInSync => 'In sync';
+
+  @override
+  String get watchPartyStatusCatchingUp => 'Catching up';
+
+  @override
+  String get watchPartyStatusBuffering => 'Buffering';
+
+  @override
+  String get watchPartyStatusNotWatching => 'Not watching';
+
+  @override
+  String get watchPartyStatusReady => 'Ready';
+
+  @override
+  String get watchPartyStatusJoining => 'Joining';
+
+  @override
+  String get watchPartyHost => 'Host';
+
+  @override
+  String watchPartyWaitingFor(String name) {
+    return 'Waiting for $name\'s player';
+  }
+
+  @override
+  String watchPartyWaitingForCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Waiting for $count players',
+      one: 'Waiting for $count player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String watchPartyStartingAnyway(int seconds) {
+    return 'Starting anyway in $seconds s';
+  }
+
+  @override
+  String get watchPartyStartingTogether => 'Starting together';
+
+  @override
+  String watchPartyToastPaused(String name) {
+    return '$name paused';
+  }
+
+  @override
+  String watchPartyToastResumed(String name) {
+    return '$name resumed';
+  }
+
+  @override
+  String watchPartyToastSkipped(String name, String time) {
+    return '$name skipped to $time';
+  }
+
+  @override
+  String watchPartyToastJoined(String name) {
+    return '$name joined';
+  }
+
+  @override
+  String watchPartyToastLeft(String name) {
+    return '$name left';
+  }
+
+  @override
+  String watchPartyToastSwitched(String name, String title) {
+    return '$name switched to $title';
+  }
+
+  @override
+  String get watchPartyToastYouAreHost => 'You\'re the host now';
+
+  @override
+  String watchPartyToastNewHost(String name) {
+    return '$name is the host now';
+  }
+
+  @override
+  String get watchPartyToastEveryoneControls =>
+      'Everyone can control playback now';
+
+  @override
+  String get watchPartyToastHostControls =>
+      'Only the host controls playback now';
+
+  @override
+  String get watchPartyOnlyHostControls =>
+      'Only the host can control playback.';
+
+  @override
+  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+
+  @override
+  String get watchPartyToastReconnected => 'Back in the party';
+
+  @override
+  String watchPartyToastEnded(String name) {
+    return '$name ended the party';
+  }
+
+  @override
+  String get watchPartyChat => 'Chat';
+
+  @override
+  String get watchPartySendToParty => 'Send to the party';
+
+  @override
+  String get watchPartyBackToClose => 'Back to close';
+
+  @override
+  String get watchPartyType => '類型';
+
+  @override
+  String get watchPartyReplyHaha => 'Haha';
+
+  @override
+  String get watchPartyReplyNoWay => 'No way';
+
+  @override
+  String get watchPartyReplyPausePlease => 'Pause please';
+
+  @override
+  String get watchPartyReplyBrb => 'Brb';
+
+  @override
+  String get watchPartyReplyAgain => 'Again!';
+
+  @override
+  String get watchPartyReactionLove => 'Love';
+
+  @override
+  String get watchPartyReactionHaha => 'Haha';
+
+  @override
+  String get watchPartyReactionWow => 'Wow';
+
+  @override
+  String get watchPartyReactionSad => 'Sad';
+
+  @override
+  String get watchPartyReactionFire => 'Fire';
+
+  @override
+  String get watchPartyReactionPopcorn => 'Popcorn';
+
+  @override
+  String get watchPartyMakeHost => 'Make host';
+
+  @override
+  String get watchPartyEveryoneControls => 'Everyone can control playback';
+
+  @override
+  String get watchPartyEveryoneControlsHint =>
+      'Anyone can play, pause and skip';
+
+  @override
+  String get watchPartyRoomPin => 'Room PIN';
+
+  @override
+  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+
+  @override
+  String get watchPartyPinDigits => '4 to 8 digits';
+
+  @override
+  String get watchPartyLeave => 'Leave';
+
+  @override
+  String watchPartyLeaveHandsOver(String name) {
+    return 'Leave · $name hosts';
+  }
+
+  @override
+  String watchPartyStartedBy(String name) {
+    return '$name started a watch party';
+  }
+
+  @override
+  String watchPartyInLobbyCount(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$title · $count in the lobby',
+      one: '$title · $count in the lobby',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+
+  @override
+  String watchPartyAddServerQuestion(String address) {
+    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+  }
+
+  @override
   String get disk => '磁碟';
 
   @override
@@ -12264,7 +14388,7 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String achievementsUnlockedMore(int count) {
-    return '+$count more';
+    return '+$count 個';
   }
 
   @override
@@ -12348,10 +14472,10 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
-  String get achievementsDailyQuests => 'Daily';
+  String get achievementsDailyQuests => '日常的';
 
   @override
-  String get achievementsWeeklyQuests => 'Weekly';
+  String get achievementsWeeklyQuests => '每週';
 
   @override
   String achievementsQuestReward(int points) {
@@ -12402,7 +14526,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Score to spend and the boosts you hold';
 
   @override
-  String get achievementsAppearance => 'Appearance';
+  String get achievementsAppearance => '外觀';
 
   @override
   String get achievementsAppearanceSubtitle =>
@@ -12412,7 +14536,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get achievementsAvatars => 'Avatars';
 
   @override
-  String get achievementsTitles => 'Titles';
+  String get achievementsTitles => '作品';
 
   @override
   String get achievementsEquipped => 'Equipped';
@@ -12444,7 +14568,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Your records and how the server is doing';
 
   @override
-  String get achievementsStatsWatched => 'Watched';
+  String get achievementsStatsWatched => '睇咗';
 
   @override
   String get achievementsStatsBests => 'Bests';
@@ -12525,7 +14649,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get achievementsStatLanguages => 'Languages watched';
 
   @override
-  String get achievementsStatUsers => 'Users';
+  String get achievementsStatUsers => '使用者';
 
   @override
   String get achievementsStatBadgesUnlocked => 'Badges unlocked';
@@ -12537,7 +14661,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get achievementsStatCommonBadge => 'Most common badge';
 
   @override
-  String get achievementsActivity => 'Activity';
+  String get achievementsActivity => '活動';
 
   @override
   String get achievementsActivitySubtitle =>
@@ -12756,7 +14880,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get friendsAccept => 'Accept';
 
   @override
-  String get friendsDecline => 'Decline';
+  String get friendsDecline => '衰退';
 
   @override
   String get friendsCancelRequest => 'Cancel request';
@@ -12936,7 +15060,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get chatGroupInfo => 'Group info';
 
   @override
-  String get chatGroupName => 'Group name';
+  String get chatGroupName => '團體名稱';
 
   @override
   String chatMemberCount(int count) {
@@ -12953,7 +15077,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get chatOwner => 'Owner';
 
   @override
-  String get chatAdmin => 'Admin';
+  String get chatAdmin => '行政';
 
   @override
   String get chatMakeAdmin => 'Make admin';
@@ -12971,14 +15095,14 @@ class AppLocalizationsYue extends AppLocalizations {
   String get chatNobodyToAdd => 'No one left to add.';
 
   @override
-  String get chatLeave => 'Leave group';
+  String get chatLeave => '離開群組';
 
   @override
   String get chatLeaveBody =>
       'Leave this group? Someone will have to add you back to rejoin.';
 
   @override
-  String get chatCreate => 'Create group';
+  String get chatCreate => '建立群組';
 
   @override
   String get chatPickMembers => 'Pick at least two friends';
@@ -13186,21 +15310,6 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get cb7ExtractionPluginUnavailable => '呢個平台冇 CB7 解壓縮外掛程式。';
-
-  @override
-  String get closeGenrePanel => '關閉類型面板';
-
-  @override
-  String get loadingShuffle => '載入緊隨機播放...';
-
-  @override
-  String get libraryShuffleLabel => '媒體庫隨機播放';
-
-  @override
-  String get randomShuffleLabel => '隨機播放';
-
-  @override
-  String get genresShuffleLabel => '類型隨機播放';
 
   @override
   String get autoHdrSwitching => '自動切換 HDR';
@@ -13669,8 +15778,16 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Maximum Bitrate\' in Playback settings to allow direct streaming.';
+      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
 
   @override
   String get transcodeResolutionHint =>
@@ -13748,7 +15865,22 @@ class AppLocalizationsYue extends AppLocalizations {
   String get sortCustomDragDrop => '自訂（拖放）';
 
   @override
+  String sortCurrent(String option) {
+    return 'Sort: $option';
+  }
+
+  @override
   String get playlistSortOptions => '播放清單排序選項';
+
+  @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
 
   @override
   String get resetSort => '重設排序';
@@ -13871,7 +16003,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get playlistTypes => 'Playlist Types';
 
   @override
-  String get playlistTypeVideo => 'Video';
+  String get playlistTypeVideo => '影片';
 
   @override
   String get playlistTypeMusicVideo => 'Music Video';
@@ -13880,10 +16012,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get playlistTypeAudio => 'Audio (Music)';
 
   @override
-  String get playlistTypeAudiobook => 'Audiobook';
+  String get playlistTypeAudiobook => '有聲書';
 
   @override
-  String get playlistTypeBook => 'Book';
+  String get playlistTypeBook => '書籍';
 
   @override
   String get playlistTypePhoto => 'Photo';
@@ -13898,7 +16030,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get musicVideoPlaylistsSection => 'Music Video Playlists';
 
   @override
-  String get audioPlaylistsSection => 'Audio Playlists';
+  String get audioPlaylistsSection => '音訊播放清單';
 
   @override
   String get audiobookPlaylistsSection => 'Audiobook Playlists';
@@ -13982,6 +16114,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get showAlphabeticalFilters => 'Show Alphabet';
 
   @override
+  String get libraryFolderView => 'Folder View';
+
+  @override
   String get personalRatingStyle => 'Personal Rating Style';
 
   @override
@@ -13992,6 +16127,18 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get personalRatingNumeric => 'Numeric score out of 10';
+
+  @override
+  String get personalRatingIntervals => 'Rating Intervals';
+
+  @override
+  String get personalRatingIntervalWhole => 'Whole (1)';
+
+  @override
+  String get personalRatingIntervalHalf => 'Half (0.5)';
+
+  @override
+  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
 
   @override
   String get rate => 'Rate';
@@ -14037,10 +16184,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get filterUnreleased => 'Unreleased';
 
   @override
-  String get filterTrailers => 'Trailers';
+  String get filterTrailers => '預告片';
 
   @override
-  String get filterExtras => 'Extras';
+  String get filterExtras => '特別收錄';
 
   @override
   String get filterThemeSongs => 'Theme Songs';
@@ -14076,10 +16223,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get seerrMinVotes => 'Minimum Votes';
 
   @override
-  String get seerrOriginalLanguage => 'Original Language';
+  String get seerrOriginalLanguage => '原始語言';
 
   @override
-  String get seerrRuntime => 'Runtime';
+  String get seerrRuntime => '運行時';
 
   @override
   String get subtitleHdrSeparate => 'Separate HDR Style';
@@ -14087,6 +16234,36 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get subtitleHdrSeparateSubtitle =>
       'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+
+  @override
+  String get subtitleBold => 'Bold Text';
+
+  @override
+  String get subtitleStrokeWidth => 'Text Stroke Width';
+
+  @override
+  String get subtitleFont => 'Font';
+
+  @override
+  String get subtitleFontDescription =>
+      'Fonts are downloaded from Google Fonts the first time you pick them';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return 'Couldn\'t download $font';
+  }
+
+  @override
+  String get subtitleShadow => 'Text Shadow';
+
+  @override
+  String get subtitleShadowIntensity => 'Shadow Intensity';
+
+  @override
+  String get subtitleShadowOffset => 'Shadow Offset';
+
+  @override
+  String get subtitleShadowBlur => 'Shadow Blur';
 
   @override
   String get scrollSensitivity => 'Scroll Sensitivity';
@@ -14113,6 +16290,52 @@ class AppLocalizationsYue extends AppLocalizations {
       'Hide the movie or episode descriptive text.';
 
   @override
+  String get toggleMediaDescriptionVisibility =>
+      'Toggle Media Description Visibility';
+
+  @override
+  String get toggleMediaDescriptionVisibilityDescription =>
+      'Hide media descriptions from various detail pages.';
+
+  @override
+  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+
+  @override
+  String get hideMediaDescriptionMovie => 'Movie Pages';
+
+  @override
+  String get hideMediaDescriptionMovieSubtitle =>
+      'Hide descriptions on movie detail pages';
+
+  @override
+  String get hideMediaDescriptionShow => 'Show Pages';
+
+  @override
+  String get hideMediaDescriptionShowSubtitle =>
+      'Hide descriptions on TV show detail pages';
+
+  @override
+  String get hideMediaDescriptionSeason => 'Season Pages';
+
+  @override
+  String get hideMediaDescriptionSeasonSubtitle =>
+      'Hide descriptions on season detail pages';
+
+  @override
+  String get hideMediaDescriptionEpisode => 'Episode Pages';
+
+  @override
+  String get hideMediaDescriptionEpisodeSubtitle =>
+      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+
+  @override
+  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+
+  @override
+  String get hideMediaDescriptionBoxSetSubtitle =>
+      'Hide descriptions on collection and box set pages';
+
+  @override
   String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
 
   @override
@@ -14120,11 +16343,32 @@ class AppLocalizationsYue extends AppLocalizations {
       'Replace all thumbnails on Classic details page with series thumbnail';
 
   @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+
+  @override
   String get hideHomeMediaDescription => 'Hide Media Description';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
       'Hide the movie or episode descriptive text.';
+
+  @override
+  String get hideHomeWatchProgress => 'Hide Watch Progress';
+
+  @override
+  String get hideHomeWatchProgressSubtitle =>
+      'Hide the progress bar on posters you\'ve started watching.';
+
+  @override
+  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+
+  @override
+  String get hideHomeUnwatchedCountSubtitle =>
+      'Hide the badge showing how many episodes are left to watch.';
 
   @override
   String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
@@ -14156,16 +16400,20 @@ class AppLocalizationsYue extends AppLocalizations {
   String get setupOptional => 'Optional';
 
   @override
-  String get setupStyleClassic => 'Classic';
+  String get setupStyleClassic => '經典';
 
   @override
-  String get setupStyleModern => 'Modern';
+  String get setupStyleModern => '現代';
 
   @override
   String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
 
   @override
   String get setupRowsModernHint => 'Larger cards with titles underneath.';
+
+  @override
+  String get setupRowsCarouselHint =>
+      'Posters with a large details panel underneath.';
 
   @override
   String get setupDetailClassicHint => 'Everything centred in one stack.';
@@ -14196,7 +16444,152 @@ class AppLocalizationsYue extends AppLocalizations {
       'Artwork, one play button and the episodes.';
 
   @override
+  String get setupStyleStage => 'Stage';
+
+  @override
+  String get setupDetailStageHint =>
+      'The poster up front, with play under it and the details beside it.';
+
+  @override
+  String get setupStylePremiere => '首播';
+
+  @override
+  String get setupDetailPremiereHint =>
+      'The title centered over a full screen backdrop, with everything else down the page.';
+
+  @override
+  String get setupStyleQuickLook => 'Quick Look';
+
+  @override
+  String get setupDetailQuickLookHint =>
+      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+
+  @override
+  String get setupStyleFrost => 'Frost';
+
+  @override
+  String get setupDetailFrostHint =>
+      'The title in a glass window over its blurred art, with tabs under the buttons.';
+
+  @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+
+  @override
+  String get marqueeNowShowing => 'Now showing';
+
+  @override
+  String get marqueeDirectorsWriters => 'Directors and writers';
+
+  @override
+  String get marqueePartOf => 'Part of';
+
+  @override
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
+  }
+
+  @override
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
+  }
+
+  @override
+  String get marqueeDirectPlayYes => 'Direct Play on this device';
+
+  @override
+  String get marqueeEpisodeDetails => 'Episode details';
+
+  @override
+  String get marqueeOpenSeason => 'Open season';
+
+  @override
+  String get marqueeNowReading => 'Now reading';
+
+  @override
+  String marqueeSeriesBook(String series, int number) {
+    return '$series, book $number';
+  }
+
+  @override
+  String marqueeChapterOf(int number, int count) {
+    return 'Chapter $number of $count';
+  }
+
+  @override
+  String get marqueePerson => 'Person';
+
+  @override
+  String marqueeInTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count titles',
+      one: 'In 1 title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marqueeComingSoon => 'Coming soon';
+
+  @override
+  String get marqueeNotInLibrary => 'Not in your library';
+
+  @override
+  String marqueeRequestedOn(String date) {
+    return 'Requested $date';
+  }
+
+  @override
+  String get marqueeArtist => 'Artist';
+
+  @override
+  String marqueeItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films',
+      one: '1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmOf(int position, int count) {
+    return '$position of $count';
+  }
+
+  @override
+  String marqueeInLibrary(int count) {
+    return '$count in your library';
+  }
+
+  @override
+  String get marqueeDirectPlayNo => 'Transcodes on this device';
+
+  @override
   String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+
+  @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -14220,9 +16613,6 @@ class AppLocalizationsYue extends AppLocalizations {
   String get setupTourBulletRequests => 'Seerr requests';
 
   @override
-  String get setupTourBulletSyncPlay => 'SyncPlay watch parties';
-
-  @override
   String get setupTourBulletThemes => 'Custom themes';
 
   @override
@@ -14230,6 +16620,111 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get setupTourBulletMore => 'And plenty more';
+
+  @override
+  String setupStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get setupCurrent => 'Current';
+
+  @override
+  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+
+  @override
+  String get setupMoonbaseHint =>
+      'A free server plugin that unlocks more of Moonfin';
+
+  @override
+  String get setupMoonbaseIntro =>
+      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+
+  @override
+  String get setupMoonbaseAskAdmin =>
+      'Only a server admin can install it. Send them this link.';
+
+  @override
+  String get setupMoonbaseManualSteps =>
+      'It takes a few steps on your server to install. They\'re all at this link.';
+
+  @override
+  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+
+  @override
+  String get setupMoonbaseInstalled =>
+      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+
+  @override
+  String get setupMoonbaseRestarting =>
+      'The server is restarting. Moonbase turns on once it\'s back.';
+
+  @override
+  String get moonbaseFeatureSync => 'Settings synced across your devices';
+
+  @override
+  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+
+  @override
+  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+
+  @override
+  String get moonbaseFeatureGames => 'Retro games with synced saves';
+
+  @override
+  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+
+  @override
+  String get moonbaseFeatureCollections => 'Your own order for each collection';
+
+  @override
+  String get moonbaseFeatureMessages => 'Messages from your server admin';
+
+  @override
+  String setupMoonbaseInstallFailed(String error) {
+    return 'Moonbase couldn\'t be installed. $error';
+  }
+
+  @override
+  String get setupTvHint =>
+      'Up and down to preview · OK to choose · Back twice to skip';
+
+  @override
+  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+
+  @override
+  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+
+  @override
+  String get setupNavbarBottomHint =>
+      'Tabs along the bottom edge, in easy reach of your thumb.';
+
+  @override
+  String get setupMediaBarMoonfinHint =>
+      'Large artwork with the title, details and overview laid over it.';
+
+  @override
+  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+
+  @override
+  String get setupMediaBarBookshelfHint =>
+      'Titles shelved as book spines, with the featured one face out.';
+
+  @override
+  String get setupMediaBarGalleryHint =>
+      'The featured title opened up, with the next few lined up beside it.';
+
+  @override
+  String get setupMediaBarBannerHint =>
+      'A shorter banner above your rows, so more of them fit on screen.';
+
+  @override
+  String get setupMediaBarAyaHint =>
+      'Artwork first in a framed panel, with your rows right underneath.';
+
+  @override
+  String get setupMediaBarOffHint =>
+      'No featured area. Home opens straight onto your rows.';
 
   @override
   String get runSetupAgain => 'Run setup again';
@@ -14256,6 +16751,13 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get showBookDiscoverTabDescription =>
       'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+
+  @override
+  String get bookFoldersAsSeries => 'Treat book folders as series';
+
+  @override
+  String get bookFoldersAsSeriesDescription =>
+      'Treat folders containing books as series instead of relying on the individual books\' metadata';
 
   @override
   String get autoDownloadNewEpisodes => 'Auto-download new episodes';
@@ -14347,7 +16849,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
 
   @override
-  String get autoDownloadKeepAll => 'All';
+  String get autoDownloadKeepAll => '全部';
 
   @override
   String get autoDownloadDelete => 'Delete Downloaded Episodes';
@@ -14364,6 +16866,20 @@ class AppLocalizationsYue extends AppLocalizations {
       'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
 
   @override
+  String get removeWatchedAsk => 'Ask me';
+
+  @override
+  String get deleteFinishedDownloadTitle => 'Delete this download?';
+
+  @override
+  String deleteFinishedDownloadMessage(String title) {
+    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+  }
+
+  @override
+  String get notNow => 'Not Now';
+
+  @override
   String get keepDownloaded => 'Keep Downloaded';
 
   @override
@@ -14371,7 +16887,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Never remove this automatically after watching';
 
   @override
-  String get autoDownloadDeleteNever => 'Never';
+  String get autoDownloadDeleteNever => '絕不';
 
   @override
   String get autoDownloadDeleteImmediately => 'Right after watching';
@@ -14440,7 +16956,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
 
   @override
-  String get downloadNotificationRunning => 'Downloading';
+  String get downloadNotificationRunning => '正在下載';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
@@ -14564,27 +17080,19 @@ class AppLocalizationsYue extends AppLocalizations {
       'Adjusts animation speed when expanding focused modern cards';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Delay Card Expansion on Rapid Scroll';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Waits for focus movement to pause before expanding modern cards';
-
-  @override
   String get animationSpeedExtraSlow => 'Extra Slow';
 
   @override
   String get animationSpeedSlow => 'Slow';
 
   @override
-  String get animationSpeedMedium => 'Medium';
+  String get animationSpeedMedium => '中等的';
 
   @override
   String get animationSpeedFast => 'Fast';
 
   @override
-  String get animationSpeedOff => 'Off';
+  String get animationSpeedOff => '關';
 
   @override
   String get pageTransitionFadeNone => 'No Fade';
@@ -14649,13 +17157,13 @@ class AppLocalizationsYue extends AppLocalizations {
       'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
 
   @override
-  String get bottomNavbarTabsAutomatic => 'Automatic';
+  String get bottomNavbarTabsAutomatic => '自動';
 
   @override
   String get bottomNavbarTabsPinned => 'Pinned';
 
   @override
-  String get bottomNavbarTabsAvailable => 'Available';
+  String get bottomNavbarTabsAvailable => '可用的';
 
   @override
   String get bottomNavbarTabsReset => 'Reset to Automatic';
@@ -14708,6 +17216,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get homeRows => 'Rows';
 
   @override
+  String get arrangeRows => 'Arrange Rows';
+
+  @override
+  String get arrangeRowsSubtitle =>
+      'Turn rows on and off and move them with Left and Right';
+
+  @override
   String get homeRowsSubtitle => 'Turn rows on or off and change their order';
 
   @override
@@ -14740,6 +17255,21 @@ class AppLocalizationsYue extends AppLocalizations {
       'Player routing, external players, and mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
 
@@ -14765,7 +17295,7 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and SyncPlay';
+      'Player, quality, audio, subtitles, skipping, and watch parties';
 
   @override
   String get settingsStorageSubtitle =>
@@ -14805,26 +17335,102 @@ class AppLocalizationsYue extends AppLocalizations {
   String get settingsSkippingAndQueueSection => 'Skipping & Queue';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Together';
+  String get settingsWatchTogetherSection => 'Watch Parties';
 
   @override
-  String get settingsAdvancedSection => 'Advanced';
+  String get settingsAdvancedSection => '進階';
+
+  @override
+  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+
+  @override
+  String get settingsAudioStreamSection => 'Audio Stream';
+
+  @override
+  String get settingsAudioOutputSection => 'Audio Output';
+
+  @override
+  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+
+  @override
+  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+
+  @override
+  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+
+  @override
+  String get settingsRewatchSection => 'Rewatch';
+
+  @override
+  String get favoritesSwitchViewSection => 'Switch View';
 
   @override
   String get playerSettingsSubtitle =>
       'Controls, seeking, player buttons, and trick play';
 
   @override
-  String get playlistSortReleaseDate => 'Release Date';
+  String get siloPasswordChangeTitle => 'Choose a new password';
+
+  @override
+  String get siloPasswordChangeMessage =>
+      'This account has a temporary password. Choose a new one to finish signing in.';
+
+  @override
+  String get siloPasswordChangeNew => 'New password';
+
+  @override
+  String get siloPasswordChangeConfirm => 'Confirm new password';
+
+  @override
+  String get siloPasswordChangeSubmit => 'Change password';
+
+  @override
+  String siloPasswordChangeTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Use at least $count characters',
+      one: 'Use at least 1 character',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siloPasswordChangeTooLong => 'That password is too long';
+
+  @override
+  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+
+  @override
+  String get siloPasswordChangeSameAsTemporary =>
+      'Choose a password different from the temporary one';
+
+  @override
+  String get siloPasswordChangeFailed =>
+      'Couldn\'t change the password. Try again.';
+
+  @override
+  String get siloPasswordChangeUnavailable =>
+      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+
+  @override
+  String get siloPasswordChangedSignInAgain =>
+      'Your password was changed. Sign in with the new password.';
+
+  @override
+  String get siloServerRowSubtitle => 'From your server';
+
+  @override
+  String get playlistSortReleaseDate => '發布日期';
 
   @override
   String get playlistSortCriticRating => 'Critic Rating';
 
   @override
-  String get playlistSortRuntime => 'Runtime';
+  String get playlistSortRuntime => '運行時';
 
   @override
-  String get playlistSortLastPlayed => 'Last Played';
+  String get playlistSortLastPlayed => '上次玩過';
 
   @override
   String get playlistSortPlayCount => 'Play Count';
@@ -14865,7 +17471,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get librarySortAlbumArtist => 'Album Artist';
 
   @override
-  String get librarySortAlbum => 'Album';
+  String get librarySortAlbum => '專輯';
 
   @override
   String get librarySortArtist => 'Artist';
@@ -14874,7 +17480,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get librarySortTrackNumber => 'Track Number';
 
   @override
-  String get librarySortGenre => 'Genre';
+  String get librarySortGenre => '類型';
 
   @override
   String get librarySortFoldersFirst => 'Folders First';
@@ -14886,7 +17492,35 @@ class AppLocalizationsYue extends AppLocalizations {
   String get homeScreenBackdrop => 'Home Screen Backdrop';
 
   @override
+  String get homeScreenBackdropFullScreen => 'Full Screen';
+
+  @override
+  String get homeScreenBackdropCorner => 'Corner';
+
+  @override
+  String get homeScreenBackdropTop => 'Top';
+
+  @override
   String get detailsScreenBackdrop => 'Details Screen Backdrop';
+
+  @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
+
+  @override
+  String get detailsBackdropSize => 'Backdrop Size';
+
+  @override
+  String get detailsBackdropFullScreen => 'Full Screen';
+
+  @override
+  String get detailsBackdropFit => '合身';
 
   @override
   String get libraryBackdrops => 'Library Backdrops';
@@ -14899,6 +17533,13 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get playbackInfoWhy => 'Why';
+
+  @override
+  String get playbackInfoServerCompatibilityCheck =>
+      'Server compatibility check';
+
+  @override
+  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
 
   @override
   String get playbackInfoQualityLimit => 'Quality Limit';
@@ -14962,6 +17603,63 @@ class AppLocalizationsYue extends AppLocalizations {
       'The server is repackaging the file without converting it.';
 
   @override
+  String get playbackInfoNoteLiveRelay =>
+      'The server is relaying the channel without converting it.';
+
+  @override
+  String playbackInfoFrameRateFrom(String rate, String source) {
+    return '$rate fps ($source)';
+  }
+
+  @override
+  String get playbackInfoRateSourceHeader => 'stream header';
+
+  @override
+  String get playbackInfoRateSourceMeasured => 'measured';
+
+  @override
+  String get playbackInfoRateSourceServer => 'server';
+
+  @override
+  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+
+  @override
+  String get playbackInfoScan => 'Scan';
+
+  @override
+  String get playbackInfoProgressive => 'Progressive';
+
+  @override
+  String get playbackInfoInterlaced => 'Interlaced';
+
+  @override
+  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+
+  @override
+  String get playbackInfoHdmiOutput => 'HDMI Output';
+
+  @override
+  String playbackInfoDisplayMode(String width, String height, String rate) {
+    return '$width×$height @ $rate Hz';
+  }
+
+  @override
+  String get playbackInfoRateCorrections => 'Rate Corrections';
+
+  @override
+  String get playbackInfoAudioOutput => 'Output';
+
+  @override
+  String playbackInfoPassthroughOf(String codec) {
+    return 'Passthrough ($codec)';
+  }
+
+  @override
+  String playbackInfoDecodedTo(String channels) {
+    return 'Decoded ($channels)';
+  }
+
+  @override
   String get playbackInfoNoteTranscodeVideo =>
       'The server is converting the video so this device can play it.';
 
@@ -14976,6 +17674,22 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get playbackInfoNoteTranscodeUnknown =>
       'The server is converting this file so this device can play it.';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
@@ -15022,6 +17736,11 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String playbackInfoWhyVideoCodec(String codec) {
     return 'This device can\'t play $codec video';
+  }
+
+  @override
+  String playbackInfoWhyVideoProfileUnknown(String codec) {
+    return 'The server couldn\'t verify this stream\'s $codec profile.';
   }
 
   @override
@@ -15110,10 +17829,6 @@ class AppLocalizationsYue extends AppLocalizations {
   String get settingsApplePlayerUi => 'Video player';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting, swipe gestures, orientation lock, audio delay or PiP button';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -15163,22 +17878,252 @@ class AppLocalizationsYue extends AppLocalizations {
   String get unableToKeepAsComplete => 'Unable to mark as complete';
 
   @override
-  String get recordPromptAlreadyStarted =>
-      'This program has already started. Also record a later showing?';
+  String recordPromptTitle(String name) {
+    return 'Record $name';
+  }
 
   @override
-  String get alsoRecordLaterShowing => 'Also Record a Later Showing';
+  String recordPromptStarted(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other:
+          'This showing started $minutes minutes ago, so the recording will miss the start.',
+      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get justRecordNow => 'Just Record Now';
+  String get recordPromptAlsoRecordLater =>
+      'Also record the future showing to get a complete recording?';
+
+  @override
+  String get recordPromptSearchLater =>
+      'Also record a future showing automatically once one is found, to get a complete recording?';
+
+  @override
+  String get recordPromptNow => '現在';
+
+  @override
+  String get recordPromptLater => 'Future showing';
+
+  @override
+  String recordPromptAired(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min already aired',
+      one: '1 min already aired',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordPromptUncertainMatch =>
+      'Matched by title and description only. Check it\'s the same program.';
+
+  @override
+  String get recordPromptDescriptionsDiffer =>
+      'The descriptions differ, so this may be a different program.';
+
+  @override
+  String recordPromptSameEpisode(int season, int episode) {
+    return 'Same episode (S$season:E$episode)';
+  }
+
+  @override
+  String get recordPromptAlreadyScheduled => 'Already set to record';
+
+  @override
+  String get recordPromptTomorrow => 'Tomorrow';
+
+  @override
+  String get recordNowOnly => 'Record Now Only';
+
+  @override
+  String recordNowAnd(String when) {
+    return 'Record Now and $when';
+  }
+
+  @override
+  String get recordNowAndLater => 'Record Now and Future Showing';
+
+  @override
+  String recordOnlyLater(String when) {
+    return 'Record $when Only';
+  }
+
+  @override
+  String get recordLaterShowingOnly => 'Record Future Showing Only';
+
+  @override
+  String get laterShowingOnlyRequested =>
+      'The future showing will be recorded.';
+
+  @override
+  String get unableToRequestLaterShowingOnly =>
+      'Couldn\'t request the future showing, so nothing will be recorded.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A later showing will be recorded too.';
+      'Recording started. A future showing will be recorded too.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a later showing.';
+      'Recording started, but couldn\'t request a future showing.';
+
+  @override
+  String get siloCodeSignIn => 'Sign in with a code';
+
+  @override
+  String siloCodeSignInInstruction(String address) {
+    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+  }
+
+  @override
+  String get siloCodeSignInInstructionNoLink =>
+      'Enter this code in Silo on a device where you\'re signed in:';
+
+  @override
+  String get siloCodeSignInOpened =>
+      'Code found. Approve the sign-in on your other device.';
+
+  @override
+  String get siloCodeSignInDenied => 'This sign-in was declined.';
+
+  @override
+  String get siloCodeSignInNewCode => 'Get a new code';
+
+  @override
+  String get siloCodeSignInOff =>
+      'Signing in with a code is turned off on this server.';
+
+  @override
+  String get siloCodeSignInPasswordChangeRequired =>
+      'This account has a temporary password. Sign in with the password once to replace it.';
+
+  @override
+  String get siloApproveSignIn => 'Approve a sign-in';
+
+  @override
+  String get siloApproveSignInHint => 'Code shown on the other device';
+
+  @override
+  String get siloApproveSignInApprove => '核准';
+
+  @override
+  String get siloApproveSignInDone =>
+      'Approved. The other device is signing in.';
+
+  @override
+  String get siloApproveSignInNoRequest =>
+      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+
+  @override
+  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+
+  @override
+  String siloNativeOfferMessage(String serverName, String address) {
+    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+  }
+
+  @override
+  String get siloNativeOfferUse => 'Use Silo';
+
+  @override
+  String get siloNativeOfferKeep => 'Keep Jellyfin';
+
+  @override
+  String get siloAppUpdateRequired =>
+      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+
+  @override
+  String get siloServerUpdateRequired =>
+      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+
+  @override
+  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+
+  @override
+  String siloTooManyAttemptsWait(String wait) {
+    return 'Too many attempts. Try again in $wait.';
+  }
+
+  @override
+  String get siloServerBusy =>
+      'The server is busy or still starting. Try again later.';
+
+  @override
+  String siloServerBusyWait(String wait) {
+    return 'The server is busy or still starting. Try again in $wait.';
+  }
+
+  @override
+  String siloWaitSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String siloWaitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siloPlaybackUnavailable =>
+      'Playback isn\'t available on this Silo server.';
+
+  @override
+  String get siloPlaybackUpdateRequired =>
+      'This Silo server needs a newer version of Moonfin to play.';
+
+  @override
+  String get siloPlaybackEndedOnServer =>
+      'Playback was ended on the Silo server.';
+
+  @override
+  String get siloPlaybackStoppedOnServer =>
+      'Playback was stopped on the Silo server.';
+
+  @override
+  String siloPinTitle(String name) {
+    return 'PIN for $name';
+  }
+
+  @override
+  String get siloPinHint => 'PIN';
+
+  @override
+  String get siloPinUnlock => 'Unlock';
+
+  @override
+  String get siloPinRemember => 'Remember PIN on this device';
+
+  @override
+  String get siloPinWrong => 'That PIN isn\'t right.';
+
+  @override
+  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+
+  @override
+  String siloPinLockedWait(String wait) {
+    return 'Too many wrong PINs. Try again in $wait.';
+  }
+
+  @override
+  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
 
   @override
   String trailerCount(int count) {
@@ -15276,6 +18221,1936 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get readOnTmdb => 'Read on TMDB';
+
+  @override
+  String get addServerButtonSubtitle =>
+      'By address, or with a Plex or Emby Connect account';
+
+  @override
+  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+
+  @override
+  String get addServerAddressChoice =>
+      'Jellyfin, Emby or Silo on your network or online';
+
+  @override
+  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+
+  @override
+  String get addServerAddressHelp =>
+      'The same address you\'d open in a browser, including the port.';
+
+  @override
+  String get addServerDetectNote =>
+      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+
+  @override
+  String addServerChecking(String address) {
+    return 'Checking $address';
+  }
+
+  @override
+  String get addServerUnreachableDetail =>
+      'Check the address and port, and that the server is running.';
+
+  @override
+  String get addServerFound => 'Server found';
+
+  @override
+  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+
+  @override
+  String get addServerUseDifferentAddress => 'Use a different address';
+
+  @override
+  String musicArtistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count artists',
+      one: '1 artist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicSongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicPlaylistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists',
+      one: '1 playlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicPlayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allArtists => 'All Artists';
+
+  @override
+  String get libraryZToA => 'Z to A';
+
+  @override
+  String get musicSortYear => 'Year';
+
+  @override
+  String get musicFilter => 'Filter';
+
+  @override
+  String get musicGenreFilterTitle => 'Filter by Genre';
+
+  @override
+  String get openAlbum => 'Open Album';
+
+  @override
+  String get openPlaylist => 'Open Playlist';
+
+  @override
+  String get allSongsAToZ => 'All Songs A to Z';
+
+  @override
+  String get musicMix => 'Mix';
+
+  @override
+  String get musicMixEverything => 'Everything';
+
+  @override
+  String get musicMixEverythingSubtitle => '300 songs at random';
+
+  @override
+  String get mostPlayed => 'Most Played';
+
+  @override
+  String get musicMixMostPlayedSubtitle => 'Your top 100';
+
+  @override
+  String get musicMixFreshArrivals => 'Fresh Arrivals';
+
+  @override
+  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+
+  @override
+  String get musicMixRediscover => 'Rediscover';
+
+  @override
+  String get musicMixRediscoverSubtitle =>
+      'Favorites you haven\'t played lately';
+
+  @override
+  String get musicSortMostAlbums => 'Most Albums';
+
+  @override
+  String bookSeriesPosition(int index, int total) {
+    return 'Book $index of $total';
+  }
+
+  @override
+  String bookFavoriteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favorites',
+      one: '1 favorite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookSortZToA => 'Z to A';
+
+  @override
+  String get bookSortMostTitles => 'Most Titles';
+
+  @override
+  String get bookSurpriseMe => 'Surprise Me';
+
+  @override
+  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+
+  @override
+  String get bookStartReading => 'Start Reading';
+
+  @override
+  String get bookOtherBooks => 'Other Books';
+
+  @override
+  String get bookDiscoverSearchBooks => 'Search Open Library';
+
+  @override
+  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+
+  @override
+  String get bookDiscoverFeatured => 'Featured';
+
+  @override
+  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+
+  @override
+  String get bookReaderControlsStayVisible => 'Controls stay visible';
+
+  @override
+  String get settingsLivePreview => 'Live preview';
+
+  @override
+  String settingsPreviewShowsOn(String screen) {
+    return 'Shows on the $screen preview';
+  }
+
+  @override
+  String get settingsPreviewNotShown => 'Not shown in the preview';
+
+  @override
+  String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
+    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+  }
+
+  @override
+  String settingsPreviewAudioRowsOffInHomeRowsSwitchOff(
+    String setting,
+    String group,
+    String disabled,
+  ) {
+    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+  }
+
+  @override
+  String settingsPreviewCollectionsOffInHomeRows(
+    String group,
+    String disabled,
+  ) {
+    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+  }
+
+  @override
+  String settingsPreviewCollectionsOffInHomeRowsSwitchOff(
+    String setting,
+    String group,
+    String disabled,
+  ) {
+    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+  }
+
+  @override
+  String get settingsPreviewRowsOffInKidsMode =>
+      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+
+  @override
+  String settingsPreviewNeedsRowInRows(String disabled) {
+    return 'Turn on a row in Rows, under $disabled';
+  }
+
+  @override
+  String settingsPreviewNeedsSwitchAndRow(String setting) {
+    return 'Turn on $setting, then turn on a row in Rows';
+  }
+
+  @override
+  String get settingsPreviewKeptOffByKidsMode =>
+      'Kids Mode keeps this off Home';
+
+  @override
+  String get settingsPreviewAudioRowsEmpty =>
+      'There\'s no music to show, so Home leaves these rows out.';
+
+  @override
+  String get settingsPreviewRowsEmpty =>
+      'There\'s nothing to show in these rows, so Home leaves them out.';
+
+  @override
+  String get settingsPreviewCollectionsEmpty =>
+      'There are no collections to show, so Home leaves this row out.';
+
+  @override
+  String get settingsPreviewShowEpisodesNote =>
+      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+
+  @override
+  String get settingsPreviewSaved => 'Saved';
+
+  @override
+  String get smartSearch => 'Smart Search';
+
+  @override
+  String smartSearchOnSeerr(String seerr) {
+    return 'Smart Search on $seerr';
+  }
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get showCalendarButton => 'Show Calendar Button';
+
+  @override
+  String get showCalendarButtonSubtitle =>
+      'Show the calendar of upcoming episodes and movies in the navigation bar';
+
+  @override
+  String get calendarFullCalendar => 'Full calendar';
+
+  @override
+  String get calendarUpcoming => 'Upcoming';
+
+  @override
+  String get calendarRecentlyAired => 'Recently aired';
+
+  @override
+  String get calendarRemindMe => 'Remind me';
+
+  @override
+  String get calendarReminderSet => 'Reminder set';
+
+  @override
+  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+
+  @override
+  String get calendarReadyToWatch => 'Ready to watch';
+
+  @override
+  String get calendarComingUpThisWeek => 'Coming up this week';
+
+  @override
+  String get calendarNothingUpcoming => 'Nothing coming up';
+
+  @override
+  String get calendarNothingRecent => 'Nothing aired recently';
+
+  @override
+  String get calendarEmptyDay => 'Nothing on this day';
+
+  @override
+  String get calendarStartsIn => 'Starts in';
+
+  @override
+  String get calendarUnitDays => 'days';
+
+  @override
+  String get calendarUnitHours => 'hr';
+
+  @override
+  String get calendarUnitMinutes => 'min';
+
+  @override
+  String calendarDayAtTime(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String get calendarAllDay => 'All day';
+
+  @override
+  String get calendarBadgeSeriesPremiere => 'Series premiere';
+
+  @override
+  String get calendarBadgeSeasonPremiere => 'New season';
+
+  @override
+  String get calendarBadgeSeasonFinale => 'Finale';
+
+  @override
+  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+
+  @override
+  String get calendarBadgeSeriesFinale => 'Series finale';
+
+  @override
+  String get calendarBadgeNew => 'NEW';
+
+  @override
+  String get calendarStatusInLibrary => 'In library';
+
+  @override
+  String get calendarNotMonitored => 'Not monitored';
+
+  @override
+  String get calendarMovieDetails => 'Movie details';
+
+  @override
+  String get calendarProblemAdminsOnly =>
+      'The calendar is limited to admins on this server.';
+
+  @override
+  String get calendarProblemNeedsSeerr =>
+      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+
+  @override
+  String get calendarProblemNotConfigured =>
+      'No Sonarr or Radarr server is linked yet.';
+
+  @override
+  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+
+  @override
+  String get calendarSettingsSubtitle =>
+      'Style, filters and actions for the calendar';
+
+  @override
+  String get calendarSettingsView => '看法';
+
+  @override
+  String get calendarSettingsStyle => 'Calendar style';
+
+  @override
+  String get calendarSettingsStyleDescription =>
+      'What the Calendar button opens. The full month is one button away in both.';
+
+  @override
+  String get calendarSettingsStyleAgenda => 'Agenda';
+
+  @override
+  String get calendarSettingsStyleCountdown => 'Countdown';
+
+  @override
+  String get calendarSettingsWeekStart => 'Week starts on';
+
+  @override
+  String get calendarSettingsWhatShows => 'What shows';
+
+  @override
+  String get calendarSettingsScope => 'Show';
+
+  @override
+  String get calendarSettingsScopeDescription =>
+      'My shows keeps the series you favorited or started watching';
+
+  @override
+  String get calendarSettingsScopeEverything => 'Everything';
+
+  @override
+  String get calendarSettingsScopeMyShows => 'My shows';
+
+  @override
+  String get calendarSettingsUnmonitored => 'Include unmonitored';
+
+  @override
+  String get calendarSettingsUnmonitoredSubtitle =>
+      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+
+  @override
+  String get calendarSettingsSpecials => '特價商品';
+
+  @override
+  String get calendarSettingsSpecialsSubtitle =>
+      'Season 0 episodes, like extras and holiday specials';
+
+  @override
+  String get calendarSettingsBadges => 'Premiere and finale tags';
+
+  @override
+  String get calendarSettingsBadgesSubtitle =>
+      'Mark premieres, finales and new seasons';
+
+  @override
+  String get calendarSettingsColorBy => 'Color by';
+
+  @override
+  String get calendarSettingsColorByDescription =>
+      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+
+  @override
+  String get calendarSettingsColorByType => '類型';
+
+  @override
+  String get calendarSettingsImageType => 'Card image';
+
+  @override
+  String get calendarSettingsImageTypeDescription =>
+      'The artwork on the Countdown rows';
+
+  @override
+  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+
+  @override
+  String get calendarSettingsSpoilerSafeSubtitle =>
+      'Hide episode titles and stills for shows you\'re behind on';
+
+  @override
+  String get calendarSettingsActions => '行動';
+
+  @override
+  String get calendarSettingsSelectAction => 'Selecting an item';
+
+  @override
+  String get calendarSettingsSelectActionDescription =>
+      'What OK or a tap does on something that\'s already in your library';
+
+  @override
+  String get calendarSettingsSelectDetails => 'Open details';
+
+  @override
+  String get calendarSettingsSelectPlay => 'Play when in library';
+
+  @override
+  String get calendarSettingsRequestButton => 'Request button';
+
+  @override
+  String get calendarSettingsRequestButtonSubtitle =>
+      'Show the Seerr request button on missing movies and seasons';
+
+  @override
+  String get calendarSettingsReminders => 'Reminders';
+
+  @override
+  String get calendarSettingsRemindersSubtitle =>
+      'Show Remind me, which sends a notification when a title lands in your library';
+
+  @override
+  String get calendarRowSeeAll => 'See All card';
+
+  @override
+  String get calendarRowSeeAllSubtitle =>
+      'End the upcoming rows with a card that opens the calendar';
+
+  @override
+  String get showNextAirDate => 'Next air date at the end';
+
+  @override
+  String get showNextAirDateSubtitle =>
+      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+
+  @override
+  String get afterHoursTitle => 'After Hours';
+
+  @override
+  String get afterHoursUnlocked => 'After Hours unlocked';
+
+  @override
+  String afterHoursPressesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more presses',
+      one: '1 more press',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String afterHoursTapsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more taps',
+      one: '1 more tap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get afterHoursPlay => '播放';
+
+  @override
+  String get afterHoursLeaderboards => 'Leaderboards';
+
+  @override
+  String get afterHoursTop3 => 'Top 3';
+
+  @override
+  String afterHoursScoresFrom(String server) {
+    return 'Scores from $server';
+  }
+
+  @override
+  String get afterHoursScoresOnDevice => 'Scores on this device';
+
+  @override
+  String get afterHoursGameOver => 'Game over';
+
+  @override
+  String afterHoursNewRank(int rank) {
+    return 'New #$rank on the board';
+  }
+
+  @override
+  String get afterHoursPlayAgain => 'Play again';
+
+  @override
+  String get afterHoursBackToArcade => 'Back to the arcade';
+
+  @override
+  String get afterHoursArcade => 'Arcade';
+
+  @override
+  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+
+  @override
+  String get afterHoursTouch => 'Touch';
+
+  @override
+  String get afterHoursNewTag => 'NEW';
+
+  @override
+  String get afterHoursNoScores => 'No scores yet';
+
+  @override
+  String get afterHoursPerfect => 'PERFECT';
+
+  @override
+  String get afterHoursBoxSet => 'BOX SET';
+
+  @override
+  String get afterHoursBufferRun => 'Buffer Run';
+
+  @override
+  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+
+  @override
+  String get afterHoursBufferRunPitch =>
+      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+
+  @override
+  String get afterHoursBufferRunRemote =>
+      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+
+  @override
+  String get afterHoursBufferRunTouch =>
+      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+
+  @override
+  String get afterHoursFastForward => 'Fast Forward';
+
+  @override
+  String get afterHoursFastForwardGenre => 'Three-lane runner';
+
+  @override
+  String get afterHoursFastForwardPitch =>
+      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+
+  @override
+  String get afterHoursFastForwardRemote =>
+      'Up and Down change lanes. OK jumps.';
+
+  @override
+  String get afterHoursFastForwardTouch =>
+      'Swipe up or down to change lanes. Tap to jump.';
+
+  @override
+  String get afterHoursCableCrawl => 'Cable Crawl';
+
+  @override
+  String get afterHoursCableCrawlGenre => 'Grid crawler';
+
+  @override
+  String get afterHoursCableCrawlPitch =>
+      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+
+  @override
+  String get afterHoursCableCrawlRemote =>
+      'Arrows turn. The cable never stops.';
+
+  @override
+  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+
+  @override
+  String get afterHoursCaseStack => 'Case Stack';
+
+  @override
+  String get afterHoursCaseStackGenre => 'One-button stacker';
+
+  @override
+  String get afterHoursCaseStackPitch =>
+      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+
+  @override
+  String get afterHoursCaseStackRemote => 'OK drops the case.';
+
+  @override
+  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+
+  @override
+  String get afterHoursPixelPurge => 'Pixel Purge';
+
+  @override
+  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+
+  @override
+  String get afterHoursPixelPurgePitch =>
+      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+
+  @override
+  String get afterHoursPixelPurgeRemote =>
+      'Left and Right slide the scrubber. The ball launches on its own.';
+
+  @override
+  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+
+  @override
+  String get afterHoursHowToPlay => 'How to play';
+
+  @override
+  String get afterHoursStart => '開始';
+
+  @override
+  String get afterHoursBackToGame => 'Back to the game';
+
+  @override
+  String get afterHoursEnemies => 'Enemies';
+
+  @override
+  String get afterHoursObstacles => 'Obstacles';
+
+  @override
+  String get afterHoursPowerups => 'Powerups';
+
+  @override
+  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+
+  @override
+  String get afterHoursCastPointsLine => '25 points a piece.';
+
+  @override
+  String get afterHoursCastLagBat => 'Lag Bat';
+
+  @override
+  String get afterHoursCastLagBatLine =>
+      'Swoops in at head height. Slide under it.';
+
+  @override
+  String get afterHoursCastGremlin => 'Static Gremlin';
+
+  @override
+  String get afterHoursCastGremlinLine =>
+      'Hops along the floor or the ceiling toward you. Jump it.';
+
+  @override
+  String get afterHoursCastCable => 'Cable Coil';
+
+  @override
+  String get afterHoursCastCableLine =>
+      'Low on the floor or the ceiling. Jump it.';
+
+  @override
+  String get afterHoursCastBanner => 'Buffering Banner';
+
+  @override
+  String get afterHoursCastBannerLine =>
+      'Slide under the sign. Its pole is a wall on the other side.';
+
+  @override
+  String get afterHoursCastSkipIntro => 'Skip Intro';
+
+  @override
+  String get afterHoursCastSkipIntroLine =>
+      'Three seconds of dash that smashes anything.';
+
+  @override
+  String get afterHoursCastPopcorn => 'Popcorn';
+
+  @override
+  String get afterHoursCastRollingReel => 'Loose Reel';
+
+  @override
+  String get afterHoursCastRollingReelLine =>
+      'Rolls down your lane faster than you run. Jump it.';
+
+  @override
+  String get afterHoursCastUsher => 'Usher';
+
+  @override
+  String get afterHoursCastUsherLine =>
+      'Walks toward you and changes lanes once.';
+
+  @override
+  String get afterHoursCastVelvetRope => 'Velvet Rope';
+
+  @override
+  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+
+  @override
+  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+
+  @override
+  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+
+  @override
+  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+
+  @override
+  String get afterHoursCastMagnet => 'Magnet';
+
+  @override
+  String get afterHoursCastMagnetLine =>
+      'Pulls in tickets from every lane for eight seconds.';
+
+  @override
+  String get afterHoursCastTicket => 'Ticket';
+
+  @override
+  String get afterHoursCastBug => 'Interference Bug';
+
+  @override
+  String get afterHoursCastBugLine => 'Wanders at random.';
+
+  @override
+  String get afterHoursCastTangle => 'Tangle';
+
+  @override
+  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+
+  @override
+  String get afterHoursCastStatic => '固定';
+
+  @override
+  String get afterHoursCastStaticLine =>
+      'A dead cell. One appears every third signal.';
+
+  @override
+  String get afterHoursCastBrick => 'Power Brick';
+
+  @override
+  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+
+  @override
+  String get afterHoursCastGhost => 'Ghost';
+
+  @override
+  String get afterHoursCastGhostLine =>
+      'Five seconds of passing through everything but the edge.';
+
+  @override
+  String get afterHoursCastSnip => 'Snip';
+
+  @override
+  String get afterHoursCastSnipLine =>
+      'Cuts the cable in half for bonus points.';
+
+  @override
+  String get afterHoursCastSignal => 'Signal';
+
+  @override
+  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+
+  @override
+  String get afterHoursCastShelfCat => 'Shelf Cat';
+
+  @override
+  String get afterHoursCastShelfCatLine =>
+      'Bats a case as it comes in, so that one slides faster.';
+
+  @override
+  String get afterHoursCastBluCase => 'Blu-ray Case';
+
+  @override
+  String get afterHoursCastBluCaseLine =>
+      'A title from your library. The overhang gets trimmed off.';
+
+  @override
+  String get afterHoursCastSteelbook => 'Steelbook';
+
+  @override
+  String get afterHoursCastSteelbookLine =>
+      'Every tenth case. Slides much faster.';
+
+  @override
+  String get afterHoursCastPerfect => 'Perfect Drop';
+
+  @override
+  String get afterHoursCastPerfectLine =>
+      'Land it dead on and the stack grows a little wider.';
+
+  @override
+  String get afterHoursCastBoxSet => 'Box Set';
+
+  @override
+  String get afterHoursCastBoxSetLine =>
+      'Three perfect drops in a row grow it a lot wider.';
+
+  @override
+  String get afterHoursCastDeadPixel => 'Dead Pixel';
+
+  @override
+  String get afterHoursCastDeadPixelLine =>
+      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+
+  @override
+  String get afterHoursCastMacroblock => 'Macroblock';
+
+  @override
+  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+
+  @override
+  String get afterHoursCastKeyframe => 'Keyframe';
+
+  @override
+  String get afterHoursCastKeyframeLine =>
+      'Takes three hits and drops a powerup.';
+
+  @override
+  String get afterHoursCastHdrLine =>
+      'A scrubber twice as wide for eight seconds.';
+
+  @override
+  String get afterHoursCastBufferNet => 'Buffer';
+
+  @override
+  String get afterHoursCastBufferNetLine =>
+      'A net under the scrubber that saves one miss.';
+
+  @override
+  String get afterHoursBufferRunCardTouch =>
+      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+
+  @override
+  String get afterHoursPixelPurgeCardRemote =>
+      'Left and Right slide the scrubber.';
+
+  @override
+  String get remoteMediaNotificationTitle => 'Remote playback notification';
+
+  @override
+  String get remoteMediaNotificationSubtitle =>
+      'Show system media controls when watching on another device';
+
+  @override
+  String get remoteActivityWatching => 'Watching on Moonfin';
+
+  @override
+  String get remoteActivityListening => 'Listening on Moonfin';
+
+  @override
+  String get clickpadSeeking => 'Allow Clickpad Seeking';
+
+  @override
+  String get clickpadSeekingDescription =>
+      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+
+  @override
+  String get clickpadSeekingControlsVisible => 'When controls are showing';
+
+  @override
+  String get clickpadSeekingPausedOnly => 'Only while paused';
+
+  @override
+  String get topNavbarStyle => 'Top Bar Style';
+
+  @override
+  String get topNavbarStyleClassic => '經典';
+
+  @override
+  String get topNavbarStyleTabline => 'Tabline';
+
+  @override
+  String get topNavbarStyleAtlas => 'Atlas';
+
+  @override
+  String get topNavbarStyleClassicHint => 'The standard bar';
+
+  @override
+  String get topNavbarStyleTablineHint =>
+      'Text tabs with an underline, no pill';
+
+  @override
+  String get topNavbarStyleAtlasHint =>
+      'Tabs open a panel with shortcuts and artwork';
+
+  @override
+  String get sidebarStyle => 'Sidebar Style';
+
+  @override
+  String get sidebarStyleClassic => '經典';
+
+  @override
+  String get sidebarStyleReel => 'Reel';
+
+  @override
+  String get sidebarStyleMosaic => 'Mosaic';
+
+  @override
+  String get sidebarStyleClassicHint => 'The standard sidebar';
+
+  @override
+  String get sidebarStyleReelHint =>
+      'A wheel that turns through the destinations';
+
+  @override
+  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+
+  @override
+  String navContinueIn(String section) {
+    return 'Continue in $section';
+  }
+
+  @override
+  String navFeatured(String title) {
+    return 'Featured: $title';
+  }
+
+  @override
+  String get navOpenMenu => 'Open menu';
+
+  @override
+  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+
+  @override
+  String siloSectionBecauseYouEnjoy(String genres) {
+    return 'Because you enjoy $genres';
+  }
+
+  @override
+  String get siloSectionBecauseYouWatched => 'Because You Watched';
+
+  @override
+  String siloSectionBecauseYouWatchedTitle(String title) {
+    return 'Because You Watched $title';
+  }
+
+  @override
+  String get siloSectionForYou => 'For You';
+
+  @override
+  String get siloSectionHiddenGems => 'Hidden Gems';
+
+  @override
+  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+
+  @override
+  String get siloSectionNextInYourSeries => 'Next in Your Series';
+
+  @override
+  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+
+  @override
+  String get siloSectionPopularOnServer => 'Popular on This Server';
+
+  @override
+  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+
+  @override
+  String get siloSectionRandomPicks => 'Random Picks';
+
+  @override
+  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+
+  @override
+  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+
+  @override
+  String siloSectionRecentlyAddedIn(String library) {
+    return 'Recently Added in $library';
+  }
+
+  @override
+  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+
+  @override
+  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+
+  @override
+  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+
+  @override
+  String get siloSectionRecentlyReleasedAudiobooks =>
+      'Recently Released Audiobooks';
+
+  @override
+  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+
+  @override
+  String siloSectionRecentlyReleasedEpisodesIn(String library) {
+    return 'Recently Released Episodes in $library';
+  }
+
+  @override
+  String siloSectionRecentlyReleasedIn(String library) {
+    return 'Recently Released in $library';
+  }
+
+  @override
+  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+
+  @override
+  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+
+  @override
+  String get siloSectionRecommendedForYou => 'Recommended for You';
+
+  @override
+  String get siloSectionReturningShows => 'Returning Shows';
+
+  @override
+  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+
+  @override
+  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+
+  @override
+  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+
+  @override
+  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+
+  @override
+  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+
+  @override
+  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+
+  @override
+  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+
+  @override
+  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+
+  @override
+  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+
+  @override
+  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+
+  @override
+  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+
+  @override
+  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+
+  @override
+  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+
+  @override
+  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+
+  @override
+  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+
+  @override
+  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningCartoons =>
+      'Saturday Morning Cartoons';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningModern =>
+      'Saturday Morning Favorites';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningNineties =>
+      '90s Saturday Mornings';
+
+  @override
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+
+  @override
+  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+
+  @override
+  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+
+  @override
+  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+
+  @override
+  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+
+  @override
+  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+
+  @override
+  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+
+  @override
+  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+
+  @override
+  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+
+  @override
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+
+  @override
+  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+
+  @override
+  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+
+  @override
+  String siloSectionTopGenre(String genre) {
+    return 'Top $genre';
+  }
+
+  @override
+  String get siloSectionTopPicksToday => 'Top Picks Today';
+
+  @override
+  String get siloSectionTopRated => 'Top Rated';
+
+  @override
+  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+
+  @override
+  String get siloSectionTopRatedTv => 'Top Rated TV';
+
+  @override
+  String get siloSectionTrendingOnServer => 'Trending on Server';
+
+  @override
+  String get siloSectionTrendingThisWeek => 'Trending This Week';
+
+  @override
+  String get recordingsScopeMine => 'Mine';
+
+  @override
+  String get recordingsScopeEveryone => 'Everyone';
+
+  @override
+  String get myRecordings => 'My Recordings';
+
+  @override
+  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+
+  @override
+  String get addToMyRecordings => 'Add to My Recordings';
+
+  @override
+  String get addedToMyRecordings => 'Added to My Recordings';
+
+  @override
+  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+
+  @override
+  String ownerRecordingOne(String name) {
+    return '$name is recording this';
+  }
+
+  @override
+  String ownerRecordingTwo(String first, String second) {
+    return '$first and $second are recording this';
+  }
+
+  @override
+  String ownerRecordingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are recording this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownerWaitingOne(String name) {
+    return '$name is also waiting for this';
+  }
+
+  @override
+  String ownerWaitingTwo(String first, String second) {
+    return '$first and $second are also waiting for this';
+  }
+
+  @override
+  String ownerWaitingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are also waiting for this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedCancelOne(String name) {
+    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedDeleteOne(String name) {
+    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedKeep => '保持';
+
+  @override
+  String get sharedCancelForEveryone => 'Cancel for Everyone';
+
+  @override
+  String get sharedDeleteForEveryone => 'Delete for Everyone';
+
+  @override
+  String get sharedSeriesChange =>
+      'Other users also record this series. Changes apply to everyone.';
+
+  @override
+  String get sharedKeepAsIs => 'Keep As Is';
+
+  @override
+  String get sharedChangeForEveryone => 'Change for Everyone';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => '關';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
+
+  @override
+  String get readerLayoutSingle => 'Single';
+
+  @override
+  String get readerLayoutTwoPage => 'Two-page';
+
+  @override
+  String get readerLayoutVertical => 'Vertical';
+
+  @override
+  String get readerRightToLeft => 'Right to left (manga)';
+
+  @override
+  String get readerLeftToRight => 'Left to right';
+
+  @override
+  String get readerThumbnails => 'Thumbnails';
+
+  @override
+  String get readerHighlight => 'Highlight';
+
+  @override
+  String get readerHighlightSaved => 'Highlight saved';
+
+  @override
+  String get readerTextSelected => 'Text selected';
+
+  @override
+  String get readerSearchInDocument => 'Search in document';
+
+  @override
+  String get readerContents => 'Contents';
+
+  @override
+  String get readerHighlights => 'Highlights';
+
+  @override
+  String get readerNoHighlights => 'No highlights yet';
+
+  @override
+  String get readerSettings => 'Reading settings';
+
+  @override
+  String get readerThemeOriginal => '原來的';
+
+  @override
+  String get readerThemePaper => 'Paper';
+
+  @override
+  String get readerThemeQuiet => 'Quiet';
+
+  @override
+  String get readerThemeCalm => 'Calm';
+
+  @override
+  String get readerThemeNight => 'Night';
+
+  @override
+  String get readerFontSystem => 'System';
+
+  @override
+  String get readerFontSerif => 'Serif';
+
+  @override
+  String get readerFontSans => 'Sans';
+
+  @override
+  String get readerFontMono => '單聲道';
+
+  @override
+  String get readerJustify => 'Justify';
+
+  @override
+  String get readerBold => 'Bold';
+
+  @override
+  String get readerScroll => 'Scroll';
+
+  @override
+  String get readerInvertColors => 'Invert colors';
+
+  @override
+  String get readerMarkRead => 'Mark read';
+
+  @override
+  String get readerReload => 'Reload';
+
+  @override
+  String get readerFontBook => '書籍';
+
+  @override
+  String get readerLinkFailed => 'Couldn\'t open this link';
+
+  @override
+  String get readerFitPage => 'Fit page';
+
+  @override
+  String get readerFitWidth => 'Fit width';
+
+  @override
+  String get readerFitHeight => 'Fit height';
+
+  @override
+  String get readerZoom => 'Zoom';
+
+  @override
+  String get readerReadNextIssue => 'Read next issue';
+
+  @override
+  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+
+  @override
+  String get shufflePickBadge => 'HELP ME PICK';
+
+  @override
+  String shufflePickProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String shufflePickProgressShort(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+
+  @override
+  String get shufflePickChange => 'Change';
+
+  @override
+  String shufflePickQuestionCaption(int number) {
+    return 'QUESTION $number';
+  }
+
+  @override
+  String get shufflePickTypeTitle => 'Movie or a show?';
+
+  @override
+  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+
+  @override
+  String get shufflePickMovie => 'A movie';
+
+  @override
+  String get shufflePickShow => 'A show';
+
+  @override
+  String get shufflePickEither => 'Either';
+
+  @override
+  String get shufflePickAnythingGoes => 'Anything goes';
+
+  @override
+  String get shufflePickMovieOrShow => 'Movie or show';
+
+  @override
+  String shufflePickMovieCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString movies',
+      one: '1 movie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shufflePickShowCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString shows',
+      one: '1 show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shufflePickTitleCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titles',
+      one: '1 title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickLibraryTitle => 'Which library?';
+
+  @override
+  String get shufflePickLibrarySubMovies =>
+      'Only libraries with movies are listed.';
+
+  @override
+  String get shufflePickLibrarySubShows =>
+      'Only libraries with shows are listed.';
+
+  @override
+  String get shufflePickLibrarySubBoth =>
+      'Only libraries with movies or shows are listed.';
+
+  @override
+  String get shufflePickAllLibraries => 'All libraries';
+
+  @override
+  String get shufflePickGenreTitle => 'Any genre in mind?';
+
+  @override
+  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+
+  @override
+  String get shufflePickAnyGenre => 'Any genre';
+
+  @override
+  String get shufflePickTimeTitle => 'How much time do you have?';
+
+  @override
+  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+
+  @override
+  String get shufflePickTimeShort => 'Under 90 minutes';
+
+  @override
+  String get shufflePickTimeShortHint => 'Something quick';
+
+  @override
+  String get shufflePickTimeNormal => 'About 2 hours';
+
+  @override
+  String get shufflePickTimeNormalHint => 'A normal movie night';
+
+  @override
+  String get shufflePickTimeLong => 'An epic';
+
+  @override
+  String get shufflePickTimeLongHint => 'Long ones welcome';
+
+  @override
+  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+
+  @override
+  String get shufflePickAnyLength => 'Any length';
+
+  @override
+  String get shufflePickSeenTitle => 'Seen it before?';
+
+  @override
+  String get shufflePickSeenSub =>
+      'Stick to new ones, or go back to an old favorite.';
+
+  @override
+  String get shufflePickSomethingNew => 'Something new';
+
+  @override
+  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+
+  @override
+  String get shufflePickRewatch => 'A rewatch';
+
+  @override
+  String get shufflePickRewatchHint => 'An old favorite';
+
+  @override
+  String get shufflePickSeenOrNot => 'Seen or not';
+
+  @override
+  String get shufflePickProgressTitle => 'Something new or keep watching?';
+
+  @override
+  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+
+  @override
+  String get shufflePickStartNew => 'Start something new';
+
+  @override
+  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+
+  @override
+  String get shufflePickKeepWatching => 'Keep watching';
+
+  @override
+  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+
+  @override
+  String get shufflePickNewOrStarted => 'New or started';
+
+  @override
+  String get shufflePickSurprise => 'Surprise me';
+
+  @override
+  String get shufflePickPicked => 'PICKED FOR YOU';
+
+  @override
+  String get shufflePickClosest => 'CLOSEST MATCH';
+
+  @override
+  String shufflePickRelaxed(int count, String answers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Nothing matched every answer, so this pick ignores your $answers answers.',
+      one:
+          'Nothing matched every answer, so this pick ignores your $answers answer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickRelaxSeen => 'seen it';
+
+  @override
+  String get shufflePickRelaxProgress => 'new or started';
+
+  @override
+  String get shufflePickRelaxTime => 'time';
+
+  @override
+  String get shufflePickRelaxGenre => 'genre';
+
+  @override
+  String get shufflePickRelaxLibrary => 'library';
+
+  @override
+  String shufflePickAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String get shufflePickMoreInfo => 'More info';
+
+  @override
+  String get shufflePickNotThisOne => 'Not this one';
+
+  @override
+  String get shufflePickShuffleAgain => 'Shuffle again';
+
+  @override
+  String get shufflePickStartOver => 'Start over';
+
+  @override
+  String shufflePickCount(int current, int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Pick $current of $totalString matches',
+      one: 'Pick $current of 1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickAlsoFits => 'ALSO FITS';
+
+  @override
+  String get shufflePickInProgress => 'In progress';
+
+  @override
+  String get shufflePickNothing => 'Nothing to pick from';
+
+  @override
+  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+
+  @override
+  String get subtitleSyncTitle => 'Sync to audio';
+
+  @override
+  String get subtitleSyncAction => 'Sync';
+
+  @override
+  String get subtitleSyncReset => 'Reset timing';
+
+  @override
+  String get subtitleSyncOriginalTiming => 'Original timing';
+
+  @override
+  String get subtitleSyncHint =>
+      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+
+  @override
+  String get subtitleSyncQueued => 'Waiting for the server';
+
+  @override
+  String get subtitleSyncAnalyzing => 'Listening to the audio';
+
+  @override
+  String get subtitleSyncMatching => 'Matching the subtitles';
+
+  @override
+  String get subtitleSyncAlreadySynced =>
+      'The subtitles already match the audio.';
+
+  @override
+  String get subtitleSyncNoMatch =>
+      'These subtitles don\'t match the audio. They\'re probably for another release.';
+
+  @override
+  String get subtitleSyncNoAudio =>
+      'The server can\'t read this video\'s audio.';
+
+  @override
+  String get subtitleSyncUnavailable =>
+      'The server can\'t sync subtitles right now. Try again later.';
+
+  @override
+  String get subtitleSyncChanged =>
+      'The subtitles changed while they were being synced. Try again.';
+
+  @override
+  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+
+  @override
+  String get subtitleSyncResetDone => 'Original timing restored.';
+
+  @override
+  String get subtitleSyncError =>
+      'Couldn\'t reach the server\'s subtitle sync.';
+
+  @override
+  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+
+  @override
+  String subtitleSyncSynced(String offset) {
+    return 'Synced ($offset)';
+  }
+
+  @override
+  String get subtitleSyncStillRunning =>
+      'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
+
+  @override
+  String get imdbListsTitle => 'IMDb Lists';
+
+  @override
+  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+
+  @override
+  String get tmdbListsTitle => 'TMDB Lists';
+
+  @override
+  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+
+  @override
+  String get tmdbListsNeedsKey =>
+      'TMDB API key must be configured in Moonbase settings to use this feature.';
+
+  @override
+  String get seerrRowsTitle => 'Seerr Rows';
+
+  @override
+  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+
+  @override
+  String get customRowsTitle => 'Custom Rows';
+
+  @override
+  String get customRowsSubtitle =>
+      'ADVANCED: Configure customized home rows from a variety of sources.';
+
+  @override
+  String get mediaTypeBadgesTitle => 'Media type badges';
+
+  @override
+  String get mediaTypeBadgesSubtitle =>
+      'Show MOVIE / SERIES labels on external home-row cards';
+
+  @override
+  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+
+  @override
+  String get refreshCustomRowsSubtitle =>
+      'Force a full update of the custom row caches.';
+
+  @override
+  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+
+  @override
+  String get refreshCustomRowsProgressBody =>
+      'Refreshing your custom rows and updating their caches...';
+
+  @override
+  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+
+  @override
+  String refreshCustomRowsFailed(String detail) {
+    return 'Failed to refresh custom rows: $detail';
+  }
+
+  @override
+  String get rewatchRowTitle => 'Rewatch';
+
+  @override
+  String get displayRewatchRow => 'Display Rewatch Row';
+
+  @override
+  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+
+  @override
+  String get rewatchSortDescription =>
+      'Choose sorting method for completed items';
+
+  @override
+  String get rewatchSortRecentlyWatched => 'Recently Watched';
+
+  @override
+  String get rewatchSortRandom => 'Random';
+
+  @override
+  String get rewatchIncludeMovies => 'Include Movies';
+
+  @override
+  String get rewatchIncludeMoviesSubtitle =>
+      'Show watched movies in the rewatch row';
+
+  @override
+  String get rewatchIncludeShows => 'Include Shows';
+
+  @override
+  String get rewatchIncludeShowsSubtitle =>
+      'Show watched TV shows in the rewatch row';
+
+  @override
+  String get rewatchIncludeCollections => 'Include Collections';
+
+  @override
+  String get rewatchIncludeCollectionsSubtitle =>
+      'Show watched collections in the rewatch row';
+
+  @override
+  String get homeRowKindCollections => 'Collections row';
+
+  @override
+  String homeRowKindCollectionsFrom(String server) {
+    return 'Collections row from $server';
+  }
+
+  @override
+  String get homeRowKindGenres => 'Genres row';
+
+  @override
+  String get homeRowKindPlaylists => 'Playlists row';
+
+  @override
+  String get homeRowKindAudio => 'Audio row';
+
+  @override
+  String get stillWatchingPromptDescription =>
+      'Prompt to Continue Watching after X consecutive episodes.';
+
+  @override
+  String get audioRedetectTitle => 'Re-detect & apply recommended';
+
+  @override
+  String get audioRedetectSubtitle =>
+      'Re-run audio detection and reset to the recommended settings.';
 }
 
 /// The translations for Yue Chinese Cantonese, as used in China (`yue_CN`).
@@ -15284,6 +20159,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get appTitle => 'Moonfin';
+
+  @override
+  String get animeMarkerPending => '待办的';
 
   @override
   String get signIn => '登入';
@@ -15329,6 +20207,15 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get whosWatching => '谁在看？';
+
+  @override
+  String get accountActive => '积极的';
+
+  @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => '现在';
 
   @override
   String get addUser => '添加用户';
@@ -15399,14 +20286,41 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get settingsAppearanceTheme => '应用主题';
 
   @override
+  String get detailScreenStyleMoonfin => 'Classic';
+
+  @override
+  String get detailScreenStyleModern => 'Modern';
+
+  @override
+  String get spotlightCollectionsCard => '收藏';
+
+  @override
+  String get detailScreenStylePremiere => '首映';
+
+  @override
+  String get appIconClassic => 'Classic';
+
+  @override
+  String get interfaceLayoutTv => '电视';
+
+  @override
+  String get interfaceLayoutDesktop => '桌面';
+
+  @override
+  String get glassQualityAuto => '汽车';
+
+  @override
+  String get performanceModeAuto => '汽车';
+
+  @override
+  String get rendererModeAuto => '汽车';
+
+  @override
   String get settingsAppearanceThemeSubtitle =>
       '在 Moonfin 和 Neon Pulse 之间切换，无需重新启动应用程序';
 
   @override
-  String get keyboardPreferSystemIme => '更喜欢系统键盘';
-
-  @override
-  String get keyboardPreferSystemImeDescription => '默认情况下使用您的设备输入法进行文本输入';
+  String get keyboardStyleClassic => 'Classic';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -15472,6 +20386,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get exit => '出口';
+
+  @override
+  String get gamePaused => '已暂停';
 
   @override
   String get noHomeRowsLoaded => '无法加载主行';
@@ -15662,9 +20579,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get discoverySubjects => '发现主题';
 
   @override
-  String get pickDiscoverySubjects => '选择要在“发现”中显示的主题源。';
-
-  @override
   String get apply => '申请';
 
   @override
@@ -15675,20 +20589,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get audiobookGenres => '有声读物流派';
-
-  @override
-  String get pickAudiobookGenres => '选择要在有声读物探索中显示的流派。';
-
-  @override
-  String get discoverAudiobooks => '发现有声读物';
-
-  @override
-  String get librivoxDescription => '来自 LibriVox 的热门公共领域标题。';
-
-  @override
-  String titlesCount(int count) {
-    return '$count 标题';
-  }
 
   @override
   String get scrollLeft => '向左滚动';
@@ -15816,9 +20716,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get discover => '发现';
 
   @override
-  String get trendingTitlesOpenLibrary => 'Open Library 中按主题划分的热门标题。';
-
-  @override
   String get noBookmarkedItems => '还没有添加书签的项目';
 
   @override
@@ -15867,6 +20764,17 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get noBooksFound => '没有找到该作者的书籍。';
+
+  @override
+  String bookPercentRead(int percent) {
+    return '$percent% 已读';
+  }
+
+  @override
+  String get bookHeroRead => '读';
+
+  @override
+  String get bookHeroListen => '听';
 
   @override
   String get author => '作者';
@@ -16093,6 +21001,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get cast => '投掷';
 
   @override
+  String get castMembers => '投掷';
+
+  @override
   String get trailer => '拖车';
 
   @override
@@ -16121,6 +21032,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get goToSeries => '前往系列';
+
+  @override
+  String get goToAlbum => '前往相册';
+
+  @override
+  String get goToArtist => '前往艺术家';
 
   @override
   String get editMetadata => '编辑元数据';
@@ -16246,6 +21163,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get downloadQuality => '下载质量';
+
+  @override
+  String get downloadQualityMedium => '中等的';
+
+  @override
+  String get downloadQualityMobile => '移动的';
 
   @override
   String get originalFileNoReencoding => '原始文件，无需重新编码';
@@ -16527,6 +21450,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get playbackInformation => '播放信息';
 
   @override
+  String get keyNameDelete => '删除';
+
+  @override
+  String get keyNameHome => '家';
+
+  @override
   String get playback => '回放';
 
   @override
@@ -16751,6 +21680,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get premiere => '首映';
+
+  @override
+  String get guideRepeatBadge => '重复';
 
   @override
   String get guideTimeline => '指南时间表';
@@ -17023,6 +21955,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get downloadedItems => '下载的项目';
 
   @override
+  String get savedMediaRead => '读';
+
+  @override
+  String get sortByName => '姓名';
+
+  @override
   String get storageLimit => '存储限制';
 
   @override
@@ -17191,6 +22129,18 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get seasonalEffectsDescription => '视觉效果和季节性装饰';
 
   @override
+  String get loadingAnimationSizeThumbnail => '缩略图';
+
+  @override
+  String get loadingAnimationSizeSmall => '小的';
+
+  @override
+  String get loadingAnimationSizeMedium => '中等的';
+
+  @override
+  String get loadingAnimationSizeLarge => '大的';
+
+  @override
   String get snow => '雪';
 
   @override
@@ -17201,6 +22151,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get fallingLeaves => '落叶';
+
+  @override
+  String get seasonalDensityNormal => '普通的';
+
+  @override
+  String get seasonalRowCountryOther => '其他';
 
   @override
   String get themeMusic => '主题音乐';
@@ -17243,6 +22199,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get playerZoomMode => '播放器缩放模式';
 
   @override
+  String get scrollWheelActionOff => '离开';
+
+  @override
   String get fit => '合身';
 
   @override
@@ -17280,6 +22239,60 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get osdLockButtonDescription => '显示一个锁定按钮，该按钮会阻止触摸输入，直到长按为止';
+
+  @override
+  String get detailMetadataStatus => '系列状态';
+
+  @override
+  String get detailMetadataGenres => '流派';
+
+  @override
+  String get detailSectionGroupOther => '其他';
+
+  @override
+  String get detailSectionLogo => '标识';
+
+  @override
+  String get detailSectionTagline => '标语';
+
+  @override
+  String get detailSectionPoster => '海报';
+
+  @override
+  String get detailSectionUpNext => '下一步';
+
+  @override
+  String get detailSectionCast => '投掷';
+
+  @override
+  String get detailSectionStudios => '工作室';
+
+  @override
+  String get detailSectionChapters => '章节';
+
+  @override
+  String get detailSectionCollections => '收藏';
+
+  @override
+  String get detailSectionMoreLikeThis => '更多类似的';
+
+  @override
+  String get detailSectionSeerrRecommendations => '建议';
+
+  @override
+  String get detailSectionSeerrPersonAppearances => '出场次数';
+
+  @override
+  String get detailSectionBiography => '传';
+
+  @override
+  String get upcomingEpisodeToday => '今天';
+
+  @override
+  String get moveUp => '向上移动';
+
+  @override
+  String get moveDown => '下移';
 
   @override
   String get audioBehavior => '音频行为';
@@ -17380,6 +22393,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get settingsAudioDtsHdPassthrough => 'DTS-HD MA Passthrough';
+
+  @override
+  String get settingsAudioPassthroughMode => 'Passthrough';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD Passthrough';
@@ -17555,6 +22571,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get subtitleCustomizationDescription => '自定义字幕外观';
 
   @override
+  String get subtitleModeAlways => '总是';
+
+  @override
   String get subtitlePreviewText => '敏捷的棕色狐狸跳过了懒狗';
 
   @override
@@ -17728,7 +22747,7 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get showFavoritesButton => '显示收藏夹按钮';
 
   @override
-  String get showLibrariesInToolbar => '在工具栏中显示库';
+  String get showLibrariesInButton => '在工具栏中显示库';
 
   @override
   String get navbarOpacity => '导航栏不透明度';
@@ -17794,10 +22813,16 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get showLibrariesFromAllServers => '显示所有连接服务器的库';
 
   @override
-  String get enableFolderView => '启用文件夹视图';
+  String get libraryStyleClassic => 'Classic';
 
   @override
-  String get showFolderBrowsingOption => '显示文件夹浏览选项';
+  String get libraryStyleModern => 'Modern';
+
+  @override
+  String get bookLibraryStyleClassic => 'Classic';
+
+  @override
+  String get musicLibraryStyleClassic => 'Classic';
 
   @override
   String get libraryVisibility => '图书馆可见性';
@@ -17854,6 +22879,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get mediaBarModeOff => '离开';
+
+  @override
+  String get mediaBarModeBanner => '横幅';
 
   @override
   String get enableMediaBar => '启用媒体栏';
@@ -18064,6 +23092,21 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get displayClockDuringScreensaver => '屏幕保护期间显示时钟';
 
   @override
+  String get screensaverGeneralSettings => '常规设置';
+
+  @override
+  String get screensaverBackdrop => '背景';
+
+  @override
+  String get screensaverBackdropBlack => '黑色的';
+
+  @override
+  String get screensaverBackdropMoonfin => 'Moonfin';
+
+  @override
+  String get screensaverBackdropNeonPulse => 'Neon Pulse';
+
+  @override
   String get letterboxd => '信箱';
 
   @override
@@ -18145,6 +23188,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get networks => '网络';
 
   @override
+  String get tags => '标签';
+
+  @override
   String get resetRowsToDefaults => '将行重置为默认值';
 
   @override
@@ -18158,6 +23204,21 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get hideAdultContent => '在结果中隐藏成人内容';
+
+  @override
+  String get notificationsLibrarySection => '图书馆';
+
+  @override
+  String get notificationsRecordings => '录音';
+
+  @override
+  String get notificationsOtherSection => '其他';
+
+  @override
+  String get notificationChannelGeneral => '一般的';
+
+  @override
+  String get notificationChannelRecordings => '录音';
 
   @override
   String loggedInAs(String username) {
@@ -18261,9 +23322,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get featuredContentAppearance => '特色内容、外观';
 
   @override
-  String get posterSizeImageTypeFolderView => '海报尺寸、图像类型、文件夹视图';
-
-  @override
   String gbValue(String value) {
     return '$value GB';
   }
@@ -18282,6 +23340,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get seerrRequestedStatus => '已请求';
+
+  @override
+  String get seerrDownloading => '正在下载';
 
   @override
   String itemsCount(int count) {
@@ -18387,11 +23448,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get crewSection => '全体人员';
 
   @override
-  String ageValue(int age) {
-    return 'age $age';
-  }
-
-  @override
   String get noRequests => '没有要求';
 
   @override
@@ -18417,6 +23473,15 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get deletedStatus => '已删除';
+
+  @override
+  String get processingStatus => '加工';
+
+  @override
+  String get issueTypeVideo => '视频';
+
+  @override
+  String get issueTypeAudio => '声音的';
 
   @override
   String get tmdbScore => 'TMDB分数';
@@ -18617,6 +23682,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get adminDrawerLibraries => '图书馆';
 
   @override
+  String get adminDrawerDisplay => '展示';
+
+  @override
   String get adminDrawerTranscoding => '转码';
 
   @override
@@ -18657,6 +23725,39 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get adminExitTooltip => '退出管理';
+
+  @override
+  String get adminEmbyConnect => 'Emby 连接';
+
+  @override
+  String get adminMetadataFieldArtists => '艺术家';
+
+  @override
+  String get adminMetadataFieldAlbum => '专辑';
+
+  @override
+  String get adminMetadataSectionRatings => '评级';
+
+  @override
+  String get adminLiveTvTabRecordings => '录音';
+
+  @override
+  String get adminLogLevelNone => '没有任何';
+
+  @override
+  String get adminLogWatch => '手表';
+
+  @override
+  String get adminGroupOverview => '概述';
+
+  @override
+  String get adminGroupLibrary => '图书馆';
+
+  @override
+  String get adminGroupPlayback => '回放';
+
+  @override
+  String get adminGroupPeople => 'People';
 
   @override
   String get adminDashboardLoadFailed => '无法加载仪表板';
@@ -18955,6 +24056,39 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get adminMetadataCountryHint => '例如美国、德国、法国';
 
   @override
+  String get adminLibrarySectionGeneral => '一般的';
+
+  @override
+  String get adminLibrarySectionSubtitles => '字幕';
+
+  @override
+  String get adminLibrarySectionSeries => '系列';
+
+  @override
+  String get adminLibrarySectionMusic => '音乐';
+
+  @override
+  String get adminLibrarySectionMovies => '电影';
+
+  @override
+  String get adminLibRefreshNever => '绝不';
+
+  @override
+  String get adminLibDefault => '默认';
+
+  @override
+  String get adminLibDisplayTitle => '展示';
+
+  @override
+  String get adminLibChaptersSection => '章节';
+
+  @override
+  String get adminLibNone => '没有任何';
+
+  @override
+  String get adminLibEmbeddedAllowNone => '没有任何';
+
+  @override
   String get adminLibraryNameRequired => '库名称为必填项';
 
   @override
@@ -19150,6 +24284,27 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get adminEnableAllChannels => '允许访问所有频道';
 
   @override
+  String get adminParentalRatingNone => '没有任何';
+
+  @override
+  String get adminUnratedBook => '图书';
+
+  @override
+  String get adminUnratedChannelContent => '渠道';
+
+  @override
+  String get adminUnratedLiveTvChannel => '电视直播';
+
+  @override
+  String get adminUnratedMovie => '电影';
+
+  @override
+  String get adminUnratedMusic => '音乐';
+
+  @override
+  String get adminUnratedTrailer => 'Trailers';
+
+  @override
   String get adminResetPasswordWarning => '这将删除密码。用户无需密码即可登录。';
 
   @override
@@ -19230,6 +24385,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String adminApiKeyTokenCreated(String token, String created) {
     return 'Token: $token\\nCreated: $created';
   }
+
+  @override
+  String get adminBackupSubtitles => '字幕';
 
   @override
   String get adminCreatingBackup => '正在创建备份...';
@@ -19863,6 +25021,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   }
 
   @override
+  String get adminSdUsername => '用户名';
+
+  @override
+  String get adminSdPassword => '密码';
+
+  @override
   String adminTunerRemoveFailed(String error) {
     return 'Failed to remove tuner: $error';
   }
@@ -20014,6 +25178,33 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get adminMetadataFieldOverview => '概述';
+
+  @override
+  String get adminMetadataDisplayOrderTv => '电视';
+
+  @override
+  String get adminMetadataPersonKindAuthor => '作者';
+
+  @override
+  String get adminMetadataLockFieldName => '姓名';
+
+  @override
+  String get adminMetadataLockFieldOverview => '概述';
+
+  @override
+  String get adminMetadataLockFieldGenres => '流派';
+
+  @override
+  String get adminMetadataLockFieldCast => 'People';
+
+  @override
+  String get adminMetadataLockFieldRuntime => '运行时';
+
+  @override
+  String get adminMetadataLockFieldStudios => '工作室';
+
+  @override
+  String get adminMetadataLockFieldTags => '标签';
 
   @override
   String get adminMetadataGenres => '流派';
@@ -20353,6 +25544,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get adminPlaybackEnableHwEncoding => '启用硬件编码';
 
   @override
+  String get adminPlaybackAudioSection => '声音的';
+
+  @override
+  String get adminPlaybackAutoOption => '汽车';
+
+  @override
   String get adminPlaybackEncoding => '编码';
 
   @override
@@ -20646,6 +25843,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get adminGeneralSlowResponseThreshold => '慢响应阈值（毫秒）';
+
+  @override
+  String get adminGeneralSectionServer => '服务器';
 
   @override
   String get adminGeneralCachePath => '缓存路径';
@@ -21015,6 +26215,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get trackActionPlayNext => '播放下一个';
 
   @override
+  String get trackActionViewDetails => '查看详情';
+
+  @override
   String get trackActionAddToQueue => '添加到队列';
 
   @override
@@ -21059,22 +26262,10 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get shuffleBy => '随机播放';
 
   @override
-  String get shuffleSelectLibrary => '选择库';
-
-  @override
-  String get shuffleSelectGenre => '选择类型';
-
-  @override
   String get shuffleLibrary => '图书馆';
 
   @override
   String get shuffleGenre => '类型';
-
-  @override
-  String get shuffleNoLibraries => '没有可用的兼容库。';
-
-  @override
-  String get shuffleNoGenres => '没有找到适合此随机播放模式的流派。';
 
   @override
   String get posterDisplayTitle => '展示';
@@ -21264,6 +26455,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get settingsSeasonalSurprise => '季节性惊喜';
 
   @override
+  String get emulatorCoreDownloading => '正在下载';
+
+  @override
   String get settingsHigh => '高的';
 
   @override
@@ -21346,6 +26540,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get settingsSkipIntrosAndOutros => '跳过片头和片尾？';
 
   @override
+  String get settingsNone => '没有任何';
+
+  @override
   String get settingsPromptUser => '提示用户';
 
   @override
@@ -21402,13 +26599,13 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
       '控制 Dolby Vision 配置文件 7 增强层流是否应直接播放。';
 
   @override
-  String get settingsAutoAftkrtEnabled => '自动（AFTKRT 已启用）';
+  String get settingsAutoAftkrtEnabled => '汽车';
 
   @override
-  String get settingsEnabledOnThisDevice => '在此设备上启用';
+  String get settingsEnabledOnThisDevice => '启用';
 
   @override
-  String get settingsDisabledPreferTranscode => '已禁用（首选转码）';
+  String get settingsDisabledPreferTranscode => '离开';
 
   @override
   String get settingsResumeRewindDescription => '恢复播放时（从“继续观看”或媒体项目页面），应倒回多少秒？';
@@ -21612,6 +26809,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   }
 
   @override
+  String get themeStoreSave => '节省';
+
+  @override
   String savedThemesDeletedMessage(String themeName) {
     return 'Deleted \"$themeName\" from this device.';
   }
@@ -21623,10 +26823,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get savedThemesTitle => 'Saved themes';
-
-  @override
-  String get savedThemesDescription =>
-      'These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.';
 
   @override
   String get savedThemesEmpty => 'No saved themes were found for this server.';
@@ -21642,6 +26838,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   @override
   String get savedThemesManageSubtitle =>
       'Manage downloaded plugin themes on this device';
+
+  @override
+  String get themePreviewKeep => '保持';
 
   @override
   String get themeEditor => 'Theme Editor';
@@ -21719,6 +26918,21 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   @override
   String get genresRowItemsDescription =>
       'Show Movies, Series, or both in Genres rows.';
+
+  @override
+  String get selectAllStudios => '选择全部';
+
+  @override
+  String get filtersHeader => '过滤器';
+
+  @override
+  String get externalRowSortName => '姓名';
+
+  @override
+  String get externalRowSortReleaseDate => '发布日期';
+
+  @override
+  String get externalRowSortShuffle => '随机播放';
 
   @override
   String get appearance => 'Appearance';
@@ -21981,10 +27195,54 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get watchWithGroup => 'Watch with group';
 
   @override
+  String get watchPartyType => '类型';
+
+  @override
   String get disk => 'Disk';
 
   @override
   String get openInBrowser => 'Open in Browser';
+
+  @override
+  String achievementsUnlockedMore(int count) {
+    return '+$count 更多';
+  }
+
+  @override
+  String get achievementsDailyQuests => '日常的';
+
+  @override
+  String get achievementsWeeklyQuests => '每周';
+
+  @override
+  String get achievementsAppearance => 'Appearance';
+
+  @override
+  String get achievementsTitles => '标题';
+
+  @override
+  String get achievementsStatsWatched => '看过';
+
+  @override
+  String get achievementsStatUsers => '用户';
+
+  @override
+  String get achievementsActivity => '活动';
+
+  @override
+  String get friendsDecline => '衰退';
+
+  @override
+  String get chatGroupName => '团体名称';
+
+  @override
+  String get chatAdmin => '行政';
+
+  @override
+  String get chatLeave => '离开群组';
+
+  @override
+  String get chatCreate => '创建群组';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -22176,21 +27434,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
       'CB7 extraction plugin is not available on this platform.';
 
   @override
-  String get closeGenrePanel => 'Close genre panel';
-
-  @override
-  String get loadingShuffle => 'Loading shuffle...';
-
-  @override
-  String get libraryShuffleLabel => 'LIBRARY SHUFFLE';
-
-  @override
-  String get randomShuffleLabel => 'RANDOM SHUFFLE';
-
-  @override
-  String get genresShuffleLabel => 'GENRES SHUFFLE';
-
-  @override
   String get autoHdrSwitching => 'Auto HDR Switching';
 
   @override
@@ -22201,7 +27444,142 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get whenFullscreen => 'When fullscreen';
 
   @override
+  String get posterCategory => '海报';
+
+  @override
+  String get bannerCategory => '横幅';
+
+  @override
+  String get logoCategory => '标识';
+
+  @override
+  String get thumbnailCategory => '缩略图';
+
+  @override
+  String get resolutionAll => '全部';
+
+  @override
+  String get audiobookChapters => '章节';
+
+  @override
+  String get audiobookBookmarks => '书签';
+
+  @override
+  String get audiobookSleepOff => '离开';
+
+  @override
+  String get audiobookSave => '节省';
+
+  @override
+  String get audiobookCancel => '取消';
+
+  @override
+  String get audiobookDelete => '删除';
+
+  @override
+  String get sortAlphabetical => '按字母顺序';
+
+  @override
+  String get impellerOff => '离开';
+
+  @override
+  String get playlistTypeVideo => '视频';
+
+  @override
+  String get filterTrailers => 'Trailers';
+
+  @override
+  String get seerrOriginalLanguage => '原始语言';
+
+  @override
+  String get seerrRuntime => '运行时';
+
+  @override
+  String get setupStyleClassic => 'Classic';
+
+  @override
+  String get setupStyleModern => 'Modern';
+
+  @override
+  String get setupStylePremiere => '首映';
+
+  @override
+  String get autoDownloadKeepAll => '全部';
+
+  @override
+  String get autoDownloadDeleteNever => '绝不';
+
+  @override
+  String get downloadNotificationRunning => '正在下载';
+
+  @override
+  String get animationSpeedMedium => '中等的';
+
+  @override
+  String get animationSpeedOff => '离开';
+
+  @override
+  String get bottomNavbarTabsAvailable => '可用的';
+
+  @override
   String get integrations => '集成';
+
+  @override
+  String get playlistSortReleaseDate => '发布日期';
+
+  @override
+  String get playlistSortRuntime => '运行时';
+
+  @override
+  String get playlistSortLastPlayed => '上次玩过';
+
+  @override
+  String get librarySortAlbum => '专辑';
+
+  @override
+  String get librarySortGenre => '类型';
+
+  @override
+  String get detailsBackdropFit => '合身';
+
+  @override
+  String get recordPromptNow => '现在';
+
+  @override
+  String get siloApproveSignInApprove => '批准';
+
+  @override
+  String get calendarSettingsView => '看法';
+
+  @override
+  String get calendarSettingsSpecials => '特价商品';
+
+  @override
+  String get calendarSettingsColorByType => '类型';
+
+  @override
+  String get calendarSettingsActions => '行动';
+
+  @override
+  String get afterHoursPlay => '玩';
+
+  @override
+  String get topNavbarStyleClassic => 'Classic';
+
+  @override
+  String get sidebarStyleClassic => 'Classic';
+
+  @override
+  String get sharedKeep => '保持';
+
+  @override
+  String get originalTitleModeOff => '离开';
+
+  @override
+  String get readerThemeOriginal => '原来的';
+
+  @override
+  String get readerFontMono => '单核细胞增多症';
 }
 
 /// The translations for Yue Chinese Cantonese, as used in Hong Kong (`yue_HK`).
@@ -22210,6 +27588,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get appTitle => 'Moonfin';
+
+  @override
+  String get animeMarkerPending => '待辦的';
 
   @override
   String get signIn => '登入';
@@ -22255,6 +27636,15 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get whosWatching => '誰在看？';
+
+  @override
+  String get accountActive => '積極的';
+
+  @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => '現在';
 
   @override
   String get addUser => '新增用戶';
@@ -22325,15 +27715,41 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get settingsAppearanceTheme => '應用主題';
 
   @override
+  String get detailScreenStyleMoonfin => 'Classic';
+
+  @override
+  String get detailScreenStyleModern => 'Modern';
+
+  @override
+  String get spotlightCollectionsCard => '收藏';
+
+  @override
+  String get detailScreenStylePremiere => '首播';
+
+  @override
+  String get appIconClassic => 'Classic';
+
+  @override
+  String get interfaceLayoutTv => '電視';
+
+  @override
+  String get interfaceLayoutDesktop => '桌面';
+
+  @override
+  String get glassQualityAuto => '汽車';
+
+  @override
+  String get performanceModeAuto => '汽車';
+
+  @override
+  String get rendererModeAuto => '汽車';
+
+  @override
   String get settingsAppearanceThemeSubtitle =>
       '在 Moonfin 和 Neon Pulse 之間切換，無需重新啟動應用程式';
 
   @override
-  String get keyboardPreferSystemIme => 'Prefer system keyboard';
-
-  @override
-  String get keyboardPreferSystemImeDescription =>
-      'Use your device input method by default for text entry';
+  String get keyboardStyleClassic => 'Classic';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -22399,6 +27815,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get exit => '出口';
+
+  @override
+  String get gamePaused => '已暫停';
 
   @override
   String get noHomeRowsLoaded => '無法載入主行';
@@ -22589,9 +28008,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get discoverySubjects => '發現主題';
 
   @override
-  String get pickDiscoverySubjects => '選擇要在「發現」中顯示的主題來源。';
-
-  @override
   String get apply => '申請';
 
   @override
@@ -22602,20 +28018,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get audiobookGenres => '有聲書流派';
-
-  @override
-  String get pickAudiobookGenres => '選擇要在有聲書探索中顯示的流派。';
-
-  @override
-  String get discoverAudiobooks => '發現有聲書';
-
-  @override
-  String get librivoxDescription => '來自 LibriVox 的熱門公共領域標題。';
-
-  @override
-  String titlesCount(int count) {
-    return '$count titles';
-  }
 
   @override
   String get scrollLeft => '向左滾動';
@@ -22743,9 +28145,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get discover => '發現';
 
   @override
-  String get trendingTitlesOpenLibrary => 'Open Library 中按主題劃分的熱門標題。';
-
-  @override
   String get noBookmarkedItems => '還沒有加書籤的項目';
 
   @override
@@ -22794,6 +28193,17 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get noBooksFound => '沒有找到該作者的書籍。';
+
+  @override
+  String bookPercentRead(int percent) {
+    return '$percent% read';
+  }
+
+  @override
+  String get bookHeroRead => '讀';
+
+  @override
+  String get bookHeroListen => '聽';
 
   @override
   String get author => '作者';
@@ -23020,6 +28430,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get cast => '投擲';
 
   @override
+  String get castMembers => '投擲';
+
+  @override
   String get trailer => '拖車';
 
   @override
@@ -23048,6 +28461,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get goToSeries => '前往系列';
+
+  @override
+  String get goToAlbum => '前往相簿';
+
+  @override
+  String get goToArtist => '前往藝術家';
 
   @override
   String get editMetadata => '編輯元數據';
@@ -23173,6 +28592,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get downloadQuality => '下載品質';
+
+  @override
+  String get downloadQualityMedium => '中等的';
+
+  @override
+  String get downloadQualityMobile => '移動的';
 
   @override
   String get originalFileNoReencoding => '原始文件，無需重新編碼';
@@ -23454,6 +28879,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get playbackInformation => '播放訊息';
 
   @override
+  String get keyNameDelete => '刪除';
+
+  @override
+  String get keyNameHome => '家';
+
+  @override
   String get playback => '回放';
 
   @override
@@ -23678,6 +29109,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get premiere => '首播';
+
+  @override
+  String get guideRepeatBadge => '重複';
 
   @override
   String get guideTimeline => '指南時間表';
@@ -23950,6 +29384,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get downloadedItems => '下載的項目';
 
   @override
+  String get savedMediaRead => '讀';
+
+  @override
+  String get sortByName => '姓名';
+
+  @override
   String get storageLimit => '儲存限制';
 
   @override
@@ -24118,6 +29558,18 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get seasonalEffectsDescription => '視覺效果和季節性裝飾';
 
   @override
+  String get loadingAnimationSizeThumbnail => '縮圖';
+
+  @override
+  String get loadingAnimationSizeSmall => '小的';
+
+  @override
+  String get loadingAnimationSizeMedium => '中等的';
+
+  @override
+  String get loadingAnimationSizeLarge => '大的';
+
+  @override
   String get snow => '雪';
 
   @override
@@ -24128,6 +29580,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get fallingLeaves => '落葉';
+
+  @override
+  String get seasonalDensityNormal => '普通的';
+
+  @override
+  String get seasonalRowCountryOther => '其他';
 
   @override
   String get themeMusic => '主題音樂';
@@ -24170,6 +29628,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get playerZoomMode => '播放器縮放模式';
 
   @override
+  String get scrollWheelActionOff => '離開';
+
+  @override
   String get fit => '合身';
 
   @override
@@ -24207,6 +29668,60 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get osdLockButtonDescription => '顯示一個鎖定按鈕，該按鈕會阻止觸控輸入，直到長按為止';
+
+  @override
+  String get detailMetadataStatus => '系列狀態';
+
+  @override
+  String get detailMetadataGenres => '流派';
+
+  @override
+  String get detailSectionGroupOther => '其他';
+
+  @override
+  String get detailSectionLogo => '標識';
+
+  @override
+  String get detailSectionTagline => '標語';
+
+  @override
+  String get detailSectionPoster => '海報';
+
+  @override
+  String get detailSectionUpNext => '下一步';
+
+  @override
+  String get detailSectionCast => '投擲';
+
+  @override
+  String get detailSectionStudios => '工作室';
+
+  @override
+  String get detailSectionChapters => '章節';
+
+  @override
+  String get detailSectionCollections => '收藏';
+
+  @override
+  String get detailSectionMoreLikeThis => '更多類似的';
+
+  @override
+  String get detailSectionSeerrRecommendations => '建議';
+
+  @override
+  String get detailSectionSeerrPersonAppearances => '出場次數';
+
+  @override
+  String get detailSectionBiography => '傳';
+
+  @override
+  String get upcomingEpisodeToday => '今天';
+
+  @override
+  String get moveUp => '向上移動';
+
+  @override
+  String get moveDown => '下移';
 
   @override
   String get audioBehavior => '音訊行為';
@@ -24307,6 +29822,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get settingsAudioDtsHdPassthrough => 'DTS-HD MA Passthrough';
+
+  @override
+  String get settingsAudioPassthroughMode => 'Passthrough';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD Passthrough';
@@ -24482,6 +30000,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get subtitleCustomizationDescription => '自訂字幕外觀';
 
   @override
+  String get subtitleModeAlways => '總是';
+
+  @override
   String get subtitlePreviewText => '敏捷的棕色狐狸跳過了懶狗';
 
   @override
@@ -24655,7 +30176,7 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get showFavoritesButton => '顯示收藏夾按鈕';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get navbarOpacity => '導覽列不透明度';
@@ -24721,10 +30242,16 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get showLibrariesFromAllServers => '顯示所有連接伺服器的庫';
 
   @override
-  String get enableFolderView => '啟用資料夾視圖';
+  String get libraryStyleClassic => 'Classic';
 
   @override
-  String get showFolderBrowsingOption => '顯示資料夾瀏覽選項';
+  String get libraryStyleModern => 'Modern';
+
+  @override
+  String get bookLibraryStyleClassic => 'Classic';
+
+  @override
+  String get musicLibraryStyleClassic => 'Classic';
 
   @override
   String get libraryVisibility => '圖書館可見性';
@@ -24781,6 +30308,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get mediaBarModeOff => '離開';
+
+  @override
+  String get mediaBarModeBanner => '橫幅';
 
   @override
   String get enableMediaBar => '啟用媒體欄';
@@ -24991,6 +30521,21 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get displayClockDuringScreensaver => '螢幕保護期間顯示時鐘';
 
   @override
+  String get screensaverGeneralSettings => '常規設定';
+
+  @override
+  String get screensaverBackdrop => '背景';
+
+  @override
+  String get screensaverBackdropBlack => '黑色的';
+
+  @override
+  String get screensaverBackdropMoonfin => 'Moonfin';
+
+  @override
+  String get screensaverBackdropNeonPulse => 'Neon Pulse';
+
+  @override
   String get letterboxd => '信箱';
 
   @override
@@ -25072,6 +30617,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get networks => '網路';
 
   @override
+  String get tags => '標籤';
+
+  @override
   String get resetRowsToDefaults => '將行重設為預設值';
 
   @override
@@ -25085,6 +30633,21 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get hideAdultContent => '在結果中隱藏成人內容';
+
+  @override
+  String get notificationsLibrarySection => '圖書館';
+
+  @override
+  String get notificationsRecordings => '錄音';
+
+  @override
+  String get notificationsOtherSection => '其他';
+
+  @override
+  String get notificationChannelGeneral => '一般的';
+
+  @override
+  String get notificationChannelRecordings => '錄音';
 
   @override
   String loggedInAs(String username) {
@@ -25188,9 +30751,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get featuredContentAppearance => '特色內容、外觀';
 
   @override
-  String get posterSizeImageTypeFolderView => '海報尺寸、圖像類型、資料夾視圖';
-
-  @override
   String gbValue(String value) {
     return '$value GB';
   }
@@ -25209,6 +30769,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get seerrRequestedStatus => '已請求';
+
+  @override
+  String get seerrDownloading => '正在下載';
 
   @override
   String itemsCount(int count) {
@@ -25314,11 +30877,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get crewSection => '全體人員';
 
   @override
-  String ageValue(int age) {
-    return 'age $age';
-  }
-
-  @override
   String get noRequests => '沒有要求';
 
   @override
@@ -25344,6 +30902,15 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get deletedStatus => '已刪除';
+
+  @override
+  String get processingStatus => '加工';
+
+  @override
+  String get issueTypeVideo => '影片';
+
+  @override
+  String get issueTypeAudio => '聲音的';
 
   @override
   String get tmdbScore => 'TMDB分數';
@@ -25544,6 +31111,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get adminDrawerLibraries => '圖書館';
 
   @override
+  String get adminDrawerDisplay => '展示';
+
+  @override
   String get adminDrawerTranscoding => '轉碼';
 
   @override
@@ -25584,6 +31154,39 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get adminExitTooltip => '退出管理';
+
+  @override
+  String get adminEmbyConnect => 'Emby 連接';
+
+  @override
+  String get adminMetadataFieldArtists => '藝術家';
+
+  @override
+  String get adminMetadataFieldAlbum => '專輯';
+
+  @override
+  String get adminMetadataSectionRatings => '評級';
+
+  @override
+  String get adminLiveTvTabRecordings => '錄音';
+
+  @override
+  String get adminLogLevelNone => '沒有任何';
+
+  @override
+  String get adminLogWatch => '手錶';
+
+  @override
+  String get adminGroupOverview => '概述';
+
+  @override
+  String get adminGroupLibrary => '圖書館';
+
+  @override
+  String get adminGroupPlayback => '回放';
+
+  @override
+  String get adminGroupPeople => 'People';
 
   @override
   String get adminDashboardLoadFailed => '無法載入儀表板';
@@ -25882,6 +31485,39 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get adminMetadataCountryHint => '例如美國、德國、法國';
 
   @override
+  String get adminLibrarySectionGeneral => '一般的';
+
+  @override
+  String get adminLibrarySectionSubtitles => '字幕';
+
+  @override
+  String get adminLibrarySectionSeries => '系列';
+
+  @override
+  String get adminLibrarySectionMusic => '音樂';
+
+  @override
+  String get adminLibrarySectionMovies => '電影';
+
+  @override
+  String get adminLibRefreshNever => '絕不';
+
+  @override
+  String get adminLibDefault => '預設';
+
+  @override
+  String get adminLibDisplayTitle => '展示';
+
+  @override
+  String get adminLibChaptersSection => '章節';
+
+  @override
+  String get adminLibNone => '沒有任何';
+
+  @override
+  String get adminLibEmbeddedAllowNone => '沒有任何';
+
+  @override
   String get adminLibraryNameRequired => '庫名稱為必填項';
 
   @override
@@ -26077,6 +31713,27 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get adminEnableAllChannels => '允許存取所有頻道';
 
   @override
+  String get adminParentalRatingNone => '沒有任何';
+
+  @override
+  String get adminUnratedBook => '圖書';
+
+  @override
+  String get adminUnratedChannelContent => '頻道';
+
+  @override
+  String get adminUnratedLiveTvChannel => '電視直播';
+
+  @override
+  String get adminUnratedMovie => '電影';
+
+  @override
+  String get adminUnratedMusic => '音樂';
+
+  @override
+  String get adminUnratedTrailer => 'Trailers';
+
+  @override
   String get adminResetPasswordWarning => '這將刪除密碼。用戶無需密碼即可登入。';
 
   @override
@@ -26157,6 +31814,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String adminApiKeyTokenCreated(String token, String created) {
     return 'Token: $token\\nCreated: $created';
   }
+
+  @override
+  String get adminBackupSubtitles => '字幕';
 
   @override
   String get adminCreatingBackup => '正在建立備份...';
@@ -26790,6 +32450,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   }
 
   @override
+  String get adminSdUsername => '使用者名稱';
+
+  @override
+  String get adminSdPassword => '密碼';
+
+  @override
   String adminTunerRemoveFailed(String error) {
     return 'Failed to remove tuner: $error';
   }
@@ -26941,6 +32607,33 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get adminMetadataFieldOverview => '概述';
+
+  @override
+  String get adminMetadataDisplayOrderTv => '電視';
+
+  @override
+  String get adminMetadataPersonKindAuthor => '作者';
+
+  @override
+  String get adminMetadataLockFieldName => '姓名';
+
+  @override
+  String get adminMetadataLockFieldOverview => '概述';
+
+  @override
+  String get adminMetadataLockFieldGenres => '流派';
+
+  @override
+  String get adminMetadataLockFieldCast => 'People';
+
+  @override
+  String get adminMetadataLockFieldRuntime => '運行時';
+
+  @override
+  String get adminMetadataLockFieldStudios => '工作室';
+
+  @override
+  String get adminMetadataLockFieldTags => '標籤';
 
   @override
   String get adminMetadataGenres => '流派';
@@ -27280,6 +32973,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get adminPlaybackEnableHwEncoding => '啟用硬體編碼';
 
   @override
+  String get adminPlaybackAudioSection => '聲音的';
+
+  @override
+  String get adminPlaybackAutoOption => '汽車';
+
+  @override
   String get adminPlaybackEncoding => '編碼';
 
   @override
@@ -27573,6 +33272,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get adminGeneralSlowResponseThreshold => '慢響應閾值（毫秒）';
+
+  @override
+  String get adminGeneralSectionServer => '伺服器';
 
   @override
   String get adminGeneralCachePath => '快取路徑';
@@ -27942,6 +33644,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get trackActionPlayNext => '播放下一個';
 
   @override
+  String get trackActionViewDetails => '看詳情';
+
+  @override
   String get trackActionAddToQueue => '添加到隊列';
 
   @override
@@ -27986,22 +33691,10 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get shuffleBy => '隨機播放';
 
   @override
-  String get shuffleSelectLibrary => '選擇庫';
-
-  @override
-  String get shuffleSelectGenre => '選擇類型';
-
-  @override
   String get shuffleLibrary => '圖書館';
 
   @override
   String get shuffleGenre => '類型';
-
-  @override
-  String get shuffleNoLibraries => '沒有可用的相容庫。';
-
-  @override
-  String get shuffleNoGenres => '沒有找到適合此隨機播放模式的流派。';
 
   @override
   String get posterDisplayTitle => '展示';
@@ -28191,6 +33884,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get settingsSeasonalSurprise => '季節性驚喜';
 
   @override
+  String get emulatorCoreDownloading => '正在下載';
+
+  @override
   String get settingsHigh => '高的';
 
   @override
@@ -28273,6 +33969,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get settingsSkipIntrosAndOutros => '跳過片頭和片尾？';
 
   @override
+  String get settingsNone => '沒有任何';
+
+  @override
   String get settingsPromptUser => '提示用戶';
 
   @override
@@ -28328,13 +34027,13 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
       '控制 Dolby Vision 設定檔 7 增強層流是否應直接播放。';
 
   @override
-  String get settingsAutoAftkrtEnabled => '自動（AFTKRT 已啟用）';
+  String get settingsAutoAftkrtEnabled => '汽車';
 
   @override
-  String get settingsEnabledOnThisDevice => '在此裝置上啟用';
+  String get settingsEnabledOnThisDevice => '啟用';
 
   @override
-  String get settingsDisabledPreferTranscode => '已停用（首選轉碼）';
+  String get settingsDisabledPreferTranscode => '離開';
 
   @override
   String get settingsResumeRewindDescription => '恢復播放時（從「繼續觀看」或媒體項目頁面），應倒回多少秒？';
@@ -28538,6 +34237,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   }
 
   @override
+  String get themeStoreSave => '節省';
+
+  @override
   String savedThemesDeletedMessage(String themeName) {
     return 'Deleted \"$themeName\" from this device.';
   }
@@ -28549,10 +34251,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get savedThemesTitle => 'Saved themes';
-
-  @override
-  String get savedThemesDescription =>
-      'These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.';
 
   @override
   String get savedThemesEmpty => 'No saved themes were found for this server.';
@@ -28568,6 +34266,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   @override
   String get savedThemesManageSubtitle =>
       'Manage downloaded plugin themes on this device';
+
+  @override
+  String get themePreviewKeep => '保持';
 
   @override
   String get themeEditor => 'Theme Editor';
@@ -28645,6 +34346,21 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   @override
   String get genresRowItemsDescription =>
       'Show Movies, Series, or both in Genres rows.';
+
+  @override
+  String get selectAllStudios => '選擇全部';
+
+  @override
+  String get filtersHeader => '過濾器';
+
+  @override
+  String get externalRowSortName => '姓名';
+
+  @override
+  String get externalRowSortReleaseDate => '發布日期';
+
+  @override
+  String get externalRowSortShuffle => '隨機播放';
 
   @override
   String get appearance => 'Appearance';
@@ -28907,10 +34623,54 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get watchWithGroup => 'Watch with group';
 
   @override
+  String get watchPartyType => '類型';
+
+  @override
   String get disk => 'Disk';
 
   @override
   String get openInBrowser => 'Open in Browser';
+
+  @override
+  String achievementsUnlockedMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get achievementsDailyQuests => '日常的';
+
+  @override
+  String get achievementsWeeklyQuests => '每週';
+
+  @override
+  String get achievementsAppearance => 'Appearance';
+
+  @override
+  String get achievementsTitles => '標題';
+
+  @override
+  String get achievementsStatsWatched => '看過';
+
+  @override
+  String get achievementsStatUsers => '使用者';
+
+  @override
+  String get achievementsActivity => '活動';
+
+  @override
+  String get friendsDecline => '衰退';
+
+  @override
+  String get chatGroupName => '團體名稱';
+
+  @override
+  String get chatAdmin => '行政';
+
+  @override
+  String get chatLeave => '離開群組';
+
+  @override
+  String get chatCreate => '建立群組';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -29102,21 +34862,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
       'CB7 extraction plugin is not available on this platform.';
 
   @override
-  String get closeGenrePanel => 'Close genre panel';
-
-  @override
-  String get loadingShuffle => 'Loading shuffle...';
-
-  @override
-  String get libraryShuffleLabel => 'LIBRARY SHUFFLE';
-
-  @override
-  String get randomShuffleLabel => 'RANDOM SHUFFLE';
-
-  @override
-  String get genresShuffleLabel => 'GENRES SHUFFLE';
-
-  @override
   String get autoHdrSwitching => 'Auto HDR Switching';
 
   @override
@@ -29127,5 +34872,140 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get whenFullscreen => 'When fullscreen';
 
   @override
+  String get posterCategory => '海報';
+
+  @override
+  String get bannerCategory => '橫幅';
+
+  @override
+  String get logoCategory => '標識';
+
+  @override
+  String get thumbnailCategory => '縮圖';
+
+  @override
+  String get resolutionAll => '全部';
+
+  @override
+  String get audiobookChapters => '章節';
+
+  @override
+  String get audiobookBookmarks => '書籤';
+
+  @override
+  String get audiobookSleepOff => '離開';
+
+  @override
+  String get audiobookSave => '節省';
+
+  @override
+  String get audiobookCancel => '取消';
+
+  @override
+  String get audiobookDelete => '刪除';
+
+  @override
+  String get sortAlphabetical => '按字母順序';
+
+  @override
+  String get impellerOff => '離開';
+
+  @override
+  String get playlistTypeVideo => '影片';
+
+  @override
+  String get filterTrailers => 'Trailers';
+
+  @override
+  String get seerrOriginalLanguage => '原始語言';
+
+  @override
+  String get seerrRuntime => '運行時';
+
+  @override
+  String get setupStyleClassic => 'Classic';
+
+  @override
+  String get setupStyleModern => 'Modern';
+
+  @override
+  String get setupStylePremiere => '首播';
+
+  @override
+  String get autoDownloadKeepAll => '全部';
+
+  @override
+  String get autoDownloadDeleteNever => '絕不';
+
+  @override
+  String get downloadNotificationRunning => '正在下載';
+
+  @override
+  String get animationSpeedMedium => '中等的';
+
+  @override
+  String get animationSpeedOff => '離開';
+
+  @override
+  String get bottomNavbarTabsAvailable => '可用的';
+
+  @override
   String get integrations => '整合';
+
+  @override
+  String get playlistSortReleaseDate => '發布日期';
+
+  @override
+  String get playlistSortRuntime => '運行時';
+
+  @override
+  String get playlistSortLastPlayed => '上次玩過';
+
+  @override
+  String get librarySortAlbum => '專輯';
+
+  @override
+  String get librarySortGenre => '類型';
+
+  @override
+  String get detailsBackdropFit => '合身';
+
+  @override
+  String get recordPromptNow => '現在';
+
+  @override
+  String get siloApproveSignInApprove => '核准';
+
+  @override
+  String get calendarSettingsView => '看法';
+
+  @override
+  String get calendarSettingsSpecials => '特價商品';
+
+  @override
+  String get calendarSettingsColorByType => '類型';
+
+  @override
+  String get calendarSettingsActions => '行動';
+
+  @override
+  String get afterHoursPlay => '玩';
+
+  @override
+  String get topNavbarStyleClassic => 'Classic';
+
+  @override
+  String get sidebarStyleClassic => 'Classic';
+
+  @override
+  String get sharedKeep => '保持';
+
+  @override
+  String get originalTitleModeOff => '離開';
+
+  @override
+  String get readerThemeOriginal => '原來的';
+
+  @override
+  String get readerFontMono => '單核白血球增多症';
 }

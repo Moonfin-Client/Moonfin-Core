@@ -16,6 +16,40 @@ void main() {
     });
   });
 
+  group('versionSummary', () {
+    test('tells versions apart by runtime and size', () {
+      expect(
+        versionSummary({
+          'Container': 'mkv',
+          'Bitrate': 12345678,
+          'RunTimeTicks': 8100 * 10000000,
+          'Size': 5583457484,
+        }),
+        ['MKV', '12.3 Mbps', '2:15:00', '5.20 GB'],
+      );
+      expect(
+        versionSummary({'RunTimeTicks': 8130 * 10000000 + 5000000}),
+        ['2:15:30'],
+      );
+    });
+
+    test('leaves out what the server did not send', () {
+      expect(versionSummary({'Container': 'mp4', 'Size': 0}), ['MP4']);
+      expect(versionSummary({}), isEmpty);
+    });
+
+    test('reads numbers sent as decimals', () {
+      expect(
+        versionSummary({
+          'Bitrate': 9.5e6,
+          'RunTimeTicks': 8100e7,
+          'Size': 5583457484.0,
+        }),
+        ['9.5 Mbps', '2:15:00', '5.20 GB'],
+      );
+    });
+  });
+
   group('videoStreamSummary', () {
     test('lists codec, resolution, frame rate, bit depth and range', () {
       expect(

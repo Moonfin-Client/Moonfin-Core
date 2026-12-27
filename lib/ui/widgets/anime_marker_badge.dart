@@ -3,7 +3,10 @@ import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/repositories/anime_marker_repository.dart';
+import '../../data/repositories/poster_badge_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../preference/user_preferences.dart';
+import 'poster_badges.dart';
 
 /// A badge for an episode card, shown only when there is something worth flagging:
 /// filler, mixed canon and filler, or a recap. Anything else draws nothing at all, so a
@@ -23,7 +26,9 @@ class AnimeMarkerBadge extends StatefulWidget {
   /// draws nothing, which lets one card offer several slots and let the server choose.
   final AnimeMarkerPlacement? slot;
 
-  /// Solid pills with white text, for when the badge sits over artwork.
+  /// Solid pills with white text, for when the badge sits over artwork. While poster
+  /// labels are on they take the admin's label look once the server sends it, so
+  /// they match the labels beside them.
   final bool filled;
 
   /// Drawn whether or not a pill resolves, so a card can keep something in the corner
@@ -118,105 +123,113 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
       return widget.leading ?? const SizedBox.shrink();
     }
 
-    final l10n = AppLocalizations.of(context);
-    final scale = widget.scale;
-    final marker = _marker;
-
-    if (marker == null || !marker.isNoteworthy) {
-      // The server knows this show but hasnt fetched its table yet, so the markers really
-      // are coming. A series that matched nothing isnt pending and stays quiet.
-      if (_pending) {
-        return Padding(
-          padding: widget.padding,
-          child: _Pill(
-            label: l10n.animeMarkerPending,
-            color: const Color(0xFF8B949E),
-            scale: scale,
-          ),
-        );
-      }
-
-      return widget.leading ?? const SizedBox.shrink();
-    }
-
-    final pills = <Widget>[
-      if (marker.kind case final kind?)
-        switch (kind) {
-          AnimeEpisodeKind.filler => _Pill(
-            label: l10n.animeMarkerFiller,
-            color: const Color(0xFFE53935),
-            scale: scale,
-            filled: widget.filled,
-          ),
-          AnimeEpisodeKind.mixed => _Pill(
-            label: l10n.animeMarkerMixed,
-            color: const Color(0xFFD29922),
-            scale: scale,
-            filled: widget.filled,
-          ),
-          AnimeEpisodeKind.animeCanon => _Pill(
-            label: l10n.animeMarkerAnimeCanon,
-            color: const Color(0xFF3FB950),
-            scale: scale,
-            filled: widget.filled,
-          ),
-          AnimeEpisodeKind.mangaCanon => _Pill(
-            label: l10n.animeMarkerMangaCanon,
-            color: const Color(0xFF58A6FF),
-            scale: scale,
-            filled: widget.filled,
-          ),
-        },
-      if (marker.recap)
-        _Pill(
-          label: l10n.animeMarkerRecap,
-          color: const Color(0xFFFFA726),
-          scale: scale,
-          filled: widget.filled,
-        ),
-      if (marker.audio case final audio?)
-        animeAudioPill(l10n, audio, scale, filled: widget.filled),
-    ];
+    final pills = animeMarkerPills(
+      AppLocalizations.of(context),
+      _marker,
+      pending: _pending,
+    );
+    if (pills.isEmpty) return widget.leading ?? const SizedBox.shrink();
 
     return Padding(
       padding: widget.padding,
       child: Wrap(
-        spacing: 4 * scale,
-        runSpacing: 2 * scale,
+        spacing: 4 * widget.scale,
+        runSpacing: 2 * widget.scale,
         crossAxisAlignment: WrapCrossAlignment.center,
-        children: [?widget.leading, ...pills],
+        children: [
+          if (!_pending) ?widget.leading,
+          for (final pill in pills)
+            _Pill(
+              label: pill.label,
+              color: pill.color,
+              scale: widget.scale,
+              filled: widget.filled,
+            ),
+        ],
       ),
     );
   }
 }
 
-/// The subbed/dubbed pill, shared by the episode badge and the season badge.
+typedef AnimePill = ({String label, Color color});
+
+/// What [AnimeMarkerBadge] says about an episode. [pending] means the server
+/// knows this show but hasnt fetched its table yet, so the markers really are
+/// coming. A series that matched nothing isnt pending and stays quiet.
+List<AnimePill> animeMarkerPills(
+  AppLocalizations l10n,
+  AnimeEpisodeMarker? marker, {
+  required bool pending,
+}) {
+  if (marker == null || !marker.isNoteworthy) {
+    return [
+      if (pending)
+        (label: l10n.animeMarkerPending, color: const Color(0xFF8B949E)),
+    ];
+  }
+  return [
+    if (marker.kind case final kind?)
+      switch (kind) {
+        AnimeEpisodeKind.filler => (
+          label: l10n.animeMarkerFiller,
+          color: const Color(0xFFE53935),
+        ),
+        AnimeEpisodeKind.mixed => (
+          label: l10n.animeMarkerMixed,
+          color: const Color(0xFFD29922),
+        ),
+        AnimeEpisodeKind.animeCanon => (
+          label: l10n.animeMarkerAnimeCanon,
+          color: const Color(0xFF3FB950),
+        ),
+        AnimeEpisodeKind.mangaCanon => (
+          label: l10n.animeMarkerMangaCanon,
+          color: const Color(0xFF58A6FF),
+        ),
+      },
+    if (marker.recap)
+      (label: l10n.animeMarkerRecap, color: const Color(0xFFFFA726)),
+    if (marker.audio case final audio?) _audioPill(l10n, audio),
+  ];
+}
+
+AnimePill _audioPill(AppLocalizations l10n, AnimeAudioKind audio) {
+  final short =
+      GetIt.instance<AnimeMarkerRepository>().labelStyle ==
+      AnimeAudioLabelStyle.short;
+
+  return switch (audio) {
+    AnimeAudioKind.subbed => (
+      label: short ? l10n.animeMarkerSubbedShort : l10n.animeMarkerSubbed,
+      color: const Color(0xFF1F6FEB),
+    ),
+    AnimeAudioKind.dubbed => (
+      label: short ? l10n.animeMarkerDubbedShort : l10n.animeMarkerDubbed,
+      color: const Color(0xFF238636),
+    ),
+    AnimeAudioKind.subbedAndDubbed => (
+      label: short
+          ? l10n.animeMarkerSubbedAndDubbedShort
+          : l10n.animeMarkerSubbedAndDubbed,
+      color: const Color(0xFF8957E5),
+    ),
+  };
+}
+
+/// The subbed/dubbed pill of a season or a standalone item.
 Widget animeAudioPill(
   AppLocalizations l10n,
   AnimeAudioKind audio,
   double scale, {
   bool filled = false,
 }) {
-  return switch (audio) {
-    AnimeAudioKind.subbed => _Pill(
-      label: l10n.animeMarkerSubbed,
-      color: const Color(0xFF1F6FEB),
-      scale: scale,
-      filled: filled,
-    ),
-    AnimeAudioKind.dubbed => _Pill(
-      label: l10n.animeMarkerDubbed,
-      color: const Color(0xFF238636),
-      scale: scale,
-      filled: filled,
-    ),
-    AnimeAudioKind.subbedAndDubbed => _Pill(
-      label: l10n.animeMarkerSubbedAndDubbed,
-      color: const Color(0xFF8957E5),
-      scale: scale,
-      filled: filled,
-    ),
-  };
+  final pill = _audioPill(l10n, audio);
+  return _Pill(
+    label: pill.label,
+    color: pill.color,
+    scale: scale,
+    filled: filled,
+  );
 }
 
 /// A subbed/dubbed pill for a whole season, for the season list.
@@ -228,11 +241,16 @@ class AnimeSeasonAudioBadge extends StatefulWidget {
   final String seasonId;
   final double scale;
 
+  /// Applied only when the pill draws, so a season without one keeps the spacing of
+  /// its poster labels.
+  final EdgeInsetsGeometry padding;
+
   const AnimeSeasonAudioBadge({
     super.key,
     required this.seriesId,
     required this.seasonId,
     this.scale = 1.0,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -293,11 +311,14 @@ class _AnimeSeasonAudioBadgeState extends State<AnimeSeasonAudioBadge> {
     final audio = _audio;
     if (audio == null) return const SizedBox.shrink();
 
-    return animeAudioPill(
-      AppLocalizations.of(context),
-      audio,
-      widget.scale,
-      filled: true,
+    return Padding(
+      padding: widget.padding,
+      child: animeAudioPill(
+        AppLocalizations.of(context),
+        audio,
+        widget.scale,
+        filled: true,
+      ),
     );
   }
 }
@@ -392,6 +413,34 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!filled ||
+        !GetIt.instance.isRegistered<PosterBadgeRepository>() ||
+        !GetIt.instance.isRegistered<UserPreferences>() ||
+        !GetIt.instance<UserPreferences>().get(
+          UserPreferences.showPosterLabels,
+        )) {
+      return _own();
+    }
+    return ValueListenableBuilder<PosterBadge?>(
+      valueListenable: GetIt.instance<PosterBadgeRepository>().defaultLook,
+      builder: (context, look, _) => look == null
+          ? _own()
+          : PosterBadgePill(
+              badge: PosterBadge(
+                label: label,
+                color:
+                    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+                style: look.style,
+                opacity: look.opacity,
+                size: look.size,
+                shape: look.shape,
+              ),
+              scale: scale,
+            ),
+    );
+  }
+
+  Widget _own() {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(

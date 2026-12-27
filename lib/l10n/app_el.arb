@@ -528,10 +528,6 @@
     "@discoverySubjects": {
         "description": "Title for the book discovery subject picker panel"
     },
-    "pickDiscoverySubjects": "Επιλέξτε ποιο θέμα θα εμφανίζεται στο Discover.",
-    "@pickDiscoverySubjects": {
-        "description": "Instruction text in discovery subject picker"
-    },
     "apply": "Εφαρμογή",
     "@apply": {
         "description": "Button label to apply selected options"
@@ -547,27 +543,6 @@
     "audiobookGenres": "Είδη ακουστικών βιβλίων",
     "@audiobookGenres": {
         "description": "Title for audiobook genre picker panel"
-    },
-    "pickAudiobookGenres": "Επιλέξτε ποια είδη θα εμφανίζονται στο Audiobook Discover.",
-    "@pickAudiobookGenres": {
-        "description": "Instruction text in audiobook genre picker"
-    },
-    "discoverAudiobooks": "Ανακαλύψτε ηχητικά βιβλία",
-    "@discoverAudiobooks": {
-        "description": "Section title for audiobook discovery"
-    },
-    "librivoxDescription": "Δημοφιλείς τίτλοι δημόσιου τομέα από LibriVox.",
-    "@librivoxDescription": {
-        "description": "Subtitle for audiobook discovery section"
-    },
-    "titlesCount": "{count} τίτλοι",
-    "@titlesCount": {
-        "description": "Label showing number of titles",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
     },
     "scrollLeft": "Κάντε κύλιση αριστερά",
     "@scrollLeft": {
@@ -744,10 +719,6 @@
     "discover": "Ανακαλύπτω",
     "@discover": {
         "description": "Section title for book discovery"
-    },
-    "trendingTitlesOpenLibrary": "Τάσεις τίτλων ανά θέμα από Open Library.",
-    "@trendingTitlesOpenLibrary": {
-        "description": "Subtitle for book discovery section"
     },
     "noBookmarkedItems": "Δεν υπάρχουν ακόμα στοιχεία σελιδοδείκτη",
     "@noBookmarkedItems": {
@@ -3412,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Εμφάνιση βιβλιοθηκών στο Toolbar",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Εμφάνιση βιβλιοθηκών στο Toolbar",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Αδιαφάνεια γραμμής πλοήγησης",
@@ -3499,14 +3470,6 @@
     "showLibrariesFromAllServers": "Εμφάνιση βιβλιοθηκών από όλους τους συνδεδεμένους διακομιστές",
     "@showLibrariesFromAllServers": {
         "description": "Description for multi-server libraries"
-    },
-    "enableFolderView": "Ενεργοποίηση Προβολή φακέλου",
-    "@enableFolderView": {
-        "description": "Setting for enabling folder view"
-    },
-    "showFolderBrowsingOption": "Εμφάνιση επιλογής περιήγησης φακέλου",
-    "@showFolderBrowsingOption": {
-        "description": "Description for folder view"
     },
     "libraryVisibility": "Βιβλιοθήκη Ορατότητα",
     "@libraryVisibility": {
@@ -4230,10 +4193,6 @@
     "featuredContentAppearance": "Επιλεγμένο περιεχόμενο, εμφάνιση",
     "@featuredContentAppearance": {
         "description": "Media bar settings subtitle"
-    },
-    "posterSizeImageTypeFolderView": "Μέγεθος αφίσας, τύπος εικόνας, προβολή φακέλου",
-    "@posterSizeImageTypeFolderView": {
-        "description": "Library display settings subtitle"
     },
     "mdbListTmdbRatingSources": "MDBList, TMDB και πηγές αξιολόγησης",
     "@mdbListTmdbRatingSources": {
@@ -6605,9 +6564,9 @@
     "settingsPreferServerTranscode": "Προτιμήστε τη διακωδικοποίηση διακομιστή",
     "settingsDolbyVisionProfile7DirectPlay": "Dolby Vision Προφίλ 7 Απευθείας αναπαραγωγή",
     "settingsDolbyVisionProfile7DirectPlayDescription": "Ελέγχει εάν οι ροές επιπέδου βελτίωσης προφίλ 7 Dolby Vision θα πρέπει να κατευθύνουν την αναπαραγωγή.",
-    "settingsAutoAftkrtEnabled": "Αυτόματο (AFTKRT ενεργοποιημένο)",
-    "settingsEnabledOnThisDevice": "Ενεργοποιήθηκε σε αυτήν τη συσκευή",
-    "settingsDisabledPreferTranscode": "Απενεργοποιημένο (προτιμώ διακωδικοποίηση)",
+    "settingsAutoAftkrtEnabled": "Αυτόματο",
+    "settingsEnabledOnThisDevice": "Ενεργοποιημένο",
+    "settingsDisabledPreferTranscode": "Ανενεργό",
     "settingsResumeRewindDescription": "Κατά τη συνέχιση της αναπαραγωγής (από τη Συνέχεια παρακολούθησης ή μια σελίδα στοιχείου πολυμέσων), πόσα δευτερόλεπτα πρέπει να επαναληφθούν;",
     "settingsUnpauseRewindDescription": "Κατά τη συνέχιση της αναπαραγωγής αφού πατήσετε το κουμπί παύσης, πόσα δευτερόλεπτα πρέπει να επαναληφθούν;",
     "settingsSkipBackLengthDescription": "Πόσα δευτερόλεπτα για να επιστρέψετε μετά το πάτημα του κουμπιού επαναφοράς.",
@@ -7300,7 +7259,6 @@
     "failedToExtractCbrArchive": "Απέτυχε η εξαγωγή του αρχείου .cbr.",
     "cb7ExtractionUnavailable": "Η εξαγωγή CB7 δεν είναι διαθέσιμη σε αυτήν την πλατφόρμα.",
     "cb7ExtractionPluginUnavailable": "Το πρόσθετο εξαγωγής CB7 δεν είναι διαθέσιμο σε αυτήν την πλατφόρμα.",
-    "closeGenrePanel": "Κλείσιμο του πίνακα ειδών",
     "loadingShuffle": "Φόρτωση τυχαίας αναπαραγωγής...",
     "libraryShuffleLabel": "ΤΥΧΑΙΑ ΑΠΟ ΒΙΒΛΙΟΘΗΚΗ",
     "randomShuffleLabel": "ΤΥΧΑΙΑ ΕΠΙΛΟΓΗ",
@@ -8203,7 +8161,7 @@
     "adminDrawerNfo": "Ρυθμίσεις NFO",
     "adminActivitySeverityAll": "Όλα τα επίπεδα σοβαρότητας",
     "adminActivityDateRange": "Εύρος ημερομηνιών",
-    "adminRemoveDeviceConfirm": "Κατάργηση της συσκευής '{name}'; Ο χρήστης θα χρειαστεί να συνδεθεί ξανά σε αυτήν τη συσκευή.",
+    "adminRemoveDeviceConfirm": "Κατάργηση της συσκευής \"{name}\"; Ο χρήστης θα χρειαστεί να συνδεθεί ξανά σε αυτήν τη συσκευή.",
     "@adminRemoveDeviceConfirm": {
         "placeholders": {
             "name": {
@@ -8856,7 +8814,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Η βιβλιοθήκη σας «'{libraryName}'» έχει ρυθμιστεί να αποθηκεύει τα εξώφυλλα απευθείας στους φακέλους πολυμέσων (η επιλογή «Αποθήκευση εξωφύλλων στους φακέλους πολυμέσων» είναι ενεργοποιημένη). Ωστόσο, το Jellyfin έλεγξε τα δικαιώματα εγγραφής και δεν έχει άδεια να γράψει αρχεία σε αυτόν τον κατάλογο:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Η βιβλιοθήκη σας «{libraryName}» έχει ρυθμιστεί να αποθηκεύει τα εξώφυλλα απευθείας στους φακέλους πολυμέσων (η επιλογή «Αποθήκευση εξωφύλλων στους φακέλους πολυμέσων» είναι ενεργοποιημένη). Ωστόσο, το Jellyfin έλεγξε τα δικαιώματα εγγραφής και δεν έχει άδεια να γράψει αρχεία σε αυτόν τον κατάλογο:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -9226,5 +9184,578 @@
     "adminBackToSearch": "Επιστροφή στα Κριτήρια Αναζήτησης",
     "@adminBackToSearch": {
         "description": "Tooltip on the button that returns from the Identify results list to the search form"
+    },
+    "detailScreenStylePremiere": "Πρεμιέρα",
+    "@detailScreenStylePremiere": {
+        "description": "Detail screen style option: the title centered over a full screen backdrop, with every section down the page under it"
+    },
+    "keyNameHome": "Αρχική",
+    "@keyNameHome": {
+        "description": "Key cap label for the Home key"
+    },
+    "guideRepeatBadge": "Επαναλαμβάνω",
+    "@guideRepeatBadge": {
+        "description": "Short badge label shown on a rerun in the guide hero band"
+    },
+    "savedMediaRead": "Ανάγνωση",
+    "@savedMediaRead": {
+        "description": "Row menu action that opens a downloaded book in the reader"
+    },
+    "loadingAnimationSizeMedium": "Μέσον",
+    "@loadingAnimationSizeMedium": {
+        "description": "Loading animation size option: Medium"
+    },
+    "loadingAnimationSizeThumbnail": "Μικρογραφία",
+    "@loadingAnimationSizeThumbnail": {
+        "description": "Loading animation size option: Thumbnail"
+    },
+    "detailSectionGroupOther": "Αλλος",
+    "@detailSectionGroupOther": {
+        "description": "Group heading for Details screen sections that fit no other group"
+    },
+    "detailSectionLogo": "Λογότυπο",
+    "@detailSectionLogo": {
+        "description": "Details screen section: the title logo artwork"
+    },
+    "libraryStyleClassic": "Κλασικό",
+    "@libraryStyleClassic": {
+        "description": "Library style option: the original header"
+    },
+    "seerrDownloading": "Λήψη",
+    "@seerrDownloading": {
+        "description": "Seerr download bar label when the server reports no usable file sizes"
+    },
+    "adminMetadataLockFieldStudios": "Στούντιο",
+    "adminMetadataLockFieldTags": "Ετικέτες",
+    "libraryStyleModern": "Μοντέρνο",
+    "@libraryStyleModern": {
+        "description": "Library style option: one bar with labeled buttons"
+    },
+    "bookLibraryStyleClassic": "Κλασικό",
+    "@bookLibraryStyleClassic": {
+        "description": "Book library style option: the original shelves"
+    },
+    "homeRowsExternalLists": "Εξωτερικές λίστες",
+    "@homeRowsExternalLists": {
+        "description": "Home Rows editor: heading of the group of disabled rows from IMDb, TMDB, Letterboxd and MDBList lists"
+    },
+    "screensaverBackdrop": "σκηνικό",
+    "@screensaverBackdrop": {
+        "description": "Setting for screensaver backdrop"
+    },
+    "adminEmbyConnect": "Emby Συνδεθείτε",
+    "adminMetadataFieldArtists": "Καλλιτέχνες",
+    "adminMetadataFieldAlbum": "Αλμπουμ",
+    "adminMetadataSectionRatings": "Ακροαματικότητα",
+    "adminTaskResultFailed": "Απέτυχε",
+    "adminMetadataLockFieldRuntime": "Χρόνος εκτέλεσης",
+    "watchPartyType": "Τύπος",
+    "@watchPartyType": {
+        "description": "TV quick bar button that opens the keyboard to type a chat message"
+    },
+    "filterTrailers": "Τρέιλερ",
+    "@filterTrailers": {
+        "description": "Library filter for items that have a trailer."
+    },
+    "seerrOriginalLanguage": "Γλώσσα Πρωτότυπου",
+    "@seerrOriginalLanguage": {
+        "description": "Heading for the original language filter in the Seerr browse dialog."
+    },
+    "seerrRuntime": "Χρόνος εκτέλεσης",
+    "@seerrRuntime": {
+        "description": "Heading for the runtime window filter in the Seerr browse dialog."
+    },
+    "setupStyleClassic": "Κλασικό",
+    "@setupStyleClassic": {
+        "description": "Name of the original layout, offered in the setup wizard"
+    },
+    "setupStyleModern": "Μοντέρνο",
+    "@setupStyleModern": {
+        "description": "Name of the newer layout, offered in the setup wizard"
+    },
+    "setupStylePremiere": "Πρεμιέρα",
+    "@setupStylePremiere": {
+        "description": "Name of the detail layout that centers the title over a full screen backdrop, offered in the setup wizard"
+    },
+    "autoDownloadKeepAll": "Ολοι",
+    "@autoDownloadKeepAll": {
+        "description": "Option meaning no cap on kept unwatched episodes"
+    },
+    "bottomNavbarTabsAvailable": "Διαθέσιμος",
+    "@bottomNavbarTabsAvailable": {
+        "description": "Section header for tabs that can be pinned to the bottom bar"
+    },
+    "playlistSortReleaseDate": "Ημερομηνία κυκλοφορίας",
+    "@playlistSortReleaseDate": {
+        "description": "Label for sorting playlist items by release date"
+    },
+    "playlistSortLastPlayed": "Τελευταία αναπαραγωγή",
+    "@playlistSortLastPlayed": {
+        "description": "Label for sorting playlist items by last played date"
+    },
+    "detailsBackdropFit": "Κατάλληλος",
+    "@detailsBackdropFit": {
+        "description": "Backdrop Size option that shows the whole backdrop across the top of the details screen, fading into the page below it"
+    },
+    "siloApproveSignInApprove": "Εγκρίνω",
+    "@siloApproveSignInApprove": {
+        "description": "Button in the Silo approve-a-sign-in dialog that approves the typed code"
+    },
+    "musicSortYear": "Έτος",
+    "@musicSortYear": {
+        "description": "Albums screen sort: by release year, newest first"
+    },
+    "afterHoursPlay": "Αναπαραγωγή",
+    "@afterHoursPlay": {
+        "description": "Button that starts playing a game in the arcade. Play as in playing a game, not playing media"
+    },
+    "animeMarkerPending": "Εκκρεμής",
+    "@animeMarkerPending": {
+        "description": "Badge on an anime episode whose filler information the server has matched but not downloaded yet"
+    },
+    "spotlightCollectionsCard": "Συλλογές",
+    "@spotlightCollectionsCard": {
+        "description": "Title of the spotlight summary card that opens the parent collections modal"
+    },
+    "keyNameDelete": "Διαγραφή",
+    "@keyNameDelete": {
+        "description": "Key cap label for the Delete key"
+    },
+    "interfaceLayoutDesktop": "Επιτραπέζιος υπολογιστής",
+    "@interfaceLayoutDesktop": {
+        "description": "Interface layout option: desktop layout"
+    },
+    "adminMetadataLockFieldGenres": "Είδη",
+    "externalRowSortShuffle": "Τυχαία αναπαραγωγή",
+    "achievementsPeriodYear": "Έτος",
+    "@achievementsPeriodYear": {
+        "description": "Recap period: the last year"
+    },
+    "adminLogWatch": "Παρακολούθηση",
+    "accountActive": "Ενεργός",
+    "@accountActive": {
+        "description": "Marks the account that is signed in now in the Switch User screen"
+    },
+    "interfaceLayoutTv": "τηλεόραση",
+    "@interfaceLayoutTv": {
+        "description": "Interface layout option: 10-foot TV layout"
+    },
+    "keyboardStyleClassic": "Κλασικό",
+    "@keyboardStyleClassic": {
+        "description": "Keyboard style option: the original in-app keyboard"
+    },
+    "performanceModeAuto": "Αυτόματο",
+    "@performanceModeAuto": {
+        "description": "Performance option: measure the device"
+    },
+    "loadingAnimationSizeSmall": "Μικρό",
+    "@loadingAnimationSizeSmall": {
+        "description": "Loading animation size option: Small"
+    },
+    "loadingAnimationPositionBouncing": "Αναπηδώμενο",
+    "@loadingAnimationPositionBouncing": {
+        "description": "Loading animation position: Bouncing DVD screensaver style"
+    },
+    "screensaverBackdropMoonfin": "Moonfin",
+    "@screensaverBackdropMoonfin": {
+        "description": "Screensaver backdrop: Moonfin"
+    },
+    "detailSectionExtras": "Πρόσθετα",
+    "@detailSectionExtras": {
+        "description": "Details screen section: trailers, featurettes and other extras"
+    },
+    "musicLibraryStyleClassic": "Κλασικό",
+    "@musicLibraryStyleClassic": {
+        "description": "Music library style option: the original rows"
+    },
+    "adminLogLevelNone": "Κανένα",
+    "friendsDecline": "Πτώση",
+    "@friendsDecline": {
+        "description": "Decline a friend request"
+    },
+    "selectAllStudios": "Επιλέξτε Όλα",
+    "playlistSortRuntime": "Χρόνος εκτέλεσης",
+    "@playlistSortRuntime": {
+        "description": "Label for sorting playlist items by runtime"
+    },
+    "librarySortAlbum": "Αλμπουμ",
+    "@librarySortAlbum": {
+        "description": "Sort option for music: by album name"
+    },
+    "loadingAnimationSizeLarge": "Μεγάλο",
+    "@loadingAnimationSizeLarge": {
+        "description": "Loading animation size option: Large"
+    },
+    "rendererModeAuto": "Αυτόματο",
+    "@rendererModeAuto": {
+        "description": "Renderer option: let the app choose per device"
+    },
+    "seasonalRowCountryOther": "Αλλος",
+    "@seasonalRowCountryOther": {
+        "description": "Country option for a country the seasonal row does not list"
+    },
+    "chatLeave": "Αποχώρηση από την ομάδα",
+    "@chatLeave": {
+        "description": "Action that leaves a group chat"
+    },
+    "librarySortGenre": "Είδος",
+    "@librarySortGenre": {
+        "description": "Sort option: by genre"
+    },
+    "recordPromptNow": "Τώρα",
+    "@recordPromptNow": {
+        "description": "Label of the Record prompt card for the program that is airing now"
+    },
+    "upcomingEpisodeToday": "Σήμερα",
+    "@upcomingEpisodeToday": {
+        "description": "Upcoming episode airs today"
+    },
+    "performanceMode": "Επιδόσεις",
+    "@performanceMode": {
+        "description": "Label for the device performance setting"
+    },
+    "mediaBarModeBanner": "Σημαία",
+    "@mediaBarModeBanner": {
+        "description": "Media bar style option: Banner"
+    },
+    "sortByName": "Ονομα",
+    "@sortByName": {
+        "description": "Sort option: alphabetical by title"
+    },
+    "afterHoursCastStatic": "Στατικό",
+    "@afterHoursCastStatic": {
+        "description": "Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A cell of TV static. Keep it short, it shows as a heading in a small column"
+    },
+    "detailMetadataStatus": "Κατάσταση σειράς",
+    "@detailMetadataStatus": {
+        "description": "Item label for series status badge in metadata row"
+    },
+    "detailMetadataGenres": "Είδη",
+    "@detailMetadataGenres": {
+        "description": "Item label for genre tags in metadata row"
+    },
+    "detailSectionPoster": "Αφίσα",
+    "@detailSectionPoster": {
+        "description": "Details screen section: the poster image beside the title"
+    },
+    "detailSectionUpNext": "Επόμενο",
+    "@detailSectionUpNext": {
+        "description": "Details screen section: the next up or next episode card"
+    },
+    "detailSectionLyrics": "Στίχοι",
+    "@detailSectionLyrics": {
+        "description": "Details screen section: the lyrics panel for songs"
+    },
+    "detailSectionCast": "Μετάδοση",
+    "@detailSectionCast": {
+        "description": "Details screen section: the cast row, tab or card"
+    },
+    "detailSectionStudios": "Στούντιο",
+    "@detailSectionStudios": {
+        "description": "Details screen section: studios and networks"
+    },
+    "detailSectionChapters": "Κεφάλαια",
+    "@detailSectionChapters": {
+        "description": "Details screen section: chapters"
+    },
+    "detailSectionCollections": "Συλλογές",
+    "@detailSectionCollections": {
+        "description": "Details screen section: the collections an item belongs to"
+    },
+    "detailSectionMoreLikeThis": "Περισσότερα σαν αυτό",
+    "@detailSectionMoreLikeThis": {
+        "description": "Details screen section: similar items from the library"
+    },
+    "detailSectionSeerrRecommendations": "συστάσεις",
+    "@detailSectionSeerrRecommendations": {
+        "description": "Details screen Seerr section: recommended titles"
+    },
+    "detailSectionSeerrPersonAppearances": "Εμφανίσεις",
+    "@detailSectionSeerrPersonAppearances": {
+        "description": "Details screen Seerr section: a person's appearances"
+    },
+    "detailSectionBiography": "Βιογραφία",
+    "@detailSectionBiography": {
+        "description": "Details screen section: a person's biography"
+    },
+    "settingsAudioPassthroughMode": "Διέλευση",
+    "@settingsAudioPassthroughMode": {
+        "description": "Title of the audio passthrough mode selector"
+    },
+    "screensaverBackdropBlack": "Μαύρος",
+    "@screensaverBackdropBlack": {
+        "description": "Screensaver backdrop: Black"
+    },
+    "tags": "Ετικέτες",
+    "@tags": {
+        "description": "Heading for the keyword tags a title is filed under"
+    },
+    "adminLiveTvTabRecordings": "Εγγραφές",
+    "adminGroupLibrary": "Βιβλιοθήκη",
+    "adminGroupPlayback": "Αναπαραγωγή",
+    "adminGroupPeople": "Ανθρωποι",
+    "adminMetadataDisplayOrderTv": "τηλεόραση",
+    "adminMetadataLockFieldName": "Ονομα",
+    "adminMetadataLockFieldCast": "Ανθρωποι",
+    "filtersHeader": "Φίλτρα",
+    "externalRowSortName": "Ονομα",
+    "externalRowSortReleaseDate": "Ημερομηνία κυκλοφορίας",
+    "achievementsAppearance": "Εμφάνιση",
+    "@achievementsAppearance": {
+        "description": "Row that opens the avatars and rank titles a profile can wear"
+    },
+    "achievementsStatsWatched": "Παρακολουθημένα",
+    "@achievementsStatsWatched": {
+        "description": "Section of counters for what a user has watched"
+    },
+    "chatGroupName": "Όνομα ομάδας",
+    "@chatGroupName": {
+        "description": "Label of the group chat name field"
+    },
+    "audioPlaylistsSection": "Λίστες αναπαραγωγής ήχου",
+    "@audioPlaylistsSection": {
+        "description": "Section header above audio playlists when Group by Type is enabled"
+    },
+    "autoDownloadDeleteNever": "Ποτέ",
+    "@autoDownloadDeleteNever": {
+        "description": "Delete-after-watching option: keep episodes"
+    },
+    "downloadNotificationRunning": "Λήψη",
+    "@downloadNotificationRunning": {
+        "description": "System notification title while a download transfers"
+    },
+    "animationSpeedMedium": "Μέσον",
+    "@animationSpeedMedium": {
+        "description": "Option label for medium/normal animation speed"
+    },
+    "animationSpeedOff": "Ανενεργό",
+    "@animationSpeedOff": {
+        "description": "Option label for turning animations off / instant transitions"
+    },
+    "calendarSettingsColorByType": "Τύπος",
+    "@calendarSettingsColorByType": {
+        "description": "Color by choice that colors episodes and movies differently"
+    },
+    "filterExtras": "Πρόσθετα",
+    "@filterExtras": {
+        "description": "Library filter for items that have bonus features."
+    },
+    "settingsAdvancedSection": "Προχωρημένος",
+    "@settingsAdvancedSection": {
+        "description": "Section header on the Playback settings screen"
+    },
+    "playlistTypeVideo": "Βίντεο",
+    "@playlistTypeVideo": {
+        "description": "Filter checkbox label for video playlists"
+    },
+    "adminTranscodingHwaAdvanced": "Προχωρημένος",
+    "playlistTypeAudiobook": "Ηχητικό βιβλίο",
+    "@playlistTypeAudiobook": {
+        "description": "Filter checkbox label for audiobook playlists"
+    },
+    "playlistTypeBook": "Βιβλίο",
+    "@playlistTypeBook": {
+        "description": "Filter checkbox label for book playlists"
+    },
+    "interfaceLayoutAutomatic": "Αυτόματο",
+    "@interfaceLayoutAutomatic": {
+        "description": "Interface layout option: detect from the device"
+    },
+    "adminMetadataPersonKindAuthor": "Συγγραφέας",
+    "adminMetadataLockFieldOverview": "Επισκόπηση",
+    "screensaverGeneralSettings": "Γενικές Ρυθμίσεις",
+    "@screensaverGeneralSettings": {
+        "description": "Section header for screensaver general settings"
+    },
+    "screensaverBackdropNeonPulse": "Neon Pulse",
+    "@screensaverBackdropNeonPulse": {
+        "description": "Screensaver backdrop: Neon Pulse"
+    },
+    "achievementsDailyQuests": "Καθημερινά",
+    "@achievementsDailyQuests": {
+        "description": "Daily quests section"
+    },
+    "achievementsWeeklyQuests": "Εβδομαδιαίος",
+    "@achievementsWeeklyQuests": {
+        "description": "Weekly quests section"
+    },
+    "achievementsTitles": "Τίτλοι",
+    "@achievementsTitles": {
+        "description": "Tab of the titles that can replace a rank name"
+    },
+    "achievementsStatUsers": "Χρήστες",
+    "@achievementsStatUsers": {
+        "description": "Counter label for how many people use the server"
+    },
+    "achievementsActivity": "Δραστηριότητα",
+    "@achievementsActivity": {
+        "description": "Screen listing badges unlocked across the server"
+    },
+    "bottomNavbarTabsAutomatic": "Αυτόματο",
+    "@bottomNavbarTabsAutomatic": {
+        "description": "Shown when the bottom bar tabs are picked from the navigation button settings"
+    },
+    "chatAdmin": "Διαχειρ",
+    "@chatAdmin": {
+        "description": "Marks a group chat admin"
+    },
+    "chatCreate": "Δημιουργία ομάδας",
+    "@chatCreate": {
+        "description": "Button that creates a group chat"
+    },
+    "trackActionViewDetails": "Προβολή λεπτομερειών",
+    "achievementsUnlockedMore": "+{count} περισσότερα",
+    "@achievementsUnlockedMore": {
+        "description": "Follows the first few badge names when more were unlocked at once",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "detailSectionTagline": "Περιγραφή",
+    "@detailSectionTagline": {
+        "description": "Details screen section: the short tagline under the title"
+    },
+    "seasonalDensityNormal": "Κανονικός",
+    "@seasonalDensityNormal": {
+        "description": "Seasonal effect density: the default amount"
+    },
+    "seasonalRowCountry": "Χώρα",
+    "@seasonalRowCountry": {
+        "description": "Setting for which country's holidays the seasonal row follows"
+    },
+    "seasonalRowCountryAuto": "Αυτόματο",
+    "@seasonalRowCountryAuto": {
+        "description": "Country option that reads the country from the device"
+    },
+    "adminExternalIdTypeBook": "Βιβλίο",
+    "adminImageTypeMenu": "Μενού",
+    "adminGroupOverview": "Επισκόπηση",
+    "seriesRecordingAllEpisodes": "Όλα τα επεισόδια",
+    "@seriesRecordingAllEpisodes": {
+        "description": "Series recording choice that records every showing, repeats included"
+    },
+    "keyboardStyleGlass": "Γυαλί",
+    "@keyboardStyleGlass": {
+        "description": "Keyboard style option: a frosted glass panel with larger keys"
+    },
+    "sinceYouWatchedSourceLocal": "Προτάσεις Moonfin",
+    "sinceYouWatchedSourceOnline": "Ομοιότητα TMDb",
+    "calendarSettingsView": "Θέα",
+    "@calendarSettingsView": {
+        "description": "Calendar settings section header for how the calendar opens and lays out weeks"
+    },
+    "calendarSettingsSpecials": "Ειδικά",
+    "@calendarSettingsSpecials": {
+        "description": "Calendar setting that lists special episodes, the ones in season 0"
+    },
+    "calendarSettingsActions": "Δράσεις",
+    "@calendarSettingsActions": {
+        "description": "Calendar settings section header for what buttons and selecting an entry do"
+    },
+    "afterHoursStart": "Έναρξη",
+    "@afterHoursStart": {
+        "description": "Button on the How to play card that starts the game. Start as in begin playing"
+    },
+    "topNavbarStyleClassic": "Κλασικό",
+    "@topNavbarStyleClassic": {
+        "description": "Top bar style: the standard centered pill of icon buttons"
+    },
+    "sidebarStyleClassic": "Κλασικό",
+    "@sidebarStyleClassic": {
+        "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "sharedKeep": "Διατήρηση",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Ημερομηνία προσθήκης (νεότερα πρώτα)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Ημερομηνία προσθήκης (παλαιότερα πρώτα)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Ανενεργό",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
+    },
+    "goToAlbum": "Μετάβαση στο Άλμπουμ",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Μεταβείτε στον Καλλιτέχνη",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "downloadQualityMedium": "Μέσον",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Κινητός",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreviewKeep": "Διατήρηση",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerThemeOriginal": "Πρωτότυπο",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerFontMono": "Μονοφωνικό",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "Βιβλίο",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "homeRowOptions": "Επιλογές",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "Κλασικό",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "Ειδοποιήσεις",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Βιβλιοθήκη",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Εγγραφές",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Αλλος",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "Γενικά",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Ζητήματα",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Εγγραφές",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Ανθρωποι",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Τώρα",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

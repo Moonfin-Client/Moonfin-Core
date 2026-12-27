@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart'
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tvos/flutter_tvos.dart'
     show TvRemoteController, TvRemoteConfig, FlutterTvosPlatform;
 import 'package:get_it/get_it.dart';
+import 'package:server_core/server_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:window_manager/window_manager.dart';
@@ -24,18 +26,23 @@ import 'data/services/remove_watched_service.dart';
 import 'data/services/download_service.dart';
 import 'data/services/seerr_notification_service.dart';
 import 'data/services/plugin_sync_service.dart';
+import 'data/services/access_schedule_service.dart';
 import 'data/services/server_messages_service.dart';
 import 'data/services/retro_artwork/retro_artwork_data_source.dart';
 import 'data/services/theme_music_service.dart';
 import 'data/services/deep_link_service.dart';
+import 'data/services/ios_widget_service.dart';
 import 'data/services/topshelf_service.dart';
 import 'data/services/watch_next_service.dart';
 import 'di/providers.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/current_app_localizations.dart';
 import 'preference/preference_constants.dart' show GlassSettledQuality;
 import 'preference/user_preferences.dart';
+import 'preview/preview_session.dart';
 import 'syncplay/syncplay_manager.dart';
 import 'ui/navigation/app_router.dart';
+import 'ui/navigation/back_chain.dart';
 import 'ui/navigation/deferred_route_pop.dart';
 import 'ui/navigation/deep_link_navigator.dart';
 import 'ui/navigation/destinations.dart';
@@ -47,7 +54,11 @@ import 'ui/widgets/cast_mini_player.dart';
 import 'ui/widgets/video_mini_player.dart';
 import 'ui/screens/settings/achievements_screen.dart';
 import 'ui/widgets/floating_notification.dart';
+import 'ui/screens/watch_party/silo_watch_party_screen.dart';
+import 'watch_party/moonbase_watch_party_api.dart';
+import 'watch_party/watch_party_rooms_service.dart';
 import 'ui/widgets/offline_banner.dart';
+import 'ui/widgets/playback/playback_tab_title.dart';
 import 'ui/widgets/times_up_gate.dart';
 import 'ui/widgets/settings/settings_panel.dart';
 import 'ui/widgets/server_messages_dialog.dart';
@@ -57,6 +68,7 @@ import 'ui/screensaver/screensaver_controller.dart';
 import 'ui/screensaver/screensaver_host.dart';
 import 'util/achievement_icons.dart';
 import 'util/app_exit.dart';
+import 'util/apple_tv_menu_handoff.dart';
 import 'util/focus/dpad_keys.dart';
 import 'util/focus/siri_remote_glide.dart';
 import 'util/fullscreen_helper.dart';
@@ -86,19 +98,30 @@ class _MoonfinAppState extends State<MoonfinApp> {
   late final AppThemeController _themeController;
   final DeepLinkService _deepLinks = DeepLinkService();
   Locale? _lastResolvedLocale;
+  ({bool historyAllowed, String blockedRatings})? _widgetPrivacy;
 
   @override
   void initState() {
     super.initState();
     _prefs = GetIt.instance<UserPreferences>();
+    CustomKeyboard.onStylePicked = (style) =>
+        _prefs.set(UserPreferences.keyboardStyle, style);
     _themeController = AppThemeController.fromPreferences(_prefs);
+    attachPreviewBridge(_themeController);
     _lastResolvedLocale = _resolveLocale();
     AppUiIdiomResolver.setOverride(_prefs.get(UserPreferences.interfaceStyle));
     GlassCapability.apply(_prefs.get(UserPreferences.glassQuality));
     _prefs.addListener(_syncThemeFromPrefs);
+    ThemeRegistry.changes.addListener(_syncThemeFromPrefs);
     _prefs.addListener(_syncLocaleFromPrefs);
     _prefs.addListener(_syncIdiomFromPrefs);
     _prefs.addListener(_syncGlassFromPrefs);
+    if (PlatformDetection.isIOS) {
+      _syncWidgetPrivacy();
+      _prefs.addListener(_syncWidgetPrivacy);
+      _publishWidgetTheme();
+      _themeController.addListener(_publishWidgetTheme);
+    }
     if (PlatformDetection.isAppleTV) {
       TopShelfService().startDeepLinkListener(navigateWhenReady);
       if (!FlutterTvosPlatform.isTvos) {
@@ -133,7 +156,39 @@ class _MoonfinAppState extends State<MoonfinApp> {
     // OS-registered moonfin:// links. The service no-ops on platforms without
     // an app_links backend.
     _deepLinks.startListener(navigateWhenReady);
+    // A tab opened on a watch party address starts there, but the router
+    // sends it to startup while the session loads, so it waits like a link.
+    if (PlatformDetection.isWeb) {
+      final start = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+      if (Uri.tryParse(start)?.path == Destinations.watchParty) {
+        navigateWhenReady(start);
+      }
+    }
   }
+
+  void _syncWidgetPrivacy() {
+    final previous = _widgetPrivacy;
+    final current = (
+      historyAllowed: IosWidgetService.displaysHistory(_prefs),
+      blockedRatings: _prefs.get(UserPreferences.blockedParentalRatings),
+    );
+    _widgetPrivacy = current;
+    // The widgets were filtered with these settings when they were written,
+    // so only a change while the app runs needs a clear.
+    if (previous == null ||
+        previous == current ||
+        (current.historyAllowed &&
+            current.blockedRatings == previous.blockedRatings)) {
+      return;
+    }
+    unawaited(IosWidgetService.clear(retry: true).catchError((Object error) {
+      if (_widgetPrivacy == current) _widgetPrivacy = previous;
+      debugPrint('[iOS widgets] privacy clear failed: ${error.runtimeType}');
+    }));
+  }
+
+  void _publishWidgetTheme() =>
+      IosWidgetService.setPalette(_themeController.activeSpec.colors);
 
   void _syncThemeFromPrefs() {
     _themeController.refreshFromPreferences(_prefs);
@@ -219,11 +274,14 @@ class _MoonfinAppState extends State<MoonfinApp> {
   @override
   void dispose() {
     _prefs.removeListener(_syncThemeFromPrefs);
+    ThemeRegistry.changes.removeListener(_syncThemeFromPrefs);
     _prefs.removeListener(_syncLocaleFromPrefs);
     _prefs.removeListener(_syncIdiomFromPrefs);
     _prefs.removeListener(_syncGlassFromPrefs);
+    _prefs.removeListener(_syncWidgetPrivacy);
     _prefs.removeListener(_syncSiriRemoteFromPrefs);
     _deepLinks.dispose();
+    _themeController.removeListener(_publishWidgetTheme);
     _themeController.dispose();
     super.dispose();
   }
@@ -245,22 +303,23 @@ class _MoonfinAppState extends State<MoonfinApp> {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               locale: _lastResolvedLocale,
-              localeResolutionCallback: (locale, supportedLocales) {
-                // Prefer exact match (language + country/script)
-                for (final supported in supportedLocales) {
-                  if (supported == locale) {
-                    return supported;
-                  }
-                }
-                // Fall back to language-only match
-                for (final supported in supportedLocales) {
-                  if (supported.languageCode == locale?.languageCode) {
-                    return supported;
-                  }
-                }
-                return const Locale('en');
-              },
+              localeResolutionCallback: (locale, _) =>
+                  resolveAppUiLocale(locale),
               builder: (context, child) {
+                final l10n = AppLocalizations.of(context);
+                CustomKeyboard.strings = KeyboardStrings(
+                  space: l10n.keyboardSpace,
+                  delete: l10n.delete,
+                  search: l10n.search,
+                  done: l10n.done,
+                  holdForAccents: l10n.keyboardHoldForAccents,
+                  close: l10n.keyboardClose,
+                  nativeStyle: l10n.keyboardStyleNative,
+                  classicStyle: l10n.keyboardStyleClassic,
+                  glassStyle: l10n.keyboardStyleGlass,
+                  dockedStyle: l10n.keyboardStyleDocked,
+                );
+
                 var path =
                     appRouter.routerDelegate.currentConfiguration.uri.path;
                 try {
@@ -322,10 +381,12 @@ class _MoonfinAppState extends State<MoonfinApp> {
                               ),
                             ),
                             TimesUpFocusGuard(child: shell),
-                            if (PlatformDetection.isTV) const ScreensaverHost(),
-                            // Last, so nothing sits above it and nothing can be
-                            // reached through it while the schedule is closed.
+                            // Above the app, so nothing can be reached
+                            // through it while the schedule is closed.
                             const TimesUpGate(),
+                            // Above the Time's up screen too, which can stay up
+                            // for hours on a TV that is kept awake.
+                            if (PlatformDetection.isTV) const ScreensaverHost(),
                           ],
                         );
                         if (GlassSettings.usePackageRenderer) {
@@ -339,6 +400,14 @@ class _MoonfinAppState extends State<MoonfinApp> {
                             maxQuality: GlassCapability.adaptiveMaxQuality,
                             initialQuality: _settledGlassInitialQuality(),
                             onQualityChanged: _onGlassQualityChanged,
+                            child: content,
+                          );
+                          // The package reads Increase Contrast as Reduce
+                          // Transparency and swaps every pane for a whitened
+                          // frost, which washes out light text on Moonfin's
+                          // dark surfaces.
+                          content = GlassAccessibilityScope(
+                            reduceTransparency: false,
                             child: content,
                           );
                         }
@@ -369,7 +438,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
                   ],
                 );
 
-                return ListenableBuilder(
+                final app = ListenableBuilder(
                   listenable: _prefs,
                   builder: (context, _) {
                     // Read here rather than hoisted above the builder, so a
@@ -383,10 +452,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
                     final systemScale = MediaQuery.textScalerOf(
                       context,
                     ).scale(1.0);
-                    // The pixel font renders far larger and wider than a normal
-                    // face at a given size, so shrink all text to keep dense
-                    // layouts from overflowing.
-                    final pixelScale = AppColorScheme.isPixel ? 0.6 : 1.0;
+                    final pixelScale = ThemeRegistry.active.textScale;
                     return MediaQuery(
                       data: MediaQuery.of(context).copyWith(
                         textScaler: TextScaler.linear(
@@ -397,6 +463,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
                     );
                   },
                 );
+                return kIsWeb ? PlaybackTabTitle(child: app) : app;
               },
             );
           },
@@ -438,6 +505,53 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
   DateTime? _lastMouseThumbNavAt;
   String? _pendingRouteHistoryLocation;
   bool _exitDialogShowing = false;
+  bool _checkingLiveTvShortcut = false;
+
+  /// Whether Home can take a Live TV shortcut now. Nothing focused (focus
+  /// back at the root after a pop, or parked on this scope by a desktop mouse
+  /// scroll) counts as Home. Focus in a dialog, popup or overlay sheet doesn't.
+  bool _canTakeLiveTvShortcut() {
+    if (!_isHomeRoute()) return false;
+    // A sheet takes focus a couple of frames after it opens.
+    if (OverlaySheetController.hasOpenSheet) return false;
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus == null ||
+        focus == FocusManager.instance.rootScope ||
+        focus == _focusNode) {
+      return true;
+    }
+    final focusContext = focus.context;
+    final focusRoute = focusContext == null || !focusContext.mounted
+        ? null
+        : ModalRoute.of(focusContext);
+    return focusRoute is PageRoute && focusRoute.isCurrent;
+  }
+
+  Future<void> _openLiveTvShortcut(LogicalKeyboardKey key) async {
+    if (_checkingLiveTvShortcut) return;
+    _checkingLiveTvShortcut = true;
+    try {
+      final client = GetIt.instance<MediaServerClient>();
+      final response = await client.liveTvApi.getChannels(
+        limit: 1,
+        enableTotalRecordCount: true,
+      );
+      final items = response['Items'] as List?;
+      final hasChannels =
+          (response['TotalRecordCount'] as int? ?? 0) > 0 ||
+          (items?.isNotEmpty ?? false);
+      if (!mounted || !hasChannels || !_canTakeLiveTvShortcut()) return;
+      appRouter.push(
+        key == LogicalKeyboardKey.guide
+            ? Destinations.liveTvGuide
+            : Destinations.liveTvRecordings,
+      );
+    } catch (_) {
+      // An unavailable or unauthorized Live TV service has no shortcut.
+    } finally {
+      _checkingLiveTvShortcut = false;
+    }
+  }
 
   @override
   void initState() {
@@ -454,6 +568,8 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       _onRouterStateChanged();
     }
     WidgetsBinding.instance.addObserver(this);
+    if (PlatformDetection.isAppleTV) AppleTvMenuHandoff.install(_menuLeavesApp);
+    if (_restoresWindowFocus) FocusManager.instance.addListener(_rememberFocus);
     if (PlatformDetection.isDesktop) {
       final prefs = GetIt.instance<UserPreferences>();
       _isMaximized =
@@ -562,7 +678,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       return true;
     }
 
-    if (_leaveAdminArea()) return true;
+    if (_leaveStacklessPage()) return true;
 
     if (!_exitDialogShowing) {
       _exitDialogShowing = true;
@@ -573,12 +689,18 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     return false;
   }
 
-  /// The admin area's group tabs replace the router's stack, so its top level
-  /// pages have nothing under them. Back there leaves the area for home
+  /// The admin area's group tabs, a kids ask and a page a link opened replace
+  /// the router's stack, so they have nothing under them. Back there goes home
   /// instead of offering to close the app.
-  bool _leaveAdminArea() {
+  bool _isStacklessPage() {
     final path = appRouter.routerDelegate.currentConfiguration.uri.path;
-    if (!path.startsWith(Destinations.admin)) return false;
+    return path.startsWith(Destinations.admin) ||
+        path.startsWith('/kids-ask/') ||
+        path == linkedStacklessPath;
+  }
+
+  bool _leaveStacklessPage() {
+    if (!_isStacklessPage()) return false;
     appRouter.go(Destinations.home);
     return true;
   }
@@ -638,31 +760,120 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     }
   }
 
-  @override
-  Future<bool> didPopRoute() async {
-    if (TimesUpGate.isShowing()) return true;
-    if (PlatformDetection.isTV && _screensaverController.dismissIfVisible()) {
-      return true;
-    }
-    if (DialogBackSuppressor.consume()) return true;
-    if (CustomTVTextField.closeTopKeyboard()) return true;
-    if (OverlaySheetController.closeTopSheet()) return true;
-    if (InlineBackInterceptor.handleBack()) return true;
-    if (_isPlayerRoute()) return false;
+  /// Whether Back would leave the app, whether Menu arrives as popRoute or as
+  /// a key. A pending [DialogBackSuppressor] mark doesn't count.
+  bool _menuLeavesApp() {
+    const popRoute = BackPress.popRoute();
+    const menuKey = BackPress.key();
+    return nextBackStep(_backState(popRoute, countSuppressor: false), popRoute) ==
+            BackStep.leaveApp &&
+        nextBackStep(_backState(menuKey), menuKey) == BackStep.leaveApp;
+  }
+
+  BackState _backState(BackPress press, {bool countSuppressor = true}) {
     final navigatorState = appRouter.routerDelegate.navigatorKey.currentState;
-    if (navigatorState == null) return false;
-    if (_hasPagelessRouteOnTop(navigatorState)) {
-      await navigatorState.maybePop();
-      return true;
-    }
-    if (!appRouter.canPop()) {
-      if (!_leaveAdminArea() && !_exitDialogShowing) {
+    final focus = FocusManager.instance.primaryFocus;
+    final popup =
+        press.isKey ? openPopupFor(focus: focus, root: navigatorState) : null;
+    final editingText = press.isKey && _isEditingText();
+    return BackState(
+      isTV: PlatformDetection.isTV,
+      screensaverVisible: _screensaverController.visible.value,
+      timesUp: TimesUpGate.isShowing(),
+      suppressorPending: countSuppressor && DialogBackSuppressor.hasPending,
+      editingText: editingText,
+      keyboardOpen: CustomTVTextField.hasOpenKeyboard,
+      phoneKeyboardInset: press.fromRemote &&
+          editingText &&
+          View.of(context).viewInsets.bottom > 0,
+      sheetOpen: OverlaySheetController.hasOpenSheet,
+      hasInterceptors: InlineBackInterceptor.wouldHandleBack,
+      playerRoute: _isPlayerRoute(),
+      routeReadsBackKey: _routeReadsBackKey(),
+      hasNavigator: navigatorState != null,
+      pagelessOnTop: !press.isKey &&
+          navigatorState != null &&
+          _hasPagelessRouteOnTop(navigatorState),
+      popupOpen: popup != null,
+      focusInsidePopup: popup != null && focusIsInside(focus, popup.route),
+      canPop: appRouter.canPop(),
+      stackless: _isStacklessPage(),
+      exitDialogShowing: _exitDialogShowing,
+    );
+  }
+
+  /// What Back does next from here. Most steps close something in place
+  /// rather than pop a route.
+  BackStep _nextRoutePopAction(BackPress press) =>
+      nextBackStep(_backState(press), press);
+
+  /// Takes [step] and returns whether it consumed Back.
+  bool _runRoutePopAction(BackStep step, BackPress press) {
+    switch (step) {
+      case BackStep.dismissScreensaver:
+        _screensaverController.dismissIfVisible();
+        return true;
+      case BackStep.swallow:
+        return true;
+      case BackStep.consumeSuppressedPop:
+        DialogBackSuppressor.consume();
+        return true;
+      case BackStep.passThrough:
+        return false;
+      case BackStep.closeKeyboard:
+        CustomTVTextField.closeTopKeyboard();
+        if (press.androidGoBack) DialogBackSuppressor.markDismissed();
+        return true;
+      case BackStep.unfocusPhoneKeyboard:
+        FocusManager.instance.primaryFocus?.unfocus();
+        return true;
+      case BackStep.closeSheet:
+        OverlaySheetController.closeTopSheet();
+        return true;
+      case BackStep.runInterceptors:
+        if (InlineBackInterceptor.handleBack()) {
+          if (press.androidGoBack) DialogBackSuppressor.markDismissed();
+          return true;
+        }
+        final next =
+            nextBackStep(_backState(press), press, skipInterceptors: true);
+        return _runRoutePopAction(next, press);
+      case BackStep.popPageless:
+        final navigatorState =
+            appRouter.routerDelegate.navigatorKey.currentState;
+        if (navigatorState != null) unawaited(navigatorState.maybePop());
+        return true;
+      case BackStep.popPopup:
+        final popup = openPopupFor(
+          focus: FocusManager.instance.primaryFocus,
+          root: appRouter.routerDelegate.navigatorKey.currentState,
+        );
+        if (popup != null) unawaited(popup.navigator.maybePop());
+        if (press.androidGoBack) DialogBackSuppressor.markDismissed();
+        return true;
+      case BackStep.schedulePop:
+        scheduleRoutePop(appRouter, isMounted: () => mounted);
+        return true;
+      case BackStep.leaveStacklessPage:
+        appRouter.go(Destinations.home);
+        return true;
+      case BackStep.leaveApp:
+        // A Menu press that beat the handoff to tvOS; the next one leaves.
+        if (PlatformDetection.isAppleTV &&
+            AppleTvMenuHandoff.available &&
+            _menuLeavesApp()) {
+          return true;
+        }
         _exitDialogShowing = true;
         unawaited(_showExitConfirmation());
-      }
-      return true;
+        return true;
     }
-    return false;
+  }
+
+  @override
+  Future<bool> didPopRoute() async {
+    const press = BackPress.popRoute();
+    return _runRoutePopAction(_nextRoutePopAction(press), press);
   }
 
   /// A player is pushed over whichever tab launched it, so the router's uri
@@ -736,87 +947,24 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     }
 
     final key = event.logicalKey;
+    if ((key == LogicalKeyboardKey.guide || key.isRecordingsKey) &&
+        _canTakeLiveTvShortcut()) {
+      unawaited(_openLiveTvShortcut(key));
+      return true;
+    }
     final keys = HardwareKeyboard.instance.logicalKeysPressed;
     final ctrlPressed =
         keys.contains(LogicalKeyboardKey.controlLeft) ||
         keys.contains(LogicalKeyboardKey.controlRight);
 
-    final isBackspace = key == LogicalKeyboardKey.backspace;
     if (key.isBackKey) {
-      // Nothing to go back to while the schedule is closed.
-      if (TimesUpGate.isShowing()) return true;
-      final fromRemote = GamepadKeySynthesizer.isRemote(event.physicalKey);
-      if (isBackspace && _isEditingText()) {
-        return false;
-      }
-      // Back with the on-screen keyboard up should dismiss the keyboard rather
-      // than navigate. This runs ahead of the focus tree and the field has no
-      // key handling of its own, so without it the route pops out from under
-      // an open keyboard.
-      if (CustomTVTextField.closeTopKeyboard()) {
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          DialogBackSuppressor.markDismissed();
-        }
-        return true;
-      }
-      // Dismiss a receiving phone's keyboard before leaving its page.
-      if (fromRemote &&
-          _isEditingText() &&
-          View.of(context).viewInsets.bottom > 0) {
-        FocusManager.instance.primaryFocus?.unfocus();
-        return true;
-      }
-      if (OverlaySheetController.closeTopSheet()) {
-        return true;
-      }
-      if (InlineBackInterceptor.handleBack()) {
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          DialogBackSuppressor.markDismissed();
-        }
-        return true;
-      }
-      final focus = FocusManager.instance.primaryFocus;
-      final popup = openPopupFor(
-        focus: focus,
-        root: appRouter.routerDelegate.navigatorKey.currentState,
+      final press = BackPress.key(
+        isBackspace: key == LogicalKeyboardKey.backspace,
+        fromRemote: GamepadKeySynthesizer.isRemote(event.physicalKey),
+        androidGoBack:
+            PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack,
       );
-      if (popup != null) {
-        // The focus tree sees every key after the handlers here, whatever they
-        // return, and a popup holding focus closes itself from there through
-        // its own back handler or the framework's dismiss action. Acting on it
-        // here as well would pop twice, so the handler only stands aside.
-        if (focusIsInside(focus, popup.route)) {
-          return false;
-        }
-        // Focus wandered out of the popup, so nothing else will close it.
-        unawaited(popup.navigator.maybePop());
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          DialogBackSuppressor.markDismissed();
-        }
-        return true;
-      }
-      if (_routeReadsBackKey()) {
-        return false;
-      }
-      if (appRouter.canPop()) {
-        // On Android the system also delivers popRoute via MethodChannel for the
-        // system back button (goBack). For other back-like keys (escape, browserBack),
-        // we must manually pop in Flutter even on Android.
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          return true;
-        }
-        scheduleRoutePop(appRouter, isMounted: () => mounted);
-      } else if (!_exitDialogShowing) {
-        // A server remote only navigates, it can't quit the app it's driving.
-        if (fromRemote) return true;
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          return true;
-        }
-        if (_leaveAdminArea()) return true;
-        _exitDialogShowing = true;
-        unawaited(_showExitConfirmation());
-      }
-      return true;
+      return _runRoutePopAction(_nextRoutePopAction(press), press);
     }
 
     // ? and F1 list the keyboard shortcuts on every screen, trimmed to the
@@ -850,9 +998,8 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
 
   Future<void> _showExitConfirmation() async {
     try {
-      final shouldConfirm = GetIt.instance<UserPreferences>().get(
-        UserPreferences.confirmExit,
-      );
+      final shouldConfirm =
+          GetIt.instance<UserPreferences>().shouldConfirmExit;
       if (!shouldConfirm) {
         await AppExit.closeApp();
         return;
@@ -870,9 +1017,39 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final paused = state != AppLifecycleState.resumed;
-    _screensaverController.activityPaused = paused;
+    _screensaverController.activityPaused =
+        ScreensaverController.pausesActivity(state);
     _maybePausePlaybackForBackground(state);
+    if (_restoresWindowFocus) _carryFocusAcrossWindowSwitch(state);
+  }
+
+  // The view can park focus on the root as the window loses it, before the app
+  // turns inactive, and then Flutter has nothing to hand back. A half-typed
+  // field stops taking keys and Backspace acts as Back.
+  static final bool _restoresWindowFocus =
+      PlatformDetection.isWeb || PlatformDetection.isDesktop;
+  FocusNode? _lastFocus;
+  FocusNode? _focusBeforeSwitch;
+
+  void _rememberFocus() {
+    final primary = FocusManager.instance.primaryFocus;
+    if (primary != null && primary is! FocusScopeNode) _lastFocus = primary;
+  }
+
+  void _carryFocusAcrossWindowSwitch(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _focusBeforeSwitch ??= _lastFocus;
+      return;
+    }
+    final node = _focusBeforeSwitch;
+    _focusBeforeSwitch = null;
+    if (node == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (FocusManager.instance.primaryFocus is! FocusScopeNode) return;
+      if (node.context?.mounted == true && node.canRequestFocus) {
+        node.requestFocus();
+      }
+    });
   }
 
   void _maybePausePlaybackForBackground(AppLifecycleState state) {
@@ -923,6 +1100,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       appRouter.routerDelegate.removeListener(_onRouterStateChanged);
     }
     WidgetsBinding.instance.removeObserver(this);
+    FocusManager.instance.removeListener(_rememberFocus);
     HardwareKeyboard.instance.removeHandler(_hardwareKeyHandler);
     _screensaverController.visible.removeListener(_onScreensaverVisibleChanged);
     _focusNode.dispose();
@@ -994,8 +1172,23 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     try {
       await windowManager.hide();
     } catch (_) {}
-    await AppExit.prepareForExit();
+    // A stuck teardown shouldn't keep the hidden window and its process alive.
+    try {
+      await AppExit.prepareForExit().timeout(const Duration(seconds: 5));
+    } catch (_) {}
     await windowManager.destroy();
+  }
+
+  // Cmd+Q on macOS quits without closing the window, so it never reaches
+  // onWindowClose and needs the same teardown here.
+  @override
+  Future<AppExitResponse> didRequestAppExit() async {
+    if (PlatformDetection.isDesktop) {
+      try {
+        await AppExit.prepareForExit().timeout(const Duration(seconds: 5));
+      } catch (_) {}
+    }
+    return AppExitResponse.exit;
   }
 
   @override
@@ -1052,16 +1245,25 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     with WidgetsBindingObserver {
   bool? _wasOnline;
   bool? _wasServerReachable;
+  bool _wasHidden = false;
+  bool _serverMessagesCheckScheduled = false;
+  bool _serverMessagesPopupOpen = false;
   StreamSubscription<SyncPlayUiEvent>? _syncPlayEventsSub;
   StreamSubscription<String>? _downloadErrorSub;
   StreamSubscription<ChatThread>? _chatMessageSub;
   StreamSubscription<AchievementUnlocks>? _unlockSub;
   StreamSubscription<SeerrNotificationEvent>? _seerrNotificationSub;
+  StreamSubscription<MoonbaseRoomSummary>? _partyAlertSub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (GetIt.instance.isRegistered<WatchPartyRoomsService>()) {
+      _partyAlertSub = GetIt.instance<WatchPartyRoomsService>().alerts.listen(
+        _handlePartyAlert,
+      );
+    }
     ref.read(syncPlayRuntimeCoordinatorProvider);
     final manager = ref.read(syncPlayManagerProvider);
     _syncPlayEventsSub = manager.uiEvents.listen(_handleSyncPlayEvent);
@@ -1077,6 +1279,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
               event.route,
               requestId: event.requestId,
               isRequest: event.isRequest,
+              category: event.category,
             ),
           );
     }
@@ -1084,6 +1287,15 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
       GetIt.instance<ServerMessagesService>().addListener(
         _handleServerMessagesChanged,
       );
+      // Messages that arrive before home is showing wait for it.
+      appRouter.routerDelegate.addListener(_handleServerMessagesChanged);
+      // And those that arrive while the time's up screen covers the app wait
+      // for access to come back.
+      if (GetIt.instance.isRegistered<AccessScheduleService>()) {
+        GetIt.instance<AccessScheduleService>().addListener(
+          _handleServerMessagesChanged,
+        );
+      }
     }
     if (GetIt.instance.isRegistered<DownloadService>()) {
       _downloadErrorSub = GetIt.instance<DownloadService>().errors.listen(
@@ -1107,10 +1319,17 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     _chatMessageSub?.cancel();
     _unlockSub?.cancel();
     _seerrNotificationSub?.cancel();
+    _partyAlertSub?.cancel();
     if (GetIt.instance.isRegistered<ServerMessagesService>()) {
       GetIt.instance<ServerMessagesService>().removeListener(
         _handleServerMessagesChanged,
       );
+      appRouter.routerDelegate.removeListener(_handleServerMessagesChanged);
+      if (GetIt.instance.isRegistered<AccessScheduleService>()) {
+        GetIt.instance<AccessScheduleService>().removeListener(
+          _handleServerMessagesChanged,
+        );
+      }
     }
     super.dispose();
   }
@@ -1120,6 +1339,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     final coordinator = ref.read(syncPlayRuntimeCoordinatorProvider);
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
+      _wasHidden = true;
       coordinator.appDidEnterBackground();
       _backgroundAwareSession?.onAppBackgrounded();
     } else if (state == AppLifecycleState.resumed) {
@@ -1134,7 +1354,23 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
           GetIt.instance<RemoveWatchedService>().runForSignedInServer(),
         );
       }
+      // Desktop also resumes whenever its window gets focus back.
+      if (_wasHidden) {
+        _wasHidden = false;
+        _pullLatestSettings();
+      }
     }
+  }
+
+  void _pullLatestSettings() {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<PluginSyncService>() ||
+        !getIt.isRegistered<MediaServerClient>()) {
+      return;
+    }
+    unawaited(
+      getIt<PluginSyncService>().pullLatestSettings(getIt<MediaServerClient>()),
+    );
   }
 
   /// The session that drops its server websocket while backgrounded and idle.
@@ -1200,6 +1436,55 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     final matches = appRouter.routerDelegate.currentConfiguration.matches;
     final path = matches.isEmpty ? '' : matches.last.matchedLocation;
     return Destinations.isPlayerRoute(path);
+  }
+
+  /// Party alerts: a TV banner that never takes focus and stays 8 seconds,
+  /// with the room first in the Home row, a toast with Join and Not now on
+  /// desktop, and a banner to tap on a phone.
+  void _handlePartyAlert(MoonbaseRoomSummary room) {
+    final navContext = _navigatorContext();
+    if (navContext == null) return;
+    final l10n = AppLocalizations.of(navContext);
+    final title = l10n.watchPartyStartedBy(room.hostName);
+    final body = room.isPlaying
+        ? '${watchPartyRoomTitle(l10n, room)} · '
+              '${l10n.watchPartyWatchingCount(room.memberCount)}'
+        : l10n.watchPartyInLobbyCount(
+            watchPartyRoomTitle(l10n, room),
+            room.memberCount,
+          );
+    void join() {
+      final context = _navigatorContext();
+      if (context != null) unawaited(joinListedRoom(context, room));
+    }
+
+    if (PlatformDetection.useLeanbackUi) {
+      FloatingNotification.show(
+        navContext,
+        title,
+        '$body\n${l10n.watchPartyFirstOnHome}',
+        null,
+        icon: Icons.groups_rounded,
+        duration: const Duration(seconds: 8),
+      );
+    } else if (PlatformDetection.isDesktop) {
+      FloatingNotification.show(
+        navContext,
+        title,
+        body,
+        null,
+        icon: Icons.groups_rounded,
+        actions: [(l10n.notNow, () {}), (l10n.syncPlayJoin, join)],
+      );
+    } else {
+      FloatingNotification.show(
+        navContext,
+        title,
+        body,
+        join,
+        icon: Icons.groups_rounded,
+      );
+    }
   }
 
   /// A banner for a chat message from a friend. Tapping it opens the chat.
@@ -1277,15 +1562,67 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
 
   /// Opens the messages window for messages the admin marked as "open the
   /// window". Nothing else opens on its own.
+  ///
+  /// Runs when the messages change, when the route changes and when access
+  /// comes back after the time's up screen. The messages count as read only
+  /// once the user closes the window. When the page under it is replaced
+  /// instead, as on the way home from sign-in or when a link opens another
+  /// page, the window goes with it unread and opens again on the new page.
+  ///
+  /// It also waits while the startup, login or setup screen is up, since those
+  /// are replaced on the way home anyway, and it doesn't open over playback or
+  /// under the time's up screen, where nobody would see it.
   void _handleServerMessagesChanged() {
+    if (_serverMessagesCheckScheduled) return;
+    _serverMessagesCheckScheduled = true;
+    // After the next frame, so a route change has finished building first.
+    // Opened in the middle of one, the window would sit on the outgoing page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _serverMessagesCheckScheduled = false;
+      _openPendingServerMessages();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _openPendingServerMessages() {
+    if (_serverMessagesPopupOpen || !mounted) return;
     final service = GetIt.instance<ServerMessagesService>();
     if (service.pendingPopups.isEmpty) return;
+
+    // The match list, not the uri, which stays on the page underneath while
+    // the player is pushed over it.
+    final matches = appRouter.routerDelegate.currentConfiguration.matches;
+    final path = matches.isEmpty ? '' : matches.last.matchedLocation;
+    if (path.isEmpty ||
+        Destinations.isSignedOutRoute(path) ||
+        path == Destinations.setup ||
+        path == Destinations.embyConnect ||
+        path == Destinations.plexSignIn ||
+        path == Destinations.webDiagnostics ||
+        Destinations.isPlayerRoute(path) ||
+        TimesUpGate.isShowing()) {
+      return;
+    }
+
+    // Opened from the messages button, the window already lists them.
+    if (isServerMessagesDialogOpen) {
+      service.markPopupsRead();
+      return;
+    }
 
     final navContext = _navigatorContext();
     if (navContext == null) return;
 
-    service.markPopupsRead();
-    showServerMessagesDialog(navContext);
+    _serverMessagesPopupOpen = true;
+    showServerMessagesDialog(
+      navContext,
+      onClosed: service.markPopupsRead,
+    ).whenComplete(() {
+      _serverMessagesPopupOpen = false;
+      // Closed by the user, nothing is left to open. Gone with its page, the
+      // messages are still unread and open again over the page now showing.
+      if (mounted) _handleServerMessagesChanged();
+    });
   }
 
   /// Fires whenever server reachability flips (either way) so home swaps

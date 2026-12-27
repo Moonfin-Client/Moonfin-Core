@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../../widgets/offline_aware_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -8,22 +6,23 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/aggregated_item.dart';
-import '../../../data/services/background_service.dart';
 import '../../../data/services/row_data_source.dart';
 import '../../../data/viewmodels/music_browse_view_model.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
-import '../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../widgets/music/music_navigation.dart';
+import '../../widgets/settings/settings_preview_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/skeleton/skeleton_music_browse.dart';
+import 'browse_backdrop.dart';
 
 Color get _navyBackground => AppColorScheme.background;
 
@@ -46,12 +45,10 @@ class MusicBrowseScreen extends StatefulWidget {
 
 class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
   late final MusicBrowseViewModel _vm;
-  final _backgroundService = GetIt.instance<BackgroundService>();
   final _prefs = GetIt.instance<UserPreferences>();
-  StreamSubscription<String?>? _backgroundSub;
-  String? _backdropUrl;
-  Timer? _backdropDebounce;
+  final _backdrop = BrowseBackdropController();
   bool _initialBackdropApplied = false;
+  late final bool _inPreview = inSettingsPreview(context);
 
   @override
   void initState() {
@@ -63,16 +60,13 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
     );
     _vm.addListener(_onChanged);
     _vm.load();
-    _backgroundSub = _backgroundService.backgroundStream.listen((url) {
-      if (mounted) setState(() => _backdropUrl = url);
-    });
+    if (!_inPreview) _backdrop.share(inherit: false);
     _prefs.addListener(_onChanged);
   }
 
   @override
   void dispose() {
-    _backgroundSub?.cancel();
-    _backdropDebounce?.cancel();
+    _backdrop.dispose();
     _vm.removeListener(_onChanged);
     _prefs.removeListener(_onChanged);
     _vm.dispose();
@@ -88,25 +82,15 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
       final featured = _vm.featuredItem;
       if (featured != null) {
         _initialBackdropApplied = true;
-        _backgroundService.setBackground(featured);
+        _backdrop.show(featured);
       }
     }
     setState(() {});
   }
 
   void _onItemFocused(AggregatedItem item) {
-    _vm.setFocusedItem(item);
-    _setBackdrop(item);
-  }
-
-  // Debounced so sweeping the mouse or holding a d-pad direction across cards
-  // doesnt thrash the shared background service with every card in between.
-  void _setBackdrop(AggregatedItem item) {
-    _backdropDebounce?.cancel();
-    _backdropDebounce = Timer(const Duration(milliseconds: 250), () {
-      if (!mounted) return;
-      _backgroundService.setBackground(item);
-    });
+    _vm.focusedItem.value = item;
+    _backdrop.show(item);
   }
 
   void _onItemTap(AggregatedItem item) {
@@ -139,27 +123,21 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
     final isMobile = PlatformDetection.useMobileUi;
     final isDesktop = PlatformDetection.useDesktopUi;
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
-    final hasBackdrop = !isMobile && !hideBackdrops && _backdropUrl != null;
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
         children: [
-          if (hasBackdrop)
-            Positioned.fill(
-              child: FullscreenBackdropSwitcher(
-                imageUrl: _backdropUrl!,
-                duration: BackgroundService.transitionDuration,
-              ),
-            ),
           Positioned.fill(
-            child: Container(
-              color: _navyBackground.withAlpha(hasBackdrop ? 140 : 191),
+            child: BrowseBackdrop(
+              url: _backdrop,
+              enabled: !isMobile && !hideBackdrops,
+              shadeAlpha: 140,
             ),
           ),
           Row(
             children: [
               if (isDesktop)
-                _MusicCategoryRail(
+                MusicCategoryRail(
                   libraryId: widget.libraryId,
                   libraryName: _vm.libraryName,
                 ),
@@ -168,7 +146,6 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
             children: [
               _MusicHeader(
                 libraryName: _vm.libraryName,
-                focusedItem: _vm.focusedItem,
                 vm: _vm,
                 onFilterTap: () => _showFilterDialog(context),
               ),
@@ -199,10 +176,10 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
                                           imageUrl: _vm.getMusicImageUrl(featured),
                                           subtitle: _vm.getMusicSubtitle(featured),
                                           onFocused: () => _onItemFocused(featured),
-                                          onHover: () => _setBackdrop(featured),
+                                          onHover: () => _backdrop.show(featured),
                                         ),
                                       if (!isDesktop)
-                                        _MusicCategoryBar(
+                                        MusicCategoryBar(
                                           key: const ValueKey('category_bar'),
                                           libraryId: widget.libraryId,
                                         ),
@@ -221,7 +198,7 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
                                   getSubtitle: _vm.getMusicSubtitle,
                                   getImageUrl: _vm.getMusicImageUrl,
                                   onFocused: _onItemFocused,
-                                  onHovered: _setBackdrop,
+                                  onHovered: _backdrop.show,
                                   onTap: _onItemTap,
                                   onLoadMore: () => _vm.loadMoreForRow(index - 1),
                                   onSeeAll: _seeAllForRow(row.id),
@@ -245,13 +222,11 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
 
 class _MusicHeader extends StatelessWidget {
   final String libraryName;
-  final AggregatedItem? focusedItem;
   final MusicBrowseViewModel vm;
   final VoidCallback onFilterTap;
 
   const _MusicHeader({
     required this.libraryName,
-    this.focusedItem,
     required this.vm,
     required this.onFilterTap,
   });
@@ -278,11 +253,14 @@ class _MusicHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _horizontalPadding,
-        topPad + 8,
-        _horizontalPadding,
-        4,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          _horizontalPadding,
+          topPad + 8,
+          _horizontalPadding,
+          4,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -335,41 +313,43 @@ class _MusicHeader extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   height: 56,
-                  child: focusedItem != null
-                      ? Builder(
-                          builder: (context) {
-                            final subtitle = _getHeaderSubtitle(focusedItem!, vm);
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  focusedItem!.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.1,
-                                    color: AppColorScheme.onSurface,
-                                  ),
-                                ),
-                                if (subtitle != null)
-                                  Text(
-                                    subtitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      height: 1.1,
-                                      color: AppColorScheme.onSurface.withAlpha(179),
-                                    ),
-                                  ),
-                              ],
-                            );
-                          }
-                        )
-                      : const SizedBox.shrink(),
+                  child: ValueListenableBuilder(
+                    valueListenable: vm.focusedItem,
+                    builder: (context, focusedItem, _) {
+                      if (focusedItem == null) {
+                        return const SizedBox.shrink();
+                      }
+                      final subtitle = _getHeaderSubtitle(focusedItem, vm);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            focusedItem.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              height: 1.1,
+                              color: AppColorScheme.onSurface,
+                            ),
+                          ),
+                          if (subtitle != null)
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                height: 1.1,
+                                color: AppColorScheme.onSurface.withAlpha(179),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -413,15 +393,18 @@ class _MusicHeroState extends State<_MusicHero> with FocusStateMixin {
     final isMobile = PlatformDetection.useMobileUi;
     final height = isMobile ? 108.0 : (PlatformDetection.isTV ? 220.0 : 168.0);
     final activeTheme = ThemeRegistry.active;
-    final isNeon = activeTheme.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = activeTheme.edgeGlow;
     final focusColor = this.focusColor;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _horizontalPadding,
-        isMobile ? 4 : 8,
-        _horizontalPadding,
-        isMobile ? 8 : 12,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          _horizontalPadding,
+          isMobile ? 4 : 8,
+          _horizontalPadding,
+          isMobile ? 8 : 12,
+        ),
       ),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -459,7 +442,7 @@ class _MusicHeroState extends State<_MusicHero> with FocusStateMixin {
                         ),
                       )
                     : null,
-                boxShadow: showFocusBorder && !isNeon
+                boxShadow: showFocusBorder && !edgeGlow
                     ? [
                         BoxShadow(
                           color: AppColorScheme.accent.withAlpha(120),
@@ -566,18 +549,89 @@ class _MusicHeroState extends State<_MusicHero> with FocusStateMixin {
   );
 }
 
-/// Horizontal category chips (mobile / TV) under the hero.
-class _MusicCategoryBar extends StatefulWidget {
-  final String libraryId;
-  const _MusicCategoryBar({super.key, required this.libraryId});
+/// One entry of a category bar or rail.
+typedef _CategoryEntry = ({
+  String id,
+  IconData icon,
+  String label,
+  bool selected,
+  VoidCallback onTap,
+});
 
-  @override
-  State<_MusicCategoryBar> createState() => _MusicCategoryBarState();
+/// The categories as bar or rail entries. With [nav] they lead with
+/// Overview and pick the category showing.
+List<_CategoryEntry> _categoryEntries(
+  BuildContext context,
+  String libraryId,
+  MusicCategoryNav? nav,
+) {
+  final categories = musicCategories(context, libraryId);
+  return [
+    if (nav != null)
+      (
+        id: 'overview',
+        icon: Icons.space_dashboard_outlined,
+        label: AppLocalizations.of(context).overview,
+        selected: false,
+        onTap: nav.onOverview,
+      ),
+    for (var i = 0; i < categories.length; i++)
+      (
+        id: MusicCategoryKind.values[i].name,
+        icon: categories[i].icon,
+        label: categories[i].label,
+        selected: nav?.current == MusicCategoryKind.values[i],
+        onTap: nav == null
+            ? () => context.push(categories[i].route)
+            : nav.current == MusicCategoryKind.values[i]
+            ? nav.onCurrent
+            : () => nav.onSelect(MusicCategoryKind.values[i]),
+      ),
+  ];
 }
 
-class _MusicCategoryBarState extends State<_MusicCategoryBar>
+/// Horizontal category chips (mobile / TV) under the hero, or along the top
+/// of a category screen when [nav] drives them.
+class MusicCategoryBar extends StatefulWidget {
+  final String libraryId;
+  final MusicCategoryNav? nav;
+  final EdgeInsets? padding;
+  final VoidCallback? onNavigateUp;
+  final VoidCallback? onNavigateDown;
+  final VoidCallback? onNavigateLeft;
+
+  const MusicCategoryBar({
+    super.key,
+    required this.libraryId,
+    this.nav,
+    this.padding,
+    this.onNavigateUp,
+    this.onNavigateDown,
+    this.onNavigateLeft,
+  });
+
+  @override
+  State<MusicCategoryBar> createState() => _MusicCategoryBarState();
+}
+
+class _MusicCategoryBarState extends State<MusicCategoryBar>
     with AutomaticKeepAliveClientMixin {
   final _scrollController = ScrollController();
+  final _selectedKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // A category screen opens with the chip of the category showing in view.
+    if (widget.nav != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final selected = _selectedKey.currentContext;
+        if (mounted && selected != null) {
+          Scrollable.ensureVisible(selected, alignment: 0.5);
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -608,44 +662,75 @@ class _MusicCategoryBarState extends State<_MusicCategoryBar>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final categories = musicCategories(context, widget.libraryId);
+    final nav = widget.nav;
+    final entries = _categoryEntries(context, widget.libraryId, nav);
+    // Few enough to build at once, so the chip of the category showing is
+    // always there to scroll to.
     return SizedBox(
       height: 56,
-      child: ListView.separated(
+      child: SingleChildScrollView(
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
-        padding: EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 8),
-        itemCount: categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (context, i) {
-          final c = categories[i];
-          return _CategoryButton(
-            icon: c.icon,
-            label: c.label,
-            isFirst: i == 0,
-            isLast: i == categories.length - 1,
-            onFocused: () => _ensureVisible(i == 0),
-            onTap: () => context.push(c.route),
-          );
-        },
+        padding:
+            widget.padding ??
+            withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 8),
+            ),
+        child: Row(
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              MusicCategoryButton(
+                key: entries[i].selected ? _selectedKey : null,
+                icon: entries[i].icon,
+                label: entries[i].label,
+                selected: entries[i].selected,
+                focusNode: nav?.focusNode(entries[i].id),
+                isFirst: i == 0,
+                isLast: i == entries.length - 1,
+                onFocused: () => _ensureVisible(i == 0),
+                onTap: entries[i].onTap,
+                onNavigateUp: widget.onNavigateUp,
+                onNavigateDown: widget.onNavigateDown,
+                onNavigateLeft: i == 0 ? widget.onNavigateLeft : null,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Vertical category rail shown on the left of the desktop layout.
-class _MusicCategoryRail extends StatelessWidget {
+/// Vertical category rail shown on the left of the desktop layout, and of a
+/// category screen when [nav] drives it.
+class MusicCategoryRail extends StatelessWidget {
   final String libraryId;
   final String libraryName;
-  const _MusicCategoryRail({
+  final MusicCategoryNav? nav;
+
+  /// Room over the rail for the app's top navbar.
+  final double topPadding;
+  final VoidCallback? onNavigateUp;
+  final VoidCallback? onNavigateLeft;
+  final VoidCallback? onNavigateRight;
+
+  const MusicCategoryRail({
+    super.key,
     required this.libraryId,
     required this.libraryName,
+    this.nav,
+    this.topPadding = 0,
+    this.onNavigateUp,
+    this.onNavigateLeft,
+    this.onNavigateRight,
   });
 
   @override
   Widget build(BuildContext context) {
-    final categories = musicCategories(context, libraryId);
+    final entries = _categoryEntries(context, libraryId, nav);
     final title = libraryName.isEmpty
         ? AppLocalizations.of(context).music
         : libraryName;
@@ -658,7 +743,7 @@ class _MusicCategoryRail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(28, 24, 20, 18),
+              padding: EdgeInsets.fromLTRB(28, 24 + topPadding, 20, 18),
               child: Text(
                 title,
                 maxLines: 1,
@@ -673,15 +758,23 @@ class _MusicCategoryRail extends StatelessWidget {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: categories.length,
+                itemCount: entries.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 4),
                 itemBuilder: (context, i) {
-                  final c = categories[i];
-                  return _CategoryButton(
-                    icon: c.icon,
-                    label: c.label,
+                  final entry = entries[i];
+                  return MusicCategoryButton(
+                    icon: entry.icon,
+                    label: entry.label,
                     vertical: true,
-                    onTap: () => context.push(c.route),
+                    selected: entry.selected,
+                    focusNode: nav?.focusNode(entry.id),
+                    onTap: entry.onTap,
+                    onNavigateUp: i == 0 ? onNavigateUp : null,
+                    onNavigateDown: nav != null && i == entries.length - 1
+                        ? () {}
+                        : null,
+                    onNavigateLeft: onNavigateLeft,
+                    onNavigateRight: onNavigateRight,
                   );
                 },
               ),
@@ -694,8 +787,9 @@ class _MusicCategoryRail extends StatelessWidget {
 }
 
 /// A focusable category control rendered either as a horizontal pill (chip
-/// bar) or a full-width tile (desktop rail)
-class _CategoryButton extends StatefulWidget {
+/// bar) or a full-width tile (desktop rail). The category showing is tinted
+/// with the accent.
+class MusicCategoryButton extends StatefulWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -703,8 +797,15 @@ class _CategoryButton extends StatefulWidget {
   final bool isFirst;
   final bool isLast;
   final bool vertical;
+  final bool selected;
+  final FocusNode? focusNode;
+  final VoidCallback? onNavigateUp;
+  final VoidCallback? onNavigateDown;
+  final VoidCallback? onNavigateLeft;
+  final VoidCallback? onNavigateRight;
 
-  const _CategoryButton({
+  const MusicCategoryButton({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -712,19 +813,29 @@ class _CategoryButton extends StatefulWidget {
     this.isFirst = false,
     this.isLast = false,
     this.vertical = false,
+    this.selected = false,
+    this.focusNode,
+    this.onNavigateUp,
+    this.onNavigateDown,
+    this.onNavigateLeft,
+    this.onNavigateRight,
   });
 
   @override
-  State<_CategoryButton> createState() => _CategoryButtonState();
+  State<MusicCategoryButton> createState() => _CategoryButtonState();
 }
 
-class _CategoryButtonState extends State<_CategoryButton> with FocusStateMixin {
+class _CategoryButtonState extends State<MusicCategoryButton>
+    with FocusStateMixin {
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final active = showFocusBorder;
+    final selected = widget.selected && !active;
     final fg = active
         ? AppColorScheme.onAccent
+        : selected
+        ? AppColorScheme.accent
         : AppColorScheme.onSurface.withAlpha(220);
 
     return MouseRegion(
@@ -732,6 +843,7 @@ class _CategoryButtonState extends State<_CategoryButton> with FocusStateMixin {
       onEnter: (_) => setHovered(true),
       onExit: (_) => setHovered(false),
       child: Focus(
+        focusNode: widget.focusNode,
         onFocusChange: (hasFocus) {
           setFocused(hasFocus);
           if (hasFocus) widget.onFocused?.call();
@@ -740,6 +852,22 @@ class _CategoryButtonState extends State<_CategoryButton> with FocusStateMixin {
           if (isActivateKey(event)) {
             widget.onTap();
             return KeyEventResult.handled;
+          }
+          if (event.isActionable) {
+            final key = event.logicalKey;
+            final edge = key.isUpKey
+                ? widget.onNavigateUp
+                : key.isDownKey
+                ? widget.onNavigateDown
+                : key.isLeftKey
+                ? widget.onNavigateLeft
+                : key.isRightKey
+                ? widget.onNavigateRight
+                : null;
+            if (edge != null) {
+              edge();
+              return KeyEventResult.handled;
+            }
           }
           if (event.isActionable && !widget.vertical) {
             if (widget.isFirst && event.logicalKey.isLeftKey) {
@@ -762,11 +890,13 @@ class _CategoryButtonState extends State<_CategoryButton> with FocusStateMixin {
             decoration: BoxDecoration(
               color: active
                   ? AppColorScheme.accent
+                  : selected
+                  ? AppColorScheme.accent.withValues(alpha: 0.16)
                   : (widget.vertical
                         ? Colors.transparent
                         : AppColorScheme.onSurface.withAlpha(22)),
               borderRadius: AppRadius.circular(widget.vertical ? 12 : 22),
-              boxShadow: active && !isNeon
+              boxShadow: active && !edgeGlow
                   ? [
                       BoxShadow(
                         color: AppColorScheme.accent.withAlpha(120),
@@ -878,11 +1008,9 @@ class _MusicItemRowState extends State<_MusicItemRow> with AutomaticKeepAliveCli
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            _horizontalPadding,
-            16,
-            _horizontalPadding,
-            8,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(_horizontalPadding, 16, _horizontalPadding, 8),
           ),
           child: Row(
             children: [
@@ -925,7 +1053,10 @@ class _MusicItemRowState extends State<_MusicItemRow> with AutomaticKeepAliveCli
             controller: _scrollController,
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            padding: EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 12),
+            padding: withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 12),
+            ),
             itemCount: widget.items.length,
             separatorBuilder: (_, _) => const SizedBox(width: _cardSpacing),
             itemBuilder: (_, i) {
@@ -991,16 +1122,10 @@ class _MusicSquareCardState extends State<_MusicSquareCard>
       UserPreferences.cardFocusExpansion,
     );
     final activeTheme = ThemeRegistry.active;
-    final isNeon = activeTheme.id == ThemeRegistry.neonPulseId;
-    final focusColor = isNeon
-        ? activeTheme.borders.focusBorder.color
-        : Color(
-            GetIt.instance<UserPreferences>()
-                .get(UserPreferences.focusColor)
-                .colorValue,
-          );
+    final edgeGlow = activeTheme.edgeGlow;
+    final focusColor = this.focusColor;
 
-    final showGlow = showFocusBorder && !isNeon;
+    final showGlow = showFocusBorder && !edgeGlow;
     final imgRadius = widget.isCircular ? _cardSize / 2 : 12.0;
     final ringRadius = widget.isCircular ? _cardSize / 2 : 15.0;
 
@@ -1100,7 +1225,7 @@ class _MusicSquareCardState extends State<_MusicSquareCard>
                                   border: Border.fromBorderSide(
                                     activeTheme.borders.focusBorder.copyWith(
                                       color: focusColor,
-                                      width: isNeon ? 3.0 : 2.4,
+                                      width: edgeGlow ? 3.0 : 2.4,
                                     ),
                                   ),
                                 ),

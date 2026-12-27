@@ -1,15 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/home_row.dart';
+import 'package:moonfin/preference/home_rows.dart';
 import 'package:moonfin/preference/home_section_config.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
-import 'package:moonfin/ui/screens/home/home_screen.dart';
+import 'package:moonfin/ui/screens/home/home_row_card_image.dart';
 import 'package:moonfin/ui/screens/home/home_view_model.dart';
+import 'package:server_core/server_core.dart' show ImageApi;
 import 'package:shared_preferences/shared_preferences.dart';
 
 HomeRow _row(String id, [HomeRowType rowType = HomeRowType.pluginDynamic]) =>
     HomeRow(id: id, title: id, rowType: rowType);
+
+/// A 200 px tall card at 1x, with series thumbnails off.
+String? _resolveRowImageUrl(
+  AggregatedItem item,
+  ImageApi imageApi,
+  ImageType imageType,
+) => resolveRowImageUrl(item, imageApi, 200, imageType, false, 1);
 
 /// Every built-in section, the way the sections screen fills the list in,
 /// with the media bar first since it also matches recently released rows.
@@ -22,6 +32,38 @@ List<HomeSectionConfig> _everySection({bool radarrEnabled = true}) => [
         enabled: type != HomeSectionType.radarrCalendar || radarrEnabled,
       ),
 ];
+
+/// Names the image kind and tag in the url so a test can tell which one a
+/// card asked for.
+class _TagEchoImageApi implements ImageApi {
+  @override
+  String getPrimaryImageUrl(
+    String itemId, {
+    int? maxWidth,
+    int? maxHeight,
+    String? tag,
+  }) => 'http://fake/$itemId/Primary?tag=${tag ?? ''}';
+
+  @override
+  String getThumbImageUrl(String itemId, {int? maxWidth, String? tag}) =>
+      'http://fake/$itemId/Thumb?tag=${tag ?? ''}';
+
+  @override
+  String getBannerImageUrl(String itemId, {int? maxWidth, String? tag}) =>
+      'http://fake/$itemId/Banner?tag=${tag ?? ''}';
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+AggregatedItem _studio(
+  Map<String, String> imageTags, {
+  String type = 'Studio',
+}) => AggregatedItem(
+  id: 'studio1',
+  serverId: 'srv',
+  rawData: {'Id': 'studio1', 'Type': type, 'ImageTags': imageTags},
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -95,7 +137,6 @@ void main() {
       _row('imdb_most_popular_tv_shows'):
           HomeSectionType.imdbMostPopularTvShows,
       _row('imdb_lowest_rated_movies'): HomeSectionType.imdbLowestRatedMovies,
-      _row('imdb_top_english_movies'): HomeSectionType.imdbTopEnglishMovies,
       _row('tmdb_popular_movies'): HomeSectionType.tmdbPopularMovies,
       _row('tmdb_top_rated_movies'): HomeSectionType.tmdbTopRatedMovies,
       _row('tmdb_now_playing_movies'): HomeSectionType.tmdbNowPlayingMovies,
@@ -181,7 +222,7 @@ void main() {
     }
 
     ImageType imageType(HomeRow row, UserPreferences prefs) =>
-        HomeScreen.homeRowImageTypeForRow(row, prefs);
+        homeRowImageTypeForRow(row, prefs);
 
     test('reaches the rows keyed apart from their section id', () async {
       final prefs = await createPreferences();
@@ -200,9 +241,9 @@ void main() {
       }
 
       for (final MapEntry(key: type, value: row) in rows.entries) {
-        await prefs.set(UserPreferences.homeRowImageType(type), ImageType.thumb);
+        await _setImageType(prefs, type, ImageType.thumb);
         expect(imageType(row, prefs), ImageType.thumb, reason: row.id);
-        await prefs.set(UserPreferences.homeRowImageType(type), ImageType.banner);
+        await _setImageType(prefs, type, ImageType.banner);
         expect(imageType(row, prefs), ImageType.banner, reason: row.id);
       }
     });
@@ -214,32 +255,24 @@ void main() {
         final standalone = _row('onNow', HomeRowType.liveTvOnNow);
         final bundled = _row('liveTvOnNow', HomeRowType.liveTvOnNow);
         final resume = _row('resume', HomeRowType.resume);
-        await prefs.set(
-          UserPreferences.homeRowImageType(HomeSectionType.liveTv),
-          ImageType.banner,
-        );
+        await _setImageType(prefs, HomeSectionType.liveTv, ImageType.banner);
 
         for (final selected in ImageType.values) {
-          await prefs.set(
-            UserPreferences.homeRowImageType(HomeSectionType.onNow),
-            selected,
-          );
+          await _setImageType(prefs, HomeSectionType.onNow, selected);
           expect(
-            HomeScreen.isRowModern(standalone, prefs),
-            HomeScreen.isRowModern(resume, prefs),
+            isHomeRowModern(standalone, prefs),
+            isHomeRowModern(resume, prefs),
           );
           expect(imageType(standalone, prefs), selected);
           expect(
-            HomeScreen.isRowModern(bundled, prefs),
-            HomeScreen.isRowModern(resume, prefs),
+            isHomeRowModern(bundled, prefs),
+            isHomeRowModern(resume, prefs),
           );
           expect(imageType(bundled, prefs), ImageType.banner);
         }
 
-        await prefs.set(UserPreferences.homeRowsUniversalOverride, true);
-        await prefs.set(
-          UserPreferences.homeRowsUniversalImageType,
-          ImageType.thumb,
+        await prefs.setHomeRows(
+          prefs.homeRowsSettings.withAll(imageType: ImageType.thumb),
         );
         expect(imageType(standalone, prefs), ImageType.thumb);
         expect(imageType(bundled, prefs), ImageType.thumb);
@@ -249,14 +282,8 @@ void main() {
     test('Since You Watched and Rewatch follow their own rows, not Latest Media',
         () async {
       final prefs = await createPreferences();
-      await prefs.set(
-        UserPreferences.homeRowImageType(HomeSectionType.latestMedia),
-        ImageType.banner,
-      );
-      await prefs.set(
-        UserPreferences.homeRowImageType(HomeSectionType.sinceYouWatched2),
-        ImageType.thumb,
-      );
+      await _setImageType(prefs, HomeSectionType.latestMedia, ImageType.banner);
+      await _setImageType(prefs, HomeSectionType.sinceYouWatched2, ImageType.thumb);
 
       expect(
         imageType(_row('sinceYouWatched2', HomeRowType.latestMedia), prefs),
@@ -284,24 +311,125 @@ void main() {
       };
 
       for (final MapEntry(key: id, value: type) in filterRows.entries) {
-        await prefs.set(UserPreferences.homeRowImageType(type), ImageType.poster);
+        await _setImageType(prefs, type, ImageType.poster);
         expect(imageType(_row(id), prefs), ImageType.thumb, reason: id);
       }
     });
 
-    test('the universal override still wins', () async {
+    test('All rows image type wins over the rows that follow it', () async {
       final prefs = await createPreferences();
-      await prefs.set(
-        UserPreferences.homeRowImageType(HomeSectionType.seasonal),
-        ImageType.thumb,
-      );
-      await prefs.set(UserPreferences.homeRowsUniversalOverride, true);
-      await prefs.set(
-        UserPreferences.homeRowsUniversalImageType,
-        ImageType.banner,
+      await _setImageType(prefs, HomeSectionType.seasonal, ImageType.thumb);
+      await prefs.setHomeRows(
+        prefs.homeRowsSettings.withAll(imageType: ImageType.banner),
       );
 
       expect(imageType(_row('seasonal'), prefs), ImageType.banner);
     });
   });
+
+  group('Studio card artwork', () {
+    final api = _TagEchoImageApi();
+
+    test('a poster row falls back to the Thumb Jellyfin gives studios', () {
+      expect(
+        _resolveRowImageUrl(
+          _studio({'Thumb': 't1'}),
+          api,
+          ImageType.poster,
+        ),
+        'http://fake/studio1/Thumb?tag=t1',
+      );
+    });
+
+    test('a network gets the same fallback', () {
+      expect(
+        _resolveRowImageUrl(
+          _studio({'Thumb': 't1'}, type: 'Network'),
+          api,
+          ImageType.poster,
+        ),
+        'http://fake/studio1/Thumb?tag=t1',
+      );
+    });
+
+    test('a studio with no artwork still asks for nothing', () {
+      expect(
+        _resolveRowImageUrl(_studio({}), api, ImageType.poster),
+        isNull,
+      );
+    });
+
+    test('a Primary still wins over the Thumb', () {
+      expect(
+        _resolveRowImageUrl(
+          _studio({'Primary': 'p1', 'Thumb': 't1'}),
+          api,
+          ImageType.poster,
+        ),
+        'http://fake/studio1/Primary?tag=p1',
+      );
+    });
+
+    test('a banner row keeps the Banner ahead of the Thumb', () {
+      expect(
+        _resolveRowImageUrl(
+          _studio({'Banner': 'b1', 'Thumb': 't1'}),
+          api,
+          ImageType.banner,
+        ),
+        'http://fake/studio1/Banner?tag=b1',
+      );
+    });
+
+    test('a banner row asks for a Primary as wide as the banner card', () {
+      final widths = _PrimaryWidthImageApi();
+      _resolveRowImageUrl(
+        _studio({'Primary': 'p1'}),
+        widths,
+        ImageType.poster,
+      );
+      _resolveRowImageUrl(
+        _studio({'Primary': 'p1'}),
+        widths,
+        ImageType.banner,
+      );
+      expect(widths.maxWidths[0], greaterThanOrEqualTo(200 * 16 / 9));
+      expect(
+        widths.maxWidths[1],
+        greaterThanOrEqualTo(200 * kBannerAspectRatio),
+      );
+    });
+  });
+}
+
+/// Records the width each Primary request asks for.
+class _PrimaryWidthImageApi extends _TagEchoImageApi {
+  final maxWidths = <int?>[];
+
+  @override
+  String getPrimaryImageUrl(
+    String itemId, {
+    int? maxWidth,
+    int? maxHeight,
+    String? tag,
+  }) {
+    maxWidths.add(maxWidth);
+    return super.getPrimaryImageUrl(itemId, tag: tag);
+  }
+}
+
+/// Picks [imageType] for [section]'s row, keeping its other choices.
+Future<void> _setImageType(
+  UserPreferences prefs,
+  HomeSectionType section,
+  ImageType imageType,
+) {
+  final config = HomeSectionConfig(type: section);
+  final row = prefs.homeRowsSettings.entryFor(config);
+  return prefs.setHomeRows(
+    prefs.homeRowsSettings.withRow(
+      config,
+      HomeRowEntry(type: row.type, details: row.details, imageType: imageType),
+    ),
+  );
 }

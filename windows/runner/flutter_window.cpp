@@ -229,7 +229,10 @@ bool SetHdrStateForWindow(HWND hwnd, bool enabled) {
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
-FlutterWindow::~FlutterWindow() {}
+// windowManager.destroy() only posts WM_QUIT, so OnDestroy hasn't run yet.
+// Without it the controller is deleted while flutter_controller_ still points
+// at it, and the messages the engine sends this window during teardown crash.
+FlutterWindow::~FlutterWindow() { OnDestroy(); }
 
 bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
@@ -265,6 +268,9 @@ bool FlutterWindow::OnCreate() {
   hdr_overlay_ = std::make_unique<HdrOverlayWindow>(
       flutter_controller_->engine()->messenger(), GetHandle(),
       [this]() { UpdateHdrSyncTimer(); });
+
+  media_controls_ = std::make_unique<MediaControls>(
+      flutter_controller_->engine()->messenger(), GetHandle());
 
   if (!g_hdr_display_channel) {
     g_hdr_display_channel =
@@ -354,6 +360,7 @@ void FlutterWindow::OnDestroy() {
   hdr_sync_timer_running_ = false;
   hdr_overlay_ = nullptr;
   hdr_video_ = nullptr;
+  media_controls_ = nullptr;
 
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -376,6 +383,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   if (message == kResyncViewMessage) {
     SizeChildToClientArea();
+    return 0;
+  }
+  if (message == MediaControls::kCommandMessage) {
+    if (media_controls_) {
+      media_controls_->OnCommand(wparam, lparam);
+    }
     return 0;
   }
   if (message != WM_SIZE) {

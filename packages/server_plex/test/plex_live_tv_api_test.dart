@@ -402,6 +402,31 @@ void main() {
     );
   });
 
+  test('a tuner channel goes over DASH when a receiver asks', () async {
+    final (dio, server) = _server();
+    final info = await PlexPlaybackApi(dio, const {}).getPlaybackInfo(
+      'channel-2-4',
+      requestBody: {
+        'DeviceProfile': {
+          'PlexTranscodingProfile': {
+            'Protocol': 'dash',
+            'Container': 'mp4',
+            'AudioCodec': 'aac',
+          },
+        },
+      },
+    );
+
+    final decision = server.requests.last.uri;
+    expect(decision.path, '/video/:/transcode/universal/decision');
+    expect(decision.queryParameters['protocol'], 'dash');
+    final source = (info['MediaSources'] as List).single as Map;
+    final start = Uri.parse(source['TranscodingUrl'] as String);
+    expect(start.path, '/video/:/transcode/universal/start.mpd');
+    expect(start.queryParameters['protocol'], 'dash');
+    expect(source['Container'], 'mp4');
+  });
+
   test('only a cap a broadcast could pass reaches a tuner stream', () async {
     Future<Map<String, String>> startFor(int bitrate) async {
       final (dio, _) = _server();

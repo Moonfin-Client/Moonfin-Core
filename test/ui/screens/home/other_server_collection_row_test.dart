@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/models/server.dart';
+import 'package:moonfin/auth/store/authentication_store.dart';
 import 'package:moonfin/data/models/home_row.dart';
 import 'package:moonfin/data/repositories/multi_server_repository.dart';
 import 'package:moonfin/data/services/home_row_cache_store.dart';
@@ -29,6 +30,17 @@ class _MultiServer extends Mock implements MultiServerRepository {}
 class _PluginSync extends Mock implements PluginSyncService {}
 
 class _SeerrPrefs extends Mock implements SeerrPreferences {}
+
+class _AuthStore extends Mock implements AuthenticationStore {}
+
+Server saved(String id, String address) => Server(
+  id: id,
+  name: id,
+  address: address,
+  version: '10.10',
+  serverType: ServerType.jellyfin,
+  dateAdded: DateTime(2026),
+);
 
 class _Cache extends Fake implements HomeRowCacheStore {
   @override
@@ -175,5 +187,97 @@ void main() {
 
     expect(vm.rows, isEmpty);
     verifyActiveServerUnused();
+  });
+
+  // Moonbase stamps the rows it saves with the address its config page was
+  // opened at, which no saved server may have.
+  group('a row stamped with an address no other saved server has', () {
+    late _AuthStore authStore;
+
+    Future<void> addPlaylistRow(String serverId) async {
+      await prefs.setHomeSectionsConfig([
+        ...prefs.homeSectionsConfig,
+        HomeSectionConfig.pluginDynamic(
+          serverId: serverId,
+          pluginSection: 'playlist',
+          pluginAdditionalData: 'mix',
+          pluginDisplayText: 'Mix',
+          pluginSource: HomeSectionPluginSource.playlists,
+        ),
+      ]);
+    }
+
+    setUp(() async {
+      await addPlaylistRow('http://192.168.1.5:8096');
+      await prefs.set(UserPreferences.displayPlaylistsRows, true);
+      // "pin" is saved but not signed in now, as with a Silo server whose
+      // profiles all need a PIN.
+      authStore = _AuthStore();
+      when(() => authStore.getServers()).thenReturn([
+        saved('local', 'http://server'),
+        saved('other-id', 'http://other'),
+        saved('pin', 'http://pin'),
+      ]);
+      GetIt.instance.registerSingleton<AuthenticationStore>(authStore);
+      when(
+        () => source.loadDynamicSection(
+          rowId: any(named: 'rowId'),
+          section: any(named: 'section'),
+          title: any(named: 'title'),
+          serverId: any(named: 'serverId'),
+          additionalData: any(named: 'additionalData'),
+          pluginSource: any(named: 'pluginSource'),
+          forceRefresh: any(named: 'forceRefresh'),
+        ),
+      ).thenAnswer(
+        (inv) async => HomeRow(
+          id: inv.namedArguments[#rowId] as String,
+          title: 'Mix',
+          rowType: HomeRowType.latestMedia,
+        ),
+      );
+    });
+
+    void verifyLoadedHere() => verify(
+      () => source.loadDynamicSection(
+        rowId: any(named: 'rowId'),
+        section: 'playlist',
+        title: any(named: 'title'),
+        serverId: 'http://server',
+        additionalData: 'mix',
+        pluginSource: HomeSectionPluginSource.playlists,
+        forceRefresh: any(named: 'forceRefresh'),
+      ),
+    ).called(1);
+
+    test('loads from this server with multi-server libraries on', () async {
+      await prefs.set(UserPreferences.enableMultiServerLibraries, true);
+      await model().load();
+      verifyLoadedHere();
+    });
+
+    test('loads from this server with multi-server libraries off', () async {
+      await prefs.set(UserPreferences.enableMultiServerLibraries, false);
+      await model().load();
+      verifyLoadedHere();
+    });
+
+    test('a saved server\'s row stays off Home while it is signed out', () async {
+      await prefs.setHomeSectionsConfig([
+        for (final c in prefs.homeSectionsConfig)
+          if (c.pluginAdditionalData != 'mix') c,
+      ]);
+      await addPlaylistRow('http://pin');
+      await prefs.set(UserPreferences.enableMultiServerLibraries, true);
+      await model().load();
+      verifyActiveServerUnused();
+    });
+
+    test('stays off Home while the saved servers are unknown', () async {
+      when(() => authStore.getServers()).thenThrow(Exception('locked'));
+      await prefs.set(UserPreferences.enableMultiServerLibraries, true);
+      await model().load();
+      verifyActiveServerUnused();
+    });
   });
 }

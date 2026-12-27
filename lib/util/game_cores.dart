@@ -19,6 +19,28 @@ import 'platform_detection.dart';
 /// system's single-file ROMs.
 bool isArcadeFamilyCore(String core) => core == 'arcade' || core == 'mame';
 
+/// Whether [name] is a file the PlayStation core opens, going by the
+/// extensions pcsx_rearmed lists.
+bool isPlayStationDiscFile(String name) {
+  final dot = name.lastIndexOf('.');
+  return dot >= 0 &&
+      _playStationDiscExtensions.contains(name.substring(dot).toLowerCase());
+}
+
+const Set<String> _playStationDiscExtensions = {
+  '.bin',
+  '.cue',
+  '.img',
+  '.mdf',
+  '.pbp',
+  '.toc',
+  '.cbn',
+  '.m3u',
+  '.chd',
+  '.iso',
+  '.exe',
+};
+
 /// Preference key holding the list of downloaded core ids on Android and
 /// desktop.
 const String installedCoresPreferenceKey = 'installed_libretro_cores';
@@ -411,11 +433,11 @@ const Map<String, Map<String, String>> coreOptionDefaults = {
   'melonds': {'melonds_touch_mode': 'Touch'},
 };
 
-/// Windows-only additions to [coreOptionDefaults].
-const Map<String, Map<String, String>> windowsCoreOptionDefaults = {
+/// Options a core has to run with when the host can't give it a GPU context.
+const Map<String, Map<String, String>> softwareRenderingCoreOptions = {
   'mupen64plus_next': {
-    // The Windows host has no OpenGL backend, so the GLideN64 default can't
-    // render.
+    // The GLideN64 default fails to load without a GPU context, and angrylion
+    // needs a low-level RSP to draw.
     'mupen64plus-rdp-plugin': 'angrylion',
     'mupen64plus-rsp-plugin': 'parallel',
   },
@@ -426,12 +448,39 @@ Map<String, String>? withCoreOptionDefaults(
   String coreId,
   Map<String, String>? settings,
 ) {
-  final defaults = {
-    ...?coreOptionDefaults[coreId],
-    if (PlatformDetection.isWindows) ...?windowsCoreOptionDefaults[coreId],
-  };
-  if (defaults.isEmpty) return settings;
+  final defaults = coreOptionDefaults[coreId];
+  if (defaults == null) return settings;
   return {...defaults, ...?settings};
+}
+
+/// The options [coreId] has to run with on this device. They win over saved
+/// settings, because a saved GPU renderer fails to load here. Empty when the
+/// host renders on the GPU, which only Android's does, and only with hardware
+/// rendering on.
+Map<String, String> softwareRenderingOverrides(
+  String coreId, {
+  required bool hardwareRenderingEnabled,
+}) => PlatformDetection.isAndroid && hardwareRenderingEnabled
+    ? const {}
+    : softwareRenderingCoreOptions[coreId] ?? const {};
+
+/// [options] as they should be saved after a session that ran with
+/// [softwareRenderingOverrides]. Each overridden option goes back to the value
+/// saved before the session, or is left out if there was none, so the game
+/// returns to its own renderer once the device can render on the GPU.
+Map<String, String> optionsToSave(
+  Iterable<MapEntry<String, String>> options,
+  Map<String, String?> savedBeforeOverrides,
+) {
+  final values = Map.fromEntries(options);
+  savedBeforeOverrides.forEach((key, saved) {
+    if (saved == null) {
+      values.remove(key);
+    } else {
+      values[key] = saved;
+    }
+  });
+  return values;
 }
 
 /// The saved-settings key for [coreId], shared by every place that reads or
@@ -528,10 +577,19 @@ bool resolveNativeGameBackend({
 bool nativeCoreReachable(String core) =>
     nativeGameBackendSupported && _nativeCoreIsAvailable(core);
 
+/// Whether the iOS app carries [coreId] as an embedded framework. A build can
+/// leave a core out, so [appleBundledCores] alone can't be trusted.
+bool iosCoreIsBundled(String coreId, {String? appDirectory}) {
+  final name = '${coreId}_libretro';
+  final app = appDirectory ?? File(Platform.resolvedExecutable).parent.path;
+  return File('$app/Frameworks/$name.framework/$name').existsSync();
+}
+
 bool _nativeCoreIsAvailable(String core) {
   if (!nativeGameBackendSupported) return false;
   if (!nativeCanPlay(core)) return false;
-  if (PlatformDetection.isAppleTV || PlatformDetection.isIOS) return true;
+  if (PlatformDetection.isAppleTV) return true;
+  if (PlatformDetection.isIOS) return iosCoreIsBundled(libretroCoreId(core)!);
   if (PlatformDetection.isMacOS) {
     final id = libretroCoreId(core);
     return id != null && macosBundledCores.contains(id);

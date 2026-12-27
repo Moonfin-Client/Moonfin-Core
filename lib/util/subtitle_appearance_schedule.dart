@@ -71,12 +71,14 @@ const String _subtitlePollFields = 'MediaSources,MediaStreams';
 /// [item], and hands back the stream itself.
 ///
 /// [streamsOf] is for a caller that has to pick the streams out of a chosen
-/// media source rather than off the item; the rest get the item's own list.
+/// media source rather than off the item. The rest get those of the source
+/// [mediaSourceId] names, or the item's own list.
 Future<Map<String, dynamic>?> awaitNewSubtitleStream({
   required MediaServerClient client,
   required AggregatedItem item,
   required Set<int> existingIndexes,
   List<Map<String, dynamic>> Function(AggregatedItem refreshed)? streamsOf,
+  String? mediaSourceId,
   bool Function()? keepGoing,
 }) {
   return pollForSubtitleAppearance<Map<String, dynamic>>(() async {
@@ -90,7 +92,9 @@ Future<Map<String, dynamic>?> awaitNewSubtitleStream({
         serverId: item.serverId,
         rawData: raw,
       );
-      final streams = streamsOf?.call(refreshed) ?? refreshed.mediaStreams;
+      final streams =
+          streamsOf?.call(refreshed) ??
+          _streamsOfSource(refreshed, mediaSourceId);
       for (final stream in streams) {
         if (stream['Type'] != 'Subtitle') {
           continue;
@@ -105,4 +109,19 @@ Future<Map<String, dynamic>?> awaitNewSubtitleStream({
     }
     return null;
   }, keepGoing: keepGoing);
+}
+
+List<Map<String, dynamic>> _streamsOfSource(
+  AggregatedItem item,
+  String? mediaSourceId,
+) {
+  for (final source in item.mediaSources) {
+    if (mediaSourceId == null || '${source['Id']}' != mediaSourceId) continue;
+    final streams = [
+      for (final s in (source['MediaStreams'] as List?) ?? const [])
+        if (s is Map) s.cast<String, dynamic>(),
+    ];
+    if (streams.isNotEmpty) return streams;
+  }
+  return item.mediaStreams;
 }

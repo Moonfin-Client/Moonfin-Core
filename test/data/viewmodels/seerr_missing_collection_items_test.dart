@@ -77,6 +77,22 @@ void main() {
     });
   });
 
+  group('seerrCollectionFits', () {
+    test('a franchise box set takes its collection', () {
+      expect(seerrCollectionFits(overlap: 1, movieCount: 1), isTrue);
+      expect(seerrCollectionFits(overlap: 2, movieCount: 2), isTrue);
+      expect(seerrCollectionFits(overlap: 2, movieCount: 3), isTrue);
+      expect(seerrCollectionFits(overlap: 3, movieCount: 6), isTrue);
+    });
+
+    test('a hand-made list doesn\'t adopt a franchise it barely holds', () {
+      expect(seerrCollectionFits(overlap: 2, movieCount: 247), isFalse);
+      expect(seerrCollectionFits(overlap: 2, movieCount: 5), isFalse);
+      expect(seerrCollectionFits(overlap: 1, movieCount: 2), isFalse);
+      expect(seerrCollectionFits(overlap: 0, movieCount: 0), isFalse);
+    });
+  });
+
   group('mergeMissingByReleaseOrder', () {
     test('slots missing titles by date without reordering the library', () {
       final library = [

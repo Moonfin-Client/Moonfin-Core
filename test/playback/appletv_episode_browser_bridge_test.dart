@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
+import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,6 +63,56 @@ void main() {
     expect(await sent(canBrowse: false), isFalse);
   });
 
+  test('tells the player whether to offer the Playback queue button', () async {
+    await backend.setUiMetadata(
+      topTitle: '',
+      topSubtitle: '',
+      chapters: const [],
+      hasPrevious: false,
+      hasNext: true,
+      skipForwardMs: 30000,
+      skipBackMs: 10000,
+      audioTracks: const [],
+      subtitleTracks: const [],
+      canBrowseQueue: true,
+    );
+    expect((calls.last.arguments as Map)['canBrowseQueue'], isTrue);
+  });
+
+  test('passes seek modes to the native player', () async {
+    for (final mode in AppleTvClickpadSeekMode.values) {
+      await backend.setUiMetadata(
+        topTitle: '',
+        topSubtitle: '',
+        chapters: const [],
+        hasPrevious: false,
+        hasNext: false,
+        skipForwardMs: 30000,
+        skipBackMs: 10000,
+        clickpadSeekMode: mode,
+        audioTracks: const [],
+        subtitleTracks: const [],
+      );
+      final args = calls.last.arguments as Map;
+      expect(args['clickpadSeekMode'], mode.name);
+    }
+  });
+
+  test('leaves seeking unrestricted by default', () async {
+    await backend.setUiMetadata(
+      topTitle: '',
+      topSubtitle: '',
+      chapters: const [],
+      hasPrevious: false,
+      hasNext: false,
+      skipForwardMs: 30000,
+      skipBackMs: 10000,
+      audioTracks: const [],
+      subtitleTracks: const [],
+    );
+    expect((calls.last.arguments as Map)['clickpadSeekMode'], 'always');
+  });
+
   test('opens, refreshes and closes the panel by name', () async {
     const content = {'title': 'The Show', 'episodes': <Object>[]};
     await backend.showEpisodeBrowser(content);
@@ -82,6 +133,7 @@ void main() {
 
     final sentEvents = <Map<String, dynamic>>[
       {'event': 'openEpisodes'},
+      {'event': 'openQueue'},
       {'event': 'selectEpisodesSeason', 'seasonId': 's1'},
       {'event': 'selectEpisode', 'episodeId': 'e3'},
       {'event': 'episodesClosed'},

@@ -31,6 +31,10 @@ import java.util.regex.Pattern
  * even though media3's own PGS parser inflates zlib samples on its own, so
  * those tracks are waved through and the parser downstream does the rest.
  *
+ * It tags DivX and Xvid video stored the AVI way (V_MS/VFW/FOURCC) as
+ * video/mp4v-es, like media3's AVI extractor does. The stock extractor says
+ * video/divx or video/x-unknown, which no decoder takes.
+ *
  * It also carries the ASS attachment and dialogue handling from ass-media's
  * AssMatroskaExtractor. That class is final and this subclass needs the same
  * seat, so its behavior lives here instead, kept line for line where possible
@@ -40,6 +44,8 @@ import java.util.regex.Pattern
 class MoonfinMatroskaExtractor(
     subtitleParserFactory: SubtitleParser.Factory,
     private val assHandler: AssHandler,
+    private val assDialogue: AssDialogueQueue,
+    private val onAssDialogueLoaded: (() -> Unit)? = null,
 ) : MatroskaExtractor(subtitleParserFactory) {
 
     /**
@@ -118,7 +124,9 @@ class MoonfinMatroskaExtractor(
                     if (currentOutput !is AssDialogueExtractorOutput) {
                         extractorOutputField.set(
                             this,
-                            AssDialogueExtractorOutput(currentOutput, assHandler, this),
+                            AssDialogueExtractorOutput(
+                                currentOutput, assDialogue, this, onAssDialogueLoaded,
+                            ),
                         )
                     }
                 }
@@ -136,6 +144,14 @@ class MoonfinMatroskaExtractor(
                 val track = getCurrentTrack(id)
                 assHandler.setVideoSize(track.width, track.height)
                 super.endMasterElement(id)
+            }
+            ID_TRACK_ENTRY -> {
+                val track = getCurrentTrack(id)
+                super.endMasterElement(id)
+                // The format only goes out at the end of the track list.
+                if (track.codecId == CODEC_ID_FOURCC) {
+                    track.format = mpeg4FourCcFormat(track.format, track.codecPrivate)
+                }
             }
             ID_ATTACHED_FILE -> clearAttachment()
             else -> super.endMasterElement(id)
@@ -182,6 +198,8 @@ class MoonfinMatroskaExtractor(
 
         const val ID_EBML = 0x1A45DFA3
         const val ID_VIDEO = 0xE0
+        const val ID_TRACK_ENTRY = 0xAE
+        const val CODEC_ID_FOURCC = "V_MS/VFW/FOURCC"
         const val ID_ATTACHMENTS = 0x1941A469
         const val ID_ATTACHED_FILE = 0x61A7
         const val ID_FILE_NAME = 0x466E
@@ -212,18 +230,62 @@ class MoonfinMatroskaExtractor(
     }
 }
 
+private const val BITMAP_INFO_HEADER_SIZE = 40
+private const val BITMAP_INFO_FOURCC_OFFSET = 16
+
+/**
+ * The FourCCs of MPEG-4 Part 2 video. 3VID and DIV1 are left out, since they
+ * can also be Microsoft's MPEG-4 v3 and v1, which an MPEG-4 decoder can't play.
+ */
+internal val MPEG4_PART2_FOURCCS = setOf(
+    "DIVX", "DX50", "FMP4", "XVID",
+    "XVIX", "MP4V", "MP4S", "M4S2", "3IV2", "UMP4",
+)
+
+/**
+ * [format] as video/mp4v-es when [codecPrivate], a BITMAPINFOHEADER and any
+ * codec data after it, names an MPEG-4 Part 2 FourCC.
+ */
+internal fun mpeg4FourCcFormat(format: Format, codecPrivate: ByteArray): Format {
+    val fourCc = String(codecPrivate, BITMAP_INFO_FOURCC_OFFSET, 4, Charsets.US_ASCII)
+    if (fourCc.uppercase() !in MPEG4_PART2_FOURCCS) return format
+    return format.buildUpon()
+        .setSampleMimeType(MimeTypes.VIDEO_MP4V)
+        .setInitializationData(listOfNotNull(mpeg4VolHeader(codecPrivate)))
+        .build()
+}
+
+/**
+ * The codec data from its first start code on, or null without a VOL header
+ * (start codes 20 to 2F). Some files keep that header only here and won't
+ * decode without it, and data without one would get in the way of the stream's.
+ */
+private fun mpeg4VolHeader(codecPrivate: ByteArray): ByteArray? {
+    val startCodes = (BITMAP_INFO_HEADER_SIZE..codecPrivate.size - 4).filter {
+        codecPrivate[it] == 0.toByte() &&
+            codecPrivate[it + 1] == 0.toByte() &&
+            codecPrivate[it + 2] == 1.toByte()
+    }
+    if (startCodes.none { codecPrivate[it + 3] in 0x20..0x2F }) return null
+    return codecPrivate.copyOfRange(startCodes.first(), codecPrivate.size)
+}
+
 /** Swaps media3's Matroska extractor for [MoonfinMatroskaExtractor]. */
 @OptIn(UnstableApi::class)
 fun ExtractorsFactory.withMoonfinMkvSupport(
     assSubtitleParserFactory: SubtitleParser.Factory,
     assHandler: AssHandler,
+    assDialogue: AssDialogueQueue,
+    onAssDialogueLoaded: (() -> Unit)? = null,
 ): ExtractorsFactory {
     return ExtractorsFactory {
         val extractors = createExtractors()
         extractors.forEachIndexed { index, extractor ->
             if (extractor is MatroskaExtractor) {
                 // Must keep the extractor order.
-                extractors[index] = MoonfinMatroskaExtractor(assSubtitleParserFactory, assHandler)
+                extractors[index] = MoonfinMatroskaExtractor(
+                    assSubtitleParserFactory, assHandler, assDialogue, onAssDialogueLoaded,
+                )
             }
         }
         extractors
@@ -231,21 +293,23 @@ fun ExtractorsFactory.withMoonfinMkvSupport(
 }
 
 /**
- * Feeds ASS dialogue lines to the overlay renderer as they are extracted.
- * Same behavior as ass-media's AssSubtitleExtractorOutput, retyped to the
- * extractor above.
+ * Wraps every subtitle track so its ASS dialogue reaches the overlay renderer.
+ * Mirrors ass-media's AssSubtitleExtractorOutput, retyped to the extractor above.
  */
 @UnstableApi
 private class AssDialogueExtractorOutput(
     private val delegate: ExtractorOutput,
-    private val assHandler: AssHandler,
+    private val assDialogue: AssDialogueQueue,
     private val extractor: MoonfinMatroskaExtractor,
+    private val onAssDialogueLoaded: (() -> Unit)?,
 ) : ExtractorOutput by delegate {
     override fun track(id: Int, type: Int): TrackOutput {
         return if (type == C.TRACK_TYPE_TEXT) {
             // Whether the subtitle track is ASS is unknown at this point, so
             // every subtitle track gets wrapped.
-            AssDialogueTrackOutput(delegate.track(id, type), assHandler, extractor)
+            AssDialogueTrackOutput(
+                delegate.track(id, type), assDialogue, extractor, onAssDialogueLoaded,
+            )
         } else {
             delegate.track(id, type)
         }
@@ -254,24 +318,28 @@ private class AssDialogueExtractorOutput(
 
 /**
  * Reads the timing and dialogue out of each ASS sample for the overlay
- * renderer. Same behavior as ass-media's AssTrackOutput, retyped to the
- * extractor above.
+ * renderer. Parses like ass-media's AssTrackOutput, but queues the line
+ * rather than waiting for the libass lock.
  */
 @UnstableApi
 private class AssDialogueTrackOutput(
     private val delegate: TrackOutput,
-    private val assHandler: AssHandler,
+    private val assDialogue: AssDialogueQueue,
     private val extractor: MoonfinMatroskaExtractor,
+    private val onAssDialogueLoaded: (() -> Unit)?,
 ) : TrackOutput by delegate {
 
     private var isAss = false
 
     private var trackId: String? = null
 
+    private var epoch = 0
+
     override fun format(format: Format) {
         if (format.sampleMimeType == MimeTypes.TEXT_SSA || format.codecs == MimeTypes.TEXT_SSA) {
             isAss = true
             trackId = format.id
+            epoch = assDialogue.epoch
         }
         delegate.format(format)
     }
@@ -291,18 +359,16 @@ private class AssDialogueTrackOutput(
             val rawDuration = sample.data.decodeToString(endIndex, lineIndex - 1)
             val durationUs = parseTimecodeUs(rawDuration)
 
-            // ass_process_chunk grows the track's event array while the
-            // render thread walks it, so both sides take the AssHandler monitor.
-            synchronized(assHandler) {
-                assHandler.readTrackDialogue(
-                    trackId = trackId,
-                    start = timeUs / 1000,
-                    duration = durationUs / 1000,
-                    data = sample.data,
-                    offset = lineIndex,
-                    length = sample.limit() - lineIndex,
-                )
-            }
+            assDialogue.add(
+                epoch = epoch,
+                trackId = trackId,
+                startMs = timeUs / 1000,
+                durationMs = durationUs / 1000,
+                data = sample.data,
+                offset = lineIndex,
+                length = sample.limit() - lineIndex,
+            )
+            onAssDialogueLoaded?.invoke()
         }
         delegate.sampleMetadata(timeUs, flags, size, offset, cryptoData)
     }

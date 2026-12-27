@@ -9,21 +9,33 @@ import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:server_core/server_core.dart';
+import 'package:server_plex/server_plex.dart' show plexItemToJellyfin;
+import 'package:server_silo/server_silo.dart';
 
+import '../../auth/services/silo_token_storage.dart';
+import '../../auth/store/authentication_store.dart';
 import '../../data/repositories/seerr_repository.dart';
+import '../models/notification_history_item.dart';
 import 'seerr/seerr_discover_sliders.dart';
 import 'incomplete_recordings_service.dart';
+import 'recording_owners_service.dart';
+import 'moonbase_endpoint.dart';
 import 'server_messages_service.dart';
 import 'settings_stream_transport.dart';
 import 'storage_path_service.dart';
 import 'synced_fields.dart';
+import 'theme_store_service.dart';
 import '../../ui/widgets/navigation_layout.dart';
+import '../../preview/preview_mode.dart';
+import '../../preference/home_rows.dart';
 import '../../preference/home_section_config.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../../preference/preference_constants.dart' as prefs;
 import '../../preference/seerr_preferences.dart';
 import '../../preference/seerr_row_config.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/platform_detection.dart';
+import '../../util/signed_in_server_features.dart';
 
 enum _PluginAvailabilityStatus { available, unavailable, unknown }
 
@@ -53,6 +65,10 @@ class PluginSyncService extends ChangeNotifier {
 
   SeerrPreferences get _seerrPrefs => GetIt.instance<SeerrPreferences>();
 
+  /// Not seerrBlockNsfw. Older versions of this app store false under that
+  /// name whatever the viewer picked, and reading it would turn the filter off.
+  static const _seerrHideNsfwKey = 'seerrHideNsfw';
+
   /// Null when the app has not registered it yet, which is the case in tests
   /// that only exercise settings sync.
   ServerMessagesService? get _messages =>
@@ -65,6 +81,11 @@ class PluginSyncService extends ChangeNotifier {
       ? GetIt.instance<IncompleteRecordingsService>()
       : null;
 
+  RecordingOwnersService? get _recordingOwners =>
+      GetIt.instance.isRegistered<RecordingOwnersService>()
+      ? GetIt.instance<RecordingOwnersService>()
+      : null;
+
   bool _pluginAvailable = false;
   bool get pluginAvailable => _pluginAvailable;
 
@@ -73,13 +94,28 @@ class PluginSyncService extends ChangeNotifier {
 
   int _syncRetryCount = 0;
   Timer? _syncRetryTimer;
+  bool _lastPingNotFound = false;
 
   String? _seerrUrl;
   String? get seerrUrl => _seerrUrl;
   bool _seerrEnabled = false;
   bool get seerrEnabled => _seerrEnabled;
   bool get seerrAvailable =>
-      _pluginAvailable && _seerrEnabled && _prefs.get(UserPreferences.seerrEnabled);
+      (_siloRequestsAvailable || (_pluginAvailable && _seerrEnabled)) &&
+      _prefs.get(UserPreferences.seerrEnabled);
+
+  /// Silo's own requests, which the request screens use there in place of
+  /// Seerr. Set by [configureSeerr], and not tied to the plugin.
+  bool _siloRequestsAvailable = false;
+
+  /// Silo with requests off but issues on, where the Seerr entry opens the
+  /// Issues tab alone.
+  bool get seerrIssuesOnly =>
+      _siloIssuesOnly && _prefs.get(UserPreferences.seerrEnabled);
+  bool _siloIssuesOnly = false;
+
+  /// Whether the nav shows the Seerr entry: requests, or Silo's issues alone.
+  bool get seerrEntryAvailable => seerrAvailable || seerrIssuesOnly;
   bool _seerrInfoAvailable = false;
   bool get seerrInfoAvailable => _seerrInfoAvailable;
 
@@ -102,14 +138,103 @@ class PluginSyncService extends ChangeNotifier {
       _pluginAvailable && _tmdbPersonLinksSupported;
   bool _tmdbReviewsSupported = false;
   bool get tmdbReviewsAvailable => _pluginAvailable && _tmdbReviewsSupported;
+
+  /// Whether the plugin can fill in a title the server doesn't have with its
+  /// TMDB overview, score, logo and trailer.
+  bool _tmdbDetailsSupported = false;
+  bool get tmdbDetailsAvailable => _pluginAvailable && _tmdbDetailsSupported;
+
+  /// Whether the plugin serves the JustWatch and TMDB discover chart rows.
+  bool _discoverChartsSupported = false;
   bool _recommendationsSupported = false;
   bool get recommendationsSupported =>
       _pluginAvailable && _recommendationsSupported;
+  bool _smartSearchEnabled = false;
+  bool get smartSearchEnabled => _pluginAvailable && _smartSearchEnabled;
+
+  /// Whether this user can open the arr calendar. Off when no Sonarr or Radarr
+  /// is linked, or the admin kept the calendar to admins.
+  bool _calendarAvailable = false;
+  bool get calendarAvailable => _pluginAvailable && _calendarAvailable;
+
+  /// Whether the server can fill the external row [type] (IMDb, TMDB, MDBList
+  /// Watching Now, seasonal and the calendars), which decides both whether the
+  /// row picker offers it and whether Home draws it. Null for every other row.
+  /// [serverBuildsSeasonal] says whether the server makes its own seasonal row
+  /// (Silo), and it's only asked when the plugin can't fill that row.
+  bool? externalRowAvailable(
+    prefs.HomeSectionType type, {
+    bool Function()? serverBuildsSeasonal,
+  }) {
+    if (prefs.imdbChartSections.contains(type)) return _pluginAvailable;
+    if (prefs.externalCharts[type] case final chart?) {
+      if (!_pluginAvailable ||
+          (chart.needsDiscoverCharts && !_discoverChartsSupported)) {
+        return false;
+      }
+      return chart.usesMdblist
+          ? _mdblistAvailable ||
+                _prefs.get(UserPreferences.mdblistApiKey).trim().isNotEmpty
+          : _tmdbAvailable ||
+                _prefs.get(UserPreferences.tmdbApiKey).trim().isNotEmpty;
+    }
+    if (UserPreferences.isTmdbSectionType(type)) {
+      return _pluginAvailable &&
+          (_tmdbAvailable ||
+              _prefs.get(UserPreferences.tmdbApiKey).trim().isNotEmpty);
+    }
+    return switch (type) {
+      prefs.HomeSectionType.mdblistWatchingNow =>
+        _pluginAvailable &&
+            (_mdblistAvailable ||
+                _prefs.get(UserPreferences.mdblistApiKey).trim().isNotEmpty),
+      prefs.HomeSectionType.seasonal =>
+        _pluginAvailable || (serverBuildsSeasonal?.call() ?? false),
+      prefs.HomeSectionType.radarrCalendar ||
+      prefs.HomeSectionType.sonarrCalendar => calendarAvailable,
+      _ => null,
+    };
+  }
+  int _calendarDaysBack = 14;
+  int get calendarDaysBack => _calendarDaysBack;
+  int _calendarDaysAhead = 90;
+  int get calendarDaysAhead => _calendarDaysAhead;
+  bool _calendarReminders = false;
+  bool get calendarRemindersAvailable => _pluginAvailable && _calendarReminders;
+
+  /// Whether the plugin can read a title's Radarr/Sonarr queue, which says why
+  /// a download is stuck. Older plugins, and ones without Seerr set up, leave
+  /// it out.
+  bool _arrQueueAvailable = false;
+  bool get arrQueueAvailable => _pluginAvailable && _arrQueueAvailable;
 
   /// Whether the server will take an uploaded diagnostic report. An older
   /// plugin, or none at all, leaves it false.
   bool _clientLogSupported = false;
   bool get clientLogSupported => _pluginAvailable && _clientLogSupported;
+
+  /// Whether the plugin can deliver push, which is what starts Firebase on a
+  /// phone. Older plugins leave the flag out and all of them could push.
+  bool _pushSupported = false;
+  bool get pushSupported => _pluginAvailable && _pushSupported;
+
+  /// Whether the plugin keeps the newer notification choices, quiet hours and
+  /// a notification history. Older plugins and Silo don't.
+  bool _notificationCenter = false;
+  bool get notificationCenter => _pluginAvailable && _notificationCenter;
+
+  /// Whether Moonbase serves the avatar pack at `/Moonfin/Avatars`. Older
+  /// plugins and Moonbase for Plex leave the flag out.
+  bool _avatarsSupported = false;
+  bool get avatarsSupported => _pluginAvailable && _avatarsSupported;
+
+  /// Whether the Notifications screen does anything here. Older Jellyfin and
+  /// Emby plugins still take the original switches, but on Plex and Silo only
+  /// a Moonbase with the notification center does.
+  bool get notificationsOffered =>
+      notificationCenter ||
+      (_pluginAvailable &&
+          activeServerSupports((f) => f.supportsFullMoonfinPlugin));
   String? _activeThemeCacheServerId;
 
   final _seerrNotifications =
@@ -129,6 +254,7 @@ class PluginSyncService extends ChangeNotifier {
   int _settingsStreamReconnectAttempt = 0;
 
   bool _isSyncingFromServer = false;
+  final ThemeStoreService? _injectedThemeStore;
   Timer? _pushDebounceTimer;
   static const _pushDebounce = Duration(milliseconds: 1000);
 
@@ -140,8 +266,13 @@ class PluginSyncService extends ChangeNotifier {
   /// Set while sign-in is still working out what the server holds.
   bool _readingProfileOnSignIn = false;
 
-  PluginSyncService(this._prefs, this._store, {@visibleForTesting Dio? dio})
-    : _dio = dio ?? Dio(pluginRequestOptions()) {
+  PluginSyncService(
+    this._prefs,
+    this._store, {
+    @visibleForTesting Dio? dio,
+    @visibleForTesting ThemeStoreService? themeStore,
+  }) : _dio = dio ?? Dio(pluginRequestOptions()),
+       _injectedThemeStore = themeStore {
     // An injected Dio brings its own adapter, so only the one built here needs
     // the server interceptors.
     if (dio == null) {
@@ -186,19 +317,6 @@ class PluginSyncService extends ChangeNotifier {
   String _snapshotKey(MediaServerClient client, String profile) =>
       '${_serverSyncKey(client)}/$profile';
 
-  Map<String, String>? _authHeaders(MediaServerClient client) {
-    final token = client.accessToken;
-    if (token == null || token.isEmpty) return null;
-
-    return {
-      'Authorization': buildServerAuthorizationHeader(
-        scheme: 'MediaBrowser',
-        deviceInfo: client.deviceInfo,
-        accessToken: token,
-      ),
-    };
-  }
-
   dynamic _readValue(Map<String, dynamic> data, String key) {
     if (data.containsKey(key)) {
       return data[key];
@@ -224,12 +342,18 @@ class PluginSyncService extends ChangeNotifier {
     return value is String ? value : null;
   }
 
+  int? _readCount(Map<String, dynamic> data, String key) {
+    final value = _readValue(data, key);
+    return value is num && value >= 0 ? value.toInt() : null;
+  }
+
   void resetState({
     bool notify = true,
     bool stopStream = true,
     bool keepIncompleteRecordings = false,
   }) {
     _syncRetryTimer?.cancel();
+    _signInSettingsRead.clear();
     if (stopStream) {
       _stopSettingsStream();
     }
@@ -246,16 +370,37 @@ class PluginSyncService extends ChangeNotifier {
     _tmdbThumbsSupported = false;
     _tmdbPersonLinksSupported = false;
     _tmdbReviewsSupported = false;
+    _tmdbDetailsSupported = false;
+    _discoverChartsSupported = false;
     _recommendationsSupported = false;
+    _smartSearchEnabled = false;
+    _calendarAvailable = false;
+    _calendarDaysBack = 14;
+    _calendarDaysAhead = 90;
+    _calendarReminders = false;
+    _arrQueueAvailable = false;
     _clientLogSupported = false;
+    _pushSupported = false;
+    _notificationCenter = false;
+    _avatarsSupported = false;
     if (!keepIncompleteRecordings) _incompleteRecordings?.setSupported(false);
+    if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
     if (notify) {
+      _siloRequestsAvailable = false;
+      _siloIssuesOnly = false;
       _setLocalSeerrEnabled(false);
     }
     if (notify) {
       notifyListeners();
     }
+  }
+
+  /// The plugin's word on Seerr, which doesn't apply to Silo, whose requests
+  /// don't go through the plugin.
+  void _setPluginSeerrEnabled(MediaServerClient client, bool enabled) {
+    if (client.serverType == ServerType.silo) return;
+    _setLocalSeerrEnabled(enabled);
   }
 
   void _setLocalSeerrEnabled(bool enabled) {
@@ -281,10 +426,34 @@ class PluginSyncService extends ChangeNotifier {
       keepIncompleteRecordings: true,
     );
 
+    // A server that can't have the plugin has nothing to ping. Every caller
+    // then takes the path it takes for a server without the plugin: default
+    // home rows, no Seerr proxy, no plugin push enrollment. The messages flag
+    // is cleared too, since only a ping would otherwise reset it after a
+    // session on a server that had the plugin.
+    if (!client.features.supportsMoonfinPlugin) {
+      _stopSettingsStream();
+      _messages?.setSupported(false);
+      _recordingOwners?.setSupported(false);
+      _setPluginSeerrEnabled(client, false);
+      notifyListeners();
+      return _PluginAvailabilityStatus.unavailable;
+    }
+
     try {
       final pingResult = await _ping(client);
+      if (pingResult == null && moonbaseKnownMissing(client)) {
+        _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
+        _stopSettingsStream();
+        _messages?.setSupported(false);
+        _setPluginSeerrEnabled(client, false);
+        notifyListeners();
+        return _PluginAvailabilityStatus.unavailable;
+      }
       if (pingResult == null) {
         _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
         _stopSettingsStream();
         notifyListeners();
         return _PluginAvailabilityStatus.unknown;
@@ -293,8 +462,9 @@ class PluginSyncService extends ChangeNotifier {
       final installed = _readBool(pingResult, 'installed');
       if (installed != null && !installed) {
         _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
         _stopSettingsStream();
-        _setLocalSeerrEnabled(false);
+        _setPluginSeerrEnabled(client, false);
         notifyListeners();
         return _PluginAvailabilityStatus.unavailable;
       }
@@ -302,8 +472,9 @@ class PluginSyncService extends ChangeNotifier {
       final syncEnabled = _readBool(pingResult, 'settingsSyncEnabled');
       if (syncEnabled != null && !syncEnabled) {
         _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
         _stopSettingsStream();
-        _setLocalSeerrEnabled(false);
+        _setPluginSeerrEnabled(client, false);
         notifyListeners();
         return _PluginAvailabilityStatus.unavailable;
       }
@@ -320,19 +491,43 @@ class PluginSyncService extends ChangeNotifier {
           _readBool(pingResult, 'tmdbPersonLinksSupported') ?? false;
       _tmdbReviewsSupported =
           _readBool(pingResult, 'tmdbReviewsSupported') ?? false;
+      _tmdbDetailsSupported =
+          _readBool(pingResult, 'tmdbDetailsSupported') ?? false;
+      _discoverChartsSupported =
+          _readBool(pingResult, 'discoverChartsSupported') ?? false;
       _recommendationsSupported =
           _readBool(pingResult, 'recommendationsSupported') ?? false;
+      _smartSearchEnabled =
+          _readBool(pingResult, 'smartSearchEnabled') ?? false;
+      _calendarAvailable = _readBool(pingResult, 'calendarAvailable') ?? false;
+      _calendarDaysBack = _readCount(pingResult, 'calendarDaysBack') ?? 14;
+      _calendarDaysAhead = _readCount(pingResult, 'calendarDaysAhead') ?? 90;
+      _calendarReminders = _readBool(pingResult, 'calendarReminders') ?? false;
+      _arrQueueAvailable = _readBool(pingResult, 'arrQueueAvailable') ?? false;
+      _clientLogSupported = _readBool(pingResult, 'clientLogSupported') ?? false;
+      _pushSupported = _readBool(pingResult, 'pushSupported') ?? true;
+      _notificationCenter =
+          _readBool(pingResult, 'notificationCenter') ?? false;
+      _avatarsSupported = _readBool(pingResult, 'avatarsSupported') ?? false;
       // Older plugins leave this out, which reads as false and hides the button.
       _messages?.setSupported(
         _readBool(pingResult, 'messagesSupported') ?? false,
+        notifications: _notificationCenter,
       );
-      _clientLogSupported = _readBool(pingResult, 'clientLogSupported') ?? false;
       // The Emby port and older plugins leave this out, which hides the feature.
       _incompleteRecordings?.setSupported(
         _readBool(pingResult, 'incompleteRecordingsSupported') ?? false,
+        extended: _readBool(pingResult, 'extendedCompleteShowingsSupported') ?? false,
+      );
+      _recordingOwners?.setSupported(
+        _readBool(pingResult, 'recordingOwnersSupported') ?? false,
       );
 
-      final seerrConfig = await _fetchSeerrConfig(client);
+      // On Silo, requests are Silo's own (see configureSeerr), and Moonbase
+      // for Silo always reports its Seerr proxy off.
+      final seerrConfig = client.serverType == ServerType.silo
+          ? null
+          : await _fetchSeerrConfig(client);
       if (seerrConfig != null) {
         _seerrInfoAvailable = true;
         _seerrUrl = _readString(seerrConfig, 'url') ?? _seerrUrl;
@@ -342,7 +537,7 @@ class PluginSyncService extends ChangeNotifier {
         _seerrEnabled = enabled ?? _seerrEnabled;
 
         if (userEnabled != null) {
-          _setLocalSeerrEnabled(userEnabled);
+          _setPluginSeerrEnabled(client, userEnabled);
         }
 
         final variant = _readString(seerrConfig, 'variant');
@@ -355,7 +550,7 @@ class PluginSyncService extends ChangeNotifier {
           await _seerrPrefs.setMoonfinDisplayName(displayName);
         }
       } else {
-        _setLocalSeerrEnabled(_seerrEnabled);
+        _setPluginSeerrEnabled(client, _seerrEnabled);
       }
 
       notifyListeners();
@@ -371,11 +566,7 @@ class PluginSyncService extends ChangeNotifier {
     return status == _PluginAvailabilityStatus.available;
   }
 
-  String get _profileName {
-    if (PlatformDetection.isTV) return 'tv';
-    if (PlatformDetection.useMobileUi) return 'mobile';
-    return 'desktop';
-  }
+  String get _profileName => PlatformDetection.formFactor;
 
   String get currentDeviceProfile => _profileName;
 
@@ -386,6 +577,20 @@ class PluginSyncService extends ChangeNotifier {
     return supportedProfiles.contains(saved) ? saved : _profileName;
   }
 
+  /// Server and user pairs whose settings this launch has finished reading
+  /// at sign-in, or found there was nothing to read. Kept per user because
+  /// the initialized flag is per server: a second profile signing in on a
+  /// device that already synced the first one has its settings still on the
+  /// way.
+  final Set<String> _signInSettingsRead = {};
+
+  String _userSyncKey(MediaServerClient client, {String? serverId}) =>
+      '${_serverSyncKey(client, serverId: serverId)}/${client.userId ?? ''}';
+
+  /// Whether this sign-in's settings for [client]'s user have been read.
+  bool hasReadSignInSettings(MediaServerClient client, {String? serverId}) =>
+      _signInSettingsRead.contains(_userSyncKey(client, serverId: serverId));
+
   bool isSyncInitializedForServer(
     MediaServerClient client, {
     String? serverId,
@@ -394,6 +599,35 @@ class PluginSyncService extends ChangeNotifier {
       _serverSyncKey(client, serverId: serverId),
     );
     return _prefs.get(syncInitializedPref);
+  }
+
+  /// Whether the server answered its last plugin ping with 404, so sign-in has
+  /// no first sync worth holding Home for. The first sync itself still runs
+  /// whenever the plugin turns up.
+  bool isPluginKnownMissingForServer(
+    MediaServerClient client, {
+    String? serverId,
+  }) => _prefs.get(
+    UserPreferences.pluginMissingOnServer(
+      _serverSyncKey(client, serverId: serverId),
+    ),
+  );
+
+  /// A ping that got no answer at all says nothing either way, so it leaves
+  /// the mark as it was.
+  Future<void> _notePluginMissing(
+    MediaServerClient client,
+    String? serverId,
+    _PluginAvailabilityStatus availability,
+  ) async {
+    final pref = UserPreferences.pluginMissingOnServer(
+      _serverSyncKey(client, serverId: serverId),
+    );
+    if (availability == _PluginAvailabilityStatus.available) {
+      if (_prefs.get(pref)) await _prefs.set(pref, false);
+    } else if (_lastPingNotFound && !_prefs.get(pref)) {
+      await _prefs.set(pref, true);
+    }
   }
 
   /// Picking the device's own profile goes back to following it.
@@ -419,17 +653,22 @@ class PluginSyncService extends ChangeNotifier {
 
   // Retries the plugin check a few times after login so a slow cellular link has
   // time to come up.
-  void _scheduleSyncRetry(MediaServerClient client, {String? serverId}) {
-    if (_syncRetryCount >= 3) return;
+  /// False once the retries are used up.
+  bool _scheduleSyncRetry(MediaServerClient client, {String? serverId}) {
+    if (_syncRetryCount >= 3) return false;
     _syncRetryCount++;
     _syncRetryTimer?.cancel();
     _syncRetryTimer = Timer(const Duration(seconds: 5), () {
       syncOnLogin(client, serverId: serverId);
     });
+    return true;
   }
 
   Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) async {
     _readingProfileOnSignIn = true;
+    final userKey = _userSyncKey(client, serverId: serverId);
+    _signInSettingsRead.remove(userKey);
+    var retrying = false;
     try {
       _activeThemeCacheServerId = serverId;
       await _hydrateCachedThemes(client, serverId: serverId);
@@ -438,6 +677,7 @@ class PluginSyncService extends ChangeNotifier {
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
+      await _notePluginMissing(client, serverId, availability);
 
       // Reads the cache first, so messages are there even with no connection.
       await _messages?.refresh(client, serverId: serverId);
@@ -447,33 +687,42 @@ class PluginSyncService extends ChangeNotifier {
             _serverSyncKey(client, serverId: serverId),
           );
       if (_prefs.get(syncInitializedPref)) {
-        if (_prefs.get(UserPreferences.pluginSyncEnabled) &&
-            availability == _PluginAvailabilityStatus.available) {
+        final syncEnabled = _prefs.get(UserPreferences.pluginSyncEnabled);
+        if (availability == _PluginAvailabilityStatus.available) {
+          // Themes and the stream run with sync off too. Only the settings
+          // wait on the sync switch.
           await _refreshCustomThemes(client, serverId: serverId);
 
-          final profile = syncProfile;
-          final resolved = await _fetchResolvedProfile(client, profile);
-          if (resolved != null) {
-            await _applyServerSettings(client, profile, resolved);
+          if (syncEnabled) {
+            final profile = syncProfile;
+            final resolved = await _fetchResolvedProfile(client, profile);
+            if (resolved != null) {
+              await _applyServerSettings(client, profile, resolved);
+            }
           }
 
           unawaited(_startSettingsStream(client));
         }
+        if (!syncEnabled ||
+            availability == _PluginAvailabilityStatus.unavailable) {
+          await _carryTvDownloadOptIn(client);
+        }
 
         if (availability == _PluginAvailabilityStatus.unknown) {
-          _scheduleSyncRetry(client, serverId: serverId);
+          retrying = _scheduleSyncRetry(client, serverId: serverId);
         }
         return;
       }
 
       if (availability == _PluginAvailabilityStatus.unknown) {
-        _scheduleSyncRetry(client, serverId: serverId);
+        retrying = _scheduleSyncRetry(client, serverId: serverId);
         return;
       }
 
       if (availability != _PluginAvailabilityStatus.available) {
         await _prefs.set(syncInitializedPref, true);
         await _applyFallbackHomeRows();
+        await _carryTvDownloadOptIn(client);
         return;
       }
 
@@ -494,6 +743,8 @@ class PluginSyncService extends ChangeNotifier {
       resetState();
     } finally {
       _readingProfileOnSignIn = false;
+      // A retry reads them later, so the wait isn't over yet.
+      if (!retrying) _signInSettingsRead.add(userKey);
     }
   }
 
@@ -538,8 +789,7 @@ class PluginSyncService extends ChangeNotifier {
           return;
         }
 
-        if (!_pluginAvailable ||
-            !_prefs.get(UserPreferences.pluginSyncEnabled)) {
+        if (!_pluginAvailable) {
           return;
         }
 
@@ -601,17 +851,32 @@ class PluginSyncService extends ChangeNotifier {
       final route = _eventValue(parsed, 'route');
       final kind = _eventValue(parsed, 'kind');
       final requestIdRaw = _eventValue(parsed, 'requestId');
-      // A summary of several library additions has no single page to open,
-      // so an empty route still comes through.
-      _seerrNotifications.add(
-        SeerrNotificationEvent(
-          title: title is String ? title : '',
-          body: body is String ? body : '',
-          route: route is String ? route.trim() : '',
-          requestId: requestIdRaw is String ? requestIdRaw : null,
-          isRequest: kind == 'request',
-        ),
+      final category = _eventValue(parsed, 'category');
+      final id = _eventValue(parsed, 'id');
+      final event = SeerrNotificationEvent(
+        title: title is String ? title : '',
+        body: body is String ? body : '',
+        // A summary of several library additions has no single page to open,
+        // so an empty route still comes through.
+        route: route is String ? route.trim() : '',
+        requestId: requestIdRaw is String ? requestIdRaw : null,
+        isRequest: kind == 'request',
+        category: category is String ? category : null,
       );
+      // Only a plugin that keeps a history gives the alert an id.
+      if (id is String && id.isNotEmpty) {
+        _messages?.noteNotification(
+          NotificationHistoryItem(
+            id: id,
+            category: event.category ?? '',
+            title: event.title,
+            body: event.body,
+            route: event.route,
+            createdAt: DateTime.now(),
+          ),
+        );
+      }
+      _seerrNotifications.add(event);
       return;
     }
 
@@ -621,18 +886,7 @@ class PluginSyncService extends ChangeNotifier {
       return;
     }
 
-    if (type != 'settingsUpdated') {
-      return;
-    }
-
-    final profile = syncProfile;
-    final resolved = await _fetchResolvedProfile(client, profile);
-    if (resolved == null) {
-      return;
-    }
-
-    await _applyServerSettings(client, profile, resolved);
-    notifyListeners();
+    if (type == 'settingsUpdated') await pullLatestSettings(client);
   }
 
   /// Sign-in leaves this running rather than waiting on it. The server can
@@ -640,19 +894,23 @@ class PluginSyncService extends ChangeNotifier {
   /// on its own.
   Future<void> _startSettingsStream(MediaServerClient client) async {
     // Emby servers have no SSE endpoint, so plugin events arrive over the
-    // session websocket instead. Don't loop on 501 reconnects here.
-    if (client.serverType == ServerType.emby) {
+    // session websocket instead. Moonbase for Silo can't stream, so settings
+    // arrive at sign-in and on a manual sync. Don't loop on 501 reconnects
+    // here.
+    if (!client.features.supportsPluginSettingsStream) return;
+    if (PreviewMode.active) return;
+
+    // This runs with sync off too, since the stream also carries theme
+    // changes. The dispatcher skips settings while sync is off.
+    if (!_pluginAvailable) {
       return;
     }
 
-    if (!_pluginAvailable || !_prefs.get(UserPreferences.pluginSyncEnabled)) {
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) {
       return;
     }
-
-    final headers = _authHeaders(client);
-    if (headers == null) {
-      return;
-    }
+    final headers = ep.headers;
 
     _stopSettingsStream();
 
@@ -662,7 +920,7 @@ class PluginSyncService extends ChangeNotifier {
     try {
       final body = await openSettingsStream(
         _dio,
-        '${client.baseUrl}/Moonfin/Settings/Stream',
+        '${ep.base}/Moonfin/Settings/Stream',
         headers: headers,
         cancelToken: cancelToken,
       ).timeout(_settingsStreamIdleTimeout);
@@ -724,6 +982,27 @@ class PluginSyncService extends ChangeNotifier {
     if (token == null || token.isEmpty) return false;
 
     final seerrRepo = await GetIt.instance.getAsync<SeerrRepository>();
+
+    // Silo's requests need no plugin and no Seerr sign-in: the Silo session
+    // is enough.
+    if (client.serverType == ServerType.silo) {
+      final wasAvailable = _siloRequestsAvailable;
+      await seerrRepo.ensureInitialized(force: true);
+      _siloRequestsAvailable = seerrRepo.isAvailable;
+      _siloIssuesOnly = seerrRepo.siloIssuesOnly;
+      if (_siloRequestsAvailable || _siloIssuesOnly) {
+        // These are Silo's own requests, so the screens call them that
+        // rather than Seerr.
+        await _seerrPrefs.setMoonfinDisplayName(
+          currentAppLocalizations().seerrRequestsTitle,
+        );
+        await _enableSeerrOnceSignedIn(client);
+      }
+      notifyListeners();
+      return _siloRequestsAvailable && !wasAvailable;
+    }
+    _siloRequestsAvailable = false;
+    _siloIssuesOnly = false;
 
     // A session the plugin kept from an earlier sign in is already live, and
     // the home loads its rows with it. Signing in again would swap the Seerr
@@ -799,6 +1078,7 @@ class PluginSyncService extends ChangeNotifier {
     required String profile,
     bool force = false,
   }) async {
+    if (PreviewMode.active) return;
     if (!_pluginAvailable) return;
     if (!_prefs.get(UserPreferences.pluginSyncEnabled)) return;
 
@@ -806,8 +1086,9 @@ class PluginSyncService extends ChangeNotifier {
 
     try {
       final payloadProfile = _buildProfileFromLocal();
-      final headers = _authHeaders(client);
-      if (headers == null) return;
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return;
+      final headers = ep.headers;
 
       // Pushing a payload the server already has makes the plugin broadcast a
       // settingsUpdated event straight back at this device, and the resulting
@@ -819,7 +1100,7 @@ class PluginSyncService extends ChangeNotifier {
       }
 
       await _dio.post(
-        '${client.baseUrl}/Moonfin/Settings/Profile/$profile',
+        '${ep.base}/Moonfin/Settings/Profile/$profile',
         data: {'profile': payloadProfile, 'clientId': 'moonfin-flutter'},
         options: Options(
           headers: {...headers, 'Content-Type': 'application/json'},
@@ -830,31 +1111,146 @@ class PluginSyncService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> pushNotificationPrefs(MediaServerClient client) async {
-    if (!_pluginAvailable) {
+  /// Sends the notification choices named in [changed], plus any earlier
+  /// change that never reached the server.
+  Future<void> pushNotificationPrefs(
+    MediaServerClient client, {
+    Set<String> changed = const {},
+  }) async {
+    if (PreviewMode.active) return;
+    // Cleared once the server has them, so a change that never got there goes
+    // up at the next sign-in instead of being replaced by the server's copy.
+    final dirty = {..._seerrPrefs.dirtyNotificationPrefs, ...changed};
+    await _seerrPrefs.setDirtyNotificationPrefs(dirty);
+    if (!_pluginAvailable ||
+        !(serverHasMoonfinPlugin(client) || notificationCenter)) {
       debugPrint('PluginSync: skip pushNotificationPrefs, plugin unavailable');
       return;
     }
 
     try {
-      final headers = _authHeaders(client);
-      if (headers == null) {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) {
         debugPrint('PluginSync: skip pushNotificationPrefs, no auth headers');
         return;
       }
+      final headers = ep.headers;
 
       await _dio.post(
-        '${client.baseUrl}/Moonfin/Notifications/Prefs',
-        data: {
-          'notifyOnNewRequests': _seerrPrefs.notifyOnNewRequests,
-          'notifyOnLibraryAdded': _seerrPrefs.notifyOnLibraryAdded,
-          'notifyOnIssues': _seerrPrefs.notifyOnIssues,
-          'notifyOnNewMedia': _seerrPrefs.notifyOnNewMedia,
-        },
+        '${ep.base}/Moonfin/Notifications/Prefs',
+        data: notificationPrefsPayload(
+          _seerrPrefs,
+          _prefs,
+          dirty,
+          notificationCenter: notificationCenter,
+        ),
         options: Options(
           headers: {...headers, 'Content-Type': 'application/json'},
         ),
       );
+      await _seerrPrefs.setDirtyNotificationPrefs(
+        _seerrPrefs.dirtyNotificationPrefs.difference(dirty),
+      );
+    } catch (_) {}
+  }
+
+  /// The body for a prefs POST. A plugin without [notificationCenter] reads a
+  /// missing choice as off, so it always gets the original four. A newer one
+  /// gets only [dirty], plus the clock offset its quiet hours need.
+  @visibleForTesting
+  static Map<String, dynamic> notificationPrefsPayload(
+    SeerrPreferences seerr,
+    UserPreferences prefs,
+    Set<String> dirty, {
+    required bool notificationCenter,
+  }) {
+    final all = <String, Object>{
+      'notifyOnNewRequests': seerr.notifyOnNewRequests,
+      'notifyOnLibraryAdded': seerr.notifyOnLibraryAdded,
+      'notifyOnIssues': seerr.notifyOnIssues,
+      'notifyOnNewMedia': seerr.notifyOnNewMedia,
+    };
+    if (!notificationCenter) return all;
+    all.addAll({
+      'notifyOnRecordings': prefs.get(seerr.notifyOnRecordingsPref),
+      'newMediaScope': prefs.get(seerr.newMediaScopePref).name,
+      'newMediaLibraryIds': prefs
+          .get(seerr.newMediaLibraryIdsPref)
+          .split(',')
+          .where((id) => id.isNotEmpty)
+          .toList(),
+      'quietHoursEnabled': prefs.get(seerr.quietHoursEnabledPref),
+      'quietHoursStart': prefs.get(seerr.quietHoursStartPref),
+      'quietHoursEnd': prefs.get(seerr.quietHoursEndPref),
+    });
+    return {
+      for (final key in dirty)
+        if (all.containsKey(key)) key: all[key]!,
+      // The offset is read when it's sent, so quiet hours can run an hour off
+      // after a daylight saving change until the app next signs in.
+      'utcOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
+    };
+  }
+
+  /// Takes the notification choices the server keeps for this user, so a new
+  /// install shows them instead of pushing its defaults over them.
+  Future<void> syncNotificationPrefs(MediaServerClient client) async {
+    if (_seerrPrefs.dirtyNotificationPrefs.isNotEmpty) {
+      return pushNotificationPrefs(client);
+    }
+    if (!_pluginAvailable ||
+        !(serverHasMoonfinPlugin(client) || notificationCenter)) {
+      return;
+    }
+
+    try {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return;
+      final response = await _dio.get(
+        '${ep.base}/Moonfin/Notifications/Prefs',
+        options: Options(headers: ep.headers),
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) return;
+      for (final (key, save) in <(String, Future<void> Function(bool))>[
+        ('notifyOnNewRequests', _seerrPrefs.setNotifyOnNewRequests),
+        ('notifyOnLibraryAdded', _seerrPrefs.setNotifyOnLibraryAdded),
+        ('notifyOnIssues', _seerrPrefs.setNotifyOnIssues),
+        ('notifyOnNewMedia', _seerrPrefs.setNotifyOnNewMedia),
+      ]) {
+        final value = _readBool(data, key);
+        if (value != null) await save(value);
+      }
+      if (!notificationCenter) return;
+      final recordings = _readBool(data, 'notifyOnRecordings');
+      if (recordings != null) {
+        await _prefs.set(_seerrPrefs.notifyOnRecordingsPref, recordings);
+      }
+      final scope = _readString(data, 'newMediaScope');
+      final scopes = NewMediaScope.values.where((v) => v.name == scope);
+      if (scopes.isNotEmpty) {
+        await _prefs.set(_seerrPrefs.newMediaScopePref, scopes.first);
+      }
+      final libraries = _readValue(data, 'newMediaLibraryIds');
+      if (libraries is List) {
+        await _prefs.set(
+          _seerrPrefs.newMediaLibraryIdsPref,
+          libraries.whereType<String>().join(','),
+        );
+      }
+      final quiet = _readBool(data, 'quietHoursEnabled');
+      if (quiet != null) {
+        await _prefs.set(_seerrPrefs.quietHoursEnabledPref, quiet);
+      }
+      for (final (key, pref) in [
+        ('quietHoursStart', _seerrPrefs.quietHoursStartPref),
+        ('quietHoursEnd', _seerrPrefs.quietHoursEndPref),
+      ]) {
+        final value = _readString(data, key);
+        if (value != null && value.isNotEmpty) await _prefs.set(pref, value);
+      }
+      // Sends nothing but the clock offset, so quiet hours follow this device.
+      await pushNotificationPrefs(client);
     } catch (_) {}
   }
 
@@ -867,20 +1263,21 @@ class PluginSyncService extends ChangeNotifier {
     required String platform,
     required String deviceId,
   }) async {
-    if (!_pluginAvailable) {
+    if (!_pluginAvailable || !client.features.supportsPushNotifications) {
       debugPrint('PluginSync: skip registerPushDevice, plugin unavailable');
       return false;
     }
 
     try {
-      final headers = _authHeaders(client);
-      if (headers == null) {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) {
         debugPrint('PluginSync: skip registerPushDevice, no auth headers');
         return false;
       }
+      final headers = ep.headers;
 
       await _dio.post(
-        '${client.baseUrl}/Moonfin/Notifications/Register',
+        '${ep.base}/Moonfin/Notifications/Register',
         data: {
           'token': token,
           'platform': platform,
@@ -900,14 +1297,17 @@ class PluginSyncService extends ChangeNotifier {
     MediaServerClient client, {
     required String deviceId,
   }) async {
-    if (!_pluginAvailable) return;
+    if (!_pluginAvailable || !client.features.supportsPushNotifications) {
+      return;
+    }
 
     try {
-      final headers = _authHeaders(client);
-      if (headers == null) return;
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return;
+      final headers = ep.headers;
 
       await _dio.delete(
-        '${client.baseUrl}/Moonfin/Notifications/Register',
+        '${ep.base}/Moonfin/Notifications/Register',
         data: {'deviceId': deviceId},
         options: Options(
           headers: {...headers, 'Content-Type': 'application/json'},
@@ -915,6 +1315,57 @@ class PluginSyncService extends ChangeNotifier {
       );
     } catch (_) {}
   }
+
+  /// Asks the plugin to send the signed-in user a test notification, in-app and
+  /// as a push.
+  Future<
+    ({
+      bool success,
+      bool pushEnabled,
+      int devicesCount,
+      List<({bool ok, bool dead})>? devices,
+    })?
+  >
+  sendTestNotification(MediaServerClient client) async {
+    if (!_pluginAvailable || !client.features.supportsPushNotifications) {
+      return null;
+    }
+
+    try {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return null;
+      final response = await _dio.post(
+        '${ep.base}/Moonfin/Notifications/Test',
+        options: Options(headers: ep.headers),
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        return (
+          success: data['success'] == true,
+          pushEnabled: data['pushEnabled'] == true,
+          devicesCount: data['devicesCount'] is int
+              ? data['devicesCount'] as int
+              : 0,
+          // Older plugins don't wait for delivery, so they send no results.
+          devices: data['devices'] is List
+              ? [
+                  for (final d in (data['devices'] as List).whereType<Map>())
+                    (ok: d['ok'] == true, dead: d['dead'] == true),
+                ]
+              : null,
+        );
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Whether a collection's custom order can be read and saved for
+  /// [client]'s server: through the plugin, or on Silo through its own
+  /// personal collection order.
+  bool collectionOrderSupported(MediaServerClient client) =>
+      _pluginAvailable || siloClientOf(client) != null;
 
   /// Pass `requireAvailable: false` from callers that run before the plugin
   /// ping has resolved, such as the home rows. The request is then attempted
@@ -924,13 +1375,16 @@ class PluginSyncService extends ChangeNotifier {
     String collectionId, {
     bool requireAvailable = true,
   }) async {
+    final silo = siloClientOf(client);
+    if (silo != null) return _siloCollectionOrder(silo, collectionId);
     if (requireAvailable && !_pluginAvailable) return null;
-    final headers = _authHeaders(client);
-    if (headers == null) return null;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
 
     try {
       final response = await _dio.get(
-        '${client.baseUrl}/Moonfin/Collections/$collectionId/Order',
+        '${ep.base}/Moonfin/Collections/$collectionId/Order',
         options: Options(headers: headers),
       );
       if (response.statusCode == 200 && response.data is List) {
@@ -940,18 +1394,63 @@ class PluginSyncService extends ChangeNotifier {
     return null;
   }
 
+  /// A Silo personal collection's own manual order. Silo keeps it, so it
+  /// needs no plugin. Null for a collection Silo doesn't let this profile
+  /// order (a library collection, or another profile's).
+  Future<List<String>?> _siloCollectionOrder(
+    SiloMediaServerClient silo,
+    String collectionId,
+  ) async {
+    try {
+      final response = await silo.dio.get<dynamic>(
+        '/api/v2/collections/${Uri.encodeComponent(collectionId)}/items/order',
+      );
+      final ids = (response.data as Map?)?['ordered_ids'];
+      return ids is List ? [for (final id in ids) '$id'] : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Replaces a Silo personal collection's manual order. Silo takes it only
+  /// against the order's current ETag, so that is read first.
+  Future<bool> _saveSiloCollectionOrder(
+    SiloMediaServerClient silo,
+    String collectionId,
+    List<String> itemIds,
+  ) async {
+    final path =
+        '/api/v2/collections/${Uri.encodeComponent(collectionId)}/items/order';
+    try {
+      final current = await silo.dio.get<dynamic>(path);
+      final etag = current.headers.value('etag');
+      if (etag == null) return false;
+      await silo.dio.put<dynamic>(
+        path,
+        data: {'ordered_ids': itemIds},
+        options: Options(headers: {'If-Match': etag}),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> saveCustomCollectionOrder(
     MediaServerClient client,
     String collectionId,
     List<String> itemIds,
   ) async {
+    final silo = siloClientOf(client);
+    if (silo != null) return _saveSiloCollectionOrder(silo, collectionId, itemIds);
     if (!_pluginAvailable) return false;
-    final headers = _authHeaders(client);
-    if (headers == null) return false;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return false;
+    final headers = ep.headers;
 
     try {
       final response = await _dio.post(
-        '${client.baseUrl}/Moonfin/Collections/$collectionId/Order',
+        '${ep.base}/Moonfin/Collections/$collectionId/Order',
         data: itemIds,
         options: Options(
           headers: {...headers, 'Content-Type': 'application/json'},
@@ -960,6 +1459,31 @@ class PluginSyncService extends ChangeNotifier {
       return response.statusCode == 200 || response.statusCode == 204;
     } catch (_) {}
     return false;
+  }
+
+  /// Takes in what other devices changed. A change that never reached the
+  /// server goes out first, and while it can't, nothing is pulled over it.
+  Future<void> pullLatestSettings(MediaServerClient client) async {
+    if (PreviewMode.active || _readingProfileOnSignIn || !_pluginAvailable) {
+      return;
+    }
+    if (!_prefs.get(UserPreferences.pluginSyncEnabled)) return;
+
+    final profile = syncProfile;
+    if (_hasUnsentSettings(client, profile)) {
+      _pushDebounceTimer?.cancel();
+      await pushSettings(client);
+    }
+    final resolved = await _fetchResolvedProfile(client, profile);
+    // Checked after the read, so a change made while it ran is kept too.
+    if (resolved == null || _hasUnsentSettings(client, profile)) return;
+    await _applyServerSettings(client, profile, resolved);
+    notifyListeners();
+  }
+
+  bool _hasUnsentSettings(MediaServerClient client, String profile) {
+    final synced = _lastSyncedProfileJson[_snapshotKey(client, profile)];
+    return synced != null && synced != jsonEncode(_buildProfileFromLocal());
   }
 
   Future<bool> pullSettingsForProfile(
@@ -997,8 +1521,9 @@ class PluginSyncService extends ChangeNotifier {
     if (!_prefs.get(UserPreferences.pluginSyncEnabled)) return false;
     if (!supportedProfiles.contains(profile)) return false;
 
-    final headers = _authHeaders(client);
-    if (headers == null) return false;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return false;
+    final headers = ep.headers;
 
     // A push queued by an earlier edit would put the old settings back moments
     // after the delete, so drop it before anything is removed.
@@ -1007,8 +1532,8 @@ class PluginSyncService extends ChangeNotifier {
     try {
       await _dio.delete(
         profile == 'global'
-            ? '${client.baseUrl}/Moonfin/Settings'
-            : '${client.baseUrl}/Moonfin/Settings/Profile/$profile',
+            ? '${ep.base}/Moonfin/Settings'
+            : '${ep.base}/Moonfin/Settings/Profile/$profile',
         options: Options(headers: headers),
       );
     } catch (_) {
@@ -1066,12 +1591,15 @@ class PluginSyncService extends ChangeNotifier {
       UserPreferences.mediaBarEnabled,
       UserPreferences.mediaBarContentType,
       UserPreferences.enabledRatings,
+      UserPreferences.homeRowsEnabledRatings,
+      UserPreferences.mediaBarEnabledRatings,
       UserPreferences.homeSectionsJson,
     ]) {
       await _prefs.removePreference(pref);
     }
 
     await _seerrPrefs.setRowsConfig(SeerrRowConfig.defaults());
+    await _seerrPrefs.setBlockNsfw(true);
 
     // The nav chrome takes its position from this notifier rather than from
     // the store, so it would sit in the old spot until the next launch.
@@ -1082,16 +1610,26 @@ class PluginSyncService extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> _ping(MediaServerClient client) async {
-    final headers = _authHeaders(client);
-    if (headers == null) return null;
+    _lastPingNotFound = false;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
 
     try {
       final response = await _dio.get(
-        '${client.baseUrl}/Moonfin/Ping',
+        '${ep.base}/Moonfin/Ping',
         options: Options(headers: headers),
       );
       if (response.data is Map<String, dynamic>) {
         return response.data as Map<String, dynamic>;
+      }
+    } on DioException catch (e) {
+      // On Silo a 404 can mean Moonbase was removed or reinstalled under a
+      // new installation id, so look it up again next time.
+      if (e.response?.statusCode == 404) {
+        forgetMoonbaseEndpoint(client);
+        _lastPingNotFound = client.serverType == ServerType.jellyfin ||
+            client.serverType == ServerType.emby;
       }
     } catch (_) {}
     return null;
@@ -1100,12 +1638,13 @@ class PluginSyncService extends ChangeNotifier {
   Future<Map<String, dynamic>?> _fetchSeerrConfig(
     MediaServerClient client,
   ) async {
-    final headers = _authHeaders(client);
-    if (headers == null) return null;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
 
     try {
       final response = await _dio.get(
-        '${client.baseUrl}/Moonfin/Seerr/Config',
+        '${ep.base}/Moonfin/Seerr/Config',
         options: Options(headers: headers),
       );
       if (response.data is Map<String, dynamic>) {
@@ -1119,12 +1658,13 @@ class PluginSyncService extends ChangeNotifier {
     MediaServerClient client,
     String profile,
   ) async {
-    final headers = _authHeaders(client);
-    if (headers == null) return null;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
 
     try {
       final response = await _dio.get(
-        '${client.baseUrl}/Moonfin/Settings/Resolved/$profile',
+        '${ep.base}/Moonfin/Settings/Resolved/$profile',
         options: Options(headers: headers),
       );
       if (response.data is Map<String, dynamic>) {
@@ -1139,23 +1679,34 @@ class PluginSyncService extends ChangeNotifier {
     String itemId, {
     int limit = 100,
   }) async {
-    final headers = _authHeaders(client);
-    if (headers == null) return null;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
 
     try {
       // Moonbase needs the user to work out which libraries the caller may see, and it
       // answers with nothing at all when it can't resolve one.
       final userId = client.userId;
       final response = await _dio.get(
-        '${client.baseUrl}/Moonfin/Items/$itemId/Similar',
+        '${ep.base}/Moonfin/Items/$itemId/Similar',
         queryParameters: {
           'limit': limit,
           if (userId != null && userId.isNotEmpty) 'userId': userId,
         },
         options: Options(headers: headers),
       );
-      if (response.data is Map<String, dynamic>) {
-        return response.data as Map<String, dynamic>;
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        if (client.serverType != ServerType.plex) return data;
+        // Moonbase for Plex answers with Plex's own metadata.
+        return {
+          ...data,
+          'Items': [
+            for (final raw
+                in (data['Items'] as List? ?? const []).whereType<Map>())
+              plexItemToJellyfin(raw.cast<String, dynamic>()),
+          ],
+        };
       }
     } catch (e) {
       debugPrint('[PluginSyncService] fetchSimilarItems failed: $e');
@@ -1163,24 +1714,61 @@ class PluginSyncService extends ChangeNotifier {
     return null;
   }
 
-  /// The seasonal Home row Moonbase built for this user. [country] is the
-  /// viewer's two letter code, ZZ for "other", or null to let the server fall
-  /// back to its own.
-  Future<Map<String, dynamic>?> fetchSeasonalRow(
-    MediaServerClient client, {
-    String? country,
+  /// Moonbase's natural-language search. Null when the admin has it off or
+  /// the plugin is older, both of which answer 404.
+  Future<Map<String, dynamic>?> fetchSmartSearch(
+    MediaServerClient client,
+    String query, {
+    int limit = 20,
   }) async {
-    final headers = _authHeaders(client);
-    if (headers == null) return null;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
 
     try {
       final response = await _dio.get(
-        '${client.baseUrl}/Moonfin/Seasonal/Row',
-        queryParameters: {'country': ?country},
-        options: Options(headers: headers),
+        '${ep.base}/Moonfin/SmartSearch',
+        queryParameters: {'query': query, 'limit': limit},
+        options: Options(headers: ep.headers),
       );
       if (response.data is Map<String, dynamic>) {
         return response.data as Map<String, dynamic>;
+      }
+    } catch (e) {
+      debugPrint('[PluginSyncService] fetchSmartSearch failed: $e');
+    }
+    return null;
+  }
+
+  /// The seasonal Home row Moonbase built for this user. [country] is the
+  /// viewer's two letter code, ZZ for "other", or null to let the server fall
+  /// back to its own. [allYear] asks for a row outside the holiday dates too.
+  Future<Map<String, dynamic>?> fetchSeasonalRow(
+    MediaServerClient client, {
+    String? country,
+    bool allYear = false,
+  }) async {
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
+
+    try {
+      final response = await _dio.get(
+        '${ep.base}/Moonfin/Seasonal/Row',
+        queryParameters: {'country': ?country, if (allYear) 'allYear': true},
+        options: Options(headers: headers),
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        if (client.serverType != ServerType.plex) return data;
+        // Moonbase for Plex answers with Plex's own metadata.
+        return {
+          ...data,
+          'items': [
+            for (final raw
+                in (data['items'] as List? ?? const []).whereType<Map>())
+              plexItemToJellyfin(raw.cast<String, dynamic>()),
+          ],
+        };
       }
     } catch (e) {
       debugPrint('[PluginSyncService] fetchSeasonalRow failed: $e');
@@ -1189,12 +1777,14 @@ class PluginSyncService extends ChangeNotifier {
   }
 
   Future<dynamic> _fetchThemesPayload(MediaServerClient client) async {
-    final headers = _authHeaders(client);
-    if (headers == null) return null;
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
 
     try {
       final response = await _dio.get(
-        '${client.baseUrl}/Moonfin/Themes',
+        '${ep.base}/Moonfin/Themes',
+        queryParameters: const {'schemaVersion': 2},
         options: Options(headers: headers),
       );
       return response.data;
@@ -1251,7 +1841,24 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
-  Future<List<ThemeSpec>> _loadCachedCustomThemes(
+  /// Registers the cached custom themes of [serverId] before the first frame,
+  /// so a server custom theme draws from launch instead of the built-in theme
+  /// until the sign-in sync reads the same cache. The sync replaces them with
+  /// the server's current list as before.
+  static Future<void> hydrateCachedThemesForStartup(String serverId) async {
+    final id = serverId.trim();
+    if (id.isEmpty) return;
+    try {
+      final baseDirectory = await GetIt.instance<StoragePathService>()
+          .getThemeCacheDir();
+      final specs = await _loadCachedCustomThemes(
+        Directory('${baseDirectory.path}/$id'),
+      );
+      if (specs.isNotEmpty) ThemeRegistry.replaceCustomThemes(specs);
+    } catch (_) {}
+  }
+
+  static Future<List<ThemeSpec>> _loadCachedCustomThemes(
     Directory cacheDirectory,
   ) async {
     final specs = <ThemeSpec>[];
@@ -1298,7 +1905,7 @@ class PluginSyncService extends ChangeNotifier {
       desiredFileNames.add(fileName);
 
       final file = File('${cacheDirectory.path}/$fileName');
-      final json = encoder.convert(spec.toJson());
+      final json = encoder.convert(spec.toStoredJson());
       await file.writeAsString(json);
     }
 
@@ -1318,16 +1925,31 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
-  void _clearMissingCustomThemeSelection() {
-    final customThemeId = _prefs.get(UserPreferences.customThemeId);
-    if (customThemeId.isNotEmpty &&
-        !ThemeRegistry.availableThemes.containsKey(customThemeId)) {
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.customThemeId),
-        '',
-      );
-      _prefs.notifyPreferenceChanged();
+  /// Ids already looked up in the catalog this session.
+  final Set<String> _catalogThemeLookups = {};
+
+  /// A picked theme this device doesn't have, such as a store theme saved on
+  /// another device, is looked up in the catalog by id. The choice itself is
+  /// never cleared, so the built-in [UserPreferences.visualTheme] draws until
+  /// the theme turns up.
+  void _findMissingCustomTheme() {
+    final id = _prefs.get(UserPreferences.customThemeId);
+    if (id.isEmpty ||
+        ThemeRegistry.builtInIds.contains(id) ||
+        ThemeRegistry.availableThemes.containsKey(id) ||
+        !_catalogThemeLookups.add(id)) {
+      return;
     }
+    unawaited(() async {
+      try {
+        await (_injectedThemeStore ??
+                ThemeStoreService(GetIt.instance<StoragePathService>()))
+            .saveCatalogTheme(id);
+      } catch (_) {
+        // Offline or no catalog yet, so a later sync tries again.
+        _catalogThemeLookups.remove(id);
+      }
+    }());
   }
 
   Future<Directory?> _hydrateCachedThemes(
@@ -1359,7 +1981,7 @@ class PluginSyncService extends ChangeNotifier {
 
     final payload = await _fetchThemesPayload(client);
     if (payload == null) {
-      _clearMissingCustomThemeSelection();
+      _findMissingCustomTheme();
       return;
     }
 
@@ -1381,7 +2003,7 @@ class PluginSyncService extends ChangeNotifier {
       } catch (_) {}
     }
 
-    _clearMissingCustomThemeSelection();
+    _findMissingCustomTheme();
   }
 
   void _preserveLocalKeyWhenServerEmpty(
@@ -1419,6 +2041,7 @@ class PluginSyncService extends ChangeNotifier {
     } finally {
       _isSyncingFromServer = false;
     }
+    _findMissingCustomTheme();
 
     // Local now matches the server for every synced field, so a later push of
     // this same payload is the echo of this apply and gets skipped.
@@ -1427,6 +2050,25 @@ class PluginSyncService extends ChangeNotifier {
         _buildProfileFromLocal(),
       );
     } catch (_) {}
+    await _carryTvDownloadOptIn(client);
+  }
+
+  /// Runs [UserPreferences.carryTvDownloadOptIn] for the active account once
+  /// its settings are in, or known never to come, and sends the list back.
+  /// Forced, since the server may hold no list at all while the snapshot
+  /// already counts the default.
+  Future<void> _carryTvDownloadOptIn(MediaServerClient client) async {
+    final auth = GetIt.instance.isRegistered<AuthenticationStore>()
+        ? GetIt.instance<AuthenticationStore>()
+        : null;
+    final scopes = [
+      if (auth != null)
+        for (final server in auth.getServers())
+          for (final user in auth.getUsers(server.id)) '${server.id}_${user.id}',
+    ];
+    if (await _prefs.carryTvDownloadOptIn(scopes)) {
+      await pushSettings(client, force: true);
+    }
   }
 
   Future<void> _applyServerSettingsUnbatched(
@@ -1446,22 +2088,43 @@ class PluginSyncService extends ChangeNotifier {
       for (final field in syncedFields) {
         _applySyncedField(resolved, field);
       }
+      // An admin clearing a list sends no key at all, and the device never
+      // pushes its own, so a missing key has to clear the copy here.
+      for (final (key, pref) in [
+        ('kidsModeShowIds', UserPreferences.kidsModeShowIds),
+        ('kidsModeMovieIds', UserPreferences.kidsModeMovieIds),
+        ('kidsModeGameIds', UserPreferences.kidsModeGameIds),
+      ]) {
+        if (resolved[key] is! List) _storeSynced(pref, '');
+      }
+      final grownUps = resolved['kidsModeGrownUps'];
+      _storeSynced(
+        UserPreferences.kidsModeGrownUps,
+        grownUps is List && grownUps.isNotEmpty ? jsonEncode(grownUps) : '',
+      );
     }
 
     _applySinceYouWatchedNumRows(resolved);
     _applyMediaBarMode(resolved);
     _applyMediaBarContentType(resolved);
     _applyHomeRowImageTypes(resolved);
-    if (resolved['mdblistRatingSources'] is List) {
-      final sources = (resolved['mdblistRatingSources'] as List)
-          .cast<String>()
-          .map((s) => _serverToClientRatingSource[s] ?? s)
-          .join(',');
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.enabledRatings),
-        sources,
-      );
-    }
+    await _applyHomeRows(resolved);
+    _applyRatingSources(
+      resolved,
+      'mdblistRatingSources',
+      UserPreferences.enabledRatings,
+      emptyKeepsLocal: false,
+    );
+    _applyRatingSources(
+      resolved,
+      'homeRowsMdblistRatingSources',
+      UserPreferences.homeRowsEnabledRatings,
+    );
+    _applyRatingSources(
+      resolved,
+      'mediaBarMdblistRatingSources',
+      UserPreferences.mediaBarEnabledRatings,
+    );
 
     // Prefer the full homeSections layout when present which unlike homeRowOrder it
     // carries dynamic and disabled rows. home_sections_config is per-server
@@ -1563,20 +2226,18 @@ class PluginSyncService extends ChangeNotifier {
               }
               continue;
             }
-            if (type == prefs.HomeSectionType.radarrCalendar) {
-              final localEnabled = _prefs.get(UserPreferences.enableRadarrCalendar);
-              final idx = sections.indexWhere((s) => s.type == type);
-              if (idx >= 0) {
-                sections[idx] = sections[idx].copyWith(enabled: localEnabled);
-              } else {
-                sections.add(
-                  HomeSectionConfig(type: type, enabled: localEnabled, order: order++),
-                );
-              }
-              continue;
-            }
-            if (type == prefs.HomeSectionType.sonarrCalendar) {
-              final localEnabled = _prefs.get(UserPreferences.enableSonarrCalendar);
+            // These rows follow their own synced switch, not the row order.
+            final toggle = switch (type) {
+              prefs.HomeSectionType.radarrCalendar =>
+                UserPreferences.enableRadarrCalendar,
+              prefs.HomeSectionType.sonarrCalendar =>
+                UserPreferences.enableSonarrCalendar,
+              prefs.HomeSectionType.mdblistWatchingNow =>
+                UserPreferences.mdblistWatchingNowEnabled,
+              _ => null,
+            };
+            if (toggle != null) {
+              final localEnabled = _prefs.get(toggle);
               final idx = sections.indexWhere((s) => s.type == type);
               if (idx >= 0) {
                 sections[idx] = sections[idx].copyWith(enabled: localEnabled);
@@ -1601,6 +2262,9 @@ class PluginSyncService extends ChangeNotifier {
         }
       }
     }
+
+    final hideNsfw = _readBool(resolved, _seerrHideNsfwKey);
+    if (hideNsfw != null) await _seerrPrefs.setBlockNsfw(hideNsfw);
 
     if (resolved['seerrRows'] is Map<String, dynamic>) {
       final rowsData = resolved['seerrRows'] as Map<String, dynamic>;
@@ -1628,6 +2292,9 @@ class PluginSyncService extends ChangeNotifier {
       }
     }
 
+    // A profile written by an app that only knows the preview switch can
+    // carry a mode that disagrees with it.
+    await _prefs.reconcileMediaPreviewMode();
     _prefs.notifyPreferenceChanged();
 
     final currentNavbarPos = _prefs.get(UserPreferences.navbarPosition);
@@ -1693,6 +2360,13 @@ class PluginSyncService extends ChangeNotifier {
         );
         continue;
       }
+      if (type == prefs.HomeSectionType.mdblistWatchingNow) {
+        final localEnabled = _prefs.get(UserPreferences.mdblistWatchingNowEnabled);
+        sections.add(
+          HomeSectionConfig(type: type, enabled: localEnabled, order: order++),
+        );
+        continue;
+      }
       sections.add(
         HomeSectionConfig(type: type, enabled: false, order: order++),
       );
@@ -1724,8 +2398,10 @@ class PluginSyncService extends ChangeNotifier {
       if (type == prefs.HomeSectionType.none || present.contains(type)) {
         continue;
       }
-      final enabled = type == prefs.HomeSectionType.seasonal &&
-          _prefs.get(UserPreferences.seasonalRowEnabled);
+      final enabled = (type == prefs.HomeSectionType.seasonal &&
+              _prefs.get(UserPreferences.seasonalRowEnabled)) ||
+          (type == prefs.HomeSectionType.mdblistWatchingNow &&
+              _prefs.get(UserPreferences.mdblistWatchingNowEnabled));
       sections.add(
         HomeSectionConfig(type: type, enabled: enabled, order: order++),
       );
@@ -1765,7 +2441,7 @@ class PluginSyncService extends ChangeNotifier {
             normalize: field.normalize);
       case SyncCodec.enumName:
         _applyString(data, field.serverKey, field.pref,
-            enumValues: field.enumValues);
+            enumValues: field.enumValues, normalize: field.normalize);
       case SyncCodec.intAsText:
         _applyString(data, field.serverKey, field.pref, intFromString: true);
       case SyncCodec.decimal:
@@ -1778,6 +2454,236 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
+  /// Set while a theme layout is read. The synced field readers put their
+  /// values here instead of storing them.
+  Map<Preference<dynamic>, Object>? _layoutValues;
+
+  void _storeSynced<T>(Preference<T> pref, T value) {
+    final layoutValues = _layoutValues;
+    if (layoutValues != null) {
+      layoutValues[pref] = value as Object;
+    } else {
+      _store.set(_prefs.getEffectivePreference(pref), value);
+    }
+  }
+
+  /// SCHEMA.md's layout keys. Anything else in a theme's layout is ignored.
+  static const themeLayoutKeys = {
+    'navbarPosition',
+    'topNavbarStyle',
+    'sidebarStyle',
+    'bottomNavbarStyle',
+    'detailScreenStyle',
+    'homeRowsStyle',
+    'libraryStyle',
+    'musicLibraryStyle',
+    'bookLibraryStyle',
+    'calendarStyle',
+    'mediaBarMode',
+    'mediaBarRowPeek',
+    'homeBackdropStyle',
+    'detailsBackdropEnabled',
+    'detailsScreenBlur',
+    'browsingBlur',
+    'detailExpandedTabs',
+    'posterSize',
+  };
+
+  /// The local values [wire] stands for, read the way a server pull reads
+  /// them, without storing anything.
+  Map<Preference<dynamic>, Object> _readLayout(Map<String, dynamic> wire) {
+    final values = <Preference<dynamic>, Object>{};
+    _layoutValues = values;
+    try {
+      for (final field in syncedFields) {
+        if (wire.containsKey(field.serverKey)) _applySyncedField(wire, field);
+      }
+      if (wire.containsKey('mediaBarMode')) _applyMediaBarMode(wire);
+    } finally {
+      _layoutValues = null;
+    }
+    // Home's backdrop switch follows the style, as the style picker writes them.
+    final backdrop = values[UserPreferences.homeBackdropStyle];
+    if (backdrop != null && !wire.containsKey('homeBackdropEnabled')) {
+      values[UserPreferences.homeBackdropEnabled] =
+          backdrop != UserPreferences.homeBackdropOff;
+    }
+    return values;
+  }
+
+  /// False for a value the readers would coerce instead of skipping, and for
+  /// a setting this device doesn't offer.
+  static bool _layoutValueSupported(String key, Object value) => switch (key) {
+    'mediaBarMode' => UserPreferences.mediaBarModeValues.contains(value),
+    'homeBackdropStyle' => const {
+      UserPreferences.homeBackdropOff,
+      UserPreferences.homeBackdropFullScreen,
+      UserPreferences.homeBackdropCorner,
+      UserPreferences.homeBackdropTop,
+    }.contains(value),
+    'bottomNavbarStyle' => NavigationLayout.allowBottomNavbar,
+    _ => true,
+  };
+
+  /// What a theme's [layout] sets on this device, as wire values by synced
+  /// key: `global`, then this device's own scope. A key or value this app
+  /// doesn't support is left out.
+  Map<String, Object> themeLayoutValues(Map<String, dynamic>? layout) {
+    Map<String, dynamic> scope(String name) {
+      final block = layout?[name];
+      return block is Map ? Map<String, dynamic>.from(block) : const {};
+    }
+
+    final merged = {...scope('global'), ...scope(currentDeviceProfile)};
+    final values = <String, Object>{};
+    for (final MapEntry(:key, :value) in merged.entries) {
+      if (!themeLayoutKeys.contains(key) || value == null) continue;
+      // A blur may come as a number, and this app carries it as text. A whole
+      // number goes out as '12', since the text reader drops '12.0'.
+      final Object wire = value is num
+          ? (value == value.roundToDouble() ? '${value.toInt()}' : '$value')
+          : value;
+      if (!_layoutValueSupported(key, wire)) continue;
+      if (_readLayout({key: wire}).isEmpty) continue;
+      values[key] = wire;
+    }
+    return values;
+  }
+
+  /// What a theme's [layout] would change on this device, as
+  /// [themeLayoutValues] has it. Empty when nothing would change.
+  Map<String, Object> themeLayoutChanges(Map<String, dynamic>? layout) => {
+    for (final MapEntry(:key, :value) in themeLayoutValues(layout).entries)
+      if (_readLayout({
+        key: value,
+      }).entries.any((e) => _prefs.get(e.key) != e.value))
+        key: value,
+  };
+
+  /// This device's wire values for [keys], as a push would send them.
+  Map<String, Object?> localSyncedValues(Iterable<String> keys) {
+    final local = _buildProfileFromLocal();
+    return {for (final key in keys) key: local[key]};
+  }
+
+  /// Writes synced [wire] values the way a server pull reads them.
+  Future<void> writeSyncedValues(Map<String, dynamic> wire) =>
+      _prefs.batchNotifications(() => _writeLayout(wire));
+
+  bool get hasThemeLayoutSnapshot =>
+      _prefs.get(UserPreferences.themeLayoutSnapshot).isNotEmpty;
+
+  /// Keeps the values [changes] replace for [restoreThemeLayout], then writes
+  /// [changes] like a manual change, in one batch so they push once. With
+  /// [screens] it also turns on the theme's own screen layouts, and with
+  /// [mediaBar] its media bar layout. Both stay on this device.
+  Future<void> applyThemeLayout(
+    Map<String, Object> changes, {
+    bool screens = false,
+    bool mediaBar = false,
+  }) async {
+    final local = _buildProfileFromLocal();
+    final before = {
+      if (screens)
+        _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
+      // A screens-only snapshot used to mean one switch controlled both.
+      if (screens || mediaBar)
+        _mediaBarLayoutKey: _prefs.get(UserPreferences.themeMediaBarLayout),
+      for (final key in changes.keys) key: local[key],
+      if (changes.containsKey('homeBackdropStyle'))
+        'homeBackdropEnabled': local['homeBackdropEnabled'],
+      // The style alone can't bring back each row's own choices.
+      if (changes.containsKey('homeRowsStyle')) 'homeRowTypes': local['homeRowTypes'],
+    };
+    await _prefs.batchNotifications(() async {
+      await _prefs.set(UserPreferences.themeLayoutSnapshot, jsonEncode(before));
+      if (screens) await _prefs.set(UserPreferences.themeScreenLayouts, true);
+      if (mediaBar) await _prefs.set(UserPreferences.themeMediaBarLayout, true);
+      await _writeLayout(changes);
+    });
+  }
+
+  // Not synced keys, so the snapshot's readers skip them.
+  static const _screenLayoutsKey = 'localThemeScreenLayouts';
+  static const _mediaBarLayoutKey = 'localThemeMediaBarLayout';
+
+  /// Writes back what the last theme layout replaced, and forgets it.
+  Future<void> restoreThemeLayout() async {
+    final raw = _prefs.get(UserPreferences.themeLayoutSnapshot);
+    if (raw.isEmpty) return;
+    Object? before;
+    try {
+      before = jsonDecode(raw);
+    } catch (_) {}
+    final snapshot = before is Map ? before.cast<String, dynamic>() : null;
+    await _prefs.batchNotifications(() async {
+      await _prefs.set(UserPreferences.themeLayoutSnapshot, '');
+      if (snapshot == null) return;
+      if (snapshot[_screenLayoutsKey] case final bool screens) {
+        await _prefs.set(UserPreferences.themeScreenLayouts, screens);
+        // A snapshot from before the media bar had its own switch holds one
+        // value for both, so the bar follows the screens value back.
+        if (!snapshot.containsKey(_mediaBarLayoutKey)) {
+          await _prefs.set(UserPreferences.themeMediaBarLayout, screens);
+        }
+      }
+      if (snapshot[_mediaBarLayoutKey] case final bool mediaBar) {
+        await _prefs.set(UserPreferences.themeMediaBarLayout, mediaBar);
+      }
+      await _writeLayout(snapshot);
+    });
+  }
+
+  /// Turns off the tree switches a Keep mine answer declines. A layout already
+  /// saved for [restoreThemeLayout] stays as it is, so Restore still brings
+  /// back what the user had before it. With none saved, both switches are
+  /// saved, so Restore never takes it for an older one-switch snapshot.
+  Future<void> declineThemeLayout({
+    bool screens = false,
+    bool mediaBar = false,
+  }) async {
+    if (!screens && !mediaBar) return;
+    final before = {
+      _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
+      _mediaBarLayoutKey: _prefs.get(UserPreferences.themeMediaBarLayout),
+    };
+    await _prefs.batchNotifications(() async {
+      if (!hasThemeLayoutSnapshot) {
+        await _prefs.set(
+          UserPreferences.themeLayoutSnapshot,
+          jsonEncode(before),
+        );
+      }
+      if (screens) await _prefs.set(UserPreferences.themeScreenLayouts, false);
+      if (mediaBar) await _prefs.set(UserPreferences.themeMediaBarLayout, false);
+    });
+  }
+
+  Future<void> _writeLayout(Map<String, dynamic> wire) async {
+    for (final MapEntry(:key, :value) in _readLayout(wire).entries) {
+      await _prefs.set(key, value);
+    }
+    if (wire.containsKey('navbarPosition')) {
+      // The nav chrome follows this notifier rather than the preference.
+      NavigationLayout.positionNotifier.value =
+          NavigationLayout.sanitizeNavbarPosition(
+            _prefs.get(UserPreferences.navbarPosition),
+          );
+    }
+  }
+
+  /// An unset Movie or Episode toggle still follows the old single switch, so
+  /// sending its default would turn that off on the other devices.
+  bool _shouldExportSyncedField(SyncedField field) {
+    if (field.pref == UserPreferences.hideDetailsMediaDescriptionMovie ||
+        field.pref == UserPreferences.hideDetailsMediaDescriptionEpisode ||
+        // Not moved over yet. The old fields stand for it until then.
+        field.pref == UserPreferences.homeRows) {
+      return _prefs.containsPreference(field.pref);
+    }
+    return true;
+  }
+
   /// Serializes one table-driven field for the outgoing profile.
   dynamic _encodeSyncedField(SyncedField field) {
     switch (field.codec) {
@@ -1787,7 +2693,7 @@ class PluginSyncService extends ChangeNotifier {
       case SyncCodec.decimal:
         return _prefs.get(field.pref);
       case SyncCodec.enumName:
-        return (_prefs.get(field.pref) as Enum).name;
+        return enumToWire(_prefs.get(field.pref) as Enum);
       case SyncCodec.intAsText:
         return _prefs.get(field.pref).toString();
       case SyncCodec.textAsInt:
@@ -1809,7 +2715,7 @@ class PluginSyncService extends ChangeNotifier {
     // JSON hands back an int when the value has no fractional part.
     final value = data[serverKey];
     if (value is num) {
-      _store.set(_prefs.getEffectivePreference(pref), value.toDouble());
+      _storeSynced(pref, value.toDouble());
     }
   }
 
@@ -1823,7 +2729,7 @@ class PluginSyncService extends ChangeNotifier {
 
     final parsed = _parseArgb(value);
     if (parsed == null) return;
-    _store.set(_prefs.getEffectivePreference(pref), parsed);
+    _storeSynced(pref, parsed);
   }
 
   /// Reads a #AARRGGBB or #RRGGBB colour, returning null for anything else.
@@ -1867,6 +2773,60 @@ class PluginSyncService extends ChangeNotifier {
     });
   }
 
+  // The server's homeRowTypes when it has them, else this device's. An older
+  // app only changes the old fields, so where they no longer say what
+  // homeRowTypes works out to, that change goes on top. A server that drops
+  // homeRowTypes hands back the old fields this device sent, which change
+  // nothing, so it can't undo a row's own choices.
+  Future<void> _applyHomeRows(Map<String, dynamic> data) async {
+    // A profile that saved nothing about Home rows leaves them, and the old
+    // style, unset, so the setup wizard still asks.
+    const fields = [
+      'homeRowTypes',
+      'homeRowsStyle',
+      'homeRowInfoOverlay',
+      'modernCardsOnMyMediaRow',
+      'homeRowImageTypes',
+      'homeRowsImageTypeOverride',
+    ];
+    if (fields.every((key) => _readValue(data, key) == null)) return;
+    final value = _readString(data, 'homeRowTypes');
+    final synced = value == null ? null : HomeRowsSettings.decode(value);
+    final HomeRowsSettings rows;
+    if (synced == null) {
+      // The old fields from the server are stored by now.
+      rows = _prefs.homeRowsSettings.withLegacyChanges(
+        _prefs.legacyHomeRowValues(),
+      );
+    } else {
+      // Only the old fields sent with these row types can disagree with them.
+      final local = _prefs.legacyHomeRowValues();
+      final style = _readString(data, 'homeRowsStyle');
+      final overlay = _readValue(data, 'homeRowInfoOverlay');
+      final myMedia = _readValue(data, 'modernCardsOnMyMediaRow');
+      final imageTypes = _readString(data, 'homeRowImageTypes');
+      rows = synced.withLegacyChanges((
+        style:
+            prefs.HomeRowsStyle.values.asNameMap()[style] ?? synced.legacyStyle,
+        overlay: overlay is bool
+            ? overlay
+            : (synced.allType == HomeRowKind.classic
+                  ? synced.allDetails
+                  : local.overlay),
+        modernCardsOnMyMedia: myMedia is bool
+            ? myMedia
+            : synced.legacyModernCardsOnMyMedia,
+        universalImageType: _readValue(data, 'homeRowsImageTypeOverride') == true
+            ? local.universalImageType
+            : null,
+        rowImageTypes: imageTypes == null
+            ? const {}
+            : decodeHomeRowImageTypes(imageTypes),
+      ));
+    }
+    await _prefs.setHomeRows(rows);
+  }
+
   void _applyBool(
     Map<String, dynamic> data,
     String serverKey,
@@ -1874,7 +2834,7 @@ class PluginSyncService extends ChangeNotifier {
   ) {
     final value = data[serverKey];
     if (value is bool) {
-      _store.set(_prefs.getEffectivePreference(pref), value);
+      _storeSynced(pref, value);
       if (pref == UserPreferences.seerrEnabled) {
         _seerrPrefs.setEnabled(value);
       }
@@ -1888,11 +2848,10 @@ class PluginSyncService extends ChangeNotifier {
   ) {
     final value = data[serverKey];
     if (value is int) {
-      final effective = _prefs.getEffectivePreference(pref);
-      if (effective.defaultValue is String) {
-        _store.set(effective as Preference<String>, value.toString());
+      if (pref.defaultValue is String) {
+        _storeSynced(pref as Preference<String>, value.toString());
       } else {
-        _store.set(effective as Preference<int>, value);
+        _storeSynced(pref as Preference<int>, value);
       }
     }
   }
@@ -1954,30 +2913,28 @@ class PluginSyncService extends ChangeNotifier {
       if (value == null) return;
     }
 
-    final effective = _prefs.getEffectivePreference(pref);
-
     if (intFromString && value is String) {
       final parsed = int.tryParse(value);
       if (parsed != null) {
-        _store.set(effective as Preference<int>, parsed);
+        _storeSynced(pref as Preference<int>, parsed);
       }
       return;
     }
 
-    if (enumValues != null && effective is EnumPreference) {
+    if (enumValues != null && pref is EnumPreference) {
       if (value is String) {
         final match = enumValues.cast<Enum>().where(
           (e) => e.name.toLowerCase() == value.toLowerCase(),
         );
         if (match.isNotEmpty) {
-          _store.set(effective, match.first as T);
+          _storeSynced(pref, match.first as T);
         }
       }
       return;
     }
 
     if (value is String) {
-      _store.set(effective as Preference<String>, value);
+      _storeSynced(pref as Preference<String>, value);
     }
   }
 
@@ -1988,10 +2945,7 @@ class PluginSyncService extends ChangeNotifier {
   ) {
     final value = data[serverKey];
     if (value is List) {
-      _store.set(
-        _prefs.getEffectivePreference(pref),
-        value.cast<String>().join(','),
-      );
+      _storeSynced(pref, value.cast<String>().join(','));
     }
   }
 
@@ -1999,12 +2953,9 @@ class PluginSyncService extends ChangeNotifier {
     final modeFromServer = _readString(data, 'mediaBarMode');
     if (modeFromServer != null && modeFromServer.trim().isNotEmpty) {
       final normalized = UserPreferences.normalizeMediaBarMode(modeFromServer);
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarMode),
-        normalized,
-      );
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarEnabled),
+      _storeSynced(UserPreferences.mediaBarMode, normalized);
+      _storeSynced(
+        UserPreferences.mediaBarEnabled,
         UserPreferences.isMediaBarModeEnabled(normalized),
       );
       return;
@@ -2012,12 +2963,9 @@ class PluginSyncService extends ChangeNotifier {
 
     final legacyEnabled = _readBool(data, 'mediaBarEnabled');
     if (legacyEnabled != null) {
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarEnabled),
-        legacyEnabled,
-      );
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarMode),
+      _storeSynced(UserPreferences.mediaBarEnabled, legacyEnabled);
+      _storeSynced(
+        UserPreferences.mediaBarMode,
         legacyEnabled
             ? UserPreferences.mediaBarModeMoonfin
             : UserPreferences.mediaBarModeOff,
@@ -2045,6 +2993,26 @@ class PluginSyncService extends ChangeNotifier {
     return _prefs.get(pref).split(',').where((s) => s.isNotEmpty).toList();
   }
 
+  List<String> _ratingSourcesForServer(Preference<String> pref) =>
+      _csvToList(pref).map((s) => _clientToServerRatingSource[s] ?? s).toList();
+
+  /// [emptyKeepsLocal] treats an empty list as unset. A user with no settings
+  /// file gets the raw admin defaults, where an unset list arrives as [].
+  void _applyRatingSources(
+    Map<String, dynamic> resolved,
+    String serverKey,
+    Preference<String> pref, {
+    bool emptyKeepsLocal = true,
+  }) {
+    final raw = resolved[serverKey];
+    if (raw is! List || (emptyKeepsLocal && raw.isEmpty)) return;
+    final sources = raw
+        .cast<String>()
+        .map((s) => _serverToClientRatingSource[s] ?? s)
+        .join(',');
+    _store.set(_prefs.getEffectivePreference(pref), sources);
+  }
+
   Map<String, dynamic> _buildProfileFromLocal() {
     final mediaBarMode = UserPreferences.normalizeMediaBarMode(
       _prefs.get(UserPreferences.mediaBarMode),
@@ -2054,16 +3022,24 @@ class PluginSyncService extends ChangeNotifier {
       // Everything the field table describes. The bespoke entries below cover the
       // settings that need real logic rather than a straight codec.
       for (final field in syncedFields)
-        if (!field.receiveOnly) field.serverKey: _encodeSyncedField(field),
+        if (!field.receiveOnly && _shouldExportSyncedField(field))
+          field.serverKey: _encodeSyncedField(field),
+      _seerrHideNsfwKey: _seerrPrefs.blockNsfw,
       'sinceYouWatchedNumRows': _prefs.get(UserPreferences.sinceYouWatchedNumRows).value,
       'mediaBarEnabled': mediaBarEnabled,
       'mediaBarMode': mediaBarMode,
       'mediaBarContentType': UserPreferences.normalizeMediaBarContentType(
         _prefs.get(UserPreferences.mediaBarContentType),
       ),
-      'mdblistRatingSources': _csvToList(UserPreferences.enabledRatings)
-          .map((s) => _clientToServerRatingSource[s] ?? s)
-          .toList(),
+      'mdblistRatingSources': _ratingSourcesForServer(
+        UserPreferences.enabledRatings,
+      ),
+      'homeRowsMdblistRatingSources': _ratingSourcesForServer(
+        UserPreferences.homeRowsEnabledRatings,
+      ),
+      'mediaBarMdblistRatingSources': _ratingSourcesForServer(
+        UserPreferences.mediaBarEnabledRatings,
+      ),
       'homeRowOrder': _prefs.homeSectionsConfig
           .where((c) => c.enabled)
           .map((c) => c.type.serializedName)
@@ -2153,14 +3129,14 @@ class PluginSyncService extends ChangeNotifier {
         UserPreferences.imdbMostPopularTvShowsEnabled,
       prefs.HomeSectionType.imdbLowestRatedMovies =>
         UserPreferences.imdbLowestRatedMoviesEnabled,
-      prefs.HomeSectionType.imdbTopEnglishMovies =>
-        UserPreferences.imdbTopEnglishMoviesEnabled,
       prefs.HomeSectionType.radarrCalendar =>
         UserPreferences.enableRadarrCalendar,
       prefs.HomeSectionType.sonarrCalendar =>
         UserPreferences.enableSonarrCalendar,
       prefs.HomeSectionType.rewatch => UserPreferences.displayRewatchRow,
       prefs.HomeSectionType.seasonal => UserPreferences.seasonalRowEnabled,
+      prefs.HomeSectionType.mdblistWatchingNow =>
+        UserPreferences.mdblistWatchingNowEnabled,
       prefs.HomeSectionType.sinceYouWatched1 =>
         UserPreferences.sinceYouWatched1Enabled,
       prefs.HomeSectionType.sinceYouWatched2 =>
@@ -2194,6 +3170,7 @@ class SeerrNotificationEvent {
     required this.route,
     this.requestId,
     this.isRequest = false,
+    this.category,
   });
 
   final String title;
@@ -2203,4 +3180,8 @@ class SeerrNotificationEvent {
   final String route;
   final String? requestId;
   final bool isRequest;
+
+  /// What kind of alert this is, which picks its Android channel. Older
+  /// plugins send none.
+  final String? category;
 }

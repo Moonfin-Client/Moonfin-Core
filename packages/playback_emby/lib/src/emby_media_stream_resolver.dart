@@ -16,6 +16,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     int? subtitleStreamIndex,
     int? startTimeTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,
@@ -24,21 +25,29 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
 
     final staticMediaSourceId =
         MediaStreamResolver.resolveStaticMediaSourceId(mediaItem, mediaSourceId);
+    // A recording still being written plays from a source named after its
+    // timer. Asking for the item's own source id fails outright.
+    final recordingInProgress =
+        MediaStreamResolver.isRecordingInProgress(mediaItem);
     // A channel item's lone placeholder source is left off so the server
     // answers with the source it probes.
-    final resolvedMediaSourceId = MediaStreamResolver.isStreamlessStaticSource(
-      mediaItem,
-      staticMediaSourceId,
-    )
+    final resolvedMediaSourceId = recordingInProgress ||
+            MediaStreamResolver.isStreamlessStaticSource(
+              mediaItem,
+              staticMediaSourceId,
+            )
         ? null
         : staticMediaSourceId;
-    final isLiveChannel = MediaStreamResolver.isLiveTvItem(mediaItem);
+    // Emby streams a recording in progress through the same live HLS as a
+    // channel.
+    final liveHls =
+        MediaStreamResolver.isLiveTvItem(mediaItem) || recordingInProgress;
     final requestProfile = MediaStreamResolver.shortenLiveHlsStartup(
       MediaStreamResolver.preferMpegTsHlsForLive(
         deviceProfile,
-        isLiveChannel: isLiveChannel,
+        isLiveChannel: liveHls,
       ),
-      isLiveChannel: isLiveChannel,
+      isLiveChannel: liveHls,
     );
 
     Future<PlaybackInfoResult> fetchPlaybackInfo(String? sourceId) async {
@@ -85,7 +94,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     }
     var playbackInfo = info ?? await fetchPlaybackInfo(null);
 
-    var source = _selectBestSource(playbackInfo.mediaSources, preferredId: resolvedMediaSourceId);
+    var source = PlaybackMediaSource.selectBest(playbackInfo.mediaSources, preferredId: resolvedMediaSourceId);
 
     // The same placeholder reached through an item that came without its
     // sources: the server hands back a source with no streams that it can only
@@ -103,7 +112,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
             .toList();
         if (probed.isNotEmpty) {
           playbackInfo = retry;
-          source = _selectBestSource(probed);
+          source = PlaybackMediaSource.selectBest(probed);
         }
       } catch (_) {}
     }
@@ -119,6 +128,19 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       url = url
           .replaceFirst(RegExp(r'\?StartTimeTicks=\d+&', caseSensitive: false), '?')
           .replaceFirst(RegExp(r'[&?]StartTimeTicks=\d+', caseSensitive: false), '');
+    }
+
+    // Emby serves a recording it's still writing without byte ranges, so the
+    // file can't seek. Its recording buffer as HLS starts at the beginning and
+    // grows as it records, but HLS players only take some codecs, so the rest
+    // keep the file.
+    final recordingHls = recordingInProgress &&
+        playMethod != StreamPlayMethod.transcode &&
+        _hlsCarriesStreams(source.mediaStreams);
+    if (recordingHls) {
+      url = '${_client.baseUrl}/LiveTv/LiveRecordings/'
+          '${Uri.encodeComponent(source.id)}/hls/master.m3u8';
+      playMethod = StreamPlayMethod.directStream;
     }
 
     url = _appendAuth(url);
@@ -185,7 +207,23 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       serverOfferedDirectPlay: source.supportsDirectPlay,
       directPlayRequested: enableDirectPlay,
       sourceBitrate: source.bitrate,
+      declaredDuration: recordingHls
+          ? MediaStreamResolver.recordingLength(
+              mediaItem,
+              start: source.wallClockStart,
+            )
+          : null,
     );
+  }
+
+  static bool _hlsCarriesStreams(List<Map<String, dynamic>> streams) {
+    String codec(Map stream) => '${stream['Codec']}'.toLowerCase();
+    final video = streams.where((s) => s['Type'] == 'Video');
+    return video.isNotEmpty &&
+        video.every((s) => codec(s) == 'h264') &&
+        streams.where((s) => s['Type'] == 'Audio').every(
+              (s) => const {'aac', 'ac3', 'eac3', 'mp3'}.contains(codec(s)),
+            );
   }
 
   String _appendAuth(String url) {
@@ -202,24 +240,6 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     }
     final separator = url.contains('?') ? '&' : '?';
     return '$url${separator}api_key=${Uri.encodeComponent(token)}';
-  }
-
-  PlaybackMediaSource _selectBestSource(
-    List<PlaybackMediaSource> sources, {
-    String? preferredId,
-  }) {
-    if (preferredId != null) {
-      final preferred = sources.where((s) => s.id == preferredId).firstOrNull;
-      if (preferred != null) return preferred;
-    }
-    PlaybackMediaSource? directStream;
-    PlaybackMediaSource? transcode;
-    for (final s in sources) {
-      if (s.supportsDirectPlay) return s;
-      directStream ??= s.supportsDirectStream ? s : null;
-      transcode ??= s.supportsTranscoding ? s : null;
-    }
-    return directStream ?? transcode ?? sources.first;
   }
 
   (String, StreamPlayMethod) _resolveStreamUrl(

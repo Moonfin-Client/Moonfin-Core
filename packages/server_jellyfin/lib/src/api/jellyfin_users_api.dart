@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
@@ -22,6 +24,27 @@ class JellyfinUsersApi implements UsersApi {
   }
 
   @override
+  Future<AccessWindow?> getAccessWindow() async {
+    try {
+      final response = await _dio.get('/Moonfin/AccessWindow');
+      // If a 200 response contains something other than a window (such as a
+      // proxy's HTML page), treat it as a failed read so it can be retried,
+      // rather than as an unavailable access window.
+      final window = AccessWindow.tryParse(response.data);
+      if (window == null) {
+        throw const FormatException('Moonfin/AccessWindow gave no window');
+      }
+      return window;
+    } on DioException catch (e) {
+      // A server without the plugin or with one from before it answered this
+      // (404), or a plugin that can't read the schedule there (501).
+      final status = e.response?.statusCode;
+      if (status == 404 || status == 501) return null;
+      rethrow;
+    }
+  }
+
+  @override
   Future<UserConfiguration> getUserConfiguration() async {
     final response = await _dio.get('/Users/Me');
     final data = response.data as Map<String, dynamic>;
@@ -31,6 +54,46 @@ class JellyfinUsersApi implements UsersApi {
 
   @override
   Future<void> updateUserConfiguration(UserConfiguration config) async {
-    await _dio.post('/Users/Configuration', data: config.toJson());
+    try {
+      await _dio.post('/Users/Configuration', data: config.toJson());
+    } on DioException catch (e) {
+      final status = e.response?.statusCode ?? 0;
+      // Jellyfin's 400 doesn't say which field it couldn't read, so log the
+      // ids it was sent.
+      if (status >= 400 && status < 500) {
+        ServerLog.network(
+          'User configuration rejected with $status. '
+          'OrderedViews: ${config.orderedViews}, '
+          'MyMediaExcludes: ${config.myMediaExcludes}, '
+          'LatestItemsExcludes: ${config.latestItemsExcludes}, '
+          'GroupedFolders: ${config.groupedFolders}',
+          level: ServerLogLevel.error,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<UserImageUpload?> userImageUpload(String userId) async =>
+      UserImageUpload.forJellyfinUser((await _dio.get('/Users/$userId')).data);
+
+  // Jellyfin reads the body as base64.
+  @override
+  Future<void> uploadUserImage(
+    String userId, {
+    required List<int> bytes,
+    required String contentType,
+  }) async {
+    await _dio.post(
+      '/Users/$userId/Images/Primary',
+      data: base64Encode(bytes),
+      options: Options(contentType: contentType),
+    );
+  }
+
+  @override
+  Future<void> deleteUserImage(String userId) async {
+    await _dio.delete('/Users/$userId/Images/Primary');
   }
 }

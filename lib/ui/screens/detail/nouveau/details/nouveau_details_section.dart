@@ -21,10 +21,8 @@ import '../../../../../util/play_method_label.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../widgets/navigation_layout.dart';
-import '../../../../widgets/seerr/seerr_item_chips.dart';
+import '../../../../widgets/seerr/seerr_facts.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
-import '../../../../widgets/seerr/seerr_stats_card.dart';
-import '../../../../widgets/seerr/seerr_streaming_row.dart';
 import '../../item_detail_screen.dart' show selectedMediaSourceForItem;
 import '../shared/nouveau_spacing.dart';
 
@@ -915,10 +913,28 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
     }
 
     try {
+      final audioStreams = [
+        for (final s in mediaSource['MediaStreams'] as List? ?? const [])
+          if (s is Map && s['Type'] == 'Audio') s.cast<String, dynamic>(),
+      ];
+      final manager = GetIt.instance<PlaybackManager>();
+      final currentQueueItem = manager.queueService.currentItem;
+      final isPlayingThisItem =
+          currentQueueItem is AggregatedItem && currentQueueItem.id == item.id;
+      final effectiveAudio = highlightedAudioIndex(
+        audioStreams: audioStreams,
+        seriesId: item.seriesId,
+        originalLanguage: item.originalLanguage,
+        selectedIndex: requestedAudioIndex,
+        activePlaybackIndex:
+            isPlayingThisItem ? manager.audioStreamIndex : null,
+      );
+
       final parsed = await fetchDetailPlaybackInfo(
         itemId: requestedItemId,
+        serverId: item.serverId,
         mediaSourceId: requestedMediaSourceId,
-        audioStreamIndex: requestedAudioIndex,
+        audioStreamIndex: effectiveAudio,
         subtitleStreamIndex: requestedSubtitleIndex,
         hasOtherVersions: item.mediaSources.length > 1,
       );
@@ -1105,7 +1121,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
 
     String formatLanguage(String? code) {
       if (code == null || code.isEmpty) {
-        return 'Unknown';
+        return l10n.unknown;
       }
 
       return code.toUpperCase();
@@ -1123,7 +1139,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
           formattedSize = '${mb.toStringAsFixed(0)} MB';
         }
       } else {
-        formattedSize = 'Unknown Size';
+        formattedSize = l10n.unknownSize;
       }
 
       final path = mediaSource['Path'] as String? ?? '';
@@ -1131,7 +1147,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
       fileName = path.split('/').last.split('\\').last;
 
       container =
-          mediaSource['Container']?.toString().toUpperCase() ?? 'Unknown';
+          mediaSource['Container']?.toString().toUpperCase() ?? l10n.unknown;
 
       final rawStreams =
           (mediaSource['MediaStreams'] as List?)
@@ -1156,7 +1172,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
         final video = videoStreams.first;
 
         final codec =
-            video['Codec']?.toString().toUpperCase() ?? 'Unknown Codec';
+            video['Codec']?.toString().toUpperCase() ?? l10n.unknownCodec;
 
         final profile = video['Profile']?.toString();
 
@@ -1217,6 +1233,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
       activeAudioIndex = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        originalLanguage: item.originalLanguage,
         selectedIndex: _vm.selectedAudioIndex,
         activePlaybackIndex: isPlayingThisItem
             ? manager.audioStreamIndex
@@ -1289,9 +1306,11 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
 
                     KeyedSubtree(
                       key: _seerrRevealKey,
-                      child: SeerrItemChips(
+                      child: SeerrFacts(
                         state: seerrState,
-                        firstFocusNode: _seerrChipsFocusNode,
+                        pieces: seerrPieces,
+                        parts: const {SeerrFactsPart.tags},
+                        tagsFocusNode: _seerrChipsFocusNode,
                         onNavigateUp: () {
                           if (hasStudios &&
                               _focusRememberedStudio(
@@ -1396,26 +1415,21 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (hasSeerrStats) ...[
+                          if (hasSeerrStats || hasSeerrStreaming) ...[
                             SizedBox(
                               height: hasSeerrChips || hasStudios
                                   ? 26
                                   : NouveauSpacing.detailsTitleToContent,
                             ),
 
-                            SeerrStatsCard(state: seerrState),
-                          ],
-
-                          if (hasSeerrStreaming) ...[
-                            SizedBox(
-                              height:
-                                  hasSeerrStats || hasSeerrChips || hasStudios
-                                  ? 26
-                                  : NouveauSpacing.detailsTitleToContent,
-                            ),
-
-                            SeerrStreamingRow(
-                              providers: seerrState.streamingProviders,
+                            SeerrFacts(
+                              state: seerrState,
+                              pieces: seerrPieces,
+                              parts: const {
+                                SeerrFactsPart.facts,
+                                SeerrFactsPart.streaming,
+                              },
+                              spacing: 26,
                             ),
                           ],
 
@@ -1522,7 +1536,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
     final key = _studioKey(index, name);
 
     void openStudio() {
-      context.push(Destinations.studio(name));
+      context.push(Destinations.studio(name, serverId: widget.item.serverId));
     }
 
     final focusNode = _studioFocusNode(
@@ -2043,7 +2057,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
               final title =
                   stream['DisplayTitle']?.toString() ??
                   stream['Codec']?.toString().toUpperCase() ??
-                  'Unknown';
+                  l10n.unknown;
 
               final language = formatLanguage(stream['Language']?.toString());
 

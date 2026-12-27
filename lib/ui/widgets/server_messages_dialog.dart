@@ -14,6 +14,7 @@ import '../../util/focus/dpad_keys.dart';
 import '../../util/focus/key_event_utils.dart';
 import '../../util/overview_text.dart';
 import '../navigation/app_router.dart';
+import '../navigation/destinations.dart';
 import 'support_dialog.dart';
 import 'track_selector_dialog.dart';
 
@@ -41,12 +42,22 @@ void openServerMessagesFromNotification() {
 
 bool _dialogOpen = false;
 
+/// Whether the messages window is open.
+bool get isServerMessagesDialogOpen => _dialogOpen;
+
 /// Opens the window listing the messages the server admin sent.
 ///
 /// Only one at a time. The window follows the service, so a message that
 /// arrives while it is open shows up in place, and opening another over it
 /// would just stack two copies of the same list.
-Future<void> showServerMessagesDialog(BuildContext context) {
+///
+/// [onClosed] runs when the window is closed: by the user, or by the app
+/// closing it on purpose. Not when it goes away because the page under it was
+/// replaced, since then nobody may have seen it.
+Future<void> showServerMessagesDialog(
+  BuildContext context, {
+  VoidCallback? onClosed,
+}) {
   if (_dialogOpen) return Future<void>.value();
   final service = GetIt.instance<ServerMessagesService>();
 
@@ -60,7 +71,12 @@ Future<void> showServerMessagesDialog(BuildContext context) {
     context,
     title: AppLocalizations.of(context).serverMessages,
     maxWidth: math.max(340.0, math.min(width - 80, 720.0)),
-    builder: (dialogContext) => _ServerMessagesBody(service: service),
+    builder: (dialogContext) => PopScope<void>(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) onClosed?.call();
+      },
+      child: _ServerMessagesBody(service: service),
+    ),
   ).whenComplete(() => _dialogOpen = false);
 }
 
@@ -77,6 +93,27 @@ class _ServerMessagesBody extends StatelessWidget {
       listenable: service,
       builder: (context, _) {
         final messages = service.messages;
+        final unread = service.notificationUnread;
+        final history =
+            service.notificationsSupported && service.notifications.isNotEmpty
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _DialogTextButton(
+                    label: unread > 0
+                        ? '${l10n.notificationHistory} (${l10n.notificationHistoryUnread(unread)})'
+                        : l10n.notificationHistory,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      appRouter.push(Destinations.notifications);
+                    },
+                  ),
+                ),
+              )
+            : null;
+
+        if (messages.isEmpty && history != null) return history;
 
         if (messages.isEmpty) {
           return Padding(
@@ -94,6 +131,7 @@ class _ServerMessagesBody extends StatelessWidget {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ?history,
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),

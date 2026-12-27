@@ -4,6 +4,8 @@ import 'offline_aware_image.dart';
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../util/image_fetch_priority.dart';
+
 /// A logo display widget with a drop shadow that follows the image shape.
 class LogoView extends StatelessWidget {
   final String? imageUrl;
@@ -21,8 +23,13 @@ class LogoView extends StatelessWidget {
 
   ImageProvider? get _effectiveProvider {
     if (imageProvider != null) return imageProvider;
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
-      return offlineAwareImageProvider(imageUrl!);
+    final url = imageUrl;
+    if (url != null && url.isNotEmpty) {
+      // A logo sets where the text around it sits, so it skips the queue.
+      return offlineAwareImageProvider(
+        url,
+        headers: artworkFetchHeaders(url, ImageFetchPriority.high),
+      );
     }
     return null;
   }

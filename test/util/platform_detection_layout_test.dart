@@ -6,6 +6,7 @@ void main() {
   tearDown(() {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
     PlatformDetection.setTvMode(false);
+    PlatformDetection.setSupportsTouchLayout(true);
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -25,6 +26,17 @@ void main() {
     expect(PlatformDetection.useLeanbackUi, isFalse);
   });
 
+  test("phone is ignored on a remote-only TV, which couldn't get back", () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    PlatformDetection.setTvMode(true);
+    PlatformDetection.setSupportsTouchLayout(false);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    expect(PlatformDetection.isTV, isTrue);
+    expect(PlatformDetection.useLeanbackUi, isTrue);
+    expect(PlatformDetection.useMobileUi, isFalse);
+    expect(PlatformDetection.canUsePhoneLayout, isFalse);
+  });
+
   test('tv puts a desktop in the leanback UI', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
@@ -41,12 +53,21 @@ void main() {
     expect(PlatformDetection.supportsOfflineDownloads, isTrue);
   });
 
-  test('offline downloads remain unavailable on other TV layouts', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+  test('a desktop in the TV layout keeps offline downloads', () {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
-
-    expect(PlatformDetection.isTV, isTrue);
-    expect(PlatformDetection.supportsOfflineDownloads, isFalse);
+    for (final platform in [
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(PlatformDetection.isTV, isTrue, reason: '$platform');
+      expect(
+        PlatformDetection.supportsOfflineDownloads,
+        isTrue,
+        reason: '$platform',
+      );
+    }
   });
 
   test('desktop keeps a misdetected desktop out of the TV UI', () {

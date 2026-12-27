@@ -8,6 +8,7 @@ import 'package:moonfin/data/providers/offline_providers.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/settings/download_settings_screen.dart';
+import 'package:moonfin/util/download_utils.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -47,14 +48,17 @@ void main() {
     expect(appBar.automaticallyImplyLeading, isFalse);
     expect(appBar.leading, isA<SizedBox>());
     expect(appBar.scrolledUnderElevation, 0);
-    expect(find.text('Storage & Downloads'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Storage')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('TV offers the offline downloads opt-in as the first row', (
     tester,
   ) async {
     final prefs = GetIt.instance<UserPreferences>();
-    expect(prefs.get(UserPreferences.tvOfflineDownloads), isFalse);
+    expect(showsTvDownloadActions(prefs), isFalse);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -78,7 +82,9 @@ void main() {
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(prefs.get(UserPreferences.tvOfflineDownloads), isTrue);
+    expect(showsTvDownloadActions(prefs), isTrue);
+    // The switch is the TV Download button, which follows the user around.
+    expect(prefs.get(UserPreferences.hiddenDetailButtonsTv), isEmpty);
   });
 
   testWidgets('non-TV platforms never see the opt-in toggle', (tester) async {
@@ -97,6 +103,95 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Enable Offline Downloads'), findsNothing);
+  });
+
+  testWidgets('phone image cache picker scrolls in a short settings list', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(false);
+    tester.view.physicalSize = const Size(1080, 1100);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.imageCacheLimitMb, 2048);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storageUsedProvider.overrideWith((_) => Stream.value(0))],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const DownloadSettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.text('Image Cache Limit');
+    await tester.scrollUntilVisible(tile, 200);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('2 GB'), findsOneWidget);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(BottomSheet);
+    final sheetList = find.descendant(
+      of: sheet,
+      matching: find.byType(Scrollable),
+    );
+    expect(
+      tester.state<ScrollableState>(sheetList).position.maxScrollExtent,
+      greaterThan(0),
+    );
+
+    final lastOption = find.descendant(of: sheet, matching: find.text('2 GB'));
+    await tester.scrollUntilVisible(lastOption, 100, scrollable: sheetList);
+    await tester.ensureVisible(lastOption);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(lastOption).dy, lessThan(366));
+
+    final noLimit = find.descendant(of: sheet, matching: find.text('No limit'));
+    await tester.scrollUntilVisible(noLimit, -100, scrollable: sheetList);
+    await tester.ensureVisible(noLimit);
+    await tester.pumpAndSettle();
+    await tester.tap(noLimit);
+    await tester.pumpAndSettle();
+    expect(prefs.get(UserPreferences.imageCacheLimitMb), 0);
+  });
+
+  testWidgets('phone picker that fits closes when its options are swiped', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(false);
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storageUsedProvider.overrideWith((_) => Stream.value(0))],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const DownloadSettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.text('Remove Watched Downloads');
+    await tester.scrollUntilVisible(tile, 200);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+
+    await tester.fling(find.text('Ask me'), const Offset(0, 300), 1000);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('TV quality picker scrolls focused options into view', (
@@ -131,7 +226,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    final lastOption = find.text('Mobile (360p)');
+    final lastOption = find.text('Mobile • 500 kbps');
     expect(Focus.of(tester.element(lastOption)).hasFocus, isTrue);
     expect(scrollable.position.pixels, greaterThan(0));
     expect(tester.getBottomLeft(lastOption).dy, lessThan(360));

@@ -25,7 +25,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get animeMarkerMangaCanon => 'Manga Canon';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => 'Su subtitrais';
 
   @override
   String get animeMarkerDubbed => 'Dubbed';
@@ -34,7 +34,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
 
   @override
-  String get animeMarkerPending => 'Pending';
+  String get animeMarkerSubbedShort => 'Sub';
+
+  @override
+  String get animeMarkerDubbedShort => 'Dub';
+
+  @override
+  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+
+  @override
+  String get animeMarkerPending => 'Laukiama';
 
   @override
   String get animeMarkerRecap => 'Recap';
@@ -46,7 +55,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get systemLanguageDefault => 'Sistemos numatytoji';
 
   @override
-  String get signIn => 'Prisijunkite';
+  String get signIn => 'Prisijungti';
+
+  @override
+  String get signingIn => 'Prisijungiama...';
 
   @override
   String get empty => 'Tuščia';
@@ -57,34 +69,51 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get quickConnect => 'Quick Connect';
+  String get quickConnect => 'Greitasis prisijungimas';
 
   @override
   String get password => 'Slaptažodis';
 
   @override
-  String get username => 'Vartotojo vardas';
+  String get username => 'Naudotojo vardas';
 
   @override
   String get email => 'El. paštas';
 
   @override
   String get quickConnectInstruction =>
-      'Įveskite šį kodą savo serverio žiniatinklio informacijos suvestinėje:';
+      'Įveskite šį kodą savo serverio žiniatinklio valdymo skydelyje:';
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Arba nuskaitykite tai telefonu, kuriame esate prisijungę prie savo serverio';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Bakstelėkite naršyklėje, kad patvirtintumėte, arba nuskaitykite tai kitu įrenginiu';
 
   @override
   String get timesUpTitle => 'Time\'s up';
 
   @override
   String get timesUpMessage => 'This account isn\'t available right now.';
+
+  @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Grįšime po $minutes minučių',
+      few: 'Grįšime po $minutes minučių',
+      one: 'Grįšime po $minutes minutės',
+    );
+    return '$_temp0';
+  }
 
   @override
   String timesUpResumesToday(String time) {
@@ -102,7 +131,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get waitingForAuthorization => 'Laukiama įgaliojimo...';
+  String get waitingForAuthorization => 'Laukiama patvirtinimo...';
 
   @override
   String get back => 'Atgal';
@@ -119,16 +148,95 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String quickConnectUnavailable(String detail) {
-    return 'QuickConnect nepasiekiamas: $detail';
+    return 'Greitasis prisijungimas nepasiekiamas: $detail';
   }
 
   @override
   String quickConnectUnavailableWithStatus(String status, String detail) {
-    return 'QuickConnect nepasiekiamas ($status): $detail';
+    return 'Greitasis prisijungimas nepasiekiamas ($status): $detail';
   }
 
   @override
   String get whosWatching => 'Kas žiūri?';
+
+  @override
+  String get signedInOnThisDevice => 'Signed in on this device';
+
+  @override
+  String get pinRequired => 'PIN required';
+
+  @override
+  String get passwordRequired => 'Password required';
+
+  @override
+  String continueAsUser(String name) {
+    return 'Tęsti kaip $name';
+  }
+
+  @override
+  String switchToUser(String name) {
+    return 'Perjungti į $name';
+  }
+
+  @override
+  String signedInAsOnServer(String user, String server) {
+    return 'Prisijungta kaip $user $server serveryje';
+  }
+
+  @override
+  String get accountActive => 'Aktyvus';
+
+  @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed =>
+      'Nepavyko atnaujinti profilio paveikslėlio';
+
+  @override
+  String get avatarPickerTitle => 'Pasirinkite avatarą';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'This becomes your profile picture on this server.';
+
+  @override
+  String get avatarPickerPeople => 'Žmonės';
+
+  @override
+  String get avatarPickerAnimals => 'Gyvūnai';
+
+  @override
+  String get avatarPickerUse => 'Naudoti šį avatarą';
+
+  @override
+  String get avatarPickerUpdated => 'Profilio paveikslėlis atnaujintas';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Upload a photo';
+
+  @override
+  String get avatarPickerNow => 'Dabar';
+
+  @override
+  String get avatarPickerNew => 'Naujas';
+
+  @override
+  String get avatarPickerYourPicture => 'Jūsų paveikslėlis dabar';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Palikti dabartinį paveikslėlį';
 
   @override
   String get addUser => 'Pridėti naudotoją';
@@ -145,7 +253,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get savedServers => 'Išsaugoti serveriai';
 
   @override
-  String get discoveredServers => 'Atrasti serveriai';
+  String get discoveredServers => 'Aptikti serveriai';
 
   @override
   String get noneFound => 'Nerasta';
@@ -157,7 +265,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get addServer => 'Pridėti serverį';
 
   @override
-  String get embyConnect => 'Emby Prisijunkite';
+  String get embyConnect => 'Emby Connect';
 
   @override
   String get removeServer => 'Pašalinti serverį';
@@ -174,16 +282,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get remove => 'Pašalinti';
 
   @override
-  String get connectToServer => 'Prisijunkite prie serverio';
+  String get connectToServer => 'Prisijungti prie serverio';
 
   @override
   String get serverAddress => 'Serverio adresas';
 
   @override
-  String get serverAddressHint => 'https://your-server.example.com';
+  String get serverAddressHint => 'https://jusu-serveris.pavizdys.lt';
 
   @override
-  String get connect => 'Prisijunkite';
+  String get connect => 'Prisijungti';
 
   @override
   String get secureStorageUnavailable => 'Saugi saugykla nepasiekiama';
@@ -193,73 +301,79 @@ class AppLocalizationsLt extends AppLocalizations {
       'Moonfin negalėjo pasiekti jūsų sistemos raktų pakabuko. Prisijungimas gali būti tęsiamas, tačiau saugi žetonų saugykla gali būti nepasiekiama, kol nebus atrakintas raktų pakabukas.';
 
   @override
-  String get ok => 'Gerai';
+  String get ok => 'OK';
 
   @override
-  String get settingsAppearanceTheme => 'Programos tema';
+  String get settingsAppearanceTheme => 'Programėlės tema';
 
   @override
-  String get detailScreenStyle => 'Detalių ekrano stilius';
+  String get detailScreenStyle => 'Išsamios informacijos ekrano stilius';
 
   @override
   String get detailScreenStyleSubtitle =>
-      'Klasikinis – originalus centruotas Moonfin išdėstymas. Modernus – prisitaikantis kinematografinis išdėstymas.';
+      'Kaip filmas ar serialas atrodo, kai jį atidarote.';
 
   @override
-  String get detailScreenStyleMoonfin => 'Klasikinis';
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Naudojama muzikai, knygoms ir grojaraščiams, kol įjungtas $themeName išdėstymas';
+  }
 
   @override
-  String get detailScreenStyleModern => 'Modernus';
+  String get detailScreenStyleMoonfin => 'Classic';
+
+  @override
+  String get detailScreenStyleModern => 'Modern';
 
   @override
   String get detailScreenStyleSpotlight => 'Spotlight';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Daugiau veiksmų';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'Aktoriai, kūrybinė grupė ir studijos';
 
   @override
   String get spotlightChaptersExtras => 'Chapters and Extras';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Failo išsami informacija';
 
   @override
   String get spotlightSimilarRecommendations => 'Similar and Recommendations';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'Sezonai ir epizodai';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Daugiau epizodų';
 
   @override
-  String get spotlightFilmography => 'Filmography';
+  String get spotlightFilmography => 'Filmografija';
 
   @override
-  String get spotlightCollectionsCard => 'Collections';
+  String get spotlightCollectionsCard => 'Kolekcijos';
 
   @override
   String get spotlightPlaylistOrder => 'Playlist Order';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Filmai ir serialai';
 
   @override
   String get spotlightSimilarSeerr => 'Similar (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'Rekomendacijos (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count asmenų',
+      few: '$count asmenys',
+      one: '$count asmuo',
     );
     return '$_temp0';
   }
@@ -269,8 +383,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count faktų',
+      few: '$count faktai',
+      one: '$count faktas',
     );
     return '$_temp0';
   }
@@ -280,8 +395,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count žymų',
+      few: '$count žymos',
+      one: '$count žyma',
     );
     return '$_temp0';
   }
@@ -291,8 +407,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: '$count studijų',
+      few: '$count studijos',
+      one: '$count studija',
     );
     return '$_temp0';
   }
@@ -302,8 +419,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count skyrių',
+      few: '$count skyriai',
+      one: '$count skyrius',
     );
     return '$_temp0';
   }
@@ -313,8 +431,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count papildomų priedų',
+      few: '$count papildomi priedai',
+      one: '$count papildomas priedas',
     );
     return '$_temp0';
   }
@@ -324,8 +443,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count sezonų',
+      few: '$count sezonai',
+      one: '$count sezonas',
     );
     return '$_temp0';
   }
@@ -335,8 +455,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count epizodų',
+      few: '$count epizodai',
+      one: '$count epizodas',
     );
     return '$_temp0';
   }
@@ -346,8 +467,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count filmų',
+      few: '$count filmai',
+      one: '$count filmas',
     );
     return '$_temp0';
   }
@@ -357,8 +479,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count serialų',
+      few: '$count serialai',
+      one: '$count serialas',
     );
     return '$_temp0';
   }
@@ -368,8 +491,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count takelių',
+      few: '$count takeliai',
+      one: '$count takelis',
     );
     return '$_temp0';
   }
@@ -379,8 +503,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count elementų',
+      few: '$count elementai',
+      one: '$count elementas',
     );
     return '$_temp0';
   }
@@ -390,8 +515,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
-      one: '1 album',
+      other: '$count albumų',
+      few: '$count albumai',
+      one: '$count albumas',
     );
     return '$_temp0';
   }
@@ -401,8 +527,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count kolekcijų',
+      few: '$count kolekcijos',
+      one: '$count kolekcija',
     );
     return '$_temp0';
   }
@@ -412,8 +539,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count pavadinimų',
+      few: '$count pavadinimai',
+      one: '$count pavadinimas',
     );
     return '$_temp0';
   }
@@ -425,6 +553,32 @@ class AppLocalizationsLt extends AppLocalizations {
   String get detailScreenStyleMinimalist => 'Minimalist';
 
   @override
+  String get detailScreenStyleStage => 'Stage';
+
+  @override
+  String get detailScreenStylePremiere => 'Premiere';
+
+  @override
+  String get detailScreenStyleQuickLook => 'Quick Look';
+
+  @override
+  String get detailScreenStyleFrost => 'Frost';
+
+  @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
+  String get quickLookOpenFullPage => 'Atidaryti visą puslapį';
+
+  @override
+  String get quickLookBackToClose => 'Atgal, kad uždaryti';
+
+  @override
+  String quickLookSeasonPlayed(int played, int total) {
+    return '$played iš $total';
+  }
+
+  @override
   String get expandedTabs => 'Išskleisti skirtukai';
 
   @override
@@ -432,31 +586,41 @@ class AppLocalizationsLt extends AppLocalizations {
       'Automatiškai rodyti skirtuko turinį naršant skirtukus. Išjunkite, kad kiekvieną skirtuką atidarytumėte ir uždarytumėte rankiniu būdu.';
 
   @override
-  String get showTechnicalDetails => 'Rodyti techninę informaciją?';
+  String get showTechnicalDetails => 'Rodyti išsamią techninę informaciją';
 
   @override
   String get showTechnicalDetailsSubtitle =>
       'Rodyti kodeko, raiškos ir srauto informaciją antraštės santraukoje';
 
   @override
+  String get detailShowFullDate => 'Show Full Date';
+
+  @override
+  String get detailShowFullDateSubtitle =>
+      'Show the full release or air date instead of only the year on details pages';
+
+  @override
   String get recommendationSystem => 'Rekomendacijų sistema';
 
   @override
   String get recommendationSystemSubtitle =>
-      'Naudokite Moonfin Recommends vietinės bibliotekos algoritmą arba internetinius TMDB panašumo rodiklius. Pastaba: internetinėms rekomendacijoms reikia Seerr integracijos.';
+      'Naudokite „Moonfin rekomenduoja“ vietinės bibliotekos algoritmą, „Serverio rekomendacijas“ iš savo medijos serverio arba internetinius TMDb panašumo rodiklius. Pastaba: internetinėms rekomendacijoms reikalinga Seerr integracija.';
 
   @override
-  String get recommendationSystemMoonfin => 'Moonfin Recommends';
+  String get recommendationSystemMoonfin => 'Moonfin rekomenduoja';
 
   @override
-  String get recommendationSystemJellyfin => 'Jellyfin Recommends';
+  String get recommendationSystemJellyfin => 'Serveris rekomenduoja';
 
   @override
   String get recommendationSystemTmdb => 'TMDb panašumas';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
-      'Taikyti amžiaus cenzo ribą?';
+      'Taikyti amžiaus cenzo ribą rekomendacijose';
 
   @override
   String get recommendationsApplyParentalRatingCapSubtitle =>
@@ -468,6 +632,49 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get interfaceStyleSubtitle =>
       'Automatinis prisitaiko prie jūsų įrenginio. Pasirinkite Apple arba Material, kad nustatytumėte konkrečią išvaizdą.';
+
+  @override
+  String get appIcon => 'Programėlės piktograma';
+
+  @override
+  String get appIconClassic => 'Classic';
+
+  @override
+  String get appIconDeepSea => 'Deep Sea';
+
+  @override
+  String get appIconPearl => 'Pearl';
+
+  @override
+  String get appIconAurora => 'Aurora';
+
+  @override
+  String get appIconDusk => 'Dusk';
+
+  @override
+  String get appIconEmber => 'Ember';
+
+  @override
+  String get appIconLagoon => 'Lagoon';
+
+  @override
+  String get appIconGilded => 'Gilded';
+
+  @override
+  String get appIconNeon => 'Neon';
+
+  @override
+  String get appIconGraphite => 'Graphite';
+
+  @override
+  String get appIconBlossom => 'Blossom';
+
+  @override
+  String get appIconStarlight => 'Starlight';
+
+  @override
+  String get appIconAndroidCloses =>
+      'Moonfin užsidarys, kad pakeistų savo piktogramą. Vėl atidarykite programėlę naudodami naująją piktogramą.';
 
   @override
   String get interfaceStyleAutomatic => 'Automatinis';
@@ -486,13 +693,13 @@ class AppLocalizationsLt extends AppLocalizations {
       'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
 
   @override
-  String get interfaceLayoutAutomatic => 'Automatic';
+  String get interfaceLayoutAutomatic => 'Automatinis';
 
   @override
-  String get interfaceLayoutTv => 'TV';
+  String get interfaceLayoutTv => 'televizorius';
 
   @override
-  String get interfaceLayoutDesktop => 'Desktop';
+  String get interfaceLayoutDesktop => 'Darbalaukis';
 
   @override
   String get interfaceLayoutPhone => 'Phone';
@@ -505,20 +712,20 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+      'Gilina juodą spalvą ir sodrina iliustracijas. Geriausiai tinka OLED ekranams.';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => 'Švelnus';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Ryškus';
 
   @override
   String get glassQualitySubtitle =>
       'Automatinis parenka geriausią stiklo efektą šiam įrenginiui. Visas įjungia tikrą suliejimą; Sumažintas naudoja lengvą stiklą, taupantį GPU energiją.';
 
   @override
-  String get glassQualityAuto => 'Automatinis';
+  String get glassQualityAuto => 'Auto';
 
   @override
   String get glassQualityFull => 'Visas';
@@ -527,11 +734,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get glassQualityReduced => 'Sumažintas';
 
   @override
-  String get performanceMode => 'Performance';
+  String get performanceMode => 'Našumas';
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Automatinis režimas įvertina šį įrenginį ir apriboja tuos, kuriems trūksta atminties: atmintyje laikoma mažiau paveikslėlių, o anonsai rodomi kaip statiniai paveikslėliai. Visiškai įsigalios kitą kartą paleidus.';
 
   @override
   String get performanceModeAuto => 'Auto';
@@ -540,14 +747,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get performanceModeStandard => 'Standard';
 
   @override
-  String get performanceModeReduced => 'Reduced';
+  String get performanceModeReduced => 'Sumažintas';
 
   @override
   String get rendererMode => 'Renderer';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Automatinis režimas naudoja Impeller įrenginiuose, kurių grafika jį leidžia sklandžiai, o visur kitur Skia. Pasirinkite Skia, jei animacijos ar vaizdo įrašai atrodo neteisingai. Įsigalios kitą kartą paleidus.';
 
   @override
   String get rendererModeAuto => 'Auto';
@@ -557,56 +764,77 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'Išjungta, nes šiam įrenginiui našumas nustatytas į „Sumažintas“';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
-      'Perjunkite „Moonfin“ ir „Neon Pulse“ iš naujo nepaleidę programos';
+      'Pritaikykite visiškai pasirinktinę temą ir perjunkite Apple arba Material įkvėptą naudotojo sąsają.';
 
   @override
   String get customThemeTitle => 'Pasirinktinė tema';
 
   @override
   String get customThemeSubtitle =>
-      'Pasirinktinės temos keičia vaizdo elementus visoje Moonfin programoje. Pasirinkite vieną iš šių parinkčių pagal savo stilių.';
+      'Pasirinktinės temos keičia vaizdinius elementus visoje Moonfin programoje. Pasirinkite vieną iš šių parinkčių pagal savo stilių.';
 
   @override
-  String get keyboardPreferSystemIme => 'Pirmenybė sistemos klaviatūrai';
+  String get keyboardStyle => 'Klaviatūros stilius';
 
   @override
-  String get keyboardPreferSystemImeDescription =>
-      'Tekstui įvesti pagal numatytuosius nustatymus naudoti įrenginio įvesties metodą';
+  String get keyboardStyleDescription =>
+      'Native naudoja jūsų televizoriaus klaviatūrą. Classic yra originali Moonfin klaviatūra. Glass yra matinio stiklo skydelis su didesniais klavišais. Docked užpildo apatinę ekrano dalį, o tai, ką renkate, rodo virš klavišų.';
+
+  @override
+  String get keyboardStyleNative => 'Native';
+
+  @override
+  String get keyboardStyleClassic => 'Classic';
+
+  @override
+  String get keyboardStyleGlass => 'Glass';
+
+  @override
+  String get keyboardStyleDocked => 'Docked';
+
+  @override
+  String get keyboardSpace => 'tarpas';
+
+  @override
+  String get keyboardHoldForAccents =>
+      'Palaikykite, kad atsirastų raidės su diakritikais';
+
+  @override
+  String get keyboardClose => 'uždaryti';
 
   @override
   String get controller => 'Controller';
 
   @override
-  String get gamepadNavigation => 'Gamepad Navigation';
+  String get gamepadNavigation => 'Valdymas žaidimų pulteliu';
 
   @override
   String get gamepadNavigationDescription =>
-      'Let a connected game controller move focus and select items';
+      'Leiskite prijungtam žaidimų valdikliui perkelti žymeklį ir pasirinkti elementus';
 
   @override
   String get themeMoonfin => 'Moonfin';
 
   @override
-  String get themeMoonfinSubtitle =>
-      'Dabartinė Moonfin išvaizda, kurią jūs visi pamėgote';
+  String get themeMoonfinSubtitle => 'Originalus švarus Moonfin numatytasis.';
 
   @override
-  String get themeNeonPulse => 'Neoninis pulsas';
+  String get themeNeonPulse => 'Neon Pulse';
 
   @override
   String get themeNeonPulseSubtitle =>
       'Synthwave stilius su purpuriniu švytėjimu, žalsvai mėlynu tekstu ir stipresniu chromo kontrastu';
 
   @override
-  String get themeGlass => 'Stiklas';
+  String get themeGlass => 'Glass';
 
   @override
   String get themeGlassSubtitle =>
-      'Skysto stiklo stilius su slenkančiu gradiento fonu, matiniais paviršiais ir Apple mėlynu akcentu';
+      'Liquid-glass stilius su plaukiančiu gradiento fonu, apšerkšnijusiais paviršiais ir Apple mėlynos spalvos akcentu';
 
   @override
   String get theme8BitHero => '8 bitų herojus';
@@ -620,7 +848,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Prisijunkite naudodami savo Emby Connect paskyrą';
 
   @override
-  String get emailOrUsername => 'Paštas arba vartotojo vardas';
+  String get emailOrUsername => 'El. paštas arba naudotojo vardas';
 
   @override
   String get selectAServer => 'Pasirinkite serverį';
@@ -634,11 +862,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get invalidEmbyConnectCredentials =>
-      'Netinkami „Emby Connect“ kredencialai';
+      'Neteisingi Emby Connect prisijungimo duomenys';
 
   @override
   String get invalidEmbyConnectLogin =>
-      'Neteisingas Emby Connect vartotojo vardas arba slaptažodis';
+      'Neteisingas Emby Connect naudotojo vardas arba slaptažodis';
 
   @override
   String get embyConnectExchangeNotSupported =>
@@ -649,7 +877,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Tinklo klaida susisiekiant su Emby Connect arba pasirinktu serveriu';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Prisijungti su Plex';
 
   @override
   String get plexLinkInstructions =>
@@ -662,13 +890,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get plexWaitingForApproval => 'Waiting for you to approve the code...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Prisijungti su slaptažodžiu';
 
   @override
   String get plexVerificationCode => 'Verification code';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers => 'Šioje paskyroje nerasta jokių Plex serverių';
 
   @override
   String get loadingLinkedServers => 'Įkeliami susieti serveriai...';
@@ -704,7 +932,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get gamePaused => 'Pristabdyta';
 
   @override
-  String get gameSaveState => 'Įrašyti būseną';
+  String get gameSaveState => 'Išsaugoti būseną';
 
   @override
   String get games => 'Žaidimai';
@@ -716,17 +944,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get gameFastForward => 'Pagreitinti';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Žaidimo orientacija';
 
   @override
-  String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+  String get gameOrientationSubtitle => 'Ekrano orientacija žaidžiant žaidimus';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => 'Gulsčias';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => 'Stačias';
 
   @override
   String get gameEmulatorSettings => 'Emuliatoriaus nustatymai';
@@ -738,34 +965,34 @@ class AppLocalizationsLt extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Palaikykite, kad atidarytumėte meniu';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Tęsk žaidimą';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'Išsaugoti ir išeiti';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Išeiti iš žaidimo';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Išsaugoma…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Nepavyko išsaugoti būsenos. Vis dar žaidžiama.';
 
   @override
   String get gamePlaybackUnsupported =>
-      'Žaidimai šiame įrenginyje kol kas nepalaikomi.';
+      'Šiame įrenginyje žaidimai kol kas nepalaikomas.';
 
   @override
-  String get noHomeRowsLoaded => 'Nepavyko įkelti jokių pradinių eilučių';
+  String get noHomeRowsLoaded => 'Nepavyko įkelti pagrindinio ekrano eilučių';
 
   @override
   String get noHomeRowsHint =>
-      'Pabandykite atnaujinti arba sumažinti aktyvias namų dalis.';
+      'Pabandykite atnaujinti arba sumažinti aktyvių pagrindinio ekrano skilčių skaičių.';
 
   @override
-  String get retryHomeRows => 'Iš naujo bandykite pagrindines eilutes';
+  String get retryHomeRows => 'Bandyti vėl įkelti pagrindinio ekrano eilutes';
 
   @override
   String get guide => 'Vadovas';
@@ -783,7 +1010,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get noItemsFound => 'Elementų nerasta';
 
   @override
-  String get home => 'Pradžia';
+  String get home => 'Pagrindinis';
 
   @override
   String get browseAll => 'Naršyti viską';
@@ -834,24 +1061,24 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String itemCountLabel(int count) {
-    return 'Elementų: $count';
+    return 'Elementai: $count';
   }
 
   @override
-  String get failedToLoadFavorites => 'Nepavyko įkelti mėgstamiausių';
+  String get failedToLoadFavorites => 'Nepavyko įkelti mėgstamų';
 
   @override
-  String get retry => 'Bandykite dar kartą';
+  String get retry => 'Bandyti dar kartą';
 
   @override
-  String get noFavoritesYet => 'Mėgstamiausių dar nėra';
+  String get noFavoritesYet => 'Mėgstamų dar nėra';
 
   @override
-  String get favorites => 'Mėgstamiausi';
+  String get favorites => 'Mėgstami';
 
   @override
   String totalCountItems(int count) {
-    return 'Elementų: $count';
+    return 'Elementai: $count';
   }
 
   @override
@@ -861,22 +1088,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get ended => 'Baigėsi';
 
   @override
-  String get sortAndFilter => 'Rūšiuoti ir filtruoti';
+  String get seriesStatusUnreleased => 'Neišleista';
+
+  @override
+  String get sortAndFilter => 'Rikiavimas ir filtravimas';
 
   @override
   String get type => 'Tipas';
 
   @override
-  String get sortBy => 'Rūšiuoti pagal';
+  String get sortBy => 'Rikiuoti pagal';
 
   @override
-  String get display => 'Ekranas';
+  String get display => 'Rodymas';
 
   @override
-  String get imageType => 'Vaizdo tipas';
+  String get imageType => 'Paveikslėlio tipas';
 
   @override
-  String get posterSize => 'Plakato dydis';
+  String get posterSize => 'Paveikslėlio dydis';
 
   @override
   String get small => 'Mažas';
@@ -891,7 +1121,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get extraLarge => 'Itin didelis';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Seneliai';
 
   @override
   String get uiScaleGreatGrandparents => 'Great-Grandparents';
@@ -900,10 +1130,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get scrollDirection => 'Scroll Direction';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => 'Vertikali';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => 'Horizontaliai';
 
   @override
   String libraryGenresTitle(String name) {
@@ -917,28 +1147,28 @@ class AppLocalizationsLt extends AppLocalizations {
   String get albums => 'Albumai';
 
   @override
-  String get albumArtists => 'Albumo menininkai';
+  String get albumArtists => 'Albumo atlikėjai';
 
   @override
   String get artists => 'Atlikėjai';
 
   @override
-  String get bookmarks => 'Žymės';
+  String get bookmarks => 'Žymelės';
 
   @override
-  String get noSavedBookmarks => 'Dar nėra išsaugotų šio pavadinimo žymių.';
+  String get noSavedBookmarks => 'Dar nėra išsaugotų šio leidinio žymelių.';
 
   @override
-  String get openBook => 'Atidarykite knygą';
+  String get openBook => 'Atidaryti knygą';
 
   @override
-  String get chapter => 'skyrius';
+  String get chapter => 'Skyrius';
 
   @override
   String get page => 'Puslapis';
 
   @override
-  String get bookmark => 'Žymė';
+  String get bookmark => 'Žymelė';
 
   @override
   String get justNow => 'Tik dabar';
@@ -962,10 +1192,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get discoverySubjects => 'Atradimų dalykai';
 
   @override
-  String get pickDiscoverySubjects =>
-      'Pasirinkite, kuriuos temų kanalus rodyti „Discover“.';
-
-  @override
   String get apply => 'Taikyti';
 
   @override
@@ -975,23 +1201,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get scanWithYourPhone => 'Nuskaitykite telefonu';
 
   @override
-  String get audiobookGenres => 'Garsinių knygų žanrai';
-
-  @override
-  String get pickAudiobookGenres =>
-      'Pasirinkite, kuriuos žanrus rodyti garso knygoje Discover.';
-
-  @override
-  String get discoverAudiobooks => 'Atraskite garsines knygas';
-
-  @override
-  String get librivoxDescription =>
-      'Populiarūs viešojo domeno pavadinimai iš LibriVox.';
-
-  @override
-  String titlesCount(int count) {
-    return 'Pavadinimų: $count';
-  }
+  String get audiobookGenres => 'Audioknygų žanrai';
 
   @override
   String get scrollLeft => 'Slinkite kairėn';
@@ -1040,7 +1250,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get bookHighlightsDescription =>
-      'Jūsų knygos su svarbiausiomis akimirkomis, mėgstamiausiomis ar skaitymo eiga.';
+      'Jūsų knygos su paryškinimais, mėgstamais elementais ar skaitymo eiga.';
 
   @override
   String get handPickedFromLibrary => 'Pasirinkta iš jūsų bibliotekos.';
@@ -1051,7 +1261,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get booksWithHighlights =>
-      'Knygos su svarbiausiais momentais, mėgstamiausiais ar skaitymo pažanga.';
+      'Knygos su paryškinimais, mėgstamais elementais ar skaitymo eiga.';
 
   @override
   String get jumpBackNarration =>
@@ -1063,16 +1273,16 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get quickAccessFavorites =>
-      'Greita prieiga prie knygų, prie kurių vis sugrįžtate.';
+      'Greita prieiga prie knygų, prie kurių nuolat grįžtate.';
 
   @override
-  String get searchAudiobooks => 'Ieškokite garso knygų';
+  String get searchAudiobooks => 'Ieškoti audioknygų';
 
   @override
   String get searchYourLibrary => 'Ieškokite savo bibliotekoje';
 
   @override
-  String get pickUpStory => 'Tęskite istoriją ten, kur baigėte';
+  String get pickUpStory => 'Tęskite istoriją ten, kur sustojote';
 
   @override
   String get savedPlacesChapters =>
@@ -1080,12 +1290,12 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String authorsCount(int count) {
-    return 'Autorių: $count';
+    return 'Autoriai: $count';
   }
 
   @override
   String genresCount(int count) {
-    return 'Žanrų: $count';
+    return 'Žanrai: $count';
   }
 
   @override
@@ -1097,24 +1307,24 @@ class AppLocalizationsLt extends AppLocalizations {
   String get readyWhenYouAre => 'Pasiruošę, kai būsite';
 
   @override
-  String get details => 'Detalės';
+  String get details => 'Išsami informacija';
 
   @override
   String get listeningRoom => 'Pasiklausymo kambarys';
 
   @override
-  String get bookmarksAndProgress => 'Žymės ir pažanga';
+  String get bookmarksAndProgress => 'Žymelės ir eiga';
 
   @override
   String titlesArrangedForBrowsing(int count) {
-    return 'Pavadinimų: $count. Išdėstyta patogiam skaitymui.';
+    return '$count pavadinimų išdėstyta naršymui, orientuotam į skaitymą.';
   }
 
   @override
   String get titles => 'Pavadinimai';
 
   @override
-  String get allTitles => 'Visi titulai';
+  String get allTitles => 'Visi pavadinimai';
 
   @override
   String get authors => 'Autoriai';
@@ -1129,10 +1339,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get discover => 'Atrask';
 
   @override
-  String get trendingTitlesOpenLibrary =>
-      'Populiarūs pavadinimai pagal temą iš Open Library.';
-
-  @override
   String get noBookmarkedItems => 'Dar nėra pažymėtų elementų';
 
   @override
@@ -1140,7 +1346,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Kol kas niekas neatitinka šios skilties. Išbandykite kitą skirtuką arba grįžkite, kai baigsis bibliotekos sinchronizavimas.';
 
   @override
-  String get audiobooks => 'Garsinės knygos';
+  String get audiobooks => 'Audioknygos';
 
   @override
   String noLabelFound(String label) {
@@ -1157,7 +1363,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get readingStatus => 'Skaitymo būsena';
 
   @override
-  String get playedStatus => 'Žaidžiama būsena';
+  String get playedStatus => 'Atkūrimo būsena';
 
   @override
   String get readStatus => 'Skaityti';
@@ -1172,7 +1378,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get unwatched => 'Nežiūrėta';
 
   @override
-  String get seriesStatus => 'Serijos būsena';
+  String get seriesStatus => 'Serialo būsena';
 
   @override
   String get allLibraries => 'Visos bibliotekos';
@@ -1184,13 +1390,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get latestBooks => 'Naujausios knygos';
 
   @override
-  String get latestAudiobooks => 'Naujausios garso knygos';
+  String get latestAudiobooks => 'Naujausios audioknygos';
 
   @override
   String get latestComics => 'Latest Comics';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'Komiksai';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1198,7 +1404,6 @@ class AppLocalizationsLt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count knygų',
-      many: '$count knygos',
       few: '$count knygos',
       one: '$count knyga',
     );
@@ -1209,13 +1414,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get bookFormatBook => 'Knyga';
 
   @override
-  String get bookFormatAudiobook => 'Garso knyga';
+  String get bookFormatAudiobook => 'Audioknyga';
 
   @override
   String get bookFormatComic => 'Comic';
 
   @override
-  String get noBooksFound => 'Nerasta šio autoriaus knygų.';
+  String get noBooksFound => 'Knygų nerasta';
 
   @override
   String get noBooksFoundDescription =>
@@ -1257,7 +1462,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get readers => 'Skaitytojai';
 
   @override
-  String get openLinks => 'Atidarykite nuorodas';
+  String get openLinks => 'Atidaryti nuorodas';
 
   @override
   String get librivoxPage => '„LibriVox“ puslapis';
@@ -1273,7 +1478,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String sectionCountLabel(int count) {
-    return 'Skyrių: $count';
+    return 'Skiltys: $count';
   }
 
   @override
@@ -1293,18 +1498,18 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String booksCount(int count) {
-    return 'Knygų: $count';
+    return 'Knygos: $count';
   }
 
   @override
   String get couldNotLoadSubject => 'Šiuo metu nepavyko įkelti šios temos.';
 
   @override
-  String get audiobookDetails => 'Garsinės knygos detalės';
+  String get audiobookDetails => 'Audioknygos išsami informacija';
 
   @override
   String authorsCountTitle(int count) {
-    return 'Autorių: $count';
+    return 'Autoriai: $count';
   }
 
   @override
@@ -1312,10 +1517,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count garso knygų',
-      many: '$count garso knygos',
-      few: '$count garso knygos',
-      one: '$count garso knyga',
+      other: '$count audioknygų',
+      few: '$count audioknygos',
+      one: '$count audioknyga',
     );
     return '$_temp0';
   }
@@ -1324,7 +1528,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get trackList => 'Takelių sąrašas';
 
   @override
-  String get itemListPlaceholder => 'Čia pasirodys prekių sąrašas';
+  String get itemListPlaceholder => 'Čia bus rodomas elementų sąrašas';
 
   @override
   String get failedToLoad => 'Nepavyko įkelti';
@@ -1336,10 +1540,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get save => 'Išsaugoti';
 
   @override
-  String get moreLikeThis => 'Daugiau panašaus';
+  String get moreLikeThis => 'Daugiau panašių';
 
   @override
-  String get castAndCrew => 'Aktoriai ir įgula';
+  String get castAndCrew => 'Aktoriai ir kūrėjai';
 
   @override
   String get collection => 'Kolekcija';
@@ -1348,7 +1552,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get episodes => 'Epizodai';
 
   @override
-  String get nextUp => 'Kitas';
+  String get nextUp => 'Toliau';
 
   @override
   String get seasons => 'Sezonai';
@@ -1415,7 +1619,6 @@ class AppLocalizationsLt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count sezonų',
-      many: '$count sezono',
       few: '$count sezonai',
       one: '$count sezonas',
     );
@@ -1434,7 +1637,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get extras => 'Priedai';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Papildomos dalys';
 
   @override
   String get behindTheScenes => 'Užkulisiai';
@@ -1494,7 +1697,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get readOffline => 'Skaitykite neprisijungę';
 
   @override
-  String get playOffline => 'Žaisti neprisijungus';
+  String get playOffline => 'Leisti neprisijungus';
 
   @override
   String get audio => 'Garsas';
@@ -1509,7 +1712,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get cast => 'Transliuoti';
 
   @override
-  String get castMembers => 'Cast';
+  String get castMembers => 'Aktoriai';
 
   @override
   String get trailer => 'Anonsas';
@@ -1518,10 +1721,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get finished => 'Baigta';
 
   @override
-  String get favorited => 'Į adresyną';
+  String get favorited => 'Mėgstama';
 
   @override
-  String get favorite => 'Mėgstamiausias';
+  String get favorite => 'Mėgstamas';
 
   @override
   String get playlist => 'Grojaraštis';
@@ -1540,8 +1743,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: 'dar $count eilėje',
+      few: 'dar $count eilėje',
+      one: 'dar $count eilėje',
     );
     return '$_temp0';
   }
@@ -1556,7 +1760,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get deleteDownloaded => 'Ištrinti atsisiųstas';
 
   @override
-  String get goToSeries => 'Eikite į seriją';
+  String get goToSeries => 'Eiti į serialą';
+
+  @override
+  String get goToAlbum => 'Eiti į albumą';
+
+  @override
+  String get goToArtist => 'Eiti į atlikėją';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
 
   @override
   String get editMetadata => 'Redaguoti metaduomenis';
@@ -1633,7 +1846,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get itemDeleted => 'Elementas ištrintas';
 
   @override
-  String get noPlayableTrailerFound => 'Nerastas leistinas anonsas.';
+  String get noPlayableTrailerFound => 'Nerasta jokio paleidžiamo anonso.';
 
   @override
   String unsupportedBookFormat(String extension) {
@@ -1642,6 +1855,9 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get audioTrack => 'Garso takelis';
+
+  @override
+  String get noOtherAudioTracks => 'No other audio tracks';
 
   @override
   String get subtitleTrack => 'Subtitrų takelis';
@@ -1653,8 +1869,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get downloadSubtitlesLabel => 'Parsisiųsti subtitrus...';
 
   @override
-  String get searchOpenSubtitlesPlugin =>
-      'Ieškokite naudodami „OpenSubtitles“ papildinį';
+  String get searchOpenSubtitlesPlugin => 'Ieškoti naudojant OpenSubtitles';
 
   @override
   String get downloadSubtitles => 'Atsisiųsti subtitrus';
@@ -1700,28 +1915,46 @@ class AppLocalizationsLt extends AppLocalizations {
   String get downloadQuality => 'Atsisiuntimo kokybė';
 
   @override
+  String get downloadQualityHigh => 'Aukšta';
+
+  @override
+  String get downloadQualityMedium => 'Vidutinė';
+
+  @override
+  String get downloadQualityLow => 'Žema';
+
+  @override
+  String get downloadQualityMobile => 'Mobilusis';
+
+  @override
   String get originalFileNoReencoding => 'Originalus failas, be perkodavimo';
 
   @override
   String get originalFilesNoReencoding => 'Originalūs failai, be perkodavimo';
 
   @override
-  String get noEpisodesLoaded => 'Neįkelta jokių serijų';
+  String get noEpisodesLoaded => 'Epizodų neįkelta';
 
   @override
   String get downloadScopeTitle => 'What to download';
 
   @override
-  String get downloadAllEpisodes => 'All episodes';
+  String get downloadAllEpisodes => 'Visi epizodai';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes => 'Visi nežiūrėti epizodai';
 
   @override
-  String get downloadAllMovies => 'All movies';
+  String get downloadAllMovies => 'Visi filmai';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'Visi neperžiūrėti filmai';
+
+  @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
 
   @override
   String get downloadScopeLoading => 'Loading items...';
@@ -1731,27 +1964,27 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String downloadEstimateTotal(String size) {
-    return '~$size total';
+    return 'Iš viso ~$size';
   }
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received iš $total';
   }
 
   @override
   String downloadSpeed(String speed) {
-    return '$speed/s';
+    return '$speed/sek.';
   }
 
   @override
   String downloadSizeTotal(String size) {
-    return '$size total';
+    return 'Iš viso $size';
   }
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return 'Nežinoma: $count';
   }
 
   @override
@@ -1760,7 +1993,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get deleteDownloadedFiles => 'Ištrinkite atsisiųstus failus';
+  String get deleteDownloadedFiles => 'Ištrinti atsisiųstus failus';
 
   @override
   String deleteLocalFilesMessage(String typeLabel) {
@@ -1777,7 +2010,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get deleteFiles => 'Ištrinti failus';
 
   @override
-  String get director => 'DIREKTORIAUS';
+  String get director => 'REŽISIERIUS';
 
   @override
   String get starring => 'STARRING';
@@ -1792,6 +2025,30 @@ class AppLocalizationsLt extends AppLocalizations {
   String get writers => 'SCENARISTAI';
 
   @override
+  String get episodeDirector => 'Epizodo režisierius';
+
+  @override
+  String episodeDirectorWithRole(String role) {
+    return '$role (Epizodo režisierius)';
+  }
+
+  @override
+  String get episodeWriter => 'Epizodo scenaristas';
+
+  @override
+  String episodeWriterWithRole(String role) {
+    return '$role (Epizodo scenaristas)';
+  }
+
+  @override
+  String get guestStar => 'Guest Star';
+
+  @override
+  String guestStarWithRole(String role) {
+    return '$role (Kviestinė žvaigždė)';
+  }
+
+  @override
   String get studio => 'STUDIJA';
 
   @override
@@ -1801,7 +2058,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String totalEpisodes(int count) {
-    return 'Serijų: $count';
+    return 'Epizodai: $count';
   }
 
   @override
@@ -1811,7 +2068,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String episodeLabel(int number) {
-    return '$number serija';
+    return '$number epizodas';
   }
 
   @override
@@ -1825,7 +2082,6 @@ class AppLocalizationsLt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count takelių',
-      many: '$count takelio',
       few: '$count takeliai',
       one: '$count takelis',
     );
@@ -1838,7 +2094,6 @@ class AppLocalizationsLt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count skyrių',
-      many: '$count skyriaus',
       few: '$count skyriai',
       one: '$count skyrius',
     );
@@ -1857,7 +2112,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String age(int age) {
-    return 'Amžius: $age';
+    return 'Amžius $age';
   }
 
   @override
@@ -1882,15 +2137,24 @@ class AppLocalizationsLt extends AppLocalizations {
   String get carServerUnreachable => 'Nepavyksta pasiekti serverio';
 
   @override
+  String get carListenNow => 'Listen Now';
+
+  @override
+  String get carRecentlyPlayed => 'Neseniai leista';
+
+  @override
+  String get carInstantMix => 'Instant Mix';
+
+  @override
   String downloadsCount(int count) {
-    return 'Atsisiuntimų: $count';
+    return 'Atsisiuntimai: $count';
   }
 
   @override
   String get perfectMatch => 'Tobulas atitikimas';
 
   @override
-  String get aiTranslated => 'AI Translated';
+  String get aiTranslated => 'DI vertimas';
 
   @override
   String get machineTranslated => 'Machine Translated';
@@ -1900,7 +2164,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String framerateFps(String rate) {
-    return '$rate fps';
+    return '$rate kadr./sek.';
   }
 
   @override
@@ -1911,7 +2175,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String remoteSubtitlePermissionError(String action) {
-    return 'Nuotolinių subtitrų veiksmui „$action“ šiam naudotojui reikia Jellyfin subtitrų valdymo teisės.';
+    return 'Nuotolinių subtitrų veiksmui „$action“ šiam naudotojui reikalingas Jellyfin subtitrų valdymo leidimas.';
   }
 
   @override
@@ -1936,20 +2200,20 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String deleteSeriesFiles(String name) {
-    return 'visos atsisiųstos „$name“ serijos';
+    return 'visi atsisiųsti „$name“ epizodai';
   }
 
   @override
-  String get deleteSeasonFiles => 'visos atsisiųstos šio sezono serijos';
+  String get deleteSeasonFiles => 'visi atsisiųsti šio sezono epizodai';
 
   @override
-  String get stillWatching => 'Vis dar žiūrite?';
+  String get stillWatching => 'Ar vis dar žiūrite?';
 
   @override
   String get unableToLoadTrailerStream => 'Nepavyko įkelti anonso srauto.';
 
   @override
-  String get trailerTimedOut => 'Pakrovimo metu baigėsi priekabos laikas.';
+  String get trailerTimedOut => 'Baigėsi anonso įkėlimo laukimo laikas.';
 
   @override
   String get playbackFailedForTrailer => 'Nepavyko atkurti šio anonso.';
@@ -1961,7 +2225,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get castingUnavailableOffline =>
-      'Perdavimas nepasiekiamas atkuriant neprisijungus.';
+      'Transliavimas nepasiekiamas atkuriant neprisijungus.';
 
   @override
   String castActionFailed(String label, String error) {
@@ -1985,7 +2249,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get unavailable => 'Nepasiekiamas';
 
   @override
-  String get pause => 'Pauzė';
+  String get pause => 'Pristabdyti';
 
   @override
   String get syncPosition => 'Sinchronizavimo padėtis';
@@ -1994,6 +2258,15 @@ class AppLocalizationsLt extends AppLocalizations {
   String stopCast(String label) {
     return 'Sustabdyti $label';
   }
+
+  @override
+  String get playerQueue => 'Atkūrimo eilė';
+
+  @override
+  String get playerPreviousQueueItem => 'Previous queue item';
+
+  @override
+  String get playerNextQueueItem => 'Next queue item';
 
   @override
   String get queueIsEmpty => 'Eilė tuščia';
@@ -2007,17 +2280,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get remotePlayback => 'Nuotolinis atkūrimas';
 
   @override
-  String get castingToGoogleCast => 'Perduodama į „Google Cast“.';
+  String get castingToGoogleCast => 'Transliuoti į Google Cast';
 
   @override
-  String get castingViaAirPlay => 'Perdavimas per AirPlay';
+  String get castingViaAirPlay => 'Transliuoti per AirPlay';
 
   @override
-  String get castingViaDlna => 'Perdavimas per DLNA';
+  String get castingViaDlna => 'Transliuoti per DLNA';
 
   @override
   String secondsCount(int seconds) {
-    return '$seconds sek.';
+    return '$seconds sekundžių';
   }
 
   @override
@@ -2032,11 +2305,16 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get auto => 'Automatinis';
+  String get auto => 'Auto';
 
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -2062,6 +2340,12 @@ class AppLocalizationsLt extends AppLocalizations {
   String get unknown => 'Nežinoma';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Atkūrimo informacija';
 
   @override
@@ -2071,35 +2355,52 @@ class AppLocalizationsLt extends AppLocalizations {
   String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get showPlaybackStats => 'Rodyti atkūrimo statistiką';
+
+  @override
+  String get hidePlaybackStats => 'Slėpti atkūrimo statistiką';
+
+  @override
+  String get playbackStatsNetworkActivity => 'Tinklo veikla';
+
+  @override
+  String get playbackStatsBufferHealth => 'Buferio būklė';
+
+  @override
+  String get playbackStatsBufferMemory => 'Buferio atmintis';
+
+  @override
+  String get playbackStatsRebuffers => 'Pertrūkiai dėl buferio';
+
+  @override
+  String get keyboardShortcutsTitle => 'Spartieji klavišai';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Programėlės, vaizdo leistuvo ir skaitytuvo klavišai';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Paspauskite ? arba F1 atkūrimo metu, kad pamatytumėte šį sąrašą neišėję iš leistuvo.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Visur';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Bet kuriame ekrane';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => 'Vaizdo leistuvas';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Kol vaizdo įrašas atidarytas, atkuriamas ar pristabdytas';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Knygų ir komiksų skaitytuvas';
 
   @override
-  String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+  String get keyboardShortcutsSectionReaderScope => 'Skaitant knygą ar komiksą';
 
   @override
   String get keyNameArrowKeys => 'Arrow keys';
@@ -2117,7 +2418,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get keyNameBackspace => 'Backspace';
 
   @override
-  String get keyNameDelete => 'Delete';
+  String get keyNameDelete => 'Ištrinti';
 
   @override
   String get keyNamePageUp => 'Page Up';
@@ -2126,7 +2427,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get keyNamePageDown => 'Page Down';
 
   @override
-  String get keyNameHome => 'Home';
+  String get keyNameHome => 'Pagrindinis';
 
   @override
   String get keyNameEnd => 'End';
@@ -2144,13 +2445,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get keyNameScrollWheel => 'Scroll wheel';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Judėti tarp elementų';
 
   @override
   String get shortcutActivate => 'Open the selected item';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Grįžti atgal';
 
   @override
   String get shortcutToggleFullscreen => 'Fullscreen on or off';
@@ -2159,23 +2460,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get shortcutQuit => 'Quit Moonfin';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'Leisti arba pristabdyti';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
       'Show controls, or play/pause if shown';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack =>
+      'Prasukti atgal (laikykite paspaudę, kad peršoktumėte toliau)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward =>
+      'Prasukti pirmyn (laikykite paspaudę, kad peršoktumėte toliau)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Padidinti garsą';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Sumažinti garsą';
 
   @override
   String get shortcutMute => 'Mute or unmute';
@@ -2184,13 +2487,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get shortcutToggleSubtitles => 'Subtitles on or off';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Sulėtinti';
 
   @override
   String get shortcutFaster => 'Speed up';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Rodyti atkūrimo informaciją';
 
   @override
   String get shortcutMpvStats => 'mpv statistics on or off';
@@ -2206,10 +2509,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get shortcutHideControls => 'Hide controls';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Stabdyti atkūrimą';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Kitas elementas';
 
   @override
   String get shortcutPreviousItem => 'Previous item';
@@ -2221,7 +2524,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get shortcutShowShortcuts => 'Show this list';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Kitas puslapis';
 
   @override
   String get shortcutPreviousPage => 'Previous page';
@@ -2245,10 +2548,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playback => 'Atkūrimas';
 
   @override
-  String get playMethod => 'Žaidimo metodas';
+  String get playMethod => 'Atkūrimo būdas';
 
   @override
-  String get directPlay => 'Tiesioginis žaidimas';
+  String get directPlay => 'Tiesioginis atkūrimas';
 
   @override
   String get directStream => 'Tiesioginis srautas';
@@ -2260,7 +2563,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get transcodeReasons => 'Perkodavimo priežastys';
 
   @override
-  String get player => 'Grotuvas';
+  String get player => 'Leistuvas';
 
   @override
   String get container => 'Konteineris';
@@ -2291,7 +2594,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get videoRendererNativeHdrOnly => 'Native window for HDR only';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'Programėlės viduje (senasis)';
 
   @override
   String get track => 'Takelis';
@@ -2315,7 +2618,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String failedToLoadBookDetails(String error) {
-    return 'Nepavyko įkelti knygos informacijos: $error';
+    return 'Nepavyko įkelti knygos išsamios informacijos: $error';
   }
 
   @override
@@ -2349,17 +2652,17 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String bookmarkAlreadySaved(String label) {
-    return 'Žymė ties $label jau išsaugota.';
+    return 'Žymelė ties $label jau išsaugota.';
   }
 
   @override
   String bookmarkAdded(String label) {
-    return 'Žymė pridėta: $label';
+    return 'Žymelė pridėta: $label';
   }
 
   @override
   String get noBookmarksYet =>
-      'Žymių dar nėra.\nSkaitydami bakstelėkite žymės piktogramą, kad išsaugotumėte savo poziciją.';
+      'Žymelių dar nėra.\nSkaitydami bakstelėkite žymelės piktogramą, kad išsaugotumėte savo poziciją.';
 
   @override
   String get noTableOfContentsAvailable => 'Nėra turinio';
@@ -2415,10 +2718,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get twoPageSpread => 'Dviejų puslapių sklaida';
 
   @override
-  String get addBookmark => 'Pridėti žymę';
+  String get addBookmark => 'Pridėti žymelę';
 
   @override
-  String get bookmarksEllipsis => 'Žymės...';
+  String get bookmarksEllipsis => 'Žymelės...';
 
   @override
   String get markedAsRead => 'Pažymėta kaip skaityta';
@@ -2497,7 +2800,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get premiere => 'Premjera';
 
   @override
-  String get guideRepeatBadge => 'Repeat';
+  String get guideRepeatBadge => 'Pakartoti';
 
   @override
   String get guideTimeline => 'Vadovo laiko juosta';
@@ -2514,7 +2817,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get noProgramData => 'No program data';
 
   @override
-  String get liveBadge => 'GYVAI';
+  String get liveBadge => 'TIESIOGIAI';
 
   @override
   String get liveTvJumpToLive => 'Jump to Live';
@@ -2543,10 +2846,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get movie => 'Filmas';
 
   @override
-  String get removedFromFavoriteChannels => 'Pašalinta iš mėgstamiausių kanalų';
+  String get removedFromFavoriteChannels => 'Pašalinta iš mėgstamų kanalų';
 
   @override
-  String get addedToFavoriteChannels => 'Pridėta prie mėgstamiausių kanalų';
+  String get addedToFavoriteChannels => 'Pridėta prie mėgstamų kanalų';
 
   @override
   String get failedToUpdateFavoriteChannel =>
@@ -2556,19 +2859,19 @@ class AppLocalizationsLt extends AppLocalizations {
   String get unfavoriteChannel => 'Nemėgstamas kanalas';
 
   @override
-  String get favoriteChannel => 'Mėgstamiausias kanalas';
+  String get favoriteChannel => 'Mėgstamas kanalas';
 
   @override
   String get record => 'Įrašyti';
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Kitas serialo įrašymas: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Serialo įrašymas suplanuotas, bet programų gide artimiausių epizodų nėra';
 
   @override
   String get seriesRecordingSkipsShowing =>
@@ -2576,29 +2879,28 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+      'Kuriuos epizodus reikėtų įrašyti?';
 
   @override
-  String get seriesRecordingAllEpisodes => 'All Episodes';
+  String get seriesRecordingAllEpisodes => 'Visi epizodai';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Kiekvienas rodymas, įskaitant pakartojimus';
 
   @override
-  String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+  String get seriesRecordingNotRecordedEpisodes => 'Dar neįrašyti epizodai';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Praleidžia epizodus, kurie jau yra jūsų bibliotekoje, ir kiekvieną epizodą įrašo tik vieną kartą';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Tik nauji epizodai';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Tik pirmieji rodymai, be pakartojimų';
 
   @override
   String get seriesRecordingSettings => 'Series Settings';
@@ -2611,7 +2913,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Unable to update series recording';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Įrašyti šį epizodą';
 
   @override
   String get recordCurrentProgram => 'Record This Program';
@@ -2651,6 +2953,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get watchChannelLive => 'Watch channel live';
 
   @override
+  String get liveTvWatchFromStart => 'Watch from the start';
+
+  @override
+  String get liveTvRecordingFromStartPrompt =>
+      'This program is being recorded, so you can watch it from the beginning.';
+
+  @override
   String get close => 'Uždaryti';
 
   @override
@@ -2659,17 +2968,30 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+  String get playbackStreamLost => 'Atkūrimas sustojo ir jo nepavyko atkurti.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Šis įrenginys negali atkurti šio vaizdo įrašo formato. Pabandykite išorinį leistuvą.';
 
   @override
   String liveReconnecting(int attempt, int total) {
     return 'Reconnecting… ($attempt of $total)';
   }
+
+  @override
+  String playerMatchingDisplayRate(String fps) {
+    return 'Matching display to $fps fps…';
+  }
+
+  @override
+  String get playerLoadingStream => 'Loading Stream...';
+
+  @override
+  String get playerStoppingPrevious => 'Stopping previous playback...';
+
+  @override
+  String get playerRestoringPosition => 'Restoring position...';
 
   @override
   String get failedToLoadRecordings => 'Nepavyko įkelti įrašų';
@@ -2707,16 +3029,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get failedToCancelRecording => 'Nepavyko atšaukti įrašymo';
 
   @override
-  String get failedToLoadSeriesRecordings => 'Nepavyko įkelti serijų įrašų';
+  String get failedToLoadSeriesRecordings => 'Nepavyko įkelti serialo įrašų';
 
   @override
   String get noSeriesRecordings => 'Nėra serialų įrašų';
 
   @override
-  String get cancelSeriesRecording => 'Atšaukti serijos įrašymą';
+  String get cancelSeriesRecording => 'Atšaukti serialo įrašymą';
 
   @override
-  String get cancelSeriesRecordingQuestion => 'Atšaukti serijos įrašymą?';
+  String get cancelSeriesRecordingQuestion => 'Atšaukti serialo įrašymą?';
 
   @override
   String stopRecordingName(String name) {
@@ -2725,7 +3047,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get failedToCancelSeriesRecording =>
-      'Nepavyko atšaukti serijos įrašymo';
+      'Nepavyko atšaukti serialo įrašymo';
 
   @override
   String get searchThisLibrary => 'Ieškoti šioje bibliotekoje...';
@@ -2744,6 +3066,11 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
+  String searchStillSearching(String sources) {
+    return 'Vis dar ieškoma $sources';
+  }
+
+  @override
   String get seerr => 'Seerr';
 
   @override
@@ -2756,7 +3083,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get localAccount => 'Vietinis';
 
   @override
-  String get savedMedia => 'Išsaugota laikmena';
+  String get savedMedia => 'Atsisiuntimai';
 
   @override
   String get tvShows => 'TV laidos';
@@ -2786,7 +3113,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String tracksCount(int count) {
-    return 'Takelių: $count';
+    return 'Takeliai: $count';
   }
 
   @override
@@ -2809,13 +3136,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get season => 'Sezonas';
 
   @override
-  String get errorLoadingEpisodes => 'Įkeliant serijas įvyko klaida';
+  String get errorLoadingEpisodes => 'Klaida įkeliant epizodus';
 
   @override
-  String get noDownloadedEpisodes => 'Nėra atsisiųstų serijų';
+  String get noDownloadedEpisodes => 'Nėra atsisiųstų epizodų';
 
   @override
-  String get deleteEpisode => 'Ištrinti seriją';
+  String get deleteEpisode => 'Ištrinti epizodą';
 
   @override
   String removeName(String name) {
@@ -2829,22 +3156,32 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String seasonEpisodeLabel(int season, int episode) {
-    return 'S$season E$episode';
+    return 'S$season:E$episode';
+  }
+
+  @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season:E$first-$last';
   }
 
   @override
   String episodeNumber(int number) {
-    return '$number serija';
+    return '$number epizodas';
   }
 
   @override
-  String get seriesNotFound => 'Serija nerasta';
+  String episodeRangeLabel(int first, int last) {
+    return 'Epizodas $first-$last';
+  }
 
   @override
-  String get errorLoadingSeries => 'Įkeliant seriją įvyko klaida';
+  String get seriesNotFound => 'Serialas nerastas';
 
   @override
-  String get downloadedEpisodes => 'Atsisiųstos serijos';
+  String get errorLoadingSeries => 'Klaida įkeliant serialus';
+
+  @override
+  String get downloadedEpisodes => 'Atsisiųsti epizodai';
 
   @override
   String seasonNumber(int number) {
@@ -2864,7 +3201,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String deleteAllEpisodesInSeason(String season) {
-    return 'Ištrinti visas atsisiųstas $season serijas?';
+    return 'Ištrinti visus atsisiųstus epizodus iš $season sezono ?';
   }
 
   @override
@@ -2872,19 +3209,18 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count serijų',
-      many: '$count serijos',
-      few: '$count serijos',
-      one: '$count serija',
+      other: '$count epizodų',
+      few: '$count epizodai',
+      one: '$count epizodas',
     );
     return '$_temp0';
   }
 
   @override
-  String get storageManagement => 'Sandėliavimo valdymas';
+  String get storageManagement => 'Saugyklos valdymas';
 
   @override
-  String get storageBreakdown => 'Sandėliavimo suskirstymas';
+  String get storageBreakdown => 'Saugyklos paskirstymas';
 
   @override
   String get downloadedItems => 'Atsisiųstos prekės';
@@ -2897,15 +3233,16 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count elementų',
+      few: '$count elementai',
+      one: '$count elementas',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used iš $limit';
   }
 
   @override
@@ -2935,7 +3272,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return 'Ištrinti $season';
   }
 
   @override
@@ -2943,8 +3280,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Ištrinti $count epizodų',
+      few: 'Ištrinti $count epizodus',
+      one: 'Ištrinti $count epizodą',
     );
     return '$_temp0';
   }
@@ -2953,25 +3291,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get savedMediaOpenShow => 'Open show';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched => 'Leisti kitą nežiūrėtą';
 
   @override
-  String get savedMediaRead => 'Read';
+  String get savedMediaRead => 'Skaityti';
 
   @override
   String get savedMediaCancelDownload => 'Cancel download';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Dydis';
 
   @override
-  String get sortByName => 'Name';
+  String get sortByName => 'Pavadinimas';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Pridėjimo data';
 
   @override
-  String get storageLimit => 'Saugojimo limitas';
+  String get storageLimit => 'Saugyklos limitas';
 
   @override
   String get noLimit => 'Nėra limito';
@@ -2995,10 +3333,10 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get musicAndAudiobooks => 'Muzika ir garso knygos';
+  String get musicAndAudiobooks => 'Muzika ir audioknygos';
 
   @override
-  String get images => 'Vaizdai';
+  String get images => 'Paveikslėliai';
 
   @override
   String get database => 'Duomenų bazė';
@@ -3035,16 +3373,16 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get bitRateResolutionBehavior =>
-      'Bitų sparta, skiriamoji geba, elgesys';
+      'Bitų sparta, skiriamoji geba, elgsena';
 
   @override
   String get languageSizeAppearance => 'Kalba, dydis, išvaizda';
 
   @override
-  String get qualityStorage => 'Kokybė, sandėliavimas';
+  String get qualityStorage => 'Kokybė, saugykla';
 
   @override
-  String get mediaRequestIntegration => 'Žiniasklaidos užklausų integravimas';
+  String get mediaRequestIntegration => 'Medijos užklausų integravimas';
 
   @override
   String get switchServer => 'Perjungti serverį';
@@ -3056,7 +3394,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get versionLicenses => 'Versija, licencijos';
 
   @override
-  String get account => 'sąskaita';
+  String get account => 'Paskyra';
 
   @override
   String get signInAndSecurity => 'Prisijungimas ir sauga';
@@ -3066,7 +3404,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get serverSettingsUsersLibraries =>
-      'Serverio nustatymai, vartotojai, bibliotekos';
+      'Serverio nustatymai, naudotojai, bibliotekos';
 
   @override
   String get customization => 'Tinkinimas';
@@ -3093,10 +3431,20 @@ class AppLocalizationsLt extends AppLocalizations {
   String get themeAndAppearance => 'Tema ir išvaizda';
 
   @override
-  String get focusBorderColor => 'Fokusavimo kraštinės spalva';
+  String get focusBorderColor => 'Žymeklio kraštinės spalva';
 
   @override
-  String get watchedIndicators => 'Stebimi rodikliai';
+  String get focusColorThemeDefault => 'Temos numatyta';
+
+  @override
+  String get watchedIndicators => 'Žiūrėtų indikatoriai';
+
+  @override
+  String get showPosterLabels => 'Plakatų etiketės';
+
+  @override
+  String get showPosterLabelsSubtitle =>
+      'Show the labels on posters, such as 4K or HDR.';
 
   @override
   String get always => 'Visada';
@@ -3114,31 +3462,32 @@ class AppLocalizationsLt extends AppLocalizations {
   String get never => 'Niekada';
 
   @override
-  String get focusExpansionAnimation => 'Fokuso išplėtimo animacija';
+  String get focusExpansionAnimation => 'Pasirinkimo išplėtimo animacija';
 
   @override
-  String get desktopUiScale => 'Darbalaukio vartotojo sąsajos skalė';
+  String get desktopUiScale => 'Sąsajos mastelis';
 
   @override
   String get scaleFocusedCards =>
-      'Pakeiskite sufokusuotų arba užvedančių kortelių ir plytelių mastelį';
+      'Padidinti pasirinkus arba užvedus pelės žymekliu kortelių ir plytelių mastelį';
 
   @override
-  String get seriesThumbnails => 'Serijos miniatiūros';
+  String get seriesThumbnails => 'Rodyti serialų miniatiūras';
 
   @override
   String get seriesThumbnailsDescription =>
-      'Tik serijos: naudokite serijos iliustraciją, atitinkančią kiekvienos eilutės vaizdo tipą';
+      'TV serialams naudoti pagrindinę serialo iliustraciją, o ne epizodo miniatiūrą.';
 
   @override
-  String get homeRowInfoOverlay => 'Pradžios eilutės informacijos perdanga';
+  String get homeRowInfoOverlay =>
+      'Pagrindinio ekrano eilutės informacijos sluoksnis';
 
   @override
   String get showTitleMetadataOnHomeRows =>
-      'Rodyti pavadinimą ir metaduomenis naršant pagrindines eilutes';
+      'Rodyti pavadinimą ir metaduomenis naršant pagrindinio ekrano eilutes';
 
   @override
-  String get clockDisplay => 'Laikrodžio ekranas';
+  String get clockDisplay => 'Laikrodžio rodymas';
 
   @override
   String get inMenus => 'Meniu';
@@ -3154,104 +3503,105 @@ class AppLocalizationsLt extends AppLocalizations {
       'Vizualiniai efektai ir sezoninės dekoracijos';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Įkėlimo animacija';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Tinkinkite įkėlimo animacijas, naudojamas visoje Moonfin programoje';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration =>
+      'Įkėlimo animacijos konfigūracija';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Vaizdas';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Moonfin logotipas';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'Sukutis';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Bėgikas';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Mėnulio fazės';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
+  String get loadingAnimationImageMoonfinPhases => 'Moonfin fazės';
 
   @override
-  String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
+  String get loadingAnimationImageNeonfinPhases => 'Neonfin fazės';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Animacijos dydis';
 
   @override
-  String get loadingAnimationSizeThumbnail => 'Thumbnail';
+  String get loadingAnimationSizeThumbnail => 'Miniatiūra';
 
   @override
-  String get loadingAnimationSizeSmall => 'Small';
+  String get loadingAnimationSizeSmall => 'Mažas';
 
   @override
-  String get loadingAnimationSizeMedium => 'Medium';
+  String get loadingAnimationSizeMedium => 'Vidutinis';
 
   @override
-  String get loadingAnimationSizeLarge => 'Large';
+  String get loadingAnimationSizeLarge => 'Didelis';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Animacijos vieta';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Viršuje kairėje';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Viršuje centre';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'Viršuje dešinėje';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Per vidurį kairėje';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Per vidurį';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Per vidurį dešinėje';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'Apačioje kairėje';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'Apačioje centre';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'Apačioje dešinėje';
 
   @override
-  String get loadingAnimationPositionBouncing => 'Bouncing';
+  String get loadingAnimationPositionBouncing => 'Šokinėjantis';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Animacijos greitis';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Lėtas';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Vidutinis';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Greitas';
 
   @override
-  String get loadingAnimationSpeedUltra => 'Ultra';
+  String get loadingAnimationSpeedUltra => 'Itin greitas';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Rodyti tekstą';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'Peržiūra';
 
   @override
   String get snow => 'Sniegas';
@@ -3266,44 +3616,55 @@ class AppLocalizationsLt extends AppLocalizations {
   String get fallingLeaves => 'Krintantys lapai';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Kalėdos';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Pavasario žiedlapiai';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Jonvabaliai';
 
   @override
-  String get seasonalHalloween => 'Halloween';
+  String get seasonalHalloween => 'Helovinas';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Intensyvumas';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Silpnas';
 
   @override
-  String get seasonalDensityNormal => 'Normal';
+  String get seasonalDensityNormal => 'Normalus';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Stiprus';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalFollower => 'Žymeklio sekiklis';
+
+  @override
+  String get seasonalFollowerDescription =>
+      'Šventinis akcentas, pavyzdžiui, Helovyno planšetė, juda paskui jūsų pasirinktą elementą pagrindiniame ekrane';
+
+  @override
+  String get seasonalFollowerPointerDescription =>
+      'Šventinis akcentas, pavyzdžiui, Helovyno planšetė, pagrindiniame ekrane tampa pelės žymekliu';
+
+  @override
+  String get seasonalRow => 'Sezoninės eilutės';
 
   @override
   String get seasonalRowDescription =>
       'Show a row of holiday movies from your library, with Seerr suggestions when available.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Sezoninis';
 
   @override
-  String get seasonalRowCountry => 'Country';
+  String get seasonalRowCountry => 'Šalis';
 
   @override
-  String get seasonalRowCountryAuto => 'Automatic';
+  String get seasonalRowCountryAuto => 'Automatinis';
 
   @override
   String get countryUnitedStates => 'United States';
@@ -3312,28 +3673,35 @@ class AppLocalizationsLt extends AppLocalizations {
   String get countryCanada => 'Canada';
 
   @override
-  String get seasonalRowCountryOther => 'Other';
+  String get seasonalRowCountryOther => 'Kita';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Šventės';
 
   @override
   String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get seasonalRowAllYear => 'Rodyti visus metus';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get seasonalRowAllYearDescription =>
+      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayNewYear => 'Naujųjų metų';
+
+  @override
+  String get holidayValentines => 'Šv. Valentino diena';
+
+  @override
+  String get holidayEaster => 'Velykos';
 
   @override
   String get holidayPride => 'Pride';
 
   @override
-  String get holidayHalloween => 'Halloween';
+  String get holidayHalloween => 'Helovinas';
 
   @override
   String get holidayThanksgiving => 'Thanksgiving';
@@ -3342,20 +3710,20 @@ class AppLocalizationsLt extends AppLocalizations {
   String get holidayChristmas => 'Christmas Movies';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => 'Mėnulio Naujieji metai';
 
   @override
   String get holidayDiwali => 'Diwali';
 
   @override
-  String get themeMusic => 'Tema muzika';
+  String get themeMusic => 'Teminė muzika';
 
   @override
   String get playThemeMusicOnDetailPages =>
-      'Leiskite teminę muziką išsamios informacijos puslapiuose';
+      'Groti teminę muziką išsamios informacijos puslapiuose';
 
   @override
-  String get themeMusicVolume => 'Tema Muzikos tomas';
+  String get themeMusicVolume => 'Teminės muzikos garsumas';
 
   @override
   String percentValue(int value) {
@@ -3363,7 +3731,8 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get themeMusicOnHomeRows => 'Teminė muzika „Home Rows“.';
+  String get themeMusicOnHomeRows =>
+      'Teminė muzika pagrindinio ekrano eilutėse';
 
   @override
   String get playWhenBrowsingHomeScreen =>
@@ -3377,10 +3746,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Kartoti takelį, o ne paleisti jį vieną kartą';
 
   @override
-  String get detailsBackgroundBlur => 'Išsami informacija Fono suliejimas';
+  String get detailsBackgroundBlur => 'Fono suliejimas';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => 'Fono nepermatomumas';
 
   @override
   String pixelValue(int value) {
@@ -3397,10 +3766,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get maxResolution => 'Maksimali raiška';
 
   @override
-  String get playerZoomMode => 'Grotuvo mastelio keitimo režimas';
+  String get playerZoomMode => 'Leistuvo mastelio keitimo režimas';
 
   @override
-  String get settingsScrollWheelAction => 'Pelės slinkties ratukas';
+  String get settingsScrollWheelAction => 'Pelės ratukas';
 
   @override
   String get settingsScrollWheelActionDescription =>
@@ -3410,7 +3779,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get scrollWheelActionOff => 'Išjungta';
 
   @override
-  String get scrollWheelActionSeek => 'Peršokti (pirmyn / atgal)';
+  String get scrollWheelActionSeek => 'Prasukti (pirmyn / atgal)';
 
   @override
   String get scrollWheelActionVolume => 'Garsumas';
@@ -3419,17 +3788,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playerTooltipVolume => 'Garsumas';
 
   @override
-  String get fit => 'Tinka';
+  String get fit => 'Talpinti';
 
   @override
-  String get autoCrop => 'Automatinis apkarpymas';
+  String get autoCrop => 'Užpildyti ekraną';
 
   @override
   String get cropBlackBars => 'Crop Black Bars';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Aptikti užkoduotas juodas juostas (letterbox) po atkūrimo pradžios, jas apkarpyti ir užpildyti ekraną. Iš naujo apkarpyti galima leistuvo mastelio mygtuku.';
 
   @override
   String get cropBlackBarsRecropInterval => 'Recrop Interval';
@@ -3442,10 +3811,20 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Sekti vaizdo kraštinių santykio pokyčius atkūrimo metu.';
 
   @override
   String get playerRecroppingBlackBars => 'Recropping black bars';
+
+  @override
+  String get playerBlackBarsCropped => 'Black bars cropped';
+
+  @override
+  String get playerNoBlackBarsFound => 'No black bars found';
+
+  @override
+  String get playerBlackBarsNotDetected =>
+      'Couldn\'t detect black bars. Try again in a brighter scene';
 
   @override
   String get stretch => 'Ištempti';
@@ -3460,7 +3839,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get manual => 'Manual';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Aptikti automatiškai';
 
   @override
   String get scaleOnTv => 'Mastelis televizoriuje';
@@ -3469,20 +3848,20 @@ class AppLocalizationsLt extends AppLocalizations {
   String get scaleOnDevice => 'Įrenginio mastelis';
 
   @override
-  String get trickPlay => 'Triukų žaidimas';
+  String get trickPlay => 'Trick Play';
 
   @override
   String get showPreviewThumbnailsWhenSeeking =>
-      'Ieškant rodyti peržiūros miniatiūras';
+      'Prasukant rodyti peržiūros miniatiūras';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Viena miniatiūra';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'Kino juosta';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Visas ekranas';
 
   @override
   String get trickplaySettingsPreviewHint =>
@@ -3492,21 +3871,21 @@ class AppLocalizationsLt extends AppLocalizations {
   String get trickplayPreviewScale => 'Preview Size';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Atstumas nuo prasukimo juostos';
 
   @override
   String get trickplayFollowScrubPosition => 'Follow Scrub Position';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Peržiūros miniatiūra juda kartu su žymekliu išilgai prasukimo juostos, o ne lieka viduryje';
 
   @override
   String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Atkūrimas pristabdomas, kai prasukate, ir tęsiamas paspaudus paleidimo mygtuką. Išjunkite tai, kad atkūrimas nesustotų ir iškart peršoktų į naują vietą';
 
   @override
   String get showDescriptionOnPause => 'Rodyti aprašą pauzėje';
@@ -3520,7 +3899,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Pažymėti, kur prasideda kiekvienas skyrius prasukimo juostoje';
 
   @override
   String get osdLockButton => 'OSD užrakinimo mygtukas';
@@ -3537,6 +3916,13 @@ class AppLocalizationsLt extends AppLocalizations {
       'Slide up or down on the player to change brightness on the left and volume on the right';
 
   @override
+  String get playerSwipeSeek => 'Perbraukite, kad prasuktumėte';
+
+  @override
+  String get playerSwipeSeekDescription =>
+      'Braukite kairėn ar dešinėn per leistuvą, kad prasuktumėte atgal ar pirmyn, kai valdikliai paslėpti';
+
+  @override
   String get invertGestureIndicators => 'Invert Gesture Indicators';
 
   @override
@@ -3550,41 +3936,46 @@ class AppLocalizationsLt extends AppLocalizations {
   String get gestureIndicatorInverted => 'Inverted';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'Leistuvo mygtukai';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription =>
+      'Pasirinkite, kuriuos mygtukus rodo leistuvas';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      'Atkūrimo valdikliai rodomi visada. Viskas, kas pateikta toliau, priklauso nuo jūsų, o kiekvieno tipo įrenginys turi savo sąrašą.';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'Veiksmų mygtukai';
 
   @override
   String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+      'Pasirinkite, kuriuos mygtukus rodo išsamios informacijos ekranas';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      'Leisti visada pirmas, o užrakinti mygtukai visada rodomi. Visa kita nustatote jūs, o kiekvieno tipo įrenginys turi savo sąrašą.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Veiksmų mygtukai ekrane';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      'Tinkinkite, kiek veiksmų mygtukų rodoma, kol likusieji sulankstomi į meniu „Daugiau veiksmų“.';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage rodo daugiausia 5 mygtukus, Quick Look – 6, o Frost – 5 arba 6, priklausomai nuo ekrano. Likusieji yra skiltyje „Daugiau“.';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenAuto => 'Auto (temos numatyta)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenPlayOnly => '1 (tik paleidimas)';
+
+  @override
+  String get actionButtonsOnScreenAll => 'Visi (slinkimas horizontaliai)';
 
   @override
   String get detailMetadata => 'Metadata Row';
@@ -3598,23 +3989,23 @@ class AppLocalizationsLt extends AppLocalizations {
       'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Išleidimo metai';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Amžiaus cenzas';
 
   @override
   String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
 
   @override
-  String get detailMetadataStatus => 'Series Status';
+  String get detailMetadataStatus => 'Serialo būsena';
 
   @override
   String get detailMetadataStatusSubtitle =>
       'Shows whether the series is continuing, ended, or returning';
 
   @override
-  String get detailMetadataGenres => 'Genres';
+  String get detailMetadataGenres => 'Žanrai';
 
   @override
   String get detailMetadataSeerrAvailability => 'Seerr Availability';
@@ -3624,14 +4015,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Shows request and media availability status from Seerr';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Būsimi epizodai';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Naudoja Sonarr ir TMDB būsimoms išleidimo datoms rodyti';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Skiltys';
 
   @override
   String get detailSectionsDescription =>
@@ -3642,10 +4033,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'Antraštė';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Skiltys';
 
   @override
   String get detailSectionGroupPerson => 'Person pages';
@@ -3654,65 +4045,65 @@ class AppLocalizationsLt extends AppLocalizations {
   String get detailSectionGroupCollection => 'Collection pages';
 
   @override
-  String get detailSectionGroupOther => 'Other';
+  String get detailSectionGroupOther => 'Kita';
 
   @override
-  String get detailSectionLogo => 'Logo';
+  String get detailSectionLogo => 'Logotipas';
 
   @override
   String get detailSectionLogoSubtitle => 'Shows the title as text when off';
 
   @override
-  String get detailSectionTagline => 'Tagline';
+  String get detailSectionTagline => 'Žymės eilutė';
 
   @override
-  String get detailSectionPoster => 'Poster';
+  String get detailSectionPoster => 'Plakatas';
 
   @override
   String get detailSectionVersionBadge => 'Version badge';
 
   @override
-  String get detailSectionUpNext => 'Next Up';
+  String get detailSectionUpNext => 'Toliau';
 
   @override
-  String get detailSectionLyrics => 'Lyrics';
+  String get detailSectionLyrics => 'Dainų tekstai';
 
   @override
-  String get detailSectionCast => 'Cast';
+  String get detailSectionCast => 'Aktoriai';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Taip pat kolekcijų puslapiuose';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Režisieriai ir scenaristai';
 
   @override
-  String get detailSectionStudios => 'Studios';
+  String get detailSectionStudios => 'Studijos';
 
   @override
-  String get detailSectionChapters => 'Chapters';
+  String get detailSectionChapters => 'Skyriai';
 
   @override
-  String get detailSectionExtras => 'Extras';
+  String get detailSectionExtras => 'Priedai';
 
   @override
-  String get detailSectionCollections => 'Collections';
+  String get detailSectionCollections => 'Kolekcijos';
 
   @override
-  String get detailSectionMoreLikeThis => 'More Like This';
+  String get detailSectionMoreLikeThis => 'Daugiau panašių';
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Taip pat panašūs albumai ir atlikėjai';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Daugiau epizodų';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Epizodų puslapiuose';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Medijos informacija';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
@@ -3731,7 +4122,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get seerrStreamingOn => 'Streaming on';
 
   @override
-  String get detailSectionSeerrRecommendations => 'Recommendations';
+  String get detailSectionSeerrRecommendations => 'Rekomendacijos';
 
   @override
   String get detailSectionSeerrSimilar => 'Similar titles';
@@ -3740,25 +4131,29 @@ class AppLocalizationsLt extends AppLocalizations {
   String get detailSectionSeerrCollection => 'Collection banner';
 
   @override
-  String get detailSectionSeerrPersonAppearances => 'Appearances';
+  String get detailSectionSeerrPersonAppearances => 'Vaidmenys';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Kūrėjų sąrašas';
 
   @override
   String get detailSectionPersonPagesSubtitle => 'On person pages';
 
   @override
-  String get detailSectionBiography => 'Biography';
+  String get detailSectionBiography => 'Biografija';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Gimimo vieta';
 
   @override
   String get detailSectionPersonLinks => 'Links';
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -3777,20 +4172,94 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Kitas: $date (S$season:E$episode)';
   }
 
   @override
-  String get upcomingEpisodeToday => 'Today';
+  String get upcomingEpisodeToday => 'Šiandien';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Rytoj';
 
   @override
-  String get moveUp => 'Move Up';
+  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
 
   @override
-  String get moveDown => 'Move Down';
+  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+
+  @override
+  String get mergedCalendarRow => 'Artėjantys išleidimai';
+
+  @override
+  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+
+  @override
+  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+
+  @override
+  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+
+  @override
+  String calendarReleaseIn(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Po $days dienų',
+      few: 'Po $days dienų',
+      one: 'Po $days dienos',
+      zero: 'Šiandien',
+    );
+    return '$_temp0 ($date)';
+  }
+
+  @override
+  String get calendarReleaseCinema => 'Kinas';
+
+  @override
+  String get calendarReleaseDigital => 'Skaitmeninis';
+
+  @override
+  String get calendarReleasePhysical => 'Physical';
+
+  @override
+  String get upcomingCalendars => 'Upcoming Calendars';
+
+  @override
+  String get upcomingCalendarsDescription =>
+      'Choose what the Radarr and Sonarr rows show.';
+
+  @override
+  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+
+  @override
+  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+
+  @override
+  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+
+  @override
+  String get calendarShowReleaseDate =>
+      'Rodyti išleidimo datą pagrindiniame ekrane';
+
+  @override
+  String get radarrCalendarHideDownloaded =>
+      'Hide Movies Already on the Server';
+
+  @override
+  String get sonarrCalendarShowEpisodeInfo => 'Rodyti epizodo informaciją';
+
+  @override
+  String get sonarrCalendarHideDownloaded =>
+      'Slėpti epizodus, kurie jau yra serveryje';
+
+  @override
+  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+
+  @override
+  String get moveUp => 'Judėti aukštyn';
+
+  @override
+  String get moveDown => 'Judėti žemyn';
 
   @override
   String get buttonOrderHint =>
@@ -3798,7 +4267,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a SyncPlay group';
+      'Rodoma tik tada, kai esate bendro žiūrėjimo kambaryje';
 
   @override
   String get orientationLock => 'Orientation Lock';
@@ -3810,7 +4279,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get audioBehavior => 'Garso elgsena';
 
   @override
-  String get downmixToStereo => 'Sumaišykite iki stereo';
+  String get downmixToStereo => 'Sumaišyti į stereo';
 
   @override
   String get defaultAudioLanguage => 'Numatytoji garso kalba';
@@ -3822,8 +4291,8 @@ class AppLocalizationsLt extends AppLocalizations {
   String get preferDefaultAudioTrack => 'Pirmenybė numatytajam garso takeliui';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Teikti pirmenybę originaliam garso takeliui, o ne lokalizuotam įgarsinimui.';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription =>
@@ -3867,7 +4336,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get russian => 'rusų';
 
   @override
-  String get arabic => 'arabų';
+  String get arabic => 'Arabų';
 
   @override
   String get hindi => 'hindi';
@@ -3963,10 +4432,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get settingsMaxAudioChannels4_0 => '4.0 / 3.1 kvadrofoninis';
 
   @override
-  String get settingsMaxAudioChannels5_0 => '5.0 / 4.1 erdvinis';
+  String get settingsMaxAudioChannels5_0 => '5.0 / 4.1 Erdvinis';
 
   @override
-  String get settingsMaxAudioChannels5_1 => '5.1 erdvinis';
+  String get settingsMaxAudioChannels5_1 => '5.1 Erdvinis';
 
   @override
   String get settingsMaxAudioChannels6_1 => '6.1 erdvinis';
@@ -3997,11 +4466,25 @@ class AppLocalizationsLt extends AppLocalizations {
       'DTS-HD MA tiesioginis perdavimas';
 
   @override
-  String get settingsAudioPassthroughMode => 'Passthrough';
+  String get settingsAudioPassthroughMode => 'Tiesioginis perdavimas';
 
   @override
   String get settingsAudioPassthroughModeDescription =>
       'How compressed surround sound reaches your TV or receiver.';
+
+  @override
+  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+
+  @override
+  String get settingsAudioDelayDecodedDescription =>
+      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+
+  @override
+  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+
+  @override
+  String get settingsAudioDelayPassthroughDescription =>
+      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -4009,11 +4492,15 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Auto (pagal aptikto įrenginio palaikymą)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
       'Manual (choose formats below)';
+
+  @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Passthrough Output';
@@ -4033,20 +4520,47 @@ class AppLocalizationsLt extends AppLocalizations {
   String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
 
   @override
+  String get settingsAudioPassthroughOutputIecTrueHd =>
+      'App packer for TrueHD only';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdLabel =>
+      'App (TrueHD only)';
+
+  @override
+  String get settingsAudioPassthroughOutputPlatformHint =>
+      'Works with most TVs and receivers. Start here.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecHint =>
+      'Try this if passthrough is silent or glitchy with Automatic.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdHint =>
+      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+
+  @override
+  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+
+  @override
+  String get settingsAudioPassthroughFallbackDescription =>
+      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+
+  @override
   String get settingsDownmixToStereoDescription =>
       'Mix all decoded audio down to two channels.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Bitų srautas E-AC-3, įskaitant Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'DTS-HD bitų srautas, įskaitant DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Bitų srautas TrueHD, įskaitant Dolby Atmos.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD tiesioginis perdavimas';
@@ -4103,31 +4617,31 @@ class AppLocalizationsLt extends AppLocalizations {
   String get advancedMpv => 'Išplėstinė mpv';
 
   @override
-  String get enableCustomMpvConf => 'Įgalinti tinkintą mpv.conf';
+  String get enableCustomMpvConf => 'Įjungti pasirinktinį mpv.conf';
 
   @override
   String get applyMpvConfBeforePlayback =>
-      'Prieš pradėdami atkūrimą, pritaikykite vartotojo nurodytą mpv.conf';
+      'Taikyti naudotojo nurodytą mpv.conf prieš prasidedant atkūrimui';
 
   @override
   String get unsafeAdvancedMpvOptions => 'Nesaugios išplėstinės mpv parinktys';
 
   @override
   String get unsafeMpvOptionsDescription =>
-      'Leisti platesnį mpv parinkčių rinkinį. Gali sutrikdyti atkūrimo elgesį.';
+      'Leisti platesnį mpv parametrų rinkinį. Gali sutrikdyti atkūrimo veikimą.';
 
   @override
-  String get hardwareDecoding => 'Aparatinės įrangos dekodavimas';
+  String get hardwareDecoding => 'Aparatinis dekodavimas';
 
   @override
   String get hardwareDecodingSubtitle =>
-      'Gali pagerinti našumą, bet kai kuriuose įrenginiuose gali kilti atkūrimo problemų.';
+      'Gali pagerinti našumą, bet kai kuriuose įrenginiuose gali sukelti atkūrimo problemų.';
 
   @override
-  String get nextUpAndQueuing => 'Kitas ir eilėje';
+  String get nextUpAndQueuing => 'Toliau ir Eilėje';
 
   @override
-  String get nextUpDisplay => 'Kitas ekranas';
+  String get nextUpDisplay => '„Toliau“ rodymas';
 
   @override
   String get extended => 'Prailgintas';
@@ -4136,38 +4650,39 @@ class AppLocalizationsLt extends AppLocalizations {
   String get minimal => 'Minimalus';
 
   @override
-  String get nextUpTimeout => 'Kitas skirtasis laikas';
+  String get nextUpTimeout => '„Toliau“ skirtasis laikas';
 
   @override
   String secondsValue(int value) {
-    return '$value s';
+    return '$value sek.';
   }
 
   @override
   String get mediaQueuing => 'Medijos eilė';
 
   @override
-  String get autoQueueNextEpisodes => 'Automatiškai įrašyti kitų serijų eilę';
+  String get autoQueueNextEpisodes =>
+      'Automatiškai įtraukti kitus epizodus į eilę';
 
   @override
-  String get stillWatchingPrompt => 'Vis dar žiūriu raginimą';
+  String get stillWatchingPrompt => 'Raginimas „Ar vis dar žiūrite?“';
 
   @override
   String afterEpisodesAndHours(int episodes, double hours) {
-    return 'Po $episodes serijų / $hours val.';
+    return 'Po $episodes epizodų / $hours val.';
   }
 
   @override
   String get resumeAndSkip => 'Tęsti ir praleisti';
 
   @override
-  String get resumeRewind => 'Tęsti atsukimą';
+  String get resumeRewind => 'Tęsti atsukimas';
 
   @override
-  String get unpauseRewind => 'Atšaukti atsukimo pristabdymą';
+  String get unpauseRewind => 'Atsukimas po pauzės';
 
   @override
-  String get fiveSeconds => '5 sekundes';
+  String get fiveSeconds => '5 sekundės';
 
   @override
   String get tenSeconds => '10 sekundžių';
@@ -4179,13 +4694,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get thirtySeconds => '30 sekundžių';
 
   @override
-  String get skipBackLength => 'Praleisti atgal ilgį';
+  String get skipBackLength => 'Peršokimo atgal trukmė';
 
   @override
-  String get skipForwardLength => 'Praleisti ilgį pirmyn';
+  String get skipForwardLength => 'Peršokimo į priekį trukmė';
 
   @override
-  String get customMpvConfPath => 'Pasirinktinis mpv.conf kelias';
+  String get customMpvConfPath => 'Pasirinktinio mpv.conf kelias';
 
   @override
   String get notSetMpvConf =>
@@ -4216,6 +4731,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Preferred Secondary Subtitle Language';
 
   @override
+  String get secondarySubtitlesEnabledSubtitle =>
+      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+
+  @override
   String get defaultToNoSubtitles =>
       'Pagal numatytuosius nustatymus subtitrų nėra';
 
@@ -4227,22 +4746,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get subtitleSize => 'Subtitrų dydis';
 
   @override
-  String get primarySubtitleSlot => 'Primary';
+  String get primarySubtitleSlot => 'Primary Track';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary';
+  String get secondarySubtitleSlot => 'Secondary Track';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitle Track';
+  String get secondarySubtitleTrack => 'Secondary Subtitles';
+
+  @override
+  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Sumažinti $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Padidinti $setting';
   }
 
   @override
@@ -4255,7 +4777,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get textStrokeColor => 'Teksto potėpio spalva';
 
   @override
-  String get subtitleCustomization => 'Subtitrų pritaikymas';
+  String get subtitleCustomization => 'Subtitrų tinkinimas';
 
   @override
   String get subtitleCustomizationDescription => 'Tinkinkite subtitrų išvaizdą';
@@ -4264,7 +4786,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get subtitleMode => 'Subtitrų režimas';
 
   @override
-  String get subtitleModeFlagged => 'Pažymėti';
+  String get subtitleModeFlagged => 'Pažymėta';
 
   @override
   String get subtitleModeAlways => 'Visada';
@@ -4281,7 +4803,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get subtitleModeAlwaysDescription =>
-      'Automatiškai įkelia ir rodo subtitrus kaskart, kai pradedamas vaizdo įrašas.';
+      'Automatiškai įkelia ir rodo subtitrus kiekvieną kartą paleidus vaizdo įrašą.';
 
   @override
   String get subtitleModeForeignDescription =>
@@ -4309,23 +4831,23 @@ class AppLocalizationsLt extends AppLocalizations {
   String get verticalOffset => 'Vertikalus poslinkis';
 
   @override
-  String get pgsDirectPlay => 'PGS tiesioginis žaidimas';
+  String get pgsDirectPlay => 'PGS tiesioginis atkūrimas';
 
   @override
-  String get directPlayPgsSubtitles => 'Tiesioginis PGS subtitrai';
+  String get directPlayPgsSubtitles => 'Tiesioginis PGS subtitrų atkūrimas';
 
   @override
-  String get assSsaDirectPlay => 'ASS/SSA tiesioginis paleidimas';
+  String get assSsaDirectPlay => 'Tiesioginis ASS/SSA atkūrimas';
 
   @override
   String get directPlayAssSsaSubtitles =>
-      'Tiesioginis ASS/SSA subtitrų paleidimas';
+      'Tiesioginis ASS/SSA subtitrų atkūrimas';
 
   @override
   String get white => 'Baltas';
 
   @override
-  String get black => 'Juoda';
+  String get black => 'Juodas';
 
   @override
   String get yellow => 'Geltona';
@@ -4355,7 +4877,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get darkGray => 'Dark Gray';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Mėlyna';
 
   @override
   String get magenta => 'Magenta';
@@ -4392,7 +4914,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return 'Atstatyti $profile?';
   }
 
   @override
@@ -4406,7 +4928,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return 'Atstatyti numatytuosius $profile profilio nustatymus.';
   }
 
   @override
@@ -4421,7 +4943,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Nepavyko atstatyti $profile profilio.';
   }
 
   @override
@@ -4429,7 +4951,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get enablePluginSyncDescription =>
-      'Papildinio nustatymuose įgalinkite serverio papildinio sinchronizavimą, kad čia būtų rodomi profilio valdikliai.';
+      'Papildinio nustatymuose įjunkite serverio papildinio sinchronizavimą, kad čia būtų rodomi profilio valdikliai.';
 
   @override
   String get quality => 'Kokybė';
@@ -4458,13 +4980,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Leisti serverio administratoriui matyti jūsų perkoduotus atsisiuntimus valdymo skydelyje';
 
   @override
-  String get onlyDownloadOnWifi => 'Atsisiųskite tik prisijungę prie „WiFi“.';
+  String get onlyDownloadOnWifi =>
+      'Atsisiųsti tik prisijungus prie Wi-Fi tinklo';
 
   @override
-  String get storage => 'Sandėliavimas';
+  String get storage => 'Saugykla';
 
   @override
-  String get storageUsed => 'Naudota saugykla';
+  String get storageUsed => 'Panaudota saugyklos vieta';
 
   @override
   String get manage => 'Tvarkyti';
@@ -4483,7 +5006,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Android leidžia Moonfin rašyti tik į jai priklausančius aplankus, o šiame įrenginyje nėra išimamos atminties. Įjunkite viršuje esančią parinktį „Išsaugoti atsisiuntimų aplanke“, kad atsisiuntimai būtų saugomi vietoje, kurią pasiekia kitos programėlės.';
 
   @override
   String get saveToDownloadsFolder => 'Išsaugoti atsisiuntimų aplanke';
@@ -4520,14 +5043,14 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get saveToDownloadsFolderDescription =>
-      'Atsisiųsta medija bus išsaugota jūsų įrenginio aplanke „Atsisiuntimai/Moonfin“. Šiuos failus matys kitos programos, pvz., galerija ar muzikos grotuvas.\n\nEsami atsisiuntimai liks dabartinėje vietoje.';
+      'Atsisiųsta medija bus išsaugota jūsų įrenginio aplanke „Atsisiuntimai/Moonfin“. Šiuos failus matys kitos programos, pvz., galerija ar muzikos leistuvas.\n\nEsami atsisiuntimai liks dabartinėje vietoje.';
 
   @override
   String get transcodingTimeRemainingUnavailable =>
       'Transcoding: Time Remaining Unavailable';
 
   @override
-  String get enable => 'Įgalinti';
+  String get enable => 'Įjungti';
 
   @override
   String get clearAllDownloadsWarning =>
@@ -4543,29 +5066,36 @@ class AppLocalizationsLt extends AppLocalizations {
   String get topBar => 'Viršutinė juosta';
 
   @override
-  String get leftSidebar => 'Kairioji šoninė juosta';
+  String get leftSidebar => 'Šoninė juosta kairėje';
 
   @override
-  String get showShuffleButton => 'Rodyti maišymo mygtuką';
+  String get showShuffleButton => 'Rodyti „Nustebink mane“ mygtuką';
 
   @override
-  String get showGenresButton => 'Mygtukas Rodyti žanrus';
+  String get showGenresButton => 'Rodyti „Žanrai“ mygtuką';
 
   @override
-  String get showFavoritesButton => 'Rodyti mėgstamiausių mygtuką';
+  String get showFavoritesButton => 'Rodyti „Mėgstami“ mygtuką';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Rodyti „Tiesioginė TV“ mygtuką';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Rodyti „Atsisiuntimai“ mygtuką';
 
   @override
-  String get showLibrariesInToolbar => 'Rodyti bibliotekas įrankių juostoje';
+  String get showLibrariesInButton => 'Rodyti „Bibliotekos“ mygtuką';
+
+  @override
+  String get showLibrariesIndividually => 'Rodyti bibliotekas atskirai';
+
+  @override
+  String get showLibrariesIndividuallySubtitle =>
+      'Rodyti kiekvieną biblioteką kaip atskirą mygtuką navigacijos juostoje, o ne meniu „Bibliotekos“';
 
   @override
   String get navbarAlwaysExpanded =>
-      'Visada rodyti naršymo juostos pavadinimus';
+      'Visada rodyti navigacijos juostos užrašus';
 
   @override
   String get showSeerrButton => 'Rodyti Seerr mygtuką';
@@ -4575,6 +5105,12 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get navbarColor => 'Navigacijos juostos spalva';
+
+  @override
+  String get mediaBarOverlayColor => 'Sluoksnio spalva';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Sluoksnio skaidrumas';
 
   @override
   String get gray => 'Pilka';
@@ -4636,6 +5172,40 @@ class AppLocalizationsLt extends AppLocalizations {
       'Rodyti visų prijungtų serverių bibliotekas';
 
   @override
+  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+
+  @override
+  String get mergeLibrariesByTypeDescription =>
+      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+
+  @override
+  String mergedServerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serveriuose',
+      few: '$count serveriuose',
+      one: '$count serveryje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedCopiesNotChanged(String servers) {
+    return 'Nepakeista $servers';
+  }
+
+  @override
+  String get recentlyAddedAndReleased => 'Recently Added and Released';
+
+  @override
+  String get hideWatchedInRecentRows => 'Slėpti žiūrėtus';
+
+  @override
+  String get hideWatchedInRecentRowsDescription =>
+      'Hide watched content from Recently Added and Recently Released home rows.';
+
+  @override
   String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
 
   @override
@@ -4646,7 +5216,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get libraryView => 'Library View';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Vaizdo įrašų bibliotekos stilius';
 
   @override
   String get libraryStyleDescription =>
@@ -4666,7 +5236,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get libraryStyleDocked => 'Docked';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Knygų bibliotekos stilius';
 
   @override
   String get bookLibraryStyleDescription =>
@@ -4682,7 +5252,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get bookLibraryStyleBookstore => 'Bookstore';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Muzikos bibliotekos stilius';
 
   @override
   String get musicLibraryStyleDescription =>
@@ -4714,15 +5284,16 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count serialų',
+      few: '$count serialai',
+      one: '$count serialas',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count eigoje';
   }
 
   @override
@@ -4730,8 +5301,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Naršyti visus $count pavadinimų',
+      few: 'Naršyti visus $count pavadinimus',
+      one: 'Naršyti visus $count pavadinimą',
     );
     return '$_temp0';
   }
@@ -4743,23 +5315,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get libraryShowLabel => 'Show';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'Nuo A iki Ž';
 
   @override
   String get libraryJumpToLetter => 'Jump to letter';
 
   @override
-  String get enableFolderView => 'Įgalinti aplanko rodinį';
-
-  @override
-  String get showFolderBrowsingOption => 'Rodyti aplanko naršymo parinktį';
-
-  @override
-  String get groupItemsIntoCollections => 'Grupuoti elementus į rinkinius';
+  String get groupItemsIntoCollections => 'Grupuoti elementus į kolekcijas';
 
   @override
   String get hideCollectionAssociatedItems =>
-      'Naršant bibliotekas slėpti su rinkiniais susietus bibliotekos elementus';
+      'Slėpti kolekcijoms priskirtus bibliotekos elementus naršant bibliotekas';
 
   @override
   String get groupItemsIntoCollectionsDialogTitle =>
@@ -4767,7 +5333,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get groupItemsIntoCollectionsDialogMessage =>
-      'Kad galėtumėte naudoti šį nustatymą, savo Jellyfin arba Emby serveryje, bibliotekos rodymo nustatymuose, įjunkite bibliotekos parinktį „Grupuoti filmus į rinkinius“ ir (arba) „Grupuoti serialus į rinkinius“.';
+      'Norėdami naudoti šį nustatymą, įsitikinkite, kad Jellyfin ar Emby serverio bibliotekos rodymo nustatymuose įjungti bibliotekos nustatymai Grupuoti filmus į kolekcijas ir (arba) Grupuoti serialus į kolekcijas.';
 
   @override
   String get libraryVisibility => 'Bibliotekos matomumas';
@@ -4780,7 +5346,8 @@ class AppLocalizationsLt extends AppLocalizations {
   String get showInNavigation => 'Rodyti navigacijoje';
 
   @override
-  String get showInLatestMedia => 'Rodyti naujausioje žiniasklaidoje';
+  String get showInLatestMedia =>
+      'Rodyti tarp neseniai pridėtų / išleistų medijos failų';
 
   @override
   String get libraryOrder => 'Library Order';
@@ -4803,13 +5370,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get sourceLibraries => 'Šaltinių bibliotekos';
 
   @override
-  String get sourceCollections => 'Šaltinių rinkiniai';
+  String get sourceCollections => 'Šaltinių kolekcijos';
 
   @override
-  String get excludedGenres => 'Išskirti žanrai';
+  String get excludedGenres => 'Neįtraukti žanrus';
 
   @override
-  String get selectAll => 'Pasirinkite Viskas';
+  String get selectAll => 'Pasirinkti viską';
 
   @override
   String itemsSelected(int count) {
@@ -4820,10 +5387,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get mediaBar => 'Medijos juosta';
 
   @override
-  String get mediaSources => 'Žiniasklaidos šaltiniai';
+  String get mediaSources => 'Medijos šaltiniai';
 
   @override
-  String get behavior => 'Elgesys';
+  String get behavior => 'Elgsena';
 
   @override
   String get seconds => 'sekundžių';
@@ -4834,6 +5401,13 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get mediaBarModeDescription =>
       'Pasirinkite iš įvairių medijos juostos stilių arba išjunkite medijos juostą';
+
+  @override
+  String get peekHomeRows => 'Pradinio ekrano eilučių užuomina';
+
+  @override
+  String get peekHomeRowsDescription =>
+      'Rodyti viršutinę pirmos eilutės pusę medijos juostos apačioje';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -4857,7 +5431,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get mediaBarModeAya => 'Aya';
 
   @override
-  String get enableMediaBar => 'Įgalinti medijos juostą';
+  String get enableMediaBar => 'Įjungti medijos juostą';
 
   @override
   String get showFeaturedContentSlideshow =>
@@ -4867,13 +5441,98 @@ class AppLocalizationsLt extends AppLocalizations {
   String get contentType => 'Turinio tipas';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Šaltinis';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'Atsitiktinis';
 
   @override
-  String get moviesAndTvShows => 'Filmai ir TV laidos';
+  String get mediaBarSortOrder => 'Rikiavimo tvarka';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Pasirinktų medijos juostos skaidrių rodymo tvarka';
+
+  @override
+  String get mediaBarSortDefault => 'Šaltinio numatytasis';
+
+  @override
+  String get mediaBarSortRandom => 'Atsitiktinis';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Pridėjimo data (nuo naujausių)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Pridėjimo data (nuo seniausių)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Išleidimo data (nuo naujausių)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest =>
+      'Išleidimo data (nuo senaujausių)';
+
+  @override
+  String get mediaBarNewReleaseBanner => 'Naujo išleidimo reklaminė juosta';
+
+  @override
+  String get mediaBarNewReleaseDaysDescription =>
+      'Kiek laiko po epizodo rodymo jis dar laikomas nauju.';
+
+  @override
+  String get mediaBarNewSeries => 'Naujas serialas';
+
+  @override
+  String get mediaBarNewSeason => 'Naujas sezonas';
+
+  @override
+  String get mediaBarNewEpisode => 'Naujas epizodas';
+
+  @override
+  String get mediaBarNewEpisodes => 'Nauji epizodai';
+
+  @override
+  String get mediaBarNewMovie => 'Naujas filmas';
+
+  @override
+  String get mediaBarNewReleasesSection => 'Nauji išleidimai';
+
+  @override
+  String get mediaBarSourceNewReleasesAll => 'Nauji išleidimai';
+
+  @override
+  String get mediaBarNewReleaseBannerAllDescription =>
+      'Žymėti naujus serialus, sezonus, epizodus ir filmus.';
+
+  @override
+  String get mediaBarNewReleaseKinds => 'Etiketės';
+
+  @override
+  String get mediaBarNewEpisodeDays => 'Naujo epizodo laikotarpis';
+
+  @override
+  String get mediaBarNewMovieDays => 'Naujo filmo laikotarpis';
+
+  @override
+  String get mediaBarNewMovieDaysDescription =>
+      'Kiek laiko filmas laikomas nauju po išleidimo. Kino teatruose rodomi filmai į serverius dažnai patenka kiek vėliau, todėl nustatykite ilgesnį laikotarpį nei epizodams.';
+
+  @override
+  String get mediaBarNewMovieDetail => 'Show Tagline';
+
+  @override
+  String get mediaBarNewMovieDetailDescription =>
+      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Pirmiausia rodomi serialai, kuriuos jau pradėjote žiūrėti arba pažymėjote kaip mėgstamus.';
+
+  @override
+  String get moviesAndTvShows => 'Filmai ir TV serialai';
 
   @override
   String get moviesOnly => 'Tik filmai';
@@ -4882,13 +5541,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get tvShowsOnly => 'Tik televizijos laidos';
 
   @override
-  String get itemCount => 'Prekių skaičius';
+  String get itemCount => 'Elementų skaičius';
 
   @override
-  String get noneSelected => 'Nepasirinkta nė vieno';
+  String get noneSelected => 'Nieko nepasirinkta';
 
   @override
-  String get noneExcluded => 'Nė vienas neįtrauktas';
+  String get noneExcluded => 'Nėra neįtrauktų';
 
   @override
   String get autoAdvance => 'Automatinis perėjimas';
@@ -4904,7 +5563,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get autoPlayTrailers =>
-      'Automatiškai paleiskite anonsus medijos juostoje po 3 sekundžių';
+      'Automatiškai paleisti anonsus medijos juostoje po 3 sekundžių';
 
   @override
   String get trailerAudio => 'Anonsų garsas';
@@ -4913,10 +5572,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get enableTrailerAudio => 'Įjungti anonsų garsą medijos juostoje';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Anonso garsumas';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Kokiu garsumu leidžiami anonsai medijos juostoje';
 
   @override
   String get trailerCaptions => 'Trailer Captions';
@@ -4932,46 +5592,47 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get episodePreviewDescription =>
-      'Žaiskite 30 sekundžių eilutę sufokusuotomis, užvedus pelės žymeklį arba ilgai paspaustomis kortomis';
+      'Leisti 30 sekundžių peržiūrą tiesiai kortelėje, kai ji pasirenkama, užvedama pelės žymekliu arba ilgai paspaudžiama';
 
   @override
   String get mediaPreviewDescription =>
-      'Žaiskite 30 sekundžių eilutę sufokusuotomis, užvedus pelės žymeklį arba ilgai paspaustomis kortomis';
+      'Leisti 30 sekundžių peržiūrą tiesiai kortelėje, kai ji pasirenkama, užvedama pelės žymekliu arba ilgai paspaudžiama';
 
   @override
-  String get previewAudio => 'Garso peržiūra';
+  String get previewAudio => 'Peržiūros garsas';
 
   @override
-  String get enablePreviewAudio => 'Įgalinti anonso ir serijos peržiūrų garsą';
+  String get enablePreviewAudio => 'Įjungti garsą medijos peržiūroms';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Peržiūros garsumas';
 
   @override
   String get previewVolumeDescription =>
       'How loud media previews on cards play';
 
   @override
-  String get latestMedia => 'Naujausia žiniasklaida';
+  String get latestMedia => 'Neseniai pridėta medija';
 
   @override
   String get recentlyReleased => 'Neseniai Išleistas';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType =>
+      'Neseniai išleistų serialų rikiavimas';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Rikiuoti neseniai išleistų serialų eilutes pagal serialą, naujausią sezoną arba naujausio epizodo rodymo datą';
 
   @override
-  String get myMedia => 'Mano žiniasklaida';
+  String get myMedia => 'Mano medija';
 
   @override
   String get myMediaSmall => 'Mano laikmena (maža)';
 
   @override
-  String get continueWatching => 'Žiūrėti toliau';
+  String get continueWatching => 'Tęsti žiūrėjimą';
 
   @override
   String get resumeAudio => 'Tęsti garsą';
@@ -4986,34 +5647,35 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playlists => 'Grojaraščiai';
 
   @override
-  String get liveTV => 'Tiesioginė televizija';
+  String get liveTV => 'Tiesioginė TV';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Mėgstami kanalai';
 
   @override
   String get resetToDefaults => 'Atstatyti į numatytuosius nustatymus';
 
   @override
-  String get homeRowPosterSize => 'Namų eilutės plakato dydis';
+  String get homeRowPosterSize => 'Pagrindinio ekrano eilutės plakato dydis';
 
   @override
   String get configureImageTypeForEachRow =>
-      'Konfigūruokite vaizdo tipą kiekvienai įgalintai pagrindinei eilutei';
+      'Konfigūruokite vaizdo tipą kiekvienai įjungtai pagrindinio ekrano eilutei';
 
   @override
   String get mergeContinueWatchingAndNextUp =>
-      'Sujunkite Tęsti žiūrėjimą ir Kitas';
+      'Sujungti „Tęsti žiūrėjimą“ ir „Toliau“';
 
   @override
-  String get combineBothRows => 'Sujunkite abi eilutes į vieną namų skyrių';
+  String get combineBothRows =>
+      'Sujungti abi eilutes į vieną pagrindinio ekrano skiltį';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Numatytasis veiksmas';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Ką daro pasirinktas „Tęsti žiūrėjimą“ ar „Toliau“ elementas';
 
   @override
   String get goToDetailsScreen => 'Go to Details';
@@ -5022,15 +5684,15 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playImmediately => 'Play immediately';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Daugiausia dienų skiltyje „Toliau“';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Kiek laiko serialas lieka skiltyje „Toliau“ po paskutinio žiūrėjimo';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days dienos';
   }
 
   @override
@@ -5041,17 +5703,26 @@ class AppLocalizationsLt extends AppLocalizations {
       'Rodyti tik po vieną pradžios ekrano eilutę';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Eilučių paraštės';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'Tinkinkite tarpus tarp pagrindinio ekrano eilučių';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsPaddingClassic => 'Classic Row Padding';
 
   @override
-  String get homeRowsExternalLists => 'External Lists';
+  String get homeRowsPaddingModern => 'Modern Row Padding';
+
+  @override
+  String get homeRowsGenresAndStudios => 'Žanrai ir studijos';
+
+  @override
+  String get homeRowsExternalLists => 'Išoriniai sąrašai';
+
+  @override
+  String get homeRowsStreamingServices => 'Streaming Services';
 
   @override
   String get perRowSettings => 'Eilučių nustatymai';
@@ -5060,20 +5731,20 @@ class AppLocalizationsLt extends AppLocalizations {
   String get autoLogin => 'Automatinis prisijungimas';
 
   @override
-  String get lastUser => 'Paskutinis vartotojas';
+  String get lastUser => 'Paskutinis naudotojas';
 
   @override
   String get currentUser => 'Dabartinis naudotojas';
 
   @override
-  String get alwaysAuthenticate => 'Visada autentifikuoti';
+  String get alwaysAuthenticate => 'Visada patvirtinti tapatybę';
 
   @override
   String get requirePasswordWithToken =>
       'Reikalauti slaptažodžio, net jei yra išsaugotas prieigos raktas';
 
   @override
-  String get confirmExit => 'Patvirtinkite išėjimą';
+  String get confirmExit => 'Patvirtinti išėjimą';
 
   @override
   String get showConfirmationBeforeExiting =>
@@ -5110,7 +5781,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Reikalauti PIN kodo, kad galėtumėte pasiekti paskyrą';
 
   @override
-  String get changePin => 'Pakeiskite PIN kodą';
+  String get changePin => 'Pakeisti PIN kodą';
 
   @override
   String get setNewPinCode => 'Nustatykite naują PIN kodą';
@@ -5119,22 +5790,22 @@ class AppLocalizationsLt extends AppLocalizations {
   String get removePin => 'Pašalinti PIN kodą';
 
   @override
-  String get removePinProtection => 'Pašalinkite PIN kodo apsaugą';
+  String get removePinProtection => 'Pašalinti PIN kodo apsaugą';
 
   @override
   String get screensaver => 'Ekrano užsklanda';
 
   @override
-  String get inAppScreensaver => 'Ekrano užsklanda programoje';
+  String get inAppScreensaver => 'Programėlės ekrano užsklanda';
 
   @override
-  String get enableBuiltInScreensaver => 'Įjunkite įmontuotą ekrano užsklandą';
+  String get enableBuiltInScreensaver => 'Įjungti įtaisytąją ekrano užsklandą';
 
   @override
   String get mode => 'Režimas';
 
   @override
-  String get libraryArt => 'Bibliotekos str';
+  String get libraryArt => 'Iliustracijos iš bibliotekos';
 
   @override
   String get logo => 'Logotipas';
@@ -5143,7 +5814,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get clock => 'Laikrodis';
 
   @override
-  String get timeout => 'Skirtasis laikas';
+  String get timeout => 'Neveiklumo laikas';
 
   @override
   String minutesShort(int minutes) {
@@ -5152,6 +5823,25 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get dimmingLevel => 'Pritemdymo lygis';
+
+  @override
+  String get screensaverDuringAudio =>
+      'Rodyti klausantis muzikos ir audioknygų';
+
+  @override
+  String get screensaverDuringAudioDescription =>
+      'Leiskite įsijungti ekrano užsklandai, kai leidžiami garso įrašai – taip albumo viršelis nebus rodomas ekrane valandų valandas.';
+
+  @override
+  String get sleepAfterIdle => 'Leisti televizoriui užmigti po';
+
+  @override
+  String get sleepAfterIdleDescriptionAndroid =>
+      'Uždaryti Moonfin, kai tiek laiko nepaspaudžiamas joks mygtukas, kad galėtų veikti televizoriaus ekrano užsklanda ir miego laikmatis. Pristabdytas turinys pirmiausia sustabdomas, todėl išlieka vieta, kurioje baigėte žiūrėti.';
+
+  @override
+  String get sleepAfterIdleDescriptionAppleTv =>
+      'Jei tiek laiko nepaspaudžiamas joks mygtukas, ekranas perduodamas paties Apple TV ekrano užsklandai ir miego nustatymui. Moonfin lieka atidaryta, todėl tęsite nuo tos pačios vietos.';
 
   @override
   String get maxAgeRating => 'Maksimalus amžiaus įvertinimas';
@@ -5181,25 +5871,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get clockModeBouncing => 'Šokinėjantis';
 
   @override
-  String get screensaverGeneralSettings => 'General Settings';
+  String get screensaverGeneralSettings => 'Bendrieji nustatymai';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Vizualiniai komponentai';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Bibliotekos turinys';
 
   @override
-  String get screensaverBackdrop => 'Backdrop';
+  String get screensaverBackdrop => 'Fonas';
 
   @override
-  String get screensaverBackdropBlack => 'Black';
+  String get screensaverBackdropBlack => 'Juodas';
 
   @override
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Ramus';
 
   @override
   String get screensaverBackdropNeonPulse => 'Neon Pulse';
@@ -5208,25 +5898,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get screensaverBackdropAurora => 'Aurora';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Papildomas komponentas';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Moonfin logotipas';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Bėgikas';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Komponento judėjimas';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Komponento padėtis';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Komponento dydis';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Visi (numatytasis)';
 
   @override
   String get rottenTomatoesCritics => 'Supuvę pomidorai (kritikai)';
@@ -5244,7 +5934,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get metacritic => 'Metakritiškas';
 
   @override
-  String get metacriticUser => 'Metacritic (vartotojas)';
+  String get metacriticUser => 'Metacritic (naudotojai)';
 
   @override
   String get trakt => 'Trakt';
@@ -5268,6 +5958,28 @@ class AppLocalizationsLt extends AppLocalizations {
   String get additionalRatings => 'Papildomi įvertinimai';
 
   @override
+  String get mdblistWatchingNow => 'Watching on MDBList';
+
+  @override
+  String watchingNowWatchersCount(int count) {
+    return 'Žiūri: $count';
+  }
+
+  @override
+  String watchingNowLiveSummary(String users, String movies, String shows) {
+    return '$users dabar žiūri · $movies filmai · $shows serialai';
+  }
+
+  @override
+  String watchingNowLiveSummaryToday(
+    String users,
+    String movies,
+    String shows,
+  ) {
+    return '$users šiandien žiūrėjo · $movies filmai · $shows serialai';
+  }
+
+  @override
   String get showMdbListAndTmdbRatings => 'Rodyti MDBList ir TMDB įvertinimus';
 
   @override
@@ -5288,14 +6000,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get episodeRatings => 'Epizodų įvertinimai';
 
   @override
-  String get showRatingsOnEpisodes => 'Rodyti atskirų serijų įvertinimus';
+  String get showRatingsOnEpisodes => 'Rodyti atskirų epizodų įvertinimus';
 
   @override
   String get ratingSources => 'Įvertinimo šaltiniai';
 
   @override
   String get ratingSourcesDescription =>
-      'Įgalinkite ir pertvarkykite įvertinimo šaltinius, rodomus visoje programoje';
+      'Įjunkite ir pertvarkykite įvertinimo šaltinius, rodomus visoje programėlėje';
 
   @override
   String get pluginDetected => 'Papildinys aptiktas';
@@ -5308,11 +6020,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Serverio papildinys šiuo metu neaptiktas. Vietiniai nustatymai vis tiek naudoja išsaugotas vertes arba įtaisytuosius numatytuosius nustatymus.';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get moonbaseAddress => 'Moonbase Address';
+
+  @override
+  String get pluginConnected => 'Prisijungta';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Prisijungta, versija $version';
   }
 
   @override
@@ -5326,7 +6041,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'This device syncs with the profile you pick until you pick another.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Taikoma visur';
 
   @override
   String get profileOverridesGlobal => 'Overrides Global';
@@ -5345,7 +6060,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Atstatyti profilį: $profile';
   }
 
   @override
@@ -5370,7 +6085,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get studios => 'Studijos';
 
   @override
-  String get popularSeries => 'Populiari serija';
+  String get popularSeries => 'Populiarūs serialai';
 
   @override
   String get seriesGenres => 'Serialo žanrai';
@@ -5382,7 +6097,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get networks => 'Tinklai';
 
   @override
-  String get tags => 'Tags';
+  String get tags => 'Žymos';
 
   @override
   String get genresAndTags => 'Genres and Tags';
@@ -5401,7 +6116,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Iš naujo nustatyti eilutes į numatytuosius nustatymus';
 
   @override
-  String get enableSeerr => 'Įgalinti Seerr';
+  String get enableSeerr => 'Įjungti Seerr';
 
   @override
   String get showSeerrInNavigation =>
@@ -5430,38 +6145,248 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show season availability badges on media details pages';
+      'Show the Seerr status on posters and seasons across the app';
+
+  @override
+  String get seerrBadgeStyle => 'Badge Style';
+
+  @override
+  String get seerrBadgeStyleDescription =>
+      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+
+  @override
+  String get seerrBadgeStyleBadge => 'Ženklelis';
 
   @override
   String get seerrNotificationsSection => 'Pranešimai';
 
   @override
-  String get seerrNotifyNewRequestsTitle => 'Pranešimai apie naujas užklausas';
+  String get seerrNotifyNewRequestsTitle => 'Naujų užklausų pranešimai';
 
   @override
   String get seerrNotifyNewRequestsSubtitle =>
       'Pranešti, kai kas nors pateikia užklausą';
 
   @override
-  String get seerrNotifyLibraryAddedTitle => 'Užklausų naujienos';
+  String get seerrNotifyLibraryAddedTitle => 'Užklausų atnaujinimai';
 
   @override
   String get seerrNotifyLibraryAddedSubtitle =>
       'Patvirtinta, atmesta ir įtraukta į jūsų biblioteką';
 
   @override
-  String get seerrNotifyIssuesTitle => 'Problemų naujienos';
+  String get seerrNotifyIssuesTitle => 'Problemų atnaujinimai';
 
   @override
   String get seerrNotifyIssuesSubtitle =>
       'Naujos problemos, atsakymai ir sprendimai';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Pridėta nauja medija';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Bet kas naujo, įtraukto į serverio biblioteką';
+
+  @override
+  String get seerrTestNotification => 'Siųsti bandomąjį pranešimą';
+
+  @override
+  String get seerrTestNotificationDesc =>
+      'Verify in-app and background push delivery';
+
+  @override
+  String seerrTestNotificationSentBody(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString įrenginių',
+      few: '$countString įrenginius',
+      one: '$countString įrenginį',
+    );
+    return 'Išsiųsta į $_temp0.';
+  }
+
+  @override
+  String get seerrTestNotificationPushDisabled =>
+      'In-app notification sent. Server push is not enabled.';
+
+  @override
+  String get seerrTestNotificationFailed => 'Failed to send test notification';
+
+  @override
+  String get seerrPushServerStatus => 'Server Push';
+
+  @override
+  String get seerrPushDeviceStatus => 'Device Push';
+
+  @override
+  String get seerrPushDeviceRegistered => 'Registered';
+
+  @override
+  String get seerrPushDeviceNotRegistered => 'Not registered';
+
+  @override
+  String get notificationsTitle => 'Pranešimai';
+
+  @override
+  String get notificationsSettingsSubtitle =>
+      'Alerts from your server, quiet hours, and history';
+
+  @override
+  String get notificationsSeerrLink =>
+      'Choose which request, issue, and library alerts you get';
+
+  @override
+  String get notificationsLibrarySection => 'Biblioteka';
+
+  @override
+  String get notificationsNewEpisodes => 'Nauji epizodai';
+
+  @override
+  String get notificationsNewEpisodesDescription =>
+      'Movies always notify. Shows you watch are ones you favorited or have started.';
+
+  @override
+  String get notificationsNewEpisodesAll => 'All shows';
+
+  @override
+  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+
+  @override
+  String get notificationsRecordings => 'Įrašai';
+
+  @override
+  String get notificationsRecordingsSubtitle =>
+      'When a recording you scheduled finishes or fails';
+
+  @override
+  String get notificationsOtherSection => 'Kita';
+
+  @override
+  String get quietHours => 'Quiet Hours';
+
+  @override
+  String get quietHoursSubtitle =>
+      'Hold phone notifications and send one summary when they end';
+
+  @override
+  String get quietHoursStart => 'Starts';
+
+  @override
+  String get quietHoursEnd => 'Ends';
+
+  @override
+  String get notificationHistory => 'Pranešimų istorija';
+
+  @override
+  String notificationHistoryUnread(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString neskaitytų',
+      few: '$countString neskaityti',
+      one: '$countString neskaitytas',
+      zero: 'Nėra neskaitytų',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationHistoryEmpty => 'Pranešimų dar nėra';
+
+  @override
+  String testNotificationSent(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString įrenginių',
+      few: '$countString įrenginius',
+      one: '$countString įrenginį',
+    );
+    return 'Išsiųsta į $_temp0.';
+  }
+
+  @override
+  String testNotificationRemoved(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString įrenginių nebėra užregistruota ir jie buvo pašalinti.',
+      few: '$countString įrenginiai nebėra užregistruoti ir buvo pašalinti.',
+      one: '$countString įrenginys nebėra užregistruotas ir buvo pašalintas.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testNotificationUnreachable(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString įrenginių nepavyko pasiekti.',
+      few: '$countString įrenginių nepavyko pasiekti.',
+      one: '$countString įrenginio nepavyko pasiekti.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testNotificationNoDevices =>
+      'In-app notification sent. No devices are registered for push.';
+
+  @override
+  String get notificationChannelGeneral => 'Bendra';
+
+  @override
+  String get notificationChannelRequests => 'New requests';
+
+  @override
+  String get notificationChannelRequestUpdates => 'Request updates';
+
+  @override
+  String get notificationChannelIssues => 'Problemos';
+
+  @override
+  String get notificationChannelNewMedia => 'Nauja medija';
+
+  @override
+  String get notificationChannelReminders => 'Reminders';
+
+  @override
+  String get notificationChannelMessages => 'Serverio žinutės';
+
+  @override
+  String get notificationChannelWatchParty => 'Bendri žiūrėjimai';
+
+  @override
+  String get notificationChannelRecordings => 'Įrašai';
 
   @override
   String loggedInAs(String username) {
@@ -5473,11 +6398,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get discoverRowsDescriptionPlugin =>
-      'Įjunkite eilutes, kurias norite matyti Seerr pagrindiniame puslapyje. Vilkite, kad pertvarkytumėte. Pasirinktinė tvarka sinchronizuojama su Moonbase.';
+      'Įjunkite eilutes, kurios bus rodomos Seerr pagrindiniame puslapyje. Vilkite, kad pakeistumėte tvarką. Pasirinktinė tvarka sinchronizuojama su Moonbase.';
 
   @override
   String get discoverRowsDescription =>
-      'Įjunkite eilutes, kurias norite matyti Seerr pagrindiniame puslapyje. Vilkite, kad pertvarkytumėte. Pasirinktinė tvarka sinchronizuojama su Moonbase.';
+      'Įjunkite eilutes, kurios bus rodomos Seerr pagrindiniame puslapyje. Vilkite, kad pakeistumėte tvarką. Pasirinktinė tvarka sinchronizuojama su Moonbase.';
 
   @override
   String get enabled => 'Įjungta';
@@ -5503,7 +6428,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get sourceCodeUrl => 'https://github.com/Moonfin-Client/Moonfin-Core';
 
   @override
-  String get checkForUpdatesNow => 'Patikrinkite, ar nėra atnaujinimų dabar';
+  String get checkForUpdatesNow => 'Patikrinti, ar nėra atnaujinimų dabar';
 
   @override
   String get checksLatestDesktopRelease =>
@@ -5566,28 +6491,24 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nepavyko atsisiųsti naujinimo. Bandykite dar kartą.';
 
   @override
-  String get openReleasesPage => 'Atidarykite leidimų puslapį';
+  String get openReleasesPage => 'Atidaryti leidimų puslapį';
 
   @override
   String get navigation => 'Navigacija';
 
   @override
-  String get watchedIndicatorsBackdrops => 'Stebėti indikatoriai, fonai';
+  String get watchedIndicatorsBackdrops => 'Žiūrėtų indikatoriai, fonai';
 
   @override
   String get focusColorWatchedIndicatorsBackdrops =>
-      'Fokusavimo spalva, stebimi indikatoriai, fonai';
+      'Žymeklio spalva, žiūrėtų indikatoriai, fonai';
 
   @override
   String get navbarStyleToolbarAppearance =>
-      'Naršymo juostos stilius, įrankių juostos mygtukai, išvaizda';
+      'Navigacijos juostos stilius, įrankių juostos mygtukai, išvaizda';
 
   @override
   String get featuredContentAppearance => 'Teminis turinys, išvaizda';
-
-  @override
-  String get posterSizeImageTypeFolderView =>
-      'Plakato dydis, vaizdo tipas, aplanko vaizdas';
 
   @override
   String gbValue(String value) {
@@ -5600,7 +6521,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get imageCacheLimit => 'Vaizdų talpyklos limitas';
+  String get imageCacheLimit => 'Vaizdų talpyklos riba';
 
   @override
   String get clearImageCache => 'Išvalyti vaizdų talpyklą';
@@ -5618,17 +6539,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get noResults => 'Jokių rezultatų';
 
   @override
-  String get seerrAvailableStatus => 'Galima';
+  String get seerrAvailableStatus => 'Pasiekiama';
 
   @override
   String get seerrRequestedStatus => 'Paprašyta';
 
   @override
-  String get seerrDownloading => 'Downloading';
+  String get seerrDownloading => 'Atsisiunčiama';
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Atsisiunčiama · $done / $total';
   }
 
   @override
@@ -5650,8 +6571,60 @@ class AppLocalizationsLt extends AppLocalizations {
   String get seerrImportingStatus => 'Importuojama';
 
   @override
+  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+
+  @override
+  String get seerrDownloadStalled => 'Stalled';
+
+  @override
+  String get seerrDownloadFailed => 'Download failed';
+
+  @override
+  String get seerrImportBlocked => 'Import blocked';
+
+  @override
+  String get seerrNotFoundYet => 'Not found yet';
+
+  @override
+  String get seerrSearchingIndexers => 'Searching indexers';
+
+  @override
+  String seerrNotFoundYetSearched(String when) {
+    return 'Not found yet · searched $when';
+  }
+
+  @override
+  String get seerrNotAvailableYet => 'Dar nepasiekiama';
+
+  @override
+  String seerrAvailableOn(String date) {
+    return 'Pasiekiama $date';
+  }
+
+  @override
+  String seerrNextEpisodeOn(String date) {
+    return 'Kitas epizodas $date';
+  }
+
+  @override
+  String get seerrGetDifferentRelease => 'Get a different release';
+
+  @override
+  String seerrGetDifferentReleaseConfirm(String service, String release) {
+    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+  }
+
+  @override
+  String seerrGetDifferentReleaseDone(String service) {
+    return 'Removed. $service is searching for another release.';
+  }
+
+  @override
+  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+
+  @override
   String itemsCount(int count) {
-    return 'Elementų: $count';
+    return 'Elementai: $count';
   }
 
   @override
@@ -5670,7 +6643,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get request4k => 'Request 4K';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => '4K užklausta';
 
   @override
   String get cancelRequest => 'Atšaukti užklausą';
@@ -5679,7 +6652,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get cancelRequest4k => 'Cancel 4K Request';
 
   @override
-  String get playInMoonfin => 'Žaisk „Moonfin“.';
+  String get playInMoonfin => 'Leisti per Moonfin';
 
   @override
   String get requestedByLabel => 'Requested by';
@@ -5724,6 +6697,27 @@ class AppLocalizationsLt extends AppLocalizations {
   String get keep => 'Laikyti';
 
   @override
+  String get removeRequest => 'Remove Request';
+
+  @override
+  String removeFailedRequestForTitle(String title) {
+    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+  }
+
+  @override
+  String get removeFailedRequestRefused =>
+      'The request wasn\'t removed. It was retried, or part of it arrived.';
+
+  @override
+  String removeOthersFailedRequestForTitle(String title, String name) {
+    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+  }
+
+  @override
+  String get removeFailedRequestError =>
+      'Couldn\'t remove the request. Try again.';
+
+  @override
   String get itemNotFoundInLibrary =>
       'Elementas nerastas jūsų Moonfin bibliotekoje';
 
@@ -5766,6 +6760,18 @@ class AppLocalizationsLt extends AppLocalizations {
       'Series Continuing · Future Seasons Can Be Requested';
 
   @override
+  String get seerrSeriesMatchDescription =>
+      'We couldn\'t match this series automatically. Pick the right one below.';
+
+  @override
+  String get seerrSeriesNoMatch =>
+      'We couldn\'t find a match for this series, so it can\'t be requested.';
+
+  @override
+  String get seerrSeriesMatchFailed =>
+      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+
+  @override
   String get advancedOptions => 'Išplėstinės parinktys';
 
   @override
@@ -5785,15 +6791,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get showMore => 'Rodyti daugiau';
 
   @override
-  String get appearances => 'Filmografija';
+  String get appearances => 'Vaidmenys';
 
   @override
-  String get crewSection => 'Įgula';
-
-  @override
-  String ageValue(int age) {
-    return 'amžius $age';
-  }
+  String get crewSection => 'Kūrybinė grupė';
 
   @override
   String get noRequests => 'Jokių prašymų';
@@ -5817,7 +6818,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get notRequestedStatus => 'Neprašoma';
 
   @override
-  String get blocklistedStatus => 'Įtrauktas į blokų sąrašą';
+  String get blocklistedStatus => 'Juodajame sąraše';
 
   @override
   String get deletedStatus => 'Ištrinta';
@@ -5852,7 +6853,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get requestErrorPermission =>
-      'Neturite teisės pateikti šios užklausos';
+      'Neturite leidimo pateikti šios užklausos';
 
   @override
   String get seerrRequestsTitle => 'Užklausos';
@@ -5881,19 +6882,14 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String partOfCollectionName(String name) {
-    return 'Priklauso rinkiniui $name';
+    return 'Dalis iš $name';
   }
 
   @override
-  String get viewCollection => 'Peržiūrėti rinkinį';
+  String get viewCollection => 'Peržiūrėti kolekciją';
 
   @override
-  String get requestCollection => 'Pateikti rinkinio užklausą';
-
-  @override
-  String collectionMoviesSummary(int total, int available) {
-    return 'Filmų: $total · pasiekiama: $available';
-  }
+  String get requestCollection => 'Užklausti kolekciją';
 
   @override
   String requestMoviesCount(int count) {
@@ -5902,7 +6898,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String requestingProgress(int current, int total) {
-    return 'Pateikiama $current iš $total...';
+    return 'Prašoma $current iš $total...';
   }
 
   @override
@@ -5916,26 +6912,107 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get collectionAllRequested =>
-      'Visi filmai jau pasiekiami arba jų užklausos pateiktos';
-
-  @override
   String get reportIssue => 'Pranešti apie problemą';
 
   @override
-  String get issueTypeVideo => 'Vaizdas';
+  String get issueTypeVideo => 'Vaizdo įrašas';
 
   @override
   String get issueTypeAudio => 'Garsas';
 
   @override
+  String get issueTypeMetadata => 'Išsami informacija arba iliustracija';
+
+  @override
+  String get issueTypeVersion => 'Wrong version or edition';
+
+  @override
+  String get issueDetailsOptional => 'Details (optional)';
+
+  @override
+  String get issueDetailsRequiredHint =>
+      'Describe the issue to report it under Other.';
+
+  @override
+  String issueDetailsTooLong(int max) {
+    return 'Use $max characters or fewer.';
+  }
+
+  @override
+  String get issueReportPrivate =>
+      'Only you and the admins can see your report.';
+
+  @override
+  String get issueReportSharedWithTracker =>
+      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+
+  @override
+  String get issueReported => 'Pranešta apie problemą';
+
+  @override
+  String get issueStatusDismissed => 'Atmesta';
+
+  @override
+  String issueReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pranešimų',
+      few: '$count pranešimai',
+      one: '$count pranešimas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportedByNameAndOthers(String name, int count) {
+    return 'Pranešė $name ir dar $count';
+  }
+
+  @override
+  String get issueCommentSharedWithTracker =>
+      'Comments also go to the issue tracker your server\'s admins use.';
+
+  @override
+  String get withdrawIssueAction => 'Withdraw issue';
+
+  @override
+  String get withdrawIssueConfirm =>
+      'Withdraw this issue? Your report and comments will be deleted.';
+
+  @override
+  String get deleteSiloIssueConfirm =>
+      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+
+  @override
+  String get issueReportDisabled => 'Issues are turned off on this server.';
+
+  @override
+  String get issueReportUnavailable =>
+      'This title isn\'t available to you anymore.';
+
+  @override
+  String get issueReportQuota =>
+      'You have too many open issues. You can report more once some are resolved.';
+
+  @override
+  String get issueReportLater =>
+      'You can\'t report more issues right now. Try again later.';
+
+  @override
+  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+
+  @override
+  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+
+  @override
   String get whatsWrong => 'Kas negerai?';
 
   @override
-  String get allEpisodes => 'Visos serijos';
+  String get allEpisodes => 'Visi epizodai';
 
   @override
-  String get episode => 'Serija';
+  String get episode => 'Epizodas';
 
   @override
   String get openStatus => 'Atvira';
@@ -5981,7 +7058,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get revenueLabel => 'Pajamos';
 
   @override
-  String get runtimeLabel => 'Vykdymo laikas';
+  String get runtimeLabel => 'Trukmė';
 
   @override
   String get budgetLabel => 'Biudžetas';
@@ -6083,7 +7160,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get refresh => 'Atnaujinti';
 
   @override
-  String get remote => 'Nuotolinis';
+  String get remote => 'Pultelis';
 
   @override
   String get rename => 'Pervardyti';
@@ -6104,7 +7181,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get search => 'Ieškoti';
 
   @override
-  String get select => 'Pasirinkite';
+  String get select => 'Pasirinkti';
 
   @override
   String get send => 'Siųsti';
@@ -6131,7 +7208,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get trickplay => 'Trickplay';
 
   @override
-  String get uninstall => 'Pašalinkite';
+  String get uninstall => 'Pašalinti';
 
   @override
   String get up => 'Aukštyn';
@@ -6164,7 +7241,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminDrawerBranding => 'Prekės ženklas';
 
   @override
-  String get adminDrawerUsers => 'Vartotojai';
+  String get adminDrawerUsers => 'Naudotojai';
 
   @override
   String get adminDrawerLibraries => 'Bibliotekos';
@@ -6218,7 +7295,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminDrawerRepositories => 'Saugyklos';
 
   @override
-  String get adminDrawerLiveTv => 'Tiesioginė televizija';
+  String get adminDrawerLiveTv => 'Tiesioginė TV';
 
   @override
   String get adminExitTooltip => 'Išeiti iš administratoriaus';
@@ -6243,7 +7320,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Rodoma kiekvienam naudotojui jo pagrindiniame ekrane';
 
   @override
   String get adminGeneralSectionMaintenance => 'Maintenance mode';
@@ -6254,14 +7331,14 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Naudotojai mato tik techninės priežiūros pranešimą.';
 
   @override
   String get adminGeneralMaintenanceMessage => 'Maintenance message';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Palikite tuščią, kad būtų rodomas bendras pranešimas kiekvieno naudotojo kalba.';
 
   @override
   String get adminGeneralSectionUpdates => 'Automatic updates';
@@ -6275,7 +7352,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Serveris paleidžiamas iš naujo tik tada, kai nėra aktyvių naudotojų.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
@@ -6310,7 +7387,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Atkurti $name? Tai pakeis šio serverio bibliotekas, nustatymus, naudotojus ir slaptažodžius, o baigus serveris bus išjungtas. Gali tekti jį paleisti patiems.';
   }
 
   @override
@@ -6334,7 +7411,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Apriboja, kiek vaizdo įrašų šis naudotojas gali leisti vienu metu.';
 
   @override
   String get adminUnlimited => 'Unlimited';
@@ -6361,7 +7438,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Leisti dalintis grojaraščiais su kitais naudotojais';
 
   @override
   String get adminAllowPreferenceAccess =>
@@ -6374,11 +7451,12 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminEmbyConnect => 'Emby Connect';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser =>
+      'Emby Connect naudotojo vardas arba el. paštas';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Leidžia šiam naudotojui prisijungti iš bet kurios Emby programos, nežinant serverio adreso.';
 
   @override
   String get adminEmbyConnectLink => 'Link';
@@ -6398,7 +7476,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Nėra Emby Connect paskyros su tokiu naudotojo vardu ar el. paštu.';
 
   @override
   String get adminLibImportPlaylists => 'Import playlist files';
@@ -6460,11 +7538,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
 
   @override
-  String get adminTranscodingHwaAdvanced => 'Advanced';
+  String get adminTranscodingHwaAdvanced => 'Išplėstiniai';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Išplėstinis režimas leidžia pasirinkti aparatinius kodekus ir nustatyti jų eilės tvarką.';
 
   @override
   String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
@@ -6486,7 +7564,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Leisti šrifto išgavimą atkūrimo metu';
 
   @override
   String get adminTranscodingMaxResolution => 'Max transcoding resolution';
@@ -6523,7 +7601,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Domenas arba dinaminio DNS pavadinimas nuotoliniams ryšiams, be protokolo ir prievado. Pasirinktiniam sertifikatui jo reikia.';
 
   @override
   String get adminNetworkingUpnp => 'Enable automatic port mapping';
@@ -6595,14 +7673,15 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count elementų',
+      few: '$count elementai',
+      one: '$count elementas',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Duomenų bazė';
 
   @override
   String get adminPageDescDatabase => 'Cache size and upkeep';
@@ -6634,17 +7713,17 @@ class AppLocalizationsLt extends AppLocalizations {
       'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum => 'Kitą kartą paleidus išvalyti duomenų bazę';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Perkuria duomenų bazės failą, kad jis užimtų kuo mažiau vietos, o tai gali pagerinti našumą. Kol tai vyksta, serverio naudoti negalima, o eiga nerodoma, todėl jo neuždarykite jėga. Po šio paleidimo ši parinktis pati vėl išsijungia.';
 
   @override
   String get adminDrawerCinemaIntros => 'Cinema Intros';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros => 'Anonsai ir įžangos prieš atkūrimą';
 
   @override
   String get adminCinemaIntrosPlayBefore => 'Play intros before';
@@ -6686,14 +7765,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Based on shared genres, tags, studios and so on.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Pasirinktinės įžangos';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Pasirinktinių įžangų aplankas';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Vaizdo įrašų aplankas. Vienas atsitiktinai pasirenkamas ir paleidžiamas po anonsų.';
 
   @override
   String get adminCinemaIntrosCodecPath => 'Codec intros folder';
@@ -6723,11 +7802,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'Lets the server stream media to DLNA devices.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Numatytasis naudotojas';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Kieno bibliotekas mato prijungti įrenginiai. Įrenginio profilis gali tai pakeisti.';
 
   @override
   String get adminDlnaDebugLog => 'Enable DLNA debug logging';
@@ -6747,7 +7826,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Palikite tuščią, kad būtų naudojamas numatytasis aplankas. Pasirinktinis aplankas taip pat turi būti pridėtas kaip biblioteka.';
 
   @override
   String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
@@ -6792,7 +7871,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPremiereCurrentKey => 'Current key';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Naujas raktas';
 
   @override
   String get adminPremiereNewKeyHint =>
@@ -6837,30 +7916,30 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return '$name ID';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Asmuo';
 
   @override
-  String get adminExternalIdTypeArtist => 'Artist';
+  String get adminExternalIdTypeArtist => 'Atlikėjas';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Albumo atlikėjas';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Kitas atlikėjas';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Išleidimo grupė';
 
   @override
-  String get adminExternalIdTypeBook => 'Book';
+  String get adminExternalIdTypeBook => 'Knyga';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Aparatinis spartinimas kai kuriose sistemose gali veikti nestabiliai. Atnaujinkite operacinę sistemą ir vaizdo plokštės tvarkykles, o jei vaizdo įrašas nebeatkuriamas, pakeiskite šią parinktį atgal į „Nėra“.';
 
   @override
   String get adminLibMetadataChangeHelp =>
@@ -6896,7 +7975,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminImageTypeDisc => 'Disc';
 
   @override
-  String get adminImageTypeMenu => 'Menu';
+  String get adminImageTypeMenu => 'Meniu';
 
   @override
   String get adminActivityMediaDetails => 'Media details';
@@ -6909,22 +7988,22 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataFieldOriginalLanguage => 'Original language';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Pridėjimo data';
 
   @override
-  String get adminMetadataFieldArtists => 'Artists';
+  String get adminMetadataFieldArtists => 'Atlikėjai';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Albumo atlikėjai';
 
   @override
-  String get adminMetadataFieldAlbum => 'Album';
+  String get adminMetadataFieldAlbum => 'Albumas';
 
   @override
   String get adminMetadataFieldSeriesName => 'Series name';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Epizodo numeris';
 
   @override
   String get adminMetadataFieldSeasonNumber => 'Season number';
@@ -6963,14 +8042,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => 'Rodoma prieš epizodą';
 
   @override
   String get adminMetadataNamesHelp =>
       'Separate several names with a semicolon.';
 
   @override
-  String get adminMetadataSectionRatings => 'Ratings';
+  String get adminMetadataSectionRatings => 'Įvertinimai';
 
   @override
   String get adminMetadataItemLocked =>
@@ -6995,20 +8074,21 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Išjungus biblioteką, ji paslepiama visų naudotojų rodiniuose.';
 
   @override
   String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Naudoti pasirinktinį žymų skyriklį';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Pasirinktinis žymų skyriklis';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Simboliai, kurie laikomi žymas skiriančiais skyrikliais.';
 
   @override
   String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
@@ -7022,7 +8102,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Pridėkite bent vieną aplanką į šią biblioteką.';
 
   @override
   String get adminRenameLibraryWarning =>
@@ -7055,17 +8135,17 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown iš $total';
   }
 
   @override
   String get adminLiveTvTabSources => 'Tuners and guide';
 
   @override
-  String get adminLiveTvTabRecordings => 'Recordings';
+  String get adminLiveTvTabRecordings => 'Įrašai';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Pridėti imtuvo įrenginį';
 
   @override
   String get adminLiveTvEditTuner => 'Edit tuner device';
@@ -7077,7 +8157,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLiveTvDetectDevices => 'Detect my devices';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Naujų įrenginių nerasta';
 
   @override
   String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
@@ -7103,7 +8183,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLiveTvProviderSaved => 'Guide provider saved';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Pridėti teikėją';
 
   @override
   String get adminLiveTvRefreshGuide => 'Refresh guide data';
@@ -7131,7 +8211,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Pasirinkite programų paketą. Jei nė vieno nėra sąraše, patikrinkite naudotojo vardą, slaptažodį ir pašto kodą.';
 
   @override
   String get adminLiveTvGuideDays => 'Number of days of guide data to download';
@@ -7170,7 +8250,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Paskutinė veikla: $time';
   }
 
   @override
@@ -7183,33 +8263,33 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminDeviceAccess => 'Device access';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Visos bibliotekos';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Šis naudotojas išjungtas. Norėdami leisti jam vėl prisijungti, išjunkite parinktį „Išjungta“ skiltyje „Leidimai“.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Naujas slaptažodis negali būti tuščias';
 
   @override
   String get adminScheduleStartBeforeEnd =>
       'The start time must be before the end time';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Perspėjimai';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Eiti į pagrindinį ekraną';
 
   @override
   String get adminPlayMethodRemux => 'Remuxing';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Tiesioginis srautinis perdavimas';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Atkuriama tiesiogiai';
 
   @override
   String get adminLogLevelTrace => 'Trace';
@@ -7230,10 +8310,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLogLevelCritical => 'Critical';
 
   @override
-  String get adminLogLevelNone => 'None';
+  String get adminLogLevelNone => 'Nėra';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Visi naudotojai';
 
   @override
   String adminTaskLastRan(String time, String duration) {
@@ -7241,17 +8321,17 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get adminTaskResultFailed => 'Failed';
+  String get adminTaskResultFailed => 'Nepavyko';
 
   @override
   String get adminTaskResultCancelled => 'Cancelled';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Nutraukta dėl serverio išjungimo';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '${seconds}sek.';
   }
 
   @override
@@ -7273,23 +8353,23 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes min.';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours val.';
   }
 
   @override
   String get adminTimeLimitHours => 'Time limit (hours)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor => 'Įjungti aparatinį dekodavimą';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Didžiausias gijų skaičius, kurį gali naudoti perkodavimas. Mažiau gijų sumažina procesoriaus apkrovą, bet gali būti per lėta sklandžiam atkūrimui.';
 
   @override
   String get adminTranscodingThreadMax => 'Max';
@@ -7302,11 +8382,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'The FFmpeg the server runs. It is set on the server, not here.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Garso prasukimo būdas';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Kaip serveris tvarko garsą, kai prasukate HLS srautą.';
 
   @override
   String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
@@ -7338,7 +8418,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Pasirinktinių paveikslėlių kraštinių santykis turėtų būti 16x9, o mažiausias dydis – 1920x1080.';
 
   @override
   String get adminNetworkingSectionServerAddress => 'Server address settings';
@@ -7396,11 +8476,12 @@ class AppLocalizationsLt extends AppLocalizations {
       'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath =>
+      'Pasirinktinio SSL sertifikato kelias';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Kelias iki PKCS #12 failo su sertifikatu ir privačiuoju raktu, skirto TLS pasirinktiniame domene.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
@@ -7489,7 +8570,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'The server could not find this backup archive.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Vyksta atkūrimas';
 
   @override
   String get adminRestoreWaitingForServer =>
@@ -7499,7 +8580,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminRestoreSucceeded => 'Restore completed';
 
   @override
-  String get adminLogWatch => 'Watch';
+  String get adminLogWatch => 'Žiūrėti';
 
   @override
   String get adminLogStopWatching => 'Stop watching';
@@ -7512,25 +8593,25 @@ class AppLocalizationsLt extends AppLocalizations {
       'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
 
   @override
-  String get adminGroupOverview => 'Overview';
+  String get adminGroupOverview => 'Apžvalga';
 
   @override
-  String get adminGroupLibrary => 'Library';
+  String get adminGroupLibrary => 'Biblioteka';
 
   @override
-  String get adminGroupPlayback => 'Playback';
+  String get adminGroupPlayback => 'Atkūrimas';
 
   @override
-  String get adminGroupPeople => 'People';
+  String get adminGroupPeople => 'Žmonės';
 
   @override
   String get adminGroupSystem => 'System';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Administratoriaus sritys';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Puslapiai';
 
   @override
   String get adminPageDescDashboard =>
@@ -7550,7 +8631,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Folders, scanners and metadata fetchers';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay => 'Kaip bibliotekos rodomos naudotojams';
 
   @override
   String get adminPageDescMetadata => 'Default language, country and images';
@@ -7563,7 +8644,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Aparatinis spartinimas, koduotuvai, tonų atvaizdavimas';
 
   @override
   String get adminPageDescResume => 'When items count as started or played';
@@ -7572,10 +8653,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPageDescStreaming => 'Remote bitrate limit';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Prasukimo peržiūros miniatiūros';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Paskyros, prieiga ir tėvų kontrolė';
 
   @override
   String get adminPageDescDevices => 'Signed in devices and their names';
@@ -7589,7 +8670,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Prisijungimo pranešimas, pasirinktinis CSS, paleisties ekranas';
 
   @override
   String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
@@ -7637,7 +8718,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminDashboardLoadFailed => 'Nepavyko įkelti prietaisų skydelio';
 
   @override
-  String get adminMediaOverview => 'Žiniasklaidos apžvalga';
+  String get adminMediaOverview => 'Medijos apžvalga';
 
   @override
   String get adminMediaTotalsError => 'Nepavyko įkelti serverio medijos sumų.';
@@ -7662,7 +8743,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get analyticsMediaDistribution => 'Žiniasklaidos platinimas';
+  String get analyticsMediaDistribution => 'Medijos platinimas';
 
   @override
   String get analyticsVideoCodecs => 'Vaizdo kodekai';
@@ -7704,7 +8785,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminServerActions => 'Serverio veiksmai';
 
   @override
-  String get adminRestartServer => 'Iš naujo paleiskite serverį';
+  String get adminRestartServer => 'Paleisti serverį iš naujo';
 
   @override
   String get adminShutdownServer => 'Serverio išjungimas';
@@ -7722,10 +8803,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminServerRebootMessage =>
-      'Serveris perkraunamas, iš naujo paleiskite „Moonfin“.';
+      'Serveris perkraunamas, paleiskite Moonfin iš naujo';
 
   @override
-  String get adminActiveSessions => 'Aktyvūs užsiėmimai';
+  String get adminActiveSessions => 'Aktyvios sesijos';
 
   @override
   String get adminSessionsLoadFailed => 'Nepavyko įkelti seansų';
@@ -7751,7 +8832,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMessageTextHint => 'Pranešimo tekstas';
 
   @override
-  String get adminSetVolume => 'Nustatykite garsumą';
+  String get adminSetVolume => 'Nustatyti garsumą';
 
   @override
   String get sessionPrev => 'Ankst';
@@ -7760,13 +8841,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get sessionRewind => 'Atsukti atgal';
 
   @override
-  String get sessionForward => 'Prasukti pirmyn';
+  String get sessionForward => 'Pirmyn';
 
   @override
   String get sessionNext => 'Kitas';
 
   @override
-  String get sessionVolumeDown => 'tomas –';
+  String get sessionVolumeDown => 'Gars. –';
 
   @override
   String get sessionVolumeUp => 'Gars. +';
@@ -7775,7 +8856,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get uhd4k => '4K';
 
   @override
-  String get nowPlaying => 'Dabar žaidžiama';
+  String get nowPlaying => 'Dabar leidžiama';
 
   @override
   String get volume => 'Garsumas';
@@ -7862,7 +8943,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminDevicesLoadFailed => 'Nepavyko įkelti įrenginių';
 
   @override
-  String get adminSearchDevices => 'Ieškokite įrenginių';
+  String get adminSearchDevices => 'Ieškoti įrenginių';
 
   @override
   String get adminThisDevice => 'Šis Įrenginys';
@@ -8003,7 +9084,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLibrarySectionSubtitles => 'Subtitrai';
 
   @override
-  String get adminLibrarySectionImages => 'Vaizdai';
+  String get adminLibrarySectionImages => 'Paveikslėliai';
 
   @override
   String get adminLibrarySectionSeries => 'Serialai';
@@ -8026,7 +9107,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLibSaveLocalMetadata =>
-      'Įrašyti viršelius į medijos aplankus';
+      'Saugoti iliustracijas medijos aplankuose';
 
   @override
   String get adminLibRefreshInterval => 'Automatinis metaduomenų atnaujinimas';
@@ -8049,20 +9130,20 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLibSpecialsInSeasons =>
-      'Rodyti specialiąsias serijas tuose sezonuose, kuriuose jos buvo rodomos';
+      'Rodyti specialius epizodus tuose sezonuose, kuriuose jie buvo rodomos';
 
   @override
-  String get adminLibGroupMovies => 'Grupuoti filmus į rinkinius';
+  String get adminLibGroupMovies => 'Grupuoti filmus į kolekcijas';
 
   @override
-  String get adminLibGroupShows => 'Grupuoti serialus į rinkinius';
+  String get adminLibGroupShows => 'Grupuoti serialus į kolekcijas';
 
   @override
   String get adminLibExternalSuggestions =>
       'Rodyti išorinį turinį pasiūlymuose';
 
   @override
-  String get adminLibDateAddedSection => 'Pridėjimo datos veikimas';
+  String get adminLibDateAddedSection => 'Pridėjimo datos elgsena';
 
   @override
   String get adminLibDateAddedLabel => 'Pridėjimo datą imti iš';
@@ -8074,7 +9155,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLibDateAddedFile => 'Failo sukūrimo data';
 
   @override
-  String get adminLibMetadataTitle => 'Metaduomenys ir vaizdai';
+  String get adminLibMetadataTitle => 'Metaduomenys ir paveikslėliai';
 
   @override
   String get adminLibMetadataLangSection => 'Pageidaujama metaduomenų kalba';
@@ -8119,7 +9200,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminLibRefreshDays(int days) {
-    return '$days d.';
+    return '$days dienos';
   }
 
   @override
@@ -8131,7 +9212,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLibEmbeddedEpisodeInfos =>
-      'Naudoti įterptąją serijų informaciją';
+      'Naudoti įterptą epizodo informaciją';
 
   @override
   String get adminLibAllowEmbeddedSubtitles => 'Leisti įterptuosius subtitrus';
@@ -8198,7 +9279,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLibAutoAddToCollection =>
-      'Automatiškai pridėti filmus į rinkinius';
+      'Automatiškai pridėti filmus į kolekcijas';
 
   @override
   String get adminLibraryNameRequired => 'Būtinas bibliotekos pavadinimas';
@@ -8221,10 +9302,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get paths => 'Keliai:';
 
   @override
-  String get adminDisableUser => 'Išjungti vartotoją';
+  String get adminDisableUser => 'Išjungti naudotoją';
 
   @override
-  String get adminEnableUser => 'Įgalinti vartotoją';
+  String get adminEnableUser => 'Įjungti naudotoją';
 
   @override
   String adminDisableUserConfirm(String name) {
@@ -8233,7 +9314,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminEnableUserConfirm(String name) {
-    return 'Įgalinti $name? Jie vėl galės prisijungti.';
+    return 'Įjungti $name? Jie vėl galės prisijungti.';
   }
 
   @override
@@ -8243,7 +9324,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminUserEnabled(String name) {
-    return 'Vartotojas „$name“ įjungtas';
+    return 'Naudotojas $name įjungtas';
   }
 
   @override
@@ -8255,28 +9336,27 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminUsersLoadFailed => 'Nepavyko įkelti naudotojų';
 
   @override
-  String get adminSearchUsers => 'Ieškoti vartotojų';
+  String get adminSearchUsers => 'Ieškoti naudotojų';
 
   @override
-  String get adminEditUser => 'Redaguoti vartotoją';
+  String get adminEditUser => 'Redaguoti naudotoją';
 
   @override
   String get adminAddUser => 'Pridėti naudotoją';
 
   @override
   String adminUserCreateFailed(String error) {
-    return 'Nepavyko sukurti vartotojo: $error';
+    return 'Nepavyko sukurti naudotojo: $error';
   }
 
   @override
-  String get adminCreateUser => 'Sukurti vartotoją';
+  String get adminCreateUser => 'Sukurti naudotoją';
 
   @override
   String get adminPasswordOptional => 'Slaptažodis (neprivaloma)';
 
   @override
-  String get adminUsernameRequired =>
-      'Vartotojo vardo laukas negali būti tuščias';
+  String get adminUsernameRequired => 'Naudotojo vardas negali būti tuščias';
 
   @override
   String adminSaveFailed(String error) {
@@ -8292,23 +9372,23 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get adminUserLoadFailed => 'Nepavyko įkelti vartotojo';
+  String get adminUserLoadFailed => 'Nepavyko įkelti naudotojo';
 
   @override
-  String get adminDeleteUser => 'Ištrinti vartotoją';
+  String get adminDeleteUser => 'Ištrinti naudotoją';
 
   @override
-  String get admin => 'Administravimas';
+  String get admin => 'Administratorius';
 
   @override
   String get adminFullAccessWarning =>
-      'Administratoriai turi visišką prieigą prie serverio. Suteikite atsargiai.';
+      'Administratoriai turi visišką prieigą prie serverio. Suteikite ją atsargiai.';
 
   @override
   String get administrator => 'Administratorius';
 
   @override
-  String get adminHiddenUser => 'Paslėptas vartotojas';
+  String get adminHiddenUser => 'Paslėptas naudotojas';
 
   @override
   String get adminAllowMediaPlayback => 'Leisti medijos atkūrimą';
@@ -8320,7 +9400,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminAllowVideoTranscoding => 'Leisti vaizdo įrašo perkodavimą';
 
   @override
-  String get adminAllowRemuxing => 'Leiskite maišyti';
+  String get adminAllowRemuxing => 'Leisti perpakavimą';
 
   @override
   String get adminForceRemoteTranscoding =>
@@ -8334,7 +9414,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminAllowRemoteControl =>
-      'Leisti nuotoliniu būdu valdyti kitus vartotojus';
+      'Leisti nuotoliniu būdu valdyti kitus naudotojus';
 
   @override
   String get adminAllowSharedDeviceControl =>
@@ -8357,7 +9437,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Leisti tiesioginės televizijos tvarkymą';
 
   @override
-  String get adminAllowCollectionManagement => 'Leisti tvarkyti rinkinį';
+  String get adminAllowCollectionManagement => 'Leisti valdyti kolekcijas';
 
   @override
   String get adminAllowSubtitleManagement => 'Leisti tvarkyti subtitrus';
@@ -8367,7 +9447,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminEnableAllLibraryAccess =>
-      'Įgalinti prieigą prie visų bibliotekų';
+      'Įjungti prieigą prie visų bibliotekų';
 
   @override
   String get adminChangePassword => 'Keisti slaptažodį';
@@ -8391,16 +9471,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPasswordUpdated => 'Slaptažodis atnaujintas';
 
   @override
-  String get adminUserSettings => 'Vartotojo nustatymai';
+  String get adminUserSettings => 'Naudotojo nustatymai';
 
   @override
   String get adminLibraryAccess => 'Prieiga prie bibliotekos';
 
   @override
-  String get adminEnableAllDevices => 'Įgalinkite prieigą prie visų įrenginių';
+  String get adminEnableAllDevices => 'Įjungti prieigą prie visų įrenginių';
 
   @override
-  String get adminEnableAllChannels => 'Įgalinti prieigą prie visų kanalų';
+  String get adminEnableAllChannels => 'Įjungti prieigą prie visų kanalų';
 
   @override
   String get adminParentalControl => 'Tėvų kontrolė';
@@ -8538,7 +9618,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminResetPasswordWarning =>
-      'Tai pašalins slaptažodį. Vartotojas galės prisijungti be slaptažodžio.';
+      'Tai pašalins slaptažodį. Naudotojas galės prisijungti be slaptažodžio.';
 
   @override
   String adminServerReturnedHttp(int status) {
@@ -8557,11 +9637,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminUserDeleteFailed(String error) {
-    return 'Nepavyko ištrinti vartotojo: $error';
+    return 'Nepavyko ištrinti naudotojo: $error';
   }
 
   @override
-  String get adminCreateApiKey => 'Sukurkite API raktą';
+  String get adminCreateApiKey => 'Sukurti API raktą';
 
   @override
   String get adminAppName => 'Programos pavadinimas';
@@ -8637,7 +9717,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminBackupSubtitles => 'Subtitrai';
 
   @override
-  String get adminBackupTrickplay => 'Trickplay vaizdai';
+  String get adminBackupTrickplay => 'Trickplay paveikslėliai';
 
   @override
   String get adminCreatingBackup => 'Kuriama atsarginė kopija...';
@@ -8798,7 +9878,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get adminUninstallPlugin => 'Pašalinkite papildinį';
+  String get adminUninstallPlugin => 'Pašalinti papildinį';
 
   @override
   String adminUninstallPluginConfirm(String name) {
@@ -8834,7 +9914,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminInstallUpdate(String version) {
-    return 'Įdiekite naujinimą (v$version)';
+    return 'Įdiegti naujinimą (v$version)';
   }
 
   @override
@@ -8982,14 +10062,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLoginDisclaimerHint => 'HTML rodomas po prisijungimo forma';
 
   @override
-  String get adminCustomCss => 'Tinkintas CSS';
+  String get adminCustomCss => 'Pasirinktinis CSS';
 
   @override
   String get adminCustomCssHint =>
-      'Tinkintas CSS, pritaikytas žiniatinklio sąsajai';
+      'Pasirinktinis CSS, taikomas žiniatinklio sąsajai';
 
   @override
-  String get adminEnableSplashScreen => 'Įgalinti prisilietimo ekraną';
+  String get adminEnableSplashScreen => 'Įjungti paleisties ekraną';
 
   @override
   String get adminStreamingLoadFailed =>
@@ -9010,18 +10090,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPlaybackLoadFailed => 'Nepavyko įkelti atkūrimo nustatymų';
 
   @override
-  String get adminHardwareAcceleration => 'Aparatinis pagreitis';
+  String get adminHardwareAcceleration => 'Aparatinis spartinimas';
 
   @override
   String get adminVaapiDevice => 'VA-API įrenginys';
 
   @override
-  String get adminEnableHardwareEncoding =>
-      'Įgalinti aparatinės įrangos kodavimą';
+  String get adminEnableHardwareEncoding => 'Įjungti aparatinį kodavimą';
 
   @override
-  String get adminEnableHardwareDecoding =>
-      'Įgalinti aparatinės įrangos dekodavimą:';
+  String get adminEnableHardwareDecoding => 'Įjungti aparatinį dekodavimą:';
 
   @override
   String get adminEncodingThreads => 'Kodavimo gijos';
@@ -9033,7 +10111,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminTranscodingTempPath => 'Perkodavimo temp kelias';
 
   @override
-  String get adminEnableFallbackFont => 'Įgalinti atsarginį šriftą';
+  String get adminEnableFallbackFont => 'Įjungti atsarginį šriftą';
 
   @override
   String get adminFallbackFontPath => 'Atsarginis šrifto kelias';
@@ -9051,12 +10129,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminTrickplayLoadFailed => 'Nepavyko įkelti Trickplay nustatymų';
 
   @override
-  String get adminEnableHardwareAcceleration =>
-      'Įgalinti aparatinės įrangos pagreitį';
+  String get adminEnableHardwareAcceleration => 'Įjungti aparatinės spartinimą';
 
   @override
   String get adminEnableKeyFrameExtraction =>
-      'Įgalinti tik rakto rėmelio ištraukimą';
+      'Įjungti tik pagrindinių kadrų išgavimą';
 
   @override
   String get adminKeyFrameSubtitle => 'Greitesnis, bet mažesnis tikslumas';
@@ -9123,11 +10200,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminMinAudiobookResume =>
-      'Minimalus garso knygos atnaujinimo procentas';
+      'Minimalus audioknygos tęsimo procentas';
 
   @override
   String get adminMaxAudiobookResume =>
-      'Didžiausias garso knygos atnaujinimo procentas';
+      'Didžiausias audioknygos tęsimo procentas';
 
   @override
   String get adminNetworkingLoadFailed => 'Nepavyko įkelti tinklo nustatymų';
@@ -9137,7 +10214,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Dėl tinklo nustatymų pakeitimų gali tekti iš naujo paleisti serverį.';
 
   @override
-  String get adminEnableRemoteAccess => 'Įgalinti nuotolinę prieigą';
+  String get adminEnableRemoteAccess => 'Įjungti nuotolinę prieigą';
 
   @override
   String get ports => 'Uostai';
@@ -9161,7 +10238,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get https => 'HTTPS';
 
   @override
-  String get adminEnableHttps => 'Įgalinti HTTPS';
+  String get adminEnableHttps => 'Įjungti HTTPS';
 
   @override
   String get adminLocalNetwork => 'Vietinis tinklas';
@@ -9170,7 +10247,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLocalNetworkAddresses => 'Vietinio tinklo adresai';
 
   @override
-  String get adminKnownProxies => 'Žinomi įgaliotieji serveriai';
+  String get adminKnownProxies => 'Žinomi tarpiniai serveriai';
 
   @override
   String get adminRemoteIpFilter => 'Nuotolinis IP filtras';
@@ -9196,13 +10273,13 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get adminRefreshMetadata => 'Atnaujinkite metaduomenis';
+  String get adminRefreshMetadata => 'Atnaujinti metaduomenis';
 
   @override
   String get recursive => 'Rekursyvus';
 
   @override
-  String get adminReplaceAllMetadata => 'Pakeiskite visus metaduomenis';
+  String get adminReplaceAllMetadata => 'Pakeisti visus metaduomenis';
 
   @override
   String get adminMetadataRefreshRequested =>
@@ -9253,43 +10330,44 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminImageUpdated(String imageType) {
-    return '$imageType vaizdas atnaujintas';
+    return '$imageType paveikslėlis atnaujintas';
   }
 
   @override
   String adminImageDownloadFailed(String error) {
-    return 'Nepavyko atsisiųsti vaizdo: $error';
+    return 'Nepavyko atsisiųsti paveikslėlio: $error';
   }
 
   @override
   String get adminUnsupportedImageFormat => 'Nepalaikomas vaizdo formatas';
 
   @override
-  String get adminImageReadFailed => 'Nepavyko nuskaityti pasirinkto vaizdo';
+  String get adminImageReadFailed =>
+      'Nepavyko nuskaityti pasirinkto paveikslėlio';
 
   @override
   String adminImageUploaded(String imageType) {
-    return '$imageType vaizdas įkeltas';
+    return '$imageType paveikslėlis įkeltas';
   }
 
   @override
   String adminImageUploadFailed(String error) {
-    return 'Nepavyko įkelti vaizdo: $error';
+    return 'Nepavyko įkelti paveikslėlio: $error';
   }
 
   @override
   String adminDeleteImage(String imageType) {
-    return 'Ištrinti $imageType vaizdą';
+    return 'Ištrinti $imageType paveikslėlį';
   }
 
   @override
   String adminImageDeleted(String imageType) {
-    return '$imageType vaizdas ištrintas';
+    return '$imageType paveikslėlis ištrintas';
   }
 
   @override
   String adminImageDeleteFailed(String error) {
-    return 'Nepavyko ištrinti vaizdo: $error';
+    return 'Nepavyko ištrinti paveikslėlio: $error';
   }
 
   @override
@@ -9334,7 +10412,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminTunerImportFavoritesOnly =>
-      'Importuoti tik mėgstamiausius kanalus';
+      'Importuoti tik mėgstamus kanalus';
 
   @override
   String get adminTunerAllowHwTranscoding => 'Leisti aparatinį perkodavimą';
@@ -9412,13 +10490,13 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get adminSeriesRecordingPath => 'Serijos įrašymo kelias';
+  String get adminSeriesRecordingPath => 'Serialo įrašymo kelias';
 
   @override
   String get adminMovieRecordingPath => 'Filmų įrašymo kelias';
 
   @override
-  String get adminGuideDaysAuto => 'Automatiškai';
+  String get adminGuideDaysAuto => 'Automatinis';
 
   @override
   String get adminRecordingPostProcessor =>
@@ -9453,7 +10531,8 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminTunerDevices => 'Tuner įrenginiai';
 
   @override
-  String get adminNoTunerHosts => 'Nekonfigūruota derintuvo priegloba';
+  String get adminNoTunerHosts =>
+      'Nesukonfigūruota imtuvų pagrindinių įrenginių';
 
   @override
   String get adminGuideProviders => 'Vadovų teikėjai';
@@ -9481,7 +10560,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminRestoreWarning2 =>
-      'Esami serverio nustatymai, vartotojai ir bibliotekos duomenys bus perrašyti.';
+      'Dabartiniai serverio nustatymai, naudotojai ir bibliotekos duomenys bus perrašyti.';
 
   @override
   String get adminRestoreWarning3 =>
@@ -9518,17 +10597,17 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminLogsMinutesAgo(int minutes) {
-    return '$minutes@min';
+    return 'prieš $minutes min.';
   }
 
   @override
   String adminLogsHoursAgo(int hours) {
-    return '$hours@h';
+    return 'prieš $hours val.';
   }
 
   @override
   String adminLogsDaysAgo(int days) {
-    return '${days}d prieš';
+    return 'prieš $days d.';
   }
 
   @override
@@ -9538,7 +10617,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminLogViewerMatches(int count) {
-    return '$count atitinka';
+    return 'Atitinka: $count';
   }
 
   @override
@@ -9554,19 +10633,19 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataType => 'Tipas';
 
   @override
-  String get adminMetadataDetails => 'Detalės';
+  String get adminMetadataDetails => 'Išsami informacija';
 
   @override
   String get adminMetadataExternalIds => 'Išoriniai ID';
 
   @override
-  String get adminMetadataImages => 'Vaizdai';
+  String get adminMetadataImages => 'Paveikslėliai';
 
   @override
   String get adminMetadataFieldTitle => 'Pavadinimas';
 
   @override
-  String get adminMetadataFieldSortTitle => 'Rūšiuoti pavadinimą';
+  String get adminMetadataFieldSortTitle => 'Rikiavimo pavadinimas';
 
   @override
   String get adminMetadataFieldOriginalTitle => 'Originalus pavadinimas';
@@ -9584,13 +10663,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataFieldOfficialRating => 'Oficialus įvertinimas';
 
   @override
-  String get adminMetadataFieldCommunityRating => 'Bendrijos reitingas';
+  String get adminMetadataFieldCommunityRating => 'Bendruomenės įvertinimas';
 
   @override
   String get adminMetadataFieldCriticRating => 'Kritikų įvertinimas';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Pasirinktinis įvertinimas';
 
   @override
   String get adminMetadataFieldTagline => 'Žymės eilutė';
@@ -9608,13 +10687,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => 'Absoliutus';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Skaitmeninis';
 
   @override
   String get adminMetadataDisplayOrderStoryArc => 'Story arc';
@@ -9623,7 +10702,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataDisplayOrderProduction => 'Production';
 
   @override
-  String get adminMetadataDisplayOrderTv => 'TV';
+  String get adminMetadataDisplayOrderTv => 'televizorius';
 
   @override
   String get adminMetadataDisplayOrderAlternate => 'Alternate';
@@ -9638,7 +10717,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataDisplayOrderDateModified => 'Date modified';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Rikiavimo vardas';
 
   @override
   String get adminMetadataDisplayOrderReleaseDate => 'Release date';
@@ -9657,19 +10736,19 @@ class AppLocalizationsLt extends AppLocalizations {
       'Leave this on Default to inherit the setting from a parent item, or from the server default.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => '3D formatas';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Aktorius';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Režisierius';
 
   @override
   String get adminMetadataPersonKindComposer => 'Composer';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Scenaristas';
 
   @override
   String get adminMetadataPersonKindGuestStar => 'Guest star';
@@ -9699,13 +10778,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataPersonKindCreator => 'Creator';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Artist';
+  String get adminMetadataPersonKindArtist => 'Atlikėjas';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Albumo atlikėjas';
 
   @override
-  String get adminMetadataPersonKindAuthor => 'Author';
+  String get adminMetadataPersonKindAuthor => 'Autorius';
 
   @override
   String get adminMetadataPersonKindIllustrator => 'Illustrator';
@@ -9749,19 +10828,19 @@ class AppLocalizationsLt extends AppLocalizations {
       'Uncheck a field to lock it and prevent its data from being changed.';
 
   @override
-  String get adminMetadataLockFieldName => 'Name';
+  String get adminMetadataLockFieldName => 'Pavadinimas';
 
   @override
-  String get adminMetadataLockFieldOverview => 'Overview';
+  String get adminMetadataLockFieldOverview => 'Apžvalga';
 
   @override
-  String get adminMetadataLockFieldGenres => 'Genres';
+  String get adminMetadataLockFieldGenres => 'Žanrai';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Amžiaus cenzas';
 
   @override
-  String get adminMetadataLockFieldCast => 'People';
+  String get adminMetadataLockFieldCast => 'Žmonės';
 
   @override
   String get adminMetadataLockFieldProductionLocations =>
@@ -9771,13 +10850,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataLockFieldBirthLocation => 'Birth location';
 
   @override
-  String get adminMetadataLockFieldRuntime => 'Runtime';
+  String get adminMetadataLockFieldRuntime => 'Trukmė';
 
   @override
-  String get adminMetadataLockFieldStudios => 'Studios';
+  String get adminMetadataLockFieldStudios => 'Studijos';
 
   @override
-  String get adminMetadataLockFieldTags => 'Tags';
+  String get adminMetadataLockFieldTags => 'Žymos';
 
   @override
   String get adminMetadataGenres => 'Žanrai';
@@ -9829,50 +10908,50 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminMetadataImageUpdated(String imageType) {
-    return '$imageType vaizdas atnaujintas';
+    return '$imageType paveikslėlis atnaujintas';
   }
 
   @override
   String adminMetadataImageUploaded(String imageType) {
-    return '$imageType vaizdas įkeltas';
+    return '$imageType paveikslėlis įkeltas';
   }
 
   @override
   String adminMetadataImageDeleted(String imageType) {
-    return '$imageType vaizdas ištrintas';
+    return '$imageType paveikslėlis ištrintas';
   }
 
   @override
   String adminMetadataImageDownloadFailed(String error) {
-    return 'Nepavyko atsisiųsti vaizdo: $error';
+    return 'Nepavyko atsisiųsti paveikslėlio: $error';
   }
 
   @override
   String get adminMetadataImageReadFailed =>
-      'Nepavyko nuskaityti pasirinkto vaizdo';
+      'Nepavyko nuskaityti pasirinkto paveikslėlio';
 
   @override
   String adminMetadataImageUploadFailed(String error) {
-    return 'Nepavyko įkelti vaizdo: $error';
+    return 'Nepavyko įkelti paveikslėlio: $error';
   }
 
   @override
   String adminMetadataDeleteImageTitle(String imageType) {
-    return 'Ištrinti $imageType vaizdą';
+    return 'Ištrinti $imageType paveikslėlį';
   }
 
   @override
   String get adminMetadataDeleteImageContent =>
-      'Taip iš elemento pašalinamas dabartinis vaizdas.';
+      'Tai pašalina esamą paveikslėlį iš elemento.';
 
   @override
   String adminMetadataImageDeleteFailed(String error) {
-    return 'Nepavyko ištrinti vaizdo: $error';
+    return 'Nepavyko ištrinti paveikslėlio: $error';
   }
 
   @override
   String adminMetadataChooseImage(String imageType) {
-    return 'Pasirinkite $imageType vaizdą';
+    return 'Pasirinkti $imageType vaizdą';
   }
 
   @override
@@ -9882,7 +10961,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataUpdate => 'Atnaujinti';
 
   @override
-  String get adminMetadataRemoteImage => 'Nuotolinis vaizdas';
+  String get adminMetadataRemoteImage => 'Nuotolinis paveikslėlis';
 
   @override
   String get adminPluginsInstalled => 'Įdiegta';
@@ -9929,17 +11008,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPluginsChangesPending => 'Pakeitimai laukia iš naujo';
 
   @override
-  String get adminPluginsEnable => 'Įgalinti';
+  String get adminPluginsEnable => 'Įjungti';
 
   @override
   String get adminPluginsDisable => 'Išjungti';
 
   @override
-  String get adminPluginsInstallUpdate => 'Įdiekite naujinimą';
+  String get adminPluginsInstallUpdate => 'Įdiegti naujinimą';
 
   @override
   String adminPluginsInstallUpdateVersioned(String version) {
-    return 'Įdiekite naujinimą (v$version)';
+    return 'Įdiegti naujinimą (v$version)';
   }
 
   @override
@@ -9967,7 +11046,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminPluginDetailToggleDioError =>
-      'Nepavyko perjungti papildinio. Norėdami gauti daugiau informacijos, patikrinkite serverio žurnalus.';
+      'Nepavyko perjungti papildinio. Norėdami gauti išsamią informaciją, patikrinkite serverio žurnalus.';
 
   @override
   String adminPluginDetailSettingsTitle(String name) {
@@ -9975,7 +11054,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get adminPluginDetailDetails => 'Detalės';
+  String get adminPluginDetailDetails => 'Išsami informacija';
 
   @override
   String get adminPluginDetailDeveloper => 'Kūrėjas';
@@ -10038,7 +11117,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Pridėkite saugyklą, kad galėtumėte naršyti galimus papildinius';
 
   @override
-  String get adminReposUnnamed => '(be vardo)';
+  String get adminReposUnnamed => '(be pavadinimo)';
 
   @override
   String get adminReposEditTitle => 'Redaguoti saugyklą';
@@ -10095,13 +11174,13 @@ class AppLocalizationsLt extends AppLocalizations {
       'Dėl tinklo nustatymų pakeitimų gali tekti iš naujo paleisti serverį.';
 
   @override
-  String get adminNetworkingEnableHttps => 'Įgalinti HTTPS';
+  String get adminNetworkingEnableHttps => 'Įjungti HTTPS';
 
   @override
   String get adminNetworkingAddressHint => 'pvz. 192.168.1.0/24';
 
   @override
-  String get adminNetworkingKnownProxies => 'Žinomi įgaliotieji serveriai';
+  String get adminNetworkingKnownProxies => 'Žinomi tarpiniai serveriai';
 
   @override
   String get adminNetworkingProxyHint => 'pvz. 10.0.0.1';
@@ -10126,40 +11205,39 @@ class AppLocalizationsLt extends AppLocalizations {
       'HTML rodomas po prisijungimo forma';
 
   @override
-  String get adminBrandingCustomCss => 'Tinkintas CSS';
+  String get adminBrandingCustomCss => 'Pasirinktinis CSS';
 
   @override
   String get adminBrandingCustomCssHint =>
-      'Tinkintas CSS, pritaikytas žiniatinklio sąsajai';
+      'Pasirinktinis CSS, taikomas žiniatinklio sąsajai';
 
   @override
-  String get adminBrandingEnableSplash => 'Įgalinti prisilietimo ekraną';
+  String get adminBrandingEnableSplash => 'Įjungti paleisties ekraną';
 
   @override
-  String get adminBrandingSplashUpload => 'Įkelti vaizdą';
+  String get adminBrandingSplashUpload => 'Įkelti paveikslėlį';
 
   @override
-  String get adminBrandingSplashUploaded => 'Pasveikinimo ekranas atnaujintas';
+  String get adminBrandingSplashUploaded => 'Paleisties ekranas atnaujintas';
 
   @override
   String get adminBrandingSplashUploadFailed =>
-      'Nepavyko įkelti pasveikinimo ekrano';
+      'Nepavyko įkelti paleisties ekrano';
 
   @override
-  String get adminBrandingSplashDeleted => 'Pasveikinimo ekranas pašalintas';
+  String get adminBrandingSplashDeleted => 'Paleisties ekranas pašalintas';
 
   @override
-  String get adminBrandingNoSplash => 'Pasirinktinio pasveikinimo ekrano nėra';
+  String get adminBrandingNoSplash => 'Nėra pasirinktinio paleisties ekrano';
 
   @override
-  String get adminPlaybackHwAccel => 'Aparatinės įrangos pagreitis';
+  String get adminPlaybackHwAccel => 'Aparatinis spartinimas';
 
   @override
-  String get adminPlaybackHwAccelLabel => 'Aparatinis pagreitis';
+  String get adminPlaybackHwAccelLabel => 'Aparatinis spartinimas';
 
   @override
-  String get adminPlaybackEnableHwEncoding =>
-      'Įgalinti aparatinės įrangos kodavimą';
+  String get adminPlaybackEnableHwEncoding => 'Įjungti aparatinį kodavimą';
 
   @override
   String get adminPlaybackQsvDevice => 'QSV įrenginys';
@@ -10245,7 +11323,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'VPP tonų atvaizdavimo kontrastas';
 
   @override
-  String get adminPlaybackEncoderPreset => 'Koduotuvo šablonas';
+  String get adminPlaybackEncoderPreset => 'Kodavimo išankstinė nuostata';
 
   @override
   String get adminPlaybackH264Crf => 'H.264 kodavimo CRF';
@@ -10254,11 +11332,12 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPlaybackH265Crf => 'H.265 (HEVC) kodavimo CRF';
 
   @override
-  String get adminPlaybackDeinterlaceMethod => 'Eilučių išpynimo metodas';
+  String get adminPlaybackDeinterlaceMethod =>
+      'Perpintos skleistinės pašalinimo metodas';
 
   @override
   String get adminPlaybackDeinterlaceDoubleRate =>
-      'Dvigubinti kadrų dažnį išpinant eilutes';
+      'Perpynimo šalinimo metu padvigubinti kadrų dažnį';
 
   @override
   String get adminPlaybackAudioSection => 'Garsas';
@@ -10277,7 +11356,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Didžiausias multipleksavimo eilės dydis';
 
   @override
-  String get adminPlaybackAutoOption => 'Automatiškai';
+  String get adminPlaybackAutoOption => 'Auto';
 
   @override
   String get adminPlaybackEncoding => 'Kodavimas';
@@ -10286,7 +11365,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPlaybackEncodingThreads => 'Kodavimo gijos';
 
   @override
-  String get adminPlaybackFallbackFont => 'Įgalinti atsarginį šriftą';
+  String get adminPlaybackFallbackFont => 'Įjungti atsarginį šriftą';
 
   @override
   String get adminPlaybackFallbackFontPath => 'Atsarginis šrifto kelias';
@@ -10298,7 +11377,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminResumeVideo => 'Vaizdo įrašas';
 
   @override
-  String get adminResumeAudiobooks => 'Garsinės knygos';
+  String get adminResumeAudiobooks => 'Audioknygos';
 
   @override
   String get adminStreamingBitrateLimit =>
@@ -10309,14 +11388,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Palikite tuščią arba 0 neribotam';
 
   @override
-  String get adminTrickplayHwAccel => 'Įgalinti aparatinės įrangos pagreitį';
+  String get adminTrickplayHwAccel => 'Įjungti aparatinės spartinimą';
 
   @override
-  String get adminTrickplayHwEncoding => 'Įgalinti aparatinės įrangos kodavimą';
+  String get adminTrickplayHwEncoding => 'Įjungti aparatinį kodavimą';
 
   @override
   String get adminTrickplayKeyFrameOnly =>
-      'Įgalinti tik rakto rėmelio ištraukimą';
+      'Įjungti tik pagrindinių kadrų išgavimą';
 
   @override
   String get adminTrickplayKeyFrameOnlySubtitle =>
@@ -10446,7 +11525,6 @@ class AppLocalizationsLt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count valandų',
-      many: '$count valandos',
       few: '$count valandos',
       one: '$count valanda',
     );
@@ -10473,17 +11551,17 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminActivityDaysAgo(int days) {
-    return '${days}d prieš';
+    return 'prieš $days d.';
   }
 
   @override
   String adminActivityHoursAgo(int hours) {
-    return '$hours@h';
+    return 'prieš $hours val.';
   }
 
   @override
   String adminActivityMinutesAgo(int minutes) {
-    return '$minutes@min';
+    return 'prieš $minutes min.';
   }
 
   @override
@@ -10511,7 +11589,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminTrickplayDescription =>
-      'Konfigūruokite „Trickplay“ vaizdo generavimą, kad galėtumėte peržiūrėti peržiūros miniatiūras.';
+      'Sukonfigūruoti „trickplay“ vaizdų generavimą prasukimo peržiūros miniatiūroms.';
 
   @override
   String get adminNetworkingPublicHttpsPort => 'Viešas HTTPS prievadas';
@@ -10560,17 +11638,17 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPlaybackSegmentDeletion => 'Leisti ištrinti segmentą';
 
   @override
-  String get adminPlaybackSegmentKeep => 'Segmento išlaikymas (sekundėmis)';
+  String get adminPlaybackSegmentKeep => 'Segmentų laikymas (sekundėmis)';
 
   @override
-  String get adminPlaybackThrottleBuffering => 'Droselio buferis';
+  String get adminPlaybackThrottleBuffering => 'Buferio ribojimas';
 
   @override
   String get adminPlaybackThrottleDelay => 'Ribojimo delsa (sekundėmis)';
 
   @override
   String get adminPlaybackEnableSubtitleExtraction =>
-      'Leisti išgauti subtitrus realiuoju laiku';
+      'Leisti subtitrų išgavimą atkūrimo metu';
 
   @override
   String get adminResumeMinPct => 'Minimalus atnaujinimo procentas';
@@ -10631,7 +11709,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Įjungti įspėjimus apie lėtą atsaką';
 
   @override
-  String get adminGeneralQuickConnect => 'Įjungti Quick Connect';
+  String get adminGeneralQuickConnect => 'Įjungti greitąjį prisijungimą';
 
   @override
   String get adminGeneralSectionServer => 'Serveris';
@@ -10662,7 +11740,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminChannelMappingsUpdateFailed(String error) {
-    return 'Nepavyko atnaujinti atvaizdų: $error';
+    return 'Nepavyko atnaujinti susiejimų: $error';
   }
 
   @override
@@ -10684,7 +11762,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get syncPlayDisabledMessage =>
-      'Nustatymuose įgalinkite „SyncPlay“, kad galėtumėte naudoti sinchronizuotą atkūrimą.';
+      'Nustatymuose įjunkite SyncPlay, kad galėtumėte naudoti sinchronizuotą atkūrimą.';
 
   @override
   String get syncPlayServerUnsupportedTitle => 'Serveris nepalaikomas';
@@ -10704,10 +11782,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# dalyvių',
-      many: '# dalyvio',
-      few: '# dalyviai',
-      one: '# dalyvis',
+      other: '$count dalyvių',
+      few: '$count dalyviai',
+      one: '$count dalyvis',
     );
     return '$_temp0';
   }
@@ -10724,16 +11801,37 @@ class AppLocalizationsLt extends AppLocalizations {
       'Tęskite vietoje, nelaukdami lėtų narių';
 
   @override
-  String get syncPlayRepeat => 'Pakartokite';
+  String get syncPlayRepeat => 'Pakartoti';
+
+  @override
+  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
 
   @override
   String get syncPlayRepeatOne => 'Vienas';
 
   @override
+  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+
+  @override
   String get syncPlayShuffleModeShuffled => 'Sumaišytas';
 
   @override
-  String get syncPlayShuffleModeSorted => 'Surūšiuota';
+  String get syncPlayShuffleModeSorted => 'Išrikiuota';
+
+  @override
+  String get syncPlayParticipantYou => 'You';
+
+  @override
+  String syncPlayGroupSubtitle(String participants, String detail) {
+    return '$participants · $detail';
+  }
+
+  @override
+  String get syncPlayNothingQueued => 'nothing queued yet';
+
+  @override
+  String get syncPlayOthersCanJoinHint =>
+      'Others can join from their SyncPlay screen while this group exists.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -10755,10 +11853,14 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get syncPlayPlayNow => 'Žaisti dabar';
+  String get syncPlayPlayNow => 'Leisti dabar';
 
   @override
   String get syncPlayCreateNewGroup => 'Sukurti naują grupę';
+
+  @override
+  String get syncPlayCreateGroupSubtitle =>
+      'Watch together with everyone who joins';
 
   @override
   String get syncPlayGroupName => 'Grupės pavadinimas';
@@ -10773,14 +11875,27 @@ class AppLocalizationsLt extends AppLocalizations {
   String get syncPlayAvailableGroups => 'Galimos grupės';
 
   @override
+  String syncPlayAvailableGroupsCount(int count) {
+    return 'Pasiekiamos grupės · $count';
+  }
+
+  @override
   String get syncPlayNoGroupsAvailable => 'Nėra pasiekiamų grupių';
+
+  @override
+  String get syncPlayNoGroupsAvailableHint =>
+      'Groups other people create on this server will show up here.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Prisijungti prie SyncPlay grupės?';
 
   @override
   String get syncPlayJoinGroupWarning =>
-      'Prisijungimas prie „SyncPlay“ grupės gali pakeisti dabartinę atkūrimo eilę. Tęsti?';
+      'Prisijungimas prie SyncPlay grupės gali pakeisti dabartinę atkūrimo eilę. Tęsti?';
+
+  @override
+  String get syncPlayJoinReplacesQueueNote =>
+      'Prisijungus prie grupės, dabartinė atkūrimo eilė gali būti pakeista.';
 
   @override
   String get syncPlayJoin => 'Prisijunk';
@@ -10795,7 +11910,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get syncPlayStatePaused => 'Pristabdyta';
 
   @override
-  String get syncPlayStatePlaying => 'Žaidžia';
+  String get syncPlayStatePlaying => 'Leidžiama';
 
   @override
   String syncPlayUserJoinedGroup(String userName) {
@@ -10831,7 +11946,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nepavyko pradėti tiesioginio šio „Dolby Vision“ srauto atkūrimo. Bandyti dar kartą naudoti serverio perkodavimą?';
 
   @override
-  String get retryWithTranscode => 'Bandykite dar kartą naudodami perkodavimą';
+  String get retryWithTranscode => 'Bandyti dar kartą naudojant perkodavimą';
 
   @override
   String get dolbyVisionNotSupportedTitle => '„Dolby Vision“ nepalaikoma';
@@ -10844,7 +11959,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get rememberMyChoice => 'Prisimink mano pasirinkimą';
 
   @override
-  String get playHdr10Fallback => 'Leiskite atsarginę HDR10 versiją';
+  String get playHdr10Fallback => 'Atkurti HDR10 atsarginį variantą';
 
   @override
   String get requestTranscode => 'Prašyti perkoduoti';
@@ -10855,7 +11970,6 @@ class AppLocalizationsLt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'rasta # eilučių',
-      many: 'rasta # eilutės',
       few: 'rastos # eilutės',
       one: 'rasta # eilutė',
     );
@@ -10869,7 +11983,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get noItems => 'Nėra elementų';
 
   @override
-  String get switchUser => 'Perjungti vartotoją';
+  String get switchUser => 'Pakeisti naudotoją';
 
   @override
   String get remoteControl => 'Nuotolinio valdymo pultas';
@@ -10895,7 +12009,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get offlineSwitchServer => 'Perjungti serverį';
 
   @override
-  String get offlineSavedMedia => 'Išsaugota laikmena';
+  String get offlineSavedMedia => 'Atsisiuntimai';
 
   @override
   String get offlineBannerTitle => 'Esate neprisijungę';
@@ -10924,12 +12038,12 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String castControlFailed(String error) {
-    return 'Nepavyko valdyti perdavimo: $error';
+    return 'Transliavimo valdymo klaida: $error';
   }
 
   @override
   String castKindControls(String kind) {
-    return '$kind Valdikliai';
+    return '$kind valdikliai';
   }
 
   @override
@@ -10986,6 +12100,129 @@ class AppLocalizationsLt extends AppLocalizations {
   String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
 
   @override
+  String get kidsModeNoPin =>
+      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+
+  @override
+  String get kidsShowsTitle => 'Mano serialai';
+
+  @override
+  String get kidsShowsSayIt => 'Say it';
+
+  @override
+  String get kidsShowsSpellIt => 'Spell it';
+
+  @override
+  String get kidsShowsEmpty => 'Čia dar nėra serialų';
+
+  @override
+  String get kidsSpellPickLetter => 'Pasirinkite raidę';
+
+  @override
+  String kidsSpellNoMatch(String letters) {
+    return 'Nieko nerasta pagal „$letters“';
+  }
+
+  @override
+  String get kidsSpellTryAnother =>
+      'Pabandykite kitą raidę arba pasirinkite vieną iš šių';
+
+  @override
+  String get kidsMoviesTitle => 'Mano filmai';
+
+  @override
+  String get kidsMoviesEmpty => 'Čia dar nėra filmų';
+
+  @override
+  String get kidsGamesTitle => 'Mano žaidimai';
+
+  @override
+  String get kidsGamesEmpty => 'Čia dar nėra žaidimų';
+
+  @override
+  String kidsHomeGreeting(String name) {
+    return 'Labas, $name!';
+  }
+
+  @override
+  String kidsModeAsk(String names) {
+    return 'Paklausti $names';
+  }
+
+  @override
+  String get kidsModeAskSubtitle =>
+      'Sends them a message to turn off Kids Mode';
+
+  @override
+  String kidsModeAskOr(String first, String last) {
+    return '$first arba $last';
+  }
+
+  @override
+  String kidsModeAskWaiting(String names) {
+    return 'Laukiama, kol $names atsakys';
+  }
+
+  @override
+  String kidsModeAskYes(String title) {
+    return '$title pasakė: Taip';
+  }
+
+  @override
+  String kidsModeAskNo(String title) {
+    return '$title pasakė: Ne dabar';
+  }
+
+  @override
+  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+
+  @override
+  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+
+  @override
+  String kidsAskTitle(String name) {
+    return '$name wants to leave Kids Mode';
+  }
+
+  @override
+  String kidsAskBody(String name) {
+    return 'Approving turns off Kids Mode on the device $name is using.';
+  }
+
+  @override
+  String kidsAskApproved(String name) {
+    return 'Kids Mode is turning off for $name';
+  }
+
+  @override
+  String kidsAskDenied(String name) {
+    return 'Kids Mode stays on for $name';
+  }
+
+  @override
+  String kidsAskAlreadyAnswered(String title) {
+    return '$title already answered';
+  }
+
+  @override
+  String get kidsAskGone => 'This ask has ended';
+
+  @override
+  String get kidsAskInKidsMode =>
+      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+
+  @override
+  String kidsModePinToSwitchUser(String name) {
+    return 'Įveskite vaikų režimo PIN kodą, kad perjungtumėte į $name';
+  }
+
+  @override
+  String get kidsPlayerWords => 'Words on screen';
+
+  @override
+  String get kidsPlayerAlmostDone => 'Almost done!';
+
+  @override
   String get pinIncorrect => 'Neteisingas PIN kodas';
 
   @override
@@ -11006,41 +12243,43 @@ class AppLocalizationsLt extends AppLocalizations {
   String get pinBackspace => 'Naikinti';
 
   @override
-  String get quickConnectAuthorized => 'Quick Connect užklausa patvirtinta.';
+  String get quickConnectAuthorized =>
+      'Greitojo prisijungimo užklausa patvirtinta.';
 
   @override
   String get quickConnectInvalidOrExpired =>
-      'Quick Connect kodas neteisingas arba nebegalioja.';
+      'Greitojo prisijungimo kodas neteisingas arba nebegalioja.';
 
   @override
   String get quickConnectNotSupported =>
-      'Šis serveris nepalaiko Quick Connect.';
+      'Šis serveris nepalaiko greitojo prisijungimo.';
 
   @override
   String get quickConnectAuthorizeFailed =>
-      'Nepavyko patvirtinti Quick Connect kodo.';
+      'Nepavyko patvirtinti greitojo prisijungimo kodo.';
 
   @override
-  String get quickConnectDisabled => 'Šiame serveryje Quick Connect išjungtas.';
+  String get quickConnectDisabled =>
+      'Greitasis prisijungimas šiame serveryje išjungtas.';
 
   @override
   String get quickConnectForbidden =>
-      'Jūsų paskyra negali patvirtinti šios Quick Connect užklausos.';
+      'Jūsų paskyra negali patvirtinti šios greitojo prisijungimo užklausos.';
 
   @override
   String get quickConnectNotFound =>
-      'Quick Connect kodas nerastas. Pabandykite naują kodą.';
+      'Greitojo prisijungimo kodas nerastas. Pabandykite naują kodą.';
 
   @override
   String quickConnectFailedWithMessage(String message) {
-    return 'Quick Connect nepavyko: $message';
+    return 'Greitasis prisijungimas nepavyko: $message';
   }
 
   @override
   String get quickConnectEnterCode => 'Įveskite kodą';
 
   @override
-  String get quickConnectAuthorize => 'Įgalioti';
+  String get quickConnectAuthorize => 'Patvirtinti';
 
   @override
   String remoteCommandFailed(String error) {
@@ -11057,7 +12296,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get remoteNoSessions => 'Jokių kontroliuojamų seansų';
 
   @override
-  String get remoteStartPlayback => 'Pradėkite atkūrimą kitame įrenginyje';
+  String get remoteStartPlayback => 'Pradėti atkūrimą kitame įrenginyje';
 
   @override
   String get unknownUser => 'Nežinoma';
@@ -11069,11 +12308,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get remoteNothingPlaying => 'Šioje sesijoje nieko negroja';
 
   @override
-  String get castingStarted => 'Perdavimas pradėtas pasirinktame įrenginyje';
+  String get castingStarted => 'Transliavimas pradėtas pasirinktame įrenginyje';
 
   @override
   String castingFailed(String error) {
-    return 'Nepavyko pradėti perdavimo: $error';
+    return 'Nepavyko pradėti transliavimo: $error';
   }
 
   @override
@@ -11082,19 +12321,19 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get noRemoteDevicesIos =>
-      'Nėra pasiekiamų nuotolinio atkūrimo įrenginių.\n\nJei naudojate „iOS“, „AirPlay“ taikiniai simuliatoriuje gali būti nepasiekiami.';
+      'Nėra pasiekiamų nuotolinio atkūrimo įrenginių.\n\nJei naudojate iOS, AirPlay taikiniai simuliatoriuje gali būti nepasiekiami.';
 
   @override
-  String get trackActionPlayNext => 'Žaisti toliau';
+  String get trackActionPlayNext => 'Leisti kitą';
 
   @override
-  String get trackActionViewDetails => 'View Details';
+  String get trackActionViewDetails => 'Peržiūrėti išsamią informaciją';
 
   @override
   String get trackActionAddToQueue => 'Pridėti į eilę';
 
   @override
-  String get trackActionAddToPlaylist => 'Pridėti prie grojaraščio';
+  String get trackActionAddToPlaylist => 'Pridėti į grojaraštį';
 
   @override
   String get trackActionCancelDownload => 'Atšaukti atsisiuntimą';
@@ -11109,16 +12348,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get trackActionMoveDown => 'Judėti žemyn';
 
   @override
-  String get trackActionRemoveFromFavorites => 'Pašalinti iš parankinių';
+  String get trackActionRemoveFromFavorites => 'Pašalinti iš mėgstamų';
 
   @override
-  String get trackActionAddToFavorites => 'Pridėti prie mėgstamiausių';
+  String get trackActionAddToFavorites => 'Pridėti prie mėgstamų';
 
   @override
   String get trackActionGoToAlbum => 'Eiti į albumą';
 
   @override
-  String get trackActionGoToArtist => 'Eikite į atlikėją';
+  String get trackActionGoToArtist => 'Eiti į atlikėją';
 
   @override
   String trackActionDownloading(String name) {
@@ -11136,28 +12375,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get shuffleBy => 'Maišyti pagal';
 
   @override
-  String get shuffleSelectLibrary => 'Pasirinkite Biblioteka';
-
-  @override
-  String get shuffleSelectGenre => 'Pasirinkite Žanras';
-
-  @override
   String get shuffleLibrary => 'Biblioteka';
 
   @override
   String get shuffleGenre => 'Žanras';
 
   @override
-  String get shuffleNoLibraries => 'Nėra suderinamų bibliotekų.';
+  String get posterDisplayTitle => 'Rodymas';
 
   @override
-  String get shuffleNoGenres => 'Šiam maišymo režimui nerasta jokių žanrų.';
-
-  @override
-  String get posterDisplayTitle => 'Ekranas';
-
-  @override
-  String get posterImageType => 'Vaizdo tipas';
+  String get posterImageType => 'Paveikslėlio tipas';
 
   @override
   String get imageTypePoster => 'Plakatas';
@@ -11187,16 +12414,27 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playlistNoneFound => 'Nerasta jokių grojaraščių';
 
   @override
-  String get addToPlaylist => 'Pridėti prie grojaraščio';
+  String get addToPlaylist => 'Pridėti į grojaraštį';
+
+  @override
+  String get removeFromPlaylist => 'Remove from Playlist';
+
+  @override
+  String removeFromPlaylistConfirm(String item, String playlist) {
+    return 'Pašalinti $item iš $playlist?';
+  }
+
+  @override
+  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
 
   @override
   String get lyricsNotAvailable => 'Dainų žodžių nėra';
 
   @override
-  String get upNext => 'Aukštyn Kitas';
+  String get upNext => 'Toliau';
 
   @override
-  String get playNext => 'Žaisti toliau';
+  String get playNext => 'Leisti kitą';
 
   @override
   String get stillWatchingContent =>
@@ -11214,10 +12452,10 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get liveTv => 'Tiesioginė televizija';
+  String get liveTv => 'Tiesioginė TV';
 
   @override
-  String get continueWatchingAndNextUp => 'Žiūrėti toliau ir toliau';
+  String get continueWatchingAndNextUp => 'Tęsti žiūrėjimą ir Toliau';
 
   @override
   String downloadingBatchProgress(int current, int total, String fileName) {
@@ -11245,16 +12483,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playerTooltipPlaybackQuality => 'Bitų sparta';
 
   @override
-  String get playerTooltipEnterFullscreen => 'Įeikite per visą ekraną';
+  String get playerTooltipEnterFullscreen => 'Rodyti per visą ekraną';
 
   @override
-  String get playerTooltipExitFullscreen => 'Išeikite per visą ekraną';
+  String get playerTooltipExitFullscreen => 'Išeiti iš viso ekrano režimo';
 
   @override
   String get playerTooltipFloatOnTop => 'Plūduriuoti ant viršaus';
 
   @override
   String get playerTooltipExitFloatOnTop => 'Išjungti plūdę viršuje';
+
+  @override
+  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+
+  @override
+  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+
+  @override
+  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
 
   @override
   String get playerTooltipLockLandscape => 'Užrakinti kraštovaizdį';
@@ -11266,10 +12513,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playerTooltipPrevious => 'Ankstesnis';
 
   @override
-  String get playerTooltipSeekBack => 'Ieškok atgal';
+  String get playerTooltipSeekBack => 'Prasukti atgal';
 
   @override
-  String get playerTooltipSeekForward => 'Siekite pirmyn';
+  String get playerTooltipSeekForward => 'Prasukti pirmyn';
 
   @override
   String get playerTooltipMinimize => 'Minimize player';
@@ -11284,13 +12531,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get contextMenuMarkUnwatched => 'Pažymėti kaip nežiūrėtą';
 
   @override
-  String get contextMenuAddToFavorites => 'Pridėti prie mėgstamiausių';
+  String get contextMenuAddToFavorites => 'Pridėti prie mėgstamų';
 
   @override
-  String get contextMenuRemoveFromFavorites => 'Pašalinti iš parankinių';
+  String get contextMenuRemoveFromFavorites => 'Pašalinti iš mėgstamų';
 
   @override
-  String get contextMenuGoToSeries => 'Eikite į seriją';
+  String get contextMenuGoToSeason => 'Eiti į sezoną';
+
+  @override
+  String get contextMenuGoToSeries => 'Eiti į serialą';
 
   @override
   String get contextMenuHideFromContinueWatching =>
@@ -11300,7 +12550,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get contextMenuHideFromNextUp => 'Slėpti iš „Toliau“';
 
   @override
-  String get contextMenuAddToCollection => 'Pridėti į rinkinį';
+  String get contextMenuAddToCollection => 'Pridėti į kolekciją';
 
   @override
   String get contextMenuRemoveFromCollection => 'Remove from Collection';
@@ -11315,27 +12565,27 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsAdministrationSubtitle =>
-      'Prisijunkite prie serverio administravimo skydelio';
+      'Atidaryti serverio administravimo skydelį';
 
   @override
   String get settingsDynamicContent => 'Dinaminis turinys';
 
   @override
   String get settingsDynamicContentSubtitle =>
-      'Medijos juosta ir vaizdinės perdangos';
+      'Medijos juosta ir vaizdiniai sluoksniai';
 
   @override
   String get settingsAboutSubtitle =>
       'Programos versija, teisinė informacija ir kreditai';
 
   @override
-  String get settingsSortServersBy => 'Rūšiuoti serverius pagal';
+  String get settingsSortServersBy => 'Rikiuoti serverius pagal';
 
   @override
   String get settingsLastUsed => 'Paskutinį kartą naudotas';
 
   @override
-  String get settingsAlphabetical => 'Abėcėlinis';
+  String get settingsAlphabetical => 'Pagal abėcėlę';
 
   @override
   String get settingsAllowSelfSignedCerts =>
@@ -11385,7 +12635,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Šiame įrenginyje nėra saugios saugyklos, todėl sertifikato išsaugoti nepavyksta. Linux sistemoje įdiekite libsecret ir bandykite dar kartą.';
 
   @override
   String get clientCertDecodeFailed =>
@@ -11405,7 +12655,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Pridėti kliento sertifikatą';
 
   @override
   String get settingsClientCertificates => 'Client certificates';
@@ -11426,7 +12676,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get clientCertReplace => 'Replace';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Pridėti sertifikatą';
 
   @override
   String get clientCertAddHostPrompt =>
@@ -11446,39 +12696,55 @@ class AppLocalizationsLt extends AppLocalizations {
   String get settingsHomePage => 'Pagrindinis puslapis';
 
   @override
-  String get settingsTwentyFourHourClock => '24 valandų laikrodis';
+  String get settingsTwentyFourHourClock => '24 valandų formatas';
 
   @override
   String get settingsTwentyFourHourClockSubtitle =>
-      'Visur, kur rodomas laikrodis, naudokite 24 valandų laiko formatavimą';
+      'Naudoti 24 valandų laiko formatą visur, kur rodomas laikrodis';
+
+  @override
+  String get settingsDateFormat => 'Datos formatas';
+
+  @override
+  String get settingsDateFormatDescription =>
+      'Pasirinkite kalendoriaus ir išleidimo datų formatą: mėnuo–diena, diena–mėnuo arba numatytasis pagal lokalę';
+
+  @override
+  String get dateFormatSystem => 'Numatytoji lokalė';
+
+  @override
+  String get dateFormatMonthDay => 'Mėnuo / Diena (Lapkr. 10)';
+
+  @override
+  String get dateFormatDayMonth => 'Diena / Mėnuo (10 lapkr.)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
-      'Rodyti maišymo mygtuką naršymo juostoje';
+      'Rodyti „Nustebink mane“ mygtuką navigacijos juostoje';
 
   @override
   String get settingsShowGenresButtonInNavigation =>
-      'Rodyti žanrų mygtuką naršymo juostoje';
+      'Rodyti žanrų mygtuką navigacijos juostoje';
 
   @override
   String get settingsShowFavoritesButtonInNavigation =>
-      'Rodyti parankinių mygtuką naršymo juostoje';
+      'Rodyti mėgstamų mygtuką navigacijos juostoje';
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Rodyti tiesioginės TV mygtuką navigacijos juostoje, kai serveryje yra tiesioginės TV biblioteka';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
-      'Rodyti bibliotekų mygtuką naršymo juostoje';
+      'Rodyti bibliotekų mygtuką navigacijos juostoje';
 
   @override
   String get settingsShowSeerrButtonInNavigation =>
-      'Rodyti Seerr mygtuką naršymo juostoje';
+      'Rodyti Seerr mygtuką navigacijos juostoje';
 
   @override
   String get settingsAlwaysExpandNavbarLabels =>
-      'Visada rodyti tekstinius pavadinimus viršutinėje naršymo juostoje';
+      'Visada rodyti tekstinius pavadinimus viršutinėje navigacijos juostoje';
 
   @override
   String get settingsLibraryVisibilitySubtitle =>
@@ -11489,7 +12755,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Medijos juosta ir vietinės peržiūros';
 
   @override
-  String get settingsVisualOverlays => 'Vaizdinės perdangos';
+  String get settingsVisualOverlays => 'Vaizdiniai sluoksniai';
 
   @override
   String get settingsSeasonalSurprise => 'Sezoninė staigmena';
@@ -11499,20 +12765,21 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'Žaidimus leisti vietiniais branduoliais vietoj EmulatorJS žiniatinklio leistuvo';
 
   @override
   String get emulatorCores => 'Emulator Cores';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle =>
+      'Atsisiųskite sistemas, kad žaidimai būtų leidžiami programoje';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Pasirinkite, kurias sistemas įdiegti. Branduolius teikia libretro projektas, ir jie leidžia žaidimams veikti vietoje, o ne naršyklės rodinyje.';
 
   @override
-  String get emulatorCoreDownloading => 'Downloading';
+  String get emulatorCoreDownloading => 'Atsisiunčiama';
 
   @override
   String get emulatorCoreUnavailable => 'Not available for this device';
@@ -11534,35 +12801,36 @@ class AppLocalizationsLt extends AppLocalizations {
       'Could not reset settings. Check your connection and try again.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Atsisiųsti žaidimai';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle =>
+      'Atlaisvinti vietą, kurią užima žaidimų failai';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'Žaidimai nukopijuojami į šį įrenginį prieš paleidžiant. Pašalinkite baigtus žaidimus, kad atlaisvintumėte vietos. Išsaugojimai laikomi serveryje ir neištrinami.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Į šį įrenginį dar neatsisiųsta jokių žaidimų.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return '$count žaidimų, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Pašalinti viską';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Pašalinti „$title“ iš šio įrenginio? Kitą kartą jį paleidus, jis bus atsisiųstas iš naujo.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Pašalinti visus atsisiųstus žaidimus iš šio įrenginio? Kitą kartą juos paleidus, jie bus atsisiųsti iš naujo.';
 
   @override
   String get settingsHigh => 'Aukštas';
@@ -11586,17 +12854,17 @@ class AppLocalizationsLt extends AppLocalizations {
       'Didžiausias vienu metu atsisiunčiamų elementų skaičius.';
 
   @override
-  String get settingsAppInfo => 'PROGRAMOS INFORMACIJA';
+  String get settingsAppInfo => 'PROGRAMĖLĖS INFORMACIJA';
 
   @override
   String get settingsReportAnIssue => 'Pranešti apie problemą';
 
   @override
   String get settingsReportAnIssueSubtitle =>
-      'Atidarykite problemų stebėjimo priemonę „GitHub“.';
+      'Atidaryti klaidų sekiklį GitHub platformoje';
 
   @override
-  String get settingsJoinDiscord => 'Prisijunkite prie „Discord“.';
+  String get settingsJoinDiscord => 'Prisijunkite prie Discord';
 
   @override
   String get settingsJoinDiscordSubtitle => 'Kalbėkitės su bendruomene';
@@ -11628,36 +12896,36 @@ class AppLocalizationsLt extends AppLocalizations {
       'Kaip Moonfin tvarko jūsų duomenis';
 
   @override
-  String get settingsCheckForUpdates => 'Patikrinkite, ar nėra atnaujinimų';
+  String get settingsCheckForUpdates => 'Patikrinti, ar nėra atnaujinimų';
 
   @override
   String get settingsCheckForUpdatesSubtitle =>
-      'Patikrinkite naujausią „Moonfin“ leidimą';
+      'Patikrinti naujausią Moonfin leidimą';
 
   @override
   String get settingsBoth => 'Abu';
 
   @override
-  String get settingsShuffleContentTypeFilter => 'Maišyti turinio tipo filtras';
+  String get settingsShuffleContentTypeFilter => 'Maišomo turinio tipo filtras';
 
   @override
   String get settingsAudioPreferencesSubtitle =>
-      'Garso takeliai, apdorojimas ir perdavimo parinktys';
+      'Garso takelių, apdorojimo ir tiesioginio perdavimo parinktys';
 
   @override
   String get settingsAutomationAndQueueSubtitle =>
-      'Automatizuotas atkūrimas ir seka';
+      'Automatinis atkūrimas ir eiliškumas';
 
   @override
   String get settingsSyncplaySubtitle =>
-      'Grupinių užsiėmimų sinchronizavimo logika';
+      'Žiūrėkite su draugais šiame serveryje, visi vienu metu';
 
   @override
   String get settingsSkipIntrosAndOutros => 'Praleisti įžangas ir pabaigas?';
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return '$segment segmentai';
   }
 
   @override
@@ -11674,14 +12942,15 @@ class AppLocalizationsLt extends AppLocalizations {
   String get settingsNone => 'Nėra';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide =>
+      'Automatiškai slėpti praleidimo mygtuką';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Automatiškai paslėpti įžangos ir pabaigos praleidimo mygtuką po kelių sekundžių.';
 
   @override
-  String get settingsPromptUser => 'Raginti vartotoją';
+  String get settingsPromptUser => 'Klausti naudotojo';
 
   @override
   String get settingsSkip => 'Praleisti';
@@ -11695,26 +12964,26 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsMaxResolutionDescription =>
-      'Apribokite maksimalią raišką, kurios žaidėjas paprašys. Didesnės raiškos turinys bus perkoduotas žemyn.';
+      'Apribokite didžiausią raišką, kurios prašys leistuvas. Didesnės raiškos turinys bus perkoduotas į mažesnę raišką.';
 
   @override
   String get settingsPlayerZoomDescription =>
-      'Kaip vaizdo įrašas turėtų būti pakeistas, kad tilptų ekrane.';
+      'Kaip vaizdo įrašas pritaikomas ekranui. „Užpildyti ekraną“ padidina vaizdą, kol jis užpildo visą ekraną, ir nukerpa kraštus. Juodų juostų neaptinka.';
 
   @override
   String get settingsPlaybackEngineAndroidTv =>
-      'Atkūrimo variklis („Android TV“)';
+      'Atkūrimo variklis (Android TV)';
 
   @override
   String get settingsPlaybackEngineAndroidTvDescription =>
-      'Pasirinkite numatytąjį atkūrimo variklį „Android TV“ įrenginiuose. Pakeitimai taikomi kitai atkūrimo sesijai.';
+      'Pasirinkite numatytąjį atkūrimo variklį Android TV įrenginiuose. Pakeitimai bus pritaikyti kitos atkūrimo sesijos metu.';
 
   @override
   String get settingsPlaybackEngineMedia3Recommended =>
       'Media3 (rekomenduojama)';
 
   @override
-  String get settingsPlaybackEngineMpvLegacy => 'mpv (palikimas)';
+  String get settingsPlaybackEngineMpvLegacy => 'mpv (senasis)';
 
   @override
   String get settingsRedetectDisplay => 'Re-detect display';
@@ -11769,42 +13038,55 @@ class AppLocalizationsLt extends AppLocalizations {
       'Valdo, ar „Dolby Vision“ profilio 7 patobulinimo sluoksnio srautai turi nukreipti grojimą.';
 
   @override
-  String get settingsAutoAftkrtEnabled => 'Automatinis (AFTKRT įjungtas)';
+  String get settingsAutoAftkrtEnabled => 'Automatinis';
 
   @override
-  String get settingsEnabledOnThisDevice => 'Įjungta šiame įrenginyje';
+  String get settingsEnabledOnThisDevice => 'Įjungta';
 
   @override
-  String get settingsDisabledPreferTranscode =>
-      'Išjungta (pageidautina perkoduoti)';
+  String get settingsDisabledPreferTranscode => 'Išjungta';
 
   @override
   String get settingsResumeRewindDescription =>
-      'Kiek sekundžių reikia atsukti atkūrimą tęsiant (iš „Continue Watching“ arba iš medijos elemento puslapio)?';
+      'Kai atkūrimas tęsiamas (iš „Žiūrėti toliau“ arba medijos elemento puslapio), kiek sekundžių turėtų būti atsukta atgal?';
 
   @override
   String get settingsUnpauseRewindDescription =>
-      'Kiek sekundžių reikia atsukti atkūrimą paspaudus pauzės mygtuką?';
+      'Kai atkūrimas tęsiamas po pauzės mygtuko paspaudimo, kiek sekundžių turėtų būti atsukta atgal?';
 
   @override
   String get settingsSkipBackLengthDescription =>
-      'Kiek sekundžių reikia grįžti atgal paspaudus atsukimo mygtuką.';
+      'Kiek sekundžių peršokti atgal paspaudus „Atsukti atgal“ mygtuką.';
 
   @override
   String get settingsOneSecond => '1 sekundė';
 
   @override
-  String get settingsThreeSeconds => '3 sekundes';
+  String get settingsThreeSeconds => '3 sekundės';
 
   @override
-  String get settingsFortyFiveSeconds => '45 sekundes';
+  String get settingsFortyFiveSeconds => '45 sekundės';
 
   @override
   String get settingsSixtySeconds => '60 sekundžių';
 
   @override
   String get settingsSkipForwardLengthDescription =>
-      'Kiek sekundžių reikia šokti pirmyn paspaudus greito pirmyn mygtuką.';
+      'Kiek sekundžių peršokti pirmyn paspaudus „Prasukti pirmyn“ mygtuką.';
+
+  @override
+  String get settingsHideControlsAfter => 'Hide Controls After';
+
+  @override
+  String get settingsHideControlsAfterDescription =>
+      'Kiek laiko leistuvo valdikliai lieka ekrane po paskutinio mygtuko paspaudimo, palietimo ar pelės judesio.';
+
+  @override
+  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+
+  @override
+  String get settingsHdrControlsDimmingDescription =>
+      'Šalia HDR vaizdo įrašų balta atrodo daug ryškesnė, todėl atkūrimo metu leistuvo valdikliai pritemdomi šiuo dydžiu.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -11815,18 +13097,18 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsCinemaModeSubtitle =>
-      'Žaiskite anonsus / išankstinius įrašus prieš pagrindinę funkciją';
+      'Prieš pagrindinį turinį paleisti anonsus/reklaminius įrašus';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'Kino teatro režimas epizodams';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Taip pat leisti įžangas prieš TV epizodus';
 
   @override
   String get settingsNextUpDisplayDescription =>
-      'Išplėstoje rodoma visa kortelė su epizodo iliustracija ir aprašu. Minimalus rodo kompaktišką atgalinės atskaitos perdangą. Išjungta visiškai paslepia raginimą.';
+      'Išplėstinis rodo pilną kortelę su epizodo iliustracija ir aprašu. Minimalus rodo kompaktišką atgalinio skaičiavimo kortelę. Išjungta visiškai paslepia raginimą.';
 
   @override
   String get settingsShort => 'Trumpas';
@@ -11846,60 +13128,60 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get settingsLiveTvDirect => 'Tiesioginė TV tiesioginė';
+  String get settingsLiveTvDirect => 'Tiesioginės TV atkūrimas be perkodavimo';
 
   @override
   String get settingsLiveTvDirectSubtitle =>
-      'Įgalinti tiesioginį tiesioginės televizijos atkūrimą';
+      'Įjungti betarpišką atkūrimą tiesioginei TV';
 
   @override
-  String get settingsOpenGroups => 'Atidarykite grupes';
+  String get settingsOpenGroups => 'Atidaryti bendrą žiūrėjimą';
 
   @override
   String get settingsOpenGroupsSubtitle =>
-      'Kurkite, prisijunkite arba tvarkykite „SyncPlay“ grupes';
+      'Pradėkite naują arba prisijunkite prie jau vykstančio';
 
   @override
-  String get settingsSyncplayEnabled => '„SyncPlay“ įjungta';
+  String get settingsSyncplayEnabled => 'Bendri žiūrėjimai';
 
   @override
   String get settingsSyncplayEnabledSubtitle =>
-      'Įgalinti grupės stebėjimo funkcijas';
+      'Žiūrėkite su draugais šiame serveryje, visi vienu metu';
 
   @override
-  String get settingsSyncplayButton => 'SyncPlay mygtukas';
+  String get settingsSyncplayButton => 'Rodyti „Bendri žiūrėjimai“ mygtuką';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
-      'Naršymo juostoje parodykite mygtuką SyncPlay';
+      'Rodyti bendro žiūrėjimo mygtuką navigacijos juostoje';
 
   @override
-  String get settingsSyncplayAdvancedCorrection => 'Išplėstinė korekcija';
+  String get settingsSyncplayAdvancedCorrection => 'Išplėstinis koregavimas';
 
   @override
   String get settingsSyncplayAdvancedCorrectionSubtitle =>
-      'Įgalinti tikslią sinchronizavimo logiką';
+      'Vėlinimai ir papildomas poslinkis';
 
   @override
-  String get settingsSyncplaySyncCorrection => 'Sinchronizavimo taisymas';
+  String get settingsSyncplaySyncCorrection => 'Sinchronizavimo korekcija';
 
   @override
   String get settingsSyncplaySyncCorrectionSubtitle =>
-      'Automatiškai koreguokite atkūrimą, kad jis būtų sinchronizuotas';
+      'Laikykite šį įrenginį sinchronizuotą su kambariu';
 
   @override
   String get settingsSyncplaySpeedToSync => 'Sinchronizavimo greitis';
 
   @override
   String get settingsSyncplaySpeedToSyncSubtitle =>
-      'Norėdami sinchronizuoti, naudokite atkūrimo greičio reguliavimą';
+      'Leiskite šiek tiek greičiau arba lėčiau, kad pasivytumėte';
 
   @override
-  String get settingsSyncplaySkipToSync => 'Pereiti prie sinchronizavimo';
+  String get settingsSyncplaySkipToSync => 'Peršokti, kad sutaptų';
 
   @override
   String get settingsSyncplaySkipToSyncSubtitle =>
-      'Naudokite iešką sinchronizuoti';
+      'Peršokti į priekį, kai atsilikimas per didelis';
 
   @override
   String get settingsSyncplayMinimumSpeedDelay => 'Minimalus greičio delsimas';
@@ -11923,7 +13205,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get collections => 'Kolekcijos';
 
   @override
-  String get lastPlayed => 'Paskutinį kartą žaidė';
+  String get lastPlayed => 'Paskutinį kartą leista';
 
   @override
   String libraryNameWithServer(String libraryName, String serverName) {
@@ -11932,7 +13214,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String latestLibraryName(String libraryName) {
-    return 'Naujausias $libraryName';
+    return 'Neseniai pridėta medija: $libraryName';
   }
 
   @override
@@ -11941,11 +13223,11 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get autoplayNextEpisode => 'Automatiškai paleisti kitą seriją';
+  String get autoplayNextEpisode => 'Automatiškai paleisti kitą epizodą';
 
   @override
   String get autoplayNextEpisodeSubtitle =>
-      'Automatiškai paleisti kitą seriją, kai ji pasiekiama.';
+      'Automatiškai paleisti kitą epizodą, kai jis pasiekiamas.';
 
   @override
   String get skipSilenceTitle => 'Praleisti tylą';
@@ -11959,14 +13241,14 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get allowExternalAudioEffectsSubtitle =>
-      'Leisti ekvalaizerio ir efektų programoms (pvz., „Wavelet“) prisijungti prie Media3 atkūrimo seansų.';
+      'Leisti ekvalaizerio ir efektų programoms (pvz., Wavelet) prisijungti prie Media3 atkūrimo sesijų.';
 
   @override
   String get disableTunnelingTitle => 'Išjungti tuneliavimą';
 
   @override
   String get disableTunnelingSubtitle =>
-      'Priverstinis netunelinis atkūrimas. Naudinga įrenginiuose su tuneliavimo garso / vaizdo pertrūkiais.';
+      'Priverstinai naudoti atkūrimą be tuneliavimo. Naudinga įrenginiuose, kuriuose dėl tuneliavimo atsiranda garso ir vaizdo neatitikimų.';
 
   @override
   String get enableTunnelingTitle => 'Įjungti tuneliavimą';
@@ -11976,11 +13258,20 @@ class AppLocalizationsLt extends AppLocalizations {
       'Išplėstinis. Nukreipia garsą ir vaizdą per susietą aparatinį kelią. Pagal numatytuosius nustatymus išjungta, nes kai kuriuose įrenginiuose sukelia garso ir vaizdo trikdžius.';
 
   @override
-  String get mapDolbyVisionP7Title => 'Susieti Dolby Vision profilį 7 su HEVC';
+  String get mapDolbyVisionP7Title =>
+      'Visada leisti Dolby Vision 7 profilį kaip HDR10';
 
   @override
   String get mapDolbyVisionP7Subtitle =>
-      'Leiskite Dolby Vision profilio 7 srautus kaip su HDR10 suderinamą HEVC ne DV įrenginiuose.';
+      'Praleisti 8 profilio konvertavimą ir iš Dolby Vision 7 profilio srautų pašalinti duomenis, paliekant su HDR10 suderinamą HEVC. Naudokite tai, jei konvertuoti srautai atrodo neteisingai.';
+
+  @override
+  String get stripDolbyVisionHdr10PlusTitle =>
+      'Play Dolby Vision with HDR10+ as HDR10+';
+
+  @override
+  String get stripDolbyVisionHdr10PlusSubtitle =>
+      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
 
   @override
   String get subtitlesUseEmbeddedStyles =>
@@ -11992,21 +13283,29 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get subtitlesUseEmbeddedFontSizes =>
-      'Naudokite įterptųjų subtitrų šrifto dydžius';
+      'Naudoti įterptus subtitrų šriftų dydžius';
 
   @override
   String get subtitlesUseEmbeddedFontSizesSubtitle =>
       'Taikykite šrifto dydžio užuominas, įterptas į subtitrų takelį. Neleiskite naudoti subtitrų dydžio pagal savo stiliaus nuostatas.';
 
   @override
-  String get showMediaDetailsOnLibraryPage => 'Rodyti medijos informaciją';
+  String get showMediaDetailsOnLibraryPage =>
+      'Rodyti medijos išsamią informaciją';
 
   @override
   String get showMediaDetailsOnLibraryPageDescription =>
-      'Rodyti pasirinkto elemento informaciją bibliotekos puslapių viršuje.';
+      'Rodyti pasirinkto elemento išsamią informaciją bibliotekos puslapių viršuje.';
 
   @override
-  String get useDetailedSubHeadings => 'Naudokite išsamias antraštes';
+  String get libraryCardTitles => 'Pavadinimai po plakatais';
+
+  @override
+  String get libraryCardTitlesDescription =>
+      'Bibliotekų tinkleliuose rodyti kiekvieno elemento pavadinimą ir išsamią informaciją po jo iliustracijos.';
+
+  @override
+  String get useDetailedSubHeadings => 'Naudoti išsamias paantraštes';
 
   @override
   String get useDetailedSubHeadingsDescription =>
@@ -12051,6 +13350,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Šios temos įkelti nepavyko.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Išsaugota „$themeName“.';
   }
@@ -12069,15 +13372,15 @@ class AppLocalizationsLt extends AppLocalizations {
   String get savedThemesTitle => 'Išsaugotos temos';
 
   @override
-  String get savedThemesDescription =>
-      'Tai temos, atsisiųstos iš Moonfin įskiepio dabartiniam serveriui. Ištrynus pašalinama tik ši vietinė kopija.';
-
-  @override
   String get savedThemesEmpty => 'Šiam serveriui išsaugotų temų nerasta.';
 
   @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+
+  @override
   String savedThemesCurrentThemeId(String themeId) {
-    return '$themeId • Šiuo metu aktyvus';
+    return '$themeId • Šiuo metu aktyvi';
   }
 
   @override
@@ -12086,6 +13389,53 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Tvarkykite atsisiųstų papildinių temas šiame įrenginyje';
+
+  @override
+  String get themePreview => 'Peržiūra';
+
+  @override
+  String get themePreviewKeep => 'Laikyti';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
+
+  @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Medijos juostos išdėstymas';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName išdėsto medijos juostą savaip, vietoj aukščiau pasirinkto režimo';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
 
   @override
   String get themeEditor => 'Temos redaktorius';
@@ -12101,10 +13451,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get bottomBar => 'Apatinė juosta';
 
   @override
-  String get homeRowsStyleClassic => 'Klasikinis';
+  String get homeRowsStyleClassic => 'Classic';
 
   @override
-  String get homeRowsStyleModern => 'Modernus';
+  String get homeRowsStyleModern => 'Modern';
+
+  @override
+  String get homeRowsStyleCarousel => 'Carousel';
 
   @override
   String get homeRowsSection => 'Pradžios eilutės';
@@ -12114,80 +13467,157 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get rowsTypeDescription =>
-      '„Classic“ išlaiko kiekvienos eilutės vaizdo tipą ir informacijos perdangą. Modernus naudoja portreto ir fono eilutes.';
+      'Classic išlaiko kiekvienos eilutės paveikslėlio tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai paveikslėliai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.';
 
   @override
   String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Rodyti tinkinamus plakatus, kurie pasirinkus išsiplečia. Išjunkite, kad visada būtų rodoma horizontali miniatiūra.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get homeRowsAllRows => 'Visos eilutės';
 
   @override
-  String get ascending => 'Ascending';
+  String get homeRowsAllRowsTypeDescription =>
+      'Rows set to Follow All rows use this';
+
+  @override
+  String get homeRowsAllRowsImageTypeDescription =>
+      'Card image for rows set to Follow All rows';
+
+  @override
+  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+
+  @override
+  String get homeRowTypeModernDescription => 'Short info line under the card';
+
+  @override
+  String get homeRowTypeClassicDescription =>
+      'Pick an image type, details at the top of Home';
+
+  @override
+  String get homeRowTypeClassicPlainDescription =>
+      'Cards keep their shape, no details';
+
+  @override
+  String get homeRowFollowAllRows => 'Follow All rows';
+
+  @override
+  String homeRowFollowAllRowsNow(String type) {
+    return '$type right now';
+  }
+
+  @override
+  String homeRowFollowAllRowsLine(String type) {
+    return 'Follow All rows ($type)';
+  }
+
+  @override
+  String get homeRowDetailsOn => 'Details on';
+
+  @override
+  String get homeRowDetailsOff => 'Details off';
+
+  @override
+  String get homeRowDetailsCarouselDescription =>
+      'Show the focused item\'s details in the panel under the row';
+
+  @override
+  String get homeRowDetailsModernDescription =>
+      'Show the focused item\'s ratings and overview under its card';
+
+  @override
+  String get homeRowDetailsClassicDescription =>
+      'Show the focused item\'s details at the top of Home';
+
+  @override
+  String get homeRowImageTypeDescription => 'Card image for this row';
+
+  @override
+  String get homeRowOptions => 'Parinktys';
+
+  @override
+  String get homeRowShowOnHome => 'Rodyti pagrindiniame ekrane';
+
+  @override
+  String get homeRowMusicNote =>
+      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMyMediaNote =>
+      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMergedNextUpNote =>
+      'Merged with Continue Watching, which sets this row\'s look.';
+
+  @override
+  String get sortOrder => 'Rikiavimo tvarka';
+
+  @override
+  String get ascending => 'Didėjančia tvarka';
 
   @override
   String get descending => 'Descending';
 
   @override
-  String get displayFavoritesRows => 'Rodyti mėgstamiausių eilutes';
+  String get displayFavoritesRows => 'Rodyti mėgstamų eilutes';
 
   @override
   String get displayFavoritesRowsSubtitle =>
-      'Rodyti mėgstamiausius filmus, serialus ir kitas mėgstamiausias eilutes pagrindinio puslapio skiltyse.';
+      'Rodyti mėgstamus filmus, serialus ir kitas mėgstamų įrašų eilutes pagrindinio ekrano skiltyse.';
 
   @override
-  String get favoritesRowSorting => 'Parankinių eilučių rūšiavimas';
+  String get favoritesRowSorting => 'Eilutės „Mėgstami“ rikiavimas';
 
   @override
   String get favoritesRowSortingDescription =>
-      'Rūšiuoti parankinių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlės tvarka ir kt.';
+      'Rikiuoti mėgstamų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.';
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Rikiuokite mėgstamų eilutes didėjimo arba mažėjimo tvarka.';
 
   @override
   String get displayCollectionsRows => 'Rodyti kolekcijų eilutes';
 
   @override
   String get displayCollectionsRowsSubtitle =>
-      'Rodyti kolekcijų eilutes pagrindinio puslapio skiltyse.';
+      'Rodyti kolekcijų eilutes pagrindinio ekrano skiltyse.';
 
   @override
-  String get collectionsRowSorting => 'Rinkinių eilučių rūšiavimas';
+  String get collectionsRowSorting => 'Kolekcijų eilutės rikiavimas';
 
   @override
   String get collectionsRowSortingDescription =>
-      'Rūšiuoti kolekcijų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlės tvarka ir kt.';
+      'Rikiuoti kolekcijų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.';
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Rikiuoti „Kolekcijos“ eilutes didėjimo arba mažėjimo tvarka.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Rodyti atskirus epizodus';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Išskleisti TV serialus, kad kiekvienas epizodas būtų rodomas atskirai.';
 
   @override
   String get displayGenresRows => 'Rodyti žanrų eilutes';
 
   @override
   String get displayGenresRowsSubtitle =>
-      'Rodyti žanrų eilutes pagrindiniuose skyriuose.';
+      'Rodyti „Žanrai“ eilutes pagrindinio ekrano skiltyse.';
 
   @override
-  String get genresRowSorting => 'Žanrai Eilučių rūšiavimas';
+  String get genresRowSorting => 'Žanrų eilutės rikiavimas';
 
   @override
   String get genresRowSortingDescription =>
-      'Rūšiuoti žanrų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlės tvarka ir kt.';
+      'Rikiuoti žanrų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.';
 
   @override
   String get genresRowSortOrderDescription =>
@@ -12198,20 +13628,92 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get genresRowItemsDescription =>
-      'Rodyti filmus, serialus arba abu žanrų eilutėse.';
+      'Rodyti „Filmai“, „Serialai“, arba abu „Žanrai“ eilutėse.';
 
   @override
   String get displayStudiosRows => 'Display Studio Row';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'Rodyti studijų eilutę pagrindinio ekrano skiltyse.';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get sinceYouWatched => 'Pagal tai, ką žiūrėjote';
+
+  @override
+  String get sinceYouWatchedRowTitle => 'Pagal tai, ką žiūrėjote';
+
+  @override
+  String sinceYouWatchedItemRowTitle(String title) {
+    return 'Pagal tai, ką žiūrėjote „$title“';
+  }
+
+  @override
+  String sinceYouWatchedRowNumber(int number) {
+    return 'Eilutė „Pagal tai, ką žiūrėjote“ $number';
+  }
+
+  @override
+  String get displaySinceYouWatchedRows =>
+      'Rodyti eilutes „Pagal tai, ką žiūrėjote“';
+
+  @override
+  String get displaySinceYouWatchedRowsSubtitle =>
+      'Rodyti ir tinkinti eilutes „Pagal tai, ką žiūrėjote“ pagrindinio ekrano skiltyse.';
+
+  @override
+  String get sinceYouWatchedSource => 'Rekomendacijų šaltinis';
+
+  @override
+  String get sinceYouWatchedSourceDescription =>
+      'Pasirinkite rekomendacijų šaltinį (Moonfin rekomenduoja – pasirinktinis vietinis algoritmas, Serverio rekomendacijos iš jūsų medijos serverio arba TMDb panašumo rodikliai). Pastaba: internetinėms rekomendacijoms reikalinga Seerr integracija.';
+
+  @override
+  String get sinceYouWatchedSourceLocal => 'Moonfin rekomenduoja';
+
+  @override
+  String get sinceYouWatchedSourceServer => 'Serveris rekomenduoja';
+
+  @override
+  String get sinceYouWatchedSourceOnline => 'TMDb panašumas';
+
+  @override
+  String get sinceYouWatchedSourceType => 'Šaltino tipas';
+
+  @override
+  String get sinceYouWatchedSourceTypeDescription =>
+      'Pasirinkite rekomenduojamų elementų tipą';
+
+  @override
+  String get sinceYouWatchedSourceItem => 'Source Item';
+
+  @override
+  String get sinceYouWatchedSourceItemDescription =>
+      'Pasirinkite šaltinio elementą, pagal kurį bus teikiamos rekomendacijos';
+
+  @override
+  String get sinceYouWatchedRecentlyWatched => 'Neseniai žiūrėta';
+
+  @override
+  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+
+  @override
+  String get sinceYouWatchedNumRowsDescription =>
+      'Pasirinkite, kiek eilučių „Pagal tai, ką žiūrėjote“ rodyti (1-5)';
+
+  @override
+  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+
+  @override
+  String get sinceYouWatchedIncludeWatchedSubtitle =>
+      'Įtraukti peržiūrėtus elementus į rekomendacijas';
+
+  @override
+  String get studiosRowSorting => 'Studijų eilutės rikiavimas';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Studijų eilutė pagal pavadinimą, neseniai pridėta ir kt.';
 
   @override
   String get studiosRowSortOrderDescription =>
@@ -12225,7 +13727,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Select which studios should be included on the home row.';
 
   @override
-  String get selectAllStudios => 'Select All';
+  String get selectAllStudios => 'Pasirinkti viską';
 
   @override
   String get deselectAllStudios => 'Deselect All';
@@ -12243,7 +13745,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get unselectedStudiosFilter => 'Unselected Studios';
 
   @override
-  String get filtersHeader => 'Filters';
+  String get filtersHeader => 'Filtrai';
 
   @override
   String get showHeader => 'Show';
@@ -12253,43 +13755,97 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get displayPlaylistsRowsSubtitle =>
-      'Rodyti grojaraščių eilutes pradžios ekrano skiltyse.';
+      'Rodyti „Grojaraščiai“ eilutes pagrindinio ekrano skiltyse.';
 
   @override
-  String get playlistsRowSorting => 'Grojaraščių eilučių rikiavimas';
+  String get playlistsRowSorting => 'Grojaraščio eilutės rikiavimas';
 
   @override
   String get playlistsRowSortingDescription =>
-      'Rikiuokite grojaraščių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kitus kriterijus.';
+      'Rikiuoti grojaraščių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.';
 
   @override
   String get playlistsRowSortOrderDescription =>
       'Sort Playlist rows in ascending or descending order.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Rodyti atskirus epizodus';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Išskleisti serialus, kad kiekvienas epizodas būtų rodomas atskirai.';
 
   @override
   String get displayAudioRows => 'Rodyti garso eilutes';
 
   @override
   String get displayAudioRowsSubtitle =>
-      'Rodyti garso eilutes pradžios ekrano skiltyse.';
+      'Rodyti garso įrašų eilutes pagrindiniame ekrane.';
 
   @override
   String get audioRowsSorting => 'Garso eilučių rikiavimas';
 
   @override
   String get audioRowsSortingDescription =>
-      'Rikiuokite garso eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kitus kriterijus.';
+      'Rikiuoti garso įrašų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.';
 
   @override
   String get audioRowsSortOrderDescription =>
       'Sort Audio rows in ascending or descending order.';
+
+  @override
+  String get sorting => 'Sorting';
+
+  @override
+  String get imdbRowsSorting => 'IMDb Row Sorting';
+
+  @override
+  String get imdbRowsSortingDescription =>
+      'Rikiuoti IMDb eilutes pagal pavadinimą, išleidimo datą, įvertinimą ir kitus kriterijus.';
+
+  @override
+  String get imdbRowsSortOrderDescription =>
+      'Sort IMDb rows in ascending or descending order.';
+
+  @override
+  String get tmdbRowsSorting => 'TMDB Row Sorting';
+
+  @override
+  String get tmdbRowsSortingDescription =>
+      'Rikiuoti TMDB eilutes pagal pavadinimą, išleidimo datą, įvertinimą ir kitus kriterijus.';
+
+  @override
+  String get tmdbRowsSortOrderDescription =>
+      'Sort TMDB rows in ascending or descending order.';
+
+  @override
+  String get seerrRowsSorting => 'Seerr Row Sorting';
+
+  @override
+  String get seerrRowsSortingDescription =>
+      'Rikiuoti Seerr eilutes pagal pavadinimą, išleidimo datą, įvertinimą ir kitus kriterijus.';
+
+  @override
+  String get seerrRowsSortOrderDescription =>
+      'Rikiuoti Seerr eilutes didėjimo arba mažėjimo tvarka.';
+
+  @override
+  String get externalRowSortDefault => 'Default (List Order)';
+
+  @override
+  String get externalRowSortName => 'Vardas';
+
+  @override
+  String get externalRowSortReleaseDate => 'Išleidimo data';
+
+  @override
+  String get externalRowSortRating => 'Rating';
+
+  @override
+  String get externalRowSortPopularity => 'Popularity';
+
+  @override
+  String get externalRowSortShuffle => 'Maišyti';
 
   @override
   String get audioPlaylists => 'Garso grojaraščiai';
@@ -12319,7 +13875,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get cardSize => 'Kortelės dydis';
 
   @override
-  String get externalPlayerApp => 'Išorinio grotuvo programa';
+  String get externalPlayerApp => 'Išorinio leistuvo programėlė';
 
   @override
   String get externalPlayerAppDescription =>
@@ -12327,10 +13883,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get externalPlayerAskEachTimeSubtitle =>
-      'Rodyti programos parinkiklį, kai prasideda atkūrimas.';
+      'Pradedant atkūrimą rodyti programėlių pasirinkimo langą.';
 
   @override
-  String get loadingInstalledPlayers => 'Įkeliami įdiegti grotuvai...';
+  String get loadingInstalledPlayers => 'Įkeliami įdiegti leistuvai...';
 
   @override
   String get connection => 'Ryšys';
@@ -12351,7 +13907,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get notSupportedOnThisDevice => 'Nepalaikomas šiame įrenginyje';
 
   @override
-  String get mediaPlayerBehavior => 'Media Player elgesys';
+  String get mediaPlayerBehavior => 'Medija leistuvo elgsena';
 
   @override
   String get playbackEnhancements => 'Atkūrimo patobulinimai';
@@ -12361,29 +13917,126 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get replaceSkipOutroWithNextUpDisplay =>
-      'Pakeiskite Skip Outro į kitą ekraną';
+      '„Praleisti pabaigos titrus“ pakeisti „Toliau“ rodymu';
 
   @override
   String get replaceSkipOutroWithNextUpDisplaySubtitle =>
-      'Vietoj mygtuko Skip Outro rodyti perdangą Next Up.';
+      'Rodyti „Toliau“ kortelę vietoj mygtuko „Praleisti pabaigos titrus“.';
 
   @override
-  String get playerRouting => 'Žaidėjų maršrutas';
+  String get playerRouting => 'Leistuvo parinkimas';
 
   @override
   String get preferSoftwareDecoders =>
-      'Pirmenybę teikite programiniams dekoderiams';
+      'Teikti pirmenybę programiniams dekoderiams';
 
   @override
   String get preferSoftwareDecodersSubtitle =>
       'Prieš aparatūros dekoderius naudokite FFmpeg (garso) ir libgav1 (AV1). Išjungti, jei nutrūksta HDMI garso perdavimas.';
 
   @override
-  String get useExternalPlayer => 'Naudokite išorinį grotuvą';
+  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+
+  @override
+  String get hevcSoftwareDirectPlaySubtitle =>
+      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+
+  @override
+  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+
+  @override
+  String get av1SoftwareUhdDirectPlaySubtitle =>
+      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+
+  @override
+  String get cadenceSlowdown => 'Sklandus 24 kadr./sek. 60 Hz televizoriuje';
+
+  @override
+  String get cadenceSlowdownSubtitle =>
+      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+
+  @override
+  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+
+  @override
+  String get upscaleLowResolutionVideoSubtitle =>
+      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+
+  @override
+  String get upscaleFullHdVideo => 'Upscale 1080p video';
+
+  @override
+  String get upscaleFullHdVideoSubtitle =>
+      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+
+  @override
+  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+
+  @override
+  String get upscaleAnimationLineArtSubtitle =>
+      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+
+  @override
+  String get hdrToneMapping => 'HDR tone mapping';
+
+  @override
+  String get hdrToneMappingDescription =>
+      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+
+  @override
+  String get binauralHeadphones => 'Binaural audio for headphones';
+
+  @override
+  String get binauralHeadphonesSubtitle =>
+      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+
+  @override
+  String get atmosSpeakerLayout => 'Atmos speaker layout';
+
+  @override
+  String get atmosSpeakerLayoutDescription =>
+      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+
+  @override
+  String get loudnessTarget => 'Loudness target';
+
+  @override
+  String get loudnessTargetDescription =>
+      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+
+  @override
+  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+
+  @override
+  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+
+  @override
+  String get bufferAhead => 'Buffer Ahead';
+
+  @override
+  String get bufferAheadDescription =>
+      'Kiek į priekį įkeliamas vaizdo įrašas jį atkuriant. Didesnė reikšmė padeda esant silpnam ryšiui, bet naudoja daugiau vietos. Tiesioginės TV ir perkoduojamų vaizdo įrašų tai neliečia.';
+
+  @override
+  String get bufferAheadWholeVideo => 'Whole video';
+
+  @override
+  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+
+  @override
+  String get cadenceTipMessage =>
+      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+
+  @override
+  String get cadenceTipSlowdownHint =>
+      'Arba Moonfin skiltyje Atkūrimas > Kokybė ir dekodavimas įjunkite „Sklandus 24 kadr./sek. 60 Hz televizoriuje“.';
+
+  @override
+  String get useExternalPlayer => 'Visada naudoti išorinį leistuvą';
 
   @override
   String get useExternalPlayerSubtitle =>
-      'Atidarykite vaizdo įrašų atkūrimą pasirinktoje išorinėje programoje „Android TV“.';
+      'Atidaryti vaizdo įrašą jūsų pasirinktoje išorinėje programėlėje Android TV įrenginiuose.';
 
   @override
   String get externalPlayerLiveTvOnly => 'Live TV Only';
@@ -12400,7 +14053,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get preferSdhSubtitlesSubtitle =>
-      'Automatinio pasirinkimo metu pirmenybę teikite SDH/CC subtitrų takeliams.';
+      'Automatinio pasirinkimo metu pirmenybę teikti SDH/CC subtitrų takeliams.';
 
   @override
   String get preferTextSubtitles => 'Prefer Text Subtitles';
@@ -12417,14 +14070,54 @@ class AppLocalizationsLt extends AppLocalizations {
       'Prioritize external subtitle files over embedded tracks.';
 
   @override
-  String get webDiagnostics => 'Interneto diagnostika';
+  String get rewindSubtitles => 'Subtitles on Short Rewind';
 
   @override
-  String get webDiagnosticsTitle => 'Moonfin Žiniatinklio diagnostika';
+  String get rewindSubtitlesDescription =>
+      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Greitas subtitrų perjungimas';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitrai: Išjungti';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitrai: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'Subtitrų nėra';
+
+  @override
+  String get webDiagnostics => 'Žiniatinklio diagnostika';
+
+  @override
+  String get webDiagnosticsTitle => 'Moonfin žiniatinklio diagnostika';
 
   @override
   String get webDiagnosticsIntro =>
-      'Naudokite šį puslapį norėdami diagnozuoti naršyklės ryšio problemas (CORS, mišraus turinio ir atradimo nustatymus).';
+      'Naudokite šį puslapį norėdami diagnozuoti naršyklės ryšio problemas (CORS, mišraus turinio ir aptikimo nustatymus).';
 
   @override
   String get webDiagnosticsDetectedMixedContentFailure =>
@@ -12505,11 +14198,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get webDiagnosticsCorsChecklistItem2 =>
-      '• Įtraukite įgaliojimą, X-Emby-Authorization ir X-Emby-Token į Access-Control-Allow-Headers.';
+      '• Įtraukite Authorization, X-Emby-Authorization ir X-Emby-Token į Access-Control-Allow-Headers.';
 
   @override
   String get webDiagnosticsCorsChecklistItem3 =>
-      '• Atskleisti turinio diapazoną ir priimti diapazoną, kad galėtumėte perduoti srautą ir ieškoti elgsenos.';
+      '• Atskleisti Content-Range ir Accept-Ranges antraštes srautiniam perdavimui ir prasukimui.';
 
   @override
   String get webDiagnosticsCorsChecklistItem4 =>
@@ -12527,10 +14220,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Šis diagnostikos maršrutas skirtas žiniatinklio kūrimui. Jei tai matote kitoje platformoje, šie patikrinimai gali būti netaikomi.';
 
   @override
-  String get backToServerSelect => 'Atgal į serverį Pasirinkite';
+  String get backToServerSelect => 'Atgal į serverio pasirinkimą';
 
   @override
-  String get signOutAllUsers => 'Atsijungti nuo visų vartotojų';
+  String get signOutAllUsers => 'Atjungti visus naudotojus';
 
   @override
   String get voiceSearchPermissionPermanentlyDenied =>
@@ -12568,7 +14261,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Kalbos atpažinimo funkcija šiame įrenginyje nepasiekiama.';
 
   @override
-  String get openIosRoutePicker => 'Atidarykite „iOS“ maršruto parinkiklį';
+  String get openIosRoutePicker => 'Atidaryti iOS maršruto parinkiklį';
 
   @override
   String get airPlayRoutePickerUnavailable =>
@@ -12614,13 +14307,487 @@ class AppLocalizationsLt extends AppLocalizations {
   String get watchWithGroup => 'Žiūrėkite su grupe';
 
   @override
+  String get watchPartyGroupSubtitles => 'Subtitrai visiems';
+
+  @override
+  String get watchPartyOwnSubtitles => 'Kiekvieno žmogaus pasirinkimas';
+
+  @override
+  String get watchPartyLobby => 'Laukiamajame';
+
+  @override
+  String get watchPartyUpNextLabel => 'Toliau';
+
+  @override
+  String get watchPartyRoomSettings => 'Kambario nustatymai';
+
+  @override
+  String get watchPartyCodeOrLink => 'Kambario kodas arba pakvietimo nuoroda';
+
+  @override
+  String get watchPartyCopyInvite => 'Kopijuoti pakvietimo nuorodą';
+
+  @override
+  String get watchPartyInviteCopied => 'Pakvietimo nuoroda nukopijuota';
+
+  @override
+  String get watchPartyLetEveryoneVote => 'Leiskite visiems balsuoti už filmus';
+
+  @override
+  String get watchPartyVoteHelp =>
+      'Pridėkite filmų, už kuriuos visi galės balsuoti, tada paleiskite pasirinktą. Serialų epizodus ir toliau pasirenkate jūs.';
+
+  @override
+  String get watchPartyGuestVoteHelp =>
+      'Balsuokite už tai, ką norite žiūrėti. Vedėjas paleidžia vieną iš jų.';
+
+  @override
+  String get watchPartySearchMovies => 'Ieškoti filmų';
+
+  @override
+  String get watchPartyNoSuggestions =>
+      'Dar nėra filmų, už kuriuos būtų galima balsuoti.';
+
+  @override
+  String get watchPartySuggested => 'Pridėta prie bendro žiūrėjimo balsavimo';
+
+  @override
+  String watchPartyVoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count balsų',
+      few: '$count balsai',
+      one: '$count balsas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchParty => 'Bendras žiūrėjimas';
+
+  @override
+  String get watchPartyUnavailable =>
+      'Šis serveris nesiūlo „Bendras žiūrėjimas“ funkcijos.';
+
+  @override
+  String get watchPartyRoomCode => 'Kambario kodas';
+
+  @override
+  String get watchPartyStart => 'Pradėti bendrą žiūrėjimą';
+
+  @override
+  String get watchPartyPickTitle =>
+      'Atidarykite pavadinimą ir pasirinkite „Žiūrėti su grupe“, kad nuspręstumėte, ką žiūrės visi.';
+
+  @override
+  String get watchPartyWaitingForHost =>
+      'Laukiama, kol šeimininkas ką nors pasirinks.';
+
+  @override
+  String get watchPartyShareCode =>
+      'Kiti prisijungia su šiuo kodu savo bendro žiūrėjimo ekrane.';
+
+  @override
+  String get watchPartyReconnecting => 'Jungiamasi iš naujo...';
+
+  @override
+  String get watchPartyOffline => 'neprisijungęs';
+
+  @override
+  String get watchPartyStartForEveryone => 'Pradėti visiems';
+
+  @override
+  String watchPartyResumeAt(String time) {
+    return 'Tęsti nuo $time';
+  }
+
+  @override
+  String get watchPartyStartFromBeginning => 'Pradėti nuo pradžių';
+
+  @override
+  String watchPartyResumeWhere(String name) {
+    return 'Ten, kur $name sustojo, anksčiausias taškas, kurį čia kas nors pasiekė.';
+  }
+
+  @override
+  String get watchPartyResumeEarliest =>
+      'Anksčiausias taškas, kurį čia kas nors pasiekė.';
+
+  @override
+  String get watchPartyResumeYours =>
+      'Ten, kur sustojote. Visi pradės nuo tos vietos.';
+
+  @override
+  String watchPartyResumeNotStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count asmenų dar nepradėjo.',
+      few: '$count asmenys dar nepradėjo.',
+      one: '$count asmuo dar nepradėjo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchPartyBackToLobby => 'Atgali į laukiamąjį';
+
+  @override
+  String get watchPartyGuestsCanPause => 'Svečiai gali paleisti ir sustabdyti';
+
+  @override
+  String get watchPartyEnd => 'Baigti visiems';
+
+  @override
+  String get watchPartyEnded => 'Bendras žiūrėjimas baigtas.';
+
+  @override
+  String get watchPartyStaged => 'Pasirinkta bendram žiūrėjimui';
+
+  @override
+  String watchPartyUpNext(String title) {
+    return 'Toliau: $title';
+  }
+
+  @override
+  String get watchParties => 'Bendri žiūrėjimai';
+
+  @override
+  String get watchPartyStartWith => 'Pradėti bendrą žiūrėjimą su';
+
+  @override
+  String get watchPartyServiceMoonbaseHint =>
+      'Pokalbiai, reakcijos ir balsavimas. Veikia Moonbase platformoje.';
+
+  @override
+  String get watchPartyServiceSyncPlayHint =>
+      'Jellyfin. Prisijungti gali draugai, naudojantys kitas Jellyfin programas.';
+
+  @override
+  String get watchPartyServiceNote =>
+      'Galite prisijungti prie abiejų tipų kambarių. Tai lemia tik tai, nuo ko pradedate.';
+
+  @override
+  String get watchPartyDuringParty => 'During a party';
+
+  @override
+  String get watchPartyChatOverlay => 'Rodyti pokalbį virš vaizdo';
+
+  @override
+  String get watchPartyChatOverlaySubtitle =>
+      'Naujos žinutės rodomos kelias sekundes';
+
+  @override
+  String get watchPartyAlerts => 'Party alerts';
+
+  @override
+  String get watchPartyAlertsSubtitle =>
+      'Tell me when someone on this server starts one';
+
+  @override
+  String get watchPartyJoinWithCode => 'Prisijungti su kodu';
+
+  @override
+  String get watchPartyOnThisServer => 'On this server';
+
+  @override
+  String watchPartyCountOnServer(int count) {
+    return 'Serveryje: $count';
+  }
+
+  @override
+  String get watchPartyRoomsHint =>
+      'You need access to the item to join. A room closes when its last person leaves.';
+
+  @override
+  String get watchPartyRoomsEmpty =>
+      'Čia rodomi bendri žiūrėjimai, prie kurių galite prisijungti. Turite kodą? Pasirinkite „Prisijungti su kodu“.';
+
+  @override
+  String get watchPartyPasteHint =>
+      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+
+  @override
+  String watchPartyWatchingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'žiūri $count',
+      few: 'žiūri $count',
+      one: 'žiūri $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String watchPartyHostsParty(String name) {
+    return '$name\'s party';
+  }
+
+  @override
+  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+
+  @override
+  String get watchPartyVotingNow => 'Voting on what to watch';
+
+  @override
+  String get watchPartyNeedsMoonbase =>
+      'Watch Parties need Moonbase on this server';
+
+  @override
+  String get watchPartyNeedsMoonbaseHint =>
+      'Paprašykite serverio administratoriaus įdiegti Moonbase papildinį. Jellyfin platformoje SyncPlay veikia ir be jo.';
+
+  @override
+  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+
+  @override
+  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+
+  @override
+  String get watchPartyFull => 'This party is full.';
+
+  @override
+  String get watchPartyNoSuchCode => 'No room has that code.';
+
+  @override
+  String get watchPartyNoAccess =>
+      'You don\'t have access to what they\'re watching.';
+
+  @override
+  String get watchPartyRemoved => 'The host removed you from the party.';
+
+  @override
+  String get watchPartyYours => 'Your watch party';
+
+  @override
+  String get watchPartyInviteHint =>
+      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+
+  @override
+  String get watchPartySendInvite => 'Send the invite';
+
+  @override
+  String get watchPartyScanInvite =>
+      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+
+  @override
+  String get watchPartyStartsTogether =>
+      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+
+  @override
+  String get watchPartyStatusInSync => 'In sync';
+
+  @override
+  String get watchPartyStatusCatchingUp => 'Catching up';
+
+  @override
+  String get watchPartyStatusBuffering => 'Buferizavimas';
+
+  @override
+  String get watchPartyStatusNotWatching => 'Not watching';
+
+  @override
+  String get watchPartyStatusReady => 'Ready';
+
+  @override
+  String get watchPartyStatusJoining => 'Joining';
+
+  @override
+  String get watchPartyHost => 'Šeimininkas';
+
+  @override
+  String watchPartyWaitingFor(String name) {
+    return 'Waiting for $name\'s player';
+  }
+
+  @override
+  String watchPartyWaitingForCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Laukiama $count leistuvų',
+      few: 'Laukiama $count leistuvų',
+      one: 'Laukiama $count leistuvo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String watchPartyStartingAnyway(int seconds) {
+    return 'Starting anyway in $seconds s';
+  }
+
+  @override
+  String get watchPartyStartingTogether => 'Starting together';
+
+  @override
+  String watchPartyToastPaused(String name) {
+    return '$name pristabdė';
+  }
+
+  @override
+  String watchPartyToastResumed(String name) {
+    return '$name resumed';
+  }
+
+  @override
+  String watchPartyToastSkipped(String name, String time) {
+    return '$name skipped to $time';
+  }
+
+  @override
+  String watchPartyToastJoined(String name) {
+    return '$name joined';
+  }
+
+  @override
+  String watchPartyToastLeft(String name) {
+    return '$name left';
+  }
+
+  @override
+  String watchPartyToastSwitched(String name, String title) {
+    return '$name switched to $title';
+  }
+
+  @override
+  String get watchPartyToastYouAreHost => 'You\'re the host now';
+
+  @override
+  String watchPartyToastNewHost(String name) {
+    return '$name is the host now';
+  }
+
+  @override
+  String get watchPartyToastEveryoneControls =>
+      'Everyone can control playback now';
+
+  @override
+  String get watchPartyToastHostControls =>
+      'Only the host controls playback now';
+
+  @override
+  String get watchPartyOnlyHostControls =>
+      'Only the host can control playback.';
+
+  @override
+  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+
+  @override
+  String get watchPartyToastReconnected => 'Back in the party';
+
+  @override
+  String watchPartyToastEnded(String name) {
+    return '$name ended the party';
+  }
+
+  @override
+  String get watchPartyChat => 'Chat';
+
+  @override
+  String get watchPartySendToParty => 'Send to the party';
+
+  @override
+  String get watchPartyBackToClose => 'Atgal, kad uždaryti';
+
+  @override
+  String get watchPartyType => 'Tipas';
+
+  @override
+  String get watchPartyReplyHaha => 'Haha';
+
+  @override
+  String get watchPartyReplyNoWay => 'No way';
+
+  @override
+  String get watchPartyReplyPausePlease => 'Prašau, pristabdyti';
+
+  @override
+  String get watchPartyReplyBrb => 'Brb';
+
+  @override
+  String get watchPartyReplyAgain => 'Dar kartą!';
+
+  @override
+  String get watchPartyReactionLove => 'Love';
+
+  @override
+  String get watchPartyReactionHaha => 'Haha';
+
+  @override
+  String get watchPartyReactionWow => 'Wow';
+
+  @override
+  String get watchPartyReactionSad => 'Liūdnas';
+
+  @override
+  String get watchPartyReactionFire => 'Ugnis';
+
+  @override
+  String get watchPartyReactionPopcorn => 'Popcorn';
+
+  @override
+  String get watchPartyMakeHost => 'Make host';
+
+  @override
+  String get watchPartyEveryoneControls => 'Everyone can control playback';
+
+  @override
+  String get watchPartyEveryoneControlsHint =>
+      'Anyone can play, pause and skip';
+
+  @override
+  String get watchPartyRoomPin => 'Room PIN';
+
+  @override
+  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+
+  @override
+  String get watchPartyPinDigits => 'nuo 4 iki 8 skaičių';
+
+  @override
+  String get watchPartyLeave => 'Leave';
+
+  @override
+  String watchPartyLeaveHandsOver(String name) {
+    return 'Leave · $name hosts';
+  }
+
+  @override
+  String watchPartyStartedBy(String name) {
+    return '$name started a watch party';
+  }
+
+  @override
+  String watchPartyInLobbyCount(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$title · $count laukiamajame',
+      few: '$title · $count laukiamajame',
+      one: '$title · $count laukiamajame',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+
+  @override
+  String watchPartyAddServerQuestion(String address) {
+    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+  }
+
+  @override
   String get disk => 'Diskas';
 
   @override
   String get openInBrowser => 'Atidaryti naršyklėje';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Pasiekimų ženkliukai';
 
   @override
   String get achievementBadgesSubtitle =>
@@ -12642,22 +14809,23 @@ class AppLocalizationsLt extends AppLocalizations {
       'Show a notification when you unlock a badge';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Pasiekimas atrakintas';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: 'Atrakinta $count pasiekimų',
+      few: 'Atrakinti $count pasiekimai',
+      one: 'Atrakintas $count pasiekimas',
     );
     return '$_temp0';
   }
 
   @override
   String achievementsUnlockedMore(int count) {
-    return '+$count more';
+    return '+$count daugiau';
   }
 
   @override
@@ -12665,7 +14833,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return 'Atlikta: $count';
   }
 
   @override
@@ -12673,7 +14841,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Kaip jums sekasi, palyginti su kitais šio serverio naudotojais';
 
   @override
   String get achievementsRecap => 'Recap';
@@ -12686,23 +14854,23 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return 'Bibliotekos: $count';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score taškai';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Rezultatas';
 
   @override
   String get achievementsTopRank => 'Top rank reached';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points taškų iki $tier';
   }
 
   @override
@@ -12712,7 +14880,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Geriausia: $days d.';
   }
 
   @override
@@ -12732,19 +14900,19 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Atrakinta $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points tašk.';
   }
 
   @override
-  String get achievementsDailyQuests => 'Daily';
+  String get achievementsDailyQuests => 'Kasdien';
 
   @override
-  String get achievementsWeeklyQuests => 'Weekly';
+  String get achievementsWeeklyQuests => 'Kas savaitę';
 
   @override
   String achievementsQuestReward(int points) {
@@ -12785,7 +14953,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Eiga';
 
   @override
   String get achievementsLoadout => 'Loadout';
@@ -12795,17 +14963,17 @@ class AppLocalizationsLt extends AppLocalizations {
       'Score to spend and the boosts you hold';
 
   @override
-  String get achievementsAppearance => 'Appearance';
+  String get achievementsAppearance => 'Išvaizda';
 
   @override
   String get achievementsAppearanceSubtitle =>
       'The avatar and title on your profile';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Avatarai';
 
   @override
-  String get achievementsTitles => 'Titles';
+  String get achievementsTitles => 'Pavadinimai';
 
   @override
   String get achievementsEquipped => 'Equipped';
@@ -12837,13 +15005,13 @@ class AppLocalizationsLt extends AppLocalizations {
       'Your records and how the server is doing';
 
   @override
-  String get achievementsStatsWatched => 'Watched';
+  String get achievementsStatsWatched => 'Žiūrėta';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Geriausi';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Įpročiai';
 
   @override
   String get achievementsStatsVariety => 'Variety';
@@ -12858,7 +15026,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsStatItems => 'Items watched';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Peržiūrėti filmai';
 
   @override
   String get achievementsStatSeries => 'Series finished';
@@ -12873,22 +15041,22 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsStatRewatches => 'Rewatches';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Geriausia žiūrėjimų serija';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => 'Geriausia prisijungimų serija';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => 'Daugiausia epizodų per dieną';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Daugiausia filmų per dieną';
 
   @override
   String get achievementsStatLongestItem => 'Longest single item';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Geriausias derinys';
 
   @override
   String get achievementsStatLateNight => 'Late night sessions';
@@ -12903,7 +15071,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsStatDaysSignedIn => 'Days signed in';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Aplankytos bibliotekos';
 
   @override
   String get achievementsStatGenres => 'Genres watched';
@@ -12918,7 +15086,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsStatLanguages => 'Languages watched';
 
   @override
-  String get achievementsStatUsers => 'Users';
+  String get achievementsStatUsers => 'Naudotojai';
 
   @override
   String get achievementsStatBadgesUnlocked => 'Badges unlocked';
@@ -12930,7 +15098,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsStatCommonBadge => 'Most common badge';
 
   @override
-  String get achievementsActivity => 'Activity';
+  String get achievementsActivity => 'Veikla';
 
   @override
   String get achievementsActivitySubtitle =>
@@ -12938,11 +15106,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user atrakino $badge';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Parduotuvė';
 
   @override
   String get achievementsShopSubtitle => 'Spend score on more boosts';
@@ -12956,7 +15124,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsShopEmpty => 'Nothing for sale right now.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Pirkti tai?';
 
   @override
   String get achievementsBuyConfirmBody =>
@@ -12980,7 +15148,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Kitas jūsų pabaigtas elementas ženkleliams įskaitomas dvigubai.';
 
   @override
   String get achievementsStreakFreeze => 'Streak Freeze';
@@ -12994,9 +15162,10 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: '$count sulaikytų',
+      few: '$count sulaikyti',
+      one: '$count sulaikytas',
+      zero: 'Nėra sulaikytų',
     );
     return '$_temp0';
   }
@@ -13027,20 +15196,20 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsPeriodMonth => 'Month';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Metai';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return 'Žiūrėta $count d.';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return 'Gauta $count ženklelių';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Populiariausi režisieriai';
 
   @override
   String get achievementsTopActors => 'Top actors';
@@ -13049,30 +15218,31 @@ class AppLocalizationsLt extends AppLocalizations {
   String get achievementsLoadFailed => 'Could not load your achievements.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Draugai';
 
   @override
   String get friendsSubtitle =>
       'See who\'s online and chat with people on this server';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Rodyti „Draugai“ mygtuką';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Draugai ir pokalbiai iš „Achievement Badges“ papildinio';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Žinutės';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count neskaitytų žinučių',
+      few: '$count neskaitytos žinutės',
+      one: '$count neskaityta žinutė',
+      zero: 'Neskaitytų žinučių nėra',
     );
     return '$_temp0';
   }
@@ -13085,15 +15255,16 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count laukia jūsų',
+      few: '$count laukia jūsų',
+      one: '$count laukia jūsų',
+      zero: 'Nieko nelaukia',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Pridėti draugą';
 
   @override
   String get friendsAddSubtitle => 'Find people on this server';
@@ -13108,7 +15279,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get friendsOnline => 'Online';
 
   @override
-  String get friendsOffline => 'Offline';
+  String get friendsOffline => 'Neprisijungęs';
 
   @override
   String get friendsNone =>
@@ -13146,10 +15317,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get friendsNoRequests => 'No friend requests.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Priimti';
 
   @override
-  String get friendsDecline => 'Decline';
+  String get friendsDecline => 'Atmesti';
 
   @override
   String get friendsCancelRequest => 'Cancel request';
@@ -13176,14 +15347,14 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Pridėti kaip draugą';
 
   @override
   String get friendsSendMessage => 'Send message';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Atidaryti $title';
   }
 
   @override
@@ -13195,7 +15366,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Užblokuoti';
 
   @override
   String get friendsUnblock => 'Unblock';
@@ -13211,7 +15382,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Užblokuoti naudotojai';
 
   @override
   String friendsProfileHidden(String name) {
@@ -13244,32 +15415,32 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Rodyti reklamjuostę, kai draugas jums parašo žinutę';
 
   @override
   String get friendsMuteDuringPlayback => 'Mute During Playback';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Jokių pranešimų juostų, kai rodomas vaizdo įrašas arba žaidžiamas žaidimas';
 
   @override
   String get friendsSaveFailed => 'Could not save your settings.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Naujas pranešimas';
 
   @override
   String get chatNewSubtitle => 'Start a chat with a friend';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Nauja grupė';
 
   @override
   String get chatNewGroupSubtitle => 'Chat with several friends at once';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Kol kas nėra žinučių.';
 
   @override
   String get chatYou => 'You';
@@ -13329,15 +15500,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get chatGroupInfo => 'Group info';
 
   @override
-  String get chatGroupName => 'Group name';
+  String get chatGroupName => 'Grupės pavadinimas';
 
   @override
   String chatMemberCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count narių',
+      few: '$count nariai',
+      one: '$count narys',
     );
     return '$_temp0';
   }
@@ -13346,7 +15518,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get chatOwner => 'Owner';
 
   @override
-  String get chatAdmin => 'Admin';
+  String get chatAdmin => 'Administratorius';
 
   @override
   String get chatMakeAdmin => 'Make admin';
@@ -13358,27 +15530,27 @@ class AppLocalizationsLt extends AppLocalizations {
   String get chatRemoveMember => 'Remove from group';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Pridėti žmonių';
 
   @override
   String get chatNobodyToAdd => 'No one left to add.';
 
   @override
-  String get chatLeave => 'Leave group';
+  String get chatLeave => 'Išeiti iš grupės';
 
   @override
   String get chatLeaveBody =>
       'Leave this group? Someone will have to add you back to rejoin.';
 
   @override
-  String get chatCreate => 'Create group';
+  String get chatCreate => 'Sukurti grupę';
 
   @override
   String get chatPickMembers => 'Pick at least two friends';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Naujas pranešimas nuo $name';
   }
 
   @override
@@ -13410,7 +15582,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get os => 'OS';
 
   @override
-  String get adminNoUsersFound => 'Nerasta jokių vartotojų';
+  String get adminNoUsersFound => 'Naudotojų nerasta';
 
   @override
   String get adminNoUsersMatchSearch =>
@@ -13452,7 +15624,6 @@ class AppLocalizationsLt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count bibliotekų',
-      many: '$count bibliotekos',
       few: '$count bibliotekos',
       one: '$count biblioteka',
     );
@@ -13464,7 +15635,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Šiam pasirinkimui dar nėra jokių indeksuotų medijos sumų.';
 
   @override
-  String get analyticsLibraryDetails => 'Bibliotekos informacija';
+  String get analyticsLibraryDetails => 'Bibliotekos išsami informacija';
 
   @override
   String get analyticsLibraryBreakdown => 'Bibliotekos suskirstymas';
@@ -13520,7 +15691,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get userActivity => 'Vartotojo veikla';
+  String get userActivity => 'Naudotojo veikla';
 
   @override
   String get systemEvents => 'Sistemos įvykiai';
@@ -13582,56 +15753,41 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get cbrExtractionPluginUnavailable =>
-      'CBR ištraukimo papildinio šioje platformoje nėra.';
+      'CBR išgavimo papildinio šioje platformoje nėra.';
 
   @override
   String get failedToExtractCbrArchive => 'Nepavyko išskleisti .cbr archyvo.';
 
   @override
   String get cb7ExtractionUnavailable =>
-      'CB7 ištraukimas šioje platformoje negalimas.';
+      'CB7 išgavimas šioje platformoje negalimas.';
 
   @override
   String get cb7ExtractionPluginUnavailable =>
       'CB7 ištraukimo įskiepis nepasiekiamas šioje platformoje.';
 
   @override
-  String get closeGenrePanel => 'Uždaryti žanro skydelį';
-
-  @override
-  String get loadingShuffle => 'Įkeliamas maišymas...';
-
-  @override
-  String get libraryShuffleLabel => 'BIBLIOTEKOS MAIŠYMAS';
-
-  @override
-  String get randomShuffleLabel => 'ATSITIKTINIS MAIŠYMAS';
-
-  @override
-  String get genresShuffleLabel => 'ŽANRŲ MAIŠYMAS';
-
-  @override
   String get autoHdrSwitching => 'Automatinis HDR perjungimas';
 
   @override
   String get autoHdrSwitchingDescription =>
-      'Automatiškai įgalinkite HDR HDR vaizdo įrašams atkurti ir atkurkite rodymo režimą išėjus.';
+      'Automatiškai įjungti HDR leidžiant HDR vaizdo įrašus ir išėjus atkurti ankstesnį vaizdo režimą.';
 
   @override
   String get whenFullscreen => 'Kai per visą ekraną';
 
   @override
-  String get changeArtwork => 'Keisti viršelį';
+  String get changeArtwork => 'Keisti iliustraciją';
 
   @override
   String get missing => 'Trūksta';
 
   @override
-  String get clearAllArtworkButton => 'Išvalyti visus viršelius?';
+  String get clearAllArtworkButton => 'Išvalyti visas iliustracijas?';
 
   @override
   String get clearAllArtworkWarning =>
-      'Ar tikrai norite išvalyti visus atsisiųstus viršelius?';
+      'Ar tikrai norite išvalyti visas atsisiųstas iliustracijas?';
 
   @override
   String get confirmClear => 'Patvirtinti išvalymą';
@@ -13648,17 +15804,18 @@ class AppLocalizationsLt extends AppLocalizations {
   String get resolutionLabel => 'Raiška: ';
 
   @override
-  String get onlyShowInterfaceLanguage => 'Rodyti tik sąsajos kalbos viršelius';
+  String get onlyShowInterfaceLanguage =>
+      'Rodyti tik sąsajos kalba pateiktas iliustracijas';
 
   @override
   String get confirmClearAll => 'Patvirtinti visų išvalymą';
 
   @override
-  String get imageUploadSuccess => 'Vaizdas sėkmingai įkeltas!';
+  String get imageUploadSuccess => 'Paveikslėlis sėkmingai įkeltas!';
 
   @override
   String imageUploadFailed(String error) {
-    return 'Nepavyko įkelti vaizdo: $error';
+    return 'Nepavyko įkelti paveikslėlio: $error';
   }
 
   @override
@@ -13668,12 +15825,12 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String imageDeleteFailed(String error) {
-    return 'Nepavyko ištrinti vaizdo: $error';
+    return 'Nepavyko ištrinti paveikslėlio: $error';
   }
 
   @override
   String clearAllArtworkFailed(String error) {
-    return 'Nepavyko išvalyti visų viršelių: $error';
+    return 'Nepavyko išvalyti visas iliustracijas: $error';
   }
 
   @override
@@ -13683,7 +15840,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get posterCategory => 'Plakatas';
 
   @override
-  String get backdropsCategory => 'Fono vaizdai';
+  String get backdropsCategory => 'Fonai';
 
   @override
   String get bannerCategory => 'Reklamjuostė';
@@ -13695,7 +15852,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get thumbnailCategory => 'Miniatiūra';
 
   @override
-  String get artCategory => 'Grafika';
+  String get artCategory => 'Iliustracija';
 
   @override
   String get discArtCategory => 'Disko grafika';
@@ -13716,7 +15873,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get confirmItemPoster => 'plakatas';
 
   @override
-  String get confirmItemBackdrop => 'fono vaizdas';
+  String get confirmItemBackdrop => 'fonas';
 
   @override
   String get confirmItemBanner => 'reklamjuostė';
@@ -13746,7 +15903,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get confirmItemMenuArt => 'meniu grafika';
 
   @override
-  String get resolutionAll => 'Visos';
+  String get resolutionAll => 'Visi';
 
   @override
   String get resolutionHigh => 'Aukšta (1080p+)';
@@ -13764,7 +15921,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get audiobookChapters => 'Skyriai';
 
   @override
-  String get audiobookBookmarks => 'Žymės';
+  String get audiobookBookmarks => 'Žymelės';
 
   @override
   String get audiobookNotes => 'Pastabos';
@@ -13785,7 +15942,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get audiobookFullTimeline => 'Full Timeline';
 
   @override
-  String get audiobookExportBookmarks => 'Eksportuoti žymes';
+  String get audiobookExportBookmarks => 'Eksportuoti žymeles';
 
   @override
   String get audiobookExportNotes => 'Eksportuoti pastabas';
@@ -13807,7 +15964,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get audiobookLyrics => 'Dainų tekstai';
 
   @override
-  String get audiobookAddBookmark => 'Pridėti žymę';
+  String get audiobookAddBookmark => 'Pridėti žymelę';
 
   @override
   String get audiobookAddNote => 'Pridėti pastabą';
@@ -13840,8 +15997,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count min',
-      one: '1 min',
+      other: '$count min.',
+      few: '$count min.',
+      one: '$count min.',
     );
     return '$_temp0';
   }
@@ -13880,14 +16038,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get audiobookNoChapters => 'Skyrių nėra';
 
   @override
-  String get audiobookNoBookmarks => 'Žymių dar nėra';
+  String get audiobookNoBookmarks => 'Žymelių dar nėra';
 
   @override
   String get audiobookNoNotes => 'Pastabų dar nėra';
 
   @override
   String audiobookBookmarkAdded(String position) {
-    return 'Žymė pridėta ties $position';
+    return 'Žymelė pridėta ties $position';
   }
 
   @override
@@ -13938,7 +16096,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get libraryWriteAccessFixSteps =>
-      '1. Suteikite Jellyfin tarnybos naudotojui (pvz., jellyfin arba Docker PUID/PGID) rašymo teises į serveryje esančius medijos bibliotekos aplankus.\n\n2. Arba eikite į Jellyfin valdymo skydelį -> Bibliotekos, redaguokite šią biblioteką ir išjunkite parinktį „Įrašyti viršelius į medijos aplankus“, kad viršeliai būtų saugomi vidinėje Jellyfin duomenų bazėje.';
+      '1. Suteikite Jellyfin paslaugos naudotojui (pvz., jellyfin arba Docker PUID/PGID) rašymo leidimą į savo medijos bibliotekos aplankus serveryje.\n\n2. Arba eikite į Jellyfin valdymo skydelį → Bibliotekos, redaguokite šią biblioteką ir išjunkite parinktį „Saugoti iliustracijas medijos aplankuose“, kad iliustracijos būtų saugomos Jellyfin vidinėje duomenų bazėje.';
 
   @override
   String get dismiss => 'Atmesti';
@@ -13948,12 +16106,12 @@ class AppLocalizationsLt extends AppLocalizations {
     String libraryName,
     String failedPath,
   ) {
-    return 'Jūsų biblioteka „$libraryName“ sukonfigūruota įrašyti viršelius tiesiai į medijos aplankus (įjungta parinktis „Įrašyti viršelius į medijos aplankus“). Tačiau Jellyfin patikrino rašymo teises ir neturi leidimo įrašyti failų į šį katalogą:\n\n$failedPath';
+    return 'Jūsų bibliotekoje „$libraryName“ nustatyta saugoti iliustracijas tiesiai medijos aplankuose (įjungta parinktis „Saugoti iliustracijas medijos aplankuose“). Tačiau Jellyfin patikrino rašymo prieigą ir neturi leidimo rašyti failų į šį aplanką:\n\n$failedPath';
   }
 
   @override
   String get libraryWriteAccessReactiveBody =>
-      'Panašu, kad Jellyfin nepavyko atnaujinti viršelio. Jūsų biblioteka sukonfigūruota įrašyti viršelius tiesiai į medijos aplankus (įjungta parinktis „Įrašyti viršelius į medijos aplankus“). Ši klaida paprastai atsiranda, kai Jellyfin serverio procesas neturi leidimo įrašyti failų į jūsų medijos katalogus.';
+      'Atrodo, kad Jellyfin nepavyko atnaujinti iliustracijų. Jūsų bibliotekoje nustatyta saugoti iliustracijas tiesiai medijos aplankuose (įjungta parinktis „Saugoti iliustracijas medijos aplankuose“). Ši klaida dažniausiai kyla, kai Jellyfin serverio procesas neturi leidimo rašyti failų į jūsų medijos aplankus.';
 
   @override
   String get replay => 'Paleisti iš naujo';
@@ -13968,7 +16126,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Pridėjimo data:$date';
   }
 
   @override
@@ -14029,7 +16187,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get transcodeContainerBitrateExceedsLimit =>
-      'Failo bitų sparta viršija leistuvės transliavimo limitą.';
+      'Failo bitų sparta viršija srautinio perdavimo ribą.';
 
   @override
   String get transcodeVideoBitrateExceedsLimit =>
@@ -14045,7 +16203,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Garso kodekas ($codec) nepalaikomas tiesiogiai.';
   }
 
   @override
@@ -14055,7 +16213,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Garso kanalų skaičius ($channels kan.) viršija leistuvo limitą.';
   }
 
   @override
@@ -14064,7 +16222,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'ASS/SSA subtitrams reikalingas perkodavimas, nes išjungtas tiesioginis atkūrimas.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
@@ -14092,8 +16250,16 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Maximum Bitrate\' in Playback settings to allow direct streaming.';
+      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
 
   @override
   String get transcodeResolutionHint =>
@@ -14113,7 +16279,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Pagal naudotojo nustatymus, Dolby Vision atsarginiam variantui teikiama pirmenybė perkodavimui.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
@@ -14129,11 +16295,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Garso diskretizavimo dažnis nepalaikomas.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Garso bitų gylis nepalaikomas.';
 
   @override
   String get transcodeRefFramesNotSupported =>
@@ -14141,7 +16307,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Anamorfinis vaizdo įrašas nepalaikomas.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
@@ -14168,10 +16334,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get sortReleaseDescending => 'Išleidimo tvarka (mažėjančiai)';
 
   @override
-  String get sortCustomDragDrop => 'Pasirinktinė (vilkimu)';
+  String get sortCustomDragDrop => 'Pasirinktinis (vilkti ir paleisti)';
+
+  @override
+  String sortCurrent(String option) {
+    return 'Sort: $option';
+  }
 
   @override
   String get playlistSortOptions => 'Grojaraščio rikiavimo parinktys';
+
+  @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
 
   @override
   String get resetSort => 'Atstatyti rikiavimą';
@@ -14262,7 +16443,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'IMDb geriausiai vertinami filmai anglų kalba';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Pridėti į peržiūrų sąrašą';
 
   @override
   String get removeFromWatchlist => 'Remove from Watchlist';
@@ -14277,7 +16458,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminCurrentMetadata => 'Current Metadata';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Metai';
 
   @override
   String get adminReplaceImages => 'Replace existing images';
@@ -14286,28 +16467,28 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminBackToSearch => 'Back to Search Criteria';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Grupavimas';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Grupuoti pagal tipą';
 
   @override
   String get playlistTypes => 'Playlist Types';
 
   @override
-  String get playlistTypeVideo => 'Video';
+  String get playlistTypeVideo => 'Vaizdo įrašas';
 
   @override
   String get playlistTypeMusicVideo => 'Music Video';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Garsas (Muzika)';
 
   @override
-  String get playlistTypeAudiobook => 'Audiobook';
+  String get playlistTypeAudiobook => 'Audioknyga';
 
   @override
-  String get playlistTypeBook => 'Book';
+  String get playlistTypeBook => 'Knyga';
 
   @override
   String get playlistTypePhoto => 'Photo';
@@ -14322,29 +16503,29 @@ class AppLocalizationsLt extends AppLocalizations {
   String get musicVideoPlaylistsSection => 'Music Video Playlists';
 
   @override
-  String get audioPlaylistsSection => 'Audio Playlists';
+  String get audioPlaylistsSection => 'Garso grojaraščiai';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Audioknygų grojaraščiai';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Knygų grojaraščiai';
 
   @override
   String get photoPlaylistsSection => 'Photo Playlists';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Mišrūs grojaraščiai';
 
   @override
   String get currentTime => 'Current Time';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Eigos juostos laikas';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Pasirinkite, kurie laiko rodmenys rodomi aplink atkūrimo eigos juostą.';
 
   @override
   String get playbackTimeTotal => 'Total duration';
@@ -14359,7 +16540,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playbackTimeElapsed => 'Time elapsed';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => 'Vaizdo leistuvas';
 
   @override
   String get playbackTimeMusicSection => 'Music Player';
@@ -14369,41 +16550,44 @@ class AppLocalizationsLt extends AppLocalizations {
       'Choose what is shown here, or hide it.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Virš juostos, kairėje';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Virš juostos, centre';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Virš juostos, dešinėje';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'Po juosta, kairėje';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'Po juosta, centre';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'Po juosta, dešinėje';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Pasirinkite, kas rodoma dešinėje muzikos eigos juostos pusėje.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Grupuoti pagal';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Dešimtmetis (metai)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Amžiaus cenzas';
 
   @override
-  String get groupByStudio => 'Studio';
+  String get groupByStudio => 'Studija';
 
   @override
   String get showAlphabeticalFilters => 'Show Alphabet';
+
+  @override
+  String get libraryFolderView => 'Folder View';
 
   @override
   String get personalRatingStyle => 'Personal Rating Style';
@@ -14412,13 +16596,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get personalRatingThumbs => 'Like / dislike';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 žvaigždės';
 
   @override
   String get personalRatingNumeric => 'Numeric score out of 10';
 
   @override
-  String get rate => 'Rate';
+  String get personalRatingIntervals => 'Įvertinimų intervalai';
+
+  @override
+  String get personalRatingIntervalWhole => 'Visas (1)';
+
+  @override
+  String get personalRatingIntervalHalf => 'Pusė (0,5)';
+
+  @override
+  String get personalRatingIntervalQuarter => 'Ketvirtis (0,25)';
+
+  @override
+  String get rate => 'Įvertinti';
 
   @override
   String get like => 'Like';
@@ -14455,16 +16651,16 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Eigoje';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Neišleista';
 
   @override
-  String get filterTrailers => 'Trailers';
+  String get filterTrailers => 'Anonsai';
 
   @override
-  String get filterExtras => 'Extras';
+  String get filterExtras => 'Priedai';
 
   @override
   String get filterThemeSongs => 'Theme Songs';
@@ -14473,13 +16669,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get filterThemeVideos => 'Theme Videos';
 
   @override
-  String get source => 'Source';
+  String get source => 'Šaltinis';
 
   @override
   String get years => 'Years';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Garso kalba';
 
   @override
   String get subtitleLanguage => 'Subtitle Language';
@@ -14500,10 +16696,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get seerrMinVotes => 'Minimum Votes';
 
   @override
-  String get seerrOriginalLanguage => 'Original Language';
+  String get seerrOriginalLanguage => 'Originalo kalba';
 
   @override
-  String get seerrRuntime => 'Runtime';
+  String get seerrRuntime => 'Trukmė';
 
   @override
   String get subtitleHdrSeparate => 'Separate HDR Style';
@@ -14511,6 +16707,36 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get subtitleHdrSeparateSubtitle =>
       'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+
+  @override
+  String get subtitleBold => 'Bold Text';
+
+  @override
+  String get subtitleStrokeWidth => 'Text Stroke Width';
+
+  @override
+  String get subtitleFont => 'Šriftas';
+
+  @override
+  String get subtitleFontDescription =>
+      'Fonts are downloaded from Google Fonts the first time you pick them';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return 'Couldn\'t download $font';
+  }
+
+  @override
+  String get subtitleShadow => 'Text Shadow';
+
+  @override
+  String get subtitleShadowIntensity => 'Shadow Intensity';
+
+  @override
+  String get subtitleShadowOffset => 'Shadow Offset';
+
+  @override
+  String get subtitleShadowBlur => 'Shadow Blur';
 
   @override
   String get scrollSensitivity => 'Scroll Sensitivity';
@@ -14530,11 +16756,57 @@ class AppLocalizationsLt extends AppLocalizations {
       'Trailers open in the YouTube app or browser instead of the built-in player';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Slėpti medijos aprašą';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Slėpti filmo ar epizodo aprašomąjį tekstą.';
+
+  @override
+  String get toggleMediaDescriptionVisibility =>
+      'Toggle Media Description Visibility';
+
+  @override
+  String get toggleMediaDescriptionVisibilityDescription =>
+      'Hide media descriptions from various detail pages.';
+
+  @override
+  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+
+  @override
+  String get hideMediaDescriptionMovie => 'Movie Pages';
+
+  @override
+  String get hideMediaDescriptionMovieSubtitle =>
+      'Hide descriptions on movie detail pages';
+
+  @override
+  String get hideMediaDescriptionShow => 'Show Pages';
+
+  @override
+  String get hideMediaDescriptionShowSubtitle =>
+      'Hide descriptions on TV show detail pages';
+
+  @override
+  String get hideMediaDescriptionSeason => 'Season Pages';
+
+  @override
+  String get hideMediaDescriptionSeasonSubtitle =>
+      'Hide descriptions on season detail pages';
+
+  @override
+  String get hideMediaDescriptionEpisode => 'Epizodų puslapiai';
+
+  @override
+  String get hideMediaDescriptionEpisodeSubtitle =>
+      'Slėpti aprašus epizodų informacijos puslapiuose, sezonų epizodų sąrašuose ir leistuvo šoniniame meniu';
+
+  @override
+  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+
+  @override
+  String get hideMediaDescriptionBoxSetSubtitle =>
+      'Hide descriptions on collection and box set pages';
 
   @override
   String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
@@ -14544,37 +16816,58 @@ class AppLocalizationsLt extends AppLocalizations {
       'Replace all thumbnails on Classic details page with series thumbnail';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Rodyti kiekvieno epizodo aprašą, trukmę ir eigą Minimalist stiliaus epizodų kortelėse.';
+
+  @override
+  String get hideHomeMediaDescription => 'Slėpti medijos aprašą';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Slėpti filmo ar epizodo aprašomąjį tekstą.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get hideHomeWatchProgress => 'Slėpti žiūrėjimo eigą';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get hideHomeWatchProgressSubtitle =>
+      'Slėpti eigos juostą plakatuose, kuriuos jau pradėjote žiūrėti.';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+
+  @override
+  String get hideHomeUnwatchedCountSubtitle =>
+      'Slėpti ženklelį, rodantį, kiek epizodų liko pažiūrėti.';
+
+  @override
+  String get continueWatchingAndNextUpHeader => 'Tęsti žiūrėjimą ir Toliau';
+
+  @override
+  String get setupSkip => 'Praleisti sąranką';
+
+  @override
+  String get setupNavbarQuestion => 'Kur turėtų būti navigacijos juosta?';
 
   @override
   String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+      'Kaip turėtų atrodyti jūsų pagrindinio ekrano viršus?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion => 'Kaip turėtų atrodyti jūsų eilutės?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Kaip turėtų atrodyti filmas ar serialas, kai jį atidarote?';
 
   @override
   String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Atkūrimo kalbos';
 
   @override
   String get setupOptional => 'Optional';
@@ -14590,6 +16883,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get setupRowsModernHint => 'Larger cards with titles underneath.';
+
+  @override
+  String get setupRowsCarouselHint =>
+      'Plakatai su dideliu išsamios informacijos skydeliu apačioje.';
 
   @override
   String get setupDetailClassicHint => 'Everything centred in one stack.';
@@ -14617,10 +16914,159 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Iliustracija, vienas atkūrimo mygtukas ir epizodai.';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupStyleStage => 'Stage';
+
+  @override
+  String get setupDetailStageHint =>
+      'Plakatas priekyje, po juo paleidimo mygtukas, o šalia jo išsami informacija.';
+
+  @override
+  String get setupStylePremiere => 'Premiere';
+
+  @override
+  String get setupDetailPremiereHint =>
+      'The title centered over a full screen backdrop, with everything else down the page.';
+
+  @override
+  String get setupStyleQuickLook => 'Quick Look';
+
+  @override
+  String get setupDetailQuickLookHint =>
+      'Šoninis skydelis virš ekrano, kuriame buvote, su atkūrimo mygtuku ir svarbiausiais veiksmais; pilnas puslapis yra vienu paspaudimu toliau.';
+
+  @override
+  String get setupStyleFrost => 'Frost';
+
+  @override
+  String get setupDetailFrostHint =>
+      'Pavadinimas stikliniame lange virš neryškaus paveikslėlio, o po mygtukais skirtukai.';
+
+  @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+
+  @override
+  String get marqueeNowShowing => 'Dabar rodoma';
+
+  @override
+  String get marqueeDirectorsWriters => 'Režisieriai ir scenaristai';
+
+  @override
+  String get marqueePartOf => 'Dalis';
+
+  @override
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
+  }
+
+  @override
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
+  }
+
+  @override
+  String get marqueeDirectPlayYes => 'Direct Play on this device';
+
+  @override
+  String get marqueeEpisodeDetails => 'Epizodo išsami informacija';
+
+  @override
+  String get marqueeOpenSeason => 'Open season';
+
+  @override
+  String get marqueeNowReading => 'Dabar skaitoma';
+
+  @override
+  String marqueeSeriesBook(String series, int number) {
+    return '$series, knyga $number';
+  }
+
+  @override
+  String marqueeChapterOf(int number, int count) {
+    return '$number skyrius iš $count';
+  }
+
+  @override
+  String get marqueePerson => 'Asmuo';
+
+  @override
+  String marqueeInTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pavadinimų',
+      few: '$count pavadinimuose',
+      one: '$count pavadinime',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marqueeComingSoon => 'Greitai pasirodys';
+
+  @override
+  String get marqueeNotInLibrary => 'Nėra jūsų bibliotekoje';
+
+  @override
+  String marqueeRequestedOn(String date) {
+    return 'Pateikta užklausa $date';
+  }
+
+  @override
+  String get marqueeArtist => 'Atlikėjas';
+
+  @override
+  String marqueeItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementų',
+      few: '$count elementai',
+      one: '$count elementas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filmų',
+      few: '$count filmai',
+      one: '$count filmas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmOf(int position, int count) {
+    return '$position iš $count';
+  }
+
+  @override
+  String marqueeInLibrary(int count) {
+    return '$count jūsų bibliotekoje';
+  }
+
+  @override
+  String get marqueeDirectPlayNo => 'Transcodes on this device';
+
+  @override
+  String get setupNavbarStyleQuestion => 'Kaip turėtų atrodyti apatinė juosta?';
+
+  @override
+  String get setupTopNavbarStyleQuestion =>
+      'Kaip turėtų atrodyti viršutinė juosta?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'Kaip turėtų atrodyti šoninė juosta?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -14644,35 +17090,141 @@ class AppLocalizationsLt extends AppLocalizations {
   String get setupTourBulletRequests => 'Seerr requests';
 
   @override
-  String get setupTourBulletSyncPlay => 'SyncPlay watch parties';
-
-  @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Pasirinktinės temos';
 
   @override
   String get setupTourBulletDownloads => 'Offline downloads';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'Ir dar daugiau';
+
+  @override
+  String setupStepOf(int current, int total) {
+    return 'Žingsnis $current iš $total';
+  }
+
+  @override
+  String get setupCurrent => 'Dabartinis';
+
+  @override
+  String get setupMoonbaseTitle => 'Pridėti Moonbase prie jūsų serverį';
+
+  @override
+  String get setupMoonbaseHint =>
+      'Nemokamas serverio papildinys, atrakinantis daugiau Moonfin galimybių';
+
+  @override
+  String get setupMoonbaseIntro =>
+      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+
+  @override
+  String get setupMoonbaseAskAdmin =>
+      'Only a server admin can install it. Send them this link.';
+
+  @override
+  String get setupMoonbaseManualSteps =>
+      'It takes a few steps on your server to install. They\'re all at this link.';
+
+  @override
+  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+
+  @override
+  String get setupMoonbaseInstalled =>
+      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+
+  @override
+  String get setupMoonbaseRestarting =>
+      'The server is restarting. Moonbase turns on once it\'s back.';
+
+  @override
+  String get moonbaseFeatureSync => 'Settings synced across your devices';
+
+  @override
+  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+
+  @override
+  String get moonbaseFeatureRows =>
+      'Pasirinktinės eilutės iš jūsų mėgstamų sąrašų';
+
+  @override
+  String get moonbaseFeatureGames =>
+      'Retro žaidimai su sinchronizuotais išsaugojimais';
+
+  @override
+  String get moonbaseFeatureCalendar => 'Kalendorius: kas pasirodys netrukus';
+
+  @override
+  String get moonbaseFeatureCollections => 'Your own order for each collection';
+
+  @override
+  String get moonbaseFeatureMessages =>
+      'Žinutės iš jūsų serverio administratoriaus';
+
+  @override
+  String setupMoonbaseInstallFailed(String error) {
+    return 'Moonbase couldn\'t be installed. $error';
+  }
+
+  @override
+  String get setupTvHint =>
+      'Aukštyn ir žemyn – peržiūrėti · OK – pasirinkti · Du kartus atgal – praleisti';
+
+  @override
+  String get setupNavbarTopHint => 'Skirtukai ekrano viršuje.';
+
+  @override
+  String get setupNavbarLeftHint => 'Siaura piktogramų juosta kairėje pusėje.';
+
+  @override
+  String get setupNavbarBottomHint =>
+      'Tabs along the bottom edge, in easy reach of your thumb.';
+
+  @override
+  String get setupMediaBarMoonfinHint =>
+      'Didelė iliustracija, ant kurios uždėtas pavadinimas, išsami informacija ir aprašas.';
+
+  @override
+  String get setupMediaBarMakdHint =>
+      'Didelė iliustracija, kurioje pagrindinę vietą užima didelis pavadinimo logotipas.';
+
+  @override
+  String get setupMediaBarBookshelfHint =>
+      'Elementai sudėti kaip knygos lentynoje – nugarėlėmis į išorę, o pasirinktas atsuktas viršeliu į priekį.';
+
+  @override
+  String get setupMediaBarGalleryHint =>
+      'Išskleistas pristatomas turinys, o šalia jo išsirikiuoti kiti.';
+
+  @override
+  String get setupMediaBarBannerHint =>
+      'Žemesnė reklaminė juosta virš eilučių, kad ekrane tilptų daugiau eilučių.';
+
+  @override
+  String get setupMediaBarAyaHint =>
+      'Iliustracija įrėmintame skydelyje, o tiesiai po ja – jūsų medijos eilutės.';
+
+  @override
+  String get setupMediaBarOffHint =>
+      'Nėra išskirtos srities. Įėjus patenkama tiesiai į jūsų medijos eilutes.';
 
   @override
   String get runSetupAgain => 'Run setup again';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Žinutės';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Iš jūsų serverio dar nėra jokių žinučių';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Pažymėti visas kaip perskaitytas';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Rodyti „Žinutės“ mygtuką';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Prideda mygtuką į meniu serverio administratoriaus siunčiamoms žinutėms';
 
   @override
   String get showBookDiscoverTab => 'Show Book Library Discovery';
@@ -14682,7 +17234,15 @@ class AppLocalizationsLt extends AppLocalizations {
       'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get bookFoldersAsSeries => 'Treat book folders as series';
+
+  @override
+  String get bookFoldersAsSeriesDescription =>
+      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+
+  @override
+  String get autoDownloadNewEpisodes =>
+      'Automatiškai atsisiųsti naujus epizodus';
 
   @override
   String get autoDownloadStop => 'Stop auto-download';
@@ -14692,9 +17252,10 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other: 'Atsisiunčia naujus epizodus, ne daugiau kaip $count nežiūrėtų',
+      few: 'Atsisiunčia naujus epizodus, ne daugiau kaip $count nežiūrėtus',
+      one: 'Atsisiunčia naujus epizodus, ne daugiau kaip $count nežiūrėtą',
+      zero: 'Atsisiunčia kiekvieną naują epizodą',
     );
     return '$_temp0';
   }
@@ -14733,29 +17294,31 @@ class AppLocalizationsLt extends AppLocalizations {
   String get smartDownloadsSection => 'Smart downloads';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Atsisiųsti kitus epizodus';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Kai baigiate žiūrėti epizodą bet kuriame įrenginyje, Moonfin atsisiunčia kitus epizodus. Atsisiųsti epizodai ištrinami, kai juos peržiūrite.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady =>
+      'Epizodai, kuriuos reikia laikyti atsisiųstus';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Palieka atsisiųstus kitus $count epizodų',
+      few: 'Palieka atsisiųstus kitus $count epizodus',
+      one: 'Palieka atsisiųstą kitą $count epizodą',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Jau atsisiųsti epizodai lieka jūsų įrenginyje. Naujas skaičius taikomas būsimiems atsisiuntimams.';
 
   @override
   String get autoDownloadSection => 'Automatic downloads';
@@ -14765,27 +17328,41 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Atsisiunčia naujus jūsų sekamų serialų epizodus. Jau esamus epizodus vis tiek galima atsisiųsti rankiniu būdu.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Palikti nežiūrėtus epizodus';
 
   @override
-  String get autoDownloadKeepAll => 'All';
+  String get autoDownloadKeepAll => 'Visi';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Ištrinti atsisiųstus epizodus';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Kada pašalinti jūsų sekamų serialų atsisiųstus epizodus, kai juos peržiūrite';
 
   @override
   String get removeWatchedDownloads => 'Remove Watched Downloads';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Kada pašalinti pačių atsisiųstus epizodus ir filmus. Pašalinami tik tie, kuriuos peržiūrite įjungę šią parinktį';
+
+  @override
+  String get removeWatchedAsk => 'Ask me';
+
+  @override
+  String get deleteFinishedDownloadTitle => 'Delete this download?';
+
+  @override
+  String deleteFinishedDownloadMessage(String title) {
+    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+  }
+
+  @override
+  String get notNow => 'Not Now';
 
   @override
   String get keepDownloaded => 'Keep Downloaded';
@@ -14795,13 +17372,13 @@ class AppLocalizationsLt extends AppLocalizations {
       'Never remove this automatically after watching';
 
   @override
-  String get autoDownloadDeleteNever => 'Never';
+  String get autoDownloadDeleteNever => 'Niekada';
 
   @override
   String get autoDownloadDeleteImmediately => 'Right after watching';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 diena po žiūrėjimo';
 
   @override
   String get autoDownloadDeleteAfterWeek => '1 week after watching';
@@ -14811,7 +17388,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Leisti sistemai periodiškai tikrinti, ar yra naujų epizodų, kai Moonfin uždaryta';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
@@ -14825,7 +17402,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get autoDownloadCheckNow => 'Check Now';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Tikrinama...';
 
   @override
   String get autoDownloadNeverChecked => 'Not checked yet';
@@ -14835,11 +17412,12 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued epizodų įtraukta į eilę',
+      few: '$queued epizodai įtraukti į eilę',
+      one: '$queued epizodas įtrauktas į eilę',
+      zero: 'nieko naujo',
     );
-    return 'Last check $when: $_temp0';
+    return 'Paskutinis patikrinimas $when: $_temp0';
   }
 
   @override
@@ -14852,19 +17430,19 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Atidarykite serialą ir atsisiuntimo meniu pasirinkite „Automatiškai atsisiųsti naujus epizodus“';
 
   @override
   String get autoDownloadRemove => 'Stop following';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Nepakanka vietos saugykloje';
 
   @override
   String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
 
   @override
-  String get downloadNotificationRunning => 'Downloading';
+  String get downloadNotificationRunning => 'Atsisiunčiama';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
@@ -14895,8 +17473,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Atsisiuntimų baigti',
+      few: 'Atsisiuntimai baigti',
+      one: 'Atsisiuntimas baigtas',
     );
     return '$_temp0';
   }
@@ -14911,8 +17490,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count elementų išsaugota neprisijungus',
+      few: '$count elementai išsaugoti neprisijungus',
+      one: '$count elementas išsaugotas neprisijungus',
     );
     return '$_temp0';
   }
@@ -14922,8 +17502,9 @@ class AppLocalizationsLt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count epizodų',
+      few: '$count epizodai',
+      one: '$count epizodas',
     );
     return '$series: $_temp0';
   }
@@ -14937,33 +17518,34 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Serverio žinutė';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Žinutė gauta';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Pasiektas saugyklos limitas. Atlaisvinkite vietos arba padidinkite limitą.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Nepakanka vietos: reikia $needed, laisva – $free';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Nepakanka vietos naujiems epizodams';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count epizodų laukia vietos.',
+      few: '$count epizodai laukia vietos.',
+      one: '$count epizodas laukia vietos.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Atlaisvinkite vietos arba padidinkite atsisiuntimo limitą.';
   }
 
   @override
@@ -14971,44 +17553,36 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Reguliuoja išblukimo trukmę pereinant tarp puslapių';
 
   @override
   String get navigationSpeed => 'Navigation Speed';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Reguliuoja, kaip greitai žymeklis juda tarp elementų ir eilučių';
 
   @override
   String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
-
-  @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Delay Card Expansion on Rapid Scroll';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Waits for focus movement to pause before expanding modern cards';
+      'Reguliuoja animacijos greitį išplečiant pasirinktos modernaus stiliaus kortelės';
 
   @override
   String get animationSpeedExtraSlow => 'Extra Slow';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Lėtas';
 
   @override
-  String get animationSpeedMedium => 'Medium';
+  String get animationSpeedMedium => 'Vidutinis';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Greitas';
 
   @override
-  String get animationSpeedOff => 'Off';
+  String get animationSpeedOff => 'Išjungta';
 
   @override
   String get pageTransitionFadeNone => 'No Fade';
@@ -15030,7 +17604,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'How far focus moves for each swipe on the Siri Remote touchpad';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Apple TV pagrindinis ekranas';
 
   @override
   String get topShelf => 'Top Shelf';
@@ -15054,7 +17628,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Apatinės juostos stilius';
 
   @override
   String get bottomNavbarStyleDock => 'Dock';
@@ -15066,30 +17640,30 @@ class AppLocalizationsLt extends AppLocalizations {
   String get bottomNavbarStyleStrip => 'Strip';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Apatinės juostos skirtukai';
 
   @override
   String get bottomNavbarTabsDescription =>
       'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
 
   @override
-  String get bottomNavbarTabsAutomatic => 'Automatic';
+  String get bottomNavbarTabsAutomatic => 'Automatinis';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Prisegta';
 
   @override
-  String get bottomNavbarTabsAvailable => 'Available';
+  String get bottomNavbarTabsAvailable => 'Pasiekiama';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Atstatyti į automatinį';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Galite prisegti iki 3 skirtukų. Pašalinkite vieną, kad prisegtumėte kitą.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Išjungta skiltyje „Mygtukai“';
 
   @override
   String get bottomNavbarSplitSearchNote =>
@@ -15097,7 +17671,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Tai nulemia, kas rodoma apatinėje navigacijos juostoje centre ir kuriuos skirtukus galite prisegti prie apatinės juostos. Skirtukai, kurie jau yra juostoje, čia nerodomi.';
 
   @override
   String get navYou => 'You';
@@ -15107,13 +17681,13 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Rodyti mygtuką „Praleisti“ kino teatro režimo anonsų, reklamų ir kitų įžangų metu.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Išsamios informacijos puslapis';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Saugykla ir atsisiuntimai';
 
   @override
   String get integrations => 'Integracijos';
@@ -15123,19 +17697,26 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Moonbase papildinio sinchronizavimas ir tinkinimo profiliai';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Navigacijos juosta';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Eilutės';
+
+  @override
+  String get arrangeRows => 'Arrange Rows';
+
+  @override
+  String get arrangeRowsSubtitle =>
+      'Turn rows on and off and move them with Left and Right';
 
   @override
   String get homeRowsSubtitle => 'Turn rows on or off and change their order';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Eilučių parinktys';
 
   @override
   String get rowOptionsSubtitle => 'Sorting and content for each row';
@@ -15157,11 +17738,26 @@ class AppLocalizationsLt extends AppLocalizations {
   String get skippingAndAutoplay => 'Skipping & Autoplay';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Papildomi atkūrimo nustatymai';
 
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>
@@ -15189,26 +17785,26 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and SyncPlay';
+      'Player, quality, audio, subtitles, skipping, and watch parties';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Atsisiuntimai, saugojimo vieta ir paveikslėlių talpykla';
 
   @override
   String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Prisijungti';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Šeima';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Serveriai';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Kalba';
 
   @override
   String get settingsInputSection => 'Input';
@@ -15217,52 +17813,131 @@ class AppLocalizationsLt extends AppLocalizations {
   String get settingsMotionSection => 'Motion';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Turinys';
 
   @override
   String get settingsLooksSection => 'Looks';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Garsas ir subtitrai';
 
   @override
   String get settingsSkippingAndQueueSection => 'Skipping & Queue';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Together';
+  String get settingsWatchTogetherSection => 'Bendri žiūrėjimai';
 
   @override
-  String get settingsAdvancedSection => 'Advanced';
+  String get settingsAdvancedSection => 'Išplėstinė';
+
+  @override
+  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+
+  @override
+  String get settingsAudioStreamSection => 'Garso srautas';
+
+  @override
+  String get settingsAudioOutputSection => 'Garso išvestis';
+
+  @override
+  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+
+  @override
+  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+
+  @override
+  String get settingsSavedCustomHomeRowsSection =>
+      'Išsaugotos pasirinktinės pagrindinio ekrano eilutės';
+
+  @override
+  String get settingsRewatchSection => 'Žiūrėti iš naujo';
+
+  @override
+  String get favoritesSwitchViewSection => 'Perjungti rodinį';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Valdikliai, prasukimas, leistuvo mygtukai ir „trickplay“';
 
   @override
-  String get playlistSortReleaseDate => 'Release Date';
+  String get siloPasswordChangeTitle => 'Pasirinkite naują slaptažodį';
+
+  @override
+  String get siloPasswordChangeMessage =>
+      'This account has a temporary password. Choose a new one to finish signing in.';
+
+  @override
+  String get siloPasswordChangeNew => 'Naujas slaptažodis';
+
+  @override
+  String get siloPasswordChangeConfirm => 'Patvirtinkite naują slaptažodį';
+
+  @override
+  String get siloPasswordChangeSubmit => 'Change password';
+
+  @override
+  String siloPasswordChangeTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Naudokite bent $count simbolių',
+      few: 'Naudokite bent $count simbolius',
+      one: 'Naudokite bent $count simbolį',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siloPasswordChangeTooLong => 'That password is too long';
+
+  @override
+  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+
+  @override
+  String get siloPasswordChangeSameAsTemporary =>
+      'Choose a password different from the temporary one';
+
+  @override
+  String get siloPasswordChangeFailed =>
+      'Couldn\'t change the password. Try again.';
+
+  @override
+  String get siloPasswordChangeUnavailable =>
+      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+
+  @override
+  String get siloPasswordChangedSignInAgain =>
+      'Your password was changed. Sign in with the new password.';
+
+  @override
+  String get siloServerRowSubtitle => 'From your server';
+
+  @override
+  String get playlistSortReleaseDate => 'Išleidimo data';
 
   @override
   String get playlistSortCriticRating => 'Critic Rating';
 
   @override
-  String get playlistSortRuntime => 'Runtime';
+  String get playlistSortRuntime => 'Trukmė';
 
   @override
-  String get playlistSortLastPlayed => 'Last Played';
+  String get playlistSortLastPlayed => 'Paskutiniai paleisti';
 
   @override
   String get playlistSortPlayCount => 'Play Count';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'Atsitiktinis';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count aktyvių',
+      few: '$count aktyvūs',
+      one: '$count aktyvus',
     );
     return '$_temp0';
   }
@@ -15274,55 +17949,90 @@ class AppLocalizationsLt extends AppLocalizations {
   String get librarySortPlaylistOrder => 'Playlist Order';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Pridėjimo data';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Epizodo pridėjimo data';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Amžiaus cenzas';
 
   @override
   String get librarySortMyRating => 'My Rating';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Albumo atlikėjas';
 
   @override
-  String get librarySortAlbum => 'Album';
+  String get librarySortAlbum => 'Albumas';
 
   @override
-  String get librarySortArtist => 'Artist';
+  String get librarySortArtist => 'Atlikėjas';
 
   @override
   String get librarySortTrackNumber => 'Track Number';
 
   @override
-  String get librarySortGenre => 'Genre';
+  String get librarySortGenre => 'Žanras';
 
   @override
   String get librarySortFoldersFirst => 'Folders First';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Trukmė';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Pagrindinio ekrano fonas';
+
+  @override
+  String get homeScreenBackdropFullScreen => 'Visas ekranas';
+
+  @override
+  String get homeScreenBackdropCorner => 'Kampe';
+
+  @override
+  String get homeScreenBackdropTop => 'Viršuje';
 
   @override
   String get detailsScreenBackdrop => 'Details Screen Backdrop';
 
   @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
+
+  @override
+  String get detailsBackdropSize => 'Backdrop Size';
+
+  @override
+  String get detailsBackdropFullScreen => 'Visas ekranas';
+
+  @override
+  String get detailsBackdropFit => 'Talpinti';
+
+  @override
   String get libraryBackdrops => 'Library Backdrops';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Kanalas';
 
   @override
   String get playbackInfoProgram => 'Program';
 
   @override
   String get playbackInfoWhy => 'Why';
+
+  @override
+  String get playbackInfoServerCompatibilityCheck =>
+      'Server compatibility check';
+
+  @override
+  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
 
   @override
   String get playbackInfoQualityLimit => 'Quality Limit';
@@ -15334,7 +18044,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playbackInfoDelivery => 'Delivery';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Failas';
 
   @override
   String get playbackInfoTechnical => 'Technical';
@@ -15346,14 +18056,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playbackInfoAudioRoute => 'Audio Route';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1 erdvinis';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1 erdvinis';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return 'Kanalai: $count';
   }
 
   @override
@@ -15386,6 +18096,63 @@ class AppLocalizationsLt extends AppLocalizations {
       'The server is repackaging the file without converting it.';
 
   @override
+  String get playbackInfoNoteLiveRelay =>
+      'The server is relaying the channel without converting it.';
+
+  @override
+  String playbackInfoFrameRateFrom(String rate, String source) {
+    return '$rate kadr./sek. ($source)';
+  }
+
+  @override
+  String get playbackInfoRateSourceHeader => 'stream header';
+
+  @override
+  String get playbackInfoRateSourceMeasured => 'measured';
+
+  @override
+  String get playbackInfoRateSourceServer => 'server';
+
+  @override
+  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+
+  @override
+  String get playbackInfoScan => 'Scan';
+
+  @override
+  String get playbackInfoProgressive => 'Progresyvus';
+
+  @override
+  String get playbackInfoInterlaced => 'Interlaced';
+
+  @override
+  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+
+  @override
+  String get playbackInfoHdmiOutput => 'HDMI Output';
+
+  @override
+  String playbackInfoDisplayMode(String width, String height, String rate) {
+    return '$width×$height @ $rate Hz';
+  }
+
+  @override
+  String get playbackInfoRateCorrections => 'Rate Corrections';
+
+  @override
+  String get playbackInfoAudioOutput => 'Output';
+
+  @override
+  String playbackInfoPassthroughOf(String codec) {
+    return 'Passthrough ($codec)';
+  }
+
+  @override
+  String playbackInfoDecodedTo(String channels) {
+    return 'Decoded ($channels)';
+  }
+
+  @override
   String get playbackInfoNoteTranscodeVideo =>
       'The server is converting the video so this device can play it.';
 
@@ -15400,6 +18167,22 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get playbackInfoNoteTranscodeUnknown =>
       'The server is converting this file so this device can play it.';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
@@ -15449,6 +18232,11 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
+  String playbackInfoWhyVideoProfileUnknown(String codec) {
+    return 'The server couldn\'t verify this stream\'s $codec profile.';
+  }
+
+  @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
     return 'This device can\'t play $codec $profile video';
   }
@@ -15479,7 +18267,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Šis įrenginys negali atkurti anamorfinio vaizdo įrašo';
 
   @override
   String playbackInfoWhyHdrName(String range) {
@@ -15531,37 +18319,33 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playFromServer => 'Play from Server';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting, swipe gestures, orientation lock, audio delay or PiP button';
+  String get settingsApplePlayerUi => 'Vaizdo leistuvas';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Savitasis Apple stilius';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Leistuvo mygtukai';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Rodyti paleidimo, praleidimo ir prasukimo mygtukus vaizdo viduryje arba apatinėje juostoje';
 
   @override
   String get playerTransportOnScreen => 'On screen';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Prikabintas';
 
   @override
   String get incompleteRecording => 'Incomplete';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded iš $expected min.';
   }
 
   @override
@@ -15587,30 +18371,267 @@ class AppLocalizationsLt extends AppLocalizations {
   String get unableToKeepAsComplete => 'Unable to mark as complete';
 
   @override
-  String get recordPromptAlreadyStarted =>
-      'This program has already started. Also record a later showing?';
+  String recordPromptTitle(String name) {
+    return 'Record $name';
+  }
 
   @override
-  String get alsoRecordLaterShowing => 'Also Record a Later Showing';
+  String recordPromptStarted(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other:
+          'Ši transliacija prasidėjo prieš $minutes minučių, todėl įrašas praleis pradžią.',
+      few:
+          'Ši transliacija prasidėjo prieš $minutes minutes, todėl įrašas praleis pradžią.',
+      one:
+          'Ši transliacija prasidėjo prieš $minutes minutę, todėl įrašas praleis pradžią.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get justRecordNow => 'Just Record Now';
+  String get recordPromptAlsoRecordLater =>
+      'Taip pat įrašyti būsimą rodymą, kad būtų gautas pilnas įrašas?';
+
+  @override
+  String get recordPromptSearchLater =>
+      'Taip pat automatiškai įrašyti būsimą rodymą, kai tik toks bus rastas, kad įrašas būtų pilnas?';
+
+  @override
+  String get recordPromptNow => 'Dabar';
+
+  @override
+  String get recordPromptLater => 'Future showing';
+
+  @override
+  String recordPromptAired(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Jau parodyta $minutes min.',
+      few: 'Jau parodyta $minutes min.',
+      one: 'Jau parodyta $minutes min.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordPromptUncertainMatch =>
+      'Matched by title and description only. Check it\'s the same program.';
+
+  @override
+  String get recordPromptDescriptionsDiffer =>
+      'The descriptions differ, so this may be a different program.';
+
+  @override
+  String recordPromptSameEpisode(int season, int episode) {
+    return 'Tas pats epizodas (S$season:E$episode)';
+  }
+
+  @override
+  String get recordPromptAlreadyScheduled => 'Jau suplanuota įrašyti';
+
+  @override
+  String get recordPromptTomorrow => 'Rytoj';
+
+  @override
+  String get recordNowOnly => 'Record Now Only';
+
+  @override
+  String recordNowAnd(String when) {
+    return 'Record Now and $when';
+  }
+
+  @override
+  String get recordNowAndLater => 'Record Now and Future Showing';
+
+  @override
+  String recordOnlyLater(String when) {
+    return 'Record $when Only';
+  }
+
+  @override
+  String get recordLaterShowingOnly => 'Record Future Showing Only';
+
+  @override
+  String get laterShowingOnlyRequested =>
+      'The future showing will be recorded.';
+
+  @override
+  String get unableToRequestLaterShowingOnly =>
+      'Couldn\'t request the future showing, so nothing will be recorded.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A later showing will be recorded too.';
+      'Recording started. A future showing will be recorded too.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a later showing.';
+      'Recording started, but couldn\'t request a future showing.';
+
+  @override
+  String get siloCodeSignIn => 'Sign in with a code';
+
+  @override
+  String siloCodeSignInInstruction(String address) {
+    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+  }
+
+  @override
+  String get siloCodeSignInInstructionNoLink =>
+      'Enter this code in Silo on a device where you\'re signed in:';
+
+  @override
+  String get siloCodeSignInOpened =>
+      'Code found. Approve the sign-in on your other device.';
+
+  @override
+  String get siloCodeSignInDenied => 'This sign-in was declined.';
+
+  @override
+  String get siloCodeSignInNewCode => 'Get a new code';
+
+  @override
+  String get siloCodeSignInOff =>
+      'Signing in with a code is turned off on this server.';
+
+  @override
+  String get siloCodeSignInPasswordChangeRequired =>
+      'This account has a temporary password. Sign in with the password once to replace it.';
+
+  @override
+  String get siloApproveSignIn => 'Approve a sign-in';
+
+  @override
+  String get siloApproveSignInHint => 'Code shown on the other device';
+
+  @override
+  String get siloApproveSignInApprove => 'Patvirtinti';
+
+  @override
+  String get siloApproveSignInDone =>
+      'Approved. The other device is signing in.';
+
+  @override
+  String get siloApproveSignInNoRequest =>
+      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+
+  @override
+  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+
+  @override
+  String siloNativeOfferMessage(String serverName, String address) {
+    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+  }
+
+  @override
+  String get siloNativeOfferUse => 'Use Silo';
+
+  @override
+  String get siloNativeOfferKeep => 'Keep Jellyfin';
+
+  @override
+  String get siloAppUpdateRequired =>
+      'Šiam Silo serveriui reikalinga naujesnė Moonfin versija. Atnaujinkite Moonfin, kad galėtumėte juo naudotis.';
+
+  @override
+  String get siloServerUpdateRequired =>
+      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+
+  @override
+  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+
+  @override
+  String siloTooManyAttemptsWait(String wait) {
+    return 'Too many attempts. Try again in $wait.';
+  }
+
+  @override
+  String get siloServerBusy =>
+      'The server is busy or still starting. Try again later.';
+
+  @override
+  String siloServerBusyWait(String wait) {
+    return 'The server is busy or still starting. Try again in $wait.';
+  }
+
+  @override
+  String siloWaitSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sekundžių',
+      few: '$count sekundės',
+      one: '$count sekundė',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String siloWaitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minučių',
+      few: '$count minutės',
+      one: '$count minutė',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siloPlaybackUnavailable =>
+      'Playback isn\'t available on this Silo server.';
+
+  @override
+  String get siloPlaybackUpdateRequired =>
+      'Šiam Silo serveriui leisti reikalinga naujesnė Moonfin versija.';
+
+  @override
+  String get siloPlaybackEndedOnServer =>
+      'Playback was ended on the Silo server.';
+
+  @override
+  String get siloPlaybackStoppedOnServer =>
+      'Playback was stopped on the Silo server.';
+
+  @override
+  String siloPinTitle(String name) {
+    return 'PIN for $name';
+  }
+
+  @override
+  String get siloPinHint => 'PIN';
+
+  @override
+  String get siloPinUnlock => 'Unlock';
+
+  @override
+  String get siloPinRemember => 'Remember PIN on this device';
+
+  @override
+  String get siloPinWrong => 'That PIN isn\'t right.';
+
+  @override
+  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+
+  @override
+  String siloPinLockedWait(String wait) {
+    return 'Too many wrong PINs. Try again in $wait.';
+  }
+
+  @override
+  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count anonsų',
+      few: '$count anonsai',
+      one: '$count anonsas',
     );
     return '$_temp0';
   }
@@ -15651,7 +18672,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Susieta su $username';
   }
 
   @override
@@ -15682,22 +18703,1987 @@ class AppLocalizationsLt extends AppLocalizations {
   String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Apžvalgos';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Apžvalgos';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count apžvalgų',
+      few: '$count apžvalgos',
+      one: '$count apžvalga',
     );
     return '$_temp0';
   }
 
   @override
   String get readOnTmdb => 'Read on TMDB';
+
+  @override
+  String get addServerButtonSubtitle =>
+      'Pagal adresą arba naudojant Plex ar Emby Connect paskyrą';
+
+  @override
+  String get addServerChooseHow => 'Pasirinkite, kaip norite prisijungti.';
+
+  @override
+  String get addServerAddressChoice =>
+      'Jellyfin, Emby ar Silo jūsų tinkle arba internete';
+
+  @override
+  String get addServerPlexChoice =>
+      'Raskite savo Plex serverius prisijungę prie paskyros';
+
+  @override
+  String get addServerAddressHelp =>
+      'Tas pats adresas, kurį atvertumėte naršyklėje, kartu su prievadu.';
+
+  @override
+  String get addServerDetectNote =>
+      'Veikia su Jellyfin, Emby ir Silo. Įvedus Plex adresą, atsidarys Plex prisijungimas.';
+
+  @override
+  String addServerChecking(String address) {
+    return 'Checking $address';
+  }
+
+  @override
+  String get addServerUnreachableDetail =>
+      'Check the address and port, and that the server is running.';
+
+  @override
+  String get addServerFound => 'Serveris rastas';
+
+  @override
+  String get addServerFoundNote => 'Tęskite ir pasirinkite, kas prisijungia.';
+
+  @override
+  String get addServerUseDifferentAddress => 'Naudoti kitą adresą';
+
+  @override
+  String musicArtistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atlikėjų',
+      few: '$count atlikėjai',
+      one: '$count atlikėjas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicSongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dainų',
+      few: '$count dainos',
+      one: '$count daina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicPlaylistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grojaraščių',
+      few: '$count grojaraščiai',
+      one: '$count grojaraštis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicPlayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paleidimų',
+      few: '$count paleidimai',
+      one: '$count paleidimas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allArtists => 'Visi atlikėjai';
+
+  @override
+  String get libraryZToA => 'Z to A';
+
+  @override
+  String get musicSortYear => 'Metai';
+
+  @override
+  String get musicFilter => 'Filter';
+
+  @override
+  String get musicGenreFilterTitle => 'Filter by Genre';
+
+  @override
+  String get openAlbum => 'Open Album';
+
+  @override
+  String get openPlaylist => 'Open Playlist';
+
+  @override
+  String get allSongsAToZ => 'Visos dainos nuo A iki Ž';
+
+  @override
+  String get musicMix => 'Mix';
+
+  @override
+  String get musicMixEverything => 'Viskas';
+
+  @override
+  String get musicMixEverythingSubtitle => '300 atsitiktinių dainų';
+
+  @override
+  String get mostPlayed => 'Most Played';
+
+  @override
+  String get musicMixMostPlayedSubtitle => 'Your top 100';
+
+  @override
+  String get musicMixFreshArrivals => 'Fresh Arrivals';
+
+  @override
+  String get musicMixFreshArrivalsSubtitle => 'Naujausios 100 dainų';
+
+  @override
+  String get musicMixRediscover => 'Rediscover';
+
+  @override
+  String get musicMixRediscoverSubtitle =>
+      'Mėgstami, kurių pastaruoju metu nežiūrėjote';
+
+  @override
+  String get musicSortMostAlbums => 'Most Albums';
+
+  @override
+  String bookSeriesPosition(int index, int total) {
+    return 'Knyga $index iš $total';
+  }
+
+  @override
+  String bookFavoriteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mėgstamų',
+      few: '$count mėgstami',
+      one: '$count mėgstamas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookSortZToA => 'Z to A';
+
+  @override
+  String get bookSortMostTitles => 'Most Titles';
+
+  @override
+  String get bookSurpriseMe => 'Nustebink mane';
+
+  @override
+  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+
+  @override
+  String get bookStartReading => 'Start Reading';
+
+  @override
+  String get bookOtherBooks => 'Other Books';
+
+  @override
+  String get bookDiscoverSearchBooks => 'Search Open Library';
+
+  @override
+  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+
+  @override
+  String get bookDiscoverFeatured => 'Featured';
+
+  @override
+  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+
+  @override
+  String get bookReaderControlsStayVisible => 'Controls stay visible';
+
+  @override
+  String get settingsLivePreview => 'Live preview';
+
+  @override
+  String settingsPreviewShowsOn(String screen) {
+    return 'Rodoma „$screen“ peržiūroje';
+  }
+
+  @override
+  String get settingsPreviewNotShown => 'Not shown in the preview';
+
+  @override
+  String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
+    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+  }
+
+  @override
+  String settingsPreviewAudioRowsOffInHomeRowsSwitchOff(
+    String setting,
+    String group,
+    String disabled,
+  ) {
+    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+  }
+
+  @override
+  String settingsPreviewCollectionsOffInHomeRows(
+    String group,
+    String disabled,
+  ) {
+    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+  }
+
+  @override
+  String settingsPreviewCollectionsOffInHomeRowsSwitchOff(
+    String setting,
+    String group,
+    String disabled,
+  ) {
+    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+  }
+
+  @override
+  String get settingsPreviewRowsOffInKidsMode =>
+      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+
+  @override
+  String settingsPreviewNeedsRowInRows(String disabled) {
+    return 'Turn on a row in Rows, under $disabled';
+  }
+
+  @override
+  String settingsPreviewNeedsSwitchAndRow(String setting) {
+    return 'Turn on $setting, then turn on a row in Rows';
+  }
+
+  @override
+  String get settingsPreviewKeptOffByKidsMode =>
+      'Kids Mode keeps this off Home';
+
+  @override
+  String get settingsPreviewAudioRowsEmpty =>
+      'There\'s no music to show, so Home leaves these rows out.';
+
+  @override
+  String get settingsPreviewRowsEmpty =>
+      'There\'s nothing to show in these rows, so Home leaves them out.';
+
+  @override
+  String get settingsPreviewCollectionsEmpty =>
+      'There are no collections to show, so Home leaves this row out.';
+
+  @override
+  String get settingsPreviewShowEpisodesNote =>
+      'Tai keičia tik vienos kolekcijos eilutes pridėtas eilutes. Kolekcijų eilutės atrodo taip pat.';
+
+  @override
+  String get settingsPreviewSaved => 'Išsaugota';
+
+  @override
+  String get smartSearch => 'Smart Search';
+
+  @override
+  String smartSearchOnSeerr(String seerr) {
+    return 'Smart Search on $seerr';
+  }
+
+  @override
+  String get calendar => 'Kalendorius';
+
+  @override
+  String get showCalendarButton => 'Rodyti „Kalendorius“ mygtuką';
+
+  @override
+  String get showCalendarButtonSubtitle =>
+      'Rodyti būsimų epizodų ir filmų kalendorių navigacijos juostoje';
+
+  @override
+  String get calendarFullCalendar => 'Full calendar';
+
+  @override
+  String get calendarUpcoming => 'Upcoming';
+
+  @override
+  String get calendarRecentlyAired => 'Recently aired';
+
+  @override
+  String get calendarRemindMe => 'Remind me';
+
+  @override
+  String get calendarReminderSet => 'Reminder set';
+
+  @override
+  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+
+  @override
+  String get calendarReadyToWatch => 'Ready to watch';
+
+  @override
+  String get calendarComingUpThisWeek => 'Coming up this week';
+
+  @override
+  String get calendarNothingUpcoming => 'Nothing coming up';
+
+  @override
+  String get calendarNothingRecent => 'Nothing aired recently';
+
+  @override
+  String get calendarEmptyDay => 'Nothing on this day';
+
+  @override
+  String get calendarStartsIn => 'Starts in';
+
+  @override
+  String get calendarUnitDays => 'dienos';
+
+  @override
+  String get calendarUnitHours => 'val.';
+
+  @override
+  String get calendarUnitMinutes => 'min';
+
+  @override
+  String calendarDayAtTime(String day, String time) {
+    return '$day $time';
+  }
+
+  @override
+  String get calendarAllDay => 'Visą dieną';
+
+  @override
+  String get calendarBadgeSeriesPremiere => 'Series premiere';
+
+  @override
+  String get calendarBadgeSeasonPremiere => 'Naujas sezonas';
+
+  @override
+  String get calendarBadgeSeasonFinale => 'Finalas';
+
+  @override
+  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+
+  @override
+  String get calendarBadgeSeriesFinale => 'Series finale';
+
+  @override
+  String get calendarBadgeNew => 'NAUJAS';
+
+  @override
+  String get calendarStatusInLibrary => 'In library';
+
+  @override
+  String get calendarNotMonitored => 'Not monitored';
+
+  @override
+  String get calendarMovieDetails => 'Movie details';
+
+  @override
+  String get calendarProblemAdminsOnly =>
+      'The calendar is limited to admins on this server.';
+
+  @override
+  String get calendarProblemNeedsSeerr =>
+      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+
+  @override
+  String get calendarProblemNotConfigured =>
+      'No Sonarr or Radarr server is linked yet.';
+
+  @override
+  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+
+  @override
+  String get calendarSettingsSubtitle =>
+      'Style, filters and actions for the calendar';
+
+  @override
+  String get calendarSettingsView => 'Žiūrėti';
+
+  @override
+  String get calendarSettingsStyle => 'Kalendoriaus stilius';
+
+  @override
+  String get calendarSettingsStyleDescription =>
+      'What the Calendar button opens. The full month is one button away in both.';
+
+  @override
+  String get calendarSettingsStyleAgenda => 'Tvarkarašti';
+
+  @override
+  String get calendarSettingsStyleCountdown => 'Atgalinis skaičiavimas';
+
+  @override
+  String get calendarSettingsWeekStart => 'Week starts on';
+
+  @override
+  String get calendarSettingsWhatShows => 'What shows';
+
+  @override
+  String get calendarSettingsScope => 'Show';
+
+  @override
+  String get calendarSettingsScopeDescription =>
+      '„Mano serialai“ išsaugo serialus, kuriuos pažymėjote kaip mėgstamus arba pradėjote žiūrėti';
+
+  @override
+  String get calendarSettingsScopeEverything => 'Viskas';
+
+  @override
+  String get calendarSettingsScopeMyShows => 'Mano serialai';
+
+  @override
+  String get calendarSettingsUnmonitored => 'Include unmonitored';
+
+  @override
+  String get calendarSettingsUnmonitoredSubtitle =>
+      'Taip pat rodyti epizodus ir filmus, kurių Sonarr ir Radarr nėra nustatyti atsisiųsti';
+
+  @override
+  String get calendarSettingsSpecials => 'Specialūs pasiūlymai';
+
+  @override
+  String get calendarSettingsSpecialsSubtitle =>
+      '0 sezono epizodai, pavyzdžiui, papildomi epizodai ir šventiniai specialieji epizodai';
+
+  @override
+  String get calendarSettingsBadges => 'Premiere and finale tags';
+
+  @override
+  String get calendarSettingsBadgesSubtitle =>
+      'Žymėti premjeras, finalus ir naujus sezonus';
+
+  @override
+  String get calendarSettingsColorBy => 'Color by';
+
+  @override
+  String get calendarSettingsColorByDescription =>
+      'Tipas atskiria epizodus nuo filmų. Būsena rodo, kas yra jūsų bibliotekoje, kas netrukus pasirodys, o ko trūksta.';
+
+  @override
+  String get calendarSettingsColorByType => 'Tipas';
+
+  @override
+  String get calendarSettingsImageType => 'Card image';
+
+  @override
+  String get calendarSettingsImageTypeDescription =>
+      'Iliustracija „Atgalinio skaičiavimo“ eilutėse';
+
+  @override
+  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+
+  @override
+  String get calendarSettingsSpoilerSafeSubtitle =>
+      'Slėpti epizodų pavadinimus ir miniatiūras, kuriuos dar nežiūrėjote';
+
+  @override
+  String get calendarSettingsActions => 'Veiksmai';
+
+  @override
+  String get calendarSettingsSelectAction => 'Selecting an item';
+
+  @override
+  String get calendarSettingsSelectActionDescription =>
+      'What OK or a tap does on something that\'s already in your library';
+
+  @override
+  String get calendarSettingsSelectDetails => 'Open details';
+
+  @override
+  String get calendarSettingsSelectPlay => 'Play when in library';
+
+  @override
+  String get calendarSettingsRequestButton => 'Request button';
+
+  @override
+  String get calendarSettingsRequestButtonSubtitle =>
+      'Rodyti Seerr užklausos mygtuką trūkstamiems filmams ir sezonams';
+
+  @override
+  String get calendarSettingsReminders => 'Reminders';
+
+  @override
+  String get calendarSettingsRemindersSubtitle =>
+      'Show Remind me, which sends a notification when a title lands in your library';
+
+  @override
+  String get calendarRowSeeAll => 'See All card';
+
+  @override
+  String get calendarRowSeeAllSubtitle =>
+      'End the upcoming rows with a card that opens the calendar';
+
+  @override
+  String get showNextAirDate => 'Kito epizodo transliacijos data – pabaigoje';
+
+  @override
+  String get showNextAirDateSubtitle =>
+      'Kai kito epizodo jūsų bibliotekoje dar nėra, epizodo pabaigos kortelėje nurodoma, kada jis bus rodomas';
+
+  @override
+  String get afterHoursTitle => 'Po darbo valandų';
+
+  @override
+  String get afterHoursUnlocked => 'Atrakinta „Po darbo valandų“';
+
+  @override
+  String afterHoursPressesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dar $count paspaudimų',
+      few: 'Dar $count paspaudimai',
+      one: 'Dar $count paspaudimas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String afterHoursTapsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dar $count palietimų',
+      few: 'Dar $count palietimai',
+      one: 'Dar $count palietimas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get afterHoursPlay => 'Žaisti';
+
+  @override
+  String get afterHoursLeaderboards => 'Leaderboards';
+
+  @override
+  String get afterHoursTop3 => 'Top 3';
+
+  @override
+  String afterHoursScoresFrom(String server) {
+    return 'Scores from $server';
+  }
+
+  @override
+  String get afterHoursScoresOnDevice => 'Scores on this device';
+
+  @override
+  String get afterHoursGameOver => 'Žaidimas baigtas';
+
+  @override
+  String afterHoursNewRank(int rank) {
+    return 'Naujas #$rank lentelėje';
+  }
+
+  @override
+  String get afterHoursPlayAgain => 'Žaisti dar kartą';
+
+  @override
+  String get afterHoursBackToArcade => 'Atgal į žaidimų automatų salę';
+
+  @override
+  String get afterHoursArcade => 'Žaidimų automatų salė';
+
+  @override
+  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+
+  @override
+  String get afterHoursTouch => 'Touch';
+
+  @override
+  String get afterHoursNewTag => 'NAUJAS';
+
+  @override
+  String get afterHoursNoScores => 'No scores yet';
+
+  @override
+  String get afterHoursPerfect => 'PERFECT';
+
+  @override
+  String get afterHoursBoxSet => 'BOX SET';
+
+  @override
+  String get afterHoursBufferRun => 'Buffer Run';
+
+  @override
+  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+
+  @override
+  String get afterHoursBufferRunPitch =>
+      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+
+  @override
+  String get afterHoursBufferRunRemote =>
+      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+
+  @override
+  String get afterHoursBufferRunTouch =>
+      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+
+  @override
+  String get afterHoursFastForward => 'Fast Forward';
+
+  @override
+  String get afterHoursFastForwardGenre => 'Three-lane runner';
+
+  @override
+  String get afterHoursFastForwardPitch =>
+      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+
+  @override
+  String get afterHoursFastForwardRemote =>
+      'Up and Down change lanes. OK jumps.';
+
+  @override
+  String get afterHoursFastForwardTouch =>
+      'Swipe up or down to change lanes. Tap to jump.';
+
+  @override
+  String get afterHoursCableCrawl => 'Cable Crawl';
+
+  @override
+  String get afterHoursCableCrawlGenre => 'Grid crawler';
+
+  @override
+  String get afterHoursCableCrawlPitch =>
+      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+
+  @override
+  String get afterHoursCableCrawlRemote =>
+      'Arrows turn. The cable never stops.';
+
+  @override
+  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+
+  @override
+  String get afterHoursCaseStack => 'Case Stack';
+
+  @override
+  String get afterHoursCaseStackGenre => 'One-button stacker';
+
+  @override
+  String get afterHoursCaseStackPitch =>
+      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+
+  @override
+  String get afterHoursCaseStackRemote => 'OK drops the case.';
+
+  @override
+  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+
+  @override
+  String get afterHoursPixelPurge => 'Pixel Purge';
+
+  @override
+  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+
+  @override
+  String get afterHoursPixelPurgePitch =>
+      'Dėl blogo kodavimo vaizdas pilnas kvadratinių artefaktų, kurie kiekvieną sekundę šiek tiek nusileidžia žemyn. Atmuškite paleidimo mygtuką nuo prasukimo juostos, kad juos pašalintumėte, kol jie nepasiekė juostos.';
+
+  @override
+  String get afterHoursPixelPurgeRemote =>
+      'Left and Right slide the scrubber. The ball launches on its own.';
+
+  @override
+  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+
+  @override
+  String get afterHoursHowToPlay => 'Kaip žaisti';
+
+  @override
+  String get afterHoursStart => 'Pradžia';
+
+  @override
+  String get afterHoursBackToGame => 'Grįžti į žaidimą';
+
+  @override
+  String get afterHoursEnemies => 'Enemies';
+
+  @override
+  String get afterHoursObstacles => 'Obstacles';
+
+  @override
+  String get afterHoursPowerups => 'Powerups';
+
+  @override
+  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+
+  @override
+  String get afterHoursCastPointsLine => 'Po 25 taškus.';
+
+  @override
+  String get afterHoursCastLagBat => 'Lag Bat';
+
+  @override
+  String get afterHoursCastLagBatLine =>
+      'Swoops in at head height. Slide under it.';
+
+  @override
+  String get afterHoursCastGremlin => 'Static Gremlin';
+
+  @override
+  String get afterHoursCastGremlinLine =>
+      'Hops along the floor or the ceiling toward you. Jump it.';
+
+  @override
+  String get afterHoursCastCable => 'Cable Coil';
+
+  @override
+  String get afterHoursCastCableLine =>
+      'Low on the floor or the ceiling. Jump it.';
+
+  @override
+  String get afterHoursCastBanner => 'Buffering Banner';
+
+  @override
+  String get afterHoursCastBannerLine =>
+      'Slide under the sign. Its pole is a wall on the other side.';
+
+  @override
+  String get afterHoursCastSkipIntro => 'Skip Intro';
+
+  @override
+  String get afterHoursCastSkipIntroLine =>
+      'Three seconds of dash that smashes anything.';
+
+  @override
+  String get afterHoursCastPopcorn => 'Popcorn';
+
+  @override
+  String get afterHoursCastRollingReel => 'Loose Reel';
+
+  @override
+  String get afterHoursCastRollingReelLine =>
+      'Rolls down your lane faster than you run. Jump it.';
+
+  @override
+  String get afterHoursCastUsher => 'Usher';
+
+  @override
+  String get afterHoursCastUsherLine =>
+      'Walks toward you and changes lanes once.';
+
+  @override
+  String get afterHoursCastVelvetRope => 'Velvet Rope';
+
+  @override
+  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+
+  @override
+  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+
+  @override
+  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+
+  @override
+  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+
+  @override
+  String get afterHoursCastMagnet => 'Magnet';
+
+  @override
+  String get afterHoursCastMagnetLine =>
+      'Pulls in tickets from every lane for eight seconds.';
+
+  @override
+  String get afterHoursCastTicket => 'Ticket';
+
+  @override
+  String get afterHoursCastBug => 'Interference Bug';
+
+  @override
+  String get afterHoursCastBugLine => 'Wanders at random.';
+
+  @override
+  String get afterHoursCastTangle => 'Tangle';
+
+  @override
+  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+
+  @override
+  String get afterHoursCastStatic => 'Statiškas';
+
+  @override
+  String get afterHoursCastStaticLine =>
+      'A dead cell. One appears every third signal.';
+
+  @override
+  String get afterHoursCastBrick => 'Power Brick';
+
+  @override
+  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+
+  @override
+  String get afterHoursCastGhost => 'Ghost';
+
+  @override
+  String get afterHoursCastGhostLine =>
+      'Five seconds of passing through everything but the edge.';
+
+  @override
+  String get afterHoursCastSnip => 'Snip';
+
+  @override
+  String get afterHoursCastSnipLine =>
+      'Cuts the cable in half for bonus points.';
+
+  @override
+  String get afterHoursCastSignal => 'Signal';
+
+  @override
+  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+
+  @override
+  String get afterHoursCastShelfCat => 'Shelf Cat';
+
+  @override
+  String get afterHoursCastShelfCatLine =>
+      'Bats a case as it comes in, so that one slides faster.';
+
+  @override
+  String get afterHoursCastBluCase => 'Blu-ray Case';
+
+  @override
+  String get afterHoursCastBluCaseLine =>
+      'A title from your library. The overhang gets trimmed off.';
+
+  @override
+  String get afterHoursCastSteelbook => 'Steelbook';
+
+  @override
+  String get afterHoursCastSteelbookLine =>
+      'Every tenth case. Slides much faster.';
+
+  @override
+  String get afterHoursCastPerfect => 'Perfect Drop';
+
+  @override
+  String get afterHoursCastPerfectLine =>
+      'Land it dead on and the stack grows a little wider.';
+
+  @override
+  String get afterHoursCastBoxSet => 'Box Set';
+
+  @override
+  String get afterHoursCastBoxSetLine =>
+      'Three perfect drops in a row grow it a lot wider.';
+
+  @override
+  String get afterHoursCastDeadPixel => 'Dead Pixel';
+
+  @override
+  String get afterHoursCastDeadPixelLine =>
+      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+
+  @override
+  String get afterHoursCastMacroblock => 'Macroblock';
+
+  @override
+  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+
+  @override
+  String get afterHoursCastKeyframe => 'Keyframe';
+
+  @override
+  String get afterHoursCastKeyframeLine =>
+      'Takes three hits and drops a powerup.';
+
+  @override
+  String get afterHoursCastHdrLine =>
+      'A scrubber twice as wide for eight seconds.';
+
+  @override
+  String get afterHoursCastBufferNet => 'Buffer';
+
+  @override
+  String get afterHoursCastBufferNetLine =>
+      'A net under the scrubber that saves one miss.';
+
+  @override
+  String get afterHoursBufferRunCardTouch =>
+      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+
+  @override
+  String get afterHoursPixelPurgeCardRemote =>
+      'Left and Right slide the scrubber.';
+
+  @override
+  String get remoteMediaNotificationTitle => 'Remote playback notification';
+
+  @override
+  String get remoteMediaNotificationSubtitle =>
+      'Show system media controls when watching on another device';
+
+  @override
+  String get remoteActivityWatching => 'Watching on Moonfin';
+
+  @override
+  String get remoteActivityListening => 'Listening on Moonfin';
+
+  @override
+  String get clickpadSeeking => 'Leisti prasukimą spaudžiant jutiklinį skydelį';
+
+  @override
+  String get clickpadSeekingDescription =>
+      'Kada kairysis ir dešinysis jutiklinio skydelio braukimai prasuka vaizdą. Kitu atveju pirmasis paspaudimas atveria valdiklius.';
+
+  @override
+  String get clickpadSeekingControlsVisible => 'Kai valdikliai rodomi';
+
+  @override
+  String get clickpadSeekingPausedOnly => 'Tik kai pristabdyta';
+
+  @override
+  String get topNavbarStyle => 'Viršutinės juostos stilius';
+
+  @override
+  String get topNavbarStyleClassic => 'Classic';
+
+  @override
+  String get topNavbarStyleTabline => 'Tabline';
+
+  @override
+  String get topNavbarStyleAtlas => 'Atlas';
+
+  @override
+  String get topNavbarStyleClassicHint => 'Standartinė juosta';
+
+  @override
+  String get topNavbarStyleTablineHint =>
+      'Teksto skirtukai su pabraukimu, be kapsulės formos paryškinimo';
+
+  @override
+  String get topNavbarStyleAtlasHint =>
+      'Skirtukai atidaro skydelį su nuorodomis ir paveikslėliais';
+
+  @override
+  String get sidebarStyle => 'Šoninės juostos stilius';
+
+  @override
+  String get sidebarStyleClassic => 'Classic';
+
+  @override
+  String get sidebarStyleReel => 'Reel';
+
+  @override
+  String get sidebarStyleMosaic => 'Mosaic';
+
+  @override
+  String get sidebarStyleClassicHint => 'Standartinė šoninė juosta';
+
+  @override
+  String get sidebarStyleReelHint => 'Ratas, besisukantis per meniu';
+
+  @override
+  String get sidebarStyleMosaicHint =>
+      'Skydelis iš plytelių su bibliotekų paveikslėliais';
+
+  @override
+  String navContinueIn(String section) {
+    return 'Continue in $section';
+  }
+
+  @override
+  String navFeatured(String title) {
+    return 'Featured: $title';
+  }
+
+  @override
+  String get navOpenMenu => 'Open menu';
+
+  @override
+  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+
+  @override
+  String siloSectionBecauseYouEnjoy(String genres) {
+    return 'Because you enjoy $genres';
+  }
+
+  @override
+  String get siloSectionBecauseYouWatched => 'Because You Watched';
+
+  @override
+  String siloSectionBecauseYouWatchedTitle(String title) {
+    return 'Because You Watched $title';
+  }
+
+  @override
+  String get siloSectionForYou => 'For You';
+
+  @override
+  String get siloSectionHiddenGems => 'Hidden Gems';
+
+  @override
+  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+
+  @override
+  String get siloSectionNextInYourSeries => 'Kitas jūsų serialuose';
+
+  @override
+  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+
+  @override
+  String get siloSectionPopularOnServer => 'Popular on This Server';
+
+  @override
+  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+
+  @override
+  String get siloSectionRandomPicks => 'Random Picks';
+
+  @override
+  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+
+  @override
+  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+
+  @override
+  String siloSectionRecentlyAddedIn(String library) {
+    return 'Recently Added in $library';
+  }
+
+  @override
+  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+
+  @override
+  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+
+  @override
+  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+
+  @override
+  String get siloSectionRecentlyReleasedAudiobooks =>
+      'Recently Released Audiobooks';
+
+  @override
+  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+
+  @override
+  String siloSectionRecentlyReleasedEpisodesIn(String library) {
+    return 'Neseniai išleisti epizodai bibliotekoje „$library“';
+  }
+
+  @override
+  String siloSectionRecentlyReleasedIn(String library) {
+    return 'Recently Released in $library';
+  }
+
+  @override
+  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+
+  @override
+  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+
+  @override
+  String get siloSectionRecommendedForYou => 'Recommended for You';
+
+  @override
+  String get siloSectionReturningShows => 'Returning Shows';
+
+  @override
+  String get siloSectionSeasonalChristmasClassics => 'Kalėdinė klasika';
+
+  @override
+  String get siloSectionSeasonalChristmasComedies => 'Kalėdinės komedijos';
+
+  @override
+  String get siloSectionSeasonalChristmasFamily => 'Kalėdos šeimai';
+
+  @override
+  String get siloSectionSeasonalChristmasFavorites => 'Kalėdų mėgstami';
+
+  @override
+  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+
+  @override
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Kalėdinės romantinės komedijos';
+
+  @override
+  String get siloSectionSeasonalEasterFaith => 'Velykų istorijos';
+
+  @override
+  String get siloSectionSeasonalEasterFamily => 'Velykiniai filmai';
+
+  @override
+  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Šeimos mėgstami';
+
+  @override
+  String get siloSectionSeasonalFamilyMovieNight => 'Šeimos filmų vakaras';
+
+  @override
+  String get siloSectionSeasonalHalloweenAnimated => 'Animuotas Helovinas';
+
+  @override
+  String get siloSectionSeasonalHalloweenFamily => 'Helovinas šeimai';
+
+  @override
+  String get siloSectionSeasonalHalloweenFavorites => 'Helovyno mėgstami';
+
+  @override
+  String get siloSectionSeasonalHalloweenHorror => 'Helovino siaubas';
+
+  @override
+  String get siloSectionSeasonalHalloweenTv => 'Helovino TV';
+
+  @override
+  String get siloSectionSeasonalNewYearFavorites => 'Naujųjų metų filmai';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningCartoons =>
+      'Šeštadienio ryto animaciniai filmukai';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningModern =>
+      'Šeštadienio rytą mėgstami';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningNineties =>
+      '90-ųjų šeštadienio rytai';
+
+  @override
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Airijos kinas';
+
+  @override
+  String get siloSectionSeasonalStPatricksIrishTv => 'Airijos TV';
+
+  @override
+  String get siloSectionSeasonalSummerBlockbusters => 'Vasaros kino hitai';
+
+  @override
+  String get siloSectionSeasonalSummerClassicSummer =>
+      'Klasikiniai vasaros filmai';
+
+  @override
+  String get siloSectionSeasonalSummerNostalgia => 'Vasaros nostalgija';
+
+  @override
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Padėkos dienos filmai';
+
+  @override
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Geros nuotaikos mėgstami';
+
+  @override
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Šv. Valentino dienos mėgstami';
+
+  @override
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Klasikinės meilės istorijos';
+
+  @override
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantinės dramos';
+
+  @override
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Valentino dienos romantinės komedijos';
+
+  @override
+  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+
+  @override
+  String siloSectionTopGenre(String genre) {
+    return 'Top $genre';
+  }
+
+  @override
+  String get siloSectionTopPicksToday => 'Top Picks Today';
+
+  @override
+  String get siloSectionTopRated => 'Top Rated';
+
+  @override
+  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+
+  @override
+  String get siloSectionTopRatedTv => 'Top Rated TV';
+
+  @override
+  String get siloSectionTrendingOnServer => 'Trending on Server';
+
+  @override
+  String get siloSectionTrendingThisWeek => 'Trending This Week';
+
+  @override
+  String get recordingsScopeMine => 'Mine';
+
+  @override
+  String get recordingsScopeEveryone => 'Everyone';
+
+  @override
+  String get myRecordings => 'Mano įrašai';
+
+  @override
+  String get myRecordingsEmpty => 'Čia bus rodomi jūsų suplanuoti įrašai.';
+
+  @override
+  String get addToMyRecordings => 'Pridėti prie „Mano įrašai“';
+
+  @override
+  String get addedToMyRecordings => 'Pridėta prie „Mano įrašai“';
+
+  @override
+  String get addSeriesToMyRecordings => 'Pridėti serialą prie „Mano įrašai“';
+
+  @override
+  String ownerRecordingOne(String name) {
+    return '$name is recording this';
+  }
+
+  @override
+  String ownerRecordingTwo(String first, String second) {
+    return '$first and $second are recording this';
+  }
+
+  @override
+  String ownerRecordingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Šį įrašą įrašinėja dar $count naudotojų',
+      few: 'Šį įrašą įrašinėja dar $count naudotojai',
+      one: 'Šį įrašą įrašinėja dar $count naudotojas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownerWaitingOne(String name) {
+    return '$name is also waiting for this';
+  }
+
+  @override
+  String ownerWaitingTwo(String first, String second) {
+    return '$first and $second are also waiting for this';
+  }
+
+  @override
+  String ownerWaitingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Šito taip pat laukia dar $count naudotojų',
+      few: 'Šito taip pat laukia dar $count naudotojai',
+      one: 'Šito taip pat laukia dar $count naudotojas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedCancelOne(String name) {
+    return 'Dar $name taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.';
+  }
+
+  @override
+  String sharedCancelTwo(String first, String second) {
+    return 'Dar $first ir $second taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.';
+  }
+
+  @override
+  String sharedCancelMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dar $count naudotojų taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.',
+      few:
+          'Dar $count naudotojai taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.',
+      one:
+          'Dar $count naudotojas taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedDeleteOne(String name) {
+    return 'Dar $name taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalinta visiems.';
+  }
+
+  @override
+  String sharedDeleteTwo(String first, String second) {
+    return 'Dar $first ir $second taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.';
+  }
+
+  @override
+  String sharedDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dar $count naudotojų taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.',
+      few:
+          'Dar $count naudotojai taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.',
+      one:
+          'Dar $count naudotojas taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedKeep => 'Laikyti';
+
+  @override
+  String get sharedCancelForEveryone => 'Cancel for Everyone';
+
+  @override
+  String get sharedDeleteForEveryone => 'Delete for Everyone';
+
+  @override
+  String get sharedSeriesChange =>
+      'Šį serialą įrašo ir kiti naudotojai. Pakeitimai taikomi visiems.';
+
+  @override
+  String get sharedKeepAsIs => 'Keep As Is';
+
+  @override
+  String get sharedChangeForEveryone => 'Change for Everyone';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => 'Išjungta';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
+
+  @override
+  String get readerLayoutSingle => 'Single';
+
+  @override
+  String get readerLayoutTwoPage => 'Two-page';
+
+  @override
+  String get readerLayoutVertical => 'Vertikali';
+
+  @override
+  String get readerRightToLeft => 'Right to left (manga)';
+
+  @override
+  String get readerLeftToRight => 'Left to right';
+
+  @override
+  String get readerThumbnails => 'Thumbnails';
+
+  @override
+  String get readerHighlight => 'Highlight';
+
+  @override
+  String get readerHighlightSaved => 'Highlight saved';
+
+  @override
+  String get readerTextSelected => 'Text selected';
+
+  @override
+  String get readerSearchInDocument => 'Search in document';
+
+  @override
+  String get readerContents => 'Turinys';
+
+  @override
+  String get readerHighlights => 'Highlights';
+
+  @override
+  String get readerNoHighlights => 'No highlights yet';
+
+  @override
+  String get readerSettings => 'Reading settings';
+
+  @override
+  String get readerThemeOriginal => 'Originalus';
+
+  @override
+  String get readerThemePaper => 'Popierius';
+
+  @override
+  String get readerThemeQuiet => 'Tyla';
+
+  @override
+  String get readerThemeCalm => 'Rami';
+
+  @override
+  String get readerThemeNight => 'Naktis';
+
+  @override
+  String get readerFontSystem => 'System';
+
+  @override
+  String get readerFontSerif => 'Serif';
+
+  @override
+  String get readerFontSans => 'Sans';
+
+  @override
+  String get readerFontMono => 'Mono';
+
+  @override
+  String get readerJustify => 'Justify';
+
+  @override
+  String get readerBold => 'Paryškintas';
+
+  @override
+  String get readerScroll => 'Scroll';
+
+  @override
+  String get readerInvertColors => 'Invert colors';
+
+  @override
+  String get readerMarkRead => 'Mark read';
+
+  @override
+  String get readerReload => 'Reload';
+
+  @override
+  String get readerFontBook => 'Knyga';
+
+  @override
+  String get readerLinkFailed => 'Couldn\'t open this link';
+
+  @override
+  String get readerFitPage => 'Fit page';
+
+  @override
+  String get readerFitWidth => 'Fit width';
+
+  @override
+  String get readerFitHeight => 'Fit height';
+
+  @override
+  String get readerZoom => 'Zoom';
+
+  @override
+  String get readerReadNextIssue => 'Read next issue';
+
+  @override
+  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+
+  @override
+  String get shufflePickBadge => 'HELP ME PICK';
+
+  @override
+  String shufflePickProgress(int current, int total) {
+    return 'Klausimas $current iš $total';
+  }
+
+  @override
+  String shufflePickProgressShort(int current, int total) {
+    return '$current iš $total';
+  }
+
+  @override
+  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+
+  @override
+  String get shufflePickChange => 'Change';
+
+  @override
+  String shufflePickQuestionCaption(int number) {
+    return 'QUESTION $number';
+  }
+
+  @override
+  String get shufflePickTypeTitle => 'Filmas ar serialas?';
+
+  @override
+  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+
+  @override
+  String get shufflePickMovie => 'Filmas';
+
+  @override
+  String get shufflePickShow => 'A show';
+
+  @override
+  String get shufflePickEither => 'Either';
+
+  @override
+  String get shufflePickAnythingGoes => 'Anything goes';
+
+  @override
+  String get shufflePickMovieOrShow => 'Filmas ar serialas';
+
+  @override
+  String shufflePickMovieCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString filmų',
+      few: '$countString filmai',
+      one: '$countString filmas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shufflePickShowCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString serialų',
+      few: '$countString serialai',
+      one: '$countString serialas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shufflePickTitleCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pavadinimų',
+      few: '$countString pavadinimai',
+      one: '$countString pavadinimas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickLibraryTitle => 'Which library?';
+
+  @override
+  String get shufflePickLibrarySubMovies =>
+      'Only libraries with movies are listed.';
+
+  @override
+  String get shufflePickLibrarySubShows =>
+      'Only libraries with shows are listed.';
+
+  @override
+  String get shufflePickLibrarySubBoth =>
+      'Only libraries with movies or shows are listed.';
+
+  @override
+  String get shufflePickAllLibraries => 'Visos bibliotekos';
+
+  @override
+  String get shufflePickGenreTitle => 'Any genre in mind?';
+
+  @override
+  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+
+  @override
+  String get shufflePickAnyGenre => 'Bet koks žanras';
+
+  @override
+  String get shufflePickTimeTitle => 'How much time do you have?';
+
+  @override
+  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+
+  @override
+  String get shufflePickTimeShort => 'Under 90 minutes';
+
+  @override
+  String get shufflePickTimeShortHint => 'Something quick';
+
+  @override
+  String get shufflePickTimeNormal => 'Apie 2 valandas';
+
+  @override
+  String get shufflePickTimeNormalHint => 'Įprasta filmų naktis';
+
+  @override
+  String get shufflePickTimeLong => 'An epic';
+
+  @override
+  String get shufflePickTimeLongHint => 'Long ones welcome';
+
+  @override
+  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+
+  @override
+  String get shufflePickAnyLength => 'Any length';
+
+  @override
+  String get shufflePickSeenTitle => 'Seen it before?';
+
+  @override
+  String get shufflePickSeenSub =>
+      'Rinkitės naujus arba grįžkite prie seniai mėgstamo.';
+
+  @override
+  String get shufflePickSomethingNew => 'Kažkas naujo';
+
+  @override
+  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+
+  @override
+  String get shufflePickRewatch => 'A rewatch';
+
+  @override
+  String get shufflePickRewatchHint => 'Seniai mėgstamas';
+
+  @override
+  String get shufflePickSeenOrNot => 'Seen or not';
+
+  @override
+  String get shufflePickProgressTitle => 'Kažkas naujo ar žiūrėti toliau?';
+
+  @override
+  String get shufflePickProgressSub =>
+      'Pradėkite žiūrėti naują serialą arba tęskite anksčiau pradėtą.';
+
+  @override
+  String get shufflePickStartNew => 'Pradėti ką nors naujo';
+
+  @override
+  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+
+  @override
+  String get shufflePickKeepWatching => 'Keep watching';
+
+  @override
+  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+
+  @override
+  String get shufflePickNewOrStarted => 'Naujas arba pradėtas';
+
+  @override
+  String get shufflePickSurprise => 'Nustebink mane';
+
+  @override
+  String get shufflePickPicked => 'PICKED FOR YOU';
+
+  @override
+  String get shufflePickClosest => 'CLOSEST MATCH';
+
+  @override
+  String shufflePickRelaxed(int count, String answers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Nieko neatitiko visų atsakymų, todėl šis pasirinkimas neatsižvelgia į jūsų $answers atsakymų.',
+      few:
+          'Nieko neatitiko visų atsakymų, todėl šis pasirinkimas neatsižvelgia į jūsų $answers atsakymus.',
+      one:
+          'Nieko neatitiko visų atsakymų, todėl šis pasirinkimas neatsižvelgia į jūsų $answers atsakymą.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickRelaxSeen => 'seen it';
+
+  @override
+  String get shufflePickRelaxProgress => 'naujas arba pradėtas';
+
+  @override
+  String get shufflePickRelaxTime => 'time';
+
+  @override
+  String get shufflePickRelaxGenre => 'Žanras';
+
+  @override
+  String get shufflePickRelaxLibrary => 'library';
+
+  @override
+  String shufflePickAnd(String first, String second) {
+    return '$first ir $second';
+  }
+
+  @override
+  String get shufflePickMoreInfo => 'More info';
+
+  @override
+  String get shufflePickNotThisOne => 'Not this one';
+
+  @override
+  String get shufflePickShuffleAgain => 'Shuffle again';
+
+  @override
+  String get shufflePickStartOver => 'Start over';
+
+  @override
+  String shufflePickCount(int current, int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Pasirinkimas $current iš $totalString atitikmenų',
+      few: 'Pasirinkimas $current iš $totalString atitikmenų',
+      one: 'Pasirinkimas $current iš $totalString atitikmens',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickAlsoFits => 'ALSO FITS';
+
+  @override
+  String get shufflePickInProgress => 'Eigoje';
+
+  @override
+  String get shufflePickNothing => 'Nothing to pick from';
+
+  @override
+  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+
+  @override
+  String get subtitleSyncTitle => 'Sync to audio';
+
+  @override
+  String get subtitleSyncAction => 'Sinchronizuoti';
+
+  @override
+  String get subtitleSyncReset => 'Reset timing';
+
+  @override
+  String get subtitleSyncOriginalTiming => 'Original timing';
+
+  @override
+  String get subtitleSyncHint =>
+      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+
+  @override
+  String get subtitleSyncQueued => 'Waiting for the server';
+
+  @override
+  String get subtitleSyncAnalyzing => 'Listening to the audio';
+
+  @override
+  String get subtitleSyncMatching => 'Matching the subtitles';
+
+  @override
+  String get subtitleSyncAlreadySynced =>
+      'The subtitles already match the audio.';
+
+  @override
+  String get subtitleSyncNoMatch =>
+      'These subtitles don\'t match the audio. They\'re probably for another release.';
+
+  @override
+  String get subtitleSyncNoAudio =>
+      'The server can\'t read this video\'s audio.';
+
+  @override
+  String get subtitleSyncUnavailable =>
+      'The server can\'t sync subtitles right now. Try again later.';
+
+  @override
+  String get subtitleSyncChanged =>
+      'The subtitles changed while they were being synced. Try again.';
+
+  @override
+  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+
+  @override
+  String get subtitleSyncResetDone => 'Original timing restored.';
+
+  @override
+  String get subtitleSyncError =>
+      'Couldn\'t reach the server\'s subtitle sync.';
+
+  @override
+  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+
+  @override
+  String subtitleSyncSynced(String offset) {
+    return 'Synced ($offset)';
+  }
+
+  @override
+  String get subtitleSyncStillRunning =>
+      'Serveris vis dar sinchronizuojamas. Naujas sinchronizavimas pasimatys, kai subtitrai bus įkelti kitą kartą.';
+
+  @override
+  String get favoriteMoviesRow => 'Mėgstami filmai';
+
+  @override
+  String get favoriteSeriesRow => 'Mėgstami serialai';
+
+  @override
+  String get favoriteEpisodesRow => 'Mėgstami epizodai';
+
+  @override
+  String get favoritePeopleRow => 'Mėgstami asmenys';
+
+  @override
+  String get favoriteArtistsRow => 'Mėgstami atlikėjai';
+
+  @override
+  String get favoriteMusicVideosRow => 'Mėgstami muzikos vaizdo klipai';
+
+  @override
+  String get favoriteAlbumsRow => 'Mėgstami albumai';
+
+  @override
+  String get favoriteSongsRow => 'Mėgstamos dainos';
+
+  @override
+  String get imdbListsTitle => 'IMDb Lists';
+
+  @override
+  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+
+  @override
+  String get tmdbListsTitle => 'TMDB Lists';
+
+  @override
+  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+
+  @override
+  String get tmdbListsNeedsKey =>
+      'TMDB API key must be configured in Moonbase settings to use this feature.';
+
+  @override
+  String get seerrRowsTitle => 'Seerr Rows';
+
+  @override
+  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+
+  @override
+  String get customRowsTitle => 'Custom Rows';
+
+  @override
+  String get customRowsSubtitle =>
+      'ADVANCED: Configure customized home rows from a variety of sources.';
+
+  @override
+  String get mediaTypeBadgesTitle => 'Media type badges';
+
+  @override
+  String get mediaTypeBadgesSubtitle =>
+      'Show MOVIE / SERIES labels on external home-row cards';
+
+  @override
+  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+
+  @override
+  String get refreshCustomRowsSubtitle =>
+      'Force a full update of the custom row caches.';
+
+  @override
+  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+
+  @override
+  String get refreshCustomRowsProgressBody =>
+      'Refreshing your custom rows and updating their caches...';
+
+  @override
+  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+
+  @override
+  String refreshCustomRowsFailed(String detail) {
+    return 'Failed to refresh custom rows: $detail';
+  }
+
+  @override
+  String get rewatchRowTitle => 'Rewatch';
+
+  @override
+  String get displayRewatchRow => 'Display Rewatch Row';
+
+  @override
+  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+
+  @override
+  String get rewatchSortDescription =>
+      'Choose sorting method for completed items';
+
+  @override
+  String get rewatchSortRecentlyWatched => 'Recently Watched';
+
+  @override
+  String get rewatchSortRandom => 'Random';
+
+  @override
+  String get rewatchIncludeMovies => 'Include Movies';
+
+  @override
+  String get rewatchIncludeMoviesSubtitle =>
+      'Show watched movies in the rewatch row';
+
+  @override
+  String get rewatchIncludeShows => 'Include Shows';
+
+  @override
+  String get rewatchIncludeShowsSubtitle =>
+      'Show watched TV shows in the rewatch row';
+
+  @override
+  String get rewatchIncludeCollections => 'Include Collections';
+
+  @override
+  String get rewatchIncludeCollectionsSubtitle =>
+      'Show watched collections in the rewatch row';
+
+  @override
+  String get homeRowKindCollections => 'Collections row';
+
+  @override
+  String homeRowKindCollectionsFrom(String server) {
+    return 'Collections row from $server';
+  }
+
+  @override
+  String get homeRowKindGenres => 'Genres row';
+
+  @override
+  String get homeRowKindPlaylists => 'Playlists row';
+
+  @override
+  String get homeRowKindAudio => 'Audio row';
+
+  @override
+  String get stillWatchingPromptDescription =>
+      'Prompt to Continue Watching after X consecutive episodes.';
+
+  @override
+  String get audioRedetectTitle => 'Re-detect & apply recommended';
+
+  @override
+  String get audioRedetectSubtitle =>
+      'Re-run audio detection and reset to the recommended settings.';
 }

@@ -5,7 +5,10 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../util/focus/dpad_keys.dart';
 import '../../util/idiom/glass_capability.dart';
+import '../../util/platform_detection.dart';
+import '../theme/focus_foreground.dart';
 import 'focus/glass_focus_halo.dart';
+import 'scroll_edge_arrows.dart';
 
 /// Release velocity, in track widths per second, beyond which the pill flicks
 /// to the next segment even if it hasn't crossed the halfway point.
@@ -56,9 +59,18 @@ class SlidingPillTabs extends StatefulWidget {
   /// Right D-pad from the last segment, to a control beside the strip.
   final VoidCallback? onExitRight;
 
+  /// Select or a tap on the segment that's already selected. Without it,
+  /// Select goes on to whatever holds the strip.
+  final VoidCallback? onSelectCurrent;
+
   /// Where the strip sits once it has hugged its content. Search lines it up
   /// under the field on the left, a panel centres it over its list.
   final Alignment alignment;
+
+  /// Whether only a flat color sits behind the strip. Glass has nothing to
+  /// blur there, so a TV draws its veil alone, which looks the same and saves a
+  /// blur on every frame. Apple TV is fast enough to keep the real glass.
+  final bool overFlatColor;
 
   const SlidingPillTabs({
     super.key,
@@ -69,7 +81,9 @@ class SlidingPillTabs extends StatefulWidget {
     this.onVerticalNavigation,
     this.onExitLeft,
     this.onExitRight,
+    this.onSelectCurrent,
     this.alignment = Alignment.centerLeft,
+    this.overFlatColor = false,
   });
 
   @override
@@ -85,6 +99,7 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
   List<GlobalKey> _segmentKeys = const [];
   List<double> _widths = const [];
   bool _focused = false;
+  final _scroll = ScrollController();
 
   /// Where the pill rests. Follows selectedIndex, but a drag release moves it
   /// first so the pill lands on the segment the finger chose instead of
@@ -125,6 +140,7 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
   @override
   void dispose() {
     _ownedNode?.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -149,7 +165,11 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       widths.add(box.size.width);
     }
     if (widths.isEmpty || listEquals(widths, _widths)) return;
+    final first = _widths.isEmpty;
     setState(() => _widths = widths);
+    // The first measurement rebuilds the strip around a new scroll view, so a
+    // segment picked from the start is only brought into view after it.
+    if (first && widget.selectedIndex > 0) _revealSelected();
   }
 
   void _scheduleEnsureVisible() {
@@ -166,6 +186,16 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
     });
   }
 
+  /// Scrolls the strip, and only the strip, to the selected segment.
+  void _revealSelected() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _selectedKey?.currentContext;
+      final object = ctx?.findRenderObject();
+      if (!mounted || ctx == null || object == null) return;
+      Scrollable.maybeOf(ctx)?.position.ensureVisible(object, alignment: 0.5);
+    });
+  }
+
   GlobalKey? get _selectedKey {
     final i = widget.selectedIndex;
     return (i >= 0 && i < _segmentKeys.length) ? _segmentKeys[i] : null;
@@ -173,19 +203,24 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
 
   double get _trackWidth => _widths.fold<double>(0, (sum, w) => sum + w);
 
+  bool get _isRtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// The segments are laid out from the reading direction's start, so right
+  /// to left the first one is at the right end of the track.
   double _leftOf(int index) {
-    var left = 0.0;
-    for (var i = 0; i < index && i < _widths.length; i++) {
-      left += _widths[i];
+    var before = 0.0;
+    for (var i = 0; i < index; i++) {
+      before += _widths[i];
     }
-    return left;
+    return _isRtl ? _trackWidth - before - _widths[index] : before;
   }
 
   int _indexAt(double x) {
-    var right = 0.0;
+    final fromStart = _isRtl ? _trackWidth - x : x;
+    var end = 0.0;
     for (var i = 0; i < _widths.length; i++) {
-      right += _widths[i];
-      if (x < right) return i;
+      end += _widths[i];
+      if (fromStart < end) return i;
     }
     return _widths.length - 1;
   }
@@ -214,9 +249,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       target = _indexAt(projected);
       // A flick always moves at least one segment in its direction.
       final last = _widths.length - 1;
-      if (velocity > 0 && target <= current) {
+      final towardsNext = (velocity > 0) != _isRtl;
+      if (towardsNext && target <= current) {
         target = (current + 1).clamp(0, last);
-      } else if (velocity < 0 && target >= current) {
+      } else if (!towardsNext && target >= current) {
         target = (current - 1).clamp(0, last);
       }
     }
@@ -243,8 +279,14 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
     }
     final key = event.logicalKey;
     final index = widget.selectedIndex;
+    if (isActivateKey(event)) {
+      final onSelectCurrent = widget.onSelectCurrent;
+      if (onSelectCurrent == null) return KeyEventResult.ignored;
+      onSelectCurrent();
+      return KeyEventResult.handled;
+    }
     if (key.isLeftKey || key.isRightKey) {
-      final isRtl = Directionality.of(context) == TextDirection.rtl;
+      final isRtl = _isRtl;
       final movesToNextIndex = key.isRightKey != isRtl;
       if (movesToNextIndex) {
         if (index < widget.labels.length - 1) {
@@ -329,13 +371,20 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
   @override
   Widget build(BuildContext context) {
     final glass = GlassCapability.glassLookActive;
-    final jelly = glass && GlassSettings.usePackageRenderer;
+    final veilOnly =
+        glass &&
+        widget.overFlatColor &&
+        GlassSettings.blursBackdrop &&
+        PlatformDetection.isTV &&
+        !PlatformDetection.isAppleTV;
+    final jelly = glass && GlassSettings.usePackageRenderer && !veilOnly;
     final onSurface = AppColorScheme.onSurface;
-    final accent = AppColorScheme.accent;
     final selectedIndex = widget.selectedIndex;
 
-    final thumbColor = glass ? onSurface.withValues(alpha: 0.22) : accent;
-    final selectedTextColor = glass ? onSurface : AppColorScheme.onAccent;
+    final thumbColor = glass
+        ? onSurface.withValues(alpha: 0.22)
+        : AppColorScheme.buttonActive;
+    final selectedTextColor = glass ? onSurface : inkOnButtonActive();
 
     // The thumb only renders once segments are measured, so its first frame is
     // already at the right geometry. Later selection changes animate from
@@ -349,7 +398,14 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
           GestureDetector(
             key: _segmentKeys[i],
             behavior: HitTestBehavior.opaque,
-            onTap: () => widget.onChanged(i),
+            onTap: () {
+              final onSelectCurrent = widget.onSelectCurrent;
+              if (i == widget.selectedIndex && onSelectCurrent != null) {
+                onSelectCurrent();
+              } else {
+                widget.onChanged(i);
+              }
+            },
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 15,
@@ -422,16 +478,20 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
               );
             }
           } else {
+            // With focus the pill grows into the pane's padding, so it fills
+            // the ring painted around the pane rather than sitting inside it.
+            final swell = _focused ? _kPanePadding : 0.0;
             stack = Stack(
+              clipBehavior: Clip.none,
               children: [
                 if (hasThumb)
                   AnimatedPositioned(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
-                    top: 0,
-                    bottom: 0,
-                    left: _leftOf(_restIndex),
-                    width: _widths[_restIndex],
+                    top: -swell,
+                    bottom: -swell,
+                    left: _leftOf(_restIndex) - swell,
+                    width: _widths[_restIndex] + swell * 2,
                     child: Container(
                       decoration: BoxDecoration(
                         color: thumbColor,
@@ -451,20 +511,27 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
           }
 
           final pane = glassPane(
-            tier: glass ? GlassSettings.tier : GlassTier.solid,
-            fallbackColor: onSurface.withValues(alpha: 0.08),
+            tier: glass && !veilOnly ? GlassSettings.tier : GlassTier.solid,
+            fallbackColor: veilOnly
+                ? GlassRecipe.veil
+                : onSurface.withValues(alpha: 0.08),
             cornerRadius: 999,
             sigma: 12,
             context: context,
             padding: const EdgeInsets.all(_kPanePadding),
             child: SizedBox(
               height: _kSegmentHeight,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                // Only clip when there is something scrolled out of view to
-                // clip. Otherwise it would cut the swell off at the segments.
-                clipBehavior: fits ? Clip.none : Clip.hardEdge,
-                child: stack,
+              child: ScrollEdgeArrows(
+                controller: _scroll,
+                size: _kSegmentHeight,
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  // Only clip when there is something scrolled out of view to
+                  // clip. Otherwise it would cut the swell off at the segments.
+                  clipBehavior: fits ? Clip.none : Clip.hardEdge,
+                  child: stack,
+                ),
               ),
             ),
           );

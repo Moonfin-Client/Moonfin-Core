@@ -1,5 +1,7 @@
+import '../data/models/aggregated_item.dart';
 import '../data/repositories/seerr_repository.dart';
 import '../data/services/seerr/seerr_api_models.dart';
+import '../preference/user_preferences.dart';
 
 /// A person's combined credits from Seerr, split the way the detail screens
 /// show them.
@@ -12,8 +14,9 @@ typedef SeerrPersonCredits = ({
 const _excludedJobs = {'thanks', 'special thanks'};
 
 /// Fetches [personId]'s combined credits, keeping only entries with artwork
-/// and dropping courtesy crew jobs. Every detail style shows the same list,
-/// so they all come through here.
+/// and dropping blocklisted titles and courtesy crew jobs. A library title
+/// without a poster stays, since Silo's credits are library titles. Every
+/// detail style shows the same list, so they all come through here.
 Future<SeerrPersonCredits> loadSeerrPersonCredits(
   SeerrRepository repo,
   int personId,
@@ -21,15 +24,15 @@ Future<SeerrPersonCredits> loadSeerrPersonCredits(
   final credits = await repo.getPersonCombinedCredits(personId);
   int byTitle(SeerrDiscoverItem a, SeerrDiscoverItem b) =>
       a.displayTitle.compareTo(b.displayTitle);
+  bool shows(SeerrDiscoverItem i) =>
+      (i.posterPath != null || i.mediaInfo?.jellyfinMediaId != null) &&
+      !i.isBlacklisted;
   return (
-    cast: credits.cast.where((i) => i.posterPath != null).toList()
-      ..sort(byTitle),
+    cast: credits.cast.where(shows).toList()..sort(byTitle),
     crew:
         credits.crew
             .where(
-              (i) =>
-                  i.posterPath != null &&
-                  !_excludedJobs.contains(i.job?.toLowerCase()),
+              (i) => shows(i) && !_excludedJobs.contains(i.job?.toLowerCase()),
             )
             .toList()
           ..sort(byTitle),
@@ -43,9 +46,10 @@ List<SeerrDiscoverItem> groupSeerrCredits(
   List<SeerrDiscoverItem> list, {
   required bool isCrew,
 }) {
-  final grouped = <int, List<SeerrDiscoverItem>>{};
+  final grouped = <String, List<SeerrDiscoverItem>>{};
   for (final item in list) {
-    grouped.putIfAbsent(item.id, () => []).add(item);
+    final key = '${item.mediaType ?? ''}:${item.id}';
+    grouped.putIfAbsent(key, () => []).add(item);
   }
 
   return [
@@ -128,8 +132,65 @@ List<SeerrDiscoverItem> sortSeerrCredits(
     if (dateB == null) return -1;
 
     final comparison = dateA.compareTo(dateB);
+    if (comparison != 0) {
+      return ascending ? comparison : -comparison;
+    }
 
-    return ascending ? comparison : -comparison;
+    final titleComparison = byTitle(a, b);
+    return ascending ? titleComparison : -titleComparison;
+  });
+
+  return sorted;
+}
+
+/// [list] in the viewer's person page order, with repeats of a title folded
+/// into one when they asked for that.
+List<SeerrDiscoverItem> arrangeSeerrCredits(
+  List<SeerrDiscoverItem> list,
+  UserPreferences prefs, {
+  required bool isCrew,
+}) => sortSeerrCredits(
+  prefs.get(UserPreferences.personPageGroupItems)
+      ? groupSeerrCredits(list, isCrew: isCrew)
+      : list,
+  prefs.get(UserPreferences.personPageSortOption),
+);
+
+/// Orders a person's Jellyfin filmography items by the person page sort preference.
+/// Items with no date at all sink to the bottom whichever way the dates run.
+List<AggregatedItem> sortJellyfinFilmography(
+  List<AggregatedItem> items,
+  String sortOption,
+) {
+  final sorted = List<AggregatedItem>.from(items);
+  if (sortOption == 'alphabetical') {
+    return sorted..sort(
+      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+    );
+  }
+
+  final ascending = sortOption == 'releaseDateAsc';
+  sorted.sort((a, b) {
+    final dateA =
+        a.premiereDate ??
+        (a.productionYear != null ? DateTime(a.productionYear!) : null);
+    final dateB =
+        b.premiereDate ??
+        (b.productionYear != null ? DateTime(b.productionYear!) : null);
+
+    if (dateA == null && dateB == null) {
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    }
+    if (dateA == null) return 1;
+    if (dateB == null) return -1;
+
+    final comparison = dateA.compareTo(dateB);
+    if (comparison != 0) {
+      return ascending ? comparison : -comparison;
+    }
+
+    final nameComparison = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    return ascending ? nameComparison : -nameComparison;
   });
 
   return sorted;

@@ -9,7 +9,14 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/idiom/app_ui_idiom.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/trace.dart';
+import '../baked_gradient.dart';
 import 'preference_tiles.dart';
+import 'settings_preview_scope.dart';
+
+/// Content that lays itself out across the whole window rather than in the
+/// side panel, the way the settings live preview does.
+mixin FullScreenSettingsContent on Widget {}
 
 class SettingsPanel extends StatelessWidget {
   final Widget child;
@@ -26,6 +33,29 @@ class SettingsPanel extends StatelessWidget {
 
   static final isOpenNotifier = ValueNotifier<bool>(false);
 
+  /// Content with a navigator of its own registers here to take Back before
+  /// the panel pops its root. A handler returns true when it used the press.
+  static final backHandlers = <bool Function()>[];
+
+  static bool _hidesScreen = false;
+  static final _staleBehind = <Element>{};
+
+  /// Rebuilds the widget at [context] now, or once Settings closes when it
+  /// hides the screen behind it, so flipping a switch doesn't rebuild what
+  /// nobody can see.
+  static void rebuildWhenVisible(BuildContext context) {
+    final element = context as Element;
+    if (_hidesScreen) {
+      _staleBehind.add(element);
+    } else {
+      element.markNeedsBuild();
+    }
+  }
+
+  /// Whether [content] fills the window with a solid color. A phone's doesn't.
+  static bool _coversWindow(Widget content) =>
+      content is FullScreenSettingsContent && !PlatformDetection.useMobileUi;
+
   const SettingsPanel({
     super.key,
     required this.child,
@@ -41,6 +71,7 @@ class SettingsPanel extends StatelessWidget {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context);
     isOpenNotifier.value = true;
+    _hidesScreen = _coversWindow(content);
     final navigatorKey = GlobalKey();
     final future = showGeneralDialog<void>(
       context: context,
@@ -62,6 +93,10 @@ class SettingsPanel extends StatelessWidget {
       },
     );
     return future.whenComplete(() {
+      _hidesScreen = false;
+      _staleBehind
+        ..where((element) => element.mounted).forEach(rebuildWhenVisible)
+        ..clear();
       isOpenNotifier.value = false;
     });
   }
@@ -71,10 +106,11 @@ class SettingsPanel extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final appleTv = AppUiIdiomResolver.appleTvStyle;
     final isMobile = PlatformDetection.useMobileUi;
+    final fullScreen = child is FullScreenSettingsContent;
     // A wide panel takes the whole window when there isn't enough of it to
     // leave a useful strip of the app showing behind.
-    final fullWidth = isMobile || (wide && screenWidth < 720);
-    final panelWidth = PlatformDetection.isAppleTV
+    final fullWidth = isMobile || fullScreen || (wide && screenWidth < 720);
+    final panelWidth = PlatformDetection.isAppleTV && !fullScreen
         ? (screenWidth * 0.42).clamp(560.0, screenWidth)
         : fullWidth
         ? screenWidth
@@ -83,7 +119,8 @@ class SettingsPanel extends StatelessWidget {
         : (screenWidth - 16).clamp(320.0, 420.0);
     final panelCorner = fullWidth ? 0.0 : 16.0;
     final glass = AppColorScheme.isGlass;
-    final frostedForTv = appleTv && !glass;
+    final covers = _coversWindow(child);
+    final seeThrough = (glass || appleTv) && !covers;
     final surface = Theme.of(context).colorScheme.surface;
     final Widget body = SizedBox(
       width: panelWidth,
@@ -95,14 +132,30 @@ class SettingsPanel extends StatelessWidget {
       ),
     );
     Widget content;
-    if (glass) {
+    if (glass && covers) {
+      // Over a solid color the light along its top is all that shows of a glass
+      // pane, and the rest costs a TV most of a frame. The package's panes
+      // don't have that light.
+      content = GlassSettings.usePackageRenderer
+          ? body
+          : Stack(
+              children: [
+                body,
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: BakedGradient(gradient: GlassRecipe.topHighlight),
+                  ),
+                ),
+              ],
+            );
+    } else if (glass) {
       content = GlassSurface(
         cornerRadius: panelCorner,
         reinforced: true,
         fallbackColor: Colors.transparent,
         child: body,
       );
-    } else if (frostedForTv) {
+    } else if (seeThrough) {
       final sigma = GlassSettings.capSigma(32);
       final panel = DecoratedBox(
         decoration: BoxDecoration(
@@ -139,7 +192,7 @@ class SettingsPanel extends StatelessWidget {
     return Align(
       alignment: Alignment.centerRight,
       child: Material(
-        color: (glass || frostedForTv) ? Colors.transparent : surface,
+        color: seeThrough ? Colors.transparent : surface,
         borderRadius: BorderRadius.horizontal(
           left: Radius.circular(panelCorner),
         ),
@@ -177,6 +230,9 @@ class _SettingsNavigatorState extends State<_SettingsNavigator> {
     // An open TV keyboard owns back, so close it instead of popping the panel
     // out from underneath it.
     if (CustomTVTextField.closeTopKeyboard()) return;
+    for (final handler in SettingsPanel.backHandlers.reversed.toList()) {
+      if (handler()) return;
+    }
     final navigator = _navKey.currentState;
     if (navigator != null && navigator.canPop()) {
       navigator.pop();
@@ -223,12 +279,29 @@ class _SettingsNavigatorState extends State<_SettingsNavigator> {
 }
 
 extension SettingsPush on BuildContext {
-  Future<void> pushSettingsScreen(Widget screen, {FocusNode? returnFocus}) {
+  /// [previewPath] is the screen's place in Settings when it isn't the tile
+  /// that opened it, as with a search result. Pass [autofocus] false for a
+  /// screen that picks its own initial focus, so its first control (usually
+  /// the back arrow) isn't focused under a mouse.
+  Future<void> pushSettingsScreen(
+    Widget screen, {
+    FocusNode? returnFocus,
+    List<String>? previewPath,
+    bool autofocus = true,
+  }) {
     final focusToRestore = returnFocus ?? FocusManager.instance.primaryFocus;
+    final opener = SettingsPreviewScope.maybeOf(this)?.focused?.title ?? '';
+    final path =
+        previewPath ??
+        [...SettingsPreviewPath.of(this), if (opener.isNotEmpty) opener];
+    traceNextFrame('mf.settings.open');
     return Navigator.of(this)
         .push(
           PageRouteBuilder(
-            pageBuilder: (_, _, _) => _AutoFocusWrapper(child: screen),
+            pageBuilder: (_, _, _) => SettingsPreviewPath(
+              path: path,
+              child: autofocus ? _AutoFocusWrapper(child: screen) : screen,
+            ),
             transitionDuration: const Duration(milliseconds: 160),
             reverseTransitionDuration: const Duration(milliseconds: 130),
             transitionsBuilder: (context, anim, _, child) {

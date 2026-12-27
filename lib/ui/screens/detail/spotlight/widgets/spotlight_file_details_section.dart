@@ -96,6 +96,7 @@ class _SpotlightFileDetailsSectionState
       final effectiveAudio = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: widget.item.seriesId,
+        originalLanguage: widget.item.originalLanguage,
         selectedIndex: widget.vm.selectedAudioIndex,
         activePlaybackIndex:
             isPlayingThisItem ? manager?.audioStreamIndex : null,
@@ -112,6 +113,7 @@ class _SpotlightFileDetailsSectionState
 
       final parsed = await fetchDetailPlaybackInfo(
         itemId: widget.item.id,
+        serverId: widget.item.serverId,
         mediaSourceId: widget.mediaSource['Id']?.toString(),
         audioStreamIndex: widget.vm.selectedAudioIndex ?? effectiveAudio,
         subtitleStreamIndex:
@@ -185,6 +187,7 @@ class _SpotlightFileDetailsSectionState
     final activeAudioIndex = highlightedAudioIndex(
       audioStreams: audioStreams,
       seriesId: widget.item.seriesId,
+      originalLanguage: widget.item.originalLanguage,
       selectedIndex: widget.vm.selectedAudioIndex,
       activePlaybackIndex:
           isPlayingThisItem ? manager?.audioStreamIndex : null,
@@ -581,6 +584,7 @@ class _SpotlightFileDetailsSectionState
     final mediaSourceMap = <String, dynamic>{
       'Container': source.container ?? widget.mediaSource['Container'],
       'Bitrate': source.bitrate ?? widget.mediaSource['Bitrate'],
+      'TranscodingUrl': source.transcodingUrl,
       'MediaStreams': mediaStreams,
     };
 

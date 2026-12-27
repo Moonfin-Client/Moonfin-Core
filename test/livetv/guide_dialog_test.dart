@@ -5,6 +5,8 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -92,6 +94,16 @@ void main() {
   late _MockLiveTvApi liveTvApi;
   late List<Map<String, dynamic>> channels;
   late List<Map<String, dynamic>> programs;
+  late UserRepository users;
+
+  PrivateUser viewer({required bool canManageLiveTv}) => PrivateUser(
+    id: 'user',
+    name: 'Viewer',
+    serverId: 's1',
+    accessToken: 't',
+    lastUsed: DateTime(2026),
+    canManageLiveTv: canManageLiveTv,
+  );
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -100,6 +112,8 @@ void main() {
     await store.init();
     GetIt.instance.registerSingleton<PreferenceStore>(store);
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
+    users = UserRepository()..setCurrentUser(viewer(canManageLiveTv: true));
+    GetIt.instance.registerSingleton<UserRepository>(users);
 
     channels = <Map<String, dynamic>>[];
     programs = <Map<String, dynamic>>[];
@@ -126,6 +140,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer((_) async => <String, dynamic>{'Items': channels});
 
@@ -289,6 +304,40 @@ void main() {
     expect(_primaryFocusHasText(l10n.watch), isFalse);
   });
 
+  testWidgets('a user who may not manage recordings gets no record, series or '
+      'cancel action', (tester) async {
+    users.setCurrentUser(viewer(canManageLiveTv: false));
+    channels = [_channelRaw('cG', 'Channel G')];
+    programs = [
+      _programRaw(
+        channelId: 'cG',
+        start: _windowStart.subtract(const Duration(minutes: 30)),
+        end: _windowStart.add(const Duration(hours: 13)),
+        isSeries: true,
+        hasTimer: true,
+        hasSeriesTimer: true,
+      ),
+    ];
+
+    await pumpGuide(tester);
+    await openDialogOnRow0(tester);
+
+    expect(_alertDialog, findsOneWidget);
+    final l10n = AppLocalizations.of(tester.element(_alertDialog));
+    for (final label in [
+      l10n.record,
+      l10n.cancelRecordingAction,
+      l10n.recordSeries,
+      l10n.cancelSeriesRecording,
+      l10n.seriesRecordingSettings,
+      l10n.addToMyRecordings,
+      l10n.addSeriesToMyRecordings,
+    ]) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
+    expect(find.text(l10n.watch), findsOneWidget);
+  });
+
   testWidgets('a series rule that skips this showing says so and offers '
       'Series Settings', (tester) async {
     channels = [_channelRaw('cF', 'Channel F')];
@@ -389,7 +438,31 @@ void main() {
     );
   });
 
-  testWidgets('in miniPlayerMode centre-press tunes and no dialog appears', (
+  testWidgets('in miniPlayerMode a focused channel previews what it airs', (
+    tester,
+  ) async {
+    channels = [_channelRaw('cD', 'Channel D'), _channelRaw('cE', 'Channel E')];
+    programs = [
+      for (final id in ['cD', 'cE'])
+        {
+          ..._programRaw(
+            channelId: id,
+            start: _windowStart.subtract(const Duration(minutes: 30)),
+            end: _windowStart.add(const Duration(hours: 13)),
+          ),
+          'Overview': 'About $id',
+        },
+    ];
+
+    await pumpGuide(tester, miniPlayerMode: true);
+    _nodeLabelled(tester, 'GuideChannel:1').requestFocus();
+    await tester.pumpAndSettle();
+
+    expect(find.text('About cE'), findsOneWidget);
+    expect(find.text('About cD'), findsNothing);
+  });
+
+  testWidgets('in miniPlayerMode centre-press offers options, Watch tunes', (
     tester,
   ) async {
     channels = [_channelRaw('cD', 'Channel D')];
@@ -409,6 +482,10 @@ void main() {
     );
     await openDialogOnRow0(tester);
 
+    expect(_alertDialog, findsOneWidget);
+    expect(tunedChannelId, isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
     expect(_alertDialog, findsNothing);
     expect(tunedChannelId, 'cD');
   });

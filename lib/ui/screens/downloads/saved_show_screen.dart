@@ -48,14 +48,12 @@ class SavedShowScreen extends ConsumerStatefulWidget {
 class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
   int _season = 0;
   final _backFocusNode = FocusNode(debugLabel: 'SavedShowBack');
-  final _initialFocusNode = FocusNode(debugLabel: 'SavedShowInitialFocus');
   final _rowNodes = IndexedFocusNodes('SavedShowRow');
   final _seasonTabsFocusNode = FocusNode(debugLabel: 'SavedShowSeasonTabs');
 
   @override
   void dispose() {
     _backFocusNode.dispose();
-    _initialFocusNode.dispose();
     _rowNodes.dispose();
     _seasonTabsFocusNode.dispose();
     super.dispose();
@@ -92,12 +90,12 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final episodes = ref
-        .watch(downloadedEpisodesProvider(widget.seriesId))
-        .maybeWhen(
-          data: (value) => value,
-          orElse: () => const <DownloadedItem>[],
-        );
+    final saved = ref.watch(downloadedEpisodesProvider(widget.seriesId));
+    // The episodes are still being read, which is not the same as none left.
+    if (saved.isLoading && !saved.hasValue) {
+      return const Scaffold(backgroundColor: Colors.transparent);
+    }
+    final episodes = saved.valueOrNull ?? const <DownloadedItem>[];
     final seasons = _seasons(l10n, episodes);
 
     // Deleting the last episode from here empties the screen, so go back
@@ -118,37 +116,40 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
       (sum, item) => sum + item.fileSizeBytes,
     );
 
-    return RequestInitialFocus(
-      targetNode: PlatformDetection.isTV ? _initialFocusNode : null,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _header(l10n, episodes.length, totalBytes, current),
-              if (seasons.length > 1)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: SlidingPillTabs(
-                    labels: [for (final season in seasons) season.label],
-                    alignment: Alignment.center,
-                    selectedIndex: seasonIndex,
-                    onChanged: (index) => setState(() => _season = index),
-                    focusNode: _seasonTabsFocusNode,
-                    onVerticalNavigation: (isUp) {
-                      isUp
-                          ? _backFocusNode.requestFocus()
-                          : _rowNodes[0].requestFocus();
-                      return true;
-                    },
-                  ),
+    final screen = Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _header(l10n, episodes.length, totalBytes, current),
+            if (seasons.length > 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: SlidingPillTabs(
+                  labels: [for (final season in seasons) season.label],
+                  alignment: Alignment.center,
+                  selectedIndex: seasonIndex,
+                  onChanged: (index) => setState(() => _season = index),
+                  focusNode: _seasonTabsFocusNode,
+                  onVerticalNavigation: (isUp) {
+                    isUp
+                        ? _backFocusNode.requestFocus()
+                        : _rowNodes[0].requestFocus();
+                    return true;
+                  },
                 ),
-              Expanded(child: _episodeList(l10n, current, seasons.length > 1)),
-            ],
-          ),
+              ),
+            Expanded(child: _episodeList(l10n, current, seasons.length > 1)),
+          ],
         ),
       ),
     );
+
+    // A remote needs a starting point, so TV lands on the first episode. Off
+    // TV nothing starts focused, since a focused control looks stuck under a
+    // mouse.
+    if (!PlatformDetection.isTV) return screen;
+    return RequestInitialFocus(targetNode: _rowNodes[0], child: screen);
   }
 
   Widget _header(
@@ -212,11 +213,9 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
       final episode = season.episodes[index];
       return SavedMediaRow(
         key: ValueKey(episode.itemId),
-        rowFocusNode: index == 0 && PlatformDetection.isTV
-            ? _initialFocusNode
-            : _rowNodes[index],
+        rowFocusNode: _rowNodes[index],
         title: episode.name,
-        subtitle: savedMediaSubtitle(episode, insideShow: true),
+        subtitle: savedMediaSubtitle(l10n, episode, insideShow: true),
         sizeLabel: formatBytes(episode.fileSizeBytes),
         posterPath: episode.thumbPath ?? episode.posterPath,
         fallbackIcon: Icons.live_tv_outlined,
@@ -274,7 +273,7 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
             context,
             title: l10n.savedMediaDeleteDownload,
             message: [
-              ?episodeNumberLabel(episode),
+              ?episodeNumberLabel(l10n, episode),
               episode.name,
             ].join(' • '),
             itemIds: [episode.itemId],

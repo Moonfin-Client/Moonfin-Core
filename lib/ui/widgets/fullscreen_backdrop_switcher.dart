@@ -37,6 +37,11 @@ class _FullscreenBackdropSwitcherState extends State<FullscreenBackdropSwitcher>
   String? _incomingUrl;
   String? _pendingUrl;
 
+  // The incoming picture keeps its key when it settles, so it carries on
+  // instead of starting over.
+  var _currentKey = GlobalKey();
+  var _incomingKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -56,7 +61,9 @@ class _FullscreenBackdropSwitcherState extends State<FullscreenBackdropSwitcher>
 
       setState(() {
         _currentUrl = _incomingUrl;
+        _currentKey = _incomingKey;
         _incomingUrl = shouldContinue ? pending : null;
+        _incomingKey = GlobalKey();
         _pendingUrl = null;
       });
 
@@ -141,14 +148,14 @@ class _FullscreenBackdropSwitcherState extends State<FullscreenBackdropSwitcher>
       children: [
         if (_currentUrl != null)
           KeyedSubtree(
-            key: ValueKey(_currentUrl),
+            key: _currentKey,
             child: _buildImage(_currentUrl!),
           ),
         if (_incomingUrl != null)
           FadeTransition(
             opacity: _controller,
             child: KeyedSubtree(
-              key: ValueKey(_incomingUrl),
+              key: _incomingKey,
               child: _buildImage(_incomingUrl!),
             ),
           ),

@@ -92,6 +92,11 @@ class AppColors {
   static const Color grey800 = Color(0xFF424242);
   static const Color grey900 = Color(0xFF212121);
 
+  // Status pills. Fixed on purpose, so a status reads the same in every theme.
+  static const Color seriesContinuing = Color(0xFF008080);
+  static const Color seriesEnded = Color(0xFF708090);
+  static const Color seerrNotRequested = Color(0xFF808080);
+
   // Lime
   static const Color lime100 = Color(0xFFF0F4C3);
   static const Color lime200 = Color(0xFFE6EE9C);

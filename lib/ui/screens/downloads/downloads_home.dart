@@ -15,6 +15,7 @@ import '../../../util/platform_detection.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/local_search_field.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/sync_indicator.dart';
@@ -210,7 +211,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
       targetNode: PlatformDetection.isTV ? _initialFocusNode : null,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
+        body: ScrollGutterSafeArea(
           child: Column(
             children: [
               _header(l10n, catalog.items, storage),
@@ -376,7 +377,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
       title: group.title,
       subtitle: isShow
           ? savedShowSubtitle(l10n, group)
-          : savedMediaSubtitle(first),
+          : savedMediaSubtitle(l10n, first),
       sizeLabel: formatBytes(group.totalBytes),
       posterPath: isShow
           ? containerArtwork[group.seriesId] ?? first.posterPath
@@ -470,12 +471,14 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
   void _focusFirstRow() => _rowNodes[0].requestFocus();
 
   /// Pushes onto the panel's own navigator, which keeps the backdrop and hands
-  /// focus back to this row when the show screen pops.
+  /// focus back to this row when the show screen pops. The show screen focuses
+  /// its first episode on TV, and off TV nothing should start out focused.
   void _openShow(DownloadGroup group) {
     final seriesId = group.seriesId;
     if (seriesId == null) return;
     context.pushSettingsScreen(
       SavedShowScreen(seriesId: seriesId, title: group.title),
+      autofocus: false,
     );
   }
 
@@ -565,7 +568,9 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
   /// The earliest saved episode nobody has started, falling back to the first
   /// one so the action always does something.
   DownloadedItem _nextUnwatched(DownloadGroup group) => group.items.firstWhere(
-    (item) => item.playbackPositionTicks == 0,
+    (item) =>
+        item.playbackPositionTicks == 0 &&
+        (item.parsedMetadata['UserData'] as Map?)?['Played'] != true,
     orElse: () => group.first,
   );
 

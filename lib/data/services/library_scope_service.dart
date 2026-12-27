@@ -69,28 +69,46 @@ class LibraryScopeService {
   /// the server is still right because nothing is hidden.
   Future<List<String>?> visibleLibraryIds(List<String> includeItemTypes) async {
     try {
-      if ((await _views.getMyMediaExcludes()).isEmpty) return null;
-
-      final wanted = includeItemTypes
-          .map((type) => _libraryTypesByItemType[type])
-          .whereType<String>()
-          .toSet();
-      final permitted = await permittedLibraryIds();
-      final ids = <String>[];
-      for (final view in await _views.getUserViews()) {
-        final type = view.collectionType.toLowerCase();
-        if (view.id.isEmpty) continue;
-        if (permitted != null && !permitted.contains(view.id)) continue;
-        if (type.isEmpty || wanted.isEmpty || wanted.contains(type)) {
-          ids.add(view.id);
-        }
-      }
+      final hidden = await _views.getMyMediaExcludes();
+      if (hidden.isEmpty) return null;
+      final ids = await _visibleIds(includeItemTypes, hidden);
       // Nothing left to search would empty the row, so let the sweep stand and
       // show something rather than nothing.
       return ids.isEmpty ? null : ids;
     } catch (_) {
       return null;
     }
+  }
+
+  /// Scope for Recent items shown outside the app. An empty list stays empty
+  /// and a failed configuration read never triggers a server-wide query.
+  Future<List<String>?> latestLibraryIds(List<String> includeItemTypes) async {
+    final config = await _views.cachedUserConfiguration();
+    final hidden = {...config.myMediaExcludes, ...config.latestItemsExcludes};
+    // Plex's Recently Added endpoint always needs a library section ID.
+    if (hidden.isEmpty && _client.serverType != ServerType.plex) return null;
+    return _visibleIds(includeItemTypes, hidden);
+  }
+
+  Future<List<String>> _visibleIds(
+    List<String> includeItemTypes,
+    Set<String> hidden,
+  ) async {
+    final wanted = includeItemTypes
+        .map((type) => _libraryTypesByItemType[type])
+        .whereType<String>()
+        .toSet();
+    final permitted = await permittedLibraryIds();
+    final ids = <String>[];
+    for (final view in await _views.getUserViews()) {
+      final type = view.collectionType.toLowerCase();
+      if (view.id.isEmpty || hidden.contains(view.id)) continue;
+      if (permitted != null && !permitted.contains(view.id)) continue;
+      if (type.isEmpty || wanted.isEmpty || wanted.contains(type)) {
+        ids.add(view.id);
+      }
+    }
+    return ids;
   }
 
   /// Drops the libraries the user hid from My Media.

@@ -4,9 +4,11 @@ import 'package:server_core/server_core.dart';
 
 import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../data/services/seerr/seerr_api_models.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/focus/dpad_keys.dart';
+import '../../../../../util/overview_text.dart';
 import '../../../../mixins/focus_state_mixin.dart';
 import '../../../../widgets/adaptive/sf_symbol.dart';
 import '../../../../widgets/focus/focus_theme.dart';
@@ -15,6 +17,8 @@ import '../../../../widgets/media_card.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/seerr_icons.dart';
+import '../../detail_layout_metrics.dart';
+import '../../item_detail_screen.dart' show filmographyLabels;
 import '../../modern/modern_detail_content.dart'
     show StudioLogoIndex, studioLogoUrlFor;
 import '../spotlight_images.dart';
@@ -29,8 +33,7 @@ typedef SpotlightGridMetrics = ({
 
 /// Lays out a modal grid at [maxWidth]: cells aim for [desiredWidth], the
 /// column count is clamped to [minColumns]..[maxColumns], and a cell never
-/// exceeds [maxCellWidth]. With [focusExpansion] the gaps grow to
-/// [MediaCard.focusGap] so a focused card's scale clears its neighbours.
+/// exceeds [maxCellWidth].
 SpotlightGridMetrics spotlightGridMetrics({
   required double maxWidth,
   required double desiredWidth,
@@ -38,29 +41,18 @@ SpotlightGridMetrics spotlightGridMetrics({
   required int maxColumns,
   double minSpacing = 12,
   double minRunSpacing = 16,
-  double aspectRatio = 2 / 3,
-  bool focusExpansion = false,
   double maxCellWidth = double.infinity,
 }) {
   final columns = ((maxWidth + minSpacing) / (desiredWidth + minSpacing))
       .floor()
       .clamp(minColumns, maxColumns);
-  double cellWidthWith(double gap) =>
-      ((maxWidth - gap * (columns - 1)) / columns)
-          .floorToDouble()
-          .clamp(0.0, maxCellWidth);
-  final spacing = focusExpansion
-      ? MediaCard.focusGap(cellWidthWith(minSpacing), minimum: minSpacing)
-      : minSpacing;
-  final cellWidth = cellWidthWith(spacing);
-  final runSpacing = focusExpansion
-      ? MediaCard.focusGap(cellWidth / aspectRatio, minimum: minRunSpacing)
-      : minRunSpacing;
   return (
     columns: columns,
-    cellWidth: cellWidth,
-    spacing: spacing,
-    runSpacing: runSpacing,
+    cellWidth: ((maxWidth - minSpacing * (columns - 1)) / columns)
+        .floorToDouble()
+        .clamp(0.0, maxCellWidth),
+    spacing: minSpacing,
+    runSpacing: minRunSpacing,
   );
 }
 
@@ -134,6 +126,9 @@ class SpotlightMediaGridSection extends StatelessWidget {
   final Map<int, int>? seerrSeasonStatus;
   final String? currentItemId;
 
+  /// Labels an episode by its show, for a person's credits.
+  final bool creditLabels;
+
   const SpotlightMediaGridSection({
     super.key,
     required this.items,
@@ -145,20 +140,18 @@ class SpotlightMediaGridSection extends StatelessWidget {
     this.firstFocusNode,
     this.seerrSeasonStatus,
     this.currentItemId,
+    this.creditLabels = false,
   });
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    final cardExpansion = prefs.get(UserPreferences.cardFocusExpansion);
-    final focusColor = isNeon
-        ? AppColorScheme.accent
-        : Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final titleColor = isNeon ? AppColorScheme.accent : null;
+    final edgeGlow = AppColorScheme.edgeGlow;
+    final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final titleColor =
+        AppColorScheme.accentTitles ? AppColorScheme.accent : null;
     final watchedBehavior = prefs.get(UserPreferences.watchedIndicatorBehavior);
-    final showAvailabilityBadges =
-        prefs.get(UserPreferences.showSeerrAvailabilityBadges);
+    final seerrStyle = seerrBadgeStyle(prefs);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -167,15 +160,11 @@ class SpotlightMediaGridSection extends StatelessWidget {
           desiredWidth: landscapeCells ? 220 : 150,
           minColumns: 2,
           maxColumns: landscapeCells ? 5 : 7,
-          aspectRatio: aspectRatio,
-          focusExpansion: cardExpansion,
           maxCellWidth: 300,
         );
         final cellKeys = spotlightCellKeys(items.map((i) => i.id));
         return Padding(
-          padding: cardExpansion
-              ? EdgeInsets.symmetric(vertical: metrics.runSpacing)
-              : EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: detailRowRingRoom),
           child: Wrap(
             spacing: metrics.spacing,
             runSpacing: metrics.runSpacing,
@@ -197,14 +186,48 @@ class SpotlightMediaGridSection extends StatelessWidget {
                         isSeason && entry.indexNumber != null
                             ? (seerrSeasonStatus?[entry.indexNumber])
                             : null;
+                    final hasSeasonStatus = SeerrMediaStatus.hasDot(
+                      seasonSeerrStatus,
+                    );
                     final hasSeasonSeerrDot =
-                        showAvailabilityBadges &&
-                        SeerrMediaStatus.hasDot(seasonSeerrStatus);
+                        hasSeasonStatus && seerrStyle == SeerrBadgeStyle.badge;
+                    final banner = seerrStyle == SeerrBadgeStyle.banner;
+                    final itemBanner =
+                        banner &&
+                        isSeerrItem &&
+                        SeerrMediaStatus.hasDot(entry.seerrStatus);
+                    final seasonBanner = banner && hasSeasonStatus;
+                    // An episode's wide cell has room for its description,
+                    // unless the viewer hides episode descriptions.
+                    final description =
+                        landscapeCells && entry.type == 'Episode'
+                        ? detailOverview(entry, prefs, isSeerr: isSeerrItem)
+                        : null;
+                    final labels = creditLabels && entry.type == 'Episode'
+                        ? filmographyLabels(entry, AppLocalizations.of(context))
+                        : null;
 
                     return MediaCard(
                       key: ValueKey(cellKeys[i]),
-                      title: entry.name,
-                      subtitle: entry.personRole,
+                      posterBadgeItemId: isSeerrItem ? null : entry.id,
+                      title: labels?.title ?? entry.name,
+                      subtitle: labels?.subtitle ?? entry.personRole,
+                      subtitleWidget: description == null
+                          ? null
+                          : SizedBox(
+                              width: metrics.cellWidth,
+                              child: Text(
+                                description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: AppColorScheme.onSurface
+                                          .withValues(alpha: 0.7),
+                                      height: 1.35,
+                                    ),
+                              ),
+                            ),
                       titleColor: titleColor,
                       imageUrl: spotlightItemImageUrl(imageApi, entry),
                       width: metrics.cellWidth,
@@ -214,19 +237,21 @@ class SpotlightMediaGridSection extends StatelessWidget {
                       itemType: entry.type,
                       focusNode: i == 0 ? firstFocusNode : null,
                       focusColor: focusColor,
-                      cardFocusExpansion: cardExpansion,
-                      suppressFocusGlow: isNeon,
+                      cardFocusExpansion: detailCardFocusExpansion,
                       watchedBehavior: isSeerrItem
                           ? WatchedIndicatorBehavior.never
                           : watchedBehavior,
-                      seerrStatus: isSeerrItem ? entry.seerrStatus : null,
+                      seerrStatus: isSeerrItem && !isSeason
+                          ? entry.seerrStatus
+                          : (seasonBanner ? seasonSeerrStatus : null),
                       overlayOccupiesTopLeft: isSeerrItem || hasSeasonSeerrDot,
                       imageOverlays: [
-                        if (isSeerrItem)
-                          const Positioned(
-                            top: 6,
+                        // A season of a Seerr show wears its own status.
+                        if (isSeerrItem && !isSeason)
+                          Positioned(
+                            top: itemBanner ? kSeerrStatusBannerHeight + 6 : 6,
                             left: 6,
-                            child: SeerrBadge(size: 18),
+                            child: const SeerrBadge(size: 18),
                           ),
                         if (hasSeasonSeerrDot)
                           Positioned(
@@ -245,8 +270,8 @@ class SpotlightMediaGridSection extends StatelessWidget {
                                   borderRadius:
                                       ThemeRegistry.active.borders.cardRadius,
                                   border: Border.all(
-                                    color: isNeon
-                                        ? const Color(0xFF00FFFF)
+                                    color: edgeGlow
+                                        ? AppColorScheme.accentSecondary
                                         : AppColorScheme.accent
                                               .withValues(alpha: 0.7),
                                     width: 1.5,
@@ -293,11 +318,7 @@ class SpotlightSeerrGridSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    final cardExpansion = prefs.get(UserPreferences.cardFocusExpansion);
-    final focusColor = isNeon
-        ? AppColorScheme.accent
-        : Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -306,14 +327,11 @@ class SpotlightSeerrGridSection extends StatelessWidget {
           desiredWidth: 150,
           minColumns: 2,
           maxColumns: 7,
-          focusExpansion: cardExpansion,
           maxCellWidth: 300,
         );
         final cellKeys = spotlightCellKeys(items.map((i) => '${i.id}'));
         return Padding(
-          padding: cardExpansion
-              ? EdgeInsets.symmetric(vertical: metrics.runSpacing)
-              : EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: detailRowRingRoom),
           child: Wrap(
             spacing: metrics.spacing,
             runSpacing: metrics.runSpacing,
@@ -334,8 +352,7 @@ class SpotlightSeerrGridSection extends StatelessWidget {
                       aspectRatio: 2 / 3,
                       focusNode: i == 0 ? firstFocusNode : null,
                       focusColor: focusColor,
-                      cardFocusExpansion: cardExpansion,
-                      suppressFocusGlow: isNeon,
+                      cardFocusExpansion: detailCardFocusExpansion,
                       seerrMediaType: entry.mediaType,
                       seerrStatus: entry.mediaInfo?.status,
                       onFocus: () => spotlightScrollCellIntoView(cellContext),
@@ -456,10 +473,7 @@ class _SpotlightPersonCellState extends State<_SpotlightPersonCell>
     with FocusStateMixin {
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    // The detail screens paint neon focus in the accent rather than the
-    // theme's focus border colour the mixin returns.
-    final accent = isNeon ? AppColorScheme.accent : focusColor;
+    final accentTitles = AppColorScheme.accentTitles;
     final avatarRadius = (widget.width / 2 - 10).clamp(28.0, 45.0);
 
     return MouseRegion(
@@ -483,71 +497,67 @@ class _SpotlightPersonCellState extends State<_SpotlightPersonCell>
         },
         child: GestureDetector(
           onTap: widget.onTap,
-          child: AnimatedScale(
-            scale: cardFocusExpansion && showFocusBorder ? 1.05 : 1.0,
-            duration: FocusTheme.animationDuration,
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              width: widget.width,
-              child: Column(
-                children: [
-                  AnimatedContainer(
-                    duration: FocusTheme.animationDuration,
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.fromBorderSide(
-                        ThemeRegistry.active.borders.focusBorder.copyWith(
-                          color: showFocusBorder ? accent : Colors.transparent,
-                          width: 1.5,
-                        ),
+          child: SizedBox(
+            width: widget.width,
+            child: Column(
+              children: [
+                AnimatedContainer(
+                  duration: FocusTheme.animationDuration,
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.fromBorderSide(
+                      ThemeRegistry.active.borders.focusBorder.copyWith(
+                        color: showFocusBorder
+                            ? focusColor
+                            : Colors.transparent,
+                        width: 1.5,
                       ),
                     ),
-                    child: CircleAvatar(
-                      radius: avatarRadius,
-                      backgroundColor: Colors.white.withValues(alpha: 0.1),
-                      backgroundImage: widget.imageUrl != null
-                          ? offlineAwareImageProvider(widget.imageUrl!)
-                          : null,
-                      child: widget.imageUrl == null
-                          ? const AdaptiveIcon(
-                              Icons.person,
-                              color: Colors.white54,
-                              size: 28,
-                            )
-                          : null,
-                    ),
                   ),
-                  const SizedBox(height: 10),
+                  child: CircleAvatar(
+                    radius: avatarRadius,
+                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    backgroundImage: widget.imageUrl != null
+                        ? offlineAwareImageProvider(widget.imageUrl!)
+                        : null,
+                    child: widget.imageUrl == null
+                        ? const AdaptiveIcon(
+                            Icons.person,
+                            color: Colors.white54,
+                            size: 28,
+                          )
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  widget.name,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: accentTitles
+                        ? AppColorScheme.accent
+                        : AppColorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (widget.role != null)
                   Text(
-                    widget.name,
+                    widget.role!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isNeon
-                          ? AppColorScheme.accent
-                          : AppColorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
+                      color: accentTitles
+                          ? AppColorScheme.accentSecondary
+                          : AppColorScheme.onSurface.withValues(alpha: 0.6),
+                      fontSize: 11,
                     ),
                     textAlign: TextAlign.center,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (widget.role != null)
-                    Text(
-                      widget.role!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: isNeon
-                            ? AppColorScheme.onSurface
-                            : AppColorScheme.onSurface.withValues(alpha: 0.6),
-                        fontSize: 11,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
@@ -592,6 +602,7 @@ class SpotlightStudiosGridSection extends StatelessWidget {
             onSelect: () => onStudioTap(entries[i].name),
             borderRadius: 12,
             suppressFocusGlow: true,
+            disableScale: true,
             autoScroll: true,
             scrollAlignment: 0.5,
             child: Container(
@@ -612,7 +623,9 @@ class SpotlightStudiosGridSection extends StatelessWidget {
                         imageUrl: entries[i].logoUrl!,
                         fit: BoxFit.contain,
                         imageBuilder: (context, imageProvider) => Container(
-                          color: Colors.white,
+                          color: entries[i].logoUrl!.contains('duotone,ffffff')
+                              ? const Color(0xFF1A1A1A)
+                              : Colors.white,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,
@@ -730,6 +743,7 @@ class SpotlightChaptersGridSection extends StatelessWidget {
         focusNode: index == 0 ? firstFocusNode : null,
         onSelect: () => onChapterTap(position),
         borderRadius: 10,
+        disableScale: true,
         autoScroll: true,
         scrollAlignment: 0.5,
         child: Column(

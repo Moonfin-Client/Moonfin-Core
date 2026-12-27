@@ -1,15 +1,66 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import 'loading_animation_widget.dart';
+
+/// The loading animation where the viewer's settings put it on the screen.
+class PlacedPlayerLoadingOverlay extends StatelessWidget {
+  const PlacedPlayerLoadingOverlay({super.key, this.label});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = GetIt.instance<UserPreferences>();
+    final position = prefs.get(UserPreferences.loadingAnimationPosition);
+    if (position == LoadingAnimationPosition.bouncing) {
+      return BouncingPositionWrapper(
+        speed: prefs.get(UserPreferences.loadingAnimationSpeed),
+        safePadding: const EdgeInsets.all(40.0),
+        builder: (context, movingLeft) =>
+            PlayerLoadingOverlay(label: label, flipHorizontal: movingLeft),
+      );
+    }
+    return Align(
+      alignment: position.alignment,
+      child: Padding(
+        padding: position.safePadding,
+        child: PlayerLoadingOverlay(label: label),
+      ),
+    );
+  }
+}
+
+/// What shows through the native player until it has a picture.
+class NativePlayerLoadingOverlay extends StatelessWidget {
+  const NativePlayerLoadingOverlay({
+    super.key,
+    required this.preparing,
+    required this.awaitingPicture,
+  });
+
+  final bool preparing;
+  final ValueListenable<bool>? awaitingPicture;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([awaitingPicture]),
+    builder: (context, _) => preparing || awaitingPicture?.value == true
+        ? PlacedPlayerLoadingOverlay(
+            label: AppLocalizations.of(context).playerLoadingStream,
+          )
+        : const SizedBox.expand(),
+  );
+}
 
 class PlayerLoadingOverlay extends StatefulWidget {
   const PlayerLoadingOverlay({
     super.key,
     this.label,
-    this.labelSpacing,
     this.customImage,
     this.customSize,
     this.customPosition,
@@ -19,9 +70,8 @@ class PlayerLoadingOverlay extends StatefulWidget {
   });
 
   final String? label;
-  final double? labelSpacing;
   final LoadingAnimationImage? customImage;
-  final double? customSize;
+  final LoadingAnimationSize? customSize;
   final LoadingAnimationPosition? customPosition;
   final bool? customShowText;
   final LoadingAnimationSpeed? customSpeed;
@@ -75,10 +125,9 @@ class _PlayerLoadingOverlayState extends State<PlayerLoadingOverlay>
         prefs?.get(UserPreferences.loadingAnimationImage) ??
         LoadingAnimationImage.moonfinLogo;
 
-    final sizePref = prefs?.get(UserPreferences.loadingAnimationSize) ??
+    final sizePref = widget.customSize ??
+        prefs?.get(UserPreferences.loadingAnimationSize) ??
         LoadingAnimationSize.medium;
-
-    final effectiveSize = widget.customSize ?? sizePref.pixelSize;
 
     final effectivePosition = widget.customPosition ??
         prefs?.get(UserPreferences.loadingAnimationPosition) ??
@@ -100,7 +149,7 @@ class _PlayerLoadingOverlayState extends State<PlayerLoadingOverlay>
       return const SizedBox.shrink();
     }
 
-    final spacing = widget.labelSpacing ?? sizePref.labelSpacing;
+    final spacing = sizePref.labelSpacing;
     final fontSize = sizePref.labelFontSize;
     final letterSpacing = sizePref.labelLetterSpacing;
 
@@ -113,7 +162,7 @@ class _PlayerLoadingOverlayState extends State<PlayerLoadingOverlay>
           RepaintBoundary(
             child: LoadingAnimationWidget(
               image: image,
-              size: effectiveSize,
+              size: sizePref.pixelSize,
               position: effectivePosition,
               flipHorizontal: widget.flipHorizontal,
               speed: effectiveSpeed,

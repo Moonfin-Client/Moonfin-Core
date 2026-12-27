@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -15,12 +16,16 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/preference_constants.dart'
-    show DesktopUiScale;
+    show DesktopUiScale, DetailScreenStyle;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
-import 'package:moonfin/ui/screens/detail/minimalist/minimalist_detail_content.dart';
+import 'package:moonfin/ui/screens/detail/detail_screen_picker.dart';
+import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/kids/kids_detail_content.dart';
+import 'package:moonfin/ui/screens/detail/minimalist/widgets/minimalist_episodes_section.dart';
 import 'package:moonfin/ui/screens/detail/modern/modern_detail_content.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
 import 'package:moonfin/ui/widgets/focus/locked_focus_row.dart';
 import 'package:moonfin/ui/widgets/logo_view.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
@@ -170,6 +175,7 @@ void main() {
     WidgetTester tester,
     ItemDetailViewModel vm, {
     Size size = const Size(1200, 2200),
+    bool kids = false,
   }) async {
     // The surface as well as the MediaQuery. A faked MediaQuery alone steers
     // which layout the screen picks but leaves it laying out against the
@@ -179,6 +185,8 @@ void main() {
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
 
+    final keepWatching = FocusNode();
+    addTearDown(keepWatching.dispose);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await vm.load();
@@ -190,14 +198,38 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: MinimalistDetailContent(
-              viewModel: vm,
-              prefs: prefs,
-              backdropUrl: ValueNotifier<String?>(null),
-              selectedMediaSourceId: null,
-              onSelectedMediaSourceChanged: (_) {},
-              actionsExpanded: false,
-              onActionsExpandedChanged: (_) {},
+            // The detail screen rebuilds this whenever either one changes.
+            body: ListenableBuilder(
+              listenable: Listenable.merge([vm, prefs]),
+              builder: (context, _) => kids
+                  ? KidsDetailContent(
+                      viewModel: vm,
+                      prefs: prefs,
+                      onSelectedMediaSourceChanged: (_) {},
+                      initialFocusNode: keepWatching,
+                    )
+                  // Through the picker, which hands what Minimalist doesn't
+                  // draw to Spotlight or Modern.
+                  : buildDetailContent(
+                      pickDetailScreen(
+                        type: vm.item?.type,
+                        style: DetailScreenStyle.minimalist,
+                      ),
+                      DetailContentArgs(
+                        viewModel: vm,
+                        prefs: prefs,
+                        backdropUrl: ValueNotifier<String?>(null),
+                        onSelectedMediaSourceChanged: (_) {},
+                        autoPlay: false,
+                        actionsExpanded: false,
+                        onActionsExpandedChanged: (_) {},
+                        onBackdropItemFocused: (_) {},
+                        onPlayFromChapter: (_) {},
+                        onToggleNavbar: (_) {},
+                        onCollapseBiography: () {},
+                        onOpenFullPage: () {},
+                      ),
+                    ),
             ),
           ),
         ),
@@ -245,13 +277,13 @@ void main() {
     expect(find.byType(RatingsRow), findsNothing);
   });
 
-  // A BoxSet falls through to Spotlight, which is the only route a test has to
-  // that screen without standing a second harness up.
+  // A trailer falls through to Spotlight, which is the only route a test has
+  // to that screen without standing a second harness up.
   testWidgets('Spotlight draws a row for a score the viewer set alone', (
     tester,
   ) async {
-    final vm = viewModel('BoxSet', data: {
-      ...itemData('BoxSet'),
+    final vm = viewModel('Trailer', data: {
+      ...itemData('Trailer'),
       'UserData': {'Rating': 9.0},
     });
     await pumpContent(tester, vm);
@@ -266,11 +298,144 @@ void main() {
     expect(find.byKey(const ValueKey('minimalist-actions')), findsOneWidget);
   });
 
-  testWidgets('a movie gets no episode rail and no season tabs', (tester) async {
-    await pumpContent(tester, viewModel('Movie'));
+  testWidgets('a movie gets no episode rail and no season tabs, even with extras', (tester) async {
+    when(() => itemsApi.getSpecialFeatures('item-1')).thenAnswer(
+      (_) async => [
+        {'Id': 'bts-1', 'Type': 'Video', 'ExtraType': 'BehindTheScenes', 'Name': 'Making of'},
+      ],
+    );
+    final vm = viewModel('Movie');
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byKey(const ValueKey('minimalist-episode-rail')), findsNothing);
     expect(find.byType(SlidingPillTabs), findsNothing);
+  });
+
+  testWidgets('a movie with extras shows the Extras action button which opens the modal', (tester) async {
+    when(() => itemsApi.getSpecialFeatures('item-1')).thenAnswer(
+      (_) async => [
+        {'Id': 'bts-1', 'Type': 'Video', 'ExtraType': 'BehindTheScenes', 'Name': 'Making of'},
+      ],
+    );
+    final vm = viewModel('Movie');
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byIcon(Icons.video_library_outlined), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.video_library_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Behind the Scenes'), findsOneWidget);
+    expect(find.text('Making of'), findsOneWidget);
+  });
+
+  testWidgets('hiding DetailSection.extras removes the Extras action button', (tester) async {
+    when(() => itemsApi.getSpecialFeatures('item-1')).thenAnswer(
+      (_) async => [
+        {'Id': 'bts-1', 'Type': 'Video', 'ExtraType': 'BehindTheScenes', 'Name': 'Making of'},
+      ],
+    );
+    prefs.set(detailSectionLayout.hiddenPreference, 'extras');
+    final vm = viewModel('Movie');
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byIcon(Icons.video_library_outlined), findsNothing);
+  });
+
+  testWidgets('Kids Mode leaves the Extras action button out', (tester) async {
+    when(() => itemsApi.getSpecialFeatures('item-1')).thenAnswer(
+      (_) async => [
+        {'Id': 'bts-1', 'Type': 'Video', 'ExtraType': 'BehindTheScenes', 'Name': 'Making of'},
+      ],
+    );
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    final vm = viewModel('Movie');
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byIcon(Icons.video_library_outlined), findsNothing);
+  });
+
+  void stubCollection() {
+    when(() => itemsApi.getAncestors('item-1')).thenAnswer(
+      (_) async => [
+        {'Id': 'boxset-1', 'Type': 'BoxSet', 'Name': 'The Saga'},
+      ],
+    );
+    final members = {
+      'Items': [
+        {'Id': 'item-1', 'Type': 'Movie', 'Name': 'Movie title'},
+        {'Id': 'sequel-1', 'Type': 'Movie', 'Name': 'The Sequel'},
+      ],
+    };
+    when(
+      () => itemsApi.getItems(
+        parentId: 'boxset-1',
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer((_) async => members);
+  }
+
+  testWidgets('a movie in a collection shows the Collections button which '
+      'opens it', (tester) async {
+    stubCollection();
+    final vm = viewModel('Movie');
+    await pumpContent(tester, vm);
+    // The detail screen normally requests this data for the visible layout.
+    await vm.loadParentCollections();
+    await tester.pump();
+
+    expect(find.byIcon(Icons.collections_bookmark_outlined), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.collections_bookmark_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The Saga'), findsWidgets);
+    expect(find.text('The Sequel'), findsOneWidget);
+  });
+
+  for (final kidsMode in [false, true]) {
+    testWidgets('a collection keeps Minimalist and opens its movies from a '
+        'button (Kids Mode $kidsMode)', (tester) async {
+      when(
+        () => itemsApi.getItems(
+          parentId: 'item-1',
+          startIndex: any(named: 'startIndex'),
+          limit: any(named: 'limit'),
+          fields: any(named: 'fields'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'Items': [
+            {'Id': 'film-1', 'Type': 'Movie', 'Name': 'First film'},
+            {'Id': 'film-2', 'Type': 'Movie', 'Name': 'Second film'},
+          ],
+          'TotalRecordCount': 2,
+        },
+      );
+      await prefs.set(UserPreferences.kidsModeEnabled, kidsMode);
+      await pumpContent(tester, viewModel('BoxSet'));
+
+      expect(find.byKey(const ValueKey('minimalist-actions')), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.collections_bookmark_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('First film'), findsOneWidget);
+      expect(find.text('Second film'), findsOneWidget);
+    });
+  }
+
+  testWidgets('Kids Mode leaves the Collections button out', (tester) async {
+    stubCollection();
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    await pumpContent(tester, viewModel('Movie'));
+
+    expect(find.byIcon(Icons.collections_bookmark_outlined), findsNothing);
   });
 
   testWidgets('what it leaves out, it leaves out for good', (tester) async {
@@ -322,6 +487,17 @@ void main() {
     expect(find.text('The Backyardigans'), findsOneWidget);
   });
 
+  testWidgets('an episode lists its season unless More Episodes is hidden', (
+    tester,
+  ) async {
+    await pumpContent(tester, viewModel('Episode'));
+    expect(find.byType(MinimalistEpisodesSection), findsOneWidget);
+
+    await prefs.set(detailSectionLayout.hiddenPreference, 'moreEpisodes');
+    await pumpContent(tester, viewModel('Episode'));
+    expect(find.byType(MinimalistEpisodesSection), findsNothing);
+  });
+
   testWidgets('a hidden logo leaves the title in its place', (tester) async {
     final data = itemData('Movie')..['ImageTags'] = {'Logo': 'logo-tag'};
     final branding = find.byKey(const ValueKey('minimalist-branding'));
@@ -354,23 +530,23 @@ void main() {
     expect(find.text('The Backyardigans'), findsOneWidget);
   });
 
-  // Minimalist hands a BoxSet to Spotlight, so these reach Spotlight's hero.
+  // Minimalist hands a trailer to Spotlight, so these reach Spotlight's hero.
   testWidgets('Spotlight swaps a hidden logo for the title and drops the '
       'tagline', (tester) async {
     final data = {
-      ...itemData('BoxSet'),
+      ...itemData('Trailer'),
       'ImageTags': {'Logo': 'logo-tag'},
       'Taglines': ['Every one of them'],
     };
 
-    await pumpContent(tester, viewModel('BoxSet', data: data));
+    await pumpContent(tester, viewModel('Trailer', data: data));
     expect(find.byType(LogoView), findsOneWidget);
     expect(find.text('EVERY ONE OF THEM'), findsOneWidget);
 
     await prefs.set(detailSectionLayout.hiddenPreference, 'logo,tagline');
-    await pumpContent(tester, viewModel('BoxSet', data: data));
+    await pumpContent(tester, viewModel('Trailer', data: data));
     expect(find.byType(LogoView), findsNothing);
-    expect(find.text('BoxSet title'), findsOneWidget);
+    expect(find.text('Trailer title'), findsOneWidget);
     expect(find.text('EVERY ONE OF THEM'), findsNothing);
   });
 
@@ -413,29 +589,103 @@ void main() {
     return vm;
   }
 
-  testWidgets('one season hides the tabs and still shows the episodes', (
+  testWidgets('the Specials tab puts specials in number order', (
+    tester,
+  ) async {
+    // The server's order, with each special where it aired.
+    final vm = viewModel('Series');
+    Map<String, dynamic> episode(int season, int number) => {
+      'Id': 's${season}e$number',
+      'Name': 'Episode $number',
+      'Type': 'Episode',
+      'IndexNumber': number,
+      'ParentIndexNumber': season,
+      'SeriesId': 'item-1',
+    };
+    when(
+      () => itemsApi.getEpisodes(
+        any(),
+        seasonId: any(named: 'seasonId'),
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [episode(1, 1), episode(0, 2), episode(1, 2), episode(0, 1)],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final rail = tester.widget<LockedFocusRow<AggregatedItem>>(
+      find.byType(LockedFocusRow<AggregatedItem>),
+    );
+    expect(rail.items.map((e) => e.id), ['s0e1', 's0e2']);
+    expect(
+      vm.seriesEpisodes.map((e) => e.id),
+      ['s1e1', 's0e2', 's1e2', 's0e1'],
+    );
+  });
+
+  testWidgets('one season keeps its tab and still shows the episodes', (
     tester,
   ) async {
     await pumpContent(tester, seriesWithSeasons(1));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(SlidingPillTabs), findsNothing);
+    expect(find.byType(SlidingPillTabs), findsOneWidget);
     expect(find.byKey(const ValueKey('minimalist-episode-rail')), findsOneWidget);
   });
 
-  testWidgets('with the tabs gone the rail takes over as the way in', (
+  testWidgets('a show offers the extras of the season its rail is on', (
     tester,
   ) async {
-    // Coming down from the play button aims at one node. If that node belongs
-    // to tabs that are not on screen, the press escapes the screen entirely
-    // and lands on the navbar.
+    final vm = seriesWithSeasons(1);
+    when(() => itemsApi.getSeasons('item-1', fields: any(named: 'fields')))
+        .thenAnswer(
+          (_) async => {
+            'Items': [
+              {
+                'Id': 'season-1',
+                'Type': 'Season',
+                'IndexNumber': 1,
+                'SpecialFeatureCount': 1,
+              },
+            ],
+          },
+        );
+    when(() => itemsApi.getSpecialFeatures('season-1')).thenAnswer(
+      (_) async => [
+        {
+          'Id': 'gag-1',
+          'Type': 'Video',
+          'ExtraType': 'BehindTheScenes',
+          'Name': 'Gag reel',
+        },
+      ],
+    );
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.byIcon(Icons.video_library_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Gag reel'), findsOneWidget);
+  });
+
+  testWidgets('with one season the rail stays the way in, not its tab', (
+    tester,
+  ) async {
+    // Coming down from the play button aims at one node, and a lone tab
+    // there would only cost an extra press on the way to the episodes.
     await pumpContent(tester, seriesWithSeasons(1));
     await tester.pump(const Duration(milliseconds: 500));
 
     final rail = tester.widget<LockedFocusRow<AggregatedItem>>(
       find.byType(LockedFocusRow<AggregatedItem>),
     );
+    final tabs = tester.widget<SlidingPillTabs>(find.byType(SlidingPillTabs));
     expect(rail.focusNode, isNotNull);
+    expect(tabs.focusNode, isNot(same(rail.focusNode)));
   });
 
   testWidgets('more than one season puts the entry on the tabs instead', (
@@ -449,6 +699,168 @@ void main() {
       find.byType(LockedFocusRow<AggregatedItem>),
     );
     expect(rail.focusNode, isNull);
+  });
+
+  testWidgets('an episode opens the rail on itself, not the first episode', (
+    tester,
+  ) async {
+    HubFocusMemory.clearAll();
+    addTearDown(HubFocusMemory.clearAll);
+    final data = itemData('Episode')
+      ..['IndexNumber'] = 10
+      ..['ParentIndexNumber'] = 2
+      ..['SeriesId'] = 'series-1';
+    final vm = viewModel('Episode', data: data);
+    when(
+      () => itemsApi.getEpisodes(
+        any(),
+        seasonId: any(named: 'seasonId'),
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (var s = 1; s <= 2; s++)
+            for (var e = 1; e <= 12; e++)
+              {
+                'Id': s == 2 && e == 10 ? 'item-1' : 's${s}e$e',
+                'Name': 'Episode $e',
+                'Type': 'Episode',
+                'IndexNumber': e,
+                'ParentIndexNumber': s,
+                'SeriesId': 'series-1',
+              },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final rail = find.byType(LockedFocusRow<AggregatedItem>);
+    final items = tester
+        .widget<LockedFocusRow<AggregatedItem>>(rail)
+        .items
+        .map((e) => e.id)
+        .toList();
+    expect(items.indexOf('item-1'), 9);
+    // It's in view before focus gets there.
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(of: rail, matching: find.byType(Scrollable)).first,
+    );
+    expect(scroll.position.pixels, greaterThan(0));
+
+    // Two seasons, so the way in is the tabs, and Down from them lands on it.
+    final tabs = tester.widget<SlidingPillTabs>(find.byType(SlidingPillTabs));
+    tabs.focusNode!.requestFocus();
+    await tester.pump();
+    expect(tabs.focusNode!.hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final railState = tester.state<LockedFocusRowState<AggregatedItem>>(rail);
+    final primary = FocusManager.instance.primaryFocus;
+    expect(
+      primary?.context
+          ?.findAncestorStateOfType<LockedFocusRowState<AggregatedItem>>(),
+      same(railState),
+      reason: 'Down from the tabs should put focus in the rail',
+    );
+    expect(railState.focusedIndex, 9);
+  });
+
+  testWidgets('Kids Mode opens a show on its first episode not watched yet', (
+    tester,
+  ) async {
+    HubFocusMemory.clearAll();
+    addTearDown(HubFocusMemory.clearAll);
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    final vm = viewModel('Series');
+    when(
+      () => itemsApi.getEpisodes(
+        any(),
+        seasonId: any(named: 'seasonId'),
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (var s = 1; s <= 2; s++)
+            for (var e = 1; e <= 6; e++)
+              {
+                'Id': 's${s}e$e',
+                'Name': 'Episode $e',
+                'Type': 'Episode',
+                'IndexNumber': e,
+                'ParentIndexNumber': s,
+                'SeriesId': 'item-1',
+                'UserData': {'Played': s == 1 || e < 4},
+              },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm, kids: true, size: const Size(1280, 720));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final rail = find.byType(LockedFocusRow<AggregatedItem>);
+    final items = tester.widget<LockedFocusRow<AggregatedItem>>(rail).items;
+    expect(items.first.id, 's2e1');
+    expect(
+      tester.state<LockedFocusRowState<AggregatedItem>>(rail).focusedIndex,
+      3,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Kids Mode gives a movie Play, Favorite and its other movies', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    when(
+      () => itemsApi.getItems(
+        ids: any(named: 'ids'),
+        includeItemTypes: any(named: 'includeItemTypes'),
+        recursive: any(named: 'recursive'),
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        limit: any(named: 'limit'),
+        enableImageTypes: any(named: 'enableImageTypes'),
+        imageTypeLimit: any(named: 'imageTypeLimit'),
+        enableUserData: any(named: 'enableUserData'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (final id in ['item-1', 'other-1', 'other-2'])
+            {'Id': id, 'Name': id, 'Type': 'Movie'},
+        ],
+      },
+    );
+
+    await pumpContent(
+      tester,
+      viewModel('Movie'),
+      kids: true,
+      size: const Size(1280, 720),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(KidsDetailContent)),
+    );
+    expect(find.text(l10n.play), findsOneWidget);
+    expect(find.text(l10n.favorite), findsOneWidget);
+    expect(find.text(l10n.shufflePickSurprise), findsNothing);
+    final rail = find.byType(LockedFocusRow<AggregatedItem>);
+    expect(
+      tester.widget<LockedFocusRow<AggregatedItem>>(rail).items.map((m) => m.id),
+      ['other-1', 'other-2'],
+    );
+    expect(tester.takeException(), isNull);
   });
 
   const landscape = Size(1600, 900);

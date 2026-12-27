@@ -43,6 +43,73 @@ class _FakeCredentialStore extends Fake implements CredentialStore {}
 
 class _FakeClientFactory extends Fake implements MediaServerClientFactory {}
 
+/// Serves a remote PlayNow's items as plain episodes.
+class _EpisodeItemsApi extends Fake implements ItemsApi {
+  @override
+  Future<Map<String, dynamic>> getItem(
+    String itemId, {
+    String? mediaSourceId,
+    String? fields,
+  }) async => {'Id': itemId, 'Type': 'Episode', 'MediaType': 'Video'};
+}
+
+class _EpisodeClient extends Fake implements MediaServerClient {
+  @override
+  final ItemsApi itemsApi = _EpisodeItemsApi();
+}
+
+/// Serves a remote PlayNow's items only once [release] completes.
+class _SlowEpisodeItemsApi extends _EpisodeItemsApi {
+  final release = Completer<void>();
+  @override
+  Future<Map<String, dynamic>> getItem(
+    String itemId, {
+    String? mediaSourceId,
+    String? fields,
+  }) async {
+    await release.future;
+    return super.getItem(itemId, mediaSourceId: mediaSourceId, fields: fields);
+  }
+}
+
+class _SlowEpisodeClient extends Fake implements MediaServerClient {
+  @override
+  final _SlowEpisodeItemsApi itemsApi = _SlowEpisodeItemsApi();
+}
+
+class _SlowEpisodeClientFactory extends Fake
+    implements MediaServerClientFactory {
+  final client = _SlowEpisodeClient();
+  @override
+  MediaServerClient? getClientIfExists(String serverId) => client;
+}
+
+class _EpisodeClientFactory extends Fake implements MediaServerClientFactory {
+  final client = _EpisodeClient();
+  @override
+  MediaServerClient? getClientIfExists(String serverId) => client;
+}
+
+/// Stops the manager when its page goes, as the Live TV player does.
+class _LiveTvPage extends StatefulWidget {
+  const _LiveTvPage();
+  @override
+  State<_LiveTvPage> createState() => _LiveTvPageState();
+}
+
+class _LiveTvPageState extends State<_LiveTvPage> {
+  final _manager = GetIt.instance<PlaybackManager>();
+
+  @override
+  void dispose() {
+    unawaited(_manager.stop(userInitiated: false));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const Text(Destinations.liveTvPlayer);
+}
+
 class _FakeSocketHandler extends Fake implements SocketHandler {}
 
 class _FakeServerRepository extends Fake implements ServerRepository {}
@@ -69,17 +136,30 @@ class _NativeApplePlayerBackend extends Fake implements NativeApplePlayerBackend
   @override
   Future<void> sendRemoteNavigation(String command) async =>
       navigation.add(command);
+  bool suspended = false;
   @override
   bool get isPlayerPresented => !dismissed;
   @override
+  bool get isPlayerOnScreen => !dismissed && !suspended;
+  @override
   Future<void> dismissPlayer() async => dismissed = true;
+  final alerts = <({String message, String? title})>[];
+  @override
+  Future<void> showMessage(
+    String message, {
+    String? title,
+    String? actionLabel,
+    required String closeLabel,
+  }) async => alerts.add((message: message, title: title));
 }
 
 class _FakeNotifications extends Fake implements DownloadNotificationService {
   final List<String> messages = [];
+  bool delivers = true;
 
   @override
   Future<bool> showRemoteMessage({required String text, String? header}) async {
+    if (!delivers) return false;
     messages.add(text);
     return true;
   }
@@ -131,6 +211,28 @@ class _RecordingManager extends Fake implements PlaybackManager {
   Future<void> stop({bool userInitiated = true}) async {
     calls.add('stop');
     await stopBarrier?.future;
+  }
+
+  @override
+  Future<void> playItems(
+    List<dynamic> items, {
+    int startIndex = 0,
+    Duration startPosition = Duration.zero,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    String? mediaSourceId,
+    bool pinMediaSource = false,
+    bool audioSelectionExplicit = false,
+    bool subtitleSelectionExplicit = false,
+    bool enableDirectPlay = true,
+    bool enableDirectStream = true,
+    bool enableTranscoding = true,
+    bool autoPlay = true,
+    bool carryTrackSelections = false,
+    bool stopCurrentAsFinished = false,
+  }) async {
+    calls.add('play');
+    seeks.add(startPosition);
   }
 
   @override
@@ -421,6 +523,45 @@ void main() {
     expect(backend.navigation, ['movedown', 'select', 'back']);
     expect(manager.calls, isEmpty);
     expect(backend.dismissed, isFalse);
+  });
+
+  testWidgets('with the native player suspended for the Live TV guide, '
+      'navigation drives the Flutter screen on top', (tester) async {
+    PlatformDetection.setTvMode(true);
+    final backend = _NativeApplePlayerBackend()..suspended = true;
+    manager.backend = backend;
+    final first = FocusNode();
+    final second = FocusNode();
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    var selected = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          children: [
+            TextButton(
+              focusNode: first,
+              autofocus: true,
+              onPressed: () {},
+              child: const Text('First'),
+            ),
+            TextButton(
+              focusNode: second,
+              onPressed: () => selected++,
+              child: const Text('Second'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    await sendGeneral('MoveRight');
+    await tester.pump();
+    expect(second.hasFocus, isTrue);
+    await sendGeneral('Select');
+    await tester.pump();
+    expect(selected, 1);
+    expect(backend.navigation, isEmpty);
   });
 
   test('Home stops playback and dismisses its native presentation', () async {
@@ -787,6 +928,260 @@ void main() {
     });
   }
 
+  group('remote Stop', () {
+    Future<GoRouter> mountRouter(WidgetTester tester) async {
+      final router = GoRouter(
+        initialLocation: Destinations.home,
+        routes: [
+          for (final path in [
+            Destinations.home,
+            Destinations.search,
+            Destinations.videoPlayer,
+          ])
+            GoRoute(path: path, builder: (_, _) => Text(path)),
+          GoRoute(
+            path: Destinations.liveTvPlayer,
+            builder: (_, _) => const _LiveTvPage(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    SessionRepository receiverFor(
+      GoRouter router, {
+      MediaServerClientFactory? clients,
+    }) => SessionRepository(
+      _FakeAuthStore(),
+      _FakeAuthPrefs(),
+      _FakeCredentialStore(),
+      clients ?? _FakeClientFactory(),
+      _FakeSocketHandler(),
+      _FakeServerRepository(),
+      _FakeUserRepository(),
+      _FakePluginSyncService(),
+      router: router,
+    );
+
+    testWidgets('closes the player it stopped', (tester) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router);
+      unawaited(router.push(Destinations.videoPlayer));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Destinations.videoPlayer);
+      await receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      await tester.pumpAndSettle();
+      expect(manager.calls, ['stop']);
+      expect(Destinations.isPlayerRoute(router.state.uri.path), isFalse);
+      expect(router.state.uri.path, Destinations.home);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    // Seen on a Fire TV: a second PlayNow while the player was open pushed
+    // another player over it, and Stop closed only the top one.
+    testWidgets('closes the player after a second PlayNow moved it', (
+      tester,
+    ) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router, clients: _EpisodeClientFactory())
+        ..setActiveSessionForTest('server', 'user');
+      Future<void> playNow(int seconds) => receiver.handleRemoteCommandForTest(
+        PlayMessage(
+          itemIds: const ['episode'],
+          startPositionTicks: seconds * 10000000,
+        ),
+      );
+      await playNow(0);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Destinations.videoPlayer);
+      await playNow(600);
+      await tester.pumpAndSettle();
+      expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+      await receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      await tester.pumpAndSettle();
+      expect(manager.calls, ['play', 'play', 'stop']);
+      expect(manager.seeks, [Duration.zero, const Duration(minutes: 10)]);
+      expect(router.state.uri.path, Destinations.home);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    testWidgets('leaves a PlayNow that came while its sheets closed', (
+      tester,
+    ) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router, clients: _EpisodeClientFactory())
+        ..setActiveSessionForTest('server', 'user');
+      unawaited(router.push(Destinations.videoPlayer));
+      await tester.pumpAndSettle();
+      unawaited(
+        OverlaySheetController.show<void>(
+          tester.element(find.text(Destinations.videoPlayer)),
+          builder: (_) => const Text('Options'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final stopping = receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      await receiver.handleRemoteCommandForTest(
+        PlayMessage(itemIds: const ['episode']),
+      );
+      await tester.pumpAndSettle();
+      await stopping;
+      expect(find.text('Options'), findsNothing);
+      expect(manager.calls, ['play']);
+      expect(router.state.uri.path, Destinations.videoPlayer);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    testWidgets('leaves a player the viewer opened while it stopped', (
+      tester,
+    ) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router);
+      unawaited(router.push(Destinations.videoPlayer));
+      await tester.pumpAndSettle();
+      manager.stopBarrier = Completer<void>();
+      final stopping = receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      router.pop();
+      await tester.pumpAndSettle();
+      unawaited(router.push(Destinations.videoPlayer));
+      await tester.pumpAndSettle();
+      manager.stopBarrier!.complete();
+      await stopping;
+      await tester.pumpAndSettle();
+      expect(manager.calls, ['stop']);
+      expect(router.state.uri.path, Destinations.videoPlayer);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    // Pushed over Live TV, the PlayNow player left Live TV underneath, and
+    // Stop uncovered it stopped.
+    testWidgets('closes a PlayNow player that replaced Live TV', (
+      tester,
+    ) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router, clients: _EpisodeClientFactory())
+        ..setActiveSessionForTest('server', 'user');
+      unawaited(router.push(Destinations.liveTvPlayer));
+      await tester.pumpAndSettle();
+      final playing = receiver.handleRemoteCommandForTest(
+        PlayMessage(itemIds: const ['episode']),
+      );
+      await tester.pumpAndSettle();
+      await playing;
+      await tester.pumpAndSettle();
+      // Live TV stops the manager as it goes, before the new item starts.
+      expect(manager.calls, ['stop', 'play']);
+      expect(router.state.uri.path, Destinations.videoPlayer);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+      await receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      await tester.pumpAndSettle();
+      expect(manager.calls, ['stop', 'play', 'stop']);
+      expect(router.state.uri.path, Destinations.home);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    // A PlayNow from Live TV waits for Live TV to close on the page under it;
+    // a Stop in that wait must keep the PlayNow from starting afterwards.
+    testWidgets('outdates a PlayNow still leaving Live TV', (tester) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router, clients: _EpisodeClientFactory())
+        ..setActiveSessionForTest('server', 'user');
+      unawaited(router.push(Destinations.liveTvPlayer));
+      await tester.pumpAndSettle();
+      final playing = receiver.handleRemoteCommandForTest(
+        PlayMessage(itemIds: const ['episode']),
+      );
+      await tester.pump();
+      expect(router.state.uri.path, Destinations.home);
+      expect(manager.calls, isNot(contains('play')));
+      await receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      await tester.pumpAndSettle();
+      await playing;
+      await tester.pumpAndSettle();
+      expect(manager.calls, isNot(contains('play')));
+      expect(router.state.uri.path, Destinations.home);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    // Seen on a Fire TV: a Stop sent right after a PlayNow arrived while the
+    // PlayNow's items were still loading, and the item started afterwards.
+    testWidgets('outdates a PlayNow whose items are still loading', (
+      tester,
+    ) async {
+      final router = await mountRouter(tester);
+      final clients = _SlowEpisodeClientFactory();
+      final receiver = receiverFor(router, clients: clients)
+        ..setActiveSessionForTest('server', 'user');
+      unawaited(router.push(Destinations.liveTvPlayer));
+      await tester.pumpAndSettle();
+      final playing = receiver.handleRemoteCommandForTest(
+        PlayMessage(itemIds: const ['episode']),
+      );
+      await tester.pump();
+      await receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      await tester.pumpAndSettle();
+      clients.client.itemsApi.release.complete();
+      await playing;
+      await tester.pumpAndSettle();
+      expect(manager.calls, isNot(contains('play')));
+      expect(router.state.uri.path, Destinations.home);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    testWidgets('leaves any other page where it is', (tester) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router);
+      unawaited(router.push(Destinations.search));
+      await tester.pumpAndSettle();
+      await receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      await tester.pumpAndSettle();
+      expect(manager.calls, ['stop']);
+      expect(router.state.uri.path, Destinations.search);
+      expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+  });
+
   group('play and pause', () {
     test('PlayPause pauses what is playing', () async {
       manager.state.setPlaying(true);
@@ -1047,6 +1442,78 @@ void main() {
     await sendGeneral('DisplayMessage', args: {'Text': 'dinner is ready'});
 
     expect(notifications.messages, ['dinner is ready']);
+  });
+
+  test('a message during native Apple playback is the player\'s alert, '
+      'since the video covers anything Flutter draws', () async {
+    final backend = _NativeApplePlayerBackend();
+    manager.backend = backend;
+    await sendGeneral(
+      'DisplayMessage',
+      args: {'Text': 'restarting at 9', 'Header': 'From your admin'},
+    );
+
+    expect(backend.alerts.single.message, 'restarting at 9');
+    expect(backend.alerts.single.title, 'From your admin');
+    expect(notifications.messages, isEmpty);
+  });
+
+  test('while the Live TV guide has the native player off screen, a message '
+      'is a notification', () async {
+    final backend = _NativeApplePlayerBackend()..suspended = true;
+    manager.backend = backend;
+    await sendGeneral('DisplayMessage', args: {'Text': 'hello'});
+
+    expect(backend.alerts, isEmpty);
+    expect(notifications.messages, ['hello']);
+  });
+
+  test('with the app in the background, a message is a notification even '
+      'with the native player presented', () async {
+    final binding = TestWidgetsFlutterBinding.instance;
+    final before = binding.lifecycleState;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    // The binding can't go back to "not reported yet"; the code reads that
+    // and resumed alike (not in the background).
+    addTearDown(
+      () => binding.handleAppLifecycleStateChanged(
+        before ?? AppLifecycleState.resumed,
+      ),
+    );
+    final backend = _NativeApplePlayerBackend();
+    manager.backend = backend;
+    await sendGeneral('DisplayMessage', args: {'Text': 'hello'});
+
+    expect(backend.alerts, isEmpty);
+    expect(notifications.messages, ['hello']);
+  });
+
+  test('in the background with no notifications (tvOS), the player\'s alert '
+      'waits for the viewer', () async {
+    final binding = TestWidgetsFlutterBinding.instance;
+    final before = binding.lifecycleState;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    addTearDown(
+      () => binding.handleAppLifecycleStateChanged(
+        before ?? AppLifecycleState.resumed,
+      ),
+    );
+    notifications.delivers = false;
+    final backend = _NativeApplePlayerBackend();
+    manager.backend = backend;
+    await sendGeneral('DisplayMessage', args: {'Text': 'hello'});
+
+    expect(backend.alerts.single.message, 'hello');
+  });
+
+  test('once the native player is gone, a message is a notification again',
+      () async {
+    final backend = _NativeApplePlayerBackend()..dismissed = true;
+    manager.backend = backend;
+    await sendGeneral('DisplayMessage', args: {'Text': 'hello'});
+
+    expect(backend.alerts, isEmpty);
+    expect(notifications.messages, ['hello']);
   });
 
   test("an empty message isn't shown at all", () async {

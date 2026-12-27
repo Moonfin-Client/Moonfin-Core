@@ -1,25 +1,33 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:server_core/server_core.dart' hide ImageType;
+import 'package:server_silo/server_silo.dart' show SiloMediaServerClient;
 
+import '../../auth/repositories/server_repository.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/accent_folding.dart';
 import '../../util/network_errors.dart';
 import '../../util/parental_rating_severity.dart';
+import '../../util/trace.dart';
 import '../models/aggregated_item.dart';
 import '../utils/blocked_ratings.dart';
 import '../repositories/mdblist_repository.dart';
+import '../repositories/multi_server_repository.dart';
+import '../services/media_server_client_factory.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/user_ratings_api.dart';
 import '../utils/alphabet_bucket.dart';
 import '../utils/bounded_concurrency.dart';
 import '../utils/genre_browse_utils.dart';
+import '../utils/merged_copies.dart';
 import '../utils/playlist_utils.dart';
+import 'focused_item_notifier.dart';
 
 enum LibraryBrowseState { loading, ready, error }
 
@@ -40,7 +48,6 @@ enum LibraryFilterGroup {
 class LibraryBrowseViewModel extends ChangeNotifier {
   final MediaServerClient _client;
   final UserPreferences _prefs;
-  final MdbListRepository _mdbListRepository;
   final String libraryId;
   final String? genreId;
   final String? studioName;
@@ -52,8 +59,39 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   /// to the ordinary browse of the same library.
   final bool favoritesOnly;
 
+  /// Reads the server libraries a merged library spans. Set only for one.
+  final Future<MergedLibrary> Function()? loadMergedLibrary;
+
+  bool get isMergedBrowse => loadMergedLibrary != null;
+
+  List<MergedLibrarySource> _mergedSources = const [];
+  bool _mergedLookupComplete = false;
+  List<_MergedReader> _mergedReaders = const [];
+
+  /// The card shown for each title match key, which later copies fold into.
+  final Map<String, AggregatedItem> _copyHolders = {};
+
+  /// Holds other servers' copies back for the first server's own card. Null
+  /// while a filter is on, since that server's copy could be filtered out.
+  PreferredCopies? _preferredCopies;
+
+  /// Behind the preferred copies and the copy index, kept across loads.
+  _LightRead? _lightRead;
+
+  /// Null until the background read is in.
+  Map<String, List<AggregatedItem>>? _copyIndex;
+
   static const _pageSize = 48;
   static const _firstPageSize = 75;
+  // Grouping into collections makes Jellyfin and Emby resolve the whole
+  // library before they can cut a page out, so a page costs about the same
+  // whatever its size.
+  static const _collapsedPageSize = 300;
+  // Every page of a walk costs a round trip and a slice of the query, which
+  // on a far away server adds up to more than the bytes, so past the first
+  // thousand items the pages get bigger. The small start keeps a jump to an
+  // early letter quick on a slow connection.
+  int get _walkPageSize => _fetchedCount < 1000 ? 300 : 1000;
   // Name and CollectionType come back as default fields, so the library lookup
   // needs none. Asking for the full set makes the server recursively count the
   // whole library before the first item can render.
@@ -63,7 +101,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   // are only wanted for the focused one, and resolveTmdbId fetches that id on
   // its own behind a cache, so the grid doesn't carry ProviderIds.
   static const _browseFields =
-      'PrimaryImageAspectRatio,SortName,Type,IsFolder,UserData,CommunityRating,OfficialRating,RunTimeTicks,ProductionYear,ImageTags,BackdropImageTags,ParentBackdropItemId,ParentBackdropImageTags,ParentThumbItemId,ParentThumbImageTag,SeriesId,SeriesPrimaryImageTag,Album,AlbumId,AlbumArtist,Artists,Genres,Studios';
+      'PrimaryImageAspectRatio,SortName,OriginalTitle,Type,IsFolder,UserData,CommunityRating,OfficialRating,RunTimeTicks,ProductionYear,ImageTags,BackdropImageTags,ParentBackdropItemId,ParentBackdropImageTags,ParentThumbItemId,ParentThumbImageTag,SeriesId,SeriesPrimaryImageTag,Album,AlbumId,AlbumArtist,Artists,Genres,Studios';
+  // A merged browse folds copies on the provider ids, orders the servers' pages
+  // by the dates the sort reads and searches the original titles.
+  static const _mergedBrowseFields =
+      '$_browseFields,ProviderIds,DateCreated,DateLastMediaAdded';
   // Cap image tags to one per type (server returns all by default)
   static const _imageTypes = 'Primary,Backdrop,Thumb,Banner';
   static const _imageTypeLimit = 1;
@@ -72,6 +114,10 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   LibraryBrowseState get state => _state;
 
   List<AggregatedItem> _items = const [];
+
+  /// What the grid showed when a reload started, kept on screen until the
+  /// reload's first page arrives.
+  List<AggregatedItem> _shownWhileLoading = const [];
 
   // The grid reads this from its item builders, so a search would otherwise
   // rescan and reallocate the whole library several times a frame.
@@ -84,34 +130,51 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   List<AggregatedItem>? _searchNamesSource;
   List<String> _searchNames = const [];
 
-  List<String> get _foldedNames {
-    if (!identical(_searchNamesSource, _items)) {
+  List<String> _foldedNamesOf(List<AggregatedItem> source) {
+    if (!identical(_searchNamesSource, source)) {
       _searchNames = [
-        for (final item in _items) foldForSearch(item.sortName ?? item.name),
+        for (final item in source) foldForSearch(_searchTextOf(item)),
       ];
-      _searchNamesSource = _items;
+      _searchNamesSource = source;
     }
     return _searchNames;
   }
 
+  // A merged card also answers to each copy's title, which another server can
+  // hold in another language, and to the original title they share.
+  String _searchTextOf(AggregatedItem item) => isMergedBrowse
+      ? [
+          item.sortName ?? item.name,
+          for (final copy in copiesOf(item)) ...[
+            copy.name,
+            ?copy.rawData['OriginalTitle'] as String?,
+          ],
+        ].join('\n')
+      // Jellyfin romanizes Korean and Chinese sort names, so search the
+      // displayed name too.
+      : [item.name, ?item.sortName].join('\n');
+
   List<AggregatedItem> get items {
+    final source = _state == LibraryBrowseState.loading && _items.isEmpty
+        ? _shownWhileLoading
+        : _items;
     // The server folds accents for the searches it answers, so matching here
     // has to as well or the same query finds different things depending on
     // which search box it was typed into.
     final query = foldForSearch(_searchQuery.trim());
-    if (query.isEmpty) return _items;
+    if (query.isEmpty) return source;
     if (_searchResults != null &&
         _searchResultsQuery == query &&
-        identical(_searchResultsSource, _items)) {
+        identical(_searchResultsSource, source)) {
       return _searchResults!;
     }
-    final names = _foldedNames;
+    final names = _foldedNamesOf(source);
     final matches = [
-      for (var i = 0; i < _items.length; i++)
-        if (names[i].contains(query)) _items[i],
+      for (var i = 0; i < source.length; i++)
+        if (names[i].contains(query)) source[i],
     ];
     _searchResults = matches;
-    _searchResultsSource = _items;
+    _searchResultsSource = source;
     _searchResultsQuery = query;
     return matches;
   }
@@ -127,13 +190,17 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   /// and paging from the rendered count would ask for a window already read.
   int _fetchedCount = 0;
 
-  /// Ids already on screen. A random sort reshuffles server side on every
-  /// request, so consecutive pages are windows into different orderings and
-  /// the same item comes back on several of them.
+  /// Server and item ids already on screen. A random sort reshuffles server
+  /// side on every request, so consecutive pages are windows into different
+  /// orderings and the same item comes back on several of them.
   final Set<String> _renderedItemIds = <String>{};
 
   bool _totalCountKnown = true;
   bool _hasMoreFromPageSize = false;
+
+  /// The last total the server counted, which later pages of a collapsed
+  /// browse reuse instead of asking again.
+  int? _serverTotalCount;
 
   bool get hasMore =>
       _totalCountKnown ? _items.length < _totalCount : _hasMoreFromPageSize;
@@ -162,10 +229,12 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   LikedStatusFilter get likedFilter => _likedFilter;
 
   /// Whether the My Rating sort can actually be served, which needs the
-  /// Moonfin plugin on the server.
+  /// Moonfin plugin on the server, or Silo, which keeps ratings itself.
   bool get supportsMyRatingSort =>
-      GetIt.instance.isRegistered<PluginSyncService>() &&
-      GetIt.instance<PluginSyncService>().pluginAvailable;
+      !isMergedBrowse &&
+      (_client is SiloMediaServerClient ||
+          GetIt.instance.isRegistered<PluginSyncService>() &&
+              GetIt.instance<PluginSyncService>().pluginAvailable);
 
   late SeriesStatusFilter _seriesFilter;
   SeriesStatusFilter get seriesFilter => _seriesFilter;
@@ -208,6 +277,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   QueryFilterValues get facetValues => _facetValues;
 
   bool _facetsRequested = false;
+  bool _collectionTypeChecked = false;
+  bool _facetsWaitingForType = false;
 
   late String _letterFilter;
   String get letterFilter => _letterFilter;
@@ -216,6 +287,12 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   String get searchQuery => _searchQuery;
 
   Timer? _searchDebounceTimer;
+
+  /// Whether a search is still reading the rest of the library, so finding
+  /// nothing yet isn't the answer.
+  bool get searchFilling => _searchFilling;
+  bool _searchFilling = false;
+  int _searchRun = 0;
   static const _searchLoadDelay = Duration(milliseconds: 300);
 
   /// Matching happens against the items already loaded, so a query that reaches
@@ -224,12 +301,21 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   void setSearchQuery(String query) {
     if (_searchQuery == query) return;
     _searchQuery = query;
-    notifyListeners();
     _searchDebounceTimer?.cancel();
-    if (_searchQuery.trim().isEmpty || !hasMore) return;
-    _searchDebounceTimer = Timer(_searchLoadDelay, () {
+    final run = ++_searchRun;
+    _searchFilling = _searchQuery.trim().isNotEmpty && hasMore;
+    notifyListeners();
+    if (!_searchFilling) return;
+    _searchDebounceTimer = Timer(_searchLoadDelay, () async {
       if (_disposed) return;
-      unawaited(ensureAllItemsLoaded());
+      try {
+        await ensureAllItemsLoaded();
+      } finally {
+        if (!_disposed && run == _searchRun) {
+          _searchFilling = false;
+          notifyListeners();
+        }
+      }
     });
   }
 
@@ -259,6 +345,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   String? get selectedCategoryTab => _selectedCategoryTab;
 
   int _pageWalkGeneration = 0;
+
+  /// Bumped by every [load], so a page still in flight for the list it drops
+  /// (a scroll page, or the first page of a filter changed again before it
+  /// came back) leaves the new list alone.
+  int _listGeneration = 0;
   bool _disposed = false;
 
   // Grouping walks every item and sorts the keys, and the grid asks for it
@@ -276,13 +367,18 @@ class LibraryBrowseViewModel extends ChangeNotifier {
 
   bool? _lastGroupCollectionsValue;
 
-  AggregatedItem? _focusedItem;
-  AggregatedItem? get focusedItem => _focusedItem;
+  final FocusedItemNotifier focused;
 
-  Map<String, double> _focusedRatings = const {};
-  Map<String, double> get focusedRatings => _focusedRatings;
+  /// A merged browse shows each item from its own server.
+  ImageApi imageApiFor(AggregatedItem item) => _clientFor(item).imageApi;
 
-  ImageApi get imageApi => _client.imageApi;
+  MediaServerClient _clientFor(AggregatedItem item) =>
+      _mergedSources
+          .where((source) => source.session.server.id == item.serverId)
+          .firstOrNull
+          ?.session
+          .client ??
+      _client;
 
   late bool _groupByType;
   bool get groupByType => _groupByType;
@@ -355,8 +451,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   }
 
   Future<List<AggregatedItem>> _filterLibraryItems(
-    List<AggregatedItem> items,
-  ) async {
+    List<AggregatedItem> items, {
+    required int generation,
+  }) async {
     items = withoutBlockedItems(items);
     if (!isPlaylistBrowse) return items;
 
@@ -373,6 +470,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
               assumeNonEmptyWhenUnknown: !isMusicBrowse,
             ),
     );
+    // A reload cleared the categories while these were resolving.
+    if (generation != _listGeneration) return const [];
 
     final kept = <AggregatedItem>[];
     for (var i = 0; i < items.length; i++) {
@@ -390,25 +489,6 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     return kept;
   }
 
-  void setFocusedItem(AggregatedItem? item) {
-    _focusedItem = item;
-    _focusedRatings = const {};
-    notifyListeners();
-    if (item != null) _loadFocusedRatings(item);
-  }
-
-  Future<void> _loadFocusedRatings(AggregatedItem item) async {
-    if (!_prefs.get(UserPreferences.enableAdditionalRatings)) return;
-    final ratings = await _mdbListRepository.getRatingsForItem(
-      item,
-      episodeRatingsEnabled: _prefs.canFetchEpisodeRatings,
-    );
-    if (ratings != null && ratings.isNotEmpty && _focusedItem?.id == item.id) {
-      _focusedRatings = ratings;
-      notifyListeners();
-    }
-  }
-
   LibraryBrowseViewModel({
     required this.libraryId,
     required MediaServerClient client,
@@ -419,9 +499,10 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     this.overrideName,
     this.includeItemTypes,
     this.favoritesOnly = false,
+    this.loadMergedLibrary,
   }) : _client = client,
        _prefs = prefs,
-       _mdbListRepository = mdbListRepository {
+       focused = FocusedItemNotifier(prefs, mdbListRepository) {
     _sortBy = _prefs.get(UserPreferences.librarySortBy(_prefKey));
     _sortDirection = _prefs.get(UserPreferences.librarySortDirection(_prefKey));
     _playedFilter = _prefs.get(UserPreferences.libraryPlayedFilter(_prefKey));
@@ -471,6 +552,10 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     _groupBy = _prefs.get(
       UserPreferences.libraryGroupBy(_imagePrefKey),
     );
+    final folderViewPref = UserPreferences.libraryFolderView(_prefKey);
+    _folderViewChoice = _prefs.containsPreference(folderViewPref)
+        ? _prefs.get(folderViewPref)
+        : null;
     _prefs.addListener(_onPrefsChanged);
     userDataSync.addListener(_onUserDataChanged);
   }
@@ -500,8 +585,13 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     }
     _syncingUserData = true;
     try {
-      await userDataSync.refreshFromServer(_client, [
-        for (final item in _items) item.id,
+      final idsByClient = <MediaServerClient, List<String>>{};
+      for (final item in _items) {
+        idsByClient.putIfAbsent(_clientFor(item), () => []).add(item.id);
+      }
+      await Future.wait([
+        for (final MapEntry(key: client, value: ids) in idsByClient.entries)
+          userDataSync.refreshFromServer(client, ids),
       ]);
     } finally {
       _syncingUserData = false;
@@ -540,18 +630,44 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     _posterSize = _readScopedPosterSize();
   }
 
-  Future<void> load() async {
+  /// Loads again without the servers' titles read before, as after an item
+  /// was changed or deleted, which a sort change doesn't call for.
+  Future<void> refresh() {
+    _lightRead = null;
+    return load();
+  }
+
+  Future<void> load() => traceAsync('mf.library.load', _load);
+
+  Future<void> _load() async {
     // Any page walk still running belongs to the list we are about to drop.
     _pageWalkGeneration++;
+    final generation = ++_listGeneration;
+    // A scroll page still on its way belongs to the old list, so it shouldn't
+    // hold up paging of the new one.
+    _loadingMore = false;
+    // The grid keeps showing the last list until the new first page replaces
+    // it, rather than blanking for the round trip. Playlists aren't kept,
+    // since their categories are read again below. A reload started before
+    // the last one landed keeps what is still shown.
+    if (isPlaylistBrowse) {
+      _shownWhileLoading = const [];
+    } else if (_items.isNotEmpty) {
+      _shownWhileLoading = _items;
+    }
     _state = LibraryBrowseState.loading;
     _items = const [];
     _totalCount = 0;
     _filteredOutCount = 0;
     _fetchedCount = 0;
     _renderedItemIds.clear();
+    _copyHolders.clear();
+    _preferredCopies = null;
+    _copyIndex = null;
     _playlistCategoryMap.clear();
     _totalCountKnown = true;
     _hasMoreFromPageSize = false;
+    _serverTotalCount = null;
     notifyListeners();
 
     try {
@@ -560,6 +676,24 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       final imageTypeSync = _imageTypeSynced
           ? Future<void>.value()
           : _syncImageTypeFromServer().then((_) => _imageTypeSynced = true);
+
+      if (isMergedBrowse && !_mergedLookupComplete) {
+        final merged = await loadMergedLibrary!();
+        if (merged.sources.isEmpty) {
+          throw StateError('No server answered for $libraryId');
+        }
+        _libraryName = merged.name;
+        _mergedSources = merged.sources;
+        _collectionType = mergedLibraryType(libraryId);
+        _libraryMetaResolved = true;
+        // A server that didn't answer is asked again on the next load.
+        _mergedLookupComplete = merged.complete;
+        // Facets already read came from the servers that answered last time.
+        if (_facetsRequested) {
+          _facetsRequested = false;
+          unawaited(ensureFacetValuesLoaded());
+        }
+      }
 
       if (isFilterBrowse) {
         _libraryName = overrideName ?? '';
@@ -601,21 +735,32 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           }
         }
       }
+      _collectionTypeChecked = true;
+      if (_facetsWaitingForType) {
+        _facetsWaitingForType = false;
+        unawaited(ensureFacetValuesLoaded());
+      }
 
       // Folders come first until something else is picked, and a saved sort
       // these libraries don't offer goes back to that too.
-      if (isFolderyLibrary &&
+      if (folderView &&
           (!_prefs.containsPreference(UserPreferences.librarySortBy(_prefKey)) ||
               !sortOptions.contains(_sortBy))) {
         _sortBy = LibrarySortBy.foldersFirst;
+      } else if (!sortOptions.contains(_sortBy)) {
+        _sortBy = LibrarySortBy.name;
       }
 
       _refreshPosterSizeFromScope();
 
       await imageTypeSync;
-      await _fetchPage(0);
+      await _fetchPage(0, generation: generation);
+      if (generation != _listGeneration) return;
       _state = LibraryBrowseState.ready;
+      _shownWhileLoading = const [];
     } catch (e) {
+      if (generation != _listGeneration) return;
+      _shownWhileLoading = const [];
       _error = e;
       _isNetworkError = isNetworkException(e);
       _state = LibraryBrowseState.error;
@@ -633,10 +778,10 @@ class LibraryBrowseViewModel extends ChangeNotifier {
 
     if (!stillWanted()) return;
     while (hasMore) {
-      final beforeCount = _items.length;
-      await loadMore(pageSizeOverride: 300);
+      final fetchedBefore = _fetchedCount;
+      await loadMore(pageSizeOverride: _walkPageSize);
       if (!stillWanted()) return;
-      if (_items.length == beforeCount) break;
+      if (_fetchedCount == fetchedBefore) break;
     }
   }
 
@@ -655,6 +800,21 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     bool stillWanted() => !_disposed && _pageWalkGeneration == generation;
 
     try {
+      // A server with a letter index says where the letter starts, so
+      // everything up to it loads in one request instead of a walk of
+      // pages (Silo). The walk below still finishes the job.
+      final position = await _letterPosition(letter);
+      if (!stillWanted()) return false;
+      if (position != null && position >= _fetchedCount && hasMore) {
+        while (_loadingMore) {
+          await Future.delayed(const Duration(milliseconds: 30));
+          if (!stillWanted()) return false;
+        }
+        await loadMore(
+          pageSizeOverride: position - _fetchedCount + _pageSize,
+          notify: false,
+        );
+      }
       while (!hasPrefix() && hasMore) {
         if (!stillWanted()) return false;
         // A scroll triggered page may be in flight, and calling loadMore now
@@ -663,9 +823,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           await Future.delayed(const Duration(milliseconds: 30));
           if (!stillWanted()) return false;
         }
-        final beforeCount = _items.length;
-        await loadMore(pageSizeOverride: 300, notify: false);
-        if (_items.length == beforeCount) break;
+        final fetchedBefore = _fetchedCount;
+        await loadMore(pageSizeOverride: _walkPageSize, notify: false);
+        if (_fetchedCount == fetchedBefore) break;
       }
     } finally {
       // The walk suppressed per page notifications, so send the one that
@@ -675,28 +835,66 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     return hasPrefix();
   }
 
+  /// Where [letter]'s titles start in this list, from a server that keeps
+  /// a letter index ([LetterPositionApi]), or null for any other server or
+  /// when it can't say.
+  Future<int?> _letterPosition(String letter) async {
+    final api = _client.itemsApi;
+    final parentId = _effectiveParentId;
+    if (api is! LetterPositionApi || parentId == null || isMergedBrowse) {
+      return null;
+    }
+    try {
+      return await (api as LetterPositionApi).letterPosition(
+        letter,
+        parentId: parentId,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> loadMore({int? pageSizeOverride, bool notify = true}) async {
     if (_loadingMore || !hasMore) return;
     _loadingMore = true;
     if (notify) notifyListeners();
 
     final previouslyFetched = _fetchedCount;
+    final generation = _listGeneration;
     try {
-      await _fetchPage(_fetchedCount, pageSizeOverride: pageSizeOverride);
+      await traceAsync(
+        'mf.library.loadMore',
+        () => _fetchPage(
+          _fetchedCount,
+          generation: generation,
+          pageSizeOverride: pageSizeOverride,
+        ),
+      );
       // Stop on a page the server had nothing left for, not on one that only
       // repeated what is already shown, which a random sort does by chance.
-      if (_fetchedCount <= previouslyFetched) {
+      // A reload in the meantime reset the count, so it says nothing here.
+      if (generation == _listGeneration &&
+          _fetchedCount <= previouslyFetched) {
         _totalCount = _items.length;
         _hasMoreFromPageSize = false;
       }
     } catch (_) {}
 
+    // After a reload the flag belongs to the new list, which may already
+    // have a page of its own in flight.
+    if (generation != _listGeneration) return;
     _loadingMore = false;
     if (notify) notifyListeners();
   }
 
-  Future<void> _fetchPage(int startIndex, {int? pageSizeOverride}) async {
-    final pageSize = pageSizeOverride ?? (startIndex == 0 ? _firstPageSize : _pageSize);
+  /// [generation] is the list the caller started for: [load] reaches this
+  /// only after awaits of its own, by when a newer load may have begun.
+  Future<void> _fetchPage(
+    int startIndex, {
+    required int generation,
+    int? pageSizeOverride,
+  }) async {
+    var pageSize = pageSizeOverride ?? (startIndex == 0 ? _firstPageSize : _pageSize);
     final filters = <String>[];
     if (_playedFilter == PlayedStatusFilter.watched) {
       filters.add('IsPlayed');
@@ -744,6 +942,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           includeTypes.add('BoxSet');
         }
       }
+    } else if (folderView) {
+      collapseBoxSets = groupCollections && isMixedContentLibrary;
     } else {
       switch (_collectionType) {
         case 'movies':
@@ -769,12 +969,15 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         case 'playlists':
           includeTypes = ['Playlist'];
           break;
+        case 'musicvideos':
+          includeTypes = ['MusicVideo'];
+          break;
         case 'boxsets':
           includeTypes = ['BoxSet'];
           recursive = true;
           break;
         default:
-          collapseBoxSets = false;
+          collapseBoxSets = groupCollections && isMixedContentLibrary;
           break;
       }
     }
@@ -783,8 +986,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       recursive = true;
       includeTypes = ['Book', 'Audio', 'AudioBook'];
       sortBy = 'SortName';
-    } else if (isFolderyLibrary) {
+    } else if (folderView) {
       recursive = false;
+    } else if (isHomeVideosLibrary || isMixedContentLibrary) {
+      // A flat list leaves out the folders the files sit in.
+      excludeTypes = {...?excludeTypes, ...kDirectoryItemTypes}.toList();
     }
 
     // A genre tag sits on anything the tree holds, so an unscoped browse comes
@@ -834,10 +1040,29 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       sortBy = 'SortName';
     }
 
+    // Counting runs the whole query a second time. A collapsed browse pays
+    // that on every page, and a walk through the whole list pays it dozens of
+    // times, so those reuse the first page's total. A page the viewer scrolls
+    // to still counts, which keeps the total current. Plex and Silo page their
+    // own way, and so do a merged browse, the rating sort and the artist lists.
+    final countsOnce =
+        (collapseBoxSets == true || pageSizeOverride != null) &&
+        !isMergedBrowse &&
+        !isAlbumArtistBrowse &&
+        !isArtistBrowse &&
+        _sortBy != LibrarySortBy.myRating &&
+        (_client.serverType == ServerType.jellyfin ||
+            _client.serverType == ServerType.emby);
+    if (countsOnce && pageSizeOverride == null) {
+      pageSize = _collapsedPageSize;
+    }
+    final skipTotalCount =
+        countsOnce && startIndex > 0 && _serverTotalCount != null;
+
     // Plain directories come in full with the first page and everything else
     // follows by name.
     final directoriesFirst =
-        isFolderyLibrary && _sortBy == LibrarySortBy.foldersFirst;
+        folderView && _sortBy == LibrarySortBy.foldersFirst;
     if (directoriesFirst) {
       sortBy = 'SortName';
       excludeTypes = {...?excludeTypes, ...kDirectoryItemTypes}.toList();
@@ -902,24 +1127,71 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       final sortOrder = _sortDirection == SortDirection.ascending
           ? 'Ascending'
           : 'Descending';
+      Future<Map<String, dynamic>> fetchItems(
+        MediaServerClient client,
+        String? parentId,
+        int start,
+        int limit,
+        String fields,
+      ) => _fetchItemsWithFallback(
+        client: client,
+        parentId: parentId,
+        genreIds: genreId != null ? [genreId!] : null,
+        studios: studioName != null ? [studioName!] : null,
+        includeItemTypes: includeTypes,
+        excludeItemTypes: excludeTypes,
+        collapseBoxSetItems: collapseBoxSets,
+        sortBy: sortBy,
+        sortOrder: sortOrder,
+        startIndex: start,
+        limit: limit,
+        recursive: recursive,
+        fields: fields,
+        filters: filters.isEmpty ? null : filters,
+        seriesStatus: seriesStatus.isEmpty ? null : seriesStatus,
+        isFavorite: _favoriteFilter ? true : null,
+        enableTotalRecordCount: skipTotalCount ? false : null,
+      );
+      final lightRead = isMergedBrowse && startIndex == 0
+          ? _lightReadFor(
+              genreIds: genreId != null ? [genreId!] : null,
+              studios: studioName != null ? [studioName!] : null,
+              includeTypes: includeTypes,
+              excludeTypes: excludeTypes,
+              collapseBoxSets: collapseBoxSets,
+              recursive: recursive,
+              filters: filters.isEmpty ? null : filters,
+              seriesStatus: seriesStatus.isEmpty ? null : seriesStatus,
+              isFavorite: _favoriteFilter ? true : null,
+            )
+          : null;
+      // The first server's titles alone, so a slower server's whole library
+      // never holds up the first page.
+      final preferred = lightRead != null && !hasActiveFilters
+          ? _readPreferredCopies(lightRead)
+          : null;
       final results = await Future.wait([
-        _fetchItemsWithFallback(
-          parentId: _effectiveParentId,
-          genreIds: genreId != null ? [genreId!] : null,
-          studios: studioName != null ? [studioName!] : null,
-          includeItemTypes: includeTypes,
-          excludeItemTypes: excludeTypes,
-          collapseBoxSetItems: collapseBoxSets,
-          sortBy: sortBy,
-          sortOrder: sortOrder,
-          startIndex: startIndex,
-          limit: pageSize,
-          recursive: recursive,
-          fields: _browseFields,
-          filters: filters.isEmpty ? null : filters,
-          seriesStatus: seriesStatus.isEmpty ? null : seriesStatus,
-          isFavorite: _favoriteFilter ? true : null,
-        ),
+        if (isMergedBrowse)
+          _fetchMergedPage(
+            startIndex,
+            pageSize,
+            mergedSortComparator(sortBy, descending: sortOrder == 'Descending'),
+            (source, start, limit) => fetchItems(
+              source.session.client,
+              source.libraryId,
+              start,
+              limit,
+              _mergedBrowseFields,
+            ),
+          )
+        else
+          fetchItems(
+            _client,
+            _effectiveParentId,
+            startIndex,
+            pageSize,
+            _browseFields,
+          ),
         if (fetchDirectories)
           _getFilteredItems(
             parentId: _effectiveParentId,
@@ -937,12 +1209,20 @@ class LibraryBrowseViewModel extends ChangeNotifier {
             enableTotalRecordCount: false,
           ),
       ]);
+      if (preferred != null) {
+        final copies = await preferred;
+        if (generation == _listGeneration) _preferredCopies = copies;
+      }
+      // After the first page, and not for a load already replaced, so going
+      // through filters doesn't read every server's whole library each time.
+      if (lightRead != null && generation == _listGeneration) {
+        _joinCopyIndexWhenRead(lightRead, generation);
+      }
       response = results.first;
       if (fetchDirectories) {
         directories = (results.last['Items'] as List?) ?? const [];
       }
     }
-    if (startIndex == 0) _directoryCount = directories.length;
 
     final rawItems = (response['Items'] as List?) ?? [];
     var mapped = [...directories, ...rawItems]
@@ -953,14 +1233,20 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           if (id == null || id.isEmpty) return null;
           return AggregatedItem(
             id: id,
-            serverId: _client.baseUrl,
+            serverId: raw[_mergedServerIdKey] as String? ?? _client.baseUrl,
             rawData: raw,
           );
         })
         .whereType<AggregatedItem>()
         .toList();
 
-    var filtered = await _filterLibraryItems(mapped);
+    var filtered = await _filterLibraryItems(mapped, generation: generation);
+
+    // A reload while this page was on its way owns the list now. Taking the
+    // page would mark its ids rendered, hiding them from the new list, and
+    // move the paging offset off it.
+    if (generation != _listGeneration) return;
+    if (startIndex == 0) _directoryCount = directories.length;
 
     // Counted for every browse, not just playlists. A dropped item is gone for
     // good, so the total has to shrink with it or the grid keeps asking for
@@ -973,14 +1259,38 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     // reported and the dropped rows turn up on a later window.
     if (!isPlaylistBrowse) {
       filtered = filtered
-          .where((item) => !_renderedItemIds.contains(item.id))
+          .where((item) => _renderedItemIds.add('${item.serverId}|${item.id}'))
           .toList();
-      _renderedItemIds.addAll(filtered.map((item) => item.id));
+    }
+
+    // A copy joins the card already shown for its title, so the total shrinks
+    // with it like any other dropped row.
+    if (isMergedBrowse) {
+      final folded = foldCopies(filtered, _copyHolders, _preferredCopies);
+      _filteredOutCount += filtered.length - folded.length;
+      // A copy waiting for a card that never came, such as one hidden from
+      // this user, gets its own card once the list runs out.
+      if (_preferredCopies case final preferred?
+          when _mergedReaders.every((r) => r.done && r.buffer.isEmpty)) {
+        final unclaimed = foldCopies(preferred.takeAllWaiting(), _copyHolders);
+        _filteredOutCount -= unclaimed.length;
+        folded.addAll(unclaimed);
+      }
+      if (_copyIndex case final index?) {
+        for (final card in folded) {
+          joinIndexedCopies(card, index, _copyHolders, _skipIndexedCopy);
+        }
+      }
+      filtered = folded;
     }
 
     _fetchedCount = startIndex + rawItems.length;
 
-    final totalFromServer = response['TotalRecordCount'] as int?;
+    // Without the count the server reports the page's own length here.
+    final totalFromServer = skipTotalCount
+        ? _serverTotalCount
+        : response['TotalRecordCount'] as int?;
+    _serverTotalCount = totalFromServer;
     _totalCountKnown = totalFromServer != null;
     if (_totalCountKnown) {
       _totalCount = totalFromServer! + _directoryCount - _filteredOutCount;
@@ -1060,6 +1370,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> _fetchItemsWithFallback({
+    MediaServerClient? client,
     String? parentId,
     List<String>? genreIds,
     List<String>? studios,
@@ -1075,9 +1386,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     List<String>? filters,
     List<String>? seriesStatus,
     bool? isFavorite,
+    bool? enableTotalRecordCount,
   }) async {
     try {
       return await _getFilteredItems(
+        client: client,
         parentId: parentId,
         genreIds: genreIds,
         studios: studios,
@@ -1095,19 +1408,17 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         filters: filters,
         seriesStatus: seriesStatus,
         isFavorite: isFavorite,
+        enableTotalRecordCount: enableTotalRecordCount,
       );
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      final isServerError = statusCode >= 500;
-      if (!isServerError) {
-        rethrow;
-      }
+      if (!worthLighterRetry(e)) rethrow;
 
       final fallbackSort = sortBy.toLowerCase().contains('isfolder')
           ? 'SortName'
           : sortBy;
 
       return _getFilteredItems(
+        client: client,
         parentId: parentId,
         genreIds: genreIds,
         studios: studios,
@@ -1128,6 +1439,267 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         enableTotalRecordCount: false,
       );
     }
+  }
+
+  /// The rating is checked here rather than when the index is read, so the
+  /// index can be kept when the viewer changes what they block.
+  bool _skipIndexedCopy(AggregatedItem copy) =>
+      _renderedItemIds.contains('${copy.serverId}|${copy.id}') ||
+      withoutBlockedItems([copy]).isEmpty;
+
+  void _joinCopyIndexWhenRead(_LightRead read, int generation) {
+    unawaited(
+      read
+          .index()
+          .then((index) {
+            // Another load took over while the index was read.
+            if (_disposed || generation != _listGeneration) return;
+            _copyIndex = index;
+            if (!_joinIndexIntoShownCards(index)) return;
+            // The copy lists grew in place, which the search cache can't see.
+            _searchNamesSource = null;
+            _searchResultsSource = null;
+            notifyListeners();
+          })
+          .catchError((Object error, StackTrace stack) {
+            // Without the index, copies come up as paging reaches them.
+            debugPrint('Merged copy index failed: $error\n$stack');
+          }),
+    );
+  }
+
+  /// A card on screen can be a refreshed copy of the fold's own card, so the
+  /// copies go to the fold's card, whose copy list the refreshed one shares.
+  bool _joinIndexIntoShownCards(Map<String, List<AggregatedItem>> index) {
+    var grown = false;
+    for (final card in _items) {
+      final holder =
+          titleMatchKeys(
+            card,
+          ).map((key) => _copyHolders[key]).nonNulls.firstOrNull ??
+          card;
+      if (joinIndexedCopies(holder, index, _copyHolders, _skipIndexedCopy)) {
+        grown = true;
+      }
+    }
+    return grown;
+  }
+
+  /// Read with the pages' own query and filters, so a title they leave out
+  /// isn't counted. Reused while the query is the same and no server failed,
+  /// but not under a played or favorite filter, whose answer changes as the
+  /// viewer marks items without the query changing.
+  _LightRead _lightReadFor({
+    required List<String>? genreIds,
+    required List<String>? studios,
+    required List<String>? includeTypes,
+    required List<String>? excludeTypes,
+    required bool? collapseBoxSets,
+    required bool recursive,
+    required List<String>? filters,
+    required List<String>? seriesStatus,
+    required bool? isFavorite,
+  }) {
+    final sources = _mergedSources;
+    // As JSON, so lists whose values hold a comma can't read as other lists.
+    final query = jsonEncode([
+      for (final source in sources)
+        '${source.session.server.id}:${source.libraryId}',
+      genreIds,
+      studios,
+      includeTypes,
+      excludeTypes,
+      collapseBoxSets,
+      recursive,
+      filters,
+      seriesStatus,
+      isFavorite,
+      // What _getFilteredItems adds to every query on its own.
+      _genreNamesFilter,
+      _officialRatingsFilter,
+      _tagsFilter,
+      _yearsFilter,
+      _videoTypesFilter,
+      _audioLanguagesFilter,
+      _subtitleLanguagesFilter,
+      _hasSubtitlesFilter,
+      _hasTrailerFilter,
+      _hasSpecialFeatureFilter,
+      _hasThemeSongFilter,
+      _hasThemeVideoFilter,
+      _isHdFilter,
+      _is4KFilter,
+      _is3DFilter,
+    ]);
+    final reusable = filters == null && isFavorite != true;
+    if (_lightRead case final read?
+        when reusable && read.query == query && !read.failed) {
+      return read;
+    }
+
+    // In pages, since a server can answer a request without a limit with only
+    // its default page, as Silo does with 50.
+    Future<List<AggregatedItem>> readSource(MergedLibrarySource source) async {
+      final serverId = source.session.server.id;
+      final items = <AggregatedItem>[];
+      var start = 0;
+      while (true) {
+        final response = await _getFilteredItems(
+          client: source.session.client,
+          parentId: source.libraryId,
+          genreIds: genreIds,
+          studios: studios,
+          includeItemTypes: includeTypes,
+          excludeItemTypes: excludeTypes,
+          collapseBoxSetItems: collapseBoxSets,
+          startIndex: start,
+          limit: _lightPageSize,
+          recursive: recursive,
+          fields: 'ProviderIds,OriginalTitle',
+          imageTypeLimit: 0,
+          filters: filters,
+          seriesStatus: seriesStatus,
+          isFavorite: isFavorite,
+          enableTotalRecordCount: false,
+          enableUserData: false,
+        );
+        final page = response['Items'] as List? ?? const [];
+        for (final raw in page) {
+          if (raw is! Map || (raw['Id']?.toString() ?? '').isEmpty) continue;
+          items.add(
+            AggregatedItem(
+              id: raw['Id'].toString(),
+              serverId: serverId,
+              // Trimmed, so a large library doesn't sit in memory whole.
+              rawData: {
+                for (final field in _lightFields)
+                  if (raw[field] != null) field: raw[field],
+              },
+            ),
+          );
+        }
+        start += page.length;
+        // A short page ends the list unless the server counts more after it,
+        // as one that drops items from a page after reading it can.
+        final total = response['TotalRecordCount'] as int? ?? 0;
+        if (page.isEmpty || (page.length < _lightPageSize && total <= start)) {
+          return items;
+        }
+      }
+    }
+
+    return _lightRead = _LightRead(query, sources, readSource);
+  }
+
+  static const _lightPageSize = 1000;
+
+  static const _lightFields = [
+    'Id',
+    'Name',
+    'Type',
+    'ProviderIds',
+    'OriginalTitle',
+    'OfficialRating',
+  ];
+
+  /// Every title the first server of a merged browse holds, which is the
+  /// signed-in one whenever it has this library.
+  Future<PreferredCopies?> _readPreferredCopies(_LightRead read) async {
+    final sources = _mergedSources;
+    final serverId = sources.first.session.server.id;
+    final own = [
+      for (var i = 0; i < sources.length; i++)
+        if (sources[i].session.server.id == serverId) i,
+    ];
+    if (own.length == sources.length) return null;
+    final titles = await read.titlesOf(own);
+    // Without the whole list, the first copy shown keeps the card.
+    return titles == null ? null : PreferredCopies(serverId, titles);
+  }
+
+  /// The next [limit] items of a merged browse in [compare]'s order, taking
+  /// whichever server's next item comes first. Every server reads ahead at
+  /// least a page, so an item only goes out once each server's next one is
+  /// known. A random order has nothing to compare and takes turns instead.
+  Future<Map<String, dynamic>> _fetchMergedPage(
+    int startIndex,
+    int limit,
+    int Function(AggregatedItem, AggregatedItem)? compare,
+    Future<Map<String, dynamic>> Function(
+      MergedLibrarySource source,
+      int start,
+      int limit,
+    )
+    fetch,
+  ) async {
+    if (startIndex == 0) {
+      _mergedReaders = [
+        for (final source in _mergedSources) _MergedReader(source),
+      ];
+    }
+    // Held here, since a reload swaps in new readers while this one waits.
+    final readers = _mergedReaders;
+    Object? failure;
+    await Future.wait([
+      for (final reader in readers)
+        if (!reader.done && reader.buffer.length < limit)
+          reader.read(fetch, limit - reader.buffer.length).catchError((
+            Object error,
+          ) {
+            failure = error;
+          }),
+    ]);
+    if (failure != null && readers.every((reader) => reader.failed)) {
+      throw failure!;
+    }
+
+    final page = <AggregatedItem>[];
+    var turn = 0;
+    while (page.length < limit) {
+      if (readers.any((reader) => reader.buffer.isEmpty && !reader.done)) {
+        break;
+      }
+      final ready = [
+        for (final reader in readers)
+          if (reader.buffer.isNotEmpty) reader,
+      ];
+      if (ready.isEmpty) break;
+      final next = compare == null
+          ? ready[turn++ % ready.length]
+          : ready.reduce(
+              (a, b) => compare(a.buffer.first, b.buffer.first) <= 0 ? a : b,
+            );
+      page.add(next.buffer.removeAt(0));
+    }
+
+    final totals = [for (final reader in readers) reader.total];
+    return {
+      'Items': [for (final item in page) item.rawData],
+      if (!totals.contains(null))
+        'TotalRecordCount': totals.fold<int>(0, (sum, total) => sum + total!),
+    };
+  }
+
+  static QueryFilterValues _mergeFacetValues(List<QueryFilterValues> values) {
+    List<T> union<T extends Comparable<Object>>(
+      Iterable<T> Function(QueryFilterValues value) pick,
+    ) => ({for (final value in values) ...pick(value)}.toList()..sort());
+    List<NamedFilterValue> unionNamed(
+      List<NamedFilterValue> Function(QueryFilterValues value) pick,
+    ) => [
+      ...{
+        for (final value in values)
+          for (final named in pick(value)) named.value: named,
+      }.values,
+    ]..sort((a, b) => a.name.compareTo(b.name));
+    return QueryFilterValues(
+      genres: union((value) => value.genres),
+      officialRatings: union((value) => value.officialRatings),
+      tags: union((value) => value.tags),
+      years: union((value) => value.years),
+      audioLanguages: unionNamed((value) => value.audioLanguages),
+      subtitleLanguages: unionNamed((value) => value.subtitleLanguages),
+    );
   }
 
   String? get _effectiveParentId {
@@ -1396,19 +1968,37 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       _officialRatingFilters.isNotEmpty ||
       _tagFilters.isNotEmpty ||
       _yearFilters.isNotEmpty ||
-      _audioLanguageFilters.isNotEmpty ||
-      _subtitleLanguageFilters.isNotEmpty;
+      _audioLanguagesFilter != null ||
+      _subtitleLanguagesFilter != null;
 
   /// Reads the values the library holds once per browse, so opening the filter
   /// picker does not wait on the network every time.
   Future<void> ensureFacetValuesLoaded() async {
-    if (_facetsRequested) return;
+    // A merged browse only knows its servers once the first load finishes.
+    if (_facetsRequested || (isMergedBrowse && _mergedSources.isEmpty)) return;
+    // Wait for the library's type, which picks the facet item types.
+    if (includeItemTypes == null && !_collectionTypeChecked) {
+      _facetsWaitingForType = true;
+      return;
+    }
     _facetsRequested = true;
     try {
-      final values = await _client.itemsApi.getQueryFilters(
-        parentId: _effectiveParentId,
-        includeItemTypes: includeItemTypes,
-      );
+      final values = isMergedBrowse
+          ? _mergeFacetValues(
+              await Future.wait([
+                for (final source in _mergedSources)
+                  source.session.client.itemsApi
+                      .getQueryFilters(
+                        parentId: source.libraryId,
+                        includeItemTypes: _facetItemTypes,
+                      )
+                      .catchError((_) => QueryFilterValues.empty),
+              ]),
+            )
+          : await _client.itemsApi.getQueryFilters(
+              parentId: _effectiveParentId,
+              includeItemTypes: _facetItemTypes,
+            );
       if (_disposed) return;
       _facetValues = values;
       notifyListeners();
@@ -1417,9 +2007,25 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     }
   }
 
+  /// The types the facets are read for. Jellyfin only lists audio and
+  /// subtitle languages when the query names video item types.
+  List<String>? get _facetItemTypes =>
+      includeItemTypes ??
+      switch (_collectionType) {
+        'movies' => const ['Movie'],
+        'tvshows' => const ['Series'],
+        'musicvideos' => const ['MusicVideo'],
+        null || '' when isGenreBrowse || isStudioBrowse => const [
+          'Movie',
+          'Series',
+        ],
+        _ => null,
+      };
+
   /// Every items query this browse makes goes through here, so the filter
   /// arguments are stated once instead of at each call.
   Future<Map<String, dynamic>> _getFilteredItems({
+    MediaServerClient? client,
     List<String>? ids,
     String? parentId,
     List<String>? genreIds,
@@ -1439,7 +2045,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     List<String>? seriesStatus,
     bool? isFavorite,
     bool? enableTotalRecordCount,
-  }) => _client.itemsApi.getItems(
+    bool? enableUserData,
+  }) => (client ?? _client).itemsApi.getItems(
     ids: ids,
     parentId: parentId,
     genreIds: genreIds,
@@ -1459,6 +2066,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     seriesStatus: seriesStatus,
     isFavorite: isFavorite,
     enableTotalRecordCount: enableTotalRecordCount,
+    enableUserData: enableUserData,
     genres: _genreNamesFilter,
     officialRatings: _officialRatingsFilter,
     tags: _tagsFilter,
@@ -1522,9 +2130,12 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       _genreFilters.isEmpty ? null : _genreFilters.toList();
 
   List<String>? get _audioLanguagesFilter =>
-      _audioLanguageFilters.isEmpty ? null : _audioLanguageFilters.toList();
+      _audioLanguageFilters.isEmpty || !supportsLanguageFilters
+      ? null
+      : _audioLanguageFilters.toList();
 
-  List<String>? get _subtitleLanguagesFilter => _subtitleLanguageFilters.isEmpty
+  List<String>? get _subtitleLanguagesFilter =>
+      _subtitleLanguageFilters.isEmpty || !supportsLanguageFilters
       ? null
       : _subtitleLanguageFilters.toList();
 
@@ -1626,38 +2237,98 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       (includeItemTypes != null &&
           includeItemTypes!.any((t) => t == 'Movie' || t == 'Series'));
 
-  /// Only movies and series carry the metadata the groupings read.
-  bool get isGrouping =>
-      _groupBy != LibraryGroupBy.none && isMovieOrSeriesLibrary;
+  /// Only movies and series carry the metadata the groupings read, and folders
+  /// carry none of it.
+  bool get canGroup => isMovieOrSeriesLibrary && !folderView;
+
+  bool get isGrouping => _groupBy != LibraryGroupBy.none && canGroup;
 
   bool get isSongsBrowse =>
       includeItemTypes != null && includeItemTypes!.contains('Audio');
 
-  /// Libraries that list folders beside their items.
-  bool get isFolderyLibrary => isHomeVideosLibrary || isMixedContentLibrary;
+  bool get canFolderView =>
+      !isFilterBrowse && !isMergedBrowse && includeItemTypes == null;
+
+  bool? _folderViewChoice;
+
+  /// One level of the library's own folders at a time. Home videos and untyped
+  /// libraries start in it, everything else starts flat.
+  bool get folderView =>
+      canFolderView &&
+      (_folderViewChoice ?? (isHomeVideosLibrary || isMixedContentLibrary));
+
+  Future<void> setFolderView(bool value) async {
+    if (value == folderView) return;
+    _folderViewChoice = value;
+    await _prefs.set(UserPreferences.libraryFolderView(_prefKey), value);
+    _sortBy = _prefs.get(UserPreferences.librarySortBy(_prefKey));
+    await load();
+  }
 
   /// Only video holds a picture quality or a disc source worth filtering on.
   bool get supportsVideoFilters =>
       !isMusicBrowse && !isBookLibrary && !isPlaylistBrowse;
 
-  /// Emby's items query takes no 4K flag and its series status holds only
-  /// continuing and ended, so those two options stay out of the picker rather
-  /// than sitting there doing nothing.
-  bool get supportsUhdFilter => _client.serverType != ServerType.emby;
+  /// Options the server can't filter on stay out of the picker rather than
+  /// sitting there doing nothing.
+  bool get supportsUhdFilter =>
+      _everyClient((features) => features.supportsUhdFilter);
 
-  /// Plex keeps no series status, likes, 3D, extras or disc source to filter
-  /// on, so those stay out of the picker for the same reason.
-  bool get supportsExtraFilters => _client.serverType != ServerType.plex;
+  bool get supportsExtraFilters =>
+      _everyClient((features) => features.supportsExtraLibraryFilters);
 
   bool get supportsUnreleasedSeriesFilter =>
-      _client.serverType == ServerType.jellyfin;
+      _everyClient((features) => features.supportsUnreleasedSeriesFilter);
+
+  // A merged browse only offers a filter every server can apply, since one
+  // that ignored it would fill the list with what it was meant to leave out.
+  bool _everyClient(bool Function(FeatureDetector features) supports) =>
+      isMergedBrowse
+      ? _mergedSources.every(
+          (source) => supports(source.session.client.features),
+        )
+      : supports(_client.features);
+
+  bool get supportsLanguageFilters =>
+      _everyServer((features) => features.supportsLanguageFilters);
+
+  /// [_everyClient] for flags that also depend on the server's version.
+  bool _everyServer(bool Function(FeatureDetector features) supports) =>
+      isMergedBrowse
+      ? _mergedSources.every(
+          (source) => supports(
+            FeatureDetector(
+              serverType: source.session.server.serverType,
+              serverVersion: source.session.server.version,
+            ),
+          ),
+        )
+      : supports(_serverFeatures ??= _readServerFeatures());
+
+  FeatureDetector? _serverFeatures;
+
+  FeatureDetector _readServerFeatures() {
+    final getIt = GetIt.instance;
+    if (getIt.isRegistered<MediaServerClientFactory>() &&
+        getIt.isRegistered<ServerRepository>()) {
+      final serverId = getIt<MediaServerClientFactory>().serverIdOf(_client);
+      final server = getIt<ServerRepository>().getServer(serverId);
+      if (server != null) {
+        return FeatureDetector(
+          serverType: server.serverType,
+          serverVersion: server.version,
+        );
+      }
+    }
+    return _client.features;
+  }
 
   List<LibrarySortBy> get sortOptions => LibrarySortBy.optionsFor(
     isSongsBrowse: isSongsBrowse,
     isMusicBrowse: isMusicBrowse,
     isSeriesLibrary: isSeriesLibrary,
     isBookLibrary: isBookLibrary,
-    isFolderyLibrary: isFolderyLibrary,
+    isFolderyLibrary: folderView,
     isMovieOrSeriesLibrary: isMovieOrSeriesLibrary,
     supportsMyRating: supportsMyRatingSort,
   );
@@ -1875,6 +2546,103 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     _pageWalkGeneration++;
     _prefs.removeListener(_onPrefsChanged);
     userDataSync.removeListener(_onUserDataChanged);
+    focused.dispose();
     super.dispose();
+  }
+}
+
+/// Where a merged browse notes which server an item came from, since one
+/// list holds several servers' items.
+const _mergedServerIdKey = 'MergedServerId';
+
+/// Each server is read only when asked for, so the first server's titles
+/// don't wait on the others.
+class _LightRead {
+  _LightRead(this.query, this._sources, this._readSource);
+
+  final String query;
+  final List<MergedLibrarySource> _sources;
+  final Future<List<AggregatedItem>> Function(MergedLibrarySource) _readSource;
+
+  final _reads = <int, Future<List<AggregatedItem>?>>{};
+  Set<String>? _titles;
+  Future<Map<String, List<AggregatedItem>>>? _index;
+
+  /// A server didn't answer, so the next load reads again.
+  bool failed = false;
+
+  Future<List<AggregatedItem>?> _read(int source) =>
+      _reads[source] ??= _readSource(_sources[source])
+          .then<List<AggregatedItem>?>(
+            (items) => items,
+            onError: (Object _) {
+              failed = true;
+              return null;
+            },
+          );
+
+  /// Null when one of the first server's [sources] didn't answer.
+  Future<Set<String>?> titlesOf(List<int> sources) async {
+    if (_titles case final titles?) return titles;
+    final read = await Future.wait(sources.map(_read));
+    if (read.contains(null)) return null;
+    return _titles = {
+      for (final items in read) ...items!.expand(titleMatchKeys),
+    };
+  }
+
+  Future<Map<String, List<AggregatedItem>>> index() => _index ??=
+      Future.wait([for (var i = 0; i < _sources.length; i++) _read(i)])
+          .then((read) {
+            // Built, so the lists themselves can go.
+            _reads.clear();
+            return indexCopies(read.nonNulls.expand((items) => items));
+          });
+}
+
+/// Reads one server library of a merged browse, holding what it has read
+/// until the merge takes it.
+class _MergedReader {
+  _MergedReader(this.source);
+
+  final MergedLibrarySource source;
+  final buffer = <AggregatedItem>[];
+  int _offset = 0;
+  int? total;
+  bool done = false;
+  bool failed = false;
+
+  Future<void> read(
+    Future<Map<String, dynamic>> Function(
+      MergedLibrarySource source,
+      int start,
+      int limit,
+    )
+    fetch,
+    int limit,
+  ) async {
+    try {
+      final response = await fetch(source, _offset, limit);
+      final serverId = source.session.server.id;
+      final raws = [
+        for (final raw in response['Items'] as List? ?? const [])
+          if (raw is Map) raw.cast<String, dynamic>(),
+      ];
+      for (final raw in raws) {
+        final id = raw['Id']?.toString();
+        if (id == null || id.isEmpty) continue;
+        raw[_mergedServerIdKey] = serverId;
+        buffer.add(AggregatedItem(id: id, serverId: serverId, rawData: raw));
+      }
+      _offset += raws.length;
+      total = response['TotalRecordCount'] as int?;
+      done = raws.length < limit || (total != null && _offset >= total!);
+    } catch (_) {
+      // The other servers carry on, and this one counts only what it gave.
+      done = true;
+      failed = true;
+      total = _offset;
+      rethrow;
+    }
   }
 }

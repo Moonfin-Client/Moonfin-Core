@@ -30,6 +30,8 @@ Widget adminScreenHeader(
             children: [
               Text(
                 title,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,

@@ -11,15 +11,23 @@ import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/focus/scroll_utils.dart';
 import '../../../../../util/item_watch_state.dart';
+import '../../../../../util/overview_text.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/focus/context_menu_sheet.dart';
 import '../../../../widgets/focus/hub_focus_memory.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
+import '../../../../widgets/scroll_edge_arrows.dart';
 import '../../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
+import '../../../../widgets/seerr/seerr_request_dialog.dart';
+import '../../../../widgets/seerr/seerr_status_dot.dart';
+import '../../detail_layout_metrics.dart';
 import '../../item_detail_screen.dart';
+import '../../open_season_page.dart';
+import '../discovery/nouveau_discovery_rail.dart';
 import '../shared/nouveau_landscape_media_card.dart';
+import '../shared/nouveau_poster_card.dart';
 import '../shared/nouveau_spacing.dart';
 import 'nouveau_season_selector.dart';
 
@@ -50,6 +58,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
   static int _episodeHubSession = 0;
 
   ScrollController? _episodesScrollController;
+  final _seerrSeasonsController = ScrollController();
 
   GlobalKey<LockedFocusRowState<AggregatedItem>> _episodeRowKey =
       GlobalKey<LockedFocusRowState<AggregatedItem>>();
@@ -90,6 +99,9 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
   bool get _isSeries => _vm.item?.type == 'Series';
 
   bool get _isSeason => _vm.item?.type == 'Season';
+
+  /// A show only in Seerr has no episodes, only seasons to request.
+  bool get _isSeerrShow => _isSeries && _vm.isSeerrOnly;
 
   bool get _navbarIsLeft =>
       widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
@@ -173,6 +185,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
   void dispose() {
     _episodesScrollController?.removeListener(_handleEpisodesScroll);
     _episodesScrollController?.dispose();
+    _seerrSeasonsController.dispose();
 
     super.dispose();
   }
@@ -212,11 +225,17 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     var initialIndex = HubFocusMemory.peek(_episodeHubKey);
 
     if (initialIndex == null) {
+      // An episode's page opens the rail on itself, anything else on next up.
+      final onScreen = _vm.item?.type == 'Episode'
+          ? episodes.indexWhere((episode) => episode.id == _vm.item?.id)
+          : -1;
       final nextUpIndex = nextUpEpisode == null
           ? 0
           : episodes.indexWhere((episode) => episode.id == nextUpEpisode.id);
 
-      initialIndex = nextUpIndex < 0 ? 0 : nextUpIndex;
+      initialIndex = onScreen >= 0
+          ? onScreen
+          : (nextUpIndex < 0 ? 0 : nextUpIndex);
 
       HubFocusMemory.set(_episodeHubKey, initialIndex);
     }
@@ -366,12 +385,18 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
       return false;
     }
 
-    return _sortedEpisodes.isNotEmpty;
+    return _isSeerrShow ? _vm.seasons.isNotEmpty : _sortedEpisodes.isNotEmpty;
   }
 
   bool focusTop() {
     if (!mounted) {
       return false;
+    }
+
+    if (_isSeerrShow) {
+      final row = _episodeRowKey.currentState;
+      row?.requestFocusFromMemory();
+      return row != null;
     }
 
     final episodes = _sortedEpisodes;
@@ -425,6 +450,8 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
   }
 
   bool focusBottom() {
+    if (_isSeerrShow) return focusTop();
+
     final episodes = _sortedEpisodes;
     final row = _episodeRowKey.currentState;
 
@@ -859,6 +886,8 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isSeerrShow) return _buildSeerrSeasons(context);
+
     _pruneEpisodeCardKeys();
 
     final episodes = _sortedEpisodes;
@@ -892,9 +921,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
         final selectorHeight = compact ? 44.0 : 40.0;
 
-        final selectorToEpisodes = compact
-            ? 18.0
-            : NouveauSpacing.seasonSelectorToEpisodes;
+        const selectorToEpisodes = detailRowHeadingGap + detailRowRingRoom;
 
         if (reservingInitialLoad) {
           return AnimatedSwitcher(
@@ -923,6 +950,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
           selectedSeasonNumber = _effectiveSelectedSeason(seasonNumbers);
 
           _scheduleInitialBackdropSync(selectedSeasonNumber);
+          _vm.pickSeason(selectedSeasonNumber);
         }
 
         final seerrSeasonStatus = _isSeries
@@ -965,6 +993,8 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
                   onSeasonActivated: (seasonNumber) {
                     _selectSeason(seasonNumber, episodes, layout);
                   },
+                  onSeasonOpened: () =>
+                      openSeasonPage(context, _vm, selectedSeasonNumber),
                 ),
                 SizedBox(height: selectorToEpisodes),
               ],
@@ -972,6 +1002,48 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
               _buildEpisodesRail(context, episodes, nextUpEpisode, layout),
             ],
           ),
+        );
+      },
+    );
+  }
+
+  /// Each season's card asks Seerr for that season.
+  Widget _buildSeerrSeasons(BuildContext context) {
+    final seerr = _vm.seerr;
+    final seasons = _vm.seasons;
+    if (seerr == null || seasons.isEmpty) return const SizedBox.shrink();
+    final status = seerrItemSeasonStatus(_vm);
+    void request(AggregatedItem season) =>
+        showSeerrSeasonRequestDialog(context, seerr, season.indexNumber ?? 0);
+
+    return NouveauDiscoveryRail(
+      title: AppLocalizations.of(context).seasons,
+      items: seasons,
+      showSkeleton: false,
+      opacity: kAlwaysCompleteAnimation,
+      rowKey: _episodeRowKey,
+      hubKey: _episodeHubKey,
+      controller: _seerrSeasonsController,
+      onNavigateUp: () => widget.onNavigateUp?.call() ?? false,
+      onNavigateDown: () => widget.onNavigateDown?.call() ?? false,
+      onLeftEdge: _navbarIsLeft ? _handleEpisodeLeftEdge : null,
+      onTap: request,
+      itemBuilder: (context, season, width, isFocused) {
+        final poster = season.rawData['PosterPath'] as String?;
+        final seasonStatus = status[season.indexNumber];
+        return NouveauPosterCard(
+          imageUrl: poster == null || poster.isEmpty
+              ? null
+              : '$seerrPosterLargeBase$poster',
+          title: season.name,
+          width: width,
+          height: width * 3 / 2,
+          isFocused: isFocused,
+          placeholderIcon: Icons.video_collection_outlined,
+          topRightOverlay: SeerrMediaStatus.hasDot(seasonStatus)
+              ? SeerrStatusDot(status: seasonStatus)
+              : null,
+          onTap: () => request(season),
         );
       },
     );
@@ -1007,82 +1079,90 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
         child: SizedBox(
           width: layout.viewportWidth,
           height: layout.railHeight,
-          child: LockedFocusRow<AggregatedItem>(
-            key: _episodeRowKey,
-            items: episodes,
-            itemKey: (item, _) => '${item.serverId}|${item.id}',
-            hubKey: _episodeHubKey,
+          child: ScrollEdgeArrows(
             controller: scrollController,
-            height: layout.railHeight,
-            itemExtent: layout.itemExtent,
-            clipBehavior: Clip.none,
-            onTap: (_, episode) {
-              _playEpisode(context, episode);
-            },
-            onLongPress: (_, episode) {
-              _showEpisodeContextMenu(context, episode);
-            },
-            onIndexChanged: (index, episode) {
-              _handleEpisodeIndexChanged(index, episode);
-            },
-            onVerticalNavigation: (isUp) {
-              return _handleEpisodeVerticalNavigation(isUp, episodes);
-            },
-            onLeftEdge: _navbarIsLeft ? _handleEpisodeLeftEdge : null,
-            itemBuilder: (context, episode, index, isFocused) {
-              final hasPrevious = index > 0;
+            child: LockedFocusRow<AggregatedItem>(
+              key: _episodeRowKey,
+              items: episodes,
+              itemKey: (item, _) => '${item.serverId}|${item.id}',
+              hubKey: _episodeHubKey,
+              controller: scrollController,
+              height: layout.railHeight,
+              itemExtent: layout.itemExtent,
+              clipBehavior: Clip.none,
+              onTap: (_, episode) {
+                _playEpisode(context, episode);
+              },
+              onLongPress: (_, episode) {
+                _showEpisodeContextMenu(context, episode);
+              },
+              onIndexChanged: (index, episode) {
+                _handleEpisodeIndexChanged(index, episode);
+              },
+              onVerticalNavigation: (isUp) {
+                return _handleEpisodeVerticalNavigation(isUp, episodes);
+              },
+              onLeftEdge: _navbarIsLeft ? _handleEpisodeLeftEdge : null,
+              itemBuilder: (context, episode, index, isFocused) {
+                final hasPrevious = index > 0;
 
-              final hasNext = index < episodes.length - 1;
+                final hasNext = index < episodes.length - 1;
 
-              return Padding(
-                padding: EdgeInsets.only(
-                  right: hasNext ? layout.cardSpacing : 0,
-                ),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: NouveauLandscapeMediaCard(
-                    key: _episodeCardKey(episode),
-                    item: episode,
-                    imageUrl: _imageUrl(episode),
-                    width: layout.cardWidth,
-                    imageHeight: layout.imageHeight,
-                    compactLayout: layout.compact,
-                    isNextUp: episode.id == nextUpEpisode?.id,
-                    isFocused: isFocused,
-                    suppressArtworkFocus:
-                        _focusedEpisodeDetailsId == episode.id,
-                    onArtworkSelect: () {
-                      _playEpisode(context, episode);
-                    },
-                    onContextAction: () {
-                      _showEpisodeContextMenu(context, episode);
-                    },
-                    onDetailsFocusChange: (hasFocus) {
-                      _handleEpisodeDetailsFocusChange(episode, hasFocus);
-                    },
-                    onDetailsNavigateUp: () {
-                      _focusEpisodeArtwork(index);
-
-                      return true;
-                    },
-                    onDetailsNavigateDown: widget.onNavigateDown,
-                    onDetailsNavigateLeft: hasPrevious
-                        ? () {
-                            _focusEpisodeArtwork(index - 1);
-                          }
-                        : null,
-                    onDetailsNavigateRight: hasNext
-                        ? () {
-                            _focusEpisodeArtwork(index + 1);
-                          }
-                        : null,
-                    onDetailsSelect: () {
-                      _openEpisodeDetails(context, episode);
-                    },
+                return Padding(
+                  padding: EdgeInsets.only(
+                    right: hasNext ? layout.cardSpacing : 0,
                   ),
-                ),
-              );
-            },
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: NouveauLandscapeMediaCard(
+                      key: _episodeCardKey(episode),
+                      item: episode,
+                      imageUrl: _imageUrl(episode),
+                      width: layout.cardWidth,
+                      imageHeight: layout.imageHeight,
+                      compactLayout: layout.compact,
+                      overview: detailOverview(
+                        episode,
+                        widget.prefs,
+                        isSeerr: episode.serverId == 'seerr',
+                      ),
+                      isNextUp: episode.id == nextUpEpisode?.id,
+                      isFocused: isFocused,
+                      suppressArtworkFocus:
+                          _focusedEpisodeDetailsId == episode.id,
+                      onArtworkSelect: () {
+                        _playEpisode(context, episode);
+                      },
+                      onContextAction: () {
+                        _showEpisodeContextMenu(context, episode);
+                      },
+                      onDetailsFocusChange: (hasFocus) {
+                        _handleEpisodeDetailsFocusChange(episode, hasFocus);
+                      },
+                      onDetailsNavigateUp: () {
+                        _focusEpisodeArtwork(index);
+
+                        return true;
+                      },
+                      onDetailsNavigateDown: widget.onNavigateDown,
+                      onDetailsNavigateLeft: hasPrevious
+                          ? () {
+                              _focusEpisodeArtwork(index - 1);
+                            }
+                          : null,
+                      onDetailsNavigateRight: hasNext
+                          ? () {
+                              _focusEpisodeArtwork(index + 1);
+                            }
+                          : null,
+                      onDetailsSelect: () {
+                        _openEpisodeDetails(context, episode);
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

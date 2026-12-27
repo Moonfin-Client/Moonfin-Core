@@ -10,17 +10,21 @@ import '../../../../../preference/detail_metadata_layout.dart';
 import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/overview_text.dart';
-import '../../../../../util/playback_time_label.dart';
+import '../../../../widgets/bidi_text.dart';
 import '../../../../widgets/logo_view.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/rating_display.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
 import '../../../../widgets/live_tv/incomplete_recording.dart';
-import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/seerr/seerr_status_pill.dart';
+import '../../../../widgets/status_pill.dart';
+import '../../upcoming_episode_badge.dart';
 import '../../detail_layout_metrics.dart';
+import '../../detail_logo.dart';
+import '../../detail_metadata_parts.dart';
 import '../../item_detail_screen.dart';
+import '../../../../../util/original_title.dart';
 
 class NouveauHero extends StatefulWidget {
   final AggregatedItem item;
@@ -217,7 +221,7 @@ class NouveauHeroState extends State<NouveauHero> {
 
   @override
   Widget build(BuildContext context) {
-    final item = widget.item;
+    var item = widget.item;
     final viewModel = widget.viewModel;
     final textTheme = Theme.of(context).textTheme;
 
@@ -229,29 +233,18 @@ class NouveauHeroState extends State<NouveauHero> {
 
     final foreground = AppColorScheme.onSurface;
 
-    final isEpisode = item.type == 'Episode';
-    final isSeason = item.type == 'Season';
+    final logo = detailLogoRef(item, widget.visibility);
 
-    final shouldUseSeriesLogo = isEpisode || isSeason;
+    final series = item.type == 'BookSeries' ? item : null;
+    item = viewModel.seriesFeaturedBook ?? item;
 
-    final logoTag =
-        item.logoImageTag ??
-        (shouldUseSeriesLogo ? item.seriesLogoImageTag : null);
-
-    final logoId = logoTag == null
-        ? null
-        : item.logoImageTag != null
-        ? item.id
-        : item.seriesId;
-
-    final overview = cleanOverview(item.overview?.trim());
-
-    final hideOverview = hidesMediaDescription(
-      itemType: item.type,
-      hideMediaDescription: widget.prefs.get(
-        UserPreferences.hideDetailsMediaDescription,
-      ),
+    final overview = detailOverview(
+      item,
+      widget.prefs,
+      isSeerr: viewModel.isSeerrOnly,
     );
+
+    final tagline = detailTagline(item, widget.visibility);
 
     final hiddenMetadata = detailMetadataLayout.hidden(widget.prefs);
 
@@ -269,8 +262,10 @@ class NouveauHeroState extends State<NouveauHero> {
         ? 13.5
         : (14.5 * scale).clamp(13.0, 15.5);
 
+    // On phones the genres stay up top and the rest of the hero sits down by
+    // the first row under it
     final genreBottomSpacing = isPhonePortrait
-        ? 14.0
+        ? 64.0
         : (17.0 * scale).clamp(14.0, 19.0);
 
     final reserveGenreRow =
@@ -292,18 +287,9 @@ class NouveauHeroState extends State<NouveauHero> {
     final showSeerr = !hiddenMetadata.contains(DetailMetadataItem.seerrAvailability.id);
     final seerrStatus = showSeerr ? seerrItemStatus(viewModel) : null;
 
-    final l10n = AppLocalizations.of(context);
-
-    final hasNoteworthySeerr =
-        seerrStatus != null &&
-        seerrStatusTracks(
-          seerrStatus,
-          l10n,
-        ).any((track) => seerrStatusIsNoteworthy(track.$1));
-
-    final seerrPills = hasNoteworthySeerr
-        ? _nouveauSeerrPills(context, seerrStatus, scale)
-        : const <Widget>[];
+    final seerrPills = seerrStatus == null
+        ? const <Widget>[]
+        : _nouveauSeerrPills(context, seerrStatus, scale);
 
     final showUpcoming = !hiddenMetadata.contains(DetailMetadataItem.upcomingEpisodeDate.id);
     final upcomingText = showUpcoming &&
@@ -362,24 +348,38 @@ class NouveauHeroState extends State<NouveauHero> {
       letterSpacing: -0.10,
     );
 
-    final logoUrl =
-        widget.visibility.shows(DetailSection.logo) &&
-            logoTag != null &&
-            logoId != null
+    final logoUrl = logo != null
         ? viewModel.imageApi.getLogoImageUrl(
-            logoId,
+            logo.id,
             maxWidth: logoMaxWidth.round(),
-            tag: logoTag,
+            tag: logo.tag,
           )
         : null;
 
+    final titleItem = series ?? item;
     final branding = _NouveauBranding(
-      title: item.name,
+      title: detailHeading(widget.prefs, titleItem),
+      logoSubtitle: detailOriginalTitleLine(
+        widget.prefs,
+        titleItem,
+        hasLogo: true,
+      ),
+      fallbackSubtitle: detailOriginalTitleLine(
+        widget.prefs,
+        titleItem,
+        hasLogo: false,
+      ),
+      subtitleFontSize: isPhonePortrait ? 14 : 16,
       logoUrl: logoUrl,
-      companionTitle: isSeason ? item.name : null,
+      companionTitle: const {'Season', 'Episode'}.contains(item.type)
+          ? item.name
+          : null,
       titleStyle: titleStyle,
       maxWidth: logoMaxWidth,
       maxHeight: logoMaxHeight,
+      alignment: isPhonePortrait
+          ? Alignment.bottomLeft
+          : Alignment.centerLeft,
     );
 
     final actions = DetailActionButtons(
@@ -395,7 +395,9 @@ class NouveauHeroState extends State<NouveauHero> {
       fullWidthPrimary: isPhonePortrait,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
-      upTarget: _overviewFocusable && !hideOverview ? _overviewFocusNode : null,
+      upTarget: _overviewFocusable && overview != null
+          ? _overviewFocusNode
+          : null,
     );
 
     return Focus(
@@ -457,8 +459,8 @@ class NouveauHeroState extends State<NouveauHero> {
                   genreRowHeight: genreRowHeight,
                   genreBottomSpacing: genreBottomSpacing,
                   reserveGenreRow: reserveGenreRow,
+                  tagline: tagline,
                   overview: overview,
-                  hideOverview: hideOverview,
                   descriptionMaxWidth: descriptionMaxWidth,
                   overviewStyle: overviewStyle,
                   technicalDetails: technicalDetails,
@@ -478,8 +480,8 @@ class NouveauHeroState extends State<NouveauHero> {
                 genreRowHeight: genreRowHeight,
                 genreBottomSpacing: genreBottomSpacing,
                 reserveGenreRow: reserveGenreRow,
+                tagline: tagline,
                 overview: overview,
-                hideOverview: hideOverview,
                 descriptionMaxWidth: descriptionMaxWidth,
                 heroMaxWidth: heroMaxWidth,
                 ratingsMaxWidth: ratingsMaxWidth,
@@ -491,6 +493,16 @@ class NouveauHeroState extends State<NouveauHero> {
       ),
     );
   }
+
+  Widget _tagline(String text, TextStyle overviewStyle) => BidiText(
+    text,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: overviewStyle.copyWith(
+      color: AppColorScheme.onSurface.withValues(alpha: 0.72),
+      fontStyle: FontStyle.italic,
+    ),
+  );
 
   Widget _incompleteLine() =>
       IncompleteRecordingDetailLine(itemId: widget.viewModel.item?.id ?? '');
@@ -508,8 +520,8 @@ class NouveauHeroState extends State<NouveauHero> {
     required double genreRowHeight,
     required double genreBottomSpacing,
     required bool reserveGenreRow,
-    required String overview,
-    required bool hideOverview,
+    required String? tagline,
+    required String? overview,
     required double descriptionMaxWidth,
     required TextStyle overviewStyle,
     required List<Widget> technicalDetails,
@@ -540,9 +552,15 @@ class NouveauHeroState extends State<NouveauHero> {
         if (reserveGenreRow)
           SizedBox(height: genreRowHeight + genreBottomSpacing),
 
-        branding,
+        // Drawn smaller than the room it takes, resting on the bottom of it,
+        // so it sits right on the info row and nothing under it moves
+        Transform.scale(
+          scale: 0.75,
+          alignment: Alignment.bottomLeft,
+          child: branding,
+        ),
 
-        const SizedBox(height: 22),
+        const SizedBox(height: 8),
 
         if (hasBadges) ...[
           _badgeRow(
@@ -580,8 +598,16 @@ class NouveauHeroState extends State<NouveauHero> {
           ),
         ],
 
-        if (overview.isNotEmpty && !hideOverview) ...[
+        if (tagline != null) ...[
           const SizedBox(height: 18),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
+            child: _tagline(tagline, overviewStyle),
+          ),
+        ],
+
+        if (overview != null) ...[
+          SizedBox(height: tagline != null ? 8 : 18),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
             child: _NouveauOverview(
@@ -614,8 +640,8 @@ class NouveauHeroState extends State<NouveauHero> {
     required double genreRowHeight,
     required double genreBottomSpacing,
     required bool reserveGenreRow,
-    required String overview,
-    required bool hideOverview,
+    required String? tagline,
+    required String? overview,
     required double descriptionMaxWidth,
     required double heroMaxWidth,
     required double ratingsMaxWidth,
@@ -695,8 +721,20 @@ class NouveauHeroState extends State<NouveauHero> {
             ),
           ],
 
-          if (overview.isNotEmpty && !hideOverview) ...[
+          if (tagline != null) ...[
             SizedBox(height: (22.0 * scale).clamp(19.0, 24.0)),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
+              child: _tagline(tagline, overviewStyle),
+            ),
+          ],
+
+          if (overview != null) ...[
+            SizedBox(
+              height: tagline != null
+                  ? (10.0 * scale).clamp(8.0, 11.0)
+                  : (22.0 * scale).clamp(19.0, 24.0),
+            ),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
               child: _NouveauOverview(
@@ -732,9 +770,8 @@ class NouveauHeroState extends State<NouveauHero> {
   }
 
   List<Widget> _technicalDetailsContent(AggregatedItem item, double scale) {
-    final showTechnicalDetails = widget.prefs.get(
-      UserPreferences.detailShowTechnicalDetails,
-    );
+    final showTechnicalDetails =
+        widget.prefs.effectiveDetailShowTechnicalDetails;
 
     if (!showTechnicalDetails) {
       return const [];
@@ -799,62 +836,8 @@ class NouveauHeroState extends State<NouveauHero> {
   }
 
   String? _normalizedSeriesStatus(AggregatedItem item) {
-    if (item.type != 'Series') {
-      return null;
-    }
-
-    final status = item.status?.trim();
-
-    if (status == null || status.isEmpty) {
-      return null;
-    }
-
-    return switch (status.toLowerCase()) {
-      'continuing' => 'continuing',
-      'ended' => 'ended',
-      _ => null,
-    };
-  }
-
-  Duration? _seasonRuntime() {
-    final episodes = widget.viewModel.episodes;
-
-    if (episodes.isEmpty) {
-      return null;
-    }
-
-    var total = Duration.zero;
-    var hasRuntime = false;
-
-    for (final episode in episodes) {
-      final runtime = episode.runtime;
-
-      if (runtime == null || runtime <= Duration.zero) {
-        continue;
-      }
-
-      total += runtime;
-      hasRuntime = true;
-    }
-
-    return hasRuntime ? total : null;
-  }
-
-  Duration? _effectiveRuntime(AggregatedItem item) {
-    if (item.type == 'Season') {
-      return _seasonRuntime() ?? item.runtime;
-    }
-
-    return item.runtime;
-  }
-
-  String _seasonEndTime(BuildContext context, Duration runtime) {
-    final end = DateTime.now().add(runtime);
-
-    return MaterialLocalizations.of(context).formatTimeOfDay(
-      TimeOfDay.fromDateTime(end),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    if (item.type != 'Series') return null;
+    return SeriesStatus.of(item.status) == null ? null : item.status;
   }
 
   List<Widget> _metadataContent(
@@ -872,93 +855,42 @@ class NouveauHeroState extends State<NouveauHero> {
       height: 1.1,
     );
 
-    final values = <Widget>[];
-
-    void addSeparator() {
-      if (values.isEmpty) {
-        return;
-      }
-
-      values.add(
-        Text(
-          '·',
-          style: style.copyWith(color: foreground.withValues(alpha: 0.40)),
-        ),
-      );
-    }
-
-    void addText(String? value) {
-      if (value == null || value.trim().isEmpty) {
-        return;
-      }
-
-      addSeparator();
-      values.add(Text(value, style: style));
-    }
-
-    final hidden = detailMetadataLayout.hidden(widget.prefs);
-    final runtime = _effectiveRuntime(item);
-
     // Status, upcoming and Seerr have their own badge row on this hero, so
     // only the items that share this line take part in the ordering.
-    final ordered = detailMetadataLayout.ordered(
-      const [
-        DetailMetadataItem.year,
-        DetailMetadataItem.parentalRating,
-        DetailMetadataItem.runtimeAndSeasons,
-      ],
-      (entry) => entry.id,
-      widget.prefs,
+    final values = detailMetadataWidgets(
+      context,
+      detailMetadataParts(
+        item,
+        prefs: widget.prefs,
+        locale: Localizations.localeOf(context).toString(),
+        mediaSource: selectedMediaSourceForItem(
+          item,
+          widget.selectedMediaSourceId,
+        ),
+        episodes: widget.viewModel.episodes,
+        only: const [
+          DetailMetadataItem.year,
+          DetailMetadataItem.parentalRating,
+          DetailMetadataItem.runtimeAndSeasons,
+        ],
+      ),
+      style: style,
+      episodeLabel: (season, episode, last) => last == null
+          ? l10n.seasonEpisodeLabel(season, episode)
+          : l10n.seasonEpisodeRangeLabel(season, episode, last),
     );
 
-    for (final entry in ordered) {
-      if (hidden.contains(entry.id)) continue;
-      switch (entry) {
-        case DetailMetadataItem.year:
-          addText(item.productionYear?.toString());
-        case DetailMetadataItem.parentalRating:
-          if (item.officialRating?.trim().isNotEmpty ?? false) {
-            addText(item.officialRating);
-          }
-        case DetailMetadataItem.runtimeAndSeasons:
-          if (item.type == 'Series' && item.childCount != null) {
-            addText(l10n.seasonCount(item.childCount!));
-          }
+    final separator = Text(
+      '·',
+      style: style.copyWith(color: foreground.withValues(alpha: 0.40)),
+    );
 
-          if (item.type == 'Season') {
-            final episodeCount = widget.viewModel.episodes.isNotEmpty
-                ? widget.viewModel.episodes.length
-                : (item.childCount ?? 0);
-
-            if (episodeCount > 0) {
-              addText(l10n.episodeCount(episodeCount));
-            }
-          }
-
-          if (item.type == 'Episode') {
-            final season = item.parentIndexNumber;
-            final episode = item.indexNumber;
-
-            if (season != null && episode != null) {
-              addText(l10n.seasonEpisodeLabel(season, episode));
-            }
-          }
-
-          if (runtime != null &&
-              runtime > Duration.zero &&
-              item.type != 'Series') {
-            addText(formatRuntimeShort(runtime));
-
-            if (item.type == 'Season') {
-              addText(l10n.endsAt(_seasonEndTime(context, runtime)));
-            }
-          }
-        default:
-          break;
-      }
-    }
-
-    return values;
+    return [
+      for (final (index, value) in values.indexed) ...[
+        if (index > 0) separator,
+        value,
+      ],
+    ];
   }
 
   Widget _badgeRow(
@@ -969,11 +901,12 @@ class NouveauHeroState extends State<NouveauHero> {
     required double scale,
   }) {
     final badges = <Widget>[];
+    final fontSize = StatusPill.size * scale;
     if (status != null) {
-      badges.add(_statusBadge(context, status, scale));
+      badges.add(SeriesStatusPill(status: status, fontSize: fontSize));
     }
     if (upcomingText != null) {
-      badges.add(_upcomingEpisodeBadge(context, upcomingText, scale));
+      badges.add(UpcomingEpisodeBadge(text: upcomingText, fontSize: fontSize));
     }
     for (var index = 0; index < seerrPills.length; index++) {
       badges.add(
@@ -997,45 +930,6 @@ class NouveauHeroState extends State<NouveauHero> {
     );
   }
 
-  Widget _upcomingEpisodeBadge(BuildContext context, String text, double scale) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColorScheme.accent.withValues(alpha: 0.15),
-        borderRadius: AppRadius.circular((6.0 * scale).clamp(5.0, 7.0)),
-        border: Border.all(color: AppColorScheme.accent.withValues(alpha: 0.40)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: (10.0 * scale).clamp(9.0, 11.0),
-          vertical: (5.0 * scale).clamp(4.5, 6.0),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.event_available,
-              size: (13.0 * scale).clamp(12.0, 14.0),
-              color: AppColorScheme.accent,
-            ),
-            SizedBox(width: (4.0 * scale).clamp(3.0, 5.0)),
-            Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColorScheme.accent,
-                fontSize: (12.5 * scale).clamp(11.5, 13.5),
-                fontWeight: FontWeight.w600,
-                height: 1.0,
-                letterSpacing: 0.1,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   List<Widget> _nouveauSeerrPills(
     BuildContext context,
     SeerrMediaDetailState state,
@@ -1046,96 +940,13 @@ class NouveauHeroState extends State<NouveauHero> {
     return [
       for (final track in seerrStatusTracks(state, l10n))
         if (seerrStatusIsNoteworthy(track.$1))
-          _nouveauSeerrPill(track.$1, track.$2, l10n, scale),
+          SeerrStatusPill(
+            track: track.$1,
+            qualityLabel: track.$2,
+            fontSize: StatusPill.size * scale,
+          ),
     ];
   }
-
-  Widget _nouveauSeerrPill(
-    SeerrQualityStatus track,
-    String? qualityLabel,
-    AppLocalizations l10n,
-    double scale,
-  ) {
-    final text = qualityLabel == null
-        ? seerrStatusLabel(track, l10n)
-        : '$qualityLabel · ${seerrStatusLabel(track, l10n)}';
-
-    final effectiveStatus = track.status > SeerrMediaStatus.unknown
-        ? track.status
-        : track.hasExistingRequest
-        ? SeerrMediaStatus.processing
-        : SeerrMediaStatus.unknown;
-
-    final color = seerrStatusColor(effectiveStatus);
-
-    final height = (30.0 * scale).clamp(27.0, 32.0);
-
-    return Container(
-      height: height,
-      padding: EdgeInsets.symmetric(
-        horizontal: (11.0 * scale).clamp(9.0, 12.0),
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        border: Border.fromBorderSide(
-          ThemeRegistry.active.borders.chipBorder.copyWith(
-            color: color.withValues(alpha: 0.90),
-          ),
-        ),
-        borderRadius: AppRadius.circular((6.0 * scale).clamp(5.0, 7.0)),
-      ),
-      child: Center(
-        child: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w600,
-            fontSize: (13.0 * scale).clamp(11.5, 14.0),
-            height: 1.0,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _statusBadge(BuildContext context, String status, double scale) {
-    final l10n = AppLocalizations.of(context);
-
-    final color = status == 'ended'
-        ? const Color(0xFFB71C1C)
-        : const Color(0xFF2E7D32);
-
-    final label = status == 'ended' ? l10n.ended : l10n.continuing;
-
-    return Container(
-      height: (30.0 * scale).clamp(27.0, 32.0),
-      padding: EdgeInsets.symmetric(
-        horizontal: (11.0 * scale).clamp(9.0, 12.0),
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: AppRadius.circular((6.0 * scale).clamp(5.0, 7.0)),
-      ),
-      child: Center(
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-            fontSize: (13.0 * scale).clamp(11.5, 14.0),
-            height: 1.0,
-          ),
-        ),
-      ),
-    );
-  }
-
 }
 
 class _NouveauBadgeEntrance extends StatefulWidget {
@@ -1418,19 +1229,27 @@ class _NouveauOverviewState extends State<_NouveauOverview> {
 
 class _NouveauBranding extends StatefulWidget {
   final String title;
+  final String? logoSubtitle;
+  final String? fallbackSubtitle;
+  final double subtitleFontSize;
   final String? logoUrl;
   final String? companionTitle;
   final TextStyle? titleStyle;
   final double maxWidth;
   final double maxHeight;
+  final Alignment alignment;
 
   const _NouveauBranding({
     required this.title,
+    this.logoSubtitle,
+    this.fallbackSubtitle,
+    this.subtitleFontSize = 16,
     required this.logoUrl,
     required this.companionTitle,
     required this.titleStyle,
     required this.maxWidth,
     required this.maxHeight,
+    required this.alignment,
   });
 
   @override
@@ -1553,7 +1372,7 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
 
     if (companionTitle == null || companionTitle.trim().isEmpty) {
       return Align(
-        alignment: Alignment.centerLeft,
+        alignment: widget.alignment,
         child: LogoView(
           imageUrl: widget.logoUrl,
           maxHeight: widget.maxHeight,
@@ -1566,7 +1385,7 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
     final logoHeight = widget.maxHeight * 0.76;
 
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: widget.alignment,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1575,7 +1394,7 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
             width: logoWidth,
             height: widget.maxHeight,
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: widget.alignment,
               child: LogoView(
                 imageUrl: widget.logoUrl,
                 maxHeight: logoHeight,
@@ -1587,7 +1406,7 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
           Flexible(
             child: Text(
               companionTitle,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: widget.titleStyle,
             ),
@@ -1606,7 +1425,12 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final subtitle = switch (_mode) {
+      _NouveauBrandingMode.logo => widget.logoSubtitle,
+      _NouveauBrandingMode.fallback => widget.fallbackSubtitle,
+      _NouveauBrandingMode.pending => null,
+    };
+    final mark = SizedBox(
       height: widget.maxHeight,
       width: widget.maxWidth,
       child: AnimatedSwitcher(
@@ -1625,7 +1449,7 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
           ),
           _NouveauBrandingMode.fallback => Align(
             key: const ValueKey('nouveau-title'),
-            alignment: Alignment.centerLeft,
+            alignment: widget.alignment,
             child: Text(
               widget.title,
               maxLines: 2,
@@ -1638,6 +1462,19 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
           ),
         },
       ),
+    );
+    if (subtitle == null) return mark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        mark,
+        const SizedBox(height: 4),
+        OriginalTitleSubtitle(
+          text: subtitle,
+          fontSize: widget.subtitleFontSize,
+        ),
+      ],
     );
   }
 }

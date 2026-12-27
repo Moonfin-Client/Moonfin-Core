@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/navigation/focus_route_observer.dart';
+import 'package:moonfin/ui/widgets/focus/request_initial_focus.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/util/platform_detection.dart';
 
@@ -145,4 +146,111 @@ void main() {
     expect(card.hasFocus, isTrue);
     expect(rail.hasFocus, isFalse);
   });
+
+  testWidgets(
+    "leaves a screen's own first focus to it while that can't take focus yet",
+    (tester) async {
+      PlatformDetection.setTvMode(true);
+      final play = FocusNode(debugLabel: 'Play');
+      final section = FocusNode(debugLabel: 'Section');
+      final ready = ValueNotifier<bool>(false);
+      addTearDown(play.dispose);
+      addTearDown(section.dispose);
+      addTearDown(ready.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorObservers: [FocusRouteObserver()],
+          home: RequestInitialFocus(
+            targetNode: play,
+            child: Column(
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: ready,
+                  builder: (_, ready, _) => ExcludeFocus(
+                    excluding: !ready,
+                    child: Focus(
+                      focusNode: play,
+                      child: const SizedBox(height: 40),
+                    ),
+                  ),
+                ),
+                Focus(focusNode: section, child: const SizedBox(height: 40)),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(section.hasFocus, isFalse);
+
+      ready.value = true;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(play.hasFocus, isTrue);
+      expect(section.hasFocus, isFalse);
+    },
+  );
+
+  testWidgets(
+    'still waits for that first focus when it only arrives after a loading '
+    'screen',
+    (tester) async {
+      PlatformDetection.setTvMode(true);
+      final play = FocusNode(debugLabel: 'Play');
+      final section = FocusNode(debugLabel: 'Section');
+      final loaded = ValueNotifier<bool>(false);
+      final ready = ValueNotifier<bool>(false);
+      addTearDown(play.dispose);
+      addTearDown(section.dispose);
+      addTearDown(loaded.dispose);
+      addTearDown(ready.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorObservers: [FocusRouteObserver()],
+          home: ValueListenableBuilder<bool>(
+            valueListenable: loaded,
+            builder: (_, loaded, _) => RequestInitialFocus(
+              targetNode: loaded ? play : null,
+              child: loaded
+                  ? Column(
+                      children: [
+                        ValueListenableBuilder<bool>(
+                          valueListenable: ready,
+                          builder: (_, ready, _) => ExcludeFocus(
+                            excluding: !ready,
+                            child: Focus(
+                              focusNode: play,
+                              child: const SizedBox(height: 40),
+                            ),
+                          ),
+                        ),
+                        Focus(
+                          focusNode: section,
+                          child: const SizedBox(height: 40),
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+
+      loaded.value = true;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(section.hasFocus, isFalse);
+
+      ready.value = true;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(play.hasFocus, isTrue);
+      expect(section.hasFocus, isFalse);
+    },
+  );
 }

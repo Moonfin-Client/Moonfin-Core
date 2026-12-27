@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/book/discover/book_discovery_models.dart';
@@ -24,7 +25,7 @@ class LibrivoxAuthorsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F182A),
+      backgroundColor: ThemeRegistry.active.book.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -70,7 +71,7 @@ class LibrivoxAuthorsScreen extends StatelessWidget {
             ),
             subtitle: Text(
               l10n.audiobookCountLabel(authorBooks.length),
-              style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 13),
+              style: TextStyle(color: ThemeRegistry.active.book.mutedText, fontSize: 13),
             ),
             trailing: const Icon(
               Icons.chevron_right_rounded,

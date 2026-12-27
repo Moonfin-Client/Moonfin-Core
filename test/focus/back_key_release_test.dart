@@ -28,6 +28,22 @@ void main() {
     expect(handled, isTrue);
   });
 
+  // Issue #2611: on macOS Flutter can miss the key up for an Escape that leaves
+  // fullscreen, so the player stayed open until the next Escape.
+  testWidgets(
+    'runs right away off Android even with Escape held',
+    (tester) async {
+      var ran = 0;
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      runAfterBackKeyUp(() => ran++);
+
+      expect(ran, 1);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+      expect(ran, 1);
+    },
+    variant: TargetPlatformVariant.all(excluding: {TargetPlatform.android}),
+  );
+
   testWidgets('other keys coming up leave the wait alone', (tester) async {
     var ran = 0;
     await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);

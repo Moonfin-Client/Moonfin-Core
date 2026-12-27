@@ -2,12 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gamepads/gamepads.dart';
+// Transitive via gamepads; inject raw events through the real normalizer.
+// ignore: depend_on_referenced_packages
+import 'package:gamepads_platform_interface/gamepads_platform_interface.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,6 +20,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_game_player.dart';
 import 'package:moonfin/ui/screens/playback/native_controller_mapping_screen.dart';
 import 'package:moonfin/ui/screens/playback/native_game_player_screen.dart';
+import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/util/core_input_descriptors.dart';
 import 'package:moonfin/util/game_cores.dart';
 import 'package:moonfin/util/native_controller_mapping.dart';
@@ -28,6 +33,13 @@ import 'package:server_core/server_core.dart';
 import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interface.dart';
 
 class _MockMediaServerClient extends Mock implements MediaServerClient {}
+
+class _FakeScreensaverController extends Fake implements ScreensaverController {
+  final gameActive = <bool>[];
+
+  @override
+  void setGameActive(bool value) => gameActive.add(value);
+}
 
 /// Real wakelock plugins talk to a native platform channel that has no
 /// handler in the widget-test harness. See the identical stub in
@@ -73,16 +85,27 @@ class _FakeGamesApi extends GamesApi {
   }) async => const [];
 
   @override
-  Future<GameDetail?> getGame(String libraryId, String gameId) async =>
-      const GameDetail(
-        id: 'game1',
-        title: 'Test Game',
-        system: 'snes',
-        core: 'snes',
-        fileName: 'game.sfc',
-        sizeBytes: 3,
-        bios: [],
-      );
+  Future<List<RecentGame>> getRecentGames(
+    String libraryId, {
+    bool released = false,
+    int limit = 16,
+  }) async => const [];
+
+  /// What getGame answers and downloadRom writes, so a test can swap in
+  /// another system's game.
+  GameDetail detail = const GameDetail(
+    id: 'game1',
+    title: 'Test Game',
+    system: 'snes',
+    core: 'snes',
+    fileName: 'game.sfc',
+    sizeBytes: 3,
+    bios: [],
+  );
+  List<int> romBytes = const [1, 2, 3];
+
+  @override
+  Future<GameDetail?> getGame(String libraryId, String gameId) async => detail;
 
   @override
   Future<GameDetail?> setGameCoreOverride(
@@ -125,7 +148,7 @@ class _FakeGamesApi extends GamesApi {
     String destPath, {
     void Function(int received, int total)? onProgress,
   }) async {
-    await File(destPath).writeAsBytes([1, 2, 3]);
+    await File(destPath).writeAsBytes(romBytes);
   }
 
   @override
@@ -161,6 +184,10 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   int stopCount = 0;
   int pauseCount = 0;
   int resumeCount = 0;
+  int analogPorts = 0;
+  int analogPortQueries = 0;
+  final padStates = <List<int>>[];
+  final inputMasks = <int>[];
 
   @override
   Stream<Map<String, dynamic>> get events => _eventsController.stream;
@@ -174,10 +201,15 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
     int ry, {
     int l2 = 0,
     int r2 = 0,
-  }) async {}
+  }) async {
+    padStates.add([port, lx, ly, rx, ry]);
+  }
 
   @override
-  Future<int> analogStickPorts() async => 0;
+  Future<int> analogStickPorts() async {
+    analogPortQueries++;
+    return analogPorts;
+  }
 
   @override
   Future<void> setPointer(int port, bool pressed, int x, int y) async {}
@@ -215,6 +247,7 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   /// The settings the screen resolved for this game and handed to the core.
   Map<String, String>? loadOptions;
   bool? hardwareRenderingEnabled;
+  String? romPath;
   List<GameCoreOption> options = const [];
 
   @override
@@ -230,6 +263,7 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   }) async {
     loadOptions = options;
     this.hardwareRenderingEnabled = hardwareRenderingEnabled;
+    this.romPath = romPath;
     return const GameLoadInfo(
       textureId: 7,
       width: 256,
@@ -275,7 +309,9 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   @override
   Future<void> pulseButton(int index, {int durationMs = 150}) async {}
   @override
-  Future<void> setInput(int port, int mask) async {}
+  Future<void> setInput(int port, int mask) async {
+    inputMasks.add(mask);
+  }
   @override
   Future<List<GameCoreOption>> getOptions() async => options;
   @override
@@ -386,6 +422,210 @@ void main() {
     // A couple of tests flip this to reach the TV-only notice gate; reset
     // unconditionally so it never leaks into a later test in this file.
     PlatformDetection.setTvMode(false);
+  });
+
+  group('Windows native sticks', () {
+    Future<void> withWindowsPlayer(
+      WidgetTester tester,
+      Future<void> Function() check, {
+      TargetPlatform target = TargetPlatform.windows,
+      GamepadPlatform gamepads = GamepadPlatform.windows,
+    }) async {
+      debugDefaultTargetPlatformOverride = target;
+      final previousNormalizer = Gamepads.normalizer;
+      Gamepads.normalizer = GamepadNormalizer.forPlatform(gamepads);
+      const channel = MethodChannel('xyz.luan/gamepads');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'listGamepads') return <Object?>[];
+            return null;
+          });
+      try {
+        // Exercise Windows _prepare(), including capability discovery. The
+        // fake player never loads this placeholder binary or the ROM bytes.
+        await tester.runAsync(() async {
+          final dir = await coresDirectory();
+          await dir.create(recursive: true);
+          await File('${dir.path}/${coreFileName('mupen64plus_next')}')
+              .writeAsBytes([0]);
+        });
+        gamesApi.detail = const GameDetail(
+          id: 'game1',
+          title: 'Test N64 Game',
+          system: 'n64',
+          core: 'n64',
+          fileName: 'game.z64',
+          sizeBytes: 3,
+          bios: [],
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NativeGamePlayerScreen(
+              libraryId: 'lib1',
+              gameId: 'game1',
+              core: 'n64',
+              startFresh: true,
+              player: player,
+            ),
+          ),
+        );
+        for (var i = 0; i < 60 && find.byType(Texture).evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+        expect(find.byType(Texture), findsOneWidget);
+        await check();
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+        Gamepads.normalizer = previousNormalizer;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null);
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
+
+    Future<void> axis(
+      WidgetTester tester,
+      String pad,
+      String key,
+      double value,
+    ) async {
+      GamepadsPlatformInterface.instance.emitGamepadEvent(
+        GamepadEvent(
+          gamepadId: pad,
+          timestamp: 0,
+          type: KeyType.analog,
+          key: key,
+          value: value,
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('startup discovers analog input and forwards both sticks', (
+      tester,
+    ) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(tester, () async {
+        expect(player.analogPortQueries, 1);
+        // The first pad can become active with a small analog movement.
+        await axis(tester, '0', 'leftThumbstickX', .1);
+        expect(player.padStates.last, [0, 2675, 0, 0, 0]);
+        await axis(tester, '0', 'leftThumbstickX', 0);
+        await axis(tester, '0', 'leftThumbstickY', 1);
+        await axis(tester, '0', 'rightThumbstickX', .5);
+        expect(player.padStates.last, [0, 0, -32767, 16049, 0]);
+        expect(player.inputMasks.last, 0);
+
+        await axis(tester, '0', 'leftThumbstickY', 0);
+        expect(player.padStates.last, [0, 0, 0, 16049, 0]);
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pump();
+        expect(player.padStates.last, [0, 0, 0, 0, 0]);
+        expect(player.inputMasks.last, 0);
+      });
+    });
+
+    testWidgets('Linux forwards the left stick as analog input', (
+      tester,
+    ) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(
+        tester,
+        () async {
+          // Linux reports up as negative on raw axis 1.
+          await axis(tester, '0', '1', -32768);
+          expect(player.padStates.last, [0, 0, -32767, 0, 0]);
+          expect(player.inputMasks.last, 0);
+        },
+        target: TargetPlatform.linux,
+        gamepads: GamepadPlatform.linux,
+      );
+    });
+
+    testWidgets('a centered idle pad does not claim the sticks', (
+      tester,
+    ) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(
+        tester,
+        () async {
+          // A pad plugged in mid-game reports its resting axes, and Linux
+          // turns a raw 0 into a tiny non-zero value.
+          await axis(tester, '0', '0', 0);
+          await axis(tester, '1', '0', 6553);
+          expect(player.padStates.last, [0, 6018, 0, 0, 0]);
+        },
+        target: TargetPlatform.linux,
+        gamepads: GamepadPlatform.linux,
+      );
+    });
+
+    testWidgets('retry converts a held D-pad fallback to analog input', (
+      tester,
+    ) async {
+      await withWindowsPlayer(tester, () async {
+        expect(player.analogPortQueries, 1);
+        await axis(tester, '0', 'leftThumbstickY', 1);
+        expect(player.padStates.last, [0, 0, 0, 0, 0]);
+        expect(player.inputMasks.last, 1 << 4);
+
+        // Real hosts learn this after the core starts reading its sticks.
+        player.analogPorts = 1;
+        await tester.pump(const Duration(seconds: 1));
+        expect(player.analogPortQueries, 2);
+        expect(player.padStates.last, [0, 0, -32767, 0, 0]);
+        expect(player.inputMasks.last, 0);
+      });
+    });
+
+    for (final analog in [true, false]) {
+      testWidgets('idle pads preserve active input (analog: $analog)', (
+        tester,
+      ) async {
+        player.analogPorts = analog ? 1 : 0;
+        await withWindowsPlayer(tester, () async {
+          await axis(tester, '0', 'leftThumbstickX', 1);
+          await axis(tester, '0', 'rightThumbstickY', 1);
+          final held = [0, analog ? 32767 : 0, 0, 0, -32767];
+          expect(player.padStates.last, held);
+          expect(player.inputMasks.last, analog ? 0 : 1 << 7);
+          final count = player.padStates.length;
+          for (final key in [
+            'leftThumbstickX',
+            'leftThumbstickY',
+            'rightThumbstickX',
+            'rightThumbstickY',
+          ]) {
+            for (final drift in [.004, .03, .1, -.1, .49, 0.0]) {
+              await axis(tester, '1', key, drift);
+              expect(player.padStates.length, count);
+              expect(player.padStates.last, held);
+              expect(player.inputMasks.last, analog ? 0 : 1 << 7);
+            }
+          }
+
+          // The active pad must still be able to release its own stick.
+          await axis(tester, '0', 'leftThumbstickX', 0);
+          expect(player.padStates.last, [0, 0, 0, 0, -32767]);
+          expect(player.inputMasks.last, 0);
+
+          // Exactly 50% movement can take port 0 without mixing pad axes.
+          await axis(tester, '1', 'leftThumbstickY', -.5);
+          final switched = [0, 0, analog ? 16049 : 0, 0, 0];
+          expect(player.padStates.last, switched);
+          expect(player.inputMasks.last, analog ? 0 : 1 << 5);
+          await axis(tester, '0', 'rightThumbstickY', 0);
+          expect(player.padStates.last, switched);
+          expect(player.inputMasks.last, analog ? 0 : 1 << 5);
+        });
+      });
+    }
   });
 
   // The warning exists to point at a BETTER option going unused, not at an
@@ -690,6 +930,110 @@ void main() {
       }
     },
   );
+
+  group('PlayStation discs', () {
+    // Opens a zipped PlayStation game through the real _prepare() flow and
+    // waits until it either starts or shows an error.
+    Future<void> openZippedDisc(
+      WidgetTester tester,
+      Map<String, List<int>> files,
+    ) async {
+      final zip = Archive();
+      files.forEach((name, bytes) => zip.add(ArchiveFile.bytes(name, bytes)));
+      gamesApi.romBytes = ZipEncoder().encodeBytes(zip);
+      gamesApi.detail = const GameDetail(
+        id: 'game1',
+        title: 'Crash Bandicoot (USA)',
+        system: 'PlayStation',
+        core: 'psx',
+        fileName: 'Crash Bandicoot (USA).zip',
+        sizeBytes: 0,
+        bios: [],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NativeGamePlayerScreen(
+            libraryId: 'lib1',
+            gameId: 'game1',
+            core: 'psx',
+            startFresh: true,
+            hardwareRenderingEnabled: false,
+            player: player,
+          ),
+        ),
+      );
+      for (
+        var i = 0;
+        i < 60 &&
+            find.byType(Texture).evaluate().isEmpty &&
+            find.textContaining('PlayStation disc image').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    testWidgets('a cue/bin zip unpacks every track and loads the .cue', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openZippedDisc(tester, {
+          'Crash Bandicoot (USA).cue': utf8.encode(
+            'FILE "Crash Bandicoot (USA).bin" BINARY\n',
+          ),
+          'Crash Bandicoot (USA).bin': List<int>.filled(4096, 7),
+        });
+
+        expect(find.byType(Texture), findsOneWidget);
+        expect(player.romPath, endsWith('Crash Bandicoot (USA).cue'));
+        final bin = File(
+          '${File(player.romPath!).parent.path}/Crash Bandicoot (USA).bin',
+        );
+        expect(await tester.runAsync(bin.length), 4096);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a zip with no disc image says so instead of starting', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openZippedDisc(tester, {
+          'GZnkJzlCwmDBOkwvDBGq.pkg': List<int>.filled(4096, 7),
+        });
+
+        expect(find.textContaining('PlayStation disc image'), findsOneWidget);
+        expect(player.romPath, isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a game that fails to start lets the TV sleep', (
+      tester,
+    ) async {
+      final screensaver = _FakeScreensaverController();
+      GetIt.instance.registerSingleton<ScreensaverController>(screensaver);
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openZippedDisc(tester, {
+          'GZnkJzlCwmDBOkwvDBGq.pkg': List<int>.filled(4096, 7),
+        });
+        expect(screensaver.gameActive, [true, false]);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  });
 
   testWidgets('Save & exit keeps the game running when the save fails', (
     tester,

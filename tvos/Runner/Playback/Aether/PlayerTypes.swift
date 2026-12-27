@@ -95,6 +95,20 @@ enum ZoomMode: String, StringRepresentableEnum, CaseIterable {
 
     var displayName: String { rawValue }
 
+    /// The name of the Dart enum's value.
+    var wire: String {
+        switch self {
+        case .fit: return "fit"
+        case .zoomToFill: return "autoCrop"
+        case .stretch: return "stretch"
+        }
+    }
+
+    init?(wire: String) {
+        guard let mode = Self.allCases.first(where: { $0.wire == wire }) else { return nil }
+        self = mode
+    }
+
     var next: ZoomMode {
         let all = ZoomMode.allCases
         let idx = all.firstIndex(of: self)!
@@ -142,6 +156,20 @@ struct PlayerTrack: Identifiable, Equatable {
         self.isExternal = isExternal
         self.externalFilename = externalFilename
     }
+
+    /// How a caption track is reported to Flutter.
+    var captionPayload: [String: Any] {
+        ["id": Int(id), "label": name, "language": language ?? "", "isDefault": isDefault]
+    }
+}
+
+/// Text traits retained from the subtitle file. Global font and colors remain user-controlled.
+struct SubtitleStyledRun: Equatable {
+    let text: String
+    let isBold: Bool
+    let isItalic: Bool
+    let isUnderlined: Bool
+    let isStruckThrough: Bool
 }
 
 /// A timed subtitle cue in source-clock seconds. Text cues carry `text`.
@@ -158,4 +186,9 @@ struct SubtitleEvent {
     let bitmapHeight: Int
     var normalizedRect: CGRect? = nil
     var canvasSize: CGSize? = nil
+    /// SRT/WebVTT alignment from 1 to 9. Nil defaults to bottom-center alignment, but an
+    /// explicit position can still place the cue elsewhere.
+    var alignment: Int? = nil
+    var position: CGPoint? = nil
+    var styledRuns: [SubtitleStyledRun]? = nil
 }

@@ -18,6 +18,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Written by scripts/ci/bundle_tests.py while it runs.
+    - test/_bundles/**
 
 linter:
   # The lint rules applied to this project can be customized in the

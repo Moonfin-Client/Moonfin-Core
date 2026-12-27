@@ -37,7 +37,9 @@ object MediaCodecCapabilities {
     // lists the profile anyway. Taking it at its word advertises Hi10p for
     // direct play, and playback then dies at the decoder, which the viewer
     // sees as a black screen rather than a transcode.
-    private fun overstatesAvcHigh10(info: MediaCodecInfo): Boolean {
+    private fun overstatesAvcHigh10(info: MediaCodecInfo): Boolean = isMediaTek(info)
+
+    private fun isMediaTek(info: MediaCodecInfo): Boolean {
         val name = info.name
         return name.startsWith("OMX.MTK.", ignoreCase = true) ||
             name.startsWith("c2.mtk.", ignoreCase = true)
@@ -233,6 +235,12 @@ object MediaCodecCapabilities {
                 )
 
         val supportsAv1 = hasCodecForMime(MIME_VIDEO_AV1, codecInfos)
+        // Every Android 14 device ships a software AV1 decoder, so this one
+        // answers whether AV1 is worth asking a server to encode for it.
+        val supportsAv1Hardware = hasCodecForMime(
+            MIME_VIDEO_AV1,
+            codecInfos.filterNot { isSoftwareDecoder(it) }.toTypedArray(),
+        )
         val supportsAv1Main10 = hasDecoder(
             MIME_VIDEO_AV1,
             Av1ProfileLevel.profileMain10,
@@ -263,6 +271,14 @@ object MediaCodecCapabilities {
         val supportsVc1 = hasCodecForMime(MIME_VIDEO_VC1, codecInfos) ||
             hasCodecForMime(MIME_VIDEO_VC1_ALIAS, codecInfos)
         val supportsMpeg4 = hasCodecForMime(MediaFormat.MIMETYPE_VIDEO_MPEG4, codecInfos)
+        // Fire TV's MediaTek MPEG-4 decoder lists Advanced Simple Profile but shows none
+        // of its B-frames, so the picture moves at a third or half of the frame rate with
+        // no error to recover on.
+        val mpeg4AspDropsBFrames = Build.MANUFACTURER.equals("Amazon", ignoreCase = true) &&
+            hasCodecForMime(
+                MediaFormat.MIMETYPE_VIDEO_MPEG4,
+                codecInfos.filter { isMediaTek(it) }.toTypedArray(),
+            )
 
         val maxResolutionAvc = getMaxResolution(MediaFormat.MIMETYPE_VIDEO_AVC, codecInfos)
         val maxResolutionHevc = getMaxResolution(MediaFormat.MIMETYPE_VIDEO_HEVC, codecInfos)
@@ -288,12 +304,14 @@ object MediaCodecCapabilities {
             "supportsHevcHdr10" to supportsHevcHdr10,
             "supportsHevcHdr10Plus" to supportsHevcHdr10Plus,
             "supportsAv1" to supportsAv1,
+            "supportsAv1Hardware" to supportsAv1Hardware,
             "supportsAv1Main10" to supportsAv1Main10,
             "supportsAv1DolbyVision" to supportsAv1DolbyVision,
             "supportsAv1Hdr10" to supportsAv1Hdr10,
             "supportsAv1Hdr10Plus" to supportsAv1Hdr10Plus,
             "supportsVc1" to supportsVc1,
             "supportsMpeg4" to supportsMpeg4,
+            "mpeg4AspDropsBFrames" to mpeg4AspDropsBFrames,
             "maxResolutionAvc" to mapOf(
                 "width" to maxResolutionAvc.width,
                 "height" to maxResolutionAvc.height,

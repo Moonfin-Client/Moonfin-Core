@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../auth/repositories/session_repository.dart';
 import '../../../data/services/connectivity_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/plugin_sync_service.dart';
@@ -11,21 +13,30 @@ import '../../widgets/navigation_layout.dart';
 /// Which questions the first-run wizard still has to ask, in the order shown.
 ///
 /// [navbar] leads because it is the frame everything after it sits in.
-/// [navbarStyle] follows it and only shows once Bottom has been picked, see
+/// [navbarStyle] follows it and asks how the chosen bar should look, see
 /// [visibleSetupSteps]. [tour] is never suppressed, since it asks nothing
 /// that could already have been answered.
 enum SetupStep { navbar, navbarStyle, mediaBar, homeRows, detailStyle, tour }
 
+/// The style setting for the bar at [position].
+Preference<Enum> _navbarStylePreference(NavbarPosition position) =>
+    switch (position) {
+      NavbarPosition.top => UserPreferences.topNavbarStyle,
+      NavbarPosition.left => UserPreferences.sidebarStyle,
+      NavbarPosition.bottom => UserPreferences.bottomNavbarStyle,
+    };
+
 /// [steps] as the user sees them, given the navbar position in effect. The
-/// style question only means something for the bottom navbar.
+/// style question drops out when the chosen bar's style is in [answeredStyles].
 List<SetupStep> visibleSetupSteps(
   List<SetupStep> steps,
-  NavbarPosition effectivePosition,
-) =>
+  NavbarPosition effectivePosition, {
+  required Set<NavbarPosition> answeredStyles,
+}) =>
     [
       for (final step in steps)
         if (step != SetupStep.navbarStyle ||
-            effectivePosition == NavbarPosition.bottom)
+            !answeredStyles.contains(effectivePosition))
           step,
     ];
 
@@ -48,6 +59,24 @@ class SetupWizardGate {
   /// Set while an explicit re-run from settings is in flight, so the router
   /// leaves it alone even though the server is already marked as set up.
   bool _rerunning = false;
+
+  /// The signed-in session's client. The factory's own active client is just
+  /// the last one it created, which with several servers can be one nobody is
+  /// signed in to, whose settings never arrive.
+  static MediaServerClient? activeClient() {
+    if (!GetIt.instance.isRegistered<MediaServerClientFactory>()) return null;
+    final factory = GetIt.instance<MediaServerClientFactory>();
+    final serverId = GetIt.instance.isRegistered<SessionRepository>()
+        ? GetIt.instance<SessionRepository>().activeServerId
+        : null;
+    final client = serverId == null ? null : factory.clients[serverId];
+    if (client != null) return client;
+    try {
+      return factory.getActiveClient();
+    } on StateError {
+      return null;
+    }
+  }
 
   /// The id the client factory filed this client under, which is also the id
   /// the sync service keys its per-server state by.
@@ -99,13 +128,7 @@ class SetupWizardGate {
   /// frame. A deliberate re-run asks everything, because going looking for it
   /// says more than the stored values do.
   List<SetupStep> remainingSteps() {
-    final offerStyle = NavigationLayout.allowBottomNavbar;
-    if (_rerunning) {
-      return [
-        for (final step in SetupStep.values)
-          if (step != SetupStep.navbarStyle || offerStyle) step,
-      ];
-    }
+    if (_rerunning) return SetupStep.values;
 
     final askNavbar = !_prefs.containsPreference(
       UserPreferences.navbarPosition,
@@ -114,10 +137,7 @@ class SetupWizardGate {
       if (askNavbar) SetupStep.navbar,
       // Tied to the navbar question: a user whose other answers came over
       // from another device would otherwise get a wizard asking only this.
-      if (askNavbar &&
-          offerStyle &&
-          !_prefs.containsPreference(UserPreferences.bottomNavbarStyle))
-        SetupStep.navbarStyle,
+      if (askNavbar) SetupStep.navbarStyle,
       if (!_prefs.containsPreference(UserPreferences.mediaBarMode))
         SetupStep.mediaBar,
       if (!_prefs.containsPreference(UserPreferences.homeRowsStyle))
@@ -130,6 +150,15 @@ class SetupWizardGate {
     if (steps.isEmpty) return const [];
     return [...steps, SetupStep.tour];
   }
+
+  /// The bar positions whose style is already set. A deliberate re-run asks
+  /// it again whatever is stored.
+  Set<NavbarPosition> answeredNavbarStyles() => {
+    if (!_rerunning)
+      for (final position in NavigationLayout.availableNavbarPositions)
+        if (_prefs.containsPreference(_navbarStylePreference(position)))
+          position,
+  };
 
   /// Waits for the server to hand over this user's settings.
   ///
@@ -149,7 +178,10 @@ class SetupWizardGate {
 
     final deadline = DateTime.now().add(timeout);
     while (DateTime.now().isBefore(deadline)) {
-      if (sync.isSyncInitializedForServer(client, serverId: serverId)) {
+      // This user's settings, not the server's flag: on a device where
+      // another profile of the server already synced, the flag is set before
+      // this profile's settings arrive.
+      if (sync.hasReadSignInSettings(client, serverId: serverId)) {
         return true;
       }
       await Future<void>.delayed(const Duration(milliseconds: 120));

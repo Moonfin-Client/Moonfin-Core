@@ -79,88 +79,84 @@ class _SeerrCollectionBannerState extends State<SeerrCollectionBanner>
         onExit: (_) => setHovered(false),
         child: GestureDetector(
           onTap: open,
-          child: AnimatedScale(
-            scale: showFocusBorder ? 1.02 : 1.0,
-            duration: const Duration(milliseconds: 120),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 560),
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: AppRadius.circular(10),
-                border: Border.fromBorderSide(
-                  ThemeRegistry.active.borders.chipBorder.copyWith(
-                    color: showFocusBorder ? focusColor : Colors.white12,
-                    width: showFocusBorder ? 2 : 1,
-                  ),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 560),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.circular(10),
+              border: Border.fromBorderSide(
+                ThemeRegistry.active.borders.chipBorder.copyWith(
+                  color: showFocusBorder ? focusColor : Colors.white12,
+                  width: showFocusBorder ? 2 : 1,
                 ),
               ),
-              child: Stack(
-                children: [
-                  if (backdrop != null)
-                    Positioned.fill(
-                      child: OfflineAwareImage(
-                        imageUrl: '$seerrBackdropBase$backdrop',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+            ),
+            child: Stack(
+              children: [
+                if (backdrop != null)
                   Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.85),
-                            Colors.black.withValues(alpha: 0.55),
-                          ],
-                        ),
+                    child: OfflineAwareImage(
+                      imageUrl: '$seerrBackdropBase$backdrop',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.85),
+                          Colors.black.withValues(alpha: 0.55),
+                        ],
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.collections_bookmark_outlined,
-                          color: Colors.white70,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            l10n.partOfCollectionName(collection.name ?? ''),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          l10n.viewCollection,
-                          style: TextStyle(
-                            color: AppColorScheme.accent,
-                            fontSize: 13,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.collections_bookmark_outlined,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l10n.partOfCollectionName(collection.name ?? ''),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const Icon(
-                          Icons.chevron_right,
-                          color: Colors.white54,
-                          size: 18,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        l10n.viewCollection,
+                        style: TextStyle(
+                          color: AppColorScheme.accent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
-                    ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: Colors.white54,
+                        size: 18,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

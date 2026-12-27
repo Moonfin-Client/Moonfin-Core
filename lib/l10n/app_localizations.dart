@@ -268,6 +268,24 @@ abstract class AppLocalizations {
   /// **'Subbed/Dubbed'**
   String get animeMarkerSubbedAndDubbed;
 
+  /// Short form of the Subbed badge
+  ///
+  /// In en, this message translates to:
+  /// **'Sub'**
+  String get animeMarkerSubbedShort;
+
+  /// Short form of the Dubbed badge
+  ///
+  /// In en, this message translates to:
+  /// **'Dub'**
+  String get animeMarkerDubbedShort;
+
+  /// Short form of the Subbed/Dubbed badge
+  ///
+  /// In en, this message translates to:
+  /// **'Sub/Dub'**
+  String get animeMarkerSubbedAndDubbedShort;
+
   /// Badge on an anime episode whose filler information the server has matched but not downloaded yet
   ///
   /// In en, this message translates to:
@@ -297,6 +315,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign In'**
   String get signIn;
+
+  /// Shown under the user list while a tapped user is being signed in
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in...'**
+  String get signingIn;
 
   /// Label indicating a section or category is empty
   ///
@@ -364,6 +388,18 @@ abstract class AppLocalizations {
   /// **'This account isn\'t available right now.'**
   String get timesUpMessage;
 
+  /// Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s account isn\'t available right now.'**
+  String timesUpMessageNamed(String name);
+
+  /// Countdown on the Time's up screen when the user's access schedule opens again in less than an hour
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Back in 1 minute} other{Back in {minutes} minutes}}'**
+  String timesUpBackIn(int minutes);
+
   /// When access returns, on the Time's up screen, for a time later today
   ///
   /// In en, this message translates to:
@@ -429,6 +465,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who\'s watching?'**
   String get whosWatching;
+
+  /// Status under a user on the Who's watching screen when this device already has their session
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in on this device'**
+  String get signedInOnThisDevice;
+
+  /// Status under a user or account that asks for a PIN before signing in
+  ///
+  /// In en, this message translates to:
+  /// **'PIN required'**
+  String get pinRequired;
+
+  /// Status under a user on the Who's watching screen who needs a password to sign in
+  ///
+  /// In en, this message translates to:
+  /// **'Password required'**
+  String get passwordRequired;
+
+  /// Phone button that signs in as the selected user on the Who's watching screen
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as {name}'**
+  String continueAsUser(String name);
+
+  /// Phone button in the Switch User sheet that switches to the selected account
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}'**
+  String switchToUser(String name);
+
+  /// Line at the top of the Switch User screen naming the current account and its server
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {user} on {server}'**
+  String signedInAsOnServer(String user, String server);
+
+  /// Marks the account that is signed in now in the Switch User screen
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get accountActive;
+
+  /// Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get profilePictureChange;
+
+  /// Menu item on the signed-in profile in the Switch User screen that removes its profile picture
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get profilePictureRemove;
+
+  /// Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture'**
+  String get profilePictureEditHint;
+
+  /// Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name
+  ///
+  /// In en, this message translates to:
+  /// **'This image can\'t be used as a profile picture on {server}'**
+  String profilePictureUnsupported(String server);
+
+  /// Error under the signed-in profile in the Switch User screen when changing or removing its picture failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the profile picture'**
+  String get profilePictureFailed;
+
+  /// Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an avatar'**
+  String get avatarPickerTitle;
+
+  /// Line under the title of the avatar picker
+  ///
+  /// In en, this message translates to:
+  /// **'This becomes your profile picture on this server.'**
+  String get avatarPickerSubtitle;
+
+  /// Tab in the avatar picker that shows the avatars of drawn people
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get avatarPickerPeople;
+
+  /// Tab in the avatar picker that shows the avatars of drawn animals
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get avatarPickerAnimals;
+
+  /// Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key
+  ///
+  /// In en, this message translates to:
+  /// **'Use this avatar'**
+  String get avatarPickerUse;
+
+  /// Confirmation in the avatar picker after the new profile picture was saved
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture updated'**
+  String get avatarPickerUpdated;
+
+  /// Button in the avatar picker that opens a file picker to use a photo instead
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a photo'**
+  String get avatarPickerUploadPhoto;
+
+  /// Caption under the current profile picture in the avatar picker, beside the new one
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get avatarPickerNow;
+
+  /// Caption under the chosen avatar in the avatar picker, beside the current picture
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get avatarPickerNew;
+
+  /// Caption beside the current profile picture in the TV avatar picker
+  ///
+  /// In en, this message translates to:
+  /// **'Your picture now'**
+  String get avatarPickerYourPicture;
+
+  /// Hint beside the Back key in the TV avatar picker, which closes it without changes
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your current picture'**
+  String get avatarPickerKeepCurrent;
 
   /// Button to add a new user on the server screen
   ///
@@ -565,8 +739,14 @@ abstract class AppLocalizations {
   /// Explanation under the detail screen style setting
   ///
   /// In en, this message translates to:
-  /// **'Classic is the original centered moonfin layout. Modern is a responsive cinematic layout. Spotlight is a hero-first layout with pop-up content cards. Nouveau is a full-screen layout with sections stacked down the page. Minimalist is artwork, one play button and the episodes.'**
+  /// **'How a movie or show looks when you open it.'**
   String get detailScreenStyleSubtitle;
+
+  /// Explanation under the detail screen style setting while a theme's details layout is on
+  ///
+  /// In en, this message translates to:
+  /// **'Used for music, books and playlists while {themeName}\'s layout is on'**
+  String detailScreenStyleTreeDescription(String themeName);
 
   /// Detail screen style option: the classic centered layout
   ///
@@ -766,6 +946,54 @@ abstract class AppLocalizations {
   /// **'Minimalist'**
   String get detailScreenStyleMinimalist;
 
+  /// Detail screen style option: the poster leads, with play under it and the details beside it
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get detailScreenStyleStage;
+
+  /// Detail screen style option: the title centered over a full screen backdrop, with every section down the page under it
+  ///
+  /// In en, this message translates to:
+  /// **'Premiere'**
+  String get detailScreenStylePremiere;
+
+  /// Detail screen style option: a drawer over the screen the title was picked on, instead of a full page
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Look'**
+  String get detailScreenStyleQuickLook;
+
+  /// Detail screen style option: the title in a glass window over a blurred copy of its art, with tabs under the buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Frost'**
+  String get detailScreenStyleFrost;
+
+  /// Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab
+  ///
+  /// In en, this message translates to:
+  /// **'Marquee'**
+  String get detailScreenStyleMarquee;
+
+  /// Button at the foot of the Quick Look drawer that opens the title's full details page
+  ///
+  /// In en, this message translates to:
+  /// **'Open full page'**
+  String get quickLookOpenFullPage;
+
+  /// Hint on the Quick Look drawer telling a TV viewer that the Back button closes it
+  ///
+  /// In en, this message translates to:
+  /// **'Back to close'**
+  String get quickLookBackToClose;
+
+  /// How many of a season's episodes have been watched, on a season card in the Quick Look drawer
+  ///
+  /// In en, this message translates to:
+  /// **'{played} of {total}'**
+  String quickLookSeasonPlayed(int played, int total);
+
   /// Label for the detail screen expanded tabs setting
   ///
   /// In en, this message translates to:
@@ -790,6 +1018,18 @@ abstract class AppLocalizations {
   /// **'Show codec, resolution, and stream information in banner summary'**
   String get showTechnicalDetailsSubtitle;
 
+  /// Label for the detail screen setting to show full release or air dates instead of only the year
+  ///
+  /// In en, this message translates to:
+  /// **'Show Full Date'**
+  String get detailShowFullDate;
+
+  /// Explanation under the show full date setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show the full release or air date instead of only the year on details pages'**
+  String get detailShowFullDateSubtitle;
+
   /// Label for the Recommendation System setting
   ///
   /// In en, this message translates to:
@@ -799,7 +1039,7 @@ abstract class AppLocalizations {
   /// Explanation under the recommendation system setting
   ///
   /// In en, this message translates to:
-  /// **'Use the Moonfin Recommends local-library algorithm, Jellyfin Recommends server engine, or the online TMDb\'s Similarity Metrics. Note: Online recommendations require Seerr integration.'**
+  /// **'Use the Moonfin Recommends local-library algorithm, Server Recommends from your media server, or the online TMDb\'s Similarity Metrics. Note: Online recommendations require Seerr integration.'**
   String get recommendationSystemSubtitle;
 
   /// Recommendation system option: Moonfin Recommends
@@ -808,10 +1048,10 @@ abstract class AppLocalizations {
   /// **'Moonfin Recommends'**
   String get recommendationSystemMoonfin;
 
-  /// Recommendation system option: Jellyfin Recommends
+  /// Recommendation system option: Server Recommends
   ///
   /// In en, this message translates to:
-  /// **'Jellyfin Recommends'**
+  /// **'Server Recommends'**
   String get recommendationSystemJellyfin;
 
   /// Recommendation system option: TMDb Similarity
@@ -819,6 +1059,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TMDb Similarity'**
   String get recommendationSystemTmdb;
+
+  /// Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get recommendationSystemHybrid;
 
   /// Label for the toggle that controls whether similar suggestions are capped by target media parental rating
   ///
@@ -843,6 +1089,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic matches your device. Choose Apple or Material to force a look.'**
   String get interfaceStyleSubtitle;
+
+  /// Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'App Icon'**
+  String get appIcon;
+
+  /// Name of the default app icon, the logo on black
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get appIconClassic;
+
+  /// Name of an app icon with the logo on dark navy blue, like the deep ocean
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Sea'**
+  String get appIconDeepSea;
+
+  /// Name of an app icon with the logo on white, named after the gem
+  ///
+  /// In en, this message translates to:
+  /// **'Pearl'**
+  String get appIconPearl;
+
+  /// Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora'**
+  String get appIconAurora;
+
+  /// Name of an app icon with a white logo on deep purple, like the sky after sunset
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get appIconDusk;
+
+  /// Name of an app icon with a gold to pink logo on warm black, like glowing coals
+  ///
+  /// In en, this message translates to:
+  /// **'Ember'**
+  String get appIconEmber;
+
+  /// Name of an app icon with a white logo on teal and cyan, like shallow tropical water
+  ///
+  /// In en, this message translates to:
+  /// **'Lagoon'**
+  String get appIconLagoon;
+
+  /// Name of an app icon with a gold logo on dark ink, meaning covered in gold
+  ///
+  /// In en, this message translates to:
+  /// **'Gilded'**
+  String get appIconGilded;
+
+  /// Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get appIconNeon;
+
+  /// Name of an app icon with a silver logo on dark gray, named after the gray mineral
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get appIconGraphite;
+
+  /// Name of an app icon with a white logo on peach and pink, like flower petals
+  ///
+  /// In en, this message translates to:
+  /// **'Blossom'**
+  String get appIconBlossom;
+
+  /// Name of an app icon with a white logo under a navy night sky with stars
+  ///
+  /// In en, this message translates to:
+  /// **'Starlight'**
+  String get appIconStarlight;
+
+  /// Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon
+  ///
+  /// In en, this message translates to:
+  /// **'Moonfin will close to change its icon. Open it again from the new icon.'**
+  String get appIconAndroidCloses;
 
   /// Interface style option: follow the platform
   ///
@@ -1030,17 +1360,59 @@ abstract class AppLocalizations {
   /// **'Custom themes alter visual elements across Moonfin. Choose one of these options to suit your style.'**
   String get customThemeSubtitle;
 
-  /// Settings label for preferring the native system keyboard instead of the custom TV keyboard
+  /// Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used
   ///
   /// In en, this message translates to:
-  /// **'Prefer System Keyboard'**
-  String get keyboardPreferSystemIme;
+  /// **'Keyboard Style'**
+  String get keyboardStyle;
 
-  /// Settings subtitle for the system keyboard preference
+  /// Explanation under the keyboard style setting
   ///
   /// In en, this message translates to:
-  /// **'Use your device input method by default for text entry'**
-  String get keyboardPreferSystemImeDescription;
+  /// **'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.'**
+  String get keyboardStyleDescription;
+
+  /// Keyboard style option: the TV or device's own system keyboard
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get keyboardStyleNative;
+
+  /// Keyboard style option: the original in-app keyboard
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get keyboardStyleClassic;
+
+  /// Keyboard style option: a frosted glass panel with larger keys
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get keyboardStyleGlass;
+
+  /// Keyboard style option: a full-width keyboard docked to the bottom of the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Docked'**
+  String get keyboardStyleDocked;
+
+  /// Label on the on-screen keyboard's space bar, lowercase like a printed key
+  ///
+  /// In en, this message translates to:
+  /// **'space'**
+  String get keyboardSpace;
+
+  /// On-screen keyboard hint next to an OK button cap: holding OK on a letter shows its accented versions
+  ///
+  /// In en, this message translates to:
+  /// **'hold for accents'**
+  String get keyboardHoldForAccents;
+
+  /// On-screen keyboard hint next to a Back button cap, lowercase like the hold for accents hint: Back closes the keyboard
+  ///
+  /// In en, this message translates to:
+  /// **'close'**
+  String get keyboardClose;
 
   /// Settings section header for game controller options
   ///
@@ -1558,6 +1930,12 @@ abstract class AppLocalizations {
   /// **'Ended'**
   String get ended;
 
+  /// Series status badge for a series that hasn't started airing
+  ///
+  /// In en, this message translates to:
+  /// **'Unreleased'**
+  String get seriesStatusUnreleased;
+
   /// Dialog title for sort and filter options
   ///
   /// In en, this message translates to:
@@ -1744,12 +2122,6 @@ abstract class AppLocalizations {
   /// **'Discovery Subjects'**
   String get discoverySubjects;
 
-  /// Instruction text in discovery subject picker
-  ///
-  /// In en, this message translates to:
-  /// **'Pick which subject feeds to show in Discover.'**
-  String get pickDiscoverySubjects;
-
   /// Button label to apply selected options
   ///
   /// In en, this message translates to:
@@ -1773,30 +2145,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audiobook Genres'**
   String get audiobookGenres;
-
-  /// Instruction text in audiobook genre picker
-  ///
-  /// In en, this message translates to:
-  /// **'Pick which genres to show in Audiobook Discover.'**
-  String get pickAudiobookGenres;
-
-  /// Section title for audiobook discovery
-  ///
-  /// In en, this message translates to:
-  /// **'Discover Audiobooks'**
-  String get discoverAudiobooks;
-
-  /// Subtitle for audiobook discovery section
-  ///
-  /// In en, this message translates to:
-  /// **'Popular public domain titles from LibriVox.'**
-  String get librivoxDescription;
-
-  /// Label showing number of titles
-  ///
-  /// In en, this message translates to:
-  /// **'{count} titles'**
-  String titlesCount(int count);
 
   /// Tooltip for scroll left button
   ///
@@ -2038,12 +2386,6 @@ abstract class AppLocalizations {
   /// **'Discover'**
   String get discover;
 
-  /// Subtitle for book discovery section
-  ///
-  /// In en, this message translates to:
-  /// **'Trending titles by subject from Open Library.'**
-  String get trendingTitlesOpenLibrary;
-
   /// Empty state for bookmarks grid
   ///
   /// In en, this message translates to:
@@ -2182,10 +2524,10 @@ abstract class AppLocalizations {
   /// **'Comic'**
   String get bookFormatComic;
 
-  /// Placeholder when no books are found for an author
+  /// Title shown when a books library has no items
   ///
   /// In en, this message translates to:
-  /// **'No books found for this author.'**
+  /// **'No Books Found'**
   String get noBooksFound;
 
   /// Description shown when a books library has no items
@@ -2758,6 +3100,24 @@ abstract class AppLocalizations {
   /// **'Go to Series'**
   String get goToSeries;
 
+  /// Now Playing menu entry that opens the album of the playing track
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Album'**
+  String get goToAlbum;
+
+  /// Now Playing menu entry that opens the artist of the playing track
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Artist'**
+  String get goToArtist;
+
+  /// Tooltip of the Now Playing button that lists the playing track's album and artists to open
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Album or Artist'**
+  String get goToAlbumOrArtist;
+
   /// Action button label to edit item metadata
   ///
   /// In en, this message translates to:
@@ -2902,6 +3262,12 @@ abstract class AppLocalizations {
   /// **'Audio Track'**
   String get audioTrack;
 
+  /// Shown when the remote's Audio button is pressed and the channel has one audio track or none
+  ///
+  /// In en, this message translates to:
+  /// **'No other audio tracks'**
+  String get noOtherAudioTracks;
+
   /// Dialog title for subtitle track selection
   ///
   /// In en, this message translates to:
@@ -2998,6 +3364,30 @@ abstract class AppLocalizations {
   /// **'Download Quality'**
   String get downloadQuality;
 
+  /// Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get downloadQualityHigh;
+
+  /// Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get downloadQualityMedium;
+
+  /// Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get downloadQualityLow;
+
+  /// Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get downloadQualityMobile;
+
   /// Subtitle for original quality download option
   ///
   /// In en, this message translates to:
@@ -3045,6 +3435,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All unwatched movies'**
   String get downloadUnwatchedMovies;
+
+  /// Download scope option: everything in a collection that mixes movies, episodes or other kinds
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get downloadAllItems;
+
+  /// Download scope option: only the items of a mixed collection not yet marked as watched
+  ///
+  /// In en, this message translates to:
+  /// **'All unwatched items'**
+  String get downloadUnwatchedItems;
 
   /// Subtitle shown in the download scope sheet while the item list is being fetched
   ///
@@ -3154,6 +3556,42 @@ abstract class AppLocalizations {
   /// **'WRITERS'**
   String get writers;
 
+  /// Role label for an episode director
+  ///
+  /// In en, this message translates to:
+  /// **'Episode Director'**
+  String get episodeDirector;
+
+  /// Role label formatting an episode director with an existing role description
+  ///
+  /// In en, this message translates to:
+  /// **'{role} (Episode Director)'**
+  String episodeDirectorWithRole(String role);
+
+  /// Role label for an episode writer
+  ///
+  /// In en, this message translates to:
+  /// **'Episode Writer'**
+  String get episodeWriter;
+
+  /// Role label formatting an episode writer with an existing role description
+  ///
+  /// In en, this message translates to:
+  /// **'{role} (Episode Writer)'**
+  String episodeWriterWithRole(String role);
+
+  /// Role label for a guest star
+  ///
+  /// In en, this message translates to:
+  /// **'Guest Star'**
+  String get guestStar;
+
+  /// Role label formatting a character role as a guest star
+  ///
+  /// In en, this message translates to:
+  /// **'{role} (Guest Star)'**
+  String guestStarWithRole(String role);
+
   /// Metadata label for studio
   ///
   /// In en, this message translates to:
@@ -3261,6 +3699,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Can\'t reach your server'**
   String get carServerUnreachable;
+
+  /// Car tab with quick starts, recently played and in-progress items
+  ///
+  /// In en, this message translates to:
+  /// **'Listen Now'**
+  String get carListenNow;
+
+  /// Car shelf and tile listing the music played most recently
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Played'**
+  String get carRecentlyPlayed;
+
+  /// Car tile that plays a mix of similar songs, seeded from the last song played
+  ///
+  /// In en, this message translates to:
+  /// **'Instant Mix'**
+  String get carInstantMix;
 
   /// Subtitle showing number of downloads for a remote subtitle
   ///
@@ -3436,6 +3892,24 @@ abstract class AppLocalizations {
   /// **'Stop {label}'**
   String stopCast(String label);
 
+  /// Video player control and dialog title for the queue of a playlist that's playing
+  ///
+  /// In en, this message translates to:
+  /// **'Playback queue'**
+  String get playerQueue;
+
+  /// Go to the previous queued item, not a chapter
+  ///
+  /// In en, this message translates to:
+  /// **'Previous queue item'**
+  String get playerPreviousQueueItem;
+
+  /// Go to the next queued item, not a chapter
+  ///
+  /// In en, this message translates to:
+  /// **'Next queue item'**
+  String get playerNextQueueItem;
+
   /// Empty state text for playback queue
   ///
   /// In en, this message translates to:
@@ -3508,6 +3982,12 @@ abstract class AppLocalizations {
   /// **'{mbps} Mbps'**
   String bitrateValueMbps(int mbps);
 
+  /// Bitrate label in kilobits per second, like 500 kbps
+  ///
+  /// In en, this message translates to:
+  /// **'{kbps} kbps'**
+  String bitrateValueKbps(int kbps);
+
   /// Title for audio delay adjuster
   ///
   /// In en, this message translates to:
@@ -3544,6 +4024,18 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get unknown;
 
+  /// File size on a details page's file information when the server reported none
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Size'**
+  String get unknownSize;
+
+  /// Video codec on a details page's file information when the server reported none
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Codec'**
+  String get unknownCodec;
+
   /// Title for stream info sheet
   ///
   /// In en, this message translates to:
@@ -3561,6 +4053,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide mpv Statistics (Shift+I)'**
   String get hideMpvStats;
+
+  /// Button in the playback information sheet that shows live network and buffer stats with small graphs over the video
+  ///
+  /// In en, this message translates to:
+  /// **'Show Playback Stats'**
+  String get showPlaybackStats;
+
+  /// Button in the playback information sheet that hides the live network and buffer stats over the video
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Playback Stats'**
+  String get hidePlaybackStats;
+
+  /// Row in the playback stats over the video: how much data arrived in the last second, like 12.4 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'Network Activity'**
+  String get playbackStatsNetworkActivity;
+
+  /// Row in the playback stats over the video: seconds of video loaded ahead of the play position, like 95.3 / 120 s
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer Health'**
+  String get playbackStatsBufferHealth;
+
+  /// Row in the playback stats over the video: memory the loaded video uses out of the most it may use, like 210 / 384 MB
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer Memory'**
+  String get playbackStatsBufferMemory;
+
+  /// Row in the playback stats over the video: how many times playback stopped to load more, not counting seeks
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuffers'**
+  String get playbackStatsRebuffers;
 
   /// Title of the screen and dialog that list every keyboard shortcut
   ///
@@ -4600,6 +5128,18 @@ abstract class AppLocalizations {
   /// **'Watch channel live'**
   String get watchChannelLive;
 
+  /// Button label, shown when tuning to a channel whose current program is being recorded, that plays the recording from its beginning instead of the live channel
+  ///
+  /// In en, this message translates to:
+  /// **'Watch from the start'**
+  String get liveTvWatchFromStart;
+
+  /// Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning
+  ///
+  /// In en, this message translates to:
+  /// **'This program is being recorded, so you can watch it from the beginning.'**
+  String get liveTvRecordingFromStartPrompt;
+
   /// Button label to close a dialog
   ///
   /// In en, this message translates to:
@@ -4629,6 +5169,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reconnecting… ({attempt} of {total})'**
   String liveReconnecting(int attempt, int total);
+
+  /// Shown while playback waits for the TV to switch to the video's frame rate, like 23.976 or 59.94
+  ///
+  /// In en, this message translates to:
+  /// **'Matching display to {fps} fps…'**
+  String playerMatchingDisplayRate(String fps);
+
+  /// Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Loading Stream...'**
+  String get playerLoadingStream;
+
+  /// Under the loading animation while the last video is still stopping
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping previous playback...'**
+  String get playerStoppingPrevious;
+
+  /// Under the loading animation while a video seeks to where it was left off
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring position...'**
+  String get playerRestoringPosition;
 
   /// Error when recordings fail to load
   ///
@@ -4755,6 +5319,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search failed: {error}'**
   String searchFailedError(String error);
+
+  /// Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as "Seerr · Games"
+  ///
+  /// In en, this message translates to:
+  /// **'Still searching {sources}'**
+  String searchStillSearching(String sources);
 
   /// Seerr brand name
   ///
@@ -4900,17 +5470,29 @@ abstract class AppLocalizations {
   /// **'{minutes} min'**
   String durationMinutes(int minutes);
 
-  /// Season and episode label like S1 E2
+  /// Season and episode label like S1:E2
   ///
   /// In en, this message translates to:
-  /// **'S{season} E{episode}'**
+  /// **'S{season}:E{episode}'**
   String seasonEpisodeLabel(int season, int episode);
+
+  /// Season and episode label for one file holding several episodes, like S1:E1-2
+  ///
+  /// In en, this message translates to:
+  /// **'S{season}:E{first}-{last}'**
+  String seasonEpisodeRangeLabel(int season, int first, int last);
 
   /// Episode label with number
   ///
   /// In en, this message translates to:
   /// **'Episode {number}'**
   String episodeNumber(int number);
+
+  /// Episode label for one file holding several episodes, like Episode 1-2
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {first}-{last}'**
+  String episodeRangeLabel(int first, int last);
 
   /// Shown when a series cannot be found
   ///
@@ -5332,11 +5914,29 @@ abstract class AppLocalizations {
   /// **'Focus Border Color'**
   String get focusBorderColor;
 
+  /// Focus border color option that uses the active theme's own focus color
+  ///
+  /// In en, this message translates to:
+  /// **'Theme Default'**
+  String get focusColorThemeDefault;
+
   /// Setting for watched indicator display
   ///
   /// In en, this message translates to:
   /// **'Watched Indicators'**
   String get watchedIndicators;
+
+  /// Setting that shows or hides the labels the server admin adds to posters
+  ///
+  /// In en, this message translates to:
+  /// **'Poster Labels'**
+  String get showPosterLabels;
+
+  /// Subtitle of the Poster Labels setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show the labels on posters, such as 4K or HDR.'**
+  String get showPosterLabelsSubtitle;
 
   /// Option: always
   ///
@@ -5710,6 +6310,24 @@ abstract class AppLocalizations {
   /// **'Heavy'**
   String get seasonalDensityHeavy;
 
+  /// Setting title: shows the holiday piece, like Halloween's planchette, that follows the selected item on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Focus Follower'**
+  String get seasonalFollower;
+
+  /// Subtitle for the Focus Follower setting in the TV layout
+  ///
+  /// In en, this message translates to:
+  /// **'A holiday piece, like Halloween\'s planchette, follows what you select on Home'**
+  String get seasonalFollowerDescription;
+
+  /// Subtitle for the Focus Follower setting in the desktop layout, where the piece takes the place of the mouse pointer
+  ///
+  /// In en, this message translates to:
+  /// **'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home'**
+  String get seasonalFollowerPointerDescription;
+
   /// Name of the Home row that shows holiday movies
   ///
   /// In en, this message translates to:
@@ -5769,6 +6387,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Untick a holiday to hide its row.'**
   String get seasonalRowHolidaysHint;
+
+  /// Setting that shows the seasonal row outside the holiday dates
+  ///
+  /// In en, this message translates to:
+  /// **'Show All Year'**
+  String get seasonalRowAllYear;
+
+  /// Explains the Show All Year setting for the seasonal row
+  ///
+  /// In en, this message translates to:
+  /// **'Show a holiday row outside the holiday dates too, a different ticked holiday each day.'**
+  String get seasonalRowAllYearDescription;
 
   /// Seasonal row title for New Year's
   ///
@@ -6004,6 +6634,24 @@ abstract class AppLocalizations {
   /// **'Recropping black bars'**
   String get playerRecroppingBlackBars;
 
+  /// Toast after a manual recrop found letterbox bars and cropped them
+  ///
+  /// In en, this message translates to:
+  /// **'Black bars cropped'**
+  String get playerBlackBarsCropped;
+
+  /// Toast after a manual recrop found that the picture fills the frame
+  ///
+  /// In en, this message translates to:
+  /// **'No black bars found'**
+  String get playerNoBlackBarsFound;
+
+  /// Toast after a manual recrop saw only dark or unclear frames
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t detect black bars. Try again in a brighter scene'**
+  String get playerBlackBarsNotDetected;
+
   /// Zoom mode: stretch
   ///
   /// In en, this message translates to:
@@ -6166,6 +6814,18 @@ abstract class AppLocalizations {
   /// **'Slide up or down on the player to change brightness on the left and volume on the right'**
   String get playerSwipeGesturesDescription;
 
+  /// Setting that lets a sideways swipe on the video move playback back or ahead
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to Seek'**
+  String get playerSwipeSeek;
+
+  /// Description for the swipe to seek setting
+  ///
+  /// In en, this message translates to:
+  /// **'Slide left or right on the player to go back or ahead while the controls are hidden'**
+  String get playerSwipeSeekDescription;
+
   /// Setting title for inverting placement of brightness and volume gesture indicators
   ///
   /// In en, this message translates to:
@@ -6237,6 +6897,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customize how many action buttons appear before folding into the More Actions menu.'**
   String get actionButtonsOnScreenDescription;
+
+  /// Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row
+  ///
+  /// In en, this message translates to:
+  /// **'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.'**
+  String get actionButtonsOnScreenCappedDescription;
 
   /// Option showing theme default number of action buttons
   ///
@@ -6586,6 +7252,12 @@ abstract class AppLocalizations {
   /// **'IMDb, TMDB and social media'**
   String get detailSectionPersonLinksSubtitle;
 
+  /// Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on pages Minimalist hands to Spotlight'**
+  String get detailSectionMinimalistFallbackSubtitle;
+
   /// Details screen section: a person's guest appearances
   ///
   /// In en, this message translates to:
@@ -6634,6 +7306,126 @@ abstract class AppLocalizations {
   /// **'Tomorrow'**
   String get upcomingEpisodeTomorrow;
 
+  /// Home row title for upcoming movies from the Radarr calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Movies (Radarr)'**
+  String get radarrCalendarRow;
+
+  /// Home row title for upcoming episodes from the Sonarr calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming TV Shows (Sonarr)'**
+  String get sonarrCalendarRow;
+
+  /// Home row title when the Radarr and Sonarr calendars are merged
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Releases'**
+  String get mergedCalendarRow;
+
+  /// Subtitle under the home row that merges the Radarr and Sonarr calendars
+  ///
+  /// In en, this message translates to:
+  /// **'Radarr and Sonarr Calendars'**
+  String get arrCalendarsRowSubtitle;
+
+  /// Subtitle under the Radarr calendar home row
+  ///
+  /// In en, this message translates to:
+  /// **'Radarr Calendar'**
+  String get radarrCalendarRowSubtitle;
+
+  /// Subtitle under the Sonarr calendar home row
+  ///
+  /// In en, this message translates to:
+  /// **'Sonarr Calendar'**
+  String get sonarrCalendarRowSubtitle;
+
+  /// Release date under a movie in the Radarr calendar row, e.g. 'In 2 days (Oct 29)'
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}} ({date})'**
+  String calendarReleaseIn(int days, String date);
+
+  /// Release format before the date in the Radarr calendar row, e.g. 'Cinema · Tomorrow (Nov 4)'
+  ///
+  /// In en, this message translates to:
+  /// **'Cinema'**
+  String get calendarReleaseCinema;
+
+  /// Release format before the date in the Radarr calendar row, e.g. 'Digital · Tomorrow (Nov 4)'
+  ///
+  /// In en, this message translates to:
+  /// **'Digital'**
+  String get calendarReleaseDigital;
+
+  /// Release format before the date in the Radarr calendar row, e.g. 'Physical · Tomorrow (Nov 4)'
+  ///
+  /// In en, this message translates to:
+  /// **'Physical'**
+  String get calendarReleasePhysical;
+
+  /// Settings screen for the Radarr and Sonarr calendar home rows
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Calendars'**
+  String get upcomingCalendars;
+
+  /// Subtitle of the Upcoming Calendars settings entry
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the Radarr and Sonarr rows show.'**
+  String get upcomingCalendarsDescription;
+
+  /// Includes cinema release dates in the Radarr calendar row
+  ///
+  /// In en, this message translates to:
+  /// **'Show Upcoming Cinema Releases'**
+  String get radarrCalendarShowCinema;
+
+  /// Includes digital release dates in the Radarr calendar row
+  ///
+  /// In en, this message translates to:
+  /// **'Show Upcoming Digital Releases'**
+  String get radarrCalendarShowDigital;
+
+  /// Includes physical release dates in the Radarr calendar row
+  ///
+  /// In en, this message translates to:
+  /// **'Show Upcoming Physical Releases'**
+  String get radarrCalendarShowPhysical;
+
+  /// Shows the release date under each item of a calendar row
+  ///
+  /// In en, this message translates to:
+  /// **'Show Release Date on Home Screen'**
+  String get calendarShowReleaseDate;
+
+  /// Leaves out movies Radarr already downloaded from the calendar row
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Movies Already on the Server'**
+  String get radarrCalendarHideDownloaded;
+
+  /// Shows the season and episode number in the Sonarr calendar row
+  ///
+  /// In en, this message translates to:
+  /// **'Display Episode Information'**
+  String get sonarrCalendarShowEpisodeInfo;
+
+  /// Leaves out episodes Sonarr already downloaded from the calendar row
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Episodes Already on the Server'**
+  String get sonarrCalendarHideDownloaded;
+
+  /// Shows the Radarr and Sonarr calendars as a single home row
+  ///
+  /// In en, this message translates to:
+  /// **'Merge Sonarr and Radarr Calendars'**
+  String get mergeRadarrSonarrCalendars;
+
   /// Moves a button one place earlier in its row
   ///
   /// In en, this message translates to:
@@ -6655,7 +7447,7 @@ abstract class AppLocalizations {
   /// Hint under the SyncPlay and Watch with group buttons in the button settings, which only appear once the user has joined a group
   ///
   /// In en, this message translates to:
-  /// **'Only shows while you\'re in a SyncPlay group'**
+  /// **'Only shows while you\'re in a watch party'**
   String get buttonShownInSyncPlayGroup;
 
   /// Player button that locks the screen orientation
@@ -6700,11 +7492,11 @@ abstract class AppLocalizations {
   /// **'Prefer Default Audio Track'**
   String get preferDefaultAudioTrack;
 
-  /// Description for preferring default audio track setting
+  /// Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching
   ///
   /// In en, this message translates to:
-  /// **'Prefer original audio track over localized dub.'**
-  String get preferDefaultAudioTrackDescription;
+  /// **'Pick the track the file marks as default before matching languages.'**
+  String get preferFileDefaultAudioTrackDescription;
 
   /// Setting for preferring audio description tracks
   ///
@@ -7036,6 +7828,30 @@ abstract class AppLocalizations {
   /// **'How compressed surround sound reaches your TV or receiver.'**
   String get settingsAudioPassthroughModeDescription;
 
+  /// Title of the saved audio delay applied to audio the device decodes (Media3 and mpv engines)
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Delay (Decoded)'**
+  String get settingsAudioDelayDecoded;
+
+  /// No description provided for @settingsAudioDelayDecodedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to every video when this device decodes the audio. Negative plays the sound earlier.'**
+  String get settingsAudioDelayDecodedDescription;
+
+  /// Title of the saved audio delay applied to passthrough audio (Media3 and mpv engines)
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Delay (Passthrough)'**
+  String get settingsAudioDelayPassthrough;
+
+  /// No description provided for @settingsAudioDelayPassthroughDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.'**
+  String get settingsAudioDelayPassthroughDescription;
+
   /// No description provided for @settingsAudioPassthroughModeDisabled.
   ///
   /// In en, this message translates to:
@@ -7053,6 +7869,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manual (choose formats below)'**
   String get settingsAudioPassthroughModeManual;
+
+  /// Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls
+  ///
+  /// In en, this message translates to:
+  /// **'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.'**
+  String get settingsAudioPassthroughSystemNote;
 
   /// Title of the RAW-vs-IEC passthrough packer selector (Android TV, Media3 engine)
   ///
@@ -7083,6 +7905,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App (IEC)'**
   String get settingsAudioPassthroughOutputIecLabel;
+
+  /// Passthrough Output option where the app packs only TrueHD and the system handles every other format (Android TV, Media3 engine)
+  ///
+  /// In en, this message translates to:
+  /// **'App packer for TrueHD only'**
+  String get settingsAudioPassthroughOutputIecTrueHd;
+
+  /// Short value shown on the Passthrough Output setting row when the TrueHD-only app packer is selected
+  ///
+  /// In en, this message translates to:
+  /// **'App (TrueHD only)'**
+  String get settingsAudioPassthroughOutputIecTrueHdLabel;
+
+  /// Hint under the Automatic option in the Passthrough Output picker, saying when to use it
+  ///
+  /// In en, this message translates to:
+  /// **'Works with most TVs and receivers. Start here.'**
+  String get settingsAudioPassthroughOutputPlatformHint;
+
+  /// Hint under the App packer option in the Passthrough Output picker, saying when to use it
+  ///
+  /// In en, this message translates to:
+  /// **'Try this if passthrough is silent or glitchy with Automatic.'**
+  String get settingsAudioPassthroughOutputIecHint;
+
+  /// Hint under the TrueHD-only app packer option in the Passthrough Output picker, saying when to use it
+  ///
+  /// In en, this message translates to:
+  /// **'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.'**
+  String get settingsAudioPassthroughOutputIecTrueHdHint;
+
+  /// Title of the Linux switch that decodes a passthrough track on the device when the output plays it silently
+  ///
+  /// In en, this message translates to:
+  /// **'Decode Silent Passthrough'**
+  String get settingsAudioPassthroughFallback;
+
+  /// Subtitle of the Linux switch that decodes a passthrough track on the device when the output plays it silently
+  ///
+  /// In en, this message translates to:
+  /// **'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.'**
+  String get settingsAudioPassthroughFallbackDescription;
 
   /// No description provided for @settingsDownmixToStereoDescription.
   ///
@@ -7414,6 +8278,12 @@ abstract class AppLocalizations {
   /// **'Preferred Secondary Subtitle Language'**
   String get preferredSecondarySubtitleLanguage;
 
+  /// Subtitle of the setting that turns secondary subtitles on, explaining the extra step it adds to the subtitle menu
+  ///
+  /// In en, this message translates to:
+  /// **'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first'**
+  String get secondarySubtitlesEnabledSubtitle;
+
   /// Setting for defaulting to no subtitles
   ///
   /// In en, this message translates to:
@@ -7435,20 +8305,26 @@ abstract class AppLocalizations {
   /// Label for the primary subtitle selection slot
   ///
   /// In en, this message translates to:
-  /// **'Primary'**
+  /// **'Primary Track'**
   String get primarySubtitleSlot;
 
   /// Label for the secondary subtitle selection slot
   ///
   /// In en, this message translates to:
-  /// **'Secondary'**
+  /// **'Secondary Track'**
   String get secondarySubtitleSlot;
 
   /// Title of the picker for the secondary subtitle track
   ///
   /// In en, this message translates to:
-  /// **'Secondary Subtitle Track'**
+  /// **'Secondary Subtitles'**
   String get secondarySubtitleTrack;
+
+  /// Title of the secondary subtitle delay menu. This adjustment is added to the primary subtitle delay.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary Delay Adjustment'**
+  String get secondaryDelayAdjustment;
 
   /// Tooltip for the button that lowers a setting's value
   ///
@@ -7996,10 +8872,10 @@ abstract class AppLocalizations {
   /// **'Left Sidebar'**
   String get leftSidebar;
 
-  /// Setting for showing shuffle button
+  /// Setting for showing the Surprise me button in the navigation
   ///
   /// In en, this message translates to:
-  /// **'Show Shuffle Button'**
+  /// **'Show Surprise Me Button'**
   String get showShuffleButton;
 
   /// Setting for showing genres button
@@ -8029,8 +8905,20 @@ abstract class AppLocalizations {
   /// Setting for showing libraries in toolbar
   ///
   /// In en, this message translates to:
-  /// **'Show Libraries in Toolbar'**
-  String get showLibrariesInToolbar;
+  /// **'Show Libraries Button'**
+  String get showLibrariesInButton;
+
+  /// Setting that puts each library in the navigation bar as its own button instead of grouping them under the Libraries menu
+  ///
+  /// In en, this message translates to:
+  /// **'Show Libraries Individually'**
+  String get showLibrariesIndividually;
+
+  /// Subtitle for the Show Libraries Individually setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show each library as its own button in the navigation bar instead of in the Libraries menu'**
+  String get showLibrariesIndividuallySubtitle;
 
   /// Setting to keep every top navbar heading's text label visible at all times, tvOS-style
   ///
@@ -8055,6 +8943,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Navbar Color'**
   String get navbarColor;
+
+  /// Media bar setting for the color the bar tints its info card and wash with
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Color'**
+  String get mediaBarOverlayColor;
+
+  /// Media bar setting for how strong the overlay color is
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Opacity'**
+  String get mediaBarOverlayOpacity;
 
   /// Color: gray
   ///
@@ -8169,6 +9069,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show libraries from all connected servers'**
   String get showLibrariesFromAllServers;
+
+  /// Setting that shows every server's movie libraries as one library, and every server's TV show libraries as another, when multi-server libraries are on. Use the same words for TV shows as the tvShows string, which names the merged library
+  ///
+  /// In en, this message translates to:
+  /// **'Merge Movie and TV Show Libraries'**
+  String get mergeLibrariesByType;
+
+  /// Description for the setting that merges movie and series libraries across servers
+  ///
+  /// In en, this message translates to:
+  /// **'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.'**
+  String get mergeLibrariesByTypeDescription;
+
+  /// Accessibility label of the small badge on the card of a title that several servers hold, in a library merged across servers and in search. count is how many servers hold it and is always 2 or more
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{On {count} servers}}'**
+  String mergedServerCount(int count);
+
+  /// Message shown after marking a title watched, unwatched or favorite when the change couldn't be made on some of the servers that hold the title. servers is a comma separated list of server names
+  ///
+  /// In en, this message translates to:
+  /// **'Not changed on {servers}'**
+  String mergedCopiesNotChanged(String servers);
+
+  /// Section title for Recently Added and Recently Released home row settings
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added and Released'**
+  String get recentlyAddedAndReleased;
+
+  /// Setting to hide watched items from Recently Added and Recently Released home rows
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Watched'**
+  String get hideWatchedInRecentRows;
+
+  /// Description for hiding watched items from Recently Added and Recently Released home rows
+  ///
+  /// In en, this message translates to:
+  /// **'Hide watched content from Recently Added and Recently Released home rows.'**
+  String get hideWatchedInRecentRowsDescription;
 
   /// Setting for merging recently added and recently released libraries by media type
   ///
@@ -8350,18 +9292,6 @@ abstract class AppLocalizations {
   /// **'Jump to letter'**
   String get libraryJumpToLetter;
 
-  /// Setting for enabling folder view
-  ///
-  /// In en, this message translates to:
-  /// **'Enable Folder View'**
-  String get enableFolderView;
-
-  /// Description for folder view
-  ///
-  /// In en, this message translates to:
-  /// **'Show folder browsing option'**
-  String get showFolderBrowsingOption;
-
   /// Setting for grouping items into collections
   ///
   /// In en, this message translates to:
@@ -8506,6 +9436,18 @@ abstract class AppLocalizations {
   /// **'Choose between various media bar styles, or turn the media bar off'**
   String get mediaBarModeDescription;
 
+  /// Title of the media bar setting that lets the first home row show over the bottom of the media bar
+  ///
+  /// In en, this message translates to:
+  /// **'Peek Home Rows'**
+  String get peekHomeRows;
+
+  /// Description of the Peek Home Rows media bar setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show the top half of the first row along the bottom of the media bar'**
+  String get peekHomeRowsDescription;
+
   /// Media bar style option: Moonfin
   ///
   /// In en, this message translates to:
@@ -8577,6 +9519,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Random'**
   String get mediaBarSourceRandom;
+
+  /// Setting for how selected media bar slides are ordered
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Order'**
+  String get mediaBarSortOrder;
+
+  /// Description for the media bar sort order setting
+  ///
+  /// In en, this message translates to:
+  /// **'Order in which selected media bar slides are displayed'**
+  String get mediaBarSortOrderDescription;
+
+  /// Media bar sort order option: keep the order chosen by the selected source
+  ///
+  /// In en, this message translates to:
+  /// **'Source Default'**
+  String get mediaBarSortDefault;
+
+  /// Media bar sort order option: display selected slides in random order
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get mediaBarSortRandom;
+
+  /// Media bar sort order option: newest added to library first
+  ///
+  /// In en, this message translates to:
+  /// **'Date Added (Newest First)'**
+  String get mediaBarSortDateAddedNewest;
+
+  /// Media bar sort order option: oldest added to library first
+  ///
+  /// In en, this message translates to:
+  /// **'Date Added (Oldest First)'**
+  String get mediaBarSortDateAddedOldest;
+
+  /// Media bar sort order option: newest release or air date first
+  ///
+  /// In en, this message translates to:
+  /// **'Release Date (Newest First)'**
+  String get mediaBarSortReleaseDateNewest;
+
+  /// Media bar sort order option: oldest release or air date first
+  ///
+  /// In en, this message translates to:
+  /// **'Release Date (Oldest First)'**
+  String get mediaBarSortReleaseDateOldest;
+
+  /// Setting that flags new series, seasons, episodes and movies in the media bar
+  ///
+  /// In en, this message translates to:
+  /// **'New Release Banner'**
+  String get mediaBarNewReleaseBanner;
+
+  /// No description provided for @mediaBarNewReleaseDaysDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How long after an episode airs it still counts as new.'**
+  String get mediaBarNewReleaseDaysDescription;
+
+  /// Media bar label on a series whose first season was released recently
+  ///
+  /// In en, this message translates to:
+  /// **'New Series'**
+  String get mediaBarNewSeries;
+
+  /// Media bar label on a series whose latest season was released all at once recently
+  ///
+  /// In en, this message translates to:
+  /// **'New Season'**
+  String get mediaBarNewSeason;
+
+  /// Media bar label on a series with a single episode that aired recently
+  ///
+  /// In en, this message translates to:
+  /// **'New Episode'**
+  String get mediaBarNewEpisode;
+
+  /// Media bar label on a series with multiple episodes that aired recently
+  ///
+  /// In en, this message translates to:
+  /// **'New Episodes'**
+  String get mediaBarNewEpisodes;
+
+  /// Media bar label on a movie that came out recently
+  ///
+  /// In en, this message translates to:
+  /// **'New Movie'**
+  String get mediaBarNewMovie;
+
+  /// Media bar settings section with the new release label settings
+  ///
+  /// In en, this message translates to:
+  /// **'New Releases'**
+  String get mediaBarNewReleasesSection;
+
+  /// Media bar source showing what came out recently: new series, seasons, episodes and movies
+  ///
+  /// In en, this message translates to:
+  /// **'New Releases'**
+  String get mediaBarSourceNewReleasesAll;
+
+  /// Description of the media bar new release label setting
+  ///
+  /// In en, this message translates to:
+  /// **'Flag new series, seasons, episodes and movies.'**
+  String get mediaBarNewReleaseBannerAllDescription;
+
+  /// Setting that picks which titles get a new release label in the media bar
+  ///
+  /// In en, this message translates to:
+  /// **'Labels'**
+  String get mediaBarNewReleaseKinds;
+
+  /// Setting for how many days an episode counts as new in the media bar
+  ///
+  /// In en, this message translates to:
+  /// **'New Episode Window'**
+  String get mediaBarNewEpisodeDays;
+
+  /// Setting for how many days after its release a movie counts as new in the media bar
+  ///
+  /// In en, this message translates to:
+  /// **'New Movie Window'**
+  String get mediaBarNewMovieDays;
+
+  /// Description of the new movie window setting
+  ///
+  /// In en, this message translates to:
+  /// **'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.'**
+  String get mediaBarNewMovieDaysDescription;
+
+  /// Setting for whether the New Movie label has a second line
+  ///
+  /// In en, this message translates to:
+  /// **'Show Tagline'**
+  String get mediaBarNewMovieDetail;
+
+  /// Description of the New Movie second line setting
+  ///
+  /// In en, this message translates to:
+  /// **'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.'**
+  String get mediaBarNewMovieDetailDescription;
+
+  /// Setting that puts series the user has started at the front of the media bar
+  ///
+  /// In en, this message translates to:
+  /// **'Followed Series First'**
+  String get mediaBarFollowedFirst;
+
+  /// Description of the followed series first setting
+  ///
+  /// In en, this message translates to:
+  /// **'Series you\'ve started or marked as favorite come first.'**
+  String get mediaBarFollowedFirstDescription;
 
   /// Content type: movies and TV shows
   ///
@@ -8902,17 +10000,35 @@ abstract class AppLocalizations {
   /// **'Customize padding between home rows'**
   String get homeRowsPaddingDescription;
 
+  /// Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Row Padding'**
+  String get homeRowsPaddingClassic;
+
+  /// Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows
+  ///
+  /// In en, this message translates to:
+  /// **'Modern Row Padding'**
+  String get homeRowsPaddingModern;
+
   /// Home Rows editor: heading of the group of disabled genre and studio rows
   ///
   /// In en, this message translates to:
   /// **'Genres and Studios'**
   String get homeRowsGenresAndStudios;
 
-  /// Home Rows editor: heading of the group of disabled rows from IMDb, TMDB, Letterboxd and MDBList lists
+  /// Home Rows editor: heading of the group of disabled rows from custom lists a user set up, such as their own MDBList, TMDB or Letterboxd lists
   ///
   /// In en, this message translates to:
   /// **'External Lists'**
   String get homeRowsExternalLists;
+
+  /// Home Rows editor: heading of the group of disabled rows showing what's popular on Netflix, Prime Video, Disney+ and other streaming services
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming Services'**
+  String get homeRowsStreamingServices;
 
   /// Section title for per-row settings
   ///
@@ -9093,6 +10209,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dimming Level'**
   String get dimmingLevel;
+
+  /// Screensaver setting that lets the screensaver start while music or an audiobook plays
+  ///
+  /// In en, this message translates to:
+  /// **'Show During Music and Audiobooks'**
+  String get screensaverDuringAudio;
+
+  /// Description under the Show During Music and Audiobooks screensaver setting
+  ///
+  /// In en, this message translates to:
+  /// **'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.'**
+  String get screensaverDuringAudioDescription;
+
+  /// TV setting for how long without a button press before the TV's own screensaver and sleep timer take over
+  ///
+  /// In en, this message translates to:
+  /// **'Let TV Sleep After'**
+  String get sleepAfterIdle;
+
+  /// Description under the Let TV Sleep After setting on Android TV, where the app closes
+  ///
+  /// In en, this message translates to:
+  /// **'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.'**
+  String get sleepAfterIdleDescriptionAndroid;
+
+  /// Description under the Let TV Sleep After setting on Apple TV, where the app stays open
+  ///
+  /// In en, this message translates to:
+  /// **'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.'**
+  String get sleepAfterIdleDescriptionAppleTv;
 
   /// Setting for max age rating
   ///
@@ -9316,6 +10462,30 @@ abstract class AppLocalizations {
   /// **'Additional Ratings'**
   String get additionalRatings;
 
+  /// Title of the Watching on MDBList home row
+  ///
+  /// In en, this message translates to:
+  /// **'Watching on MDBList'**
+  String get mdblistWatchingNow;
+
+  /// Badge on Watching on MDBList card showing current watchers count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} watching'**
+  String watchingNowWatchersCount(int count);
+
+  /// Subtitle for Watching on MDBList home row showing live site statistics
+  ///
+  /// In en, this message translates to:
+  /// **'{users} watching now · {movies} movies · {shows} shows'**
+  String watchingNowLiveSummary(String users, String movies, String shows);
+
+  /// Subtitle for Watching on MDBList home row showing 24-hour fallback site statistics
+  ///
+  /// In en, this message translates to:
+  /// **'{users} watched today · {movies} movies · {shows} shows'**
+  String watchingNowLiveSummaryToday(String users, String movies, String shows);
+
   /// Description for additional ratings
   ///
   /// In en, this message translates to:
@@ -9387,6 +10557,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Server plugin is not currently detected. Local settings still use their saved values or built-in defaults.'**
   String get pluginNotDetectedDescription;
+
+  /// Settings Sync screen on a Plex server: where the Moonbase companion service runs, since Plex can't run plugins. Left empty, the app looks next to the Plex server.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonbase Address'**
+  String get moonbaseAddress;
 
   /// Status line on the Settings Sync screen when the server plugin answers
   ///
@@ -9604,17 +10780,35 @@ abstract class AppLocalizations {
   /// **'Include missing items on Collection pages'**
   String get showMissingCollectionItemsDesc;
 
-  /// Setting title for showing Seerr availability badges on media details pages
+  /// Setting title for showing Seerr availability badges on posters across the app
   ///
   /// In en, this message translates to:
   /// **'Show Seerr Availability Badges'**
   String get showSeerrAvailabilityBadges;
 
-  /// Setting description for showing Seerr availability badges on media details pages
+  /// Setting description for showing Seerr availability badges on posters across the app
   ///
   /// In en, this message translates to:
-  /// **'Show season availability badges on media details pages'**
+  /// **'Show the Seerr status on posters and seasons across the app'**
   String get showSeerrAvailabilityBadgesDescription;
+
+  /// Setting title for how posters show their Seerr status
+  ///
+  /// In en, this message translates to:
+  /// **'Badge Style'**
+  String get seerrBadgeStyle;
+
+  /// Setting description for the Seerr badge style choices
+  ///
+  /// In en, this message translates to:
+  /// **'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.'**
+  String get seerrBadgeStyleDescription;
+
+  /// Seerr badge style that shows a status dot in a poster corner
+  ///
+  /// In en, this message translates to:
+  /// **'Badge'**
+  String get seerrBadgeStyleBadge;
 
   /// Header for the Seerr notifications settings section
   ///
@@ -9669,6 +10863,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Anything new added to the server library'**
   String get seerrNotifyNewMediaSubtitle;
+
+  /// Title for the button that sends a test notification from the server
+  ///
+  /// In en, this message translates to:
+  /// **'Send Test Notification'**
+  String get seerrTestNotification;
+
+  /// Subtitle for the send test notification button
+  ///
+  /// In en, this message translates to:
+  /// **'Verify in-app and background push delivery'**
+  String get seerrTestNotificationDesc;
+
+  /// Body message shown when a test notification is sent to registered devices
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched to {count, plural, =1{1 device} other{{count} devices}}.'**
+  String seerrTestNotificationSentBody(num count);
+
+  /// Message shown when a test notification was sent in-app but server push is off
+  ///
+  /// In en, this message translates to:
+  /// **'In-app notification sent. Server push is not enabled.'**
+  String get seerrTestNotificationPushDisabled;
+
+  /// Message shown when sending a test notification fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send test notification'**
+  String get seerrTestNotificationFailed;
+
+  /// Label for the server push delivery status
+  ///
+  /// In en, this message translates to:
+  /// **'Server Push'**
+  String get seerrPushServerStatus;
+
+  /// Label for the device push registration status
+  ///
+  /// In en, this message translates to:
+  /// **'Device Push'**
+  String get seerrPushDeviceStatus;
+
+  /// Status indicating this device has a registered push token
+  ///
+  /// In en, this message translates to:
+  /// **'Registered'**
+  String get seerrPushDeviceRegistered;
+
+  /// Status indicating this device is not registered for push
+  ///
+  /// In en, this message translates to:
+  /// **'Not registered'**
+  String get seerrPushDeviceNotRegistered;
+
+  /// Title of the notification settings screen and of the entries that open it
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// Subtitle for the Notifications settings category
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts from your server, quiet hours, and history'**
+  String get notificationsSettingsSubtitle;
+
+  /// Subtitle of the tile in the Seerr settings that opens the notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which request, issue, and library alerts you get'**
+  String get notificationsSeerrLink;
+
+  /// Section header for new media and recording notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get notificationsLibrarySection;
+
+  /// Title of the choice between notifying about every show or only shows the user watches
+  ///
+  /// In en, this message translates to:
+  /// **'New Episodes'**
+  String get notificationsNewEpisodes;
+
+  /// Description of the new episodes choice
+  ///
+  /// In en, this message translates to:
+  /// **'Movies always notify. Shows you watch are ones you favorited or have started.'**
+  String get notificationsNewEpisodesDescription;
+
+  /// Option that notifies about new episodes of every show
+  ///
+  /// In en, this message translates to:
+  /// **'All shows'**
+  String get notificationsNewEpisodesAll;
+
+  /// Option that notifies only about new episodes of shows the user favorited or started
+  ///
+  /// In en, this message translates to:
+  /// **'Only shows I watch'**
+  String get notificationsNewEpisodesWatching;
+
+  /// Title of the toggle for Live TV recording notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings'**
+  String get notificationsRecordings;
+
+  /// Subtitle of the Live TV recording notifications toggle
+  ///
+  /// In en, this message translates to:
+  /// **'When a recording you scheduled finishes or fails'**
+  String get notificationsRecordingsSubtitle;
+
+  /// Section header for watch party alerts and other notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get notificationsOtherSection;
+
+  /// Title of the quiet hours setting for notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet Hours'**
+  String get quietHours;
+
+  /// Subtitle of the quiet hours switch
+  ///
+  /// In en, this message translates to:
+  /// **'Hold phone notifications and send one summary when they end'**
+  String get quietHoursSubtitle;
+
+  /// Label for the quiet hours start time
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get quietHoursStart;
+
+  /// Label for the quiet hours end time
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get quietHoursEnd;
+
+  /// Title of the screen listing past notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Notification History'**
+  String get notificationHistory;
+
+  /// Unread count shown on the notification history entry
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing unread} =1{1 unread} other{{count} unread}}'**
+  String notificationHistoryUnread(num count);
+
+  /// Shown when the notification history is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationHistoryEmpty;
+
+  /// Test notification result when the push reached devices
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {count, plural, =1{1 device} other{{count} devices}}.'**
+  String testNotificationSent(num count);
+
+  /// Test notification result for devices whose push registration had expired
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device is no longer registered and was removed.} other{{count} devices are no longer registered and were removed.}}'**
+  String testNotificationRemoved(num count);
+
+  /// Test notification result for devices the push failed to reach
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device couldn\'t be reached.} other{{count} devices couldn\'t be reached.}}'**
+  String testNotificationUnreachable(num count);
+
+  /// Test notification result when no device is registered for push
+  ///
+  /// In en, this message translates to:
+  /// **'In-app notification sent. No devices are registered for push.'**
+  String get testNotificationNoDevices;
+
+  /// Android notification channel for test and other server notifications
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get notificationChannelGeneral;
+
+  /// Android notification channel for new media requests
+  ///
+  /// In en, this message translates to:
+  /// **'New requests'**
+  String get notificationChannelRequests;
+
+  /// Android notification channel for approved, declined and available requests
+  ///
+  /// In en, this message translates to:
+  /// **'Request updates'**
+  String get notificationChannelRequestUpdates;
+
+  /// Android notification channel for media issue reports
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get notificationChannelIssues;
+
+  /// Android notification channel for media added to the library
+  ///
+  /// In en, this message translates to:
+  /// **'New media'**
+  String get notificationChannelNewMedia;
+
+  /// Android notification channel for calendar reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notificationChannelReminders;
+
+  /// Android notification channel for messages from the server admin
+  ///
+  /// In en, this message translates to:
+  /// **'Server messages'**
+  String get notificationChannelMessages;
+
+  /// Android notification channel for watch party alerts
+  ///
+  /// In en, this message translates to:
+  /// **'Watch parties'**
+  String get notificationChannelWatchParty;
+
+  /// Android notification channel for Live TV recordings
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings'**
+  String get notificationChannelRecordings;
 
   /// Label showing logged in username
   ///
@@ -9874,12 +11308,6 @@ abstract class AppLocalizations {
   /// **'Featured content, appearance'**
   String get featuredContentAppearance;
 
-  /// Library display settings subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Poster size, image type, folder view'**
-  String get posterSizeImageTypeFolderView;
-
   /// Gigabyte value display
   ///
   /// In en, this message translates to:
@@ -9975,6 +11403,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Importing'**
   String get seerrImportingStatus;
+
+  /// Label on the Seerr download bar when the download has finished and Radarr/Sonarr has not imported it into the library yet
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded, waiting for import'**
+  String get seerrWaitingForImport;
+
+  /// Label on the Seerr download bar when the download is not making progress, for example a torrent with no seeders
+  ///
+  /// In en, this message translates to:
+  /// **'Stalled'**
+  String get seerrDownloadStalled;
+
+  /// Label on the Seerr download bar when the download client reports the download as failed
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get seerrDownloadFailed;
+
+  /// Label on the Seerr download bar when the download finished but Radarr/Sonarr refuses to import it, for example because the release contains an executable
+  ///
+  /// In en, this message translates to:
+  /// **'Import blocked'**
+  String get seerrImportBlocked;
+
+  /// Shown where the Seerr download bar would be, when a request was approved and Radarr or Sonarr has the released movie or aired episodes but has not found a release to download yet
+  ///
+  /// In en, this message translates to:
+  /// **'Not found yet'**
+  String get seerrNotFoundYet;
+
+  /// Shown where the Seerr download bar would be, while Radarr or Sonarr is searching the indexers for an approved request right now
+  ///
+  /// In en, this message translates to:
+  /// **'Searching indexers'**
+  String get seerrSearchingIndexers;
+
+  /// Shown where the Seerr download bar would be, when Radarr watches for an approved, released movie but hasn't found a release, with when it last searched the indexers. {when} is a relative time such as '3h ago'
+  ///
+  /// In en, this message translates to:
+  /// **'Not found yet · searched {when}'**
+  String seerrNotFoundYetSearched(String when);
+
+  /// Shown where the Seerr download bar would be, when Radarr has an approved movie that hasn't reached its minimum availability yet, so it doesn't search for it
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get seerrNotAvailableYet;
+
+  /// Shown where the Seerr download bar would be, when Radarr will start looking for an approved movie on {date}, its release date. {date} is a short formatted date such as 'Jan 15'
+  ///
+  /// In en, this message translates to:
+  /// **'Available {date}'**
+  String seerrAvailableOn(String date);
+
+  /// Shown where the Seerr download bar would be, when Sonarr has every aired episode of the requested seasons and the next one airs on {date}. {date} is a short formatted date such as 'Nov 20'
+  ///
+  /// In en, this message translates to:
+  /// **'Next episode {date}'**
+  String seerrNextEpisodeOn(String date);
+
+  /// Admin-only button on a Seerr title's detail screen, and the title and confirm button of its dialog. It removes a stuck download, blocks that release, and has Radarr/Sonarr search for another one
+  ///
+  /// In en, this message translates to:
+  /// **'Get a different release'**
+  String get seerrGetDifferentRelease;
+
+  /// Body of the confirm dialog for Get a different release
+  ///
+  /// In en, this message translates to:
+  /// **'{service} will remove {release} from the download client, block it so it isn\'t grabbed again, and search for another release.'**
+  String seerrGetDifferentReleaseConfirm(String service, String release);
+
+  /// Short confirmation after Get a different release removed the stuck download
+  ///
+  /// In en, this message translates to:
+  /// **'Removed. {service} is searching for another release.'**
+  String seerrGetDifferentReleaseDone(String service);
+
+  /// Error shown when Get a different release could not remove the stuck download
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove the download'**
+  String get seerrGetDifferentReleaseFailed;
 
   /// Status bar item count
   ///
@@ -10108,6 +11620,36 @@ abstract class AppLocalizations {
   /// **'Keep'**
   String get keep;
 
+  /// Button and dialog title for deleting a failed Silo request
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Request'**
+  String get removeRequest;
+
+  /// Confirmation message before deleting a failed Silo request
+  ///
+  /// In en, this message translates to:
+  /// **'Your failed request for \"{title}\" will be deleted. You can request it again later.'**
+  String removeFailedRequestForTitle(String title);
+
+  /// Snackbar when Silo refuses to delete a failed request because it changed
+  ///
+  /// In en, this message translates to:
+  /// **'The request wasn\'t removed. It was retried, or part of it arrived.'**
+  String get removeFailedRequestRefused;
+
+  /// Confirmation message before an admin deletes another user's failed Silo request
+  ///
+  /// In en, this message translates to:
+  /// **'The failed request for \"{title}\" by {name} will be deleted. They can request it again later.'**
+  String removeOthersFailedRequestForTitle(String title, String name);
+
+  /// Snackbar when deleting a failed Silo request fails for a reason other than the request changing
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove the request. Try again.'**
+  String get removeFailedRequestError;
+
   /// Snackbar when Seerr item cannot be found in Jellyfin
   ///
   /// In en, this message translates to:
@@ -10168,6 +11710,24 @@ abstract class AppLocalizations {
   /// **'Series Continuing · Future Seasons Can Be Requested'**
   String get seerrSeriesContinuing;
 
+  /// Shown above Sonarr's matches in the Seerr request dialog when the series has no TVDB id, so the user has to pick which series to request
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t match this series automatically. Pick the right one below.'**
+  String get seerrSeriesMatchDescription;
+
+  /// Shown in the Seerr request dialog when the series has no TVDB id and Sonarr found no series to match it with
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find a match for this series, so it can\'t be requested.'**
+  String get seerrSeriesNoMatch;
+
+  /// Shown in the Seerr request dialog above a Retry button when looking up Sonarr's matches for a series with no TVDB id fails. Seerr reports a series Sonarr doesn't know and an unreachable Sonarr the same way, so the text covers both
+  ///
+  /// In en, this message translates to:
+  /// **'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.'**
+  String get seerrSeriesMatchFailed;
+
   /// Expansion tile for advanced request options
   ///
   /// In en, this message translates to:
@@ -10215,12 +11775,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Crew'**
   String get crewSection;
-
-  /// Person age display
-  ///
-  /// In en, this message translates to:
-  /// **'age {age}'**
-  String ageValue(int age);
 
   /// Shown when request list is empty
   ///
@@ -10390,12 +11944,6 @@ abstract class AppLocalizations {
   /// **'Request Collection'**
   String get requestCollection;
 
-  /// Collection header summary line
-  ///
-  /// In en, this message translates to:
-  /// **'{total} movies · {available} available'**
-  String collectionMoviesSummary(int total, int available);
-
   /// Submit button on the collection request sheet
   ///
   /// In en, this message translates to:
@@ -10420,12 +11968,6 @@ abstract class AppLocalizations {
   /// **'Requested {ok} of {total} movies'**
   String requestedMoviesPartial(int ok, int total);
 
-  /// Shown instead of the request button when nothing is requestable
-  ///
-  /// In en, this message translates to:
-  /// **'All movies are already available or requested'**
-  String get collectionAllRequested;
-
   /// Button on the seerr detail screen to report a media issue
   ///
   /// In en, this message translates to:
@@ -10443,6 +11985,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio'**
   String get issueTypeAudio;
+
+  /// Issue type option on Silo: wrong title details or artwork
+  ///
+  /// In en, this message translates to:
+  /// **'Details or artwork'**
+  String get issueTypeMetadata;
+
+  /// Issue type option on Silo
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong version or edition'**
+  String get issueTypeVersion;
+
+  /// Label of the text box in Silo's Report Issue dialog when a description isn't required
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get issueDetailsOptional;
+
+  /// Hint in Silo's Report Issue dialog when Other is picked and the text box is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the issue to report it under Other.'**
+  String get issueDetailsRequiredHint;
+
+  /// Hint in Silo's Report Issue dialog when the description is too long
+  ///
+  /// In en, this message translates to:
+  /// **'Use {max} characters or fewer.'**
+  String issueDetailsTooLong(int max);
+
+  /// Note in Silo's Report Issue dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and the admins can see your report.'**
+  String get issueReportPrivate;
+
+  /// Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.'**
+  String get issueReportSharedWithTracker;
+
+  /// Message after a Silo issue report was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Issue reported'**
+  String get issueReported;
+
+  /// Status of a Silo issue the admins closed without a fix
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get issueStatusDismissed;
+
+  /// On an issue card in a Silo admin's Issues tab: how many people reported it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
+  String issueReportCount(int count);
+
+  /// On an issue card in a Silo admin's Issues tab when several people reported the same issue
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by {name} and {count} more'**
+  String reportedByNameAndOthers(String name, int count);
+
+  /// Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr
+  ///
+  /// In en, this message translates to:
+  /// **'Comments also go to the issue tracker your server\'s admins use.'**
+  String get issueCommentSharedWithTracker;
+
+  /// Button that removes the viewer's own issue report from a Silo server
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw issue'**
+  String get withdrawIssueAction;
+
+  /// Confirmation before withdrawing the viewer's own issue report on Silo
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this issue? Your report and comments will be deleted.'**
+  String get withdrawIssueConfirm;
+
+  /// Confirmation before a Silo admin deletes an issue with everyone's reports
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.'**
+  String get deleteSiloIssueConfirm;
+
+  /// Error when reporting an issue on a Silo server where issues were turned off
+  ///
+  /// In en, this message translates to:
+  /// **'Issues are turned off on this server.'**
+  String get issueReportDisabled;
+
+  /// Error when reporting an issue for a title the profile can no longer open
+  ///
+  /// In en, this message translates to:
+  /// **'This title isn\'t available to you anymore.'**
+  String get issueReportUnavailable;
+
+  /// Error when the account has too many open issue reports
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many open issues. You can report more once some are resolved.'**
+  String get issueReportQuota;
+
+  /// Error when the account reached the daily issue report limit
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t report more issues right now. Try again later.'**
+  String get issueReportLater;
+
+  /// Generic error when an issue report fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t report this issue. Try again.'**
+  String get issueReportFailed;
+
+  /// Snackbar when resolving, reopening or deleting an issue fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update this issue. Try again.'**
+  String get issueActionFailed;
 
   /// Label for the issue description field
   ///
@@ -18841,7 +20509,7 @@ abstract class AppLocalizations {
   /// Participant count label shown in SyncPlay UI
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one {# participant} other {# participants}}'**
+  /// **'{count, plural, one {{count} participant} other {{count} participants}}'**
   String syncPlayParticipantCount(int count);
 
   /// No description provided for @syncPlayIgnoreWait.
@@ -18868,11 +20536,23 @@ abstract class AppLocalizations {
   /// **'Repeat'**
   String get syncPlayRepeat;
 
+  /// Subtitle of the Repeat tile on the SyncPlay screen
+  ///
+  /// In en, this message translates to:
+  /// **'Replay one item or the whole queue'**
+  String get syncPlayRepeatSubtitle;
+
   /// No description provided for @syncPlayRepeatOne.
   ///
   /// In en, this message translates to:
   /// **'One'**
   String get syncPlayRepeatOne;
+
+  /// Subtitle of the Shuffle tile on the SyncPlay screen
+  ///
+  /// In en, this message translates to:
+  /// **'Play the queue in order or shuffled'**
+  String get syncPlayShuffleSubtitle;
 
   /// No description provided for @syncPlayShuffleModeShuffled.
   ///
@@ -18885,6 +20565,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sorted'**
   String get syncPlayShuffleModeSorted;
+
+  /// Small label on the signed-in user's own chip in the SyncPlay participant list
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get syncPlayParticipantYou;
+
+  /// Second line under the group name on the SyncPlay screen: the participant count, then what is playing or that nothing is queued
+  ///
+  /// In en, this message translates to:
+  /// **'{participants} · {detail}'**
+  String syncPlayGroupSubtitle(String participants, String detail);
+
+  /// Fills {detail} in syncPlayGroupSubtitle when the group queue is empty, e.g. '3 participants · nothing queued yet'
+  ///
+  /// In en, this message translates to:
+  /// **'nothing queued yet'**
+  String get syncPlayNothingQueued;
+
+  /// Hint next to the participant chips on the SyncPlay screen, telling the user how others join the group
+  ///
+  /// In en, this message translates to:
+  /// **'Others can join from their SyncPlay screen while this group exists.'**
+  String get syncPlayOthersCanJoinHint;
 
   /// No description provided for @syncPlaySyncCurrentQueue.
   ///
@@ -18928,6 +20632,12 @@ abstract class AppLocalizations {
   /// **'Create a new group'**
   String get syncPlayCreateNewGroup;
 
+  /// Subtitle under 'Create a new group' on the SyncPlay screen
+  ///
+  /// In en, this message translates to:
+  /// **'Watch together with everyone who joins'**
+  String get syncPlayCreateGroupSubtitle;
+
   /// No description provided for @syncPlayGroupName.
   ///
   /// In en, this message translates to:
@@ -18952,11 +20662,23 @@ abstract class AppLocalizations {
   /// **'Available groups'**
   String get syncPlayAvailableGroups;
 
+  /// Heading of the SyncPlay available groups list with how many there are
+  ///
+  /// In en, this message translates to:
+  /// **'Available groups · {count}'**
+  String syncPlayAvailableGroupsCount(int count);
+
   /// No description provided for @syncPlayNoGroupsAvailable.
   ///
   /// In en, this message translates to:
   /// **'No groups available'**
   String get syncPlayNoGroupsAvailable;
+
+  /// Second line of the empty state in the SyncPlay available groups list
+  ///
+  /// In en, this message translates to:
+  /// **'Groups other people create on this server will show up here.'**
+  String get syncPlayNoGroupsAvailableHint;
 
   /// No description provided for @syncPlayJoinGroupQuestion.
   ///
@@ -18969,6 +20691,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Joining a SyncPlay group may replace your current playback queue. Continue?'**
   String get syncPlayJoinGroupWarning;
+
+  /// Note with an info icon under the list of available groups on the SyncPlay screen
+  ///
+  /// In en, this message translates to:
+  /// **'Joining a group may replace your current playback queue.'**
+  String get syncPlayJoinReplacesQueueNote;
 
   /// No description provided for @syncPlayJoin.
   ///
@@ -19306,6 +21034,192 @@ abstract class AppLocalizations {
   /// **'Enter your PIN to restore the full app'**
   String get kidsModeExitSubtitle;
 
+  /// Shown when Exit Kids Mode is picked but no PIN was ever saved on this device
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.'**
+  String get kidsModeNoPin;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Shows'**
+  String get kidsShowsTitle;
+
+  /// Kids Mode button that starts voice search. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Say it'**
+  String get kidsShowsSayIt;
+
+  /// Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Spell it'**
+  String get kidsShowsSpellIt;
+
+  /// Shown on the Kids Mode My Shows screen when there are no shows to show
+  ///
+  /// In en, this message translates to:
+  /// **'No shows here yet'**
+  String get kidsShowsEmpty;
+
+  /// Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a letter'**
+  String get kidsSpellPickLetter;
+
+  /// Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing called “{letters}”'**
+  String kidsSpellNoMatch(String letters);
+
+  /// Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Try another letter, or pick one of these'**
+  String get kidsSpellTryAnother;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Movies'**
+  String get kidsMoviesTitle;
+
+  /// Shown on the Kids Mode My Movies screen when there are no movies to show
+  ///
+  /// In en, this message translates to:
+  /// **'No movies here yet'**
+  String get kidsMoviesEmpty;
+
+  /// Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Games'**
+  String get kidsGamesTitle;
+
+  /// Shown on the Kids Mode My Games screen when there are no games to show
+  ///
+  /// In en, this message translates to:
+  /// **'No games here yet'**
+  String get kidsGamesEmpty;
+
+  /// Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}!'**
+  String kidsHomeGreeting(String name);
+
+  /// Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {names}'**
+  String kidsModeAsk(String names);
+
+  /// Explanation under the Ask entry in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'Sends them a message to turn off Kids Mode'**
+  String get kidsModeAskSubtitle;
+
+  /// Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title
+  ///
+  /// In en, this message translates to:
+  /// **'{first} or {last}'**
+  String kidsModeAskOr(String first, String last);
+
+  /// Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names} to answer'**
+  String kidsModeAskWaiting(String names);
+
+  /// Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said yes'**
+  String kidsModeAskYes(String title);
+
+  /// Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said not now'**
+  String kidsModeAskNo(String title);
+
+  /// Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody answered. You can ask again later.'**
+  String get kidsModeAskEnded;
+
+  /// Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'The message didn\'t go through. Try again.'**
+  String get kidsModeAskFailed;
+
+  /// Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to leave Kids Mode'**
+  String kidsAskTitle(String name);
+
+  /// Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Approving turns off Kids Mode on the device {name} is using.'**
+  String kidsAskBody(String name);
+
+  /// Shown on a grown-up's device after approving a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode is turning off for {name}'**
+  String kidsAskApproved(String name);
+
+  /// Shown on a grown-up's device after denying a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode stays on for {name}'**
+  String kidsAskDenied(String name);
+
+  /// Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom
+  ///
+  /// In en, this message translates to:
+  /// **'{title} already answered'**
+  String kidsAskAlreadyAnswered(String title);
+
+  /// Shown when a child's ask to leave Kids Mode expired or can't be found
+  ///
+  /// In en, this message translates to:
+  /// **'This ask has ended'**
+  String get kidsAskGone;
+
+  /// Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'This device is in Kids Mode, so a grown-up has to answer on their own device.'**
+  String get kidsAskInKidsMode;
+
+  /// Shown in the PIN dialog when a link asks to switch to another user while Kids Mode is on. {name} is the user being switched to
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the Kids Mode PIN to switch to {name}'**
+  String kidsModePinToSwitchUser(String name);
+
+  /// Switch in the Kids Mode player that turns subtitles on and off. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Words on screen'**
+  String get kidsPlayerWords;
+
+  /// Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Almost done!'**
+  String get kidsPlayerAlmostDone;
+
   /// No description provided for @pinIncorrect.
   ///
   /// In en, this message translates to:
@@ -19570,18 +21484,6 @@ abstract class AppLocalizations {
   /// **'Shuffle By'**
   String get shuffleBy;
 
-  /// No description provided for @shuffleSelectLibrary.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Library'**
-  String get shuffleSelectLibrary;
-
-  /// No description provided for @shuffleSelectGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Genre'**
-  String get shuffleSelectGenre;
-
   /// No description provided for @shuffleLibrary.
   ///
   /// In en, this message translates to:
@@ -19593,18 +21495,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Genre'**
   String get shuffleGenre;
-
-  /// No description provided for @shuffleNoLibraries.
-  ///
-  /// In en, this message translates to:
-  /// **'No compatible libraries available.'**
-  String get shuffleNoLibraries;
-
-  /// No description provided for @shuffleNoGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'No genres found for this shuffle mode.'**
-  String get shuffleNoGenres;
 
   /// No description provided for @posterDisplayTitle.
   ///
@@ -19677,6 +21567,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add to Playlist'**
   String get addToPlaylist;
+
+  /// Context menu action to remove an item from a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Playlist'**
+  String get removeFromPlaylist;
+
+  /// Confirmation shown before removing an item from a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {item} from {playlist}?'**
+  String removeFromPlaylistConfirm(String item, String playlist);
+
+  /// Error shown when removing an item from a playlist fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to remove from playlist'**
+  String get removeFromPlaylistFailed;
 
   /// No description provided for @lyricsNotAvailable.
   ///
@@ -19798,6 +21706,24 @@ abstract class AppLocalizations {
   /// **'Disable float on top'**
   String get playerTooltipExitFloatOnTop;
 
+  /// Tooltip label for the web player button that pops the video out into the browser's floating picture-in-picture window, and its name in the player button settings
+  ///
+  /// In en, this message translates to:
+  /// **'Picture-in-picture'**
+  String get playerTooltipPictureInPicture;
+
+  /// Tooltip label for the web player button that brings the video back from the browser's floating picture-in-picture window
+  ///
+  /// In en, this message translates to:
+  /// **'Exit picture-in-picture'**
+  String get playerTooltipExitPictureInPicture;
+
+  /// Shown in the web player where the video was, while the video plays in the browser's floating picture-in-picture window
+  ///
+  /// In en, this message translates to:
+  /// **'Playing in picture-in-picture'**
+  String get playerPlayingInPictureInPicture;
+
   /// Tooltip label for locking landscape orientation in player
   ///
   /// In en, this message translates to:
@@ -19863,6 +21789,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from Favorites'**
   String get contextMenuRemoveFromFavorites;
+
+  /// Context menu action to navigate to the season of an episode
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Season'**
+  String get contextMenuGoToSeason;
 
   /// Context menu action to navigate to the parent series of an episode
   ///
@@ -20140,10 +22072,40 @@ abstract class AppLocalizations {
   /// **'Use 24-hour time formatting wherever the clock is shown'**
   String get settingsTwentyFourHourClockSubtitle;
 
+  /// No description provided for @settingsDateFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Format'**
+  String get settingsDateFormat;
+
+  /// No description provided for @settingsDateFormatDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose between month-day, day-month, or locale default for calendar and release dates'**
+  String get settingsDateFormatDescription;
+
+  /// No description provided for @dateFormatSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Locale Default'**
+  String get dateFormatSystem;
+
+  /// No description provided for @dateFormatMonthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Month / Day (Nov 10)'**
+  String get dateFormatMonthDay;
+
+  /// No description provided for @dateFormatDayMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day / Month (10 Nov)'**
+  String get dateFormatDayMonth;
+
   /// No description provided for @settingsShowShuffleButtonInNavigation.
   ///
   /// In en, this message translates to:
-  /// **'Show the shuffle button in the navigation bar'**
+  /// **'Show the Surprise me button in the navigation bar'**
   String get settingsShowShuffleButtonInNavigation;
 
   /// No description provided for @settingsShowGenresButtonInNavigation.
@@ -20473,7 +22435,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncplaySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Synchronization logic for group sessions'**
+  /// **'Watch with friends on this server, everyone in step'**
   String get settingsSyncplaySubtitle;
 
   /// No description provided for @settingsSkipIntrosAndOutros.
@@ -20734,6 +22696,30 @@ abstract class AppLocalizations {
   /// **'How many seconds to jump forward after pressing the fast forward button.'**
   String get settingsSkipForwardLengthDescription;
 
+  /// Playback setting for how long the player controls stay on screen after the last input
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Controls After'**
+  String get settingsHideControlsAfter;
+
+  /// Description under the Hide Controls After playback setting
+  ///
+  /// In en, this message translates to:
+  /// **'How long the player controls stay on screen after your last button press, tap or mouse move.'**
+  String get settingsHideControlsAfterDescription;
+
+  /// Playback setting for how much the player controls dim while HDR video plays
+  ///
+  /// In en, this message translates to:
+  /// **'Dim Controls in HDR'**
+  String get settingsHdrControlsDimming;
+
+  /// Description under the Dim Controls in HDR playback setting
+  ///
+  /// In en, this message translates to:
+  /// **'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.'**
+  String get settingsHdrControlsDimmingDescription;
+
   /// No description provided for @settingsBitstreamAc3ToExternalDecoder.
   ///
   /// In en, this message translates to:
@@ -20815,85 +22801,85 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOpenGroups.
   ///
   /// In en, this message translates to:
-  /// **'Open Groups'**
+  /// **'Open Watch Parties'**
   String get settingsOpenGroups;
 
   /// No description provided for @settingsOpenGroupsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Create, join, or manage SyncPlay groups'**
+  /// **'Start one or join one in progress'**
   String get settingsOpenGroupsSubtitle;
 
   /// No description provided for @settingsSyncplayEnabled.
   ///
   /// In en, this message translates to:
-  /// **'SyncPlay Enabled'**
+  /// **'Watch Parties'**
   String get settingsSyncplayEnabled;
 
   /// No description provided for @settingsSyncplayEnabledSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enable group watching features'**
+  /// **'Watch with friends on this server, everyone in step'**
   String get settingsSyncplayEnabledSubtitle;
 
   /// No description provided for @settingsSyncplayButton.
   ///
   /// In en, this message translates to:
-  /// **'SyncPlay Button'**
+  /// **'Show Watch Parties button'**
   String get settingsSyncplayButton;
 
   /// No description provided for @settingsSyncplayButtonSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Show the SyncPlay button on the navigation bar'**
+  /// **'Show the Watch Parties button on the navigation bar'**
   String get settingsSyncplayButtonSubtitle;
 
   /// No description provided for @settingsSyncplayAdvancedCorrection.
   ///
   /// In en, this message translates to:
-  /// **'Advanced Correction'**
+  /// **'Advanced correction'**
   String get settingsSyncplayAdvancedCorrection;
 
   /// No description provided for @settingsSyncplayAdvancedCorrectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enable fine-grained sync logic'**
+  /// **'Delays and extra offset'**
   String get settingsSyncplayAdvancedCorrectionSubtitle;
 
   /// No description provided for @settingsSyncplaySyncCorrection.
   ///
   /// In en, this message translates to:
-  /// **'Sync Correction'**
+  /// **'Sync correction'**
   String get settingsSyncplaySyncCorrection;
 
   /// No description provided for @settingsSyncplaySyncCorrectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Automatically adjust playback to stay in sync'**
+  /// **'Keep this device in step with the room'**
   String get settingsSyncplaySyncCorrectionSubtitle;
 
   /// No description provided for @settingsSyncplaySpeedToSync.
   ///
   /// In en, this message translates to:
-  /// **'Speed to Sync'**
+  /// **'Speed to sync'**
   String get settingsSyncplaySpeedToSync;
 
   /// No description provided for @settingsSyncplaySpeedToSyncSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use playback speed adjustment to sync'**
+  /// **'Play a little faster or slower to catch up'**
   String get settingsSyncplaySpeedToSyncSubtitle;
 
   /// No description provided for @settingsSyncplaySkipToSync.
   ///
   /// In en, this message translates to:
-  /// **'Skip to Sync'**
+  /// **'Skip to sync'**
   String get settingsSyncplaySkipToSync;
 
   /// No description provided for @settingsSyncplaySkipToSyncSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use seeking to sync'**
+  /// **'Jump ahead when it\'s too far off'**
   String get settingsSyncplaySkipToSyncSubtitle;
 
   /// No description provided for @settingsSyncplayMinimumSpeedDelay.
@@ -21034,6 +23020,18 @@ abstract class AppLocalizations {
   /// **'Skip the profile 8 conversion and strip Dolby Vision profile 7 streams to HDR10-compatible HEVC. Use this if converted streams look wrong.'**
   String get mapDolbyVisionP7Subtitle;
 
+  /// Setting title: drop the Dolby Vision layer from videos that carry both Dolby Vision and HDR10+
+  ///
+  /// In en, this message translates to:
+  /// **'Play Dolby Vision with HDR10+ as HDR10+'**
+  String get stripDolbyVisionHdr10PlusTitle;
+
+  /// Setting subtitle for dropping Dolby Vision from Dolby Vision plus HDR10+ videos
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.'**
+  String get stripDolbyVisionHdr10PlusSubtitle;
+
   /// Setting title: apply colours/positioning from the subtitle track
   ///
   /// In en, this message translates to:
@@ -21069,6 +23067,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show details of the selected item at the top of Library pages.'**
   String get showMediaDetailsOnLibraryPageDescription;
+
+  /// Setting that shows or hides the title and details under each card in library grids
+  ///
+  /// In en, this message translates to:
+  /// **'Titles Under Posters'**
+  String get libraryCardTitles;
+
+  /// Description of the Titles Under Posters setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show each item\'s title and details below its artwork in library grids.'**
+  String get libraryCardTitlesDescription;
 
   /// Label for setting to toggle detailed or minimal subrow on library pages
   ///
@@ -21148,6 +23158,12 @@ abstract class AppLocalizations {
   /// **'This theme couldn\'t be loaded.'**
   String get themeStoreInvalidMessage;
 
+  /// Shown when a Theme Store theme can't be downloaded because the network failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this theme. Check your connection and try again.'**
+  String get themeStoreNetworkErrorMessage;
+
   /// Status message shown after saving a Theme Store theme
   ///
   /// In en, this message translates to:
@@ -21172,17 +23188,17 @@ abstract class AppLocalizations {
   /// **'Saved Themes'**
   String get savedThemesTitle;
 
-  /// No description provided for @savedThemesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.'**
-  String get savedThemesDescription;
-
   /// No description provided for @savedThemesEmpty.
   ///
   /// In en, this message translates to:
   /// **'No saved themes were found for this server.'**
   String get savedThemesEmpty;
+
+  /// Description at the top of the Saved Themes screen, which lists server and Theme Store themes
+  ///
+  /// In en, this message translates to:
+  /// **'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.'**
+  String get savedThemesListDescription;
 
   /// Subtitle showing the saved theme id when it is currently selected
   ///
@@ -21201,6 +23217,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage downloaded plugin themes on this device'**
   String get savedThemesManageSubtitle;
+
+  /// Button that draws a theme on screen without saving it
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get themePreview;
+
+  /// Button in the theme preview bar that picks the theme being previewed
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get themePreviewKeep;
+
+  /// Button in the theme preview bar that goes back to the theme shown before the preview
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get themePreviewRevert;
+
+  /// Title of the question asked after picking a theme that comes with its own layout settings
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} has its own layout'**
+  String themeLayoutPromptTitle(String themeName);
+
+  /// Body of the theme layout question. settings is a comma separated list of the setting names it would change
+  ///
+  /// In en, this message translates to:
+  /// **'Use its layout on this device too? It changes: {settings}.'**
+  String themeLayoutPromptMessage(String settings);
+
+  /// Button that applies a picked theme's layout settings on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Use its layout'**
+  String get themeLayoutUse;
+
+  /// Button that keeps the user's own layout settings after picking a theme that has its own
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get themeLayoutKeepMine;
+
+  /// Theme screen action that puts back the layout settings a theme's layout replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Restore my previous layout'**
+  String get themeLayoutRestore;
+
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Details Page Layout'**
+  String get themeLayoutScreens;
+
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Media Bar Layout'**
+  String get themeLayoutMediaBar;
+
+  /// Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Theme\'s Layout'**
+  String get themeScreenLayouts;
+
+  /// Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out the media bar its own way, in place of the mode above'**
+  String themeMediaBarLayoutSubtitle(String themeName);
+
+  /// Subtitle of the switch that lays the details page out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out this page its own way, in place of the style above'**
+  String themeScreenLayoutsSubtitle(String themeName);
 
   /// No description provided for @themeEditor.
   ///
@@ -21238,6 +23332,12 @@ abstract class AppLocalizations {
   /// **'Modern'**
   String get homeRowsStyleModern;
 
+  /// Name of the home row style that shows a large details panel under each row's posters
+  ///
+  /// In en, this message translates to:
+  /// **'Carousel'**
+  String get homeRowsStyleCarousel;
+
   /// No description provided for @homeRowsSection.
   ///
   /// In en, this message translates to:
@@ -21253,7 +23353,7 @@ abstract class AppLocalizations {
   /// No description provided for @rowsTypeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.'**
+  /// **'Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows. Carousel adds a details panel under each row.'**
   String get rowsTypeDescription;
 
   /// No description provided for @modernCardsOnMyMediaRow.
@@ -21267,6 +23367,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.'**
   String get modernCardsOnMyMediaRowDescription;
+
+  /// Rows settings: heading of the section that sets the type, details and image type for every row that follows it
+  ///
+  /// In en, this message translates to:
+  /// **'All rows'**
+  String get homeRowsAllRows;
+
+  /// Rows settings: description under the All rows Row type tile
+  ///
+  /// In en, this message translates to:
+  /// **'Rows set to Follow All rows use this'**
+  String get homeRowsAllRowsTypeDescription;
+
+  /// Rows settings: description under the All rows Image Type tile, shown when All rows is Classic
+  ///
+  /// In en, this message translates to:
+  /// **'Card image for rows set to Follow All rows'**
+  String get homeRowsAllRowsImageTypeDescription;
+
+  /// Row type choice: what the Carousel type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Details panel under the row'**
+  String get homeRowTypeCarouselDescription;
+
+  /// Row type choice: what the Modern type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Short info line under the card'**
+  String get homeRowTypeModernDescription;
+
+  /// Row type choice: what the Classic type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an image type, details at the top of Home'**
+  String get homeRowTypeClassicDescription;
+
+  /// Row type choice: what Classic looks like for music and My Media rows, which have no details or image type
+  ///
+  /// In en, this message translates to:
+  /// **'Cards keep their shape, no details'**
+  String get homeRowTypeClassicPlainDescription;
+
+  /// Row type choice: the row uses the type set under All rows
+  ///
+  /// In en, this message translates to:
+  /// **'Follow All rows'**
+  String get homeRowFollowAllRows;
+
+  /// Row type choice: under Follow All rows, the type All rows has now, such as 'Carousel right now'
+  ///
+  /// In en, this message translates to:
+  /// **'{type} right now'**
+  String homeRowFollowAllRowsNow(String type);
+
+  /// Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'
+  ///
+  /// In en, this message translates to:
+  /// **'Follow All rows ({type})'**
+  String homeRowFollowAllRowsLine(String type);
+
+  /// Rows list: part of the line under a row whose details are shown
+  ///
+  /// In en, this message translates to:
+  /// **'Details on'**
+  String get homeRowDetailsOn;
+
+  /// Rows list: part of the line under a row whose details are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Details off'**
+  String get homeRowDetailsOff;
+
+  /// Description of the Details switch for a Carousel row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s details in the panel under the row'**
+  String get homeRowDetailsCarouselDescription;
+
+  /// Description of the Details switch for a Modern row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s ratings and overview under its card'**
+  String get homeRowDetailsModernDescription;
+
+  /// Description of the Details switch for a Classic row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s details at the top of Home'**
+  String get homeRowDetailsClassicDescription;
+
+  /// Description of the Image Type tile on one row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Card image for this row'**
+  String get homeRowImageTypeDescription;
+
+  /// Heading on one row's settings page above its Details and Image Type settings
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get homeRowOptions;
+
+  /// Switch at the top of one row's settings page on TV that turns the row on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Show on Home'**
+  String get homeRowShowOnHome;
+
+  /// Note on a music row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.'**
+  String get homeRowMusicNote;
+
+  /// Note on a My Media row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.'**
+  String get homeRowMyMediaNote;
+
+  /// Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row
+  ///
+  /// In en, this message translates to:
+  /// **'Merged with Continue Watching, which sets this row\'s look.'**
+  String get homeRowMergedNextUpNote;
 
   /// No description provided for @sortOrder.
   ///
@@ -21411,6 +23637,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Studio row in Home Sections.'**
   String get displayStudiosRowsSubtitle;
+
+  /// Settings section header for the Since You Watched rows
+  ///
+  /// In en, this message translates to:
+  /// **'Since You Watched'**
+  String get sinceYouWatched;
+
+  /// Home row title for a Since You Watched row before its source item is known
+  ///
+  /// In en, this message translates to:
+  /// **'Since you watched'**
+  String get sinceYouWatchedRowTitle;
+
+  /// Home row title for recommendations based on an item the user watched
+  ///
+  /// In en, this message translates to:
+  /// **'Since you watched \"{title}\"'**
+  String sinceYouWatchedItemRowTitle(String title);
+
+  /// Name of one of the Since You Watched rows in the home sections list
+  ///
+  /// In en, this message translates to:
+  /// **'Since You Watched Row {number}'**
+  String sinceYouWatchedRowNumber(int number);
+
+  /// No description provided for @displaySinceYouWatchedRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Since You Watched Rows'**
+  String get displaySinceYouWatchedRows;
+
+  /// No description provided for @displaySinceYouWatchedRowsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show and customize Since You Watched rows in Home Sections.'**
+  String get displaySinceYouWatchedRowsSubtitle;
+
+  /// No description provided for @sinceYouWatchedSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendation Source'**
+  String get sinceYouWatchedSource;
+
+  /// No description provided for @sinceYouWatchedSourceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).'**
+  String get sinceYouWatchedSourceDescription;
+
+  /// No description provided for @sinceYouWatchedSourceLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonfin Recommends'**
+  String get sinceYouWatchedSourceLocal;
+
+  /// No description provided for @sinceYouWatchedSourceServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Recommends'**
+  String get sinceYouWatchedSourceServer;
+
+  /// No description provided for @sinceYouWatchedSourceOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'TMDb Similarity'**
+  String get sinceYouWatchedSourceOnline;
+
+  /// No description provided for @sinceYouWatchedSourceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Type'**
+  String get sinceYouWatchedSourceType;
+
+  /// No description provided for @sinceYouWatchedSourceTypeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose type of items to recommend'**
+  String get sinceYouWatchedSourceTypeDescription;
+
+  /// No description provided for @sinceYouWatchedSourceItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Item'**
+  String get sinceYouWatchedSourceItem;
+
+  /// No description provided for @sinceYouWatchedSourceItemDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which source item to base recommendations on'**
+  String get sinceYouWatchedSourceItemDescription;
+
+  /// No description provided for @sinceYouWatchedRecentlyWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Watched'**
+  String get sinceYouWatchedRecentlyWatched;
+
+  /// No description provided for @sinceYouWatchedNumRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of Rows to Add'**
+  String get sinceYouWatchedNumRows;
+
+  /// No description provided for @sinceYouWatchedNumRowsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how many Since You Watched rows to display (1-5)'**
+  String get sinceYouWatchedNumRowsDescription;
+
+  /// No description provided for @sinceYouWatchedIncludeWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Include Previously Watched'**
+  String get sinceYouWatchedIncludeWatched;
+
+  /// No description provided for @sinceYouWatchedIncludeWatchedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Include watched items in recommendations'**
+  String get sinceYouWatchedIncludeWatchedSubtitle;
 
   /// No description provided for @studiosRowSorting.
   ///
@@ -21561,6 +23907,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sort Audio rows in ascending or descending order.'**
   String get audioRowsSortOrderDescription;
+
+  /// No description provided for @sorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorting'**
+  String get sorting;
+
+  /// No description provided for @imdbRowsSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'IMDb Row Sorting'**
+  String get imdbRowsSorting;
+
+  /// No description provided for @imdbRowsSortingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort IMDb rows by name, release date, rating, and more.'**
+  String get imdbRowsSortingDescription;
+
+  /// No description provided for @imdbRowsSortOrderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort IMDb rows in ascending or descending order.'**
+  String get imdbRowsSortOrderDescription;
+
+  /// No description provided for @tmdbRowsSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'TMDB Row Sorting'**
+  String get tmdbRowsSorting;
+
+  /// No description provided for @tmdbRowsSortingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort TMDB rows by name, release date, rating, and more.'**
+  String get tmdbRowsSortingDescription;
+
+  /// No description provided for @tmdbRowsSortOrderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort TMDB rows in ascending or descending order.'**
+  String get tmdbRowsSortOrderDescription;
+
+  /// No description provided for @seerrRowsSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Seerr Row Sorting'**
+  String get seerrRowsSorting;
+
+  /// No description provided for @seerrRowsSortingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Seerr rows by name, release date, rating, and more.'**
+  String get seerrRowsSortingDescription;
+
+  /// No description provided for @seerrRowsSortOrderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Seerr rows in ascending or descending order.'**
+  String get seerrRowsSortOrderDescription;
+
+  /// No description provided for @externalRowSortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (List Order)'**
+  String get externalRowSortDefault;
+
+  /// No description provided for @externalRowSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get externalRowSortName;
+
+  /// No description provided for @externalRowSortReleaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Date'**
+  String get externalRowSortReleaseDate;
+
+  /// No description provided for @externalRowSortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get externalRowSortRating;
+
+  /// No description provided for @externalRowSortPopularity.
+  ///
+  /// In en, this message translates to:
+  /// **'Popularity'**
+  String get externalRowSortPopularity;
+
+  /// No description provided for @externalRowSortShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get externalRowSortShuffle;
 
   /// No description provided for @audioPlaylists.
   ///
@@ -21724,6 +24166,174 @@ abstract class AppLocalizations {
   /// **'Use FFmpeg (audio) and libgav1 (AV1) before hardware decoders. Disable if HDMI audio passthrough breaks.'**
   String get preferSoftwareDecodersSubtitle;
 
+  /// No description provided for @hevcSoftwareDirectPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Play HEVC (Software Decode)'**
+  String get hevcSoftwareDirectPlay;
+
+  /// No description provided for @hevcSoftwareDirectPlaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.'**
+  String get hevcSoftwareDirectPlaySubtitle;
+
+  /// No description provided for @av1SoftwareUhdDirectPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Play 4K AV1 (Software Decode)'**
+  String get av1SoftwareUhdDirectPlay;
+
+  /// No description provided for @av1SoftwareUhdDirectPlaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.'**
+  String get av1SoftwareUhdDirectPlaySubtitle;
+
+  /// No description provided for @cadenceSlowdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth 24 fps on a 60 Hz TV'**
+  String get cadenceSlowdown;
+
+  /// No description provided for @cadenceSlowdownSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.'**
+  String get cadenceSlowdownSubtitle;
+
+  /// Apple player setting that sharpens SD and 720p video up to the screen's resolution on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Upscale video below 1080p'**
+  String get upscaleLowResolutionVideo;
+
+  /// Subtitle for the setting that upscales video below 1080p on Apple devices
+  ///
+  /// In en, this message translates to:
+  /// **'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.'**
+  String get upscaleLowResolutionVideoSubtitle;
+
+  /// Apple player setting that sharpens 1080p video up to the resolution of a larger screen, such as a 4K TV
+  ///
+  /// In en, this message translates to:
+  /// **'Upscale 1080p video'**
+  String get upscaleFullHdVideo;
+
+  /// Subtitle for the setting that upscales 1080p video on Apple devices. Dolby Atmos and Dolby Digital Plus are product names
+  ///
+  /// In en, this message translates to:
+  /// **'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.'**
+  String get upscaleFullHdVideoSubtitle;
+
+  /// Apple player setting that upscales anime and other drawn animation with a scaler made for line art
+  ///
+  /// In en, this message translates to:
+  /// **'Upscale anime with line art'**
+  String get upscaleAnimationLineArt;
+
+  /// Subtitle for the line art upscaling setting. Anime and Animation are genre names from the media library
+  ///
+  /// In en, this message translates to:
+  /// **'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.'**
+  String get upscaleAnimationLineArtSubtitle;
+
+  /// Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it
+  ///
+  /// In en, this message translates to:
+  /// **'HDR tone mapping'**
+  String get hdrToneMapping;
+
+  /// Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names
+  ///
+  /// In en, this message translates to:
+  /// **'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.'**
+  String get hdrToneMappingDescription;
+
+  /// iPhone, iPad and Apple TV audio setting that renders surround sound as 3D stereo for headphones
+  ///
+  /// In en, this message translates to:
+  /// **'Binaural audio for headphones'**
+  String get binauralHeadphones;
+
+  /// Subtitle for the binaural headphones setting
+  ///
+  /// In en, this message translates to:
+  /// **'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.'**
+  String get binauralHeadphonesSubtitle;
+
+  /// Apple TV setting for the Dolby Atmos speaker layout of the receiver or soundbar. Atmos is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Atmos speaker layout'**
+  String get atmosSpeakerLayout;
+
+  /// Description for the Atmos speaker layout setting. Atmos and AV1 are names and stay as is
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.'**
+  String get atmosSpeakerLayoutDescription;
+
+  /// Apple player setting that raises quietly mixed movies and shows to a chosen loudness
+  ///
+  /// In en, this message translates to:
+  /// **'Loudness target'**
+  String get loudnessTarget;
+
+  /// Description for the loudness target setting. Atmos is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.'**
+  String get loudnessTargetDescription;
+
+  /// Loudness target option at broadcast loudness. LUFS is a unit and stays as is
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (-24 LUFS)'**
+  String get loudnessTargetStandard;
+
+  /// Louder loudness target option. LUFS is a unit and stays as is
+  ///
+  /// In en, this message translates to:
+  /// **'Loud (-16 LUFS)'**
+  String get loudnessTargetLoud;
+
+  /// Setting for how far ahead a video loads while it plays
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer Ahead'**
+  String get bufferAhead;
+
+  /// Description for the buffer ahead setting
+  ///
+  /// In en, this message translates to:
+  /// **'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.'**
+  String get bufferAheadDescription;
+
+  /// Buffer ahead option that loads as much of the video ahead as storage allows
+  ///
+  /// In en, this message translates to:
+  /// **'Whole video'**
+  String get bufferAheadWholeVideo;
+
+  /// No description provided for @cadenceTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On Match Frame Rate'**
+  String get cadenceTipTitle;
+
+  /// No description provided for @cadenceTipMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.'**
+  String get cadenceTipMessage;
+
+  /// No description provided for @cadenceTipSlowdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.'**
+  String get cadenceTipSlowdownHint;
+
   /// No description provided for @useExternalPlayer.
   ///
   /// In en, this message translates to:
@@ -21789,6 +24399,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prioritize external subtitle files over embedded tracks.'**
   String get preferExternalSubtitlesSubtitle;
+
+  /// Setting that turns subtitles on for a moment after the viewer goes back a few seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles on Short Rewind'**
+  String get rewindSubtitles;
+
+  /// Description for the subtitles on short rewind setting
+  ///
+  /// In en, this message translates to:
+  /// **'With subtitles off, going back 30 seconds or less shows them until playback catches up.'**
+  String get rewindSubtitlesDescription;
+
+  /// Setting title for one-press subtitle toggling
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Subtitle Toggle'**
+  String get quickSubtitleToggle;
+
+  /// Description for quick subtitle toggle on TV devices
+  ///
+  /// In en, this message translates to:
+  /// **'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.'**
+  String get quickSubtitleToggleDescriptionTv;
+
+  /// Description for quick subtitle toggle on mobile devices
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.'**
+  String get quickSubtitleToggleDescriptionMobile;
+
+  /// Description for quick subtitle toggle on desktop and web
+  ///
+  /// In en, this message translates to:
+  /// **'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.'**
+  String get quickSubtitleToggleDescriptionDesktop;
+
+  /// Setting title for showing a toast when quick-toggling subtitles
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle Toggle Notification'**
+  String get quickSubtitleToggleToast;
+
+  /// Description for showing a toast when quick-toggling subtitles
+  ///
+  /// In en, this message translates to:
+  /// **'Show a brief notification when quick-toggling subtitles.'**
+  String get quickSubtitleToggleToastDescription;
+
+  /// Player toast shown when subtitles are toggled off
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles: Off'**
+  String get playerSubtitlesOff;
+
+  /// Player toast shown when subtitles are toggled on
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles: {track}'**
+  String playerSubtitlesOn(String track);
+
+  /// Player toast shown when quick-toggling subtitles on media with no subtitle tracks
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles available'**
+  String get playerNoSubtitlesAvailable;
 
   /// No description provided for @webDiagnostics.
   ///
@@ -22131,6 +24807,738 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch with group'**
   String get watchWithGroup;
+
+  /// The Watch Party host's subtitle choice for the whole group
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles for everyone'**
+  String get watchPartyGroupSubtitles;
+
+  /// Watch Party subtitle option that leaves subtitles to each member
+  ///
+  /// In en, this message translates to:
+  /// **'Each person\'s choice'**
+  String get watchPartyOwnSubtitles;
+
+  /// Watch Party status while nothing plays
+  ///
+  /// In en, this message translates to:
+  /// **'In the lobby'**
+  String get watchPartyLobby;
+
+  /// Label over the title a Watch Party host has staged
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get watchPartyUpNextLabel;
+
+  /// Heading over a Watch Party host's room switches
+  ///
+  /// In en, this message translates to:
+  /// **'Room settings'**
+  String get watchPartyRoomSettings;
+
+  /// Join box on the Watch Party screen
+  ///
+  /// In en, this message translates to:
+  /// **'Room code or invite link'**
+  String get watchPartyCodeOrLink;
+
+  /// Host button that copies a Watch Party invite link
+  ///
+  /// In en, this message translates to:
+  /// **'Copy invite link'**
+  String get watchPartyCopyInvite;
+
+  /// Snackbar after copying a Watch Party invite link
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link copied'**
+  String get watchPartyInviteCopied;
+
+  /// Host switch that turns a Watch Party into a vote on movies
+  ///
+  /// In en, this message translates to:
+  /// **'Let everyone vote on movies'**
+  String get watchPartyLetEveryoneVote;
+
+  /// Under the host's vote list in a Watch Party
+  ///
+  /// In en, this message translates to:
+  /// **'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.'**
+  String get watchPartyVoteHelp;
+
+  /// Under a guest's vote list in a Watch Party
+  ///
+  /// In en, this message translates to:
+  /// **'Vote for what you want to watch. The host plays one.'**
+  String get watchPartyGuestVoteHelp;
+
+  /// Hint in the host's movie search in a Watch Party vote
+  ///
+  /// In en, this message translates to:
+  /// **'Search movies'**
+  String get watchPartySearchMovies;
+
+  /// Shown when a Watch Party vote has no movies
+  ///
+  /// In en, this message translates to:
+  /// **'No movies to vote on yet.'**
+  String get watchPartyNoSuggestions;
+
+  /// Snackbar after the host adds a movie to the Watch Party vote
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the Watch Party vote'**
+  String get watchPartySuggested;
+
+  /// How many votes a movie has in a Watch Party vote
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} vote} other {{count} votes}}'**
+  String watchPartyVoteCount(int count);
+
+  /// Title of Silo's Watch Party screen
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Party'**
+  String get watchParty;
+
+  /// Shown when the Silo server has no Watch Party rooms
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t offer Watch Party.'**
+  String get watchPartyUnavailable;
+
+  /// Label for a Watch Party room's join code
+  ///
+  /// In en, this message translates to:
+  /// **'Room code'**
+  String get watchPartyRoomCode;
+
+  /// Button that opens a new Watch Party room
+  ///
+  /// In en, this message translates to:
+  /// **'Start a watch party'**
+  String get watchPartyStart;
+
+  /// How a Watch Party host picks what to watch
+  ///
+  /// In en, this message translates to:
+  /// **'Open a title and choose Watch with group to pick what everyone watches.'**
+  String get watchPartyPickTitle;
+
+  /// Shown to Watch Party guests before anything is picked
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the host to pick something.'**
+  String get watchPartyWaitingForHost;
+
+  /// Under a Watch Party room's code
+  ///
+  /// In en, this message translates to:
+  /// **'Others join with this code from their Watch Party screen.'**
+  String get watchPartyShareCode;
+
+  /// Watch Party connection status while the room socket reconnects
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting...'**
+  String get watchPartyReconnecting;
+
+  /// After a Watch Party member's name when they are not connected
+  ///
+  /// In en, this message translates to:
+  /// **'offline'**
+  String get watchPartyOffline;
+
+  /// Host button that starts the staged item for the whole Watch Party
+  ///
+  /// In en, this message translates to:
+  /// **'Start for everyone'**
+  String get watchPartyStartForEveryone;
+
+  /// Host button that starts the staged item for the whole Watch Party part way through, at the earliest point any member reached. The time is a position like 42:10
+  ///
+  /// In en, this message translates to:
+  /// **'Resume at {time}'**
+  String watchPartyResumeAt(String time);
+
+  /// Host button beside Resume at that starts the staged item for the whole Watch Party from the start
+  ///
+  /// In en, this message translates to:
+  /// **'Start from the beginning'**
+  String get watchPartyStartFromBeginning;
+
+  /// Note under the Watch Party resume button naming the member whose position it resumes from
+  ///
+  /// In en, this message translates to:
+  /// **'Where {name} left off, the earliest anyone here has reached.'**
+  String watchPartyResumeWhere(String name);
+
+  /// Note under the Watch Party resume button when the member it resumes from isn't named
+  ///
+  /// In en, this message translates to:
+  /// **'The earliest point anyone here has reached.'**
+  String get watchPartyResumeEarliest;
+
+  /// Note under the Watch Party resume button when it resumes from the host's own progress
+  ///
+  /// In en, this message translates to:
+  /// **'Where you left off. Everyone starts from there.'**
+  String get watchPartyResumeYours;
+
+  /// Added to the Watch Party resume note: how many members haven't begun the title, whom resuming takes past its start
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person hasn\'t started it yet.} other{{count} people haven\'t started it yet.}}'**
+  String watchPartyResumeNotStarted(int count);
+
+  /// Host button that stops Watch Party playback
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the lobby'**
+  String get watchPartyBackToLobby;
+
+  /// Host switch for guest transport control in a Watch Party
+  ///
+  /// In en, this message translates to:
+  /// **'Guests can play and pause'**
+  String get watchPartyGuestsCanPause;
+
+  /// Host button that closes the Watch Party room for everyone
+  ///
+  /// In en, this message translates to:
+  /// **'End for everyone'**
+  String get watchPartyEnd;
+
+  /// Shown when the Watch Party room was closed
+  ///
+  /// In en, this message translates to:
+  /// **'The Watch Party has ended.'**
+  String get watchPartyEnded;
+
+  /// Snackbar after the host picks an item for the Watch Party
+  ///
+  /// In en, this message translates to:
+  /// **'Picked for the Watch Party'**
+  String get watchPartyStaged;
+
+  /// The item a Watch Party host has staged
+  ///
+  /// In en, this message translates to:
+  /// **'Up next: {title}'**
+  String watchPartyUpNext(String title);
+
+  /// Name of the feature: the settings page, the screen with the room list and the Home row
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Parties'**
+  String get watchParties;
+
+  /// Setting on Jellyfin that picks what kind of party the user starts: a Moonbase Watch Party or a SyncPlay group
+  ///
+  /// In en, this message translates to:
+  /// **'Start parties with'**
+  String get watchPartyStartWith;
+
+  /// Line under the Watch Party choice of the Start parties with setting
+  ///
+  /// In en, this message translates to:
+  /// **'Chat, reactions and voting. Runs on Moonbase.'**
+  String get watchPartyServiceMoonbaseHint;
+
+  /// Line under the SyncPlay choice of the Start parties with setting
+  ///
+  /// In en, this message translates to:
+  /// **'Jellyfin\'s own. Friends on other Jellyfin apps can join.'**
+  String get watchPartyServiceSyncPlayHint;
+
+  /// Note under the Start parties with setting
+  ///
+  /// In en, this message translates to:
+  /// **'You can join rooms of both kinds. This only picks what you start.'**
+  String get watchPartyServiceNote;
+
+  /// Section heading on the Watch Parties settings page
+  ///
+  /// In en, this message translates to:
+  /// **'During a party'**
+  String get watchPartyDuringParty;
+
+  /// Watch Parties setting: show new chat messages over the video for a few seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Show chat over the video'**
+  String get watchPartyChatOverlay;
+
+  /// Line under the Show chat over the video setting
+  ///
+  /// In en, this message translates to:
+  /// **'New messages show for a few seconds'**
+  String get watchPartyChatOverlaySubtitle;
+
+  /// Watch Parties setting: tell the user when someone on the server starts a party
+  ///
+  /// In en, this message translates to:
+  /// **'Party alerts'**
+  String get watchPartyAlerts;
+
+  /// Line under the Party alerts setting
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when someone on this server starts one'**
+  String get watchPartyAlertsSubtitle;
+
+  /// TV button on the Watch Parties screen that opens the room code field
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get watchPartyJoinWithCode;
+
+  /// Heading of the list of rooms on the Watch Parties screen
+  ///
+  /// In en, this message translates to:
+  /// **'On this server'**
+  String get watchPartyOnThisServer;
+
+  /// TV heading of the Watch Parties screen: how many rooms the user can join
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on this server'**
+  String watchPartyCountOnServer(int count);
+
+  /// Note under the room list on the Watch Parties screen
+  ///
+  /// In en, this message translates to:
+  /// **'You need access to the item to join. A room closes when its last person leaves.'**
+  String get watchPartyRoomsHint;
+
+  /// Empty room list on the Watch Parties screen
+  ///
+  /// In en, this message translates to:
+  /// **'Parties you can watch show up here. Got a code from someone? Pick Join with a code.'**
+  String get watchPartyRoomsEmpty;
+
+  /// Hint under the room code field on the Watch Parties screen
+  ///
+  /// In en, this message translates to:
+  /// **'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.'**
+  String get watchPartyPasteHint;
+
+  /// How many people are in a room, on room cards
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} watching} other{{count} watching}}'**
+  String watchPartyWatchingCount(int count);
+
+  /// Who hosts a room, on room cards and in the player, like "Maya's party"
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s party'**
+  String watchPartyHostsParty(String name);
+
+  /// Room card tag: every member can play, pause and skip
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone controls'**
+  String get watchPartyEveryoneControlsShort;
+
+  /// Room card line: the lobby is voting on what to watch
+  ///
+  /// In en, this message translates to:
+  /// **'Voting on what to watch'**
+  String get watchPartyVotingNow;
+
+  /// Title when the server has no Moonbase plugin to host watch parties
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Parties need Moonbase on this server'**
+  String get watchPartyNeedsMoonbase;
+
+  /// Body under the Watch Parties need Moonbase title
+  ///
+  /// In en, this message translates to:
+  /// **'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.'**
+  String get watchPartyNeedsMoonbaseHint;
+
+  /// Join error: wrong room PIN
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN didn\'t work. Try again.'**
+  String get watchPartyWrongPin;
+
+  /// Join error: too many wrong PINs
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a minute.'**
+  String get watchPartyTooManyTries;
+
+  /// Join error: the room has no space left
+  ///
+  /// In en, this message translates to:
+  /// **'This party is full.'**
+  String get watchPartyFull;
+
+  /// Join error: no room with that code
+  ///
+  /// In en, this message translates to:
+  /// **'No room has that code.'**
+  String get watchPartyNoSuchCode;
+
+  /// Join error, and a notice in the room, when the user cannot play the room's item
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to what they\'re watching.'**
+  String get watchPartyNoAccess;
+
+  /// Shown after the host removed this member
+  ///
+  /// In en, this message translates to:
+  /// **'The host removed you from the party.'**
+  String get watchPartyRemoved;
+
+  /// Title of the lobby and party controls
+  ///
+  /// In en, this message translates to:
+  /// **'Your watch party'**
+  String get watchPartyYours;
+
+  /// Hint under Copy invite link in the lobby
+  ///
+  /// In en, this message translates to:
+  /// **'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.'**
+  String get watchPartyInviteHint;
+
+  /// TV lobby heading over the invite QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Send the invite'**
+  String get watchPartySendInvite;
+
+  /// TV lobby line next to the invite QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your phone to get the invite link, then send it from there. Or just share the code.'**
+  String get watchPartyScanInvite;
+
+  /// Lobby note on how a party starts
+  ///
+  /// In en, this message translates to:
+  /// **'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.'**
+  String get watchPartyStartsTogether;
+
+  /// Member status in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'In sync'**
+  String get watchPartyStatusInSync;
+
+  /// Member status in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'Catching up'**
+  String get watchPartyStatusCatchingUp;
+
+  /// Member status in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'Buffering'**
+  String get watchPartyStatusBuffering;
+
+  /// Member status in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'Not watching'**
+  String get watchPartyStatusNotWatching;
+
+  /// Member status in a watch party lobby
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get watchPartyStatusReady;
+
+  /// Member status in a watch party lobby
+  ///
+  /// In en, this message translates to:
+  /// **'Joining'**
+  String get watchPartyStatusJoining;
+
+  /// Tag on the host in a watch party's people list
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get watchPartyHost;
+
+  /// Shown while a party waits for one member's player to load
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}\'s player'**
+  String watchPartyWaitingFor(String name);
+
+  /// Shown while a party waits for several members' players to load
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Waiting for {count} player} other{Waiting for {count} players}}'**
+  String watchPartyWaitingForCount(int count);
+
+  /// Countdown until the party starts without the players still loading
+  ///
+  /// In en, this message translates to:
+  /// **'Starting anyway in {seconds} s'**
+  String watchPartyStartingAnyway(int seconds);
+
+  /// Under the 3, 2, 1 countdown when a party starts
+  ///
+  /// In en, this message translates to:
+  /// **'Starting together'**
+  String get watchPartyStartingTogether;
+
+  /// Toast in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paused'**
+  String watchPartyToastPaused(String name);
+
+  /// Toast in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'{name} resumed'**
+  String watchPartyToastResumed(String name);
+
+  /// Toast in a watch party, the time like 1:14:02
+  ///
+  /// In en, this message translates to:
+  /// **'{name} skipped to {time}'**
+  String watchPartyToastSkipped(String name, String time);
+
+  /// Toast and chat line in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined'**
+  String watchPartyToastJoined(String name);
+
+  /// Toast and chat line in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left'**
+  String watchPartyToastLeft(String name);
+
+  /// Toast and chat line when the host picks another item
+  ///
+  /// In en, this message translates to:
+  /// **'{name} switched to {title}'**
+  String watchPartyToastSwitched(String name, String title);
+
+  /// Toast in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the host now'**
+  String get watchPartyToastYouAreHost;
+
+  /// Toast in a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is the host now'**
+  String watchPartyToastNewHost(String name);
+
+  /// Toast when the host lets everyone control playback
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can control playback now'**
+  String get watchPartyToastEveryoneControls;
+
+  /// Toast when the host takes playback control back
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host controls playback now'**
+  String get watchPartyToastHostControls;
+
+  /// Toast when a Watch Party guest presses play, pause or skip while only the host may
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can control playback.'**
+  String get watchPartyOnlyHostControls;
+
+  /// Toast when the connection to the room drops
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to the party...'**
+  String get watchPartyToastReconnecting;
+
+  /// Toast when the connection to the room is back
+  ///
+  /// In en, this message translates to:
+  /// **'Back in the party'**
+  String get watchPartyToastReconnected;
+
+  /// Toast when the host closes the room
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ended the party'**
+  String watchPartyToastEnded(String name);
+
+  /// Tab and button for a watch party's chat
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get watchPartyChat;
+
+  /// Hint in the watch party chat field
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the party'**
+  String get watchPartySendToParty;
+
+  /// TV hint on the watch party quick bar
+  ///
+  /// In en, this message translates to:
+  /// **'Back to close'**
+  String get watchPartyBackToClose;
+
+  /// TV quick bar button that opens the keyboard to type a chat message
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get watchPartyType;
+
+  /// TV quick reply in a watch party chat
+  ///
+  /// In en, this message translates to:
+  /// **'Haha'**
+  String get watchPartyReplyHaha;
+
+  /// TV quick reply in a watch party chat
+  ///
+  /// In en, this message translates to:
+  /// **'No way'**
+  String get watchPartyReplyNoWay;
+
+  /// TV quick reply in a watch party chat
+  ///
+  /// In en, this message translates to:
+  /// **'Pause please'**
+  String get watchPartyReplyPausePlease;
+
+  /// TV quick reply in a watch party chat, short for be right back
+  ///
+  /// In en, this message translates to:
+  /// **'Brb'**
+  String get watchPartyReplyBrb;
+
+  /// TV quick reply in a watch party chat
+  ///
+  /// In en, this message translates to:
+  /// **'Again!'**
+  String get watchPartyReplyAgain;
+
+  /// Name of a watch party reaction
+  ///
+  /// In en, this message translates to:
+  /// **'Love'**
+  String get watchPartyReactionLove;
+
+  /// Name of a watch party reaction
+  ///
+  /// In en, this message translates to:
+  /// **'Haha'**
+  String get watchPartyReactionHaha;
+
+  /// Name of a watch party reaction
+  ///
+  /// In en, this message translates to:
+  /// **'Wow'**
+  String get watchPartyReactionWow;
+
+  /// Name of a watch party reaction
+  ///
+  /// In en, this message translates to:
+  /// **'Sad'**
+  String get watchPartyReactionSad;
+
+  /// Name of a watch party reaction
+  ///
+  /// In en, this message translates to:
+  /// **'Fire'**
+  String get watchPartyReactionFire;
+
+  /// Name of a watch party reaction
+  ///
+  /// In en, this message translates to:
+  /// **'Popcorn'**
+  String get watchPartyReactionPopcorn;
+
+  /// Host action on a member of the watch party
+  ///
+  /// In en, this message translates to:
+  /// **'Make host'**
+  String get watchPartyMakeHost;
+
+  /// Host setting of a watch party
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can control playback'**
+  String get watchPartyEveryoneControls;
+
+  /// Line under Everyone can control playback
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can play, pause and skip'**
+  String get watchPartyEveryoneControlsHint;
+
+  /// Host setting of a watch party, and the title of the PIN dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Room PIN'**
+  String get watchPartyRoomPin;
+
+  /// Line under Room PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a PIN before anyone joins'**
+  String get watchPartyRoomPinHint;
+
+  /// Hint in the room PIN field
+  ///
+  /// In en, this message translates to:
+  /// **'4 to 8 digits'**
+  String get watchPartyPinDigits;
+
+  /// Button that leaves the watch party
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get watchPartyLeave;
+
+  /// Host button that leaves, naming who takes over
+  ///
+  /// In en, this message translates to:
+  /// **'Leave · {name} hosts'**
+  String watchPartyLeaveHandsOver(String name);
+
+  /// Party alert title
+  ///
+  /// In en, this message translates to:
+  /// **'{name} started a watch party'**
+  String watchPartyStartedBy(String name);
+
+  /// Party alert body
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{title} · {count} in the lobby} other{{title} · {count} in the lobby}}'**
+  String watchPartyInLobbyCount(String title, int count);
+
+  /// Line on the TV party alert banner
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s first in Watch Parties on Home'**
+  String get watchPartyFirstOnHome;
+
+  /// Dialog when a party link names a server the app does not have
+  ///
+  /// In en, this message translates to:
+  /// **'This invite is for a server you have not added yet, {address}. Add it and sign in to join.'**
+  String watchPartyAddServerQuestion(String address);
 
   /// No description provided for @disk.
   ///
@@ -23758,36 +27166,6 @@ abstract class AppLocalizations {
   /// **'CB7 extraction plugin is not available on this platform.'**
   String get cb7ExtractionPluginUnavailable;
 
-  /// No description provided for @closeGenrePanel.
-  ///
-  /// In en, this message translates to:
-  /// **'Close genre panel'**
-  String get closeGenrePanel;
-
-  /// No description provided for @loadingShuffle.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading shuffle...'**
-  String get loadingShuffle;
-
-  /// No description provided for @libraryShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'LIBRARY SHUFFLE'**
-  String get libraryShuffleLabel;
-
-  /// No description provided for @randomShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'RANDOM SHUFFLE'**
-  String get randomShuffleLabel;
-
-  /// No description provided for @genresShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'GENRES SHUFFLE'**
-  String get genresShuffleLabel;
-
   /// No description provided for @autoHdrSwitching.
   ///
   /// In en, this message translates to:
@@ -24505,7 +27883,7 @@ abstract class AppLocalizations {
   /// No description provided for @transcodeContainerBitrateExceedsLimit.
   ///
   /// In en, this message translates to:
-  /// **'File bitrate exceeds player streaming limit.'**
+  /// **'File bitrate exceeds the streaming limit.'**
   String get transcodeContainerBitrateExceedsLimit;
 
   /// No description provided for @transcodeVideoBitrateExceedsLimit.
@@ -24589,10 +27967,19 @@ abstract class AppLocalizations {
     String maxBitrate,
   );
 
+  /// Reason a file can't direct play: its bitrate is above the server's own limit
+  ///
+  /// In en, this message translates to:
+  /// **'File bitrate ({fileBitrate}) exceeds the streaming limit set on the server ({maxBitrate}).'**
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  );
+
   /// No description provided for @transcodeBitrateHint.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Increase \'Maximum Bitrate\' in Playback settings to allow direct streaming.'**
+  /// **'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.'**
   String get transcodeBitrateHint;
 
   /// No description provided for @transcodeResolutionHint.
@@ -24715,11 +28102,29 @@ abstract class AppLocalizations {
   /// **'Custom (Drag-and-Drop)'**
   String get sortCustomDragDrop;
 
+  /// Label beside a sort button showing the sort that is active
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {option}'**
+  String sortCurrent(String option);
+
   /// No description provided for @playlistSortOptions.
   ///
   /// In en, this message translates to:
   /// **'Playlist Sort Options'**
   String get playlistSortOptions;
+
+  /// Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {sort}'**
+  String playlistSortPill(String sort);
+
+  /// Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed
+  ///
+  /// In en, this message translates to:
+  /// **'Filter: {filter}'**
+  String playlistFilterPill(String filter);
 
   /// No description provided for @resetSort.
   ///
@@ -25165,6 +28570,12 @@ abstract class AppLocalizations {
   /// **'Show Alphabet'**
   String get showAlphabeticalFilters;
 
+  /// Checkbox in a library's Sort and Filter options that lists the library one folder at a time instead of all its items at once
+  ///
+  /// In en, this message translates to:
+  /// **'Folder View'**
+  String get libraryFolderView;
+
   /// Selects how personal ratings are displayed and entered on media details.
   ///
   /// In en, this message translates to:
@@ -25188,6 +28599,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Numeric score out of 10'**
   String get personalRatingNumeric;
+
+  /// Selects the step granularity for personal ratings and their display precision.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating Intervals'**
+  String get personalRatingIntervals;
+
+  /// Short label for whole-number personal rating steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole (1)'**
+  String get personalRatingIntervalWhole;
+
+  /// Short label for half-step (0.5) personal rating intervals.
+  ///
+  /// In en, this message translates to:
+  /// **'Half (0.5)'**
+  String get personalRatingIntervalHalf;
+
+  /// Short label for quarter-step (0.25) personal rating intervals.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter (0.25)'**
+  String get personalRatingIntervalQuarter;
 
   /// Action that opens the personal rating control.
   ///
@@ -25369,6 +28804,60 @@ abstract class AppLocalizations {
   /// **'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare'**
   String get subtitleHdrSeparateSubtitle;
 
+  /// Toggle that draws subtitles in a bold weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold Text'**
+  String get subtitleBold;
+
+  /// Setting for how thick the outline around subtitle text is.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Stroke Width'**
+  String get subtitleStrokeWidth;
+
+  /// Setting for which font subtitles are drawn in.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get subtitleFont;
+
+  /// Explains that subtitle fonts are not built in and are downloaded when chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts are downloaded from Google Fonts the first time you pick them'**
+  String get subtitleFontDescription;
+
+  /// Shown when a subtitle font could not be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download {font}'**
+  String subtitleFontDownloadFailed(String font);
+
+  /// Toggle for a drop shadow behind subtitle text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Shadow'**
+  String get subtitleShadow;
+
+  /// How dark the subtitle drop shadow is.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow Intensity'**
+  String get subtitleShadowIntensity;
+
+  /// How far the subtitle drop shadow sits from the text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow Offset'**
+  String get subtitleShadowOffset;
+
+  /// How soft the edge of the subtitle drop shadow is.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow Blur'**
+  String get subtitleShadowBlur;
+
   /// Title of the desktop setting that scales mouse wheel scrolling.
   ///
   /// In en, this message translates to:
@@ -25411,6 +28900,84 @@ abstract class AppLocalizations {
   /// **'Hide the movie or episode descriptive text.'**
   String get hideDetailsMediaDescriptionSubtitle;
 
+  /// Setting title to open media description visibility subpage
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Media Description Visibility'**
+  String get toggleMediaDescriptionVisibility;
+
+  /// Setting description to open media description visibility subpage
+  ///
+  /// In en, this message translates to:
+  /// **'Hide media descriptions from various detail pages.'**
+  String get toggleMediaDescriptionVisibilityDescription;
+
+  /// Title for the media description visibility settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Media Description Visibility'**
+  String get mediaDescriptionVisibilityTitle;
+
+  /// Setting title to hide descriptions on movie pages
+  ///
+  /// In en, this message translates to:
+  /// **'Movie Pages'**
+  String get hideMediaDescriptionMovie;
+
+  /// Setting description to hide descriptions on movie detail pages
+  ///
+  /// In en, this message translates to:
+  /// **'Hide descriptions on movie detail pages'**
+  String get hideMediaDescriptionMovieSubtitle;
+
+  /// Setting title to hide descriptions on show pages
+  ///
+  /// In en, this message translates to:
+  /// **'Show Pages'**
+  String get hideMediaDescriptionShow;
+
+  /// Setting description to hide descriptions on TV show detail pages
+  ///
+  /// In en, this message translates to:
+  /// **'Hide descriptions on TV show detail pages'**
+  String get hideMediaDescriptionShowSubtitle;
+
+  /// Setting title to hide descriptions on season pages
+  ///
+  /// In en, this message translates to:
+  /// **'Season Pages'**
+  String get hideMediaDescriptionSeason;
+
+  /// Setting description to hide descriptions on season detail pages
+  ///
+  /// In en, this message translates to:
+  /// **'Hide descriptions on season detail pages'**
+  String get hideMediaDescriptionSeasonSubtitle;
+
+  /// Setting title to hide descriptions on episode pages
+  ///
+  /// In en, this message translates to:
+  /// **'Episode Pages'**
+  String get hideMediaDescriptionEpisode;
+
+  /// Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Hide descriptions on episode detail pages, season episode lists, and player drawer'**
+  String get hideMediaDescriptionEpisodeSubtitle;
+
+  /// Setting title to hide descriptions on collection pages
+  ///
+  /// In en, this message translates to:
+  /// **'Collection Pages'**
+  String get hideMediaDescriptionBoxSet;
+
+  /// Setting description to hide descriptions on collection and box set pages
+  ///
+  /// In en, this message translates to:
+  /// **'Hide descriptions on collection and box set pages'**
+  String get hideMediaDescriptionBoxSetSubtitle;
+
   /// Setting title to replace thumbnails on Classic details page with series thumbnail
   ///
   /// In en, this message translates to:
@@ -25423,6 +28990,18 @@ abstract class AppLocalizations {
   /// **'Replace all thumbnails on Classic details page with series thumbnail'**
   String get detailUseSeriesThumbnailsSubtitle;
 
+  /// Setting title to show each episode's description, runtime and progress on the Minimalist details style
+  ///
+  /// In en, this message translates to:
+  /// **'Minimalist Episode Details'**
+  String get minimalistEpisodeDetails;
+
+  /// Description for the setting that shows episode details on the Minimalist details style's episode cards
+  ///
+  /// In en, this message translates to:
+  /// **'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.'**
+  String get minimalistEpisodeDetailsSubtitle;
+
   /// Setting title to hide media description on home screen
   ///
   /// In en, this message translates to:
@@ -25434,6 +29013,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide the movie or episode descriptive text.'**
   String get hideHomeMediaDescriptionSubtitle;
+
+  /// Setting title to hide the playback progress bar on home screen and library posters
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Watch Progress'**
+  String get hideHomeWatchProgress;
+
+  /// Description for setting to hide the playback progress bar on home screen and library posters
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the progress bar on posters you\'ve started watching.'**
+  String get hideHomeWatchProgressSubtitle;
+
+  /// Setting title to hide the unwatched episode count badge on home screen and library posters
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Unwatched Count'**
+  String get hideHomeUnwatchedCount;
+
+  /// Description for setting to hide the unwatched episode count badge on home screen and library posters
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the badge showing how many episodes are left to watch.'**
+  String get hideHomeUnwatchedCountSubtitle;
 
   /// Header for settings section containing Continue Watching and Next Up options
   ///
@@ -25513,6 +29116,12 @@ abstract class AppLocalizations {
   /// **'Larger cards with titles underneath.'**
   String get setupRowsModernHint;
 
+  /// What the carousel home row style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'Posters with a large details panel underneath.'**
+  String get setupRowsCarouselHint;
+
   /// What the classic detail screen style gives you
   ///
   /// In en, this message translates to:
@@ -25561,11 +29170,215 @@ abstract class AppLocalizations {
   /// **'Artwork, one play button and the episodes.'**
   String get setupDetailMinimalistHint;
 
+  /// Name of the poster-led detail layout, offered in the setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get setupStyleStage;
+
+  /// What the Stage detail screen style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'The poster up front, with play under it and the details beside it.'**
+  String get setupDetailStageHint;
+
+  /// Name of the detail layout that centers the title over a full screen backdrop, offered in the setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Premiere'**
+  String get setupStylePremiere;
+
+  /// What the Premiere detail screen style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'The title centered over a full screen backdrop, with everything else down the page.'**
+  String get setupDetailPremiereHint;
+
+  /// Name of the detail layout that opens a drawer over the current screen, offered in the setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Look'**
+  String get setupStyleQuickLook;
+
+  /// What the Quick Look detail screen style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'A drawer over the screen you were on, with play and the basics, and the full page a press away.'**
+  String get setupDetailQuickLookHint;
+
+  /// Name of the detail layout that floats the title in a glass window, offered in the setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Frost'**
+  String get setupStyleFrost;
+
+  /// What the Frost detail screen style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'The title in a glass window over its blurred art, with tabs under the buttons.'**
+  String get setupDetailFrostHint;
+
+  /// Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Marquee'**
+  String get setupStyleMarquee;
+
+  /// What the Marquee detail screen style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.'**
+  String get setupDetailMarqueeHint;
+
+  /// Small spaced-out label over the title on the Marquee details page, like a cinema sign
+  ///
+  /// In en, this message translates to:
+  /// **'Now showing'**
+  String get marqueeNowShowing;
+
+  /// Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Directors and writers'**
+  String get marqueeDirectorsWriters;
+
+  /// Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Part of'**
+  String get marqueePartOf;
+
+  /// Short episode number before an episode's name in the Marquee phone episode list, like E4
+  ///
+  /// In en, this message translates to:
+  /// **'E{episode}'**
+  String marqueeEpisodeNumber(int episode);
+
+  /// Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2
+  ///
+  /// In en, this message translates to:
+  /// **'E{first}-{last}'**
+  String marqueeEpisodeRange(int first, int last);
+
+  /// Chip in the Details tab of the Marquee details page when this device plays the file as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Play on this device'**
+  String get marqueeDirectPlayYes;
+
+  /// Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check
+  ///
+  /// In en, this message translates to:
+  /// **'Episode details'**
+  String get marqueeEpisodeDetails;
+
+  /// Tooltip of the button on a season poster of the Marquee details page that opens that season's tab
+  ///
+  /// In en, this message translates to:
+  /// **'Open season'**
+  String get marqueeOpenSeason;
+
+  /// Kicker above a book's title on the Marquee details page, like 'Now showing' for a film
+  ///
+  /// In en, this message translates to:
+  /// **'Now reading'**
+  String get marqueeNowReading;
+
+  /// Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'
+  ///
+  /// In en, this message translates to:
+  /// **'{series}, book {number}'**
+  String marqueeSeriesBook(String series, int number);
+
+  /// Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number} of {count}'**
+  String marqueeChapterOf(int number, int count);
+
+  /// First tab label on a person's Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get marqueePerson;
+
+  /// Kicker over a person's name on the Marquee details page: how many titles of the library they appear in
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 title} other{In {count} titles}}'**
+  String marqueeInTitles(int count);
+
+  /// Kicker over a title on the Marquee details page when it is not out yet
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get marqueeComingSoon;
+
+  /// On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library'**
+  String get marqueeNotInLibrary;
+
+  /// On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'
+  ///
+  /// In en, this message translates to:
+  /// **'Requested {date}'**
+  String marqueeRequestedOn(String date);
+
+  /// Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get marqueeArtist;
+
+  /// How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String marqueeItemCount(int count);
+
+  /// How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 film} other{{count} films}}'**
+  String marqueeFilmCount(int count);
+
+  /// Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {count}'**
+  String marqueeFilmOf(int position, int count);
+
+  /// Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in your library'**
+  String marqueeInLibrary(int count);
+
+  /// Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason
+  ///
+  /// In en, this message translates to:
+  /// **'Transcodes on this device'**
+  String get marqueeDirectPlayNo;
+
   /// Setup question asking which style the bottom navigation bar should use
   ///
   /// In en, this message translates to:
   /// **'How should the bottom bar look?'**
   String get setupNavbarStyleQuestion;
+
+  /// Setup question asking which style the top navigation bar should use
+  ///
+  /// In en, this message translates to:
+  /// **'How should the top bar look?'**
+  String get setupTopNavbarStyleQuestion;
+
+  /// Setup question asking which style the left navigation sidebar should use
+  ///
+  /// In en, this message translates to:
+  /// **'How should the sidebar look?'**
+  String get setupSidebarStyleQuestion;
 
   /// What the Dock bottom bar style gives you
   ///
@@ -25603,12 +29416,6 @@ abstract class AppLocalizations {
   /// **'Seerr requests'**
   String get setupTourBulletRequests;
 
-  /// Bullet on the closing setup screen for SyncPlay
-  ///
-  /// In en, this message translates to:
-  /// **'SyncPlay watch parties'**
-  String get setupTourBulletSyncPlay;
-
   /// Bullet on the closing setup screen for custom themes
   ///
   /// In en, this message translates to:
@@ -25626,6 +29433,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'And plenty more'**
   String get setupTourBulletMore;
+
+  /// Progress label at the top of each setup wizard step
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String setupStepOf(int current, int total);
+
+  /// Tag beside the option that is chosen right now in a setup wizard list
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get setupCurrent;
+
+  /// Row on the last setup wizard step that opens the Moonbase server plugin dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Add Moonbase to your server'**
+  String get setupMoonbaseTitle;
+
+  /// Line under the Moonbase row on the last setup wizard step
+  ///
+  /// In en, this message translates to:
+  /// **'A free server plugin that unlocks more of Moonfin'**
+  String get setupMoonbaseHint;
+
+  /// First line of the Moonbase dialog, followed by a list of features
+  ///
+  /// In en, this message translates to:
+  /// **'Moonbase is free and runs on your server. With it, Moonfin gets:'**
+  String get setupMoonbaseIntro;
+
+  /// Moonbase dialog line for users who aren't a server admin, above a QR code or link to the install steps
+  ///
+  /// In en, this message translates to:
+  /// **'Only a server admin can install it. Send them this link.'**
+  String get setupMoonbaseAskAdmin;
+
+  /// Moonbase dialog line for admins of servers the app can't install it on, above a QR code or link to the install steps
+  ///
+  /// In en, this message translates to:
+  /// **'It takes a few steps on your server to install. They\'re all at this link.'**
+  String get setupMoonbaseManualSteps;
+
+  /// Shown in the Moonbase dialog while the plugin installs
+  ///
+  /// In en, this message translates to:
+  /// **'Installing Moonbase...'**
+  String get setupMoonbaseInstalling;
+
+  /// Shown in the Moonbase dialog after the plugin installed, above a Restart Server button
+  ///
+  /// In en, this message translates to:
+  /// **'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.'**
+  String get setupMoonbaseInstalled;
+
+  /// Shown while the server restarts after Moonbase was installed
+  ///
+  /// In en, this message translates to:
+  /// **'The server is restarting. Moonbase turns on once it\'s back.'**
+  String get setupMoonbaseRestarting;
+
+  /// Moonbase dialog feature
+  ///
+  /// In en, this message translates to:
+  /// **'Settings synced across your devices'**
+  String get moonbaseFeatureSync;
+
+  /// Moonbase dialog feature
+  ///
+  /// In en, this message translates to:
+  /// **'Extra ratings and TMDB reviews'**
+  String get moonbaseFeatureRatings;
+
+  /// Moonbase dialog feature, rows built from Letterboxd, IMDb, TMDB and MDBList lists
+  ///
+  /// In en, this message translates to:
+  /// **'Custom rows from your favorite lists'**
+  String get moonbaseFeatureRows;
+
+  /// Moonbase dialog feature
+  ///
+  /// In en, this message translates to:
+  /// **'Retro games with synced saves'**
+  String get moonbaseFeatureGames;
+
+  /// Moonbase dialog feature, upcoming episodes and movies
+  ///
+  /// In en, this message translates to:
+  /// **'A calendar of what\'s coming up'**
+  String get moonbaseFeatureCalendar;
+
+  /// Moonbase dialog feature
+  ///
+  /// In en, this message translates to:
+  /// **'Your own order for each collection'**
+  String get moonbaseFeatureCollections;
+
+  /// Moonbase dialog feature
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from your server admin'**
+  String get moonbaseFeatureMessages;
+
+  /// Shown in the Moonbase dialog when installing or restarting failed
+  ///
+  /// In en, this message translates to:
+  /// **'Moonbase couldn\'t be installed. {error}'**
+  String setupMoonbaseInstallFailed(String error);
+
+  /// Remote control hint at the bottom of the setup wizard on TVs
+  ///
+  /// In en, this message translates to:
+  /// **'Up and down to preview · OK to choose · Back twice to skip'**
+  String get setupTvHint;
+
+  /// What the Top Bar navigation position gives you
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs across the top of the screen.'**
+  String get setupNavbarTopHint;
+
+  /// What the Left Sidebar navigation position gives you
+  ///
+  /// In en, this message translates to:
+  /// **'A slim rail of icons down the left side.'**
+  String get setupNavbarLeftHint;
+
+  /// What the Bottom Bar navigation position gives you on phones
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs along the bottom edge, in easy reach of your thumb.'**
+  String get setupNavbarBottomHint;
+
+  /// What the Moonfin media bar style looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Large artwork with the title, details and overview laid over it.'**
+  String get setupMediaBarMoonfinHint;
+
+  /// What the MakD media bar style looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Large artwork led by a big title logo.'**
+  String get setupMediaBarMakdHint;
+
+  /// What the Bookshelf media bar style looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Titles shelved as book spines, with the featured one face out.'**
+  String get setupMediaBarBookshelfHint;
+
+  /// What the Gallery media bar style looks like
+  ///
+  /// In en, this message translates to:
+  /// **'The featured title opened up, with the next few lined up beside it.'**
+  String get setupMediaBarGalleryHint;
+
+  /// What the Banner media bar style looks like
+  ///
+  /// In en, this message translates to:
+  /// **'A shorter banner above your rows, so more of them fit on screen.'**
+  String get setupMediaBarBannerHint;
+
+  /// What the Aya media bar style looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Artwork first in a framed panel, with your rows right underneath.'**
+  String get setupMediaBarAyaHint;
+
+  /// What turning the media bar off does to the Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'No featured area. Home opens straight onto your rows.'**
+  String get setupMediaBarOffHint;
 
   /// Starts the first-run setup wizard again from settings
   ///
@@ -25674,6 +29655,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse titles from Open Library and LibriVox in your book and audiobook libraries'**
   String get showBookDiscoverTabDescription;
+
+  /// Setting to determine book series based on folders instead of item metadata
+  ///
+  /// In en, this message translates to:
+  /// **'Treat book folders as series'**
+  String get bookFoldersAsSeries;
+
+  /// Explains the setting to determine book series based on folders instead of item metadata
+  ///
+  /// In en, this message translates to:
+  /// **'Treat folders containing books as series instead of relying on the individual books\' metadata'**
+  String get bookFoldersAsSeriesDescription;
 
   /// Row in the download sheet of a series that subscribes it to automatic downloads
   ///
@@ -25825,6 +29818,30 @@ abstract class AppLocalizations {
   /// **'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed'**
   String get removeWatchedDownloadsSubtitle;
 
+  /// Remove-watched-downloads option: ask whether to delete a download once it is played to the end
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get removeWatchedAsk;
+
+  /// Title of the dialog shown after a downloaded episode or movie is played to the end
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this download?'**
+  String get deleteFinishedDownloadTitle;
+
+  /// Body of the dialog shown after a downloaded episode or movie is played to the end
+  ///
+  /// In en, this message translates to:
+  /// **'You finished {title}. Delete its download to free up space, or keep it and stop asking.'**
+  String deleteFinishedDownloadMessage(String title);
+
+  /// Button that closes a question without answering it, so it can be asked again later
+  ///
+  /// In en, this message translates to:
+  /// **'Not Now'**
+  String get notNow;
+
   /// Toggle on the download sheet that stops watched downloads of this title from being removed automatically
   ///
   /// In en, this message translates to:
@@ -25957,7 +29974,7 @@ abstract class AppLocalizations {
   /// **'Downloading ({done}/{total})'**
   String downloadNotificationRunningBatch(int done, int total);
 
-  /// System notification body with the item label (for example Series S1E1) and its percentage
+  /// System notification body with the item label (for example Series S1:E1) and its percentage
   ///
   /// In en, this message translates to:
   /// **'{name} — {percent}%'**
@@ -25985,7 +30002,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Download complete} other{Downloads complete}}'**
   String downloadNotificationCompleteTitle(int count);
 
-  /// System notification body for one finished download; name is the item label (for example Series S1E1)
+  /// System notification body for one finished download; name is the item label (for example Series S1:E1)
   ///
   /// In en, this message translates to:
   /// **'{name} saved for offline'**
@@ -26045,7 +30062,7 @@ abstract class AppLocalizations {
   /// **'Not enough storage for new episodes'**
   String get autoDownloadStorageFullTitle;
 
-  /// System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1E1) and size its formatted size
+  /// System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1:E1) and size its formatted size
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{{name} needs {size}.} other{{count} episodes are waiting for space.}} Free up space or raise the download limit.'**
@@ -26086,18 +30103,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adjusts animation speed when expanding focused modern cards'**
   String get modernCardsTransitionSpeedSubtitle;
-
-  /// Setting title for debouncing modern card expansion during rapid D-pad scrolling
-  ///
-  /// In en, this message translates to:
-  /// **'Delay Card Expansion on Rapid Scroll'**
-  String get delayCardExpansionOnRapidScroll;
-
-  /// Description for debouncing modern card expansion setting
-  ///
-  /// In en, this message translates to:
-  /// **'Waits for focus movement to pause before expanding modern cards'**
-  String get delayCardExpansionOnRapidScrollSubtitle;
 
   /// Option label for extra slow animation speed
   ///
@@ -26351,6 +30356,18 @@ abstract class AppLocalizations {
   /// **'Rows'**
   String get homeRows;
 
+  /// Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange Rows'**
+  String get arrangeRows;
+
+  /// Subtitle for the Arrange Rows switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rows on and off and move them with Left and Right'**
+  String get arrangeRowsSubtitle;
+
   /// Subtitle for the Home rows entry
   ///
   /// In en, this message translates to:
@@ -26411,6 +30428,30 @@ abstract class AppLocalizations {
   /// **'Player routing, external players, and mpv'**
   String get advancedPlaybackSubtitle;
 
+  /// Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app
+  ///
+  /// In en, this message translates to:
+  /// **'Open in External Player'**
+  String get advancedPlaybackOpenInExternalPlayer;
+
+  /// Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode Stream: High Quality (1080p)'**
+  String get advancedPlaybackTranscodeHigh;
+
+  /// Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode Stream: Medium Quality (720p)'**
+  String get advancedPlaybackTranscodeMedium;
+
+  /// Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode Stream: Low Quality (480p)'**
+  String get advancedPlaybackTranscodeLow;
+
   /// Subtitle for the Account settings root entry
   ///
   /// In en, this message translates to:
@@ -26450,7 +30491,7 @@ abstract class AppLocalizations {
   /// Subtitle for the Playback settings root entry
   ///
   /// In en, this message translates to:
-  /// **'Player, quality, audio, subtitles, skipping, and SyncPlay'**
+  /// **'Player, quality, audio, subtitles, skipping, and watch parties'**
   String get settingsPlaybackSubtitle;
 
   /// Subtitle for the Storage & Downloads settings root entry
@@ -26528,7 +30569,7 @@ abstract class AppLocalizations {
   /// Section header on the Playback settings screen for SyncPlay
   ///
   /// In en, this message translates to:
-  /// **'Watch Together'**
+  /// **'Watch Parties'**
   String get settingsWatchTogetherSection;
 
   /// Section header on the Playback settings screen
@@ -26537,11 +30578,137 @@ abstract class AppLocalizations {
   /// **'Advanced'**
   String get settingsAdvancedSection;
 
+  /// Section header on the Quality & Decoding settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Decoding & Rendering'**
+  String get settingsDecodingAndRenderingSection;
+
+  /// Section header on the Audio settings screen for the default audio track choices
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Stream'**
+  String get settingsAudioStreamSection;
+
+  /// Section header on the Audio settings screen for the passthrough mode
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Output'**
+  String get settingsAudioOutputSection;
+
+  /// Section header on the Audio settings screen for the per-codec passthrough switches
+  ///
+  /// In en, this message translates to:
+  /// **'Passthrough Settings'**
+  String get settingsPassthroughSettingsSection;
+
+  /// Section header on the Seerr Lists settings screen for the Seerr rows shown on the home page
+  ///
+  /// In en, this message translates to:
+  /// **'Seerr Home Page Rows'**
+  String get settingsSeerrHomePageRowsSection;
+
+  /// Section header on the Custom Rows settings screen over the rows the user already saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Custom Home Rows'**
+  String get settingsSavedCustomHomeRowsSection;
+
+  /// Section header on the Home Sections settings screen for the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch'**
+  String get settingsRewatchSection;
+
+  /// Section header in the Favorites display options for choosing between Home and Library view
+  ///
+  /// In en, this message translates to:
+  /// **'Switch View'**
+  String get favoritesSwitchViewSection;
+
   /// Subtitle for the Player entry on the Playback settings screen
   ///
   /// In en, this message translates to:
   /// **'Controls, seeking, player buttons, and trick play'**
   String get playerSettingsSubtitle;
+
+  /// Title of the dialog shown after signing in to a Silo server with a temporary password
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get siloPasswordChangeTitle;
+
+  /// Explanation in the Silo change-password dialog. The temporary password was set by the server's admin.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has a temporary password. Choose a new one to finish signing in.'**
+  String get siloPasswordChangeMessage;
+
+  /// Field label in the Silo change-password dialog
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get siloPasswordChangeNew;
+
+  /// Field label in the Silo change-password dialog: the new password typed a second time
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get siloPasswordChangeConfirm;
+
+  /// Button in the Silo change-password dialog that saves the new password and finishes signing in
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get siloPasswordChangeSubmit;
+
+  /// Error in the Silo change-password dialog when the new password is shorter than the server allows
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Use at least 1 character} other{Use at least {count} characters}}'**
+  String siloPasswordChangeTooShort(int count);
+
+  /// Error in the Silo change-password dialog when the new password is longer than the server allows
+  ///
+  /// In en, this message translates to:
+  /// **'That password is too long'**
+  String get siloPasswordChangeTooLong;
+
+  /// Error in the Silo change-password dialog when the two new password fields differ
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match'**
+  String get siloPasswordChangeMismatch;
+
+  /// Error in the Silo change-password dialog when the new password equals the temporary one used to sign in
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from the temporary one'**
+  String get siloPasswordChangeSameAsTemporary;
+
+  /// Error in the Silo change-password dialog when the request failed (network or server error)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the password. Try again.'**
+  String get siloPasswordChangeFailed;
+
+  /// Sign-in error for a Silo account with a temporary password when the server has password changes switched off
+  ///
+  /// In en, this message translates to:
+  /// **'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.'**
+  String get siloPasswordChangeUnavailable;
+
+  /// Shown on the sign-in screen when the Silo password was changed but the session could not continue
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was changed. Sign in with the new password.'**
+  String get siloPasswordChangedSignInAgain;
+
+  /// Subtitle of a Home row the media server curates itself (a Silo home section), on Home and in Home settings
+  ///
+  /// In en, this message translates to:
+  /// **'From your server'**
+  String get siloServerRowSubtitle;
 
   /// Label for sorting playlist items by release date
   ///
@@ -26573,7 +30740,7 @@ abstract class AppLocalizations {
   /// **'Play Count'**
   String get playlistSortPlayCount;
 
-  /// Label for sorting playlist items randomly
+  /// Random, as a playlist sort option and as the shuffle button that picks without asking more questions
   ///
   /// In en, this message translates to:
   /// **'Random'**
@@ -26669,11 +30836,65 @@ abstract class AppLocalizations {
   /// **'Home Screen Backdrop'**
   String get homeScreenBackdrop;
 
+  /// Home Screen Backdrop option that fills the whole screen with the focused item's backdrop
+  ///
+  /// In en, this message translates to:
+  /// **'Full Screen'**
+  String get homeScreenBackdropFullScreen;
+
+  /// Home Screen Backdrop option that shows the focused item's backdrop in the top right corner, fading into the background like the Google TV home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Corner'**
+  String get homeScreenBackdropCorner;
+
+  /// Home Screen Backdrop option that shows the focused item's backdrop across the top half of the screen, fading into the background toward the bottom
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get homeScreenBackdropTop;
+
   /// Setting to show or hide the backdrop image behind the item details screen
   ///
   /// In en, this message translates to:
   /// **'Details Screen Backdrop'**
   String get detailsScreenBackdrop;
+
+  /// Setting to randomize the order of cycling backdrop images on the details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle Backdrops'**
+  String get shuffleBackdrops;
+
+  /// Subtitle explaining the Shuffle Backdrops setting on the details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Display backdrops in server or randomized order'**
+  String get shuffleBackdropsDescription;
+
+  /// Setting for how long each backdrop image is displayed before cycling to the next on the details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Backdrop Duration'**
+  String get backdropDuration;
+
+  /// Setting on phones for how big the backdrop image behind the item details screen is drawn
+  ///
+  /// In en, this message translates to:
+  /// **'Backdrop Size'**
+  String get detailsBackdropSize;
+
+  /// Backdrop Size option that zooms the backdrop to fill the whole details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Full Screen'**
+  String get detailsBackdropFullScreen;
+
+  /// Backdrop Size option that shows the whole backdrop across the top of the details screen, fading into the page below it
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get detailsBackdropFit;
 
   /// Setting to show or hide backdrop images while browsing library pages
   ///
@@ -26698,6 +30919,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Why'**
   String get playbackInfoWhy;
+
+  /// Playback information row label for reasons retained from a server compatibility check during live relay
+  ///
+  /// In en, this message translates to:
+  /// **'Server compatibility check'**
+  String get playbackInfoServerCompatibilityCheck;
+
+  /// Playback information value when an incomplete live source prevents a reliable aggregate bitrate
+  ///
+  /// In en, this message translates to:
+  /// **'Bitrate unavailable'**
+  String get playbackInfoBitrateUnavailable;
 
   /// Playback information row label: the maximum streaming bitrate the user picked
   ///
@@ -26799,6 +31032,102 @@ abstract class AppLocalizations {
   /// **'The server is repackaging the file without converting it.'**
   String get playbackInfoNoteDirectStream;
 
+  /// Playback information note under the play method for a live TV channel the server passes through
+  ///
+  /// In en, this message translates to:
+  /// **'The server is relaying the channel without converting it.'**
+  String get playbackInfoNoteLiveRelay;
+
+  /// Playback information frame rate with where the player got it
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} fps ({source})'**
+  String playbackInfoFrameRateFrom(String rate, String source);
+
+  /// Playback information: the frame rate came from the video stream's own header
+  ///
+  /// In en, this message translates to:
+  /// **'stream header'**
+  String get playbackInfoRateSourceHeader;
+
+  /// Playback information: the frame rate was measured from the video's frame timing
+  ///
+  /// In en, this message translates to:
+  /// **'measured'**
+  String get playbackInfoRateSourceMeasured;
+
+  /// Playback information: the frame rate came from the server's description of the media
+  ///
+  /// In en, this message translates to:
+  /// **'server'**
+  String get playbackInfoRateSourceServer;
+
+  /// Playback information row: the frame rate the server reports, shown when it differs from what is playing
+  ///
+  /// In en, this message translates to:
+  /// **'Server Frame Rate'**
+  String get playbackInfoServerFrameRate;
+
+  /// Playback information row: whether the video is progressive or interlaced
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get playbackInfoScan;
+
+  /// Playback information scan type
+  ///
+  /// In en, this message translates to:
+  /// **'Progressive'**
+  String get playbackInfoProgressive;
+
+  /// Playback information scan type
+  ///
+  /// In en, this message translates to:
+  /// **'Interlaced'**
+  String get playbackInfoInterlaced;
+
+  /// Playback information scan type: film carried in an interlaced stream with repeated fields
+  ///
+  /// In en, this message translates to:
+  /// **'Telecined (repeated fields)'**
+  String get playbackInfoRepeatedFields;
+
+  /// Playback information row: the display mode the device is sending
+  ///
+  /// In en, this message translates to:
+  /// **'HDMI Output'**
+  String get playbackInfoHdmiOutput;
+
+  /// Playback information display mode, for example 1920×1080 @ 59.94 Hz
+  ///
+  /// In en, this message translates to:
+  /// **'{width}×{height} @ {rate} Hz'**
+  String playbackInfoDisplayMode(String width, String height, String rate);
+
+  /// Playback information row: how many times live TV changed the display rate after it started
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Corrections'**
+  String get playbackInfoRateCorrections;
+
+  /// Playback information row in the Audio section: how the audio leaves the device
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get playbackInfoAudioOutput;
+
+  /// Playback information audio output: the bitstream goes to the receiver undecoded
+  ///
+  /// In en, this message translates to:
+  /// **'Passthrough ({codec})'**
+  String playbackInfoPassthroughOf(String codec);
+
+  /// Playback information audio output: the device decodes the audio, with its channel layout
+  ///
+  /// In en, this message translates to:
+  /// **'Decoded ({channels})'**
+  String playbackInfoDecodedTo(String channels);
+
   /// Playback information note under the play method when only the video is transcoded
   ///
   /// In en, this message translates to:
@@ -26822,6 +31151,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server is converting this file so this device can play it.'**
   String get playbackInfoNoteTranscodeUnknown;
+
+  /// Playback information note under the play method when only the video is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeVideoBitrate;
+
+  /// Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeAudioBitrate;
+
+  /// Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video and audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeBothBitrate;
+
+  /// Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting this file to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeUnknownBitrate;
 
   /// Playback information note under the play method when a download plays
   ///
@@ -26894,6 +31247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device can\'t play {codec} video'**
   String playbackInfoWhyVideoCodec(String codec);
+
+  /// Playback information reason when the server could not determine the video profile
+  ///
+  /// In en, this message translates to:
+  /// **'The server couldn\'t verify this stream\'s {codec} profile.'**
+  String playbackInfoWhyVideoProfileUnknown(String codec);
 
   /// Playback information reason: the video codec's profile, like HEVC Main 10, isn't supported
   ///
@@ -27003,25 +31362,19 @@ abstract class AppLocalizations {
   /// **'Play from Server'**
   String get playFromServer;
 
-  /// Settings label on iPhone and iPad for choosing which player plays video
+  /// Settings label on iPhone, iPad, Apple TV and Mac for choosing which player plays video
   ///
   /// In en, this message translates to:
   /// **'Video player'**
   String get settingsApplePlayerUi;
 
-  /// Settings description for the video player choice, listing what the native Apple style player lacks
-  ///
-  /// In en, this message translates to:
-  /// **'The native Apple style player has no casting, swipe gestures, orientation lock, audio delay or PiP button'**
-  String get settingsApplePlayerUiDescription;
-
-  /// Option for the regular Moonfin video player on iPhone and iPad
+  /// Option for the regular Moonfin video player that every platform has
   ///
   /// In en, this message translates to:
   /// **'Standard'**
   String get settingsApplePlayerUiStandard;
 
-  /// Option for the native video player that the Apple TV app uses, offered on iPhone and iPad
+  /// Option for the native Apple style video player on iPhone, iPad, Apple TV and Mac
   ///
   /// In en, this message translates to:
   /// **'Native Apple style'**
@@ -27099,35 +31452,353 @@ abstract class AppLocalizations {
   /// **'Unable to mark as complete'**
   String get unableToKeepAsComplete;
 
-  /// Record prompt shown when recording a program that is already airing
+  /// Title of the Record prompt for a program that is already airing
   ///
   /// In en, this message translates to:
-  /// **'This program has already started. Also record a later showing?'**
-  String get recordPromptAlreadyStarted;
+  /// **'Record {name}'**
+  String recordPromptTitle(String name);
 
-  /// Record prompt choice: record now and also record a later showing of the same episode
+  /// First line of the Record prompt, saying how long ago the program started
   ///
   /// In en, this message translates to:
-  /// **'Also Record a Later Showing'**
-  String get alsoRecordLaterShowing;
+  /// **'{minutes, plural, =1{This showing started 1 minute ago, so the recording will miss the start.} other{This showing started {minutes} minutes ago, so the recording will miss the start.}}'**
+  String recordPromptStarted(int minutes);
 
-  /// Record prompt choice: only record the program that is already airing
+  /// Record prompt question when a future showing is shown below it
   ///
   /// In en, this message translates to:
-  /// **'Just Record Now'**
-  String get justRecordNow;
+  /// **'Also record the future showing to get a complete recording?'**
+  String get recordPromptAlsoRecordLater;
 
-  /// Snackbar after recording now and asking for a later showing
+  /// Record prompt question when no future showing is known yet and Moonfin will look for one
   ///
   /// In en, this message translates to:
-  /// **'Recording started. A later showing will be recorded too.'**
+  /// **'Also record a future showing automatically once one is found, to get a complete recording?'**
+  String get recordPromptSearchLater;
+
+  /// Label of the Record prompt card for the program that is airing now
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get recordPromptNow;
+
+  /// Label of the Record prompt card for the future showing that would also be recorded
+  ///
+  /// In en, this message translates to:
+  /// **'Future showing'**
+  String get recordPromptLater;
+
+  /// Beside the progress bar on the Record prompt's Now card
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min already aired} other{{minutes} min already aired}}'**
+  String recordPromptAired(int minutes);
+
+  /// Caution under the future showing when it has no season and episode numbers to confirm it is the same program
+  ///
+  /// In en, this message translates to:
+  /// **'Matched by title and description only. Check it\'s the same program.'**
+  String get recordPromptUncertainMatch;
+
+  /// Caution under the future showing when its description differs from the program airing now
+  ///
+  /// In en, this message translates to:
+  /// **'The descriptions differ, so this may be a different program.'**
+  String get recordPromptDescriptionsDiffer;
+
+  /// Note under the future showing when its season and episode match the program airing now
+  ///
+  /// In en, this message translates to:
+  /// **'Same episode (S{season}:E{episode})'**
+  String recordPromptSameEpisode(int season, int episode);
+
+  /// Note in the future showing's card when a recording is already scheduled for it, by anyone
+  ///
+  /// In en, this message translates to:
+  /// **'Already set to record'**
+  String get recordPromptAlreadyScheduled;
+
+  /// When the future showing airs, used in the Record Now and ... button
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get recordPromptTomorrow;
+
+  /// Record prompt choice: only record the program that is airing now
+  ///
+  /// In en, this message translates to:
+  /// **'Record Now Only'**
+  String get recordNowOnly;
+
+  /// Record prompt choice: record now and the future showing. The placeholder is a time today, Tomorrow, a weekday or a short date
+  ///
+  /// In en, this message translates to:
+  /// **'Record Now and {when}'**
+  String recordNowAnd(String when);
+
+  /// Record prompt choice when no future showing is known yet: record now and let Moonfin find a future showing
+  ///
+  /// In en, this message translates to:
+  /// **'Record Now and Future Showing'**
+  String get recordNowAndLater;
+
+  /// Record prompt choice: skip the airing now and record only the future showing. The placeholder is a time today, Tomorrow, a weekday or a short date
+  ///
+  /// In en, this message translates to:
+  /// **'Record {when} Only'**
+  String recordOnlyLater(String when);
+
+  /// Record prompt choice when no future showing is known yet: skip the airing now and let Moonfin record a future showing
+  ///
+  /// In en, this message translates to:
+  /// **'Record Future Showing Only'**
+  String get recordLaterShowingOnly;
+
+  /// Snackbar after choosing to record only the future showing
+  ///
+  /// In en, this message translates to:
+  /// **'The future showing will be recorded.'**
+  String get laterShowingOnlyRequested;
+
+  /// Snackbar when only the future showing was chosen and asking for it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t request the future showing, so nothing will be recorded.'**
+  String get unableToRequestLaterShowingOnly;
+
+  /// Snackbar after recording now and asking for a future showing
+  ///
+  /// In en, this message translates to:
+  /// **'Recording started. A future showing will be recorded too.'**
   String get laterShowingRequested;
 
-  /// Snackbar when the recording started but asking for a later showing failed
+  /// Snackbar when the recording started but asking for a future showing failed
   ///
   /// In en, this message translates to:
-  /// **'Recording started, but couldn\'t request a later showing.'**
+  /// **'Recording started, but couldn\'t request a future showing.'**
   String get unableToRequestLaterShowing;
+
+  /// Silo login screen: the toggle for signing in by approving a code from another device (Silo's name for what Jellyfin calls Quick Connect)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a code'**
+  String get siloCodeSignIn;
+
+  /// Silo login screen, sign in with a code: how to approve the code shown below
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code with your phone, or go to {address} on any signed-in device and enter this code:'**
+  String siloCodeSignInInstruction(String address);
+
+  /// Silo login screen, sign in with a code, when the server gave no page address
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this code in Silo on a device where you\'re signed in:'**
+  String get siloCodeSignInInstructionNoLink;
+
+  /// Silo login screen, sign in with a code: someone has looked the code up and is about to approve it
+  ///
+  /// In en, this message translates to:
+  /// **'Code found. Approve the sign-in on your other device.'**
+  String get siloCodeSignInOpened;
+
+  /// Silo login screen, sign in with a code: the person approving refused the request
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in was declined.'**
+  String get siloCodeSignInDenied;
+
+  /// Silo login screen, sign in with a code: button that shows a new code after the last one ended
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new code'**
+  String get siloCodeSignInNewCode;
+
+  /// Silo login screen: the server doesn't offer sign-in with a code
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with a code is turned off on this server.'**
+  String get siloCodeSignInOff;
+
+  /// Silo login screen: a code was approved for an account that must first replace its temporary password, which needs a password sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'This account has a temporary password. Sign in with the password once to replace it.'**
+  String get siloCodeSignInPasswordChangeRequired;
+
+  /// Title of the dialog where a signed-in Silo user types the code another device shows, to sign that device in (Silo's counterpart of authorizing a Quick Connect code)
+  ///
+  /// In en, this message translates to:
+  /// **'Approve a sign-in'**
+  String get siloApproveSignIn;
+
+  /// Hint in the Silo approve-a-sign-in dialog's code field
+  ///
+  /// In en, this message translates to:
+  /// **'Code shown on the other device'**
+  String get siloApproveSignInHint;
+
+  /// Button in the Silo approve-a-sign-in dialog that approves the typed code
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get siloApproveSignInApprove;
+
+  /// Shown after a Silo sign-in code was approved
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. The other device is signing in.'**
+  String get siloApproveSignInDone;
+
+  /// Shown when Silo has no pending sign-in for the typed code (unknown, expired, already used or declined)
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-in is waiting with that code. Check it, or get a new code on the other device.'**
+  String get siloApproveSignInNoRequest;
+
+  /// Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Silo directly?'**
+  String get siloNativeOfferTitle;
+
+  /// Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service
+  ///
+  /// In en, this message translates to:
+  /// **'This address is the Jellyfin-compatible service of {serverName}. Moonfin can connect to Silo directly at {address}, with Silo\'s own features.'**
+  String siloNativeOfferMessage(String serverName, String address);
+
+  /// Button: add the Silo server through its native API
+  ///
+  /// In en, this message translates to:
+  /// **'Use Silo'**
+  String get siloNativeOfferUse;
+
+  /// Button: add the address as a Jellyfin server, as entered
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Jellyfin'**
+  String get siloNativeOfferKeep;
+
+  /// Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)
+  ///
+  /// In en, this message translates to:
+  /// **'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.'**
+  String get siloAppUpdateRequired;
+
+  /// Shown when a Silo server's API is older than the one this version of Moonfin uses
+  ///
+  /// In en, this message translates to:
+  /// **'This Silo server is too old for this version of Moonfin. Update Silo to use it.'**
+  String get siloServerUpdateRequired;
+
+  /// Shown when Silo refuses a request because of too many attempts (HTTP 429) without saying how long to wait
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later.'**
+  String get siloTooManyAttempts;
+
+  /// Shown when Silo refuses a request because of too many attempts (HTTP 429); wait is siloWaitSeconds or siloWaitMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {wait}.'**
+  String siloTooManyAttemptsWait(String wait);
+
+  /// Shown when Silo answers that it is temporarily unavailable (HTTP 503) without saying how long to wait
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy or still starting. Try again later.'**
+  String get siloServerBusy;
+
+  /// Shown when Silo answers that it is temporarily unavailable (HTTP 503); wait is siloWaitSeconds or siloWaitMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy or still starting. Try again in {wait}.'**
+  String siloServerBusyWait(String wait);
+
+  /// How long to wait before trying again, in seconds; fills {wait} in siloTooManyAttemptsWait and siloServerBusyWait
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
+  String siloWaitSeconds(int count);
+
+  /// How long to wait before trying again, in minutes; fills {wait} in siloTooManyAttemptsWait and siloServerBusyWait
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String siloWaitMinutes(int count);
+
+  /// Player message: the Silo server has playback switched off for this account
+  ///
+  /// In en, this message translates to:
+  /// **'Playback isn\'t available on this Silo server.'**
+  String get siloPlaybackUnavailable;
+
+  /// Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses
+  ///
+  /// In en, this message translates to:
+  /// **'This Silo server needs a newer version of Moonfin to play.'**
+  String get siloPlaybackUpdateRequired;
+
+  /// Player message: an administrator ended this playback session on the Silo server
+  ///
+  /// In en, this message translates to:
+  /// **'Playback was ended on the Silo server.'**
+  String get siloPlaybackEndedOnServer;
+
+  /// Player message above the administrator's reason: an administrator stopped this playback on the Silo server
+  ///
+  /// In en, this message translates to:
+  /// **'Playback was stopped on the Silo server.'**
+  String get siloPlaybackStoppedOnServer;
+
+  /// Title of the dialog asking for a Silo household profile's PIN; name is the profile's name
+  ///
+  /// In en, this message translates to:
+  /// **'PIN for {name}'**
+  String siloPinTitle(String name);
+
+  /// Field label in the Silo profile PIN dialog
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get siloPinHint;
+
+  /// Button in the Silo profile PIN dialog that checks the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get siloPinUnlock;
+
+  /// Checkbox in the Silo profile PIN dialog. Ticked, the PIN isn't asked for again on this device; unticked, it is asked for each time the app starts or this profile is switched to
+  ///
+  /// In en, this message translates to:
+  /// **'Remember PIN on this device'**
+  String get siloPinRemember;
+
+  /// Shown in the Silo profile PIN dialog when the PIN doesn't match
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN isn\'t right.'**
+  String get siloPinWrong;
+
+  /// Shown when Silo has locked the profile after too many wrong PINs, without saying for how long
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Try again later.'**
+  String get siloPinLocked;
+
+  /// Shown when Silo has locked the profile after too many wrong PINs; wait is siloWaitSeconds or siloWaitMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Try again in {wait}.'**
+  String siloPinLockedWait(String wait);
+
+  /// Shown in the Silo profile PIN dialog when the check failed (no network, server error)
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN couldn\'t be checked. Try again.'**
+  String get siloPinFailed;
 
   /// How many trailers the trailer picker lists, shown in its header
   ///
@@ -27266,6 +31937,3224 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read on TMDB'**
   String get readOnTmdb;
+
+  /// Second line of the Add Server button on the server screen
+  ///
+  /// In en, this message translates to:
+  /// **'By address, or with a Plex or Emby Connect account'**
+  String get addServerButtonSubtitle;
+
+  /// Subtitle of the first step of the Add Server dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you\'d like to connect.'**
+  String get addServerChooseHow;
+
+  /// Add Server dialog: what the Server Address option is for
+  ///
+  /// In en, this message translates to:
+  /// **'Jellyfin, Emby or Silo on your network or online'**
+  String get addServerAddressChoice;
+
+  /// Add Server dialog: what the Sign in with Plex option does
+  ///
+  /// In en, this message translates to:
+  /// **'Use your Plex account to find its servers'**
+  String get addServerPlexChoice;
+
+  /// Add Server dialog: help under the Connect to Server title
+  ///
+  /// In en, this message translates to:
+  /// **'The same address you\'d open in a browser, including the port.'**
+  String get addServerAddressHelp;
+
+  /// Add Server dialog: note under the address field
+  ///
+  /// In en, this message translates to:
+  /// **'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.'**
+  String get addServerDetectNote;
+
+  /// Add Server dialog: shown under the field while the typed address is being tried
+  ///
+  /// In en, this message translates to:
+  /// **'Checking {address}'**
+  String addServerChecking(String address);
+
+  /// Add Server dialog: detail under Unable to connect to server
+  ///
+  /// In en, this message translates to:
+  /// **'Check the address and port, and that the server is running.'**
+  String get addServerUnreachableDetail;
+
+  /// Add Server dialog: title once the address answered
+  ///
+  /// In en, this message translates to:
+  /// **'Server found'**
+  String get addServerFound;
+
+  /// Add Server dialog: under the server that was found
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to choose who\'s signing in.'**
+  String get addServerFoundNote;
+
+  /// Add Server dialog: goes back to the address field instead of keeping the server that was found
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different address'**
+  String get addServerUseDifferentAddress;
+
+  /// Count next to the title of a music library's Artists screen
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 artist} other{{count} artists}}'**
+  String musicArtistCount(int count);
+
+  /// Count of songs, next to the Songs screen title and under a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String musicSongCount(int count);
+
+  /// Count next to the title of a music library's Playlists screen
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 playlist} other{{count} playlists}}'**
+  String musicPlaylistCount(int count);
+
+  /// How many times a song was played, at the end of a Most Played row
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play} other{{count} plays}}'**
+  String musicPlayCount(int count);
+
+  /// Artists screen switch: every artist, not only those credited on albums
+  ///
+  /// In en, this message translates to:
+  /// **'All Artists'**
+  String get allArtists;
+
+  /// Sort order from Z to A
+  ///
+  /// In en, this message translates to:
+  /// **'Z to A'**
+  String get libraryZToA;
+
+  /// Albums screen sort: by release year, newest first
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get musicSortYear;
+
+  /// Albums screen button that opens the genre filter
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get musicFilter;
+
+  /// Title of the genre list the Albums screen's Filter button opens
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by Genre'**
+  String get musicGenreFilterTitle;
+
+  /// Button that opens an album's details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open Album'**
+  String get openAlbum;
+
+  /// Button that opens a playlist's details screen, where its order can be changed
+  ///
+  /// In en, this message translates to:
+  /// **'Open Playlist'**
+  String get openPlaylist;
+
+  /// Songs screen button that opens the full list of songs by name
+  ///
+  /// In en, this message translates to:
+  /// **'All Songs A to Z'**
+  String get allSongsAToZ;
+
+  /// Small label over a music mix card, as in a playlist the app put together
+  ///
+  /// In en, this message translates to:
+  /// **'Mix'**
+  String get musicMix;
+
+  /// Songs screen mix card that shuffles the whole library
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get musicMixEverything;
+
+  /// Line under the Everything mix card
+  ///
+  /// In en, this message translates to:
+  /// **'300 songs at random'**
+  String get musicMixEverythingSubtitle;
+
+  /// Songs screen mix card and list of the songs played most
+  ///
+  /// In en, this message translates to:
+  /// **'Most Played'**
+  String get mostPlayed;
+
+  /// Line under the Most Played mix card
+  ///
+  /// In en, this message translates to:
+  /// **'Your top 100'**
+  String get musicMixMostPlayedSubtitle;
+
+  /// Songs screen mix card of the newest songs in the library
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh Arrivals'**
+  String get musicMixFreshArrivals;
+
+  /// Line under the Fresh Arrivals mix card
+  ///
+  /// In en, this message translates to:
+  /// **'The newest 100 songs'**
+  String get musicMixFreshArrivalsSubtitle;
+
+  /// Songs screen mix card of favorite songs that haven't been played in a while
+  ///
+  /// In en, this message translates to:
+  /// **'Rediscover'**
+  String get musicMixRediscover;
+
+  /// Line under the Rediscover mix card
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites you haven\'t played lately'**
+  String get musicMixRediscoverSubtitle;
+
+  /// Genres screen order: the genres with the most albums first
+  ///
+  /// In en, this message translates to:
+  /// **'Most Albums'**
+  String get musicSortMostAlbums;
+
+  /// Series screen: where the reader is in a series, the next unread book's number and how many books it has
+  ///
+  /// In en, this message translates to:
+  /// **'Book {index} of {total}'**
+  String bookSeriesPosition(int index, int total);
+
+  /// Book library Favorites screen header count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 favorite} other{{count} favorites}}'**
+  String bookFavoriteCount(int count);
+
+  /// Authors screen order, from Z back to A
+  ///
+  /// In en, this message translates to:
+  /// **'Z to A'**
+  String get bookSortZToA;
+
+  /// Book genres screen order: the genres with the most titles first
+  ///
+  /// In en, this message translates to:
+  /// **'Most Titles'**
+  String get bookSortMostTitles;
+
+  /// Button on a book genre that opens a random unread title from it
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise Me'**
+  String get bookSurpriseMe;
+
+  /// Button on an author that plays one of their audiobooks at random
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle Audiobooks'**
+  String get bookShuffleAudiobooks;
+
+  /// Button on an author that opens their first unread book
+  ///
+  /// In en, this message translates to:
+  /// **'Start Reading'**
+  String get bookStartReading;
+
+  /// Heading over an author's books that aren't part of a series
+  ///
+  /// In en, this message translates to:
+  /// **'Other Books'**
+  String get bookOtherBooks;
+
+  /// Placeholder in the Discover search field for books
+  ///
+  /// In en, this message translates to:
+  /// **'Search Open Library'**
+  String get bookDiscoverSearchBooks;
+
+  /// Placeholder in the Discover search field for audiobooks
+  ///
+  /// In en, this message translates to:
+  /// **'Search LibriVox'**
+  String get bookDiscoverSearchAudiobooks;
+
+  /// Label over the highlighted title at the top of Discover
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get bookDiscoverFeatured;
+
+  /// Comic reader toggle while its bars fade out on their own
+  ///
+  /// In en, this message translates to:
+  /// **'Controls hide automatically'**
+  String get bookReaderControlsAutoHide;
+
+  /// Comic reader toggle while its bars stay on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Controls stay visible'**
+  String get bookReaderControlsStayVisible;
+
+  /// Label over the preview in Settings that redraws a screen of the app as settings change
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get settingsLivePreview;
+
+  /// Under the Settings live preview, says the focused setting changes the named preview screen
+  ///
+  /// In en, this message translates to:
+  /// **'Shows on the {screen} preview'**
+  String settingsPreviewShowsOn(String screen);
+
+  /// Under the Settings live preview, says the focused setting has no visible effect in the preview
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown in the preview'**
+  String get settingsPreviewNotShown;
+
+  /// Notice over the dimmed Settings live preview while an audio Row Options setting has focus, Display Audio Rows is on, and none of the audio sections is turned on in Settings > Appearance > Home Screen > Rows, so Home doesn't change. It says where on the Rows screen the turned-off audio rows are
+  ///
+  /// In en, this message translates to:
+  /// **'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open {group} under {disabled}, and turn it on.'**
+  String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled);
+
+  /// Notice over the dimmed Settings live preview while an audio Row Options setting has focus, Display Audio Rows is off, and none of the audio sections is turned on in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the audio rows once the switch is on, so it gives the steps in that order
+  ///
+  /// In en, this message translates to:
+  /// **'To see Albums, Artists or Audio Playlists on Home, first turn on {setting}. Then go to Rows, open {group} under {disabled}, and turn one on.'**
+  String settingsPreviewAudioRowsOffInHomeRowsSwitchOff(
+    String setting,
+    String group,
+    String disabled,
+  );
+
+  /// Notice over the dimmed Settings live preview while a Collections Row Options setting has focus, Display Collections Rows is on, and the Collections section is turned off in Settings > Appearance > Home Screen > Rows, so Home doesn't change. It says where on the Rows screen the turned-off row is
+  ///
+  /// In en, this message translates to:
+  /// **'The Collections row is turned off. To show it, go to Rows, open {group} under {disabled}, and turn it on.'**
+  String settingsPreviewCollectionsOffInHomeRows(String group, String disabled);
+
+  /// Notice over the dimmed Settings live preview while a Collections Row Options setting has focus, Display Collections Rows is off, and the Collections section is turned off in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the Collections row once the switch is on, so it gives the steps in that order
+  ///
+  /// In en, this message translates to:
+  /// **'To see the Collections row on Home, first turn on {setting}. Then go to Rows, open {group} under {disabled}, and turn it on.'**
+  String settingsPreviewCollectionsOffInHomeRowsSwitchOff(
+    String setting,
+    String group,
+    String disabled,
+  );
+
+  /// Notice over the dimmed Settings live preview while a Row Options setting has focus whose rows Kids Mode hides from Home, so Home doesn't change
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode keeps these rows off Home, so these settings don\'t change it.'**
+  String get settingsPreviewRowsOffInKidsMode;
+
+  /// Status line under the Settings live preview, in place of 'Shows on the Home preview', for a Row Options setting whose rows are all turned off in Settings > Appearance > Home Screen > Rows while the setting's Display switch is on
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on a row in Rows, under {disabled}'**
+  String settingsPreviewNeedsRowInRows(String disabled);
+
+  /// Status line under the Settings live preview, in place of 'Shows on the Home preview', for a Row Options setting whose rows are all turned off in Settings > Appearance > Home Screen > Rows while the setting's Display switch is off. The Rows screen only lists those rows once the switch is on
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on {setting}, then turn on a row in Rows'**
+  String settingsPreviewNeedsSwitchAndRow(String setting);
+
+  /// Status line under the Settings live preview, in place of 'Shows on the Home preview', for a Row Options setting whose rows Kids Mode hides from Home
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode keeps this off Home'**
+  String get settingsPreviewKeptOffByKidsMode;
+
+  /// Note over the Settings live preview while an audio Row Options setting has focus and there are no albums, artists or audio playlists to show, so Home shows no audio rows
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no music to show, so Home leaves these rows out.'**
+  String get settingsPreviewAudioRowsEmpty;
+
+  /// Note over the Settings live preview while a Favorites, Genres, Playlists or Studios Row Options setting has focus and those rows have nothing to show, so Home leaves them out
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s nothing to show in these rows, so Home leaves them out.'**
+  String get settingsPreviewRowsEmpty;
+
+  /// Note over the Settings live preview while a Collections Row Options setting has focus and there are no collections to show, so Home shows no Collections row
+  ///
+  /// In en, this message translates to:
+  /// **'There are no collections to show, so Home leaves this row out.'**
+  String get settingsPreviewCollectionsEmpty;
+
+  /// Note over the Settings live preview while the Show Individual Episodes setting in Row Options has focus, explaining that it doesn't change the Collections row the preview shows
+  ///
+  /// In en, this message translates to:
+  /// **'This only changes rows for a single collection added in Rows. The Collections row looks the same.'**
+  String get settingsPreviewShowEpisodesNote;
+
+  /// Tag on the option that is saved while another option is being tried in the Settings live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get settingsPreviewSaved;
+
+  /// Title of the search results row with library titles the server's natural-language search matched to a vague query
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Search'**
+  String get smartSearch;
+
+  /// Title of the search results row with titles not in the library that the server's natural-language search found, which open in Seerr
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Search on {seerr}'**
+  String smartSearchOnSeerr(String seerr);
+
+  /// Name of the screen of upcoming episodes and movies from Sonarr and Radarr, on the navigation bar and as the screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// Settings toggle that adds the Calendar button to the navigation bar
+  ///
+  /// In en, this message translates to:
+  /// **'Show Calendar Button'**
+  String get showCalendarButton;
+
+  /// Subtitle of the Show Calendar Button setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show the calendar of upcoming episodes and movies in the navigation bar'**
+  String get showCalendarButtonSubtitle;
+
+  /// Button on the calendar that opens the month grid
+  ///
+  /// In en, this message translates to:
+  /// **'Full calendar'**
+  String get calendarFullCalendar;
+
+  /// Calendar tab listing episodes and movies that haven't aired yet
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get calendarUpcoming;
+
+  /// Calendar tab listing episodes and movies from the last few days
+  ///
+  /// In en, this message translates to:
+  /// **'Recently aired'**
+  String get calendarRecentlyAired;
+
+  /// Button that asks for a notification when an episode or movie lands in the library
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get calendarRemindMe;
+
+  /// Button label once a reminder is set. Pressing it again removes the reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set'**
+  String get calendarReminderSet;
+
+  /// Message when setting or removing a calendar reminder fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the reminder'**
+  String get calendarReminderFailed;
+
+  /// Calendar row of recent episodes and movies that are already in the library
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to watch'**
+  String get calendarReadyToWatch;
+
+  /// Calendar row of episodes and movies airing in the next seven days
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up this week'**
+  String get calendarComingUpThisWeek;
+
+  /// Calendar message when no episodes or movies are scheduled
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing coming up'**
+  String get calendarNothingUpcoming;
+
+  /// Calendar message when nothing aired in the last few days
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing aired recently'**
+  String get calendarNothingRecent;
+
+  /// Calendar message under a day with no episodes or movies
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this day'**
+  String get calendarEmptyDay;
+
+  /// Label over the countdown to the next episode or movie
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in'**
+  String get calendarStartsIn;
+
+  /// Unit under the days number of the calendar countdown
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get calendarUnitDays;
+
+  /// Unit under the hours number of the calendar countdown
+  ///
+  /// In en, this message translates to:
+  /// **'hr'**
+  String get calendarUnitHours;
+
+  /// Unit under the minutes number of the calendar countdown
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get calendarUnitMinutes;
+
+  /// When an episode airs, like Today at 9:00 PM
+  ///
+  /// In en, this message translates to:
+  /// **'{day} at {time}'**
+  String calendarDayAtTime(String day, String time);
+
+  /// Time column of a calendar entry with no time of day, like a movie release
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get calendarAllDay;
+
+  /// Tag on the first episode of a series
+  ///
+  /// In en, this message translates to:
+  /// **'Series premiere'**
+  String get calendarBadgeSeriesPremiere;
+
+  /// Tag on the first episode of a new season
+  ///
+  /// In en, this message translates to:
+  /// **'New season'**
+  String get calendarBadgeSeasonPremiere;
+
+  /// Tag on the last episode of a season
+  ///
+  /// In en, this message translates to:
+  /// **'Finale'**
+  String get calendarBadgeSeasonFinale;
+
+  /// Tag on the last episode before a season's mid-season break
+  ///
+  /// In en, this message translates to:
+  /// **'Midseason finale'**
+  String get calendarBadgeMidseasonFinale;
+
+  /// Tag on the last episode of a series
+  ///
+  /// In en, this message translates to:
+  /// **'Series finale'**
+  String get calendarBadgeSeriesFinale;
+
+  /// Short tag on a month grid day that has a premiere
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get calendarBadgeNew;
+
+  /// Tag on a calendar entry that is already on the server
+  ///
+  /// In en, this message translates to:
+  /// **'In library'**
+  String get calendarStatusInLibrary;
+
+  /// Tag on a calendar entry that Sonarr or Radarr won't download
+  ///
+  /// In en, this message translates to:
+  /// **'Not monitored'**
+  String get calendarNotMonitored;
+
+  /// Button that opens a movie's details page from the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Movie details'**
+  String get calendarMovieDetails;
+
+  /// Calendar message when the server admin keeps the calendar to admins
+  ///
+  /// In en, this message translates to:
+  /// **'The calendar is limited to admins on this server.'**
+  String get calendarProblemAdminsOnly;
+
+  /// Calendar message when the server can't reach Sonarr and Radarr yet
+  ///
+  /// In en, this message translates to:
+  /// **'An admin needs to sign in to Seerr in Moonfin before the calendar can load.'**
+  String get calendarProblemNeedsSeerr;
+
+  /// Calendar message when the server has no Sonarr or Radarr
+  ///
+  /// In en, this message translates to:
+  /// **'No Sonarr or Radarr server is linked yet.'**
+  String get calendarProblemNotConfigured;
+
+  /// Calendar message when loading fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the calendar.'**
+  String get calendarProblemFailed;
+
+  /// Subtitle of the Calendar entry under Integrations in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Style, filters and actions for the calendar'**
+  String get calendarSettingsSubtitle;
+
+  /// Calendar settings section header for how the calendar opens and lays out weeks
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get calendarSettingsView;
+
+  /// Calendar setting that picks what the Calendar button opens
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar style'**
+  String get calendarSettingsStyle;
+
+  /// Description of the Calendar style setting
+  ///
+  /// In en, this message translates to:
+  /// **'What the Calendar button opens. The full month is one button away in both.'**
+  String get calendarSettingsStyleDescription;
+
+  /// Calendar style that lists episodes and movies day by day
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get calendarSettingsStyleAgenda;
+
+  /// Calendar style that counts down to the next episode or movie
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown'**
+  String get calendarSettingsStyleCountdown;
+
+  /// Calendar setting for the first day of the week in the month grid
+  ///
+  /// In en, this message translates to:
+  /// **'Week starts on'**
+  String get calendarSettingsWeekStart;
+
+  /// Calendar settings section header for which episodes and movies the calendar lists
+  ///
+  /// In en, this message translates to:
+  /// **'What shows'**
+  String get calendarSettingsWhatShows;
+
+  /// Calendar setting that limits the calendar to the user's own series. The choices are Everything and My shows
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get calendarSettingsScope;
+
+  /// Description of the calendar Show setting
+  ///
+  /// In en, this message translates to:
+  /// **'My shows keeps the series you favorited or started watching'**
+  String get calendarSettingsScopeDescription;
+
+  /// Calendar Show choice that lists every episode and movie
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get calendarSettingsScopeEverything;
+
+  /// Calendar Show choice that lists only series the user favorited or started watching
+  ///
+  /// In en, this message translates to:
+  /// **'My shows'**
+  String get calendarSettingsScopeMyShows;
+
+  /// Calendar setting that also lists titles Sonarr and Radarr won't download
+  ///
+  /// In en, this message translates to:
+  /// **'Include unmonitored'**
+  String get calendarSettingsUnmonitored;
+
+  /// Subtitle of the Include unmonitored calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'Also list episodes and movies Sonarr and Radarr aren\'t set to download'**
+  String get calendarSettingsUnmonitoredSubtitle;
+
+  /// Calendar setting that lists special episodes, the ones in season 0
+  ///
+  /// In en, this message translates to:
+  /// **'Specials'**
+  String get calendarSettingsSpecials;
+
+  /// Subtitle of the Specials calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'Season 0 episodes, like extras and holiday specials'**
+  String get calendarSettingsSpecialsSubtitle;
+
+  /// Calendar setting that marks premieres and finales on the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Premiere and finale tags'**
+  String get calendarSettingsBadges;
+
+  /// Subtitle of the Premiere and finale tags calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'Mark premieres, finales and new seasons'**
+  String get calendarSettingsBadgesSubtitle;
+
+  /// Calendar setting for what the colors on calendar entries mean. The choices are Type and Status
+  ///
+  /// In en, this message translates to:
+  /// **'Color by'**
+  String get calendarSettingsColorBy;
+
+  /// Description of the Color by calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.'**
+  String get calendarSettingsColorByDescription;
+
+  /// Color by choice that colors episodes and movies differently
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get calendarSettingsColorByType;
+
+  /// Calendar setting for the artwork on the Countdown rows
+  ///
+  /// In en, this message translates to:
+  /// **'Card image'**
+  String get calendarSettingsImageType;
+
+  /// Description of the Card image calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'The artwork on the Countdown rows'**
+  String get calendarSettingsImageTypeDescription;
+
+  /// Calendar setting that hides episode details for shows the user hasn't caught up on
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler safe'**
+  String get calendarSettingsSpoilerSafe;
+
+  /// Subtitle of the Spoiler safe calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'Hide episode titles and stills for shows you\'re behind on'**
+  String get calendarSettingsSpoilerSafeSubtitle;
+
+  /// Calendar settings section header for what buttons and selecting an entry do
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get calendarSettingsActions;
+
+  /// Calendar setting for what OK or a tap does on an entry that is in the library
+  ///
+  /// In en, this message translates to:
+  /// **'Selecting an item'**
+  String get calendarSettingsSelectAction;
+
+  /// Description of the Selecting an item calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'What OK or a tap does on something that\'s already in your library'**
+  String get calendarSettingsSelectActionDescription;
+
+  /// Selecting an item choice that opens the details page
+  ///
+  /// In en, this message translates to:
+  /// **'Open details'**
+  String get calendarSettingsSelectDetails;
+
+  /// Selecting an item choice that starts playback when the episode or movie is in the library
+  ///
+  /// In en, this message translates to:
+  /// **'Play when in library'**
+  String get calendarSettingsSelectPlay;
+
+  /// Calendar setting that shows the request button on missing titles
+  ///
+  /// In en, this message translates to:
+  /// **'Request button'**
+  String get calendarSettingsRequestButton;
+
+  /// Subtitle of the Request button calendar setting. Seerr is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Seerr request button on missing movies and seasons'**
+  String get calendarSettingsRequestButtonSubtitle;
+
+  /// Calendar setting that offers the Remind me button
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get calendarSettingsReminders;
+
+  /// Subtitle of the Reminders calendar setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show Remind me, which sends a notification when a title lands in your library'**
+  String get calendarSettingsRemindersSubtitle;
+
+  /// Home Screen setting that ends the upcoming episode and movie rows with a card that opens the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'See All card'**
+  String get calendarRowSeeAll;
+
+  /// Subtitle of the See All card setting
+  ///
+  /// In en, this message translates to:
+  /// **'End the upcoming rows with a card that opens the calendar'**
+  String get calendarRowSeeAllSubtitle;
+
+  /// Playback setting that says when the next episode airs at the end of an episode
+  ///
+  /// In en, this message translates to:
+  /// **'Next air date at the end'**
+  String get showNextAirDate;
+
+  /// Subtitle of the Next air date at the end setting
+  ///
+  /// In en, this message translates to:
+  /// **'When the next episode isn\'t in your library yet, the end of episode card says when it airs'**
+  String get showNextAirDateSubtitle;
+
+  /// Name of the hidden arcade in Settings > About. A product name, keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'After Hours'**
+  String get afterHoursTitle;
+
+  /// Toast when the seventh press on the Version row opens the hidden arcade
+  ///
+  /// In en, this message translates to:
+  /// **'After Hours unlocked'**
+  String get afterHoursUnlocked;
+
+  /// Toast counting down the remote presses on the Version row left before the hidden arcade opens
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more press} other{{count} more presses}}'**
+  String afterHoursPressesLeft(int count);
+
+  /// Toast counting down the taps on the Version row left before the hidden arcade opens
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more tap} other{{count} more taps}}'**
+  String afterHoursTapsLeft(int count);
+
+  /// Button that starts playing a game in the arcade. Play as in playing a game, not playing media
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get afterHoursPlay;
+
+  /// Title of the screen and the card that show the top 3 scores for every arcade game
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboards'**
+  String get afterHoursLeaderboards;
+
+  /// Heading over the three best scores in an arcade game
+  ///
+  /// In en, this message translates to:
+  /// **'Top 3'**
+  String get afterHoursTop3;
+
+  /// Note saying the arcade scores shown come from the named server
+  ///
+  /// In en, this message translates to:
+  /// **'Scores from {server}'**
+  String afterHoursScoresFrom(String server);
+
+  /// Note saying the arcade scores shown are the ones kept on this device, because the server has none
+  ///
+  /// In en, this message translates to:
+  /// **'Scores on this device'**
+  String get afterHoursScoresOnDevice;
+
+  /// Shown when a run in an arcade game ends
+  ///
+  /// In en, this message translates to:
+  /// **'Game over'**
+  String get afterHoursGameOver;
+
+  /// Shown when a finished arcade run places in the top 3, with its place
+  ///
+  /// In en, this message translates to:
+  /// **'New #{rank} on the board'**
+  String afterHoursNewRank(int rank);
+
+  /// Button that starts a new run of the same arcade game
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get afterHoursPlayAgain;
+
+  /// Button that leaves a finished game for the arcade menu
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the arcade'**
+  String get afterHoursBackToArcade;
+
+  /// Short button on a phone that leaves a finished game for the arcade menu
+  ///
+  /// In en, this message translates to:
+  /// **'Arcade'**
+  String get afterHoursArcade;
+
+  /// Note under the Play button on a phone: the screen rotates to landscape during the game
+  ///
+  /// In en, this message translates to:
+  /// **'Turns to landscape while you play'**
+  String get afterHoursLandscapeNote;
+
+  /// Label before the touchscreen controls of an arcade game
+  ///
+  /// In en, this message translates to:
+  /// **'Touch'**
+  String get afterHoursTouch;
+
+  /// Short tag on the leaderboard row the player just set. Keep it very short
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get afterHoursNewTag;
+
+  /// Shown in place of a leaderboard nobody has played yet
+  ///
+  /// In en, this message translates to:
+  /// **'No scores yet'**
+  String get afterHoursNoScores;
+
+  /// Flashes in the Case Stack arcade game when a case lands exactly on the one below
+  ///
+  /// In en, this message translates to:
+  /// **'PERFECT'**
+  String get afterHoursPerfect;
+
+  /// Flashes in the Case Stack arcade game on every third perfect landing in a row, which widens the stack. A box set of discs
+  ///
+  /// In en, this message translates to:
+  /// **'BOX SET'**
+  String get afterHoursBoxSet;
+
+  /// Name of an After Hours arcade game, the easter egg in Settings > About. A pun on video buffering
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer Run'**
+  String get afterHoursBufferRun;
+
+  /// Kind of game Buffer Run is
+  ///
+  /// In en, this message translates to:
+  /// **'Endless runner with a gravity flip'**
+  String get afterHoursBufferRunGenre;
+
+  /// Two sentence description of the Buffer Run arcade game. The runner is the running figure of the app's loading animation
+  ///
+  /// In en, this message translates to:
+  /// **'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.'**
+  String get afterHoursBufferRunPitch;
+
+  /// Remote controls of the Buffer Run arcade game. Flip means turning gravity over onto the ceiling. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.'**
+  String get afterHoursBufferRunRemote;
+
+  /// Touchscreen controls of the Buffer Run arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.'**
+  String get afterHoursBufferRunTouch;
+
+  /// Name of an After Hours arcade game, the easter egg in Settings > About. Named after the playback control
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Forward'**
+  String get afterHoursFastForward;
+
+  /// Kind of game Fast Forward is
+  ///
+  /// In en, this message translates to:
+  /// **'Three-lane runner'**
+  String get afterHoursFastForwardGenre;
+
+  /// Two sentence description of the Fast Forward arcade game, set in a cinema lobby
+  ///
+  /// In en, this message translates to:
+  /// **'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.'**
+  String get afterHoursFastForwardPitch;
+
+  /// Remote controls of the Fast Forward arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Up and Down change lanes. OK jumps.'**
+  String get afterHoursFastForwardRemote;
+
+  /// Touchscreen controls of the Fast Forward arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe up or down to change lanes. Tap to jump.'**
+  String get afterHoursFastForwardTouch;
+
+  /// Name of an After Hours arcade game, the easter egg in Settings > About, where you steer an HDMI cable
+  ///
+  /// In en, this message translates to:
+  /// **'Cable Crawl'**
+  String get afterHoursCableCrawl;
+
+  /// Kind of game Cable Crawl is, a snake-like game on a grid
+  ///
+  /// In en, this message translates to:
+  /// **'Grid crawler'**
+  String get afterHoursCableCrawlGenre;
+
+  /// Two sentence description of the Cable Crawl arcade game. A bar is one bar of signal strength
+  ///
+  /// In en, this message translates to:
+  /// **'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.'**
+  String get afterHoursCableCrawlPitch;
+
+  /// Remote controls of the Cable Crawl arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Arrows turn. The cable never stops.'**
+  String get afterHoursCableCrawlRemote;
+
+  /// Touchscreen controls of the Cable Crawl arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to turn.'**
+  String get afterHoursCableCrawlTouch;
+
+  /// Name of an After Hours arcade game, the easter egg in Settings > About, where you stack Blu-ray cases
+  ///
+  /// In en, this message translates to:
+  /// **'Case Stack'**
+  String get afterHoursCaseStack;
+
+  /// Kind of game Case Stack is
+  ///
+  /// In en, this message translates to:
+  /// **'One-button stacker'**
+  String get afterHoursCaseStackGenre;
+
+  /// Two sentence description of the Case Stack arcade game
+  ///
+  /// In en, this message translates to:
+  /// **'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.'**
+  String get afterHoursCaseStackPitch;
+
+  /// Remote controls of the Case Stack arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'OK drops the case.'**
+  String get afterHoursCaseStackRemote;
+
+  /// Touchscreen controls of the Case Stack arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Tap anywhere to drop.'**
+  String get afterHoursCaseStackTouch;
+
+  /// Name of an After Hours arcade game, the easter egg in Settings > About, where you clear video compression artifacts
+  ///
+  /// In en, this message translates to:
+  /// **'Pixel Purge'**
+  String get afterHoursPixelPurge;
+
+  /// Kind of game Pixel Purge is, a brick breaker with a paddle
+  ///
+  /// In en, this message translates to:
+  /// **'Paddle breaker'**
+  String get afterHoursPixelPurgeGenre;
+
+  /// Two sentence description of the Pixel Purge arcade game. The ball is a play button and the paddle is the seek bar
+  ///
+  /// In en, this message translates to:
+  /// **'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.'**
+  String get afterHoursPixelPurgePitch;
+
+  /// Remote controls of the Pixel Purge arcade game. The scrubber is the seek bar used as the paddle. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Left and Right slide the scrubber. The ball launches on its own.'**
+  String get afterHoursPixelPurgeRemote;
+
+  /// Touchscreen controls of the Pixel Purge arcade game. Keep under about 90 characters, it also shows as one line on the How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to slide the scrubber.'**
+  String get afterHoursPixelPurgeTouch;
+
+  /// Title of the card that explains an arcade game's controls, enemies, obstacles and powerups, and the button that opens it
+  ///
+  /// In en, this message translates to:
+  /// **'How to play'**
+  String get afterHoursHowToPlay;
+
+  /// Button on the How to play card that starts the game. Start as in begin playing
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get afterHoursStart;
+
+  /// Button on the How to play card opened from the pause menu, which returns to the paused game
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the game'**
+  String get afterHoursBackToGame;
+
+  /// Heading over the enemies on an arcade game's How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Enemies'**
+  String get afterHoursEnemies;
+
+  /// Heading over the obstacles on an arcade game's How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Obstacles'**
+  String get afterHoursObstacles;
+
+  /// Heading over the powerups on an arcade game's How to play card
+  ///
+  /// In en, this message translates to:
+  /// **'Powerups'**
+  String get afterHoursPowerups;
+
+  /// What a shield powerup does in an arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'A shield that takes one hit.'**
+  String get afterHoursCastShieldLine;
+
+  /// What a collectible is worth in an arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'25 points a piece.'**
+  String get afterHoursCastPointsLine;
+
+  /// Name of an enemy in the Buffer Run arcade game, shown on its How to play card. A bat named after video lag. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Lag Bat'**
+  String get afterHoursCastLagBat;
+
+  /// What the Lag Bat does in the Buffer Run arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Swoops in at head height. Slide under it.'**
+  String get afterHoursCastLagBatLine;
+
+  /// Name of an enemy in the Buffer Run arcade game, shown on its How to play card. A gremlin made of TV static. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Static Gremlin'**
+  String get afterHoursCastGremlin;
+
+  /// What the Static Gremlin does in the Buffer Run arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Hops along the floor or the ceiling toward you. Jump it.'**
+  String get afterHoursCastGremlinLine;
+
+  /// Name of an obstacle in the Buffer Run arcade game, shown on its How to play card. A coiled cable on the floor. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Cable Coil'**
+  String get afterHoursCastCable;
+
+  /// What the Cable Coil does in the Buffer Run arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Low on the floor or the ceiling. Jump it.'**
+  String get afterHoursCastCableLine;
+
+  /// Name of an obstacle in the Buffer Run arcade game, shown on its How to play card. A sign showing a buffering spinner. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Buffering Banner'**
+  String get afterHoursCastBanner;
+
+  /// What the Buffering Banner does in the Buffer Run arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Slide under the sign. Its pole is a wall on the other side.'**
+  String get afterHoursCastBannerLine;
+
+  /// Name of a powerup in the Buffer Run arcade game, shown on its How to play card, named after the Skip Intro button. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Skip Intro'**
+  String get afterHoursCastSkipIntro;
+
+  /// What the Skip Intro powerup does in the Buffer Run arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Three seconds of dash that smashes anything.'**
+  String get afterHoursCastSkipIntroLine;
+
+  /// Name of a collectible in the Buffer Run arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Popcorn'**
+  String get afterHoursCastPopcorn;
+
+  /// Name of an enemy in the Fast Forward arcade game, shown on its How to play card. A film reel rolling loose. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Loose Reel'**
+  String get afterHoursCastRollingReel;
+
+  /// What the Loose Reel does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Rolls down your lane faster than you run. Jump it.'**
+  String get afterHoursCastRollingReelLine;
+
+  /// Name of an enemy in the Fast Forward arcade game, shown on its How to play card. A cinema usher. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Usher'**
+  String get afterHoursCastUsher;
+
+  /// What the Usher does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Walks toward you and changes lanes once.'**
+  String get afterHoursCastUsherLine;
+
+  /// Name of an obstacle in the Fast Forward arcade game, shown on its How to play card. The rope barrier at a cinema. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Velvet Rope'**
+  String get afterHoursCastVelvetRope;
+
+  /// What the Velvet Rope does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Low. Jump it or change lanes.'**
+  String get afterHoursCastVelvetRopeLine;
+
+  /// Name of an obstacle in the Fast Forward arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Popcorn Cart'**
+  String get afterHoursCastPopcornCart;
+
+  /// What the Popcorn Cart does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Too tall to jump. Change lanes.'**
+  String get afterHoursCastPopcornCartLine;
+
+  /// Name of a powerup in the Fast Forward arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Front Row Pass'**
+  String get afterHoursCastFrontRowPass;
+
+  /// Name of a powerup in the Fast Forward arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Magnet'**
+  String get afterHoursCastMagnet;
+
+  /// What the Magnet does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Pulls in tickets from every lane for eight seconds.'**
+  String get afterHoursCastMagnetLine;
+
+  /// Name of a collectible cinema ticket in the Fast Forward arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket'**
+  String get afterHoursCastTicket;
+
+  /// Name of an enemy in the Cable Crawl arcade game, shown on its How to play card. A bug causing signal interference. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Interference Bug'**
+  String get afterHoursCastBug;
+
+  /// What the Interference Bug does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Wanders at random.'**
+  String get afterHoursCastBugLine;
+
+  /// Name of an enemy in the Cable Crawl arcade game, shown on its How to play card. A tangle of cable. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Tangle'**
+  String get afterHoursCastTangle;
+
+  /// What the Tangle does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Slowly chases your plug.'**
+  String get afterHoursCastTangleLine;
+
+  /// Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A cell of TV static. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Static'**
+  String get afterHoursCastStatic;
+
+  /// What the Static block does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'A dead cell. One appears every third signal.'**
+  String get afterHoursCastStaticLine;
+
+  /// Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A power supply brick. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Power Brick'**
+  String get afterHoursCastBrick;
+
+  /// What the Power Brick does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'A 2 by 2 block every fifth signal.'**
+  String get afterHoursCastBrickLine;
+
+  /// Name of a powerup in the Cable Crawl arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Ghost'**
+  String get afterHoursCastGhost;
+
+  /// What the Ghost powerup does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Five seconds of passing through everything but the edge.'**
+  String get afterHoursCastGhostLine;
+
+  /// Name of a powerup in the Cable Crawl arcade game, shown on its How to play card. A cut with scissors. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Snip'**
+  String get afterHoursCastSnip;
+
+  /// What the Snip powerup does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Cuts the cable in half for bonus points.'**
+  String get afterHoursCastSnipLine;
+
+  /// Name of the pickup in the Cable Crawl arcade game, bars of signal strength, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Signal'**
+  String get afterHoursCastSignal;
+
+  /// What the Signal pickup does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Points, and two more segments.'**
+  String get afterHoursCastSignalLine;
+
+  /// Name of an enemy in the Case Stack arcade game, shown on its How to play card. A cat on the shelf. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf Cat'**
+  String get afterHoursCastShelfCat;
+
+  /// What the Shelf Cat does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Bats a case as it comes in, so that one slides faster.'**
+  String get afterHoursCastShelfCatLine;
+
+  /// Name of an obstacle in the Case Stack arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Blu-ray Case'**
+  String get afterHoursCastBluCase;
+
+  /// What the Blu-ray Case does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'A title from your library. The overhang gets trimmed off.'**
+  String get afterHoursCastBluCaseLine;
+
+  /// Name of an obstacle in the Case Stack arcade game, shown on its How to play card. A metal disc case. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Steelbook'**
+  String get afterHoursCastSteelbook;
+
+  /// What the Steelbook does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Every tenth case. Slides much faster.'**
+  String get afterHoursCastSteelbookLine;
+
+  /// Name of a powerup in the Case Stack arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect Drop'**
+  String get afterHoursCastPerfect;
+
+  /// What the Perfect Drop does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Land it dead on and the stack grows a little wider.'**
+  String get afterHoursCastPerfectLine;
+
+  /// Name of a powerup in the Case Stack arcade game, shown on its How to play card. A box set of discs. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Box Set'**
+  String get afterHoursCastBoxSet;
+
+  /// What the Box Set does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Three perfect drops in a row grow it a lot wider.'**
+  String get afterHoursCastBoxSetLine;
+
+  /// Name of an enemy in the Pixel Purge arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Dead Pixel'**
+  String get afterHoursCastDeadPixel;
+
+  /// What the Dead Pixel does in the Pixel Purge arcade game, one line on its How to play card. The scrubber is the seek bar used as the paddle. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Falls from cleared blocks. Catching it shrinks the scrubber.'**
+  String get afterHoursCastDeadPixelLine;
+
+  /// Name of an obstacle in the Pixel Purge arcade game, shown on its How to play card. A blocky video compression artifact. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Macroblock'**
+  String get afterHoursCastMacroblock;
+
+  /// What the Macroblock does in the Pixel Purge arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'One hit clears it.'**
+  String get afterHoursCastMacroblockLine;
+
+  /// Name of an obstacle in the Pixel Purge arcade game, shown on its How to play card. A video keyframe. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Keyframe'**
+  String get afterHoursCastKeyframe;
+
+  /// What the Keyframe does in the Pixel Purge arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Takes three hits and drops a powerup.'**
+  String get afterHoursCastKeyframeLine;
+
+  /// What the HDR powerup does in the Pixel Purge arcade game, one line on its How to play card. The scrubber is the seek bar used as the paddle. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'A scrubber twice as wide for eight seconds.'**
+  String get afterHoursCastHdrLine;
+
+  /// Name of a powerup in the Pixel Purge arcade game, shown on its How to play card. A safety net named after video buffering. Keep it short, it shows as a heading in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer'**
+  String get afterHoursCastBufferNet;
+
+  /// What the Buffer powerup does in the Pixel Purge arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column
+  ///
+  /// In en, this message translates to:
+  /// **'A net under the scrubber that saves one miss.'**
+  String get afterHoursCastBufferNetLine;
+
+  /// Short touchscreen controls of the Buffer Run arcade game on its How to play card. Flip means turning gravity over onto the ceiling. Keep under about 90 characters, it shows as one line
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.'**
+  String get afterHoursBufferRunCardTouch;
+
+  /// Short remote controls of the Pixel Purge arcade game on its How to play card. The scrubber is the seek bar used as the paddle. Keep under about 90 characters, it shows as one line
+  ///
+  /// In en, this message translates to:
+  /// **'Left and Right slide the scrubber.'**
+  String get afterHoursPixelPurgeCardRemote;
+
+  /// Toggle in General settings on Android mobile to show a system media notification when another device on the same account is playing
+  ///
+  /// In en, this message translates to:
+  /// **'Remote playback notification'**
+  String get remoteMediaNotificationTitle;
+
+  /// Subtitle for the remote playback notification toggle in General settings on Android mobile
+  ///
+  /// In en, this message translates to:
+  /// **'Show system media controls when watching on another device'**
+  String get remoteMediaNotificationSubtitle;
+
+  /// Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name
+  ///
+  /// In en, this message translates to:
+  /// **'Watching on Moonfin'**
+  String get remoteActivityWatching;
+
+  /// Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name
+  ///
+  /// In en, this message translates to:
+  /// **'Listening on Moonfin'**
+  String get remoteActivityListening;
+
+  /// Apple TV video playback setting label for when clicks and swipes on the Siri Remote clickpad may jump through the video
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Clickpad Seeking'**
+  String get clickpadSeeking;
+
+  /// Subtitle of the Apple TV clickpad seeking setting. Explains that when seeking isn't allowed, a click or swipe only shows the player controls
+  ///
+  /// In en, this message translates to:
+  /// **'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.'**
+  String get clickpadSeekingDescription;
+
+  /// Option of the Apple TV clickpad seeking setting: the remote seeks only while the player controls are on screen
+  ///
+  /// In en, this message translates to:
+  /// **'When controls are showing'**
+  String get clickpadSeekingControlsVisible;
+
+  /// Option of the Apple TV clickpad seeking setting: the remote seeks only while playback is paused and the controls are on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Only while paused'**
+  String get clickpadSeekingPausedOnly;
+
+  /// Settings title for choosing how the top navigation bar looks
+  ///
+  /// In en, this message translates to:
+  /// **'Top Bar Style'**
+  String get topNavbarStyle;
+
+  /// Top bar style: the standard centered pill of icon buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get topNavbarStyleClassic;
+
+  /// Top bar style: text tabs with an underline and no container
+  ///
+  /// In en, this message translates to:
+  /// **'Tabline'**
+  String get topNavbarStyleTabline;
+
+  /// Top bar style: a solid bar whose tabs open a panel of shortcuts and artwork
+  ///
+  /// In en, this message translates to:
+  /// **'Atlas'**
+  String get topNavbarStyleAtlas;
+
+  /// Hint under the Classic top bar style option
+  ///
+  /// In en, this message translates to:
+  /// **'The standard bar'**
+  String get topNavbarStyleClassicHint;
+
+  /// Hint under the Tabline top bar style option
+  ///
+  /// In en, this message translates to:
+  /// **'Text tabs with an underline, no pill'**
+  String get topNavbarStyleTablineHint;
+
+  /// Hint under the Atlas top bar style option
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs open a panel with shortcuts and artwork'**
+  String get topNavbarStyleAtlasHint;
+
+  /// Settings title for choosing how the left sidebar looks
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar Style'**
+  String get sidebarStyle;
+
+  /// Sidebar style: the standard rail that grows into a labeled list
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get sidebarStyleClassic;
+
+  /// Sidebar style: a wheel of destinations that turns through a fixed focus window
+  ///
+  /// In en, this message translates to:
+  /// **'Reel'**
+  String get sidebarStyleReel;
+
+  /// Sidebar style: a panel of tiles with each library shown by its artwork
+  ///
+  /// In en, this message translates to:
+  /// **'Mosaic'**
+  String get sidebarStyleMosaic;
+
+  /// Hint under the Classic sidebar style option
+  ///
+  /// In en, this message translates to:
+  /// **'The standard sidebar'**
+  String get sidebarStyleClassicHint;
+
+  /// Hint under the Reel sidebar style option
+  ///
+  /// In en, this message translates to:
+  /// **'A wheel that turns through the destinations'**
+  String get sidebarStyleReelHint;
+
+  /// Hint under the Mosaic sidebar style option
+  ///
+  /// In en, this message translates to:
+  /// **'A panel of tiles with library artwork'**
+  String get sidebarStyleMosaicHint;
+
+  /// Heading over the items to resume in one library, shown in the Atlas top bar panel
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in {section}'**
+  String navContinueIn(String section);
+
+  /// Caption on the Home tile of the Mosaic sidebar naming what the home screen features
+  ///
+  /// In en, this message translates to:
+  /// **'Featured: {title}'**
+  String navFeatured(String title);
+
+  /// Accessibility label of the button that opens the Reel or Mosaic sidebar
+  ///
+  /// In en, this message translates to:
+  /// **'Open menu'**
+  String get navOpenMenu;
+
+  /// Hint at the bottom of the Reel sidebar on phones
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to turn it, tap the middle to go'**
+  String get navReelSwipeHint;
+
+  /// Title of a row a Silo server offers for Home. {genres}: one or more genre names joined by the server, not translated
+  ///
+  /// In en, this message translates to:
+  /// **'Because you enjoy {genres}'**
+  String siloSectionBecauseYouEnjoy(String genres);
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Because You Watched'**
+  String get siloSectionBecauseYouWatched;
+
+  /// Title of a row a Silo server offers for Home. {title}: the title of a movie or show the profile watched
+  ///
+  /// In en, this message translates to:
+  /// **'Because You Watched {title}'**
+  String siloSectionBecauseYouWatchedTitle(String title);
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'For You'**
+  String get siloSectionForYou;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden Gems'**
+  String get siloSectionHiddenGems;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Highly Rated in Your Library'**
+  String get siloSectionHighlyRatedInLibrary;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Next in Your Series'**
+  String get siloSectionNextInYourSeries;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Picked from your history'**
+  String get siloSectionPickedFromYourHistory;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Popular on This Server'**
+  String get siloSectionPopularOnServer;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles Like You Enjoyed'**
+  String get siloSectionProfilesLikeYouEnjoyed;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Random Picks'**
+  String get siloSectionRandomPicks;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added Audiobooks'**
+  String get siloSectionRecentlyAddedAudiobooks;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added Ebooks'**
+  String get siloSectionRecentlyAddedEbooks;
+
+  /// Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added in {library}'**
+  String siloSectionRecentlyAddedIn(String library);
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added Manga'**
+  String get siloSectionRecentlyAddedManga;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added Movies'**
+  String get siloSectionRecentlyAddedMovies;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added TV'**
+  String get siloSectionRecentlyAddedTv;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Released Audiobooks'**
+  String get siloSectionRecentlyReleasedAudiobooks;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Released Ebooks'**
+  String get siloSectionRecentlyReleasedEbooks;
+
+  /// Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Released Episodes in {library}'**
+  String siloSectionRecentlyReleasedEpisodesIn(String library);
+
+  /// Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Released in {library}'**
+  String siloSectionRecentlyReleasedIn(String library);
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Released Manga'**
+  String get siloSectionRecentlyReleasedManga;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Released Movies'**
+  String get siloSectionRecentlyReleasedMovies;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for You'**
+  String get siloSectionRecommendedForYou;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Returning Shows'**
+  String get siloSectionReturningShows;
+
+  /// Title of a seasonal row on a Silo server's Home (christmas)
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas Classics'**
+  String get siloSectionSeasonalChristmasClassics;
+
+  /// Title of a seasonal row on a Silo server's Home (christmas)
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas Comedies'**
+  String get siloSectionSeasonalChristmasComedies;
+
+  /// Title of a seasonal row on a Silo server's Home (christmas)
+  ///
+  /// In en, this message translates to:
+  /// **'Family Christmas'**
+  String get siloSectionSeasonalChristmasFamily;
+
+  /// Title of a seasonal row on a Silo server's Home (christmas)
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas Favorites'**
+  String get siloSectionSeasonalChristmasFavorites;
+
+  /// Title of a seasonal row on a Silo server's Home (christmas)
+  ///
+  /// In en, this message translates to:
+  /// **'Hallmark Christmas'**
+  String get siloSectionSeasonalChristmasHallmark;
+
+  /// Title of a seasonal row on a Silo server's Home (christmas)
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas Rom-Coms'**
+  String get siloSectionSeasonalChristmasRomcoms;
+
+  /// Title of a seasonal row on a Silo server's Home (easter)
+  ///
+  /// In en, this message translates to:
+  /// **'Easter Stories'**
+  String get siloSectionSeasonalEasterFaith;
+
+  /// Title of a seasonal row on a Silo server's Home (easter)
+  ///
+  /// In en, this message translates to:
+  /// **'Easter Movies'**
+  String get siloSectionSeasonalEasterFamily;
+
+  /// Title of a seasonal row on a Silo server's Home (familyMovieNight)
+  ///
+  /// In en, this message translates to:
+  /// **'Family Favorites'**
+  String get siloSectionSeasonalFamilyMovieNightFavorites;
+
+  /// Title of a seasonal row on a Silo server's Home (familyMovieNight)
+  ///
+  /// In en, this message translates to:
+  /// **'Family Movie Night'**
+  String get siloSectionSeasonalFamilyMovieNight;
+
+  /// Title of a seasonal row on a Silo server's Home (halloween)
+  ///
+  /// In en, this message translates to:
+  /// **'Animated Halloween'**
+  String get siloSectionSeasonalHalloweenAnimated;
+
+  /// Title of a seasonal row on a Silo server's Home (halloween)
+  ///
+  /// In en, this message translates to:
+  /// **'Family Halloween'**
+  String get siloSectionSeasonalHalloweenFamily;
+
+  /// Title of a seasonal row on a Silo server's Home (halloween)
+  ///
+  /// In en, this message translates to:
+  /// **'Halloween Favorites'**
+  String get siloSectionSeasonalHalloweenFavorites;
+
+  /// Title of a seasonal row on a Silo server's Home (halloween)
+  ///
+  /// In en, this message translates to:
+  /// **'Halloween Horror'**
+  String get siloSectionSeasonalHalloweenHorror;
+
+  /// Title of a seasonal row on a Silo server's Home (halloween)
+  ///
+  /// In en, this message translates to:
+  /// **'Halloween TV'**
+  String get siloSectionSeasonalHalloweenTv;
+
+  /// Title of a seasonal row on a Silo server's Home (newYear)
+  ///
+  /// In en, this message translates to:
+  /// **'New Year\'s Movies'**
+  String get siloSectionSeasonalNewYearFavorites;
+
+  /// Title of a seasonal row on a Silo server's Home (saturdayMorning)
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday Morning Cartoons'**
+  String get siloSectionSeasonalSaturdayMorningCartoons;
+
+  /// Title of a seasonal row on a Silo server's Home (saturdayMorning)
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday Morning Favorites'**
+  String get siloSectionSeasonalSaturdayMorningModern;
+
+  /// Title of a seasonal row on a Silo server's Home (saturdayMorning)
+  ///
+  /// In en, this message translates to:
+  /// **'90s Saturday Mornings'**
+  String get siloSectionSeasonalSaturdayMorningNineties;
+
+  /// Title of a seasonal row on a Silo server's Home (stPatricks)
+  ///
+  /// In en, this message translates to:
+  /// **'Irish Film'**
+  String get siloSectionSeasonalStPatricksIrishFilm;
+
+  /// Title of a seasonal row on a Silo server's Home (stPatricks)
+  ///
+  /// In en, this message translates to:
+  /// **'Irish TV'**
+  String get siloSectionSeasonalStPatricksIrishTv;
+
+  /// Title of a seasonal row on a Silo server's Home (summer)
+  ///
+  /// In en, this message translates to:
+  /// **'Summer Blockbusters'**
+  String get siloSectionSeasonalSummerBlockbusters;
+
+  /// Title of a seasonal row on a Silo server's Home (summer)
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Summer Movies'**
+  String get siloSectionSeasonalSummerClassicSummer;
+
+  /// Title of a seasonal row on a Silo server's Home (summer)
+  ///
+  /// In en, this message translates to:
+  /// **'Summer Nostalgia'**
+  String get siloSectionSeasonalSummerNostalgia;
+
+  /// Title of a seasonal row on a Silo server's Home (thanksgiving)
+  ///
+  /// In en, this message translates to:
+  /// **'Thanksgiving Movies'**
+  String get siloSectionSeasonalThanksgivingFavorites;
+
+  /// Title of a seasonal row on a Silo server's Home (thanksgiving)
+  ///
+  /// In en, this message translates to:
+  /// **'Feel-Good Favorites'**
+  String get siloSectionSeasonalThanksgivingFeelGood;
+
+  /// Title of a seasonal row on a Silo server's Home (valentines)
+  ///
+  /// In en, this message translates to:
+  /// **'Valentine\'s Favorites'**
+  String get siloSectionSeasonalValentinesFavorites;
+
+  /// Title of a seasonal row on a Silo server's Home (valentines)
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Love Stories'**
+  String get siloSectionSeasonalValentinesLoveStories;
+
+  /// Title of a seasonal row on a Silo server's Home (valentines)
+  ///
+  /// In en, this message translates to:
+  /// **'Romantic Dramas'**
+  String get siloSectionSeasonalValentinesRomanticDramas;
+
+  /// Title of a seasonal row on a Silo server's Home (valentines)
+  ///
+  /// In en, this message translates to:
+  /// **'Valentine\'s Rom-Coms'**
+  String get siloSectionSeasonalValentinesRomcoms;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal Picks'**
+  String get siloSectionSeasonalPicks;
+
+  /// Title of a row a Silo server offers for Home. {genre}: a genre name as the server sends it, not translated
+  ///
+  /// In en, this message translates to:
+  /// **'Top {genre}'**
+  String siloSectionTopGenre(String genre);
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Top Picks Today'**
+  String get siloSectionTopPicksToday;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Top Rated'**
+  String get siloSectionTopRated;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Top Rated Movies'**
+  String get siloSectionTopRatedMovies;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Top Rated TV'**
+  String get siloSectionTopRatedTv;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Trending on Server'**
+  String get siloSectionTrendingOnServer;
+
+  /// Title of a row a Silo server offers for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Trending This Week'**
+  String get siloSectionTrendingThisWeek;
+
+  /// Live TV recordings scope toggle: only recordings the signed-in user asked for
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get recordingsScopeMine;
+
+  /// Live TV recordings scope toggle: every recording on the server
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get recordingsScopeEveryone;
+
+  /// Title of the list of recordings the signed-in user scheduled
+  ///
+  /// In en, this message translates to:
+  /// **'My Recordings'**
+  String get myRecordings;
+
+  /// Empty state of My Recordings
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings you schedule will show up here.'**
+  String get myRecordingsEmpty;
+
+  /// Action: join a recording another user already scheduled
+  ///
+  /// In en, this message translates to:
+  /// **'Add to My Recordings'**
+  String get addToMyRecordings;
+
+  /// Confirmation after the user adds a recording, or one being scheduled, to their own recordings
+  ///
+  /// In en, this message translates to:
+  /// **'Added to My Recordings'**
+  String get addedToMyRecordings;
+
+  /// Action: join a series recording another user already scheduled
+  ///
+  /// In en, this message translates to:
+  /// **'Add Series to My Recordings'**
+  String get addSeriesToMyRecordings;
+
+  /// Names the other users who are recording this (one other user)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is recording this'**
+  String ownerRecordingOne(String name);
+
+  /// Names the other users who are recording this (two other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are recording this'**
+  String ownerRecordingTwo(String first, String second);
+
+  /// Names the other users who are recording this (three or more other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} other users are recording this}}'**
+  String ownerRecordingMany(int count);
+
+  /// Names the other users also waiting for this incomplete recording (one other user)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is also waiting for this'**
+  String ownerWaitingOne(String name);
+
+  /// Names the other users also waiting for this incomplete recording (two other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are also waiting for this'**
+  String ownerWaitingTwo(String first, String second);
+
+  /// Names the other users also waiting for this incomplete recording (three or more other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} other users are also waiting for this}}'**
+  String ownerWaitingMany(int count);
+
+  /// Warning before cancelling a shared recording (one other user)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} also has this in My Recordings. Cancelling stops it for everyone.'**
+  String sharedCancelOne(String name);
+
+  /// Warning before cancelling a shared recording (two other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} also have this in My Recordings. Cancelling stops it for everyone.'**
+  String sharedCancelTwo(String first, String second);
+
+  /// Warning before cancelling a shared recording (three or more other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} other users also have this in My Recordings. Cancelling stops it for everyone.}}'**
+  String sharedCancelMany(int count);
+
+  /// Warning before deleting a shared recording (one other user)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} also has this in My Recordings. Deleting removes it for everyone.'**
+  String sharedDeleteOne(String name);
+
+  /// Warning before deleting a shared recording (two other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} also have this in My Recordings. Deleting removes it for everyone.'**
+  String sharedDeleteTwo(String first, String second);
+
+  /// Warning before deleting a shared recording (three or more other users)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} other users also have this in My Recordings. Deleting removes it for everyone.}}'**
+  String sharedDeleteMany(int count);
+
+  /// Button: do not cancel or delete the shared recording
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get sharedKeep;
+
+  /// Button: cancel a shared recording for all users
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel for Everyone'**
+  String get sharedCancelForEveryone;
+
+  /// Button: delete a shared recording for all users
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for Everyone'**
+  String get sharedDeleteForEveryone;
+
+  /// Warning before changing a series recording other users share
+  ///
+  /// In en, this message translates to:
+  /// **'Other users also record this series. Changes apply to everyone.'**
+  String get sharedSeriesChange;
+
+  /// Button: leave the shared series recording unchanged
+  ///
+  /// In en, this message translates to:
+  /// **'Keep As Is'**
+  String get sharedKeepAsIs;
+
+  /// Button: change a shared series recording for all users
+  ///
+  /// In en, this message translates to:
+  /// **'Change for Everyone'**
+  String get sharedChangeForEveryone;
+
+  /// Settings label for choosing how an item's original title is displayed
+  ///
+  /// In en, this message translates to:
+  /// **'Show Original Title'**
+  String get showOriginalTitle;
+
+  /// Subtitle for the Show Original Title setting on the Details Page settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Display the original title on detail pages when it differs from the localized title'**
+  String get showOriginalTitleDetailsDescription;
+
+  /// Subtitle for the Show Original Title setting on the Libraries settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Display the original title on library items when it differs from the localized title'**
+  String get showOriginalTitleLibraryDescription;
+
+  /// Option label to show only the localized title
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get originalTitleModeOff;
+
+  /// Option label to replace the localized title with the original title
+  ///
+  /// In en, this message translates to:
+  /// **'Show Original Title'**
+  String get originalTitleModeReplace;
+
+  /// Option label to display the original title on a smaller line beneath the localized title
+  ///
+  /// In en, this message translates to:
+  /// **'Show as Sub-Title'**
+  String get originalTitleModeSubtitle;
+
+  /// Option label to append the original title in parentheses after the localized title
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Parentheses'**
+  String get originalTitleModeParentheses;
+
+  /// Comic reader layout showing one page at a time
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get readerLayoutSingle;
+
+  /// Comic reader layout showing two pages side by side, like an open book
+  ///
+  /// In en, this message translates to:
+  /// **'Two-page'**
+  String get readerLayoutTwoPage;
+
+  /// Comic reader layout where pages run down one long strip you scroll, like a webtoon
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get readerLayoutVertical;
+
+  /// Comic reader reading direction where pages turn right to left, as in manga
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left (manga)'**
+  String get readerRightToLeft;
+
+  /// Comic reader reading direction where pages turn left to right
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get readerLeftToRight;
+
+  /// Comic reader button that shows or hides a strip of small page previews
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get readerThumbnails;
+
+  /// Action that saves the selected text of a book as a highlight
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get readerHighlight;
+
+  /// Message shown after the selected text of a book was saved as a highlight
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight saved'**
+  String get readerHighlightSaved;
+
+  /// Message shown while text is selected in a book, next to the Highlight action
+  ///
+  /// In en, this message translates to:
+  /// **'Text selected'**
+  String get readerTextSelected;
+
+  /// Hint in the search field of the PDF reader
+  ///
+  /// In en, this message translates to:
+  /// **'Search in document'**
+  String get readerSearchInDocument;
+
+  /// Book reader button and panel listing chapters, bookmarks and highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get readerContents;
+
+  /// Tab in the book reader contents panel listing the saved highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get readerHighlights;
+
+  /// Shown in the book reader contents panel before any text was highlighted
+  ///
+  /// In en, this message translates to:
+  /// **'No highlights yet'**
+  String get readerNoHighlights;
+
+  /// Tooltip of the book reader button that opens text size, font and page color settings
+  ///
+  /// In en, this message translates to:
+  /// **'Reading settings'**
+  String get readerSettings;
+
+  /// Book reader page color that follows the app light or dark theme
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get readerThemeOriginal;
+
+  /// Book reader page color, a warm sepia like old paper
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get readerThemePaper;
+
+  /// Book reader page color, a soft dark gray
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get readerThemeQuiet;
+
+  /// Book reader page color, a soft warm tone
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get readerThemeCalm;
+
+  /// Book reader page color, black with light text
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get readerThemeNight;
+
+  /// Book reader font choice that uses the device font
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get readerFontSystem;
+
+  /// Book reader font choice for a serif typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get readerFontSerif;
+
+  /// Book reader font choice for a sans serif typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Sans'**
+  String get readerFontSans;
+
+  /// Book reader font choice for a monospaced typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Mono'**
+  String get readerFontMono;
+
+  /// Book reader toggle that lines up text on both the left and right edges
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get readerJustify;
+
+  /// Book reader toggle that makes all text heavier
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get readerBold;
+
+  /// Book reader toggle that scrolls through the book instead of turning pages
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll'**
+  String get readerScroll;
+
+  /// Comic reader button that swaps the page colors, white for black
+  ///
+  /// In en, this message translates to:
+  /// **'Invert colors'**
+  String get readerInvertColors;
+
+  /// Book reader contents panel action that marks the book as finished
+  ///
+  /// In en, this message translates to:
+  /// **'Mark read'**
+  String get readerMarkRead;
+
+  /// Book reader contents panel action that downloads and opens the book again
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get readerReload;
+
+  /// Book reader font choice that keeps the book's own fonts, line spacing and alignment
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get readerFontBook;
+
+  /// Message shown when a web or mail link in a book can't be opened on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this link'**
+  String get readerLinkFailed;
+
+  /// Comic reader button showing the whole page on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Fit page'**
+  String get readerFitPage;
+
+  /// Comic reader button making the page as wide as the screen, scrolling down through it
+  ///
+  /// In en, this message translates to:
+  /// **'Fit width'**
+  String get readerFitWidth;
+
+  /// Comic reader button making the page as tall as the screen, scrolling across it
+  ///
+  /// In en, this message translates to:
+  /// **'Fit height'**
+  String get readerFitHeight;
+
+  /// Comic reader button on TV that zooms into the page, which the remote then moves around
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get readerZoom;
+
+  /// Button at the end of a comic that opens the next issue in the series
+  ///
+  /// In en, this message translates to:
+  /// **'Read next issue'**
+  String get readerReadNextIssue;
+
+  /// Shown under the password field when the password typed for a locked PDF was wrong
+  ///
+  /// In en, this message translates to:
+  /// **'That password doesn\'t open this PDF'**
+  String get readerPdfWrongPassword;
+
+  /// Help me pick shuffle: label on the pill at the top of the shuffle opened from the nav
+  ///
+  /// In en, this message translates to:
+  /// **'HELP ME PICK'**
+  String get shufflePickBadge;
+
+  /// Help me pick shuffle: which question is showing
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String shufflePickProgress(int current, int total);
+
+  /// Help me pick shuffle: short question counter on phones
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String shufflePickProgressShort(int current, int total);
+
+  /// Help me pick shuffle: heading over the list of questions and answers on TV
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR ANSWERS'**
+  String get shufflePickYourAnswers;
+
+  /// Help me pick shuffle: button beside an answer that reopens its question
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get shufflePickChange;
+
+  /// Help me pick shuffle: small caption above the question
+  ///
+  /// In en, this message translates to:
+  /// **'QUESTION {number}'**
+  String shufflePickQuestionCaption(int number);
+
+  /// Help me pick shuffle: first question
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or a show?'**
+  String get shufflePickTypeTitle;
+
+  /// Help me pick shuffle: hint under the first question
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one, or let it be either.'**
+  String get shufflePickTypeSub;
+
+  /// Help me pick shuffle: answer and answer chip for a movie
+  ///
+  /// In en, this message translates to:
+  /// **'A movie'**
+  String get shufflePickMovie;
+
+  /// Help me pick shuffle: answer and answer chip for a TV show
+  ///
+  /// In en, this message translates to:
+  /// **'A show'**
+  String get shufflePickShow;
+
+  /// Help me pick shuffle: answer that leaves a question open
+  ///
+  /// In en, this message translates to:
+  /// **'Either'**
+  String get shufflePickEither;
+
+  /// Help me pick shuffle: hint under Either on the movie or show question
+  ///
+  /// In en, this message translates to:
+  /// **'Anything goes'**
+  String get shufflePickAnythingGoes;
+
+  /// Help me pick shuffle: answer chip when the user picked Either for movie or show
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or show'**
+  String get shufflePickMovieOrShow;
+
+  /// Help me pick shuffle: how many movies a choice holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 movie} other{{count} movies}}'**
+  String shufflePickMovieCount(int count);
+
+  /// Help me pick shuffle: how many shows a choice holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 show} other{{count} shows}}'**
+  String shufflePickShowCount(int count);
+
+  /// Help me pick shuffle: how many movies and shows a library holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 title} other{{count} titles}}'**
+  String shufflePickTitleCount(int count);
+
+  /// Help me pick shuffle: library question
+  ///
+  /// In en, this message translates to:
+  /// **'Which library?'**
+  String get shufflePickLibraryTitle;
+
+  /// Help me pick shuffle: hint under the library question after picking a movie
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with movies are listed.'**
+  String get shufflePickLibrarySubMovies;
+
+  /// Help me pick shuffle: hint under the library question after picking a show
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with shows are listed.'**
+  String get shufflePickLibrarySubShows;
+
+  /// Help me pick shuffle: hint under the library question after picking Either
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with movies or shows are listed.'**
+  String get shufflePickLibrarySubBoth;
+
+  /// Help me pick shuffle: answer that searches every library
+  ///
+  /// In en, this message translates to:
+  /// **'All libraries'**
+  String get shufflePickAllLibraries;
+
+  /// Help me pick shuffle: genre question
+  ///
+  /// In en, this message translates to:
+  /// **'Any genre in mind?'**
+  String get shufflePickGenreTitle;
+
+  /// Help me pick shuffle: hint under the genre question
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one, or leave it open.'**
+  String get shufflePickGenreSub;
+
+  /// Help me pick shuffle: answer that allows every genre
+  ///
+  /// In en, this message translates to:
+  /// **'Any genre'**
+  String get shufflePickAnyGenre;
+
+  /// Help me pick shuffle: runtime question, asked for movies only
+  ///
+  /// In en, this message translates to:
+  /// **'How much time do you have?'**
+  String get shufflePickTimeTitle;
+
+  /// Help me pick shuffle: hint under the runtime question
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll only pick movies that fit.'**
+  String get shufflePickTimeSub;
+
+  /// Help me pick shuffle: runtime answer for short movies
+  ///
+  /// In en, this message translates to:
+  /// **'Under 90 minutes'**
+  String get shufflePickTimeShort;
+
+  /// Help me pick shuffle: hint under Under 90 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Something quick'**
+  String get shufflePickTimeShortHint;
+
+  /// Help me pick shuffle: runtime answer for movies between 90 and 140 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'About 2 hours'**
+  String get shufflePickTimeNormal;
+
+  /// Help me pick shuffle: hint under About 2 hours
+  ///
+  /// In en, this message translates to:
+  /// **'A normal movie night'**
+  String get shufflePickTimeNormalHint;
+
+  /// Help me pick shuffle: runtime answer for movies over 140 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'An epic'**
+  String get shufflePickTimeLong;
+
+  /// Help me pick shuffle: hint under An epic
+  ///
+  /// In en, this message translates to:
+  /// **'Long ones welcome'**
+  String get shufflePickTimeLongHint;
+
+  /// Help me pick shuffle: answer or hint that leaves a question open
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t matter'**
+  String get shufflePickDoesntMatter;
+
+  /// Help me pick shuffle: hint and answer chip when runtime doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'Any length'**
+  String get shufflePickAnyLength;
+
+  /// Help me pick shuffle: watched question
+  ///
+  /// In en, this message translates to:
+  /// **'Seen it before?'**
+  String get shufflePickSeenTitle;
+
+  /// Help me pick shuffle: hint under the watched question
+  ///
+  /// In en, this message translates to:
+  /// **'Stick to new ones, or go back to an old favorite.'**
+  String get shufflePickSeenSub;
+
+  /// Help me pick shuffle: answer and chip for titles not watched yet
+  ///
+  /// In en, this message translates to:
+  /// **'Something new'**
+  String get shufflePickSomethingNew;
+
+  /// Help me pick shuffle: hint under Something new
+  ///
+  /// In en, this message translates to:
+  /// **'Haven\'t watched it'**
+  String get shufflePickSomethingNewHint;
+
+  /// Help me pick shuffle: answer and chip for titles already watched
+  ///
+  /// In en, this message translates to:
+  /// **'A rewatch'**
+  String get shufflePickRewatch;
+
+  /// Help me pick shuffle: hint under A rewatch
+  ///
+  /// In en, this message translates to:
+  /// **'An old favorite'**
+  String get shufflePickRewatchHint;
+
+  /// Help me pick shuffle: answer chip when watched doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'Seen or not'**
+  String get shufflePickSeenOrNot;
+
+  /// Help me pick shuffle: question for shows about whether they were started
+  ///
+  /// In en, this message translates to:
+  /// **'Something new or keep watching?'**
+  String get shufflePickProgressTitle;
+
+  /// Help me pick shuffle: hint under the show progress question
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new show or pick one back up.'**
+  String get shufflePickProgressSub;
+
+  /// Help me pick shuffle: answer for shows not started yet
+  ///
+  /// In en, this message translates to:
+  /// **'Start something new'**
+  String get shufflePickStartNew;
+
+  /// Help me pick shuffle: hint under Start something new
+  ///
+  /// In en, this message translates to:
+  /// **'Shows you haven\'t started'**
+  String get shufflePickStartNewHint;
+
+  /// Help me pick shuffle: answer and chip for shows already started
+  ///
+  /// In en, this message translates to:
+  /// **'Keep watching'**
+  String get shufflePickKeepWatching;
+
+  /// Help me pick shuffle: hint under Keep watching
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off'**
+  String get shufflePickKeepWatchingHint;
+
+  /// Help me pick shuffle: answer chip when show progress doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'New or started'**
+  String get shufflePickNewOrStarted;
+
+  /// Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get shufflePickSurprise;
+
+  /// Help me pick shuffle: caption above the pick
+  ///
+  /// In en, this message translates to:
+  /// **'PICKED FOR YOU'**
+  String get shufflePickPicked;
+
+  /// Help me pick shuffle: caption above a pick that ignores some answers
+  ///
+  /// In en, this message translates to:
+  /// **'CLOSEST MATCH'**
+  String get shufflePickClosest;
+
+  /// Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing matched every answer, so this pick ignores your {answers} answer.} other{Nothing matched every answer, so this pick ignores your {answers} answers.}}'**
+  String shufflePickRelaxed(int count, String answers);
+
+  /// Help me pick shuffle: names the watched answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'seen it'**
+  String get shufflePickRelaxSeen;
+
+  /// Help me pick shuffle: names the show progress answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'new or started'**
+  String get shufflePickRelaxProgress;
+
+  /// Help me pick shuffle: names the runtime answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'time'**
+  String get shufflePickRelaxTime;
+
+  /// Help me pick shuffle: names the genre answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'genre'**
+  String get shufflePickRelaxGenre;
+
+  /// Help me pick shuffle: names the library answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'library'**
+  String get shufflePickRelaxLibrary;
+
+  /// Help me pick shuffle: joins two ignored answers in the note
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String shufflePickAnd(String first, String second);
+
+  /// Help me pick shuffle: opens the pick's details page
+  ///
+  /// In en, this message translates to:
+  /// **'More info'**
+  String get shufflePickMoreInfo;
+
+  /// Help me pick shuffle: shows the next pick
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one'**
+  String get shufflePickNotThisOne;
+
+  /// Help me pick shuffle: picks again when only one title matched
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle again'**
+  String get shufflePickShuffleAgain;
+
+  /// Help me pick shuffle: clears the answers and asks again
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get shufflePickStartOver;
+
+  /// Help me pick shuffle: which pick is showing out of every match
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{Pick {current} of 1 match} other{Pick {current} of {total} matches}}'**
+  String shufflePickCount(int current, int total);
+
+  /// Help me pick shuffle: heading over other titles that match
+  ///
+  /// In en, this message translates to:
+  /// **'ALSO FITS'**
+  String get shufflePickAlsoFits;
+
+  /// Help me pick shuffle: badge on a pick the user started
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get shufflePickInProgress;
+
+  /// Help me pick shuffle: shown when no title matches even after ignoring answers
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pick from'**
+  String get shufflePickNothing;
+
+  /// Help me pick shuffle: shown when a request fails, above a retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load from the server.'**
+  String get shufflePickLoadFailed;
+
+  /// Silo subtitle sync: track picker row and panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Sync to audio'**
+  String get subtitleSyncTitle;
+
+  /// Silo subtitle sync: button that starts lining the subtitle up with the audio
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get subtitleSyncAction;
+
+  /// Silo subtitle sync: button that puts back the subtitle's original timing
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timing'**
+  String get subtitleSyncReset;
+
+  /// Silo subtitle sync: the subtitle's timing was never moved
+  ///
+  /// In en, this message translates to:
+  /// **'Original timing'**
+  String get subtitleSyncOriginalTiming;
+
+  /// Silo subtitle sync: explanation under the panel title
+  ///
+  /// In en, this message translates to:
+  /// **'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.'**
+  String get subtitleSyncHint;
+
+  /// Silo subtitle sync: job is queued
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server'**
+  String get subtitleSyncQueued;
+
+  /// Silo subtitle sync: job is reading the audio
+  ///
+  /// In en, this message translates to:
+  /// **'Listening to the audio'**
+  String get subtitleSyncAnalyzing;
+
+  /// Silo subtitle sync: job is aligning the cues
+  ///
+  /// In en, this message translates to:
+  /// **'Matching the subtitles'**
+  String get subtitleSyncMatching;
+
+  /// Silo subtitle sync: job found nothing to change
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles already match the audio.'**
+  String get subtitleSyncAlreadySynced;
+
+  /// Silo subtitle sync: job found no alignment
+  ///
+  /// In en, this message translates to:
+  /// **'These subtitles don\'t match the audio. They\'re probably for another release.'**
+  String get subtitleSyncNoMatch;
+
+  /// Silo subtitle sync: job failed, no readable audio
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t read this video\'s audio.'**
+  String get subtitleSyncNoAudio;
+
+  /// Silo subtitle sync: job failed, no worker could analyze the audio
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t sync subtitles right now. Try again later.'**
+  String get subtitleSyncUnavailable;
+
+  /// Silo subtitle sync: job failed because the subtitle changed
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles changed while they were being synced. Try again.'**
+  String get subtitleSyncChanged;
+
+  /// Silo subtitle sync: job failed for another reason
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles couldn\'t be synced.'**
+  String get subtitleSyncFailed;
+
+  /// Silo subtitle sync: after Reset timing
+  ///
+  /// In en, this message translates to:
+  /// **'Original timing restored.'**
+  String get subtitleSyncResetDone;
+
+  /// Silo subtitle sync: a request failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server\'s subtitle sync.'**
+  String get subtitleSyncError;
+
+  /// Silo subtitle sync: the server refused (demo account)
+  ///
+  /// In en, this message translates to:
+  /// **'This account can\'t sync subtitles.'**
+  String get subtitleSyncForbidden;
+
+  /// Silo subtitle sync: job moved the subtitles; offset like +1200 ms
+  ///
+  /// In en, this message translates to:
+  /// **'Synced ({offset})'**
+  String subtitleSyncSynced(String offset);
+
+  /// Silo subtitle sync: Moonfin stopped following a job that was still running
+  ///
+  /// In en, this message translates to:
+  /// **'The server is still syncing. The new timing shows the next time the subtitles load.'**
+  String get subtitleSyncStillRunning;
+
+  /// Title of the home screen row with favorite movies
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Movies'**
+  String get favoriteMoviesRow;
+
+  /// Title of the home screen row with favorite series
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Series'**
+  String get favoriteSeriesRow;
+
+  /// Title of the home screen row with favorite episodes
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Episodes'**
+  String get favoriteEpisodesRow;
+
+  /// Title of the home screen row with favorite people
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite People'**
+  String get favoritePeopleRow;
+
+  /// Title of the home screen row with favorite artists
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Artists'**
+  String get favoriteArtistsRow;
+
+  /// Title of the home screen row with favorite music videos
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Music Videos'**
+  String get favoriteMusicVideosRow;
+
+  /// Title of the home screen row with favorite albums
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Albums'**
+  String get favoriteAlbumsRow;
+
+  /// Title of the home screen row with favorite songs
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Songs'**
+  String get favoriteSongsRow;
+
+  /// Settings: page and tile for sorting the IMDb chart rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'IMDb Lists'**
+  String get imdbListsTitle;
+
+  /// Settings: subtitle of the IMDb Lists tile
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the IMDb chart rows.'**
+  String get imdbListsSubtitle;
+
+  /// Settings: page and tile for sorting the TMDB chart rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'TMDB Lists'**
+  String get tmdbListsTitle;
+
+  /// Settings: subtitle of the TMDB Lists tile
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the TMDB chart rows.'**
+  String get tmdbListsSubtitle;
+
+  /// Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin
+  ///
+  /// In en, this message translates to:
+  /// **'TMDB API key must be configured in Moonbase settings to use this feature.'**
+  String get tmdbListsNeedsKey;
+
+  /// Settings: page and tile for the Seerr rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Seerr Rows'**
+  String get seerrRowsTitle;
+
+  /// Settings: subtitle of the Seerr Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Seerr Discovery Rows.'**
+  String get seerrRowsSubtitle;
+
+  /// Settings: page and tile for home rows built from external lists
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Rows'**
+  String get customRowsTitle;
+
+  /// Settings: subtitle of the Custom Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'ADVANCED: Configure customized home rows from a variety of sources.'**
+  String get customRowsSubtitle;
+
+  /// Settings: when external home row cards show a MOVIE or SERIES label
+  ///
+  /// In en, this message translates to:
+  /// **'Media type badges'**
+  String get mediaTypeBadgesTitle;
+
+  /// Settings: description of the Media type badges setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show MOVIE / SERIES labels on external home-row cards'**
+  String get mediaTypeBadgesSubtitle;
+
+  /// Settings: tile that reloads the custom home rows
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Custom Rows'**
+  String get refreshCustomRowsTitle;
+
+  /// Settings: subtitle of the Refresh Custom Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'Force a full update of the custom row caches.'**
+  String get refreshCustomRowsSubtitle;
+
+  /// Title of the dialog shown while custom rows reload
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing Custom Rows'**
+  String get refreshCustomRowsProgressTitle;
+
+  /// Text of the dialog shown while custom rows reload
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing your custom rows and updating their caches...'**
+  String get refreshCustomRowsProgressBody;
+
+  /// Snackbar after the custom rows reloaded
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshed your custom rows.'**
+  String get refreshCustomRowsDone;
+
+  /// Snackbar when reloading the custom rows failed; detail is the error
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh custom rows: {detail}'**
+  String refreshCustomRowsFailed(String detail);
+
+  /// Title of the home screen row with finished titles to watch again
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch'**
+  String get rewatchRowTitle;
+
+  /// Settings: switch for the Rewatch home row
+  ///
+  /// In en, this message translates to:
+  /// **'Display Rewatch Row'**
+  String get displayRewatchRow;
+
+  /// Settings: subtitle of the Display Rewatch Row switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show Rewatch row in Home Sections'**
+  String get displayRewatchRowSubtitle;
+
+  /// Settings: description of how the Rewatch row is sorted
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sorting method for completed items'**
+  String get rewatchSortDescription;
+
+  /// Settings: Rewatch row sort option, last watched first
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Watched'**
+  String get rewatchSortRecentlyWatched;
+
+  /// Settings: Rewatch row sort option, random order
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get rewatchSortRandom;
+
+  /// Settings: switch for movies in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Movies'**
+  String get rewatchIncludeMovies;
+
+  /// Settings: subtitle of the Include Movies switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched movies in the rewatch row'**
+  String get rewatchIncludeMoviesSubtitle;
+
+  /// Settings: switch for TV shows in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Shows'**
+  String get rewatchIncludeShows;
+
+  /// Settings: subtitle of the Include Shows switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched TV shows in the rewatch row'**
+  String get rewatchIncludeShowsSubtitle;
+
+  /// Settings: switch for collections in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Collections'**
+  String get rewatchIncludeCollections;
+
+  /// Settings: subtitle of the Include Collections switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched collections in the rewatch row'**
+  String get rewatchIncludeCollectionsSubtitle;
+
+  /// Rows settings: under a home row that shows a collection
+  ///
+  /// In en, this message translates to:
+  /// **'Collections row'**
+  String get homeRowKindCollections;
+
+  /// Rows settings: under a home row that shows a collection of another server
+  ///
+  /// In en, this message translates to:
+  /// **'Collections row from {server}'**
+  String homeRowKindCollectionsFrom(String server);
+
+  /// Rows settings: under a home row that shows a genre
+  ///
+  /// In en, this message translates to:
+  /// **'Genres row'**
+  String get homeRowKindGenres;
+
+  /// Rows settings: under a home row that shows a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists row'**
+  String get homeRowKindPlaylists;
+
+  /// Rows settings: under a home row that shows music or audiobooks
+  ///
+  /// In en, this message translates to:
+  /// **'Audio row'**
+  String get homeRowKindAudio;
+
+  /// Settings: description of the Still Watching Prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt to Continue Watching after X consecutive episodes.'**
+  String get stillWatchingPromptDescription;
+
+  /// Audio settings: tile that detects the audio setup again and resets the audio settings
+  ///
+  /// In en, this message translates to:
+  /// **'Re-detect & apply recommended'**
+  String get audioRedetectTitle;
+
+  /// Audio settings: subtitle of the re-detect tile
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run audio detection and reset to the recommended settings.'**
+  String get audioRedetectSubtitle;
 }
 
 class _AppLocalizationsDelegate

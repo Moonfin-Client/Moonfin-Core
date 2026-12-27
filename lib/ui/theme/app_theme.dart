@@ -1,62 +1,89 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/idiom/app_ui_idiom.dart';
+import '../../util/platform_detection.dart';
 
 class AppTheme {
   const AppTheme._();
 
+  /// The font families pubspec.yaml bundles. A theme naming any other font
+  /// gets the app's default, where Flutter would pick the first fallback.
+  static const _bundledFonts = {
+    'Roboto',
+    'ArchivoNarrow',
+    'NeonPulseDisplay',
+    'NeonPulseBody',
+    'EightBitHero',
+    'NotoSans',
+    'Literata',
+    'Jersey10',
+  };
+
+  static String? _font(String? name) =>
+      _bundledFonts.contains(name) ? name : null;
+
   static TextTheme _buildTextTheme(ThemeSpec spec) {
     final c = spec.colors;
+    final font = _font(spec.fontFamily);
     final base = ThemeData(
       brightness: Brightness.dark,
-      fontFamily: spec.fontFamily,
+      fontFamily: font,
     ).textTheme;
-    if (spec.textGlow.isEmpty) {
-      return base;
-    }
+    final titles = spec.accentTitles;
+    final glow = spec.textGlow;
+    final bodyFont = _font(spec.bodyFontFamily);
+    // Orbitron titles and Rajdhani body text are spaced out a little,
+    // wherever a theme uses them.
+    final displaySpacing = font == 'NeonPulseDisplay' ? 0.4 : 0.0;
+    final bodySpacing = (bodyFont ?? font) == 'NeonPulseBody' ? 0.6 : null;
 
-    final themedShadows = spec.textGlow;
-
-    TextStyle? neonDisplay(TextStyle? style) {
+    TextStyle? display(TextStyle? style) {
       if (style == null) return null;
       return style.copyWith(
-        color: c.accent,
-        shadows: themedShadows,
-        letterSpacing: (style.letterSpacing ?? 0) + 0.4,
-        fontWeight: FontWeight.bold,
+        color: titles ? c.accent : null,
+        shadows: glow.isEmpty ? null : glow,
+        letterSpacing: displaySpacing == 0
+            ? null
+            : (style.letterSpacing ?? 0) + displaySpacing,
+        fontWeight: titles ? FontWeight.bold : null,
       );
     }
 
-    TextStyle? neonBody(TextStyle? style) {
+    TextStyle? body(TextStyle? style) {
       if (style == null) return null;
       return style.copyWith(
-        fontFamily: 'NeonPulseBody',
-        color: c.onSurface,
-        letterSpacing: 0.6,
+        fontFamily: bodyFont,
+        color: titles ? c.onSurface : null,
+        letterSpacing: bodySpacing,
       );
     }
 
     return base.copyWith(
-      displayLarge: neonDisplay(base.displayLarge),
-      displayMedium: neonDisplay(base.displayMedium),
-      displaySmall: neonDisplay(base.displaySmall),
-      headlineLarge: neonDisplay(base.headlineLarge),
-      headlineMedium: neonDisplay(base.headlineMedium),
-      headlineSmall: neonDisplay(base.headlineSmall),
-      titleLarge: neonDisplay(base.titleLarge),
-      titleMedium: neonDisplay(base.titleMedium),
-      titleSmall: neonDisplay(base.titleSmall),
-      bodyLarge: neonBody(base.bodyLarge),
-      bodyMedium: neonBody(base.bodyMedium),
-      bodySmall: neonBody(base.bodySmall),
-      labelLarge: neonBody(base.labelLarge)?.copyWith(color: c.accent),
-      labelMedium: neonBody(base.labelMedium),
-      labelSmall: neonBody(base.labelSmall),
+      displayLarge: display(base.displayLarge),
+      displayMedium: display(base.displayMedium),
+      displaySmall: display(base.displaySmall),
+      headlineLarge: display(base.headlineLarge),
+      headlineMedium: display(base.headlineMedium),
+      headlineSmall: display(base.headlineSmall),
+      titleLarge: display(base.titleLarge),
+      titleMedium: display(base.titleMedium),
+      titleSmall: display(base.titleSmall),
+      bodyLarge: body(base.bodyLarge),
+      bodyMedium: body(base.bodyMedium),
+      bodySmall: body(base.bodySmall),
+      labelLarge: body(base.labelLarge)?.copyWith(
+        color: titles ? c.accent : null,
+      ),
+      labelMedium: body(base.labelMedium),
+      labelSmall: body(base.labelSmall),
     );
   }
 
@@ -82,7 +109,7 @@ class AppTheme {
         AppUiIdiom.tvosLeanback => null,
       },
       brightness: Brightness.dark,
-      fontFamily: spec.fontFamily,
+      fontFamily: _font(spec.fontFamily),
       // Roboto stops at about 900 codepoints and the pixel font at fewer, so
       // NotoSans stands behind every theme for the wider Latin, Greek and
       // Cyrillic a title can carry. The emoji fonts come after it, one per
@@ -112,9 +139,9 @@ class AppTheme {
         cursorColor: c.accent,
       ),
       cardTheme: CardThemeData(
-        // From the spec so OLED Mode reaches Cards instead of leaving them as
-        // grey slabs on a black scaffold.
-        color: c.card,
+        // Blended from the spec, so OLED Mode reaches it and a see-through
+        // Glass color can't show the page behind a dialog or sheet.
+        color: Color.alphaBlend(c.surfaceVariant, c.background),
         shape: buttonShape,
       ),
       appBarTheme: AppBarTheme(
@@ -147,7 +174,11 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: c.inputBackground,
+        fillColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.focused)
+              ? c.inputFocused
+              : c.inputBackground,
+        ),
         border: OutlineInputBorder(
           borderRadius: inputRadius,
           borderSide: BorderSide(color: c.inputBorder),
@@ -304,8 +335,94 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
       opacity: curved,
       child: ScaleTransition(
         scale: scaleTween.animate(curved),
-        child: child,
+        child: PlatformDetection.isTV
+            ? _ClosingPicture(animation: animation, child: child)
+            : child,
       ),
+    );
+  }
+}
+
+/// Fades a closing page out as one picture of its last frame. A TV's GPU can't
+/// blend a page full of artwork fast enough for every frame of the fade.
+class _ClosingPicture extends SingleChildRenderObjectWidget {
+  const _ClosingPicture({required this.animation, super.child});
+
+  final Animation<double> animation;
+
+  @override
+  _RenderClosingPicture createRenderObject(BuildContext context) =>
+      _RenderClosingPicture(
+        animation,
+        MediaQuery.devicePixelRatioOf(context),
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderClosingPicture renderObject,
+  ) => renderObject
+    ..animation = animation
+    ..pixelRatio = MediaQuery.devicePixelRatioOf(context);
+}
+
+class _RenderClosingPicture extends RenderRepaintBoundary {
+  _RenderClosingPicture(this._animation, this.pixelRatio);
+
+  double pixelRatio;
+  ui.Image? _picture;
+
+  Animation<double> _animation;
+  set animation(Animation<double> value) {
+    if (value == _animation) return;
+    if (attached) {
+      _animation.removeStatusListener(_onStatus);
+      value.addStatusListener(_onStatus);
+    }
+    _animation = value;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _animation.addStatusListener(_onStatus);
+  }
+
+  @override
+  void detach() {
+    _animation.removeStatusListener(_onStatus);
+    _drop();
+    super.detach();
+  }
+
+  void _drop() {
+    _picture?.dispose();
+    _picture = null;
+  }
+
+  // Runs as the page is popped, before focus leaves it. Painting it again
+  // later would catch its buttons halfway through losing their highlight.
+  void _onStatus(AnimationStatus status) {
+    _drop();
+    final last = layer as OffsetLayer?;
+    // A platform view can't be part of a picture.
+    if (status == AnimationStatus.reverse &&
+        last != null &&
+        last.supportsRasterization()) {
+      _picture = last.toImageSync(Offset.zero & size, pixelRatio: pixelRatio);
+    }
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final picture = _picture;
+    if (picture == null) return super.paint(context, offset);
+    paintImage(
+      canvas: context.canvas,
+      rect: offset & size,
+      image: picture,
+      fit: BoxFit.fill,
     );
   }
 }

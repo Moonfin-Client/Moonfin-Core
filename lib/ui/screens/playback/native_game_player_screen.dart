@@ -27,6 +27,7 @@ import '../../../util/game_sram_sync.dart';
 import '../../../util/game_storage.dart';
 import '../../../util/core_input_descriptors.dart';
 import '../../../util/native_controller_mapping.dart';
+import '../../../util/windows_native_gamepad.dart';
 import '../../../util/native_controller_player_assignments.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/settings_save_retry.dart';
@@ -281,6 +282,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   StreamSubscription<NormalizedGamepadEvent>? _gamepadEvents;
   int _gamepadMask = 0;
   int _stickMask = 0;
+  Offset _windowsLeftStick = Offset.zero;
+  Offset _windowsRightStick = Offset.zero;
+  String? _windowsStickDeviceId;
+  int _windowsDpadMask = 0;
   static const _gamepadDeadzone = 0.5;
   static const _gamepadButtonToBit = <GamepadButton, int>{
     GamepadButton.a: 1 << 0,
@@ -312,7 +317,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     WidgetsBinding.instance.addObserver(this);
     _player = widget.player ?? NativeGamePlayer.create();
     _acquireGameplayArtworkBlock();
-    _acquireScreensaverBlock();
     _enterImmersive();
     // A game owns every key from here; a stale IME binding from the browse
     // screen's search field would otherwise sit in front of the d-pad.
@@ -328,7 +332,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     if (_readsGamepadsInDart) {
       _gamepadEvents = Gamepads.normalizedEvents.listen(_onGamepadEvent);
     }
-    _prepare();
+    _start();
   }
 
   void _acquireGameplayArtworkBlock() {
@@ -351,7 +355,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     _artworkActivityGate?.setGameplayActive(false);
   }
 
-  // The screensaver controller owns the wake lock, so marking playback active
+  // The screensaver controller owns the wake lock, so marking the game active
   // does both jobs at once: the display stays awake, and the idle screensaver
   // stays disarmed. Taking the wake lock directly leaves the controller
   // believing the app is idle, and the screensaver then draws itself over a
@@ -360,14 +364,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   void _acquireScreensaverBlock() {
     if (!GetIt.instance.isRegistered<ScreensaverController>()) return;
     _screensaverController = GetIt.instance<ScreensaverController>();
-    _screensaverController!.setPlaybackActive(true);
+    _screensaverController!.setGameActive(true);
   }
 
   void _releaseScreensaverBlock() {
     final controller = _screensaverController;
     if (controller == null) return;
     _screensaverController = null;
-    controller.setPlaybackActive(false);
+    controller.setGameActive(false);
   }
 
   @override
@@ -480,6 +484,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   void _setFatalError(String message) {
     if (!mounted) return;
     _releaseGameplayArtworkBlock();
+    // Nothing is running any more, so the TV may sleep on the error screen.
+    _releaseScreensaverBlock();
     final hadTexture = _textureId != null && !_sessionStopped;
     setState(() {
       _error = message;
@@ -568,7 +574,26 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   }
 
   void _sendMask() {
-    _player.setInput(0, _keyboardMask | _touchMask | _gamepadMask | _stickMask);
+    _player.setInput(
+      0,
+      _keyboardMask | _touchMask | _gamepadMask | _stickMask | _windowsDpadMask,
+    );
+  }
+
+  void _sendWindowsSticks() {
+    final left = windowsNativeStick(
+      _windowsLeftStick.dx,
+      _windowsLeftStick.dy,
+      analog: (_analogPorts & 1) != 0,
+    );
+    final right = windowsNativeStick(
+      _windowsRightStick.dx,
+      _windowsRightStick.dy,
+      analog: true,
+    );
+    _windowsDpadMask = left.dpad;
+    unawaited(_player.setPadState(0, left.x, left.y, right.x, right.y));
+    _sendMask();
   }
 
   void _onGamepadEvent(NormalizedGamepadEvent event) {
@@ -617,6 +642,44 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
     final axis = event.axis;
     if (axis == null || _overlayOpen) return;
+    if (_readsGamepadsInDart &&
+        (axis == GamepadAxis.leftStickX ||
+            axis == GamepadAxis.leftStickY ||
+            axis == GamepadAxis.rightStickX ||
+            axis == GamepadAxis.rightStickY)) {
+      final deviceId = desktopControllerDeviceId(event.gamepadId);
+      if (_windowsStickDeviceId != deviceId) {
+        // Taking over from another pad requires deliberate movement, even
+        // though analog gameplay accepts smaller movements on the active pad.
+        // A resting stick never claims the sticks, so an idle pad can't lock
+        // out the pad that moves first. Linux normalizes a raw 0 to about
+        // 1.5e-5 and real sticks drift, so exact 0 never matches.
+        if (!event.value.isFinite) return;
+        if (_windowsStickDeviceId == null
+            ? event.value.abs() <= nativeStickDeadZone
+            : event.value.abs() < _gamepadDeadzone) {
+          return;
+        }
+        // Desktop currently shares port 0. Never mix one pad's X with another's Y.
+        _windowsLeftStick = Offset.zero;
+        _windowsRightStick = Offset.zero;
+        _windowsStickDeviceId = deviceId;
+      }
+      switch (axis) {
+        case GamepadAxis.leftStickX:
+          _windowsLeftStick = Offset(event.value, _windowsLeftStick.dy);
+        case GamepadAxis.leftStickY:
+          _windowsLeftStick = Offset(_windowsLeftStick.dx, event.value);
+        case GamepadAxis.rightStickX:
+          _windowsRightStick = Offset(event.value, _windowsRightStick.dy);
+        case GamepadAxis.rightStickY:
+          _windowsRightStick = Offset(_windowsRightStick.dx, event.value);
+        default:
+          break;
+      }
+      _sendWindowsSticks();
+      return;
+    }
     switch (axis) {
       case GamepadAxis.leftStickX:
         _setStickBits(1 << 6, 1 << 7, event.value);
@@ -761,6 +824,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final ports = await _player.analogStickPorts();
     if (mounted && ports != _analogPorts) {
       setState(() => _analogPorts = ports);
+      if (_readsGamepadsInDart) _sendWindowsSticks();
     }
   }
 
@@ -929,6 +993,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
   }
 
+  /// Holds the screensaver and sleep off while the game loads and runs. A
+  /// load that fails lets them go again, so the TV may sleep on the error.
+  Future<void> _start() async {
+    _acquireScreensaverBlock();
+    await _prepare();
+    if (_error != null) _releaseScreensaverBlock();
+  }
+
   Future<void> _prepare() async {
     // Every failure path releases the block, so a retry has to take it again.
     _acquireGameplayArtworkBlock();
@@ -1061,6 +1133,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         romFile,
         cacheDir,
         preserveArchive: isArcadeFamilyCore(widget.core),
+        discSet: widget.core == 'psx',
       );
       if (contentPath == null) {
         _releaseGameplayArtworkBlock();
@@ -1086,8 +1159,16 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         // managed to read is not, so writes stay disabled for this session.
         _coreOptionsReadable = false;
       }
+      final overrides = softwareRenderingOverrides(
+        coreId,
+        hardwareRenderingEnabled: widget.hardwareRenderingEnabled,
+      );
+      _savedBeforeOverrides = {
+        for (final key in overrides.keys) key: settingsJson?[key],
+      };
       // Preserve stored values while filling missing options with app defaults.
       settingsJson = withCoreOptionDefaults(coreId, settingsJson);
+      if (overrides.isNotEmpty) settingsJson = {...?settingsJson, ...overrides};
       // Last check before starting the one-per-process native session: if the
       // screen was unmounted while settings were loading, starting it now
       // would leave a session running with nothing left to tear it down.
@@ -1112,6 +1193,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       await _loadControllerTypes(coreId, games);
       if (usesOnScreenControls) {
         await _applyTouchPadType(coreId);
+      }
+      if (usesOnScreenControls || _readsGamepadsInDart) {
         await _refreshAnalogPorts();
         // The host only knows a port is analog once the core has read a
         // stick, a couple of frames in, so ask again once the game is running.
@@ -1239,7 +1322,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _error = null;
       _progress = null;
     });
-    await _prepare();
+    await _start();
   }
 
   String _startFailureMessage(Object error) {
@@ -1269,6 +1352,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     File file,
     Directory cacheDir, {
     bool preserveArchive = false,
+    bool discSet = false,
   }) async {
     if (preserveArchive) return file.path;
 
@@ -1287,35 +1371,56 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final input = InputFileStream(file.path);
     try {
       final archive = ZipDecoder().decodeStream(input);
-      ArchiveFile? best;
-      for (final entry in archive) {
-        if (!entry.isFile) continue;
-        if (best == null || entry.size > best.size) best = entry;
+      final files = archive.where((entry) => entry.isFile).toList();
+      if (files.isEmpty) return null;
+      ArchiveFile largest(List<ArchiveFile> entries) =>
+          entries.reduce((a, b) => b.size > a.size ? b : a);
+      var content = largest(files);
+      // A PlayStation disc is a .cue plus the tracks it names, so every file
+      // comes out and the core is handed the .cue.
+      if (discSet) {
+        final discs = files
+            .where((entry) => isPlayStationDiscFile(entry.name))
+            .toList();
+        if (discs.isEmpty) {
+          _setFatalError(
+            "This archive doesn't hold a PlayStation disc image. Use a .chd, .pbp, or .cue with its .bin files.",
+          );
+          return null;
+        }
+        content =
+            discs
+                .where((entry) => entry.name.toLowerCase().endsWith('.cue'))
+                .firstOrNull ??
+            largest(discs);
       }
-      if (best == null) return null;
-      // The archive came from the server, so its entry names are as untrusted
-      // as the download file names. Split on either separator before taking the
-      // last segment: the zip format specifies forward slashes, but nothing
-      // enforces it, and a hostile archive can use backslashes precisely to
-      // slip past a '/'-only split on Windows. Whatever survives still has to
-      // pass the same single-segment rejection.
-      final String entryName;
-      try {
-        entryName = sanitizeDownloadFileName(
-          best.name.split(RegExp(r'[/\\]')).last,
-        );
-      } on FormatException {
-        _setFatalError(
-          'The downloaded archive contains an unusable file name.',
-        );
-        return null;
+      String? contentPath;
+      for (final entry in discSet ? files : [content]) {
+        // The archive came from the server, so its entry names are as untrusted
+        // as the download file names. Split on either separator before taking
+        // the last segment: the zip format specifies forward slashes, but
+        // nothing enforces it, and a hostile archive can use backslashes
+        // precisely to slip past a '/'-only split on Windows. Whatever survives
+        // still has to pass the same single-segment rejection.
+        final String entryName;
+        try {
+          entryName = sanitizeDownloadFileName(
+            entry.name.split(RegExp(r'[/\\]')).last,
+          );
+        } on FormatException {
+          _setFatalError(
+            'The downloaded archive contains an unusable file name.',
+          );
+          return null;
+        }
+        final outPath = p.join(cacheDir.path, entryName);
+        final output = OutputFileStream(outPath);
+        entry.writeContent(output);
+        await output.close();
+        if (identical(entry, content)) contentPath = outPath;
       }
-      final outPath = p.join(cacheDir.path, entryName);
-      final output = OutputFileStream(outPath);
-      best.writeContent(output);
-      await output.close();
-      await marker.writeAsString(outPath);
-      return outPath;
+      await marker.writeAsString(contentPath!);
+      return contentPath;
     } finally {
       await input.close();
     }
@@ -1506,6 +1611,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _overlayBack();
     } else {
       _player.pause();
+      if (_readsGamepadsInDart) {
+        _windowsLeftStick = Offset.zero;
+        _windowsRightStick = Offset.zero;
+        _gamepadMask = 0;
+        _stickMask = 0;
+        _triggerBits.clear();
+        _sendWindowsSticks();
+      }
       if (usesOnScreenControls) {
         // The pad leaves the tree while the menu is open, so its fingers never
         // get an up event. Release whatever it was holding.
@@ -1685,6 +1798,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   /// would make a write a blind overwrite of settings we never saw.
   bool _coreOptionsReadable = true;
 
+  /// Saved values of the options [softwareRenderingOverrides] replaced this
+  /// session, null where nothing was saved.
+  Map<String, String?> _savedBeforeOverrides = const {};
+
   /// The one place emulator settings are written, so the retry policy and the
   /// save id cannot drift between the menu path and the exit path.
   ///
@@ -1703,10 +1820,11 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     if (!_coreOptionsReadable) {
       throw StateError('emulator settings were not readable this session');
     }
+    final values = optionsToSave(options, _savedBeforeOverrides);
     return retryOnTransientFailure(
       () => games.putSave(
         _gameOptionsSaveId(coreId),
-        options.map((e) => '${e.key}=${e.value}').join('\n').codeUnits,
+        values.entries.map((e) => '${e.key}=${e.value}').join('\n').codeUnits,
         kind: 'settings',
       ),
       backoff: backoff,
@@ -1904,6 +2022,9 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
             id: desktopControllerDeviceId(pad.id),
             name: pad.name.isEmpty ? 'Gamepad ${pad.id}' : pad.name,
             connectionId: desktopControllerDeviceId(pad.id),
+            // The Windows runner routes desktop input to port 0. Labels must
+            // query that same port rather than treating the pad as unassigned.
+            port: PlatformDetection.isWindows ? 0 : null,
           ),
         )
         .toList(growable: false);

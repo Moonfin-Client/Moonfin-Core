@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
@@ -27,6 +29,9 @@ class EmbyUsersApi implements UsersApi {
       const [];
 
   @override
+  Future<AccessWindow?> getAccessWindow() async => null;
+
+  @override
   Future<UserConfiguration> getUserConfiguration() async {
     final userId = _getUserId();
     final response = await _dio.get('/Users/$userId');
@@ -40,5 +45,28 @@ class EmbyUsersApi implements UsersApi {
     final userId = _getUserId();
     await _dio.post('/Users/$userId/Configuration', data: config.toJson());
     _onConfigurationUpdated?.call();
+  }
+
+  @override
+  Future<UserImageUpload?> userImageUpload(String userId) async =>
+      UserImageUpload.forJellyfinUser((await _dio.get('/Users/$userId')).data);
+
+  // Emby reads the body as base64.
+  @override
+  Future<void> uploadUserImage(
+    String userId, {
+    required List<int> bytes,
+    required String contentType,
+  }) async {
+    await _dio.post(
+      '/Users/$userId/Images/Primary',
+      data: base64Encode(bytes),
+      options: Options(contentType: contentType),
+    );
+  }
+
+  @override
+  Future<void> deleteUserImage(String userId) async {
+    await _dio.delete('/Users/$userId/Images/Primary');
   }
 }

@@ -97,6 +97,25 @@ void main() {
     ]);
   });
 
+  test('maps a movie\'s original title but not a track\'s, which names its '
+      'artist', () {
+    final movie = plexItemToJellyfin({
+      'ratingKey': '1',
+      'type': 'movie',
+      'title': 'Amélie',
+      'originalTitle': "Le Fabuleux Destin d'Amélie Poulain",
+    });
+    final track = plexItemToJellyfin({
+      'ratingKey': '2',
+      'type': 'track',
+      'title': 'Comptine',
+      'originalTitle': 'Yann Tiersen',
+    });
+
+    expect(movie['OriginalTitle'], "Le Fabuleux Destin d'Amélie Poulain");
+    expect(track.containsKey('OriginalTitle'), isFalse);
+  });
+
   test('points an episode at its show for series art and logo', () {
     final episode = plexItemToJellyfin({
       'ratingKey': '17100',
@@ -407,5 +426,23 @@ void main() {
         'ImageTag': '/library/media/1773/chapterImages/2',
       },
     ]);
+  });
+
+  test('marks a smart collection regardless of how Plex encodes the flag', () {
+    Map<String, dynamic> collection([Object? smart]) => plexItemToJellyfin({
+      'ratingKey': '10',
+      'type': 'collection',
+      'title': 'Recent',
+      'smart': ?smart,
+    });
+
+    expect(collection('1')['IsSmart'], isTrue);
+    expect(collection(1)['IsSmart'], isTrue);
+    expect(collection(true)['IsSmart'], isTrue);
+
+    expect(collection(), isNot(contains('IsSmart')));
+    expect(collection('0'), isNot(contains('IsSmart')));
+    expect(collection(0), isNot(contains('IsSmart')));
+    expect(collection(false), isNot(contains('IsSmart')));
   });
 }

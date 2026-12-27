@@ -1,3 +1,5 @@
+import 'package:playback_core/playback_core.dart' show deinterlaceCodecProfiles;
+
 import 'audio_capability_profile.dart';
 import '../platform/web_runtime_config.dart';
 import '../preference/preference_constants.dart';
@@ -191,6 +193,7 @@ class DeviceProfileBuilder {
     bool supportsEmbeddedSubtitles = true,
     bool supportsExternalTextSubtitles = true,
     bool supportsExternalPgsSubtitles = false,
+    bool supportsTtmlSubtitles = true,
     bool supportsAvc = false,
     bool supportsAvcHigh10 = false,
     int avcMainLevel = 0,
@@ -212,6 +215,16 @@ class DeviceProfileBuilder {
     // the TS profile and encode H264, which renders. It also limits HLS copies
     // to what AVFoundation can decode.
     bool hevcRequiresFmp4Hls = false,
+    // Keeps profile 5 Dolby Vision out of HLS copies, for a player that reads
+    // the copied video as plain HEVC and would show it green and purple.
+    bool hlsCopyPlaysAsPlainHevc = false,
+    // Keeps E-AC-3 above 5.1 out of MPEG-TS, for a player that reads the
+    // second substream carrying the extra channels as a new format and
+    // restarts its decoder on every frame.
+    bool mpegTsSplitsEac3Substreams = false,
+    // Keeps hevc out of both HLS offers, for a device that only decodes HEVC
+    // from the original file.
+    bool hevcDirectPlayOnly = false,
     // Keeps DTS and MP2 out of both HLS transcode offers, since AVFoundation
     // decodes neither. The server copies a source track straight through
     // whenever its codec is on the offer, so leaving them there hands back a
@@ -232,6 +245,7 @@ class DeviceProfileBuilder {
     bool rendersAv1DoviViaHdr10BaseLayer = false,
     bool supportsVc1 = false,
     bool supportsMpeg4 = false,
+    bool supportsMpeg4Asp = true,
     int maxResolutionAvcWidth = 0,
     int maxResolutionAvcHeight = 0,
     int maxResolutionHevcWidth = 0,
@@ -406,10 +420,11 @@ class DeviceProfileBuilder {
     // them, and a single-codec HEVC list would be encoded unconditionally.
     // A trailing hevc still lets the server copy HEVC video when only the
     // audio needs work. The TS offer leaves it out on AVFoundation.
+    final hevcOverHls = effectiveSupportsHevc && !hevcDirectPlayOnly;
     final hlsVideoCodecs = <String>[
-      if (transcodeHevcAllowed && effectiveSupportsHevc) 'hevc',
+      if (transcodeHevcAllowed && hevcOverHls) 'hevc',
       'h264',
-      if (!transcodeHevcAllowed && effectiveSupportsHevc) 'hevc',
+      if (!transcodeHevcAllowed && hevcOverHls) 'hevc',
     ].join(',');
 
     final hasKnownHevcDoviHdr10PlusBug =
@@ -510,6 +525,7 @@ class DeviceProfileBuilder {
       bridgesAudioToEac3: bridgesAudioToEac3,
       playerDecodesStereoTrueHd: playerDecodesStereoTrueHd,
       forceStereo: limitStereoDirectPlay,
+      directPlayAudioCodecs: effectiveAllowedAudioCodecs,
       maxResolution: maxResolution,
       supportsAvc: effectiveSupportsAvc,
       supportsAvcHigh10: effectiveSupportsAvcHigh10,
@@ -533,6 +549,7 @@ class DeviceProfileBuilder {
       // Passed straight through, since the browser capability probe has nothing to say
       // about MPEG-4 Part 2 for the web build to override this with.
       supportsMpeg4: supportsMpeg4,
+      supportsMpeg4Asp: supportsMpeg4Asp,
       maxResolutionAvcWidth: effectiveMaxResolutionAvcWidth,
       maxResolutionAvcHeight: effectiveMaxResolutionAvcHeight,
       maxResolutionHevcWidth: effectiveMaxResolutionHevcWidth,
@@ -548,6 +565,8 @@ class DeviceProfileBuilder {
       allowDolbyVisionProfile7ElDirectPlay:
           allowDolbyVisionProfile7ElDirectPlay,
       hevcRequiresFmp4Hls: hevcRequiresFmp4Hls,
+      hlsCopyPlaysAsPlainHevc: hlsCopyPlaysAsPlainHevc,
+      mpegTsSplitsEac3Substreams: mpegTsSplitsEac3Substreams,
       webCapabilities: webCapabilities,
     );
 
@@ -566,6 +585,7 @@ class DeviceProfileBuilder {
         supportsEmbeddedSubtitles: supportsEmbeddedSubtitles,
         supportsExternalTextSubtitles: supportsExternalTextSubtitles,
         supportsExternalPgsSubtitles: supportsExternalPgsSubtitles,
+        supportsTtmlSubtitles: supportsTtmlSubtitles,
       ),
     };
   }
@@ -1149,6 +1169,7 @@ class DeviceProfileBuilder {
     required bool bridgesAudioToEac3,
     required bool playerDecodesStereoTrueHd,
     required bool forceStereo,
+    required List<String> directPlayAudioCodecs,
     required MaxVideoResolution maxResolution,
     required bool supportsAvc,
     required bool supportsAvcHigh10,
@@ -1170,6 +1191,7 @@ class DeviceProfileBuilder {
     required bool rendersAv1DoviViaHdr10BaseLayer,
     required bool supportsVc1,
     required bool supportsMpeg4,
+    required bool supportsMpeg4Asp,
     required int maxResolutionAvcWidth,
     required int maxResolutionAvcHeight,
     required int maxResolutionHevcWidth,
@@ -1184,6 +1206,8 @@ class DeviceProfileBuilder {
     required bool knownHevcDoviHdr10PlusBug,
     required bool allowDolbyVisionProfile7ElDirectPlay,
     required bool hevcRequiresFmp4Hls,
+    required bool hlsCopyPlaysAsPlainHevc,
+    required bool mpegTsSplitsEac3Substreams,
     required WebPlaybackCapabilities? webCapabilities,
   }) {
     final profiles = <Map<String, dynamic>>[];
@@ -1453,6 +1477,14 @@ class DeviceProfileBuilder {
             property: 'VideoProfile',
             value: 'none',
           ),
+          // An allow list, since Plex and Silo can't rule a profile out. Plex
+          // calls Simple Profile `simple`.
+          if (supportsMpeg4 && !supportsMpeg4Asp)
+            _condition(
+              condition: 'EqualsAny',
+              property: 'VideoProfile',
+              value: 'Simple Profile|simple',
+            ),
         ],
       ),
     );
@@ -1595,13 +1627,17 @@ class DeviceProfileBuilder {
     // server keep the Dolby Vision config on a copy, and leaving out the
     // enhancement layer gets profile 7 stripped to its HDR10 base layer. This
     // has to come before the general entry since the server takes the first
-    // match.
-    if (hevcRequiresFmp4Hls) {
+    // match. A player that reads the copy as plain HEVC gets the same entry
+    // without profile 5.
+    if (hevcRequiresFmp4Hls || hlsCopyPlaysAsPlainHevc) {
       final hlsRangeTypes = _expandVideoRangeTypeAliases(
         _videoRangeTypes.difference(<String>{
           ...unsupportedRangeTypesHevc,
-          'DOVI_WITH_EL',
-          'DOVI_WITH_ELHDR10_PLUS',
+          if (hevcRequiresFmp4Hls) ...const <String>[
+            'DOVI_WITH_EL',
+            'DOVI_WITH_ELHDR10_PLUS',
+          ],
+          if (hlsCopyPlaysAsPlainHevc) 'DOVI',
         }),
       ).toList()..sort();
       profiles.add(
@@ -1621,16 +1657,17 @@ class DeviceProfileBuilder {
           // players refuse, and 8.2 gets dvh1 until 12.2, so both stay plain
           // hvc1 copies.
           applyConditions: <Map<String, dynamic>>[
-            for (final rangeType in const <String>[
-              'DOVIWithHLG',
-              'DOVIWithSDR',
-            ])
-              _condition(
-                condition: 'NotEquals',
-                property: 'VideoRangeType',
-                value: rangeType,
-                isRequired: false,
-              ),
+            if (hevcRequiresFmp4Hls)
+              for (final rangeType in const <String>[
+                'DOVIWithHLG',
+                'DOVIWithSDR',
+              ])
+                _condition(
+                  condition: 'NotEquals',
+                  property: 'VideoRangeType',
+                  value: rangeType,
+                  isRequired: false,
+                ),
           ],
         ),
       );
@@ -1642,22 +1679,7 @@ class DeviceProfileBuilder {
     );
 
     if (isWebProfile) {
-      for (final codec in const <String>['h264', 'hevc', 'av1']) {
-        profiles.add(
-          _codecProfile(
-            type: 'Video',
-            codec: codec,
-            conditions: <Map<String, dynamic>>[
-              _condition(
-                condition: 'NotEquals',
-                property: 'IsInterlaced',
-                value: 'true',
-                isRequired: false,
-              ),
-            ],
-          ),
-        );
-      }
+      profiles.addAll(deinterlaceCodecProfiles());
 
       // The web player always plays a file's first audio track, so picking
       // any other one has the server remux the stream with it.
@@ -1740,6 +1762,24 @@ class DeviceProfileBuilder {
       );
     }
 
+    // The server then copies an E-AC-3 track above 5.1 into its fMP4 offer.
+    if (mpegTsSplitsEac3Substreams) {
+      profiles.add(
+        _codecProfile(
+          type: 'VideoAudio',
+          container: 'ts',
+          codec: 'eac3',
+          conditions: <Map<String, dynamic>>[
+            _condition(
+              condition: 'LessThanEqual',
+              property: 'AudioChannels',
+              value: '6',
+            ),
+          ],
+        ),
+      );
+    }
+
     // A route that bitstreams TrueHD never decodes it, so it keeps stereo.
     if (!playerDecodesStereoTrueHd &&
         !passthroughAudioCodecs.contains('truehd')) {
@@ -1758,11 +1798,15 @@ class DeviceProfileBuilder {
       );
     }
 
+    // Every codec a stereo-only player direct plays, so none of them reaches
+    // it with more than two channels.
     if (forceStereo) {
       profiles.add(
         _codecProfile(
           type: 'VideoAudio',
-          codec: 'aac',
+          codec: directPlayAudioCodecs.isEmpty
+              ? null
+              : directPlayAudioCodecs.join(','),
           conditions: <Map<String, dynamic>>[
             _condition(
               condition: 'LessThanEqual',
@@ -1938,13 +1982,16 @@ class DeviceProfileBuilder {
   /// the plain text formats, which is why ass and ssa still offer External.
   /// [supportsExternalPgsSubtitles] also offers PGS as External, for a player
   /// that reads a whole .sup file. The playback manager takes that offer back
-  /// whenever the picked track is an embedded PGS one.
+  /// whenever the picked track is an embedded PGS one. A player without a TTML
+  /// parser turns off [supportsTtmlSubtitles] so the server handles those
+  /// tracks instead of sending them as they are.
   static List<Map<String, dynamic>> _subtitleProfiles({
     required bool pgsDirectPlay,
     required bool assDirectPlay,
     bool supportsEmbeddedSubtitles = true,
     bool supportsExternalTextSubtitles = true,
     bool supportsExternalPgsSubtitles = false,
+    bool supportsTtmlSubtitles = true,
   }) {
     final profiles = <Map<String, dynamic>>[];
 
@@ -1960,7 +2007,7 @@ class DeviceProfileBuilder {
       add(format, 'Hls');
     }
 
-    for (final format in const <String>['srt', 'subrip', 'ttml']) {
+    for (final format in ['srt', 'subrip', if (supportsTtmlSubtitles) 'ttml']) {
       if (supportsEmbeddedSubtitles) {
         add(format, 'Embed');
       }

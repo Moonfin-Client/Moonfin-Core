@@ -6,8 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../l10n/current_app_localizations.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/trace.dart';
+import '../repositories/item_mutation_repository.dart';
+import '../services/recording_owners_service.dart';
+import '../services/user_data_sync.dart';
 import '../models/live_tv_recording_state.dart';
 import '../models/series_recording_episodes.dart';
 
@@ -27,6 +32,34 @@ class GuideChannel {
     this.isFavorite = false,
     required this.rawData,
   });
+
+  GuideChannel withSyncedUserData() {
+    final synced = userDataSync.favoriteFor(id);
+    if (synced == null || synced == isFavorite) return this;
+    final current = rawData['UserData'];
+    return GuideChannel(
+      id: id,
+      name: name,
+      number: number,
+      imageTag: imageTag,
+      isFavorite: synced,
+      rawData: {
+        ...rawData,
+        'UserData': {if (current is Map) ...current, 'IsFavorite': synced},
+      },
+    );
+  }
+
+  /// [channels] with synced user data applied, or null when none changed.
+  static List<GuideChannel>? withSyncedUserDataAll(
+    List<GuideChannel> channels,
+  ) {
+    final updated = [for (final c in channels) c.withSyncedUserData()];
+    for (var i = 0; i < updated.length; i++) {
+      if (!identical(updated[i], channels[i])) return updated;
+    }
+    return null;
+  }
 
   factory GuideChannel.fromRawItem(Map<String, dynamic> raw) => GuideChannel(
     id: raw['Id']?.toString() ?? '',
@@ -135,12 +168,16 @@ class GuideProgram {
 
   bool get isRepeat => rawData['IsRepeat'] == true;
 
-  /// `S{season}:E{episode}`, matching the quick channel changer's format.
-  String? get seasonEpisodeLabel {
-    final season = rawData['ParentIndexNumber'];
-    final episode = rawData['IndexNumber'];
-    return season != null && episode != null ? 'S$season:E$episode' : null;
-  }
+  /// Only Emby sends this flag.
+  bool get isNew => rawData['IsNew'] == true;
+
+  /// "S1:E3", or null without both numbers.
+  String? get seasonEpisodeLabel =>
+      switch ((rawData['ParentIndexNumber'], rawData['IndexNumber'])) {
+        (final int season, final int episode) =>
+          currentAppLocalizations().seasonEpisodeLabel(season, episode),
+        _ => null,
+      };
 
   /// The episode title and its `(S1:E5)` numbering, with whichever of the two
   /// the program carries. Listings often name an episode without numbering it,
@@ -230,6 +267,11 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   // plus any ensured-loaded set like favorites), so rows can show a placeholder
   // until their programs arrive.
   final Set<String> _programsLoadedIds = <String>{};
+
+  // Channel ids with a program request out, the generation it belongs to and
+  // when it's done.
+  final Map<String, ({int generation, Future<void> done})> _programsPending =
+      {};
 
   bool _loadingMore = false;
 
@@ -391,17 +433,18 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   GuideFilter _filter = GuideFilter.all;
   GuideFilter get filter => _filter;
 
-  /// The filters the guide offers. Plex programs never carry the sports,
-  /// news or kids flags, so those would always come up empty there.
-  List<GuideFilter> get filters => _client.serverType == ServerType.plex
-      ? const [
+  /// The filters the guide offers
+  /// ([FeatureDetector.supportsGuideCategoryFilters]).
+  List<GuideFilter> get filters =>
+      _client.features.supportsGuideCategoryFilters
+      ? GuideFilter.values
+      : const [
           GuideFilter.all,
           GuideFilter.movies,
           GuideFilter.series,
           GuideFilter.premiere,
           GuideFilter.favorites,
-        ]
-      : GuideFilter.values;
+        ];
 
   // Seeded from the injected clock in the constructor, so the initial value
   // is testable rather than tied to the real wall clock.
@@ -490,6 +533,32 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     GuideFilter.favorites => true,
   };
 
+  bool _publishingFetchedUserData = false;
+
+  void syncChannelUserData() {
+    if (_publishingFetchedUserData) return;
+    final updated = GuideChannel.withSyncedUserDataAll(_channels);
+    if (updated == null) return;
+    if (_sortReadsFavorite) updated.sort(comparatorFor(_sortBy));
+    _channels = updated;
+    if (_sortReadsFavorite) _programsHighWater = 0;
+    _notifyListeners();
+    if (_filter == GuideFilter.favorites) {
+      unawaited(
+        ensureProgramsForChannels([
+          for (final c in _channels)
+            if (c.isFavorite) c.id,
+        ]).catchError((Object _) {
+          // The row stays unloaded, so reselecting the filter or the next
+          // favorite change asks again.
+        }),
+      );
+    }
+    if (_sortReadsFavorite && _state == GuideState.ready) {
+      unawaited(loadMorePrograms());
+    }
+  }
+
   Future<void> toggleChannelFavorite(String channelId) async {
     final index = _channels.indexWhere((c) => c.id == channelId);
     if (index < 0) return;
@@ -514,13 +583,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     );
 
     _applyChannelUpdate(updated);
-
     try {
-      if (next) {
-        await _client.userLibraryApi.markFavorite(channelId);
-      } else {
-        await _client.userLibraryApi.unmarkFavorite(channelId);
-      }
+      await ItemMutationRepository(
+        _client,
+      ).setFavorite(channelId, isFavorite: next);
     } catch (_) {
       _applyChannelUpdate(current);
       rethrow;
@@ -550,17 +616,30 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     if (resort) unawaited(loadMorePrograms());
   }
 
-  Future<void> toggleProgramRecording(GuideProgram program) async {
+  /// Records the program, or cancels its recording. Returns false, having
+  /// changed nothing, when other users also own the timer and
+  /// [sharedCancelConfirmed] is not set: the caller shows the program dialog
+  /// or the shared warning instead, so one press never cancels other people's
+  /// recording.
+  Future<bool> toggleProgramRecording(
+    GuideProgram program, {
+    bool sharedCancelConfirmed = false,
+  }) async {
     if (program.hasTimer) {
       final timerId = program.rawData['TimerId']?.toString();
       if (timerId == null || timerId.isEmpty) {
         throw StateError('TimerId missing for scheduled program ${program.id}');
       }
+      if (!sharedCancelConfirmed &&
+          (await freshOtherOwners(OwnedKind.timer, timerId)).isNotEmpty) {
+        return false;
+      }
       await _client.liveTvApi.cancelTimer(timerId);
     } else {
-      await _client.liveTvApi.createTimer(program.id);
+      await createTimerWithOwner(_client.liveTvApi, program.id);
     }
     await recordingChanged();
+    return true;
   }
 
   LiveTvApi get liveTvApi => _client.liveTvApi;
@@ -632,7 +711,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       }
       await _client.liveTvApi.cancelSeriesTimer(seriesTimerId);
     } else {
-      await _client.liveTvApi.createSeriesTimer(
+      await createSeriesTimerWithOwner(
+        _client.liveTvApi,
         program.id,
         settings: episodes?.settings,
       );
@@ -645,6 +725,21 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     List<String>? initialChannelIds,
     DateTime? windowStart,
     bool livePosition = true,
+  }) => traceAsync(
+    'mf.guide.load',
+    () => _load(
+      window: window,
+      initialChannelIds: initialChannelIds,
+      windowStart: windowStart,
+      livePosition: livePosition,
+    ),
+  );
+
+  Future<void> _load({
+    Duration? window,
+    List<String>? initialChannelIds,
+    DateTime? windowStart,
+    required bool livePosition,
   }) async {
     final loadGeneration = ++_loadGeneration;
     final recordingRevision = liveTvRecordingRevision.value;
@@ -874,11 +969,15 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   /// still correct, since background refresh elsewhere avoids it.
   Future<void> reloadIfStale({Duration? window, DateTime? windowStart}) async {
     if (_reloadOnEntry ||
-        _loadedRecordingRevision != liveTvRecordingRevision.value ||
         _windowStart.add(const Duration(minutes: 30)).isBefore(_now())) {
       _guideDate = _now();
       await load(window: window, windowStart: windowStart, livePosition: true);
+      return;
     }
+    // A recording changed elsewhere (in the player, say) only needs the rows
+    // read again. A full reload would tear the grid down and lose the row
+    // the viewer is coming back to.
+    await reloadIfRecordingsChanged();
   }
 
   /// Call when the guide is left after paging the window ahead or to another
@@ -895,19 +994,49 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   Future<bool> _fetchChannels(int loadGeneration) async {
+    final revision = userDataSync.revision;
+    final session = userDataSync.session;
     final response = await _client.liveTvApi.getChannels(
       sortBy: 'SortName',
       sortOrder: 'Ascending',
       fields: 'ImageTags,UserData',
       enableTotalRecordCount: false,
       userId: _client.userId,
+      // The guide fetches programs itself, so the server need not look up
+      // the airing program of every channel.
+      addCurrentProgram: false,
     );
-    if (_disposed || loadGeneration != _loadGeneration) return false;
+    // A user switch while this was out would publish the old user's favorites.
+    if (_disposed ||
+        loadGeneration != _loadGeneration ||
+        session != userDataSync.session) {
+      return false;
+    }
     final items = (response['Items'] as List?) ?? [];
+    final fresh = <String, Map<String, dynamic>>{};
+    for (final item in items.cast<Map<String, dynamic>>()) {
+      final id = item['Id']?.toString();
+      final data = item['UserData'];
+      if (id != null &&
+          data is Map &&
+          !userDataSync.favoriteChangePending(id) &&
+          userDataSync.revisionFor(id) <= revision) {
+        fresh[id] = Map<String, dynamic>.from(data);
+      }
+    }
+    // The lineup below is rebuilt from this data. Syncing the old one first
+    // would re-sort it and fetch programs for rows about to be replaced.
+    _publishingFetchedUserData = true;
+    try {
+      userDataSync.publishAll(fresh, replace: true);
+    } finally {
+      _publishingFetchedUserData = false;
+    }
     _channels =
         items
             .cast<Map<String, dynamic>>()
             .map(GuideChannel.fromRawItem)
+            .map((channel) => channel.withSyncedUserData())
             .toList()
           ..sort(comparatorFor(_sortBy));
     return true;
@@ -963,7 +1092,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         .sublist(_programsHighWater, end)
         .where((c) => !_programsLoadedIds.contains(c.id))
         .toList();
-    if (await _loadProgramsBatch(batch)) {
+    // A channel whose earlier request failed stays below the mark, so the
+    // next pass asks for it again.
+    if (await _loadProgramsBatch(batch) &&
+        batch.every((c) => _programsLoadedIds.contains(c.id))) {
       _programsHighWater = end;
     }
   }
@@ -1392,16 +1524,16 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final channelId = raw['ChannelId']?.toString();
     if (channelId == null) return null;
 
-    final startStr = raw['StartDate'] as String?;
-    final endStr = raw['EndDate'] as String?;
-    if (startStr == null || endStr == null) return null;
+    final start = parseServerDate(raw['StartDate']);
+    final end = parseServerDate(raw['EndDate']);
+    if (start == null || end == null) return null;
 
     return GuideProgram(
       id: raw['Id']?.toString() ?? '',
       channelId: channelId,
       name: raw['Name'] as String? ?? '',
-      startDate: DateTime.parse(startStr).toLocal(),
-      endDate: DateTime.parse(endStr).toLocal(),
+      startDate: start.toLocal(),
+      endDate: end.toLocal(),
       overview: raw['Overview'] as String?,
       // Some guide sources deliver EpisodeTitle with literal backslash-escaped
       // quotes (`\"Raygun\"`) even though the same program's Overview does
@@ -1638,33 +1770,63 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// Fetches programs for one batch of channels over the current window and
   /// merges them into the cache.
-  Future<bool> _loadProgramsBatch(List<GuideChannel> batch) async {
-    if (batch.isEmpty) return true;
-    final generation = _programGeneration;
-    final ids = batch.map((c) => c.id).toList();
-    final response = await _fetchGuide(
-      channelIds: ids,
-      from: _windowStart,
-      to: _windowEnd,
-    );
-    if (_disposed || generation != _programGeneration) return false;
+  Future<bool> _loadProgramsBatch(List<GuideChannel> batch) =>
+      traceAsync('mf.guide.loadPrograms', () => _fetchProgramsBatch(batch));
 
-    final parsed = _parsePrograms(response);
-    for (final id in ids) {
-      final programs = parsed[id] ?? <GuideProgram>[];
-      final existing = _programsByChannel[id];
-      if (existing == null) {
-        _programsByChannel[id] = programs;
+  Future<bool> _fetchProgramsBatch(List<GuideChannel> batch) async {
+    final generation = _programGeneration;
+    // Two requests out for one channel would append its programs twice, so a
+    // channel already asked for waits on that request instead.
+    final ids = <String>[];
+    final inFlight = <Future<void>>[];
+    for (final c in batch) {
+      if (_programsLoadedIds.contains(c.id)) continue;
+      final pending = _programsPending[c.id];
+      if (pending != null && pending.generation == generation) {
+        inFlight.add(pending.done);
       } else {
-        existing
-          ..addAll(programs)
-          ..sort((a, b) => a.startDate.compareTo(b.startDate));
+        ids.add(c.id);
       }
     }
+    if (ids.isNotEmpty) {
+      final done = Completer<void>();
+      for (final id in ids) {
+        _programsPending[id] = (generation: generation, done: done.future);
+      }
+      try {
+        final response = await _fetchGuide(
+          channelIds: ids,
+          from: _windowStart,
+          to: _windowEnd,
+        );
+        if (_disposed || generation != _programGeneration) return false;
 
-    // Mark every requested channel as loaded, even those with no programs, so
-    // their rows stop showing the placeholder.
-    _programsLoadedIds.addAll(ids);
+        final parsed = _parsePrograms(response);
+        for (final id in ids) {
+          final programs = parsed[id] ?? <GuideProgram>[];
+          final existing = _programsByChannel[id];
+          if (existing == null) {
+            _programsByChannel[id] = programs;
+          } else {
+            existing
+              ..addAll(programs)
+              ..sort((a, b) => a.startDate.compareTo(b.startDate));
+          }
+        }
+
+        // Mark every requested channel as loaded, even those with no
+        // programs, so their rows stop showing the placeholder.
+        _programsLoadedIds.addAll(ids);
+      } finally {
+        for (final id in ids) {
+          if (_programsPending[id]?.done == done.future) {
+            _programsPending.remove(id);
+          }
+        }
+        done.complete();
+      }
+    }
+    await Future.wait(inFlight);
     return true;
   }
 

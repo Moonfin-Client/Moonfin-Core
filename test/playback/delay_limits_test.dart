@@ -21,9 +21,9 @@ void main() {
     expect(delayLimitsFor(_MediaKit(), audio: true), (null, null));
   });
 
-  test('Aether shifts subtitles only', () {
+  test('Aether shifts subtitles freely and audio two seconds either way', () {
     expect(delayLimitsFor(_Aether(), audio: false), (null, null));
-    expect(delayLimitsFor(_Aether(), audio: true), isNull);
+    expect(delayLimitsFor(_Aether(), audio: true), (-2.0, 2.0));
   });
 
   test('no backend means no delay', () {

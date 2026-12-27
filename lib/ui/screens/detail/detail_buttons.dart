@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/services/incomplete_recordings_service.dart';
 import '../../../data/services/plugin_sync_service.dart';
+import '../../../data/services/recording_owners_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/button_layout.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../syncplay/syncplay_manager.dart';
+import '../../../watch_party/silo_watch_party_manager.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/signed_in_server_features.dart';
+import '../../widgets/live_tv/incomplete_recording.dart';
 
 /// The details screen action buttons a user can arrange. Play is absent on
 /// purpose, it always leads the row because it renders as the primary button
@@ -25,6 +30,7 @@ enum DetailButton {
   audio('audio'),
   subtitles('subtitles'),
   version('version'),
+  server('server'),
   cast('cast'),
   trailer('trailer'),
   watchWithGroup('watchWithGroup'),
@@ -39,6 +45,7 @@ enum DetailButton {
   seerrReportIssue('seerrReportIssue'),
   seerrManage('seerrManage'),
   keepAsComplete('keepAsComplete'),
+  addToMyRecordings('addToMyRecordings'),
   admin('admin');
 
   const DetailButton(this.id, {this.canHide = true});
@@ -74,11 +81,22 @@ enum DetailButton {
       DetailButton.seerrRequest ||
       DetailButton.seerrRequest4k ||
       DetailButton.seerrWatchlist ||
-      DetailButton.seerrReportIssue ||
       DetailButton.seerrManage =>
         GetIt.instance<PluginSyncService>().seerrAvailable,
+      // Silo takes reports itself, with or without Seerr.
+      DetailButton.seerrReportIssue =>
+        GetIt.instance<PluginSyncService>().seerrAvailable ||
+            mediaIssuesOnAnySignedInServer(),
       DetailButton.watchWithGroup => _syncPlayAvailable,
-      DetailButton.keepAsComplete => _incompleteRecordingsSupported,
+      // Only merged libraries put several servers' copies of a title on one
+      // card, so only they give the page another server to switch to.
+      DetailButton.server => MultiServerRepository.mergesLibraries,
+      DetailButton.keepAsComplete =>
+        _incompleteRecordingsSupported && canManageLiveTv(),
+      DetailButton.addToMyRecordings =>
+        _recordingOwnersSupported && canManageLiveTv(),
+      // Not when no signed-in server has playlists (all Silo, say).
+      DetailButton.playlist => playlistsOnAnySignedInServer(),
       _ => true,
     };
   }
@@ -124,10 +142,24 @@ enum DetailButton {
     }
   }
 
+  /// Only a server whose plugin keeps recording owners can add to them.
+  static bool get _recordingOwnersSupported {
+    try {
+      return supportedRecordingOwners() != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static bool get _syncPlayAvailable {
     try {
       if (GetIt.instance.isRegistered<SyncPlayManager>()) {
-        return GetIt.instance<SyncPlayManager>().syncPlayEnabled;
+        final syncPlay = GetIt.instance<SyncPlayManager>();
+        // Silo and Moonbase have their own rooms, under the same switch.
+        final party = GetIt.instance<SiloWatchPartyManager>();
+        return syncPlay.syncPlayEnabled ||
+            (syncPlay.syncPlayConfigured &&
+                (party.activeSiloClient != null || party.moonbaseAvailable));
       }
       return GetIt.instance<UserPreferences>().get(UserPreferences.syncPlayEnabled);
     } catch (_) {
@@ -141,6 +173,7 @@ enum DetailButton {
     DetailButton.audio => Icons.audiotrack,
     DetailButton.subtitles => Icons.subtitles,
     DetailButton.version => Icons.video_file,
+    DetailButton.server => Icons.dns_rounded,
     DetailButton.cast => Icons.cast,
     DetailButton.trailer => Icons.movie_outlined,
     DetailButton.watchWithGroup => Icons.groups_rounded,
@@ -156,6 +189,7 @@ enum DetailButton {
     DetailButton.seerrReportIssue => Icons.report_problem_outlined,
     DetailButton.seerrManage => Icons.rule,
     DetailButton.keepAsComplete => Icons.task_alt,
+    DetailButton.addToMyRecordings => Icons.bookmark_add_outlined,
     DetailButton.admin => Icons.settings,
   };
 
@@ -165,6 +199,7 @@ enum DetailButton {
     DetailButton.audio => l10n.audio,
     DetailButton.subtitles => l10n.subtitles,
     DetailButton.version => l10n.version,
+    DetailButton.server => l10n.server,
     DetailButton.cast => l10n.cast,
     DetailButton.trailer => l10n.trailer,
     DetailButton.watchWithGroup => l10n.watchWithGroup,
@@ -181,6 +216,7 @@ enum DetailButton {
     DetailButton.seerrReportIssue => l10n.reportIssue,
     DetailButton.seerrManage => l10n.manageRequests,
     DetailButton.keepAsComplete => l10n.keepAsComplete,
+    DetailButton.addToMyRecordings => l10n.addToMyRecordings,
     DetailButton.admin => l10n.admin,
   };
 }

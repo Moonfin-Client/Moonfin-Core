@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_it/get_it.dart';
 
 import '../../auth/repositories/auth_repository.dart';
@@ -14,13 +15,17 @@ import '../../data/services/plex_tv_service.dart';
 import '../../auth/store/credential_store.dart';
 import '../../auth/store/client_certificate_store.dart';
 import '../../data/services/plugin_sync_service.dart';
+import '../../data/services/socket_handler.dart';
 
 final _getIt = GetIt.instance;
 
 void registerAuthModule() {
   _getIt.registerLazySingleton(() => createCredentialStore());
   _getIt.registerLazySingleton(() => createClientCertificateStore());
-  _getIt.registerLazySingleton(() => AuthenticationStore());
+  // The web has no secure storage, so its tokens stay with the rest.
+  _getIt.registerLazySingleton(
+    () => AuthenticationStore(kIsWeb ? null : _getIt<CredentialStore>()),
+  );
   _getIt.registerLazySingleton(() => AuthenticationPreferences(_getIt()));
   _getIt.registerLazySingleton(() => EmbyConnectService(deviceInfo: _getIt()));
   _getIt.registerLazySingleton(() => PlexTvService(deviceInfo: _getIt()));
@@ -31,6 +36,10 @@ void registerAuthModule() {
   _getIt.registerLazySingleton(
     () => ServerUserRepository(_getIt()),
   );
+  // SessionRepository can be looked up before the app module registers, so
+  // everything it takes is registered here.
+  _getIt.registerLazySingleton(() => SocketHandler());
+  _getIt.registerLazySingleton(() => PluginSyncService(_getIt(), _getIt()));
   _getIt.registerLazySingleton(
     () => SessionRepository(
       _getIt(),

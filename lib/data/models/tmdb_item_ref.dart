@@ -1,10 +1,11 @@
 /// What a `tmdb:` item id points at.
-enum TmdbItemKind { person, movie, tv }
+enum TmdbItemKind { person, movie, tv, collection }
 
 /// A details screen item that lives in Seerr rather than in the library.
 ///
 /// The id travels in the route, so it has to say both what kind of thing it is
-/// and how to find it: `tmdb:movie:603`, `tmdb:tv:1399`, `tmdb:person:6384`.
+/// and how to find it: `tmdb:movie:603`, `tmdb:tv:1399`, `tmdb:person:6384`,
+/// `tmdb:collection:10`.
 /// A bare `tmdb:6384` is the older person-only form and still parses.
 ///
 /// The id half is a TMDB number for most things, but home rows key some titles
@@ -32,6 +33,7 @@ class TmdbItemRef {
       'movie' => TmdbItemKind.movie,
       'tv' => TmdbItemKind.tv,
       'person' => TmdbItemKind.person,
+      'collection' => TmdbItemKind.collection,
       _ => null,
     };
     final id = rest.substring(split + 1);

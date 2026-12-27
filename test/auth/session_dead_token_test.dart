@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -48,9 +50,25 @@ class _RecordingAuthApi extends Fake implements AuthApi {
   }
 }
 
+class _PingSystemApi extends Fake implements SystemApi {
+  _PingSystemApi(this.answers);
+
+  bool answers;
+  bool hangs = false;
+  int pings = 0;
+
+  @override
+  Future<bool> ping() async {
+    pings++;
+    if (hangs) return Completer<bool>().future;
+    return answers;
+  }
+}
+
 class _TestClient extends Fake implements MediaServerClient {
   final usersApiFake = _RejectingUsersApi();
   final authApiFake = _RecordingAuthApi();
+  final systemApiFake = _PingSystemApi(true);
 
   @override
   String? accessToken;
@@ -63,6 +81,9 @@ class _TestClient extends Fake implements MediaServerClient {
 
   @override
   AuthApi get authApi => authApiFake;
+
+  @override
+  SystemApi get systemApi => systemApiFake;
 }
 
 class _TestClientFactory extends Fake implements MediaServerClientFactory {
@@ -138,6 +159,25 @@ class _TestServerRepository extends Fake implements ServerRepository {
 
   @override
   Server? getServer(String id) => server;
+
+  @override
+  Future<Server> withCheckedType(Server server) async => server;
+}
+
+class _BlockingServerRepository extends _TestServerRepository {
+  _BlockingServerRepository(super.server);
+
+  final probe = Completer<Server>();
+  final started = Completer<void>();
+
+  @override
+  Server? getServer(String id) => id == server.id ? server : null;
+
+  @override
+  Future<Server> withCheckedType(Server server) {
+    started.complete();
+    return probe.future;
+  }
 }
 
 class _TestUserRepository extends Fake implements UserRepository {
@@ -203,6 +243,7 @@ void main() {
       );
 
       expect(ok, isFalse);
+      expect(clientFactory.client.systemApiFake.pings, 1);
       expect(clientFactory.client.usersApiFake.calls, 1);
       expect(
         clientFactory.client.authApiFake.logoutCalls,
@@ -214,6 +255,108 @@ void main() {
       expect(clientFactory.removedClients, 1);
     },
   );
+
+  // A link that reports up but routes nowhere would hold startup for the
+  // client's whole connect timeout on the token check.
+  for (final hangs in [false, true]) {
+    test('a server that does not answer the ping skips the token check'
+        '${hangs ? ' (ping never returns)' : ''}', () async {
+      final clientFactory = _TestClientFactory();
+      clientFactory.client.systemApiFake
+        ..answers = false
+        ..hangs = hangs;
+      final repo = SessionRepository(
+        _TestAuthStore(
+          PrivateUser(
+            id: 'user-1',
+            name: 'kis',
+            serverId: 'server-1',
+            accessToken: 'token',
+            lastUsed: DateTime.utc(2026, 8, 21),
+          ),
+        ),
+        _TestAuthPrefs(),
+        _TestCredentialStore(),
+        clientFactory,
+        _TestSocketHandler(),
+        _TestServerRepository(
+          Server(
+            id: 'server-1',
+            name: 'Test',
+            address: 'https://server.test',
+            version: '10.11.0',
+            serverType: ServerType.jellyfin,
+            dateAdded: DateTime.utc(2026, 8, 21),
+          ),
+        ),
+        _TestUserRepository(),
+        _TestPluginSyncService(),
+      );
+
+      try {
+        await repo.switchCurrentSession(
+          serverId: 'server-1',
+          userId: 'user-1',
+          validateToken: true,
+        );
+      } catch (_) {
+        // The rest of the switch needs services this test doesn't stand up.
+      }
+
+      expect(clientFactory.client.systemApiFake.pings, 1);
+      expect(clientFactory.client.usersApiFake.calls, 0);
+    });
+  }
+
+  test('account selection stays paused through overlapping switches', () async {
+    final server = Server(
+      id: 'server-1',
+      name: 'Test',
+      address: 'https://server.test',
+      version: '10.11.0',
+      serverType: ServerType.jellyfin,
+      dateAdded: DateTime.utc(2026, 8, 21),
+    );
+    final serverRepo = _BlockingServerRepository(server);
+    final repo = SessionRepository(
+      _TestAuthStore(
+        PrivateUser(
+          id: 'user-1',
+          name: 'viewer',
+          serverId: server.id,
+          accessToken: 'token',
+          lastUsed: DateTime.utc(2026, 8, 21),
+        ),
+      ),
+      _TestAuthPrefs(),
+      _TestCredentialStore(),
+      _TestClientFactory(),
+      _TestSocketHandler(),
+      serverRepo,
+      _TestUserRepository(),
+      _TestPluginSyncService(),
+    );
+    final originalGeneration = repo.accountSelectionGeneration;
+    final firstSwitch = repo.switchCurrentSession(
+      serverId: server.id,
+      userId: 'user-1',
+    );
+    final failedProbe = expectLater(firstSwitch, throwsStateError);
+    await serverRepo.started.future;
+
+    expect(repo.accountSelectionGeneration, isNull);
+    expect(
+      await repo.switchCurrentSession(serverId: 'missing', userId: 'user-2'),
+      isFalse,
+    );
+    final generationWhileProbeWasPending = repo.accountSelectionGeneration;
+    serverRepo.probe.completeError(StateError('probe failed'));
+    await failedProbe;
+
+    expect(generationWhileProbeWasPending, isNull);
+    expect(repo.accountSelectionGeneration, isNotNull);
+    expect(repo.accountSelectionGeneration, isNot(originalGeneration));
+  });
 
   // Music left playing in the background belongs to the user signing out, and
   // the sign-in screen has nothing to stop it.

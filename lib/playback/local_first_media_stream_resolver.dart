@@ -1,6 +1,7 @@
 import 'package:playback_core/playback_core.dart';
 
 import '../data/offline/connectivity_aware_media_server_client.dart';
+import '../util/trace.dart';
 import 'offline_stream_resolver.dart';
 
 /// Resolver that serves a completed download's local file instead of a
@@ -12,7 +13,12 @@ import 'offline_stream_resolver.dart';
 /// `PlaybackManager._playCurrentItem` -> `resolver.resolve(item)` per queue
 /// item, wrapping here gives local-first behavior everywhere, including mixed
 /// queues where only some episodes are downloaded.
-class LocalFirstMediaStreamResolver extends MediaStreamResolver {
+///
+/// A replan (see [StreamReplanner]) and a credential renewal (see
+/// [StreamCredentialRefresher]) always go to the wrapped server resolver:
+/// they belong to a server stream, which a local file never is.
+class LocalFirstMediaStreamResolver extends MediaStreamResolver
+    implements StreamReplanner, StreamCredentialRefresher {
   final MediaStreamResolver _inner;
   final OfflineStreamResolver _offline;
   final Future<void> Function(String itemId)? _restoreSubtitles;
@@ -37,6 +43,7 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver {
     int? subtitleStreamIndex,
     int? startTimeTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,
@@ -62,17 +69,57 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver {
         );
       }
     }
-    return _inner.resolve(
-      mediaItem,
-      deviceProfile: deviceProfile,
-      maxStreamingBitrate: maxStreamingBitrate,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
-      startTimeTicks: startTimeTicks,
-      mediaSourceId: mediaSourceId,
-      enableDirectPlay: enableDirectPlay,
-      enableDirectStream: enableDirectStream,
-      enableTranscoding: enableTranscoding,
+    return traceAsync(
+      'mf.playback.resolveServer',
+      () => _inner.resolve(
+        mediaItem,
+        deviceProfile: deviceProfile,
+        maxStreamingBitrate: maxStreamingBitrate,
+        audioStreamIndex: audioStreamIndex,
+        subtitleStreamIndex: subtitleStreamIndex,
+        startTimeTicks: startTimeTicks,
+        mediaSourceId: mediaSourceId,
+        pinMediaSource: pinMediaSource,
+        enableDirectPlay: enableDirectPlay,
+        enableDirectStream: enableDirectStream,
+        enableTranscoding: enableTranscoding,
+      ),
+    );
+  }
+
+  @override
+  bool canReplan(StreamResolutionResult current) {
+    final inner = _inner;
+    return !current.isLocalMedia &&
+        inner is StreamReplanner &&
+        (inner as StreamReplanner).canReplan(current);
+  }
+
+  @override
+  Future<StreamResolutionResult> replan(
+    dynamic mediaItem,
+    StreamResolutionResult current,
+    ReplanRequest request,
+  ) {
+    final inner = _inner;
+    if (inner is! StreamReplanner) {
+      throw StateError('${inner.runtimeType} cannot replan');
+    }
+    return (inner as StreamReplanner).replan(mediaItem, current, request);
+  }
+
+  @override
+  Future<StreamCredentials?> currentCredentials(
+    StreamResolutionResult current, {
+    bool refresh = false,
+  }) async {
+    final inner = _inner;
+    if (current.isLocalMedia || inner is! StreamCredentialRefresher) {
+      return null;
+    }
+    return (inner as StreamCredentialRefresher).currentCredentials(
+      current,
+      refresh: refresh,
     );
   }
 
@@ -101,17 +148,7 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver {
       // stream index to player track mapping that turns a selection into a
       // player call, so it describes those and nothing else.
       final mediaStreams = local.isTranscoded
-          ? [
-              for (final sub in local.externalSubtitles)
-                <String, dynamic>{
-                  'Type': 'Subtitle',
-                  'Index': sub.index,
-                  'IsExternal': true,
-                  'Codec': sub.codec,
-                  'Title': sub.title,
-                  'Language': sub.language,
-                },
-            ]
+          ? transcodedDownloadSubtitleStreams(local)
           : local.mediaStreams;
 
       return StreamResolutionResult(
@@ -161,4 +198,30 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver {
     if (dot < 0 || dot == path.length - 1) return null;
     return path.substring(dot + 1).toLowerCase();
   }
+}
+
+/// Describe the actual playable sidecars, but preserve each original stream's
+/// selection identity so a saved secondary language survives server/download
+/// switches. Playback must continue using the local codec and delivery flags.
+List<Map<String, dynamic>> transcodedDownloadSubtitleStreams(
+  OfflineStreamResult local,
+) {
+  final originals = <int, Map<String, dynamic>>{
+    for (final stream in local.mediaStreams)
+      if (stream['Type'] == 'Subtitle' && stream['Index'] is int)
+        stream['Index'] as int: stream,
+  };
+  return [
+    for (final sub in local.externalSubtitles)
+      <String, dynamic>{
+        'Type': 'Subtitle',
+        'Index': sub.index,
+        'IsExternal': true,
+        'Codec': sub.codec,
+        'Title': sub.title,
+        'Language': sub.language,
+        if (originals.containsKey(sub.index))
+          'OriginalSubtitleStream': originals[sub.index],
+      },
+  ];
 }

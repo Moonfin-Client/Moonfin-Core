@@ -15,14 +15,18 @@ import '../util/platform_detection.dart';
 /// Center, a HomePod or the native player's own picker, isn't casting though:
 /// the native player plays to it itself. Only an AirPlay session Moonfin started
 /// carries a cast item.
+///
+/// Kids Mode always gets the Flutter player, since only it has the kid
+/// controls.
 @visibleForTesting
 bool decideNativeApplePlayer({
-  required bool isIOS,
+  required bool offersChoice,
   required ApplePlayerUi pref,
   required CastTargetKind? castKind,
   required bool hasCastItem,
+  required bool kidsMode,
 }) {
-  if (!isIOS || pref != ApplePlayerUi.native) return false;
+  if (!offersChoice || pref != ApplePlayerUi.native || kidsMode) return false;
   if (castKind == null) return true;
   return castKind == CastTargetKind.airPlay && !hasCastItem;
 }
@@ -41,15 +45,28 @@ class ApplePlayerChoiceLatch {
   final bool Function() _decide;
   Object? _owner;
   bool? _choice;
+  bool _held = false;
 
   /// The first build of a route decides, and rebuilds of it get the same
   /// answer.
   bool forRoute(Object routeKey) {
     if (_owner != routeKey) {
       _owner = routeKey;
-      _choice = _decide();
+      if (!_held) _choice = _decide();
+      _held = false;
     }
     return _choice!;
+  }
+
+  /// Keeps the choice past its route, for a video that carries on in the mini
+  /// player and has to reopen in the player it left. The next route takes it
+  /// over.
+  void hold() => _held = _choice != null;
+
+  void drop() {
+    if (!_held) return;
+    _held = false;
+    _choice = null;
   }
 
   /// The route's choice while one is up, otherwise a fresh answer that isn't
@@ -61,18 +78,26 @@ class ApplePlayerChoiceLatch {
   void release(Object? routeKey) {
     if (routeKey == null || routeKey != _owner) return;
     _owner = null;
-    _choice = null;
+    if (!_held) _choice = null;
   }
 }
+
+/// The platforms that let the viewer pick between the two players.
+bool get offersApplePlayerChoice =>
+    PlatformDetection.isIOS ||
+    PlatformDetection.isAppleTV ||
+    PlatformDetection.isMacOS;
 
 bool _decideNow() {
   final getIt = GetIt.instance;
   final cast = getIt.isRegistered<CastService>() ? getIt<CastService>() : null;
+  final prefs = getIt<UserPreferences>();
   return decideNativeApplePlayer(
-    isIOS: PlatformDetection.isIOS,
-    pref: getIt<UserPreferences>().get(UserPreferences.applePlayerUi),
+    offersChoice: offersApplePlayerChoice,
+    pref: prefs.get(UserPreferences.applePlayerUi),
     castKind: cast?.activeKind,
     hasCastItem: cast?.castItemNotifier.value != null,
+    kidsMode: prefs.get(UserPreferences.kidsModeEnabled),
   );
 }
 
@@ -81,26 +106,31 @@ final _latch = ApplePlayerChoiceLatch(_decideNow);
 /// For the player routes' page builders, keyed by the page so a rebuild of the
 /// same route never swaps its screen.
 bool useNativeApplePlayerForRoute(Object routeKey) {
-  if (!PlatformDetection.isIOS) return false;
+  if (!offersApplePlayerChoice) return false;
   return _latch.forRoute(routeKey);
 }
 
 /// For the backend selector and anything inside a player route. Follows the
 /// route's choice while one is up.
 bool useNativeApplePlayer() {
-  if (!PlatformDetection.isIOS) return false;
+  if (!offersApplePlayerChoice) return false;
   return _latch.current();
 }
 
-/// What the native player is told about its transport buttons. Null off iOS,
-/// where the television always docks them.
-bool? nativeTransportDocked(UserPreferences prefs) => PlatformDetection.isIOS
-    ? prefs.get(UserPreferences.playerTransportPosition) ==
-          PlayerTransportPosition.docked
-    : null;
+void holdApplePlayerChoice() => _latch.hold();
+
+void dropApplePlayerChoice() => _latch.drop();
+
+/// What the native player is told about its transport buttons. Null on the
+/// television, which always docks them.
+bool? nativeTransportDocked(UserPreferences prefs) =>
+    PlatformDetection.isAppleTV
+    ? null
+    : prefs.get(UserPreferences.playerTransportPosition) ==
+          PlayerTransportPosition.docked;
 
 /// Called when a player route leaves the navigator.
 void releaseApplePlayerRoute(Object? routeKey) {
-  if (!PlatformDetection.isIOS) return;
+  if (!offersApplePlayerChoice) return;
   _latch.release(routeKey);
 }

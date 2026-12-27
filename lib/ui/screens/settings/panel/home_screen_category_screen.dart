@@ -18,6 +18,8 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(_prefs.reconcileMediaPreviewMode());
+    unawaited(_prefs.reconcileHomeBackdropStyle());
     // The calendars come from Seerr's Radarr and Sonarr servers, so there is
     // nothing to ask when Seerr isn't set up.
     if (GetIt.instance<PluginSyncService>().seerrAvailable) {
@@ -30,8 +32,10 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
   Future<void> _checkServices() async {
     try {
       final repo = GetIt.instance<SeerrRepository>();
-      final radarr = await repo.getRadarrSettings();
-      final sonarr = await repo.getSonarrSettings();
+      // Seerr only lets admins read settings/*, while the calendars work for
+      // every user, so ask the service list any signed in user can read.
+      final radarr = await repo.getRadarrServers();
+      final sonarr = await repo.getSonarrServers();
       if (mounted) {
         setState(() {
           _radarrInstalled = radarr.isNotEmpty;
@@ -48,6 +52,25 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
     }
   }
 
+  // Older apps only read the switch, so it follows the mode.
+  Future<void> _onMediaPreviewModeChanged() async {
+    await _prefs.set(
+      UserPreferences.episodePreviewEnabled,
+      _prefs.get(UserPreferences.mediaPreviewMode) !=
+          UserPreferences.mediaPreviewOff,
+    );
+    _pushPersonalizationSync();
+  }
+
+  Future<void> _onHomeBackdropStyleChanged() async {
+    await _prefs.set(
+      UserPreferences.homeBackdropEnabled,
+      _prefs.get(UserPreferences.homeBackdropStyle) !=
+          UserPreferences.homeBackdropOff,
+    );
+    _pushPersonalizationSync();
+  }
+
   String _mediaTypeBadgeBehaviorLabel(
     AppLocalizations l10n,
     MediaTypeBadgeBehavior behavior,
@@ -58,6 +81,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
   };
 
   Future<void> _refreshCustomRows() async {
+    final l10n = AppLocalizations.of(context);
     bool dialogDismissed = false;
     unawaited(
       showFocusRestoringDialog<void>(
@@ -68,22 +92,22 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
             ctx,
             PopScope(
               canPop: false,
-              child: const AlertDialog(
-                title: Text('Refreshing Custom Rows'),
+              child: AlertDialog(
+                title: Text(l10n.refreshCustomRowsProgressTitle),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(height: 8),
-                    SizedBox(
+                    const SizedBox(height: 8),
+                    const SizedBox(
                       width: 50,
                       height: 50,
                       child: CircularProgressIndicator(),
                     ),
-                    SizedBox(height: 24),
+                    const SizedBox(height: 24),
                     Text(
-                      'Refreshing your custom rows and updating their caches...',
+                      l10n.refreshCustomRowsProgressBody,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -131,7 +155,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Refreshed your custom rows.')),
+          SnackBar(content: Text(l10n.refreshCustomRowsDone)),
         );
       }
     } catch (e) {
@@ -141,17 +165,11 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
       if (mounted) {
         final detail = describeError(e, AppLocalizations.of(context));
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to refresh custom rows: $detail')),
+          SnackBar(content: Text(l10n.refreshCustomRowsFailed(detail))),
         );
       }
     }
   }
-
-  String _rowsStyleLabel(AppLocalizations l10n, HomeRowsStyle style) =>
-      switch (style) {
-        HomeRowsStyle.v1 => l10n.homeRowsStyleClassic,
-        HomeRowsStyle.v2 => l10n.homeRowsStyleModern,
-      };
 
   void _reloadHomeRows() {
     if (!GetIt.instance.isRegistered<HomeViewModel>()) return;
@@ -161,16 +179,50 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final rowsStyle = _prefs.get(UserPreferences.homeRowsStyle);
+    // The padding slider follows All rows' look.
+    final rowsSettings = _prefs.homeRowsSettings;
+    final allLook = HomeRowLook.forAll(rowsSettings);
+    final allModern = allLook.modernSpacing;
+    // A row with a type of its own can animate Modern cards on a Classic Home.
+    final anyModernCards =
+        allModern ||
+        rowsSettings.rows.values.any(
+          (row) => row.type != null && row.type != HomeRowKind.classic,
+        );
     final isMobileUi = PlatformDetection.useMobileUi;
     final isFullScreenRows =
         !isMobileUi &&
         _prefs.get(UserPreferences.fullScreenRows);
-    final isInfoOverlayOn =
-        !isMobileUi &&
-        rowsStyle == HomeRowsStyle.v1 &&
-        _prefs.get(UserPreferences.homeRowInfoOverlay);
+    // Row Padding is off only while every row on Home shows the band.
+    final homeSections = _prefs.activeHomeSectionConfigs;
+    final isInfoOverlayOn = homeSections.isEmpty
+        ? allLook.details == HomeRowDetails.topBand
+        : homeSections.every(
+            (section) =>
+                HomeRowLook.preset(
+                  rowsSettings.kindFor(section),
+                  details: rowsSettings.detailsFor(section),
+                ).details ==
+                HomeRowDetails.topBand,
+          );
     final isPaddingEnabled = !isFullScreenRows && !isInfoOverlayOn;
+    Widget paddingSlider({
+      required bool modern,
+      required String title,
+      required bool enabled,
+    }) => SliderPreferenceTile(
+      preference: modern
+          ? UserPreferences.modernHomeRowsPadding
+          : UserPreferences.classicHomeRowsPadding,
+      title: title,
+      description: l10n.homeRowsPaddingDescription,
+      icon: Icons.unfold_more,
+      min: modern ? 360 : 10,
+      max: modern ? 560 : 130,
+      divisions: modern ? 10 : 6,
+      enabled: enabled,
+      onChangeEnd: _pushPersonalizationSync,
+    );
     final syncService = GetIt.instance<PluginSyncService>();
     final pluginAvailable = syncService.pluginAvailable;
     final seerrAvailable = syncService.seerrAvailable;
@@ -191,8 +243,13 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 leading: const Icon(Icons.list),
                 title: Text(l10n.homeRows),
                 subtitle: Text(l10n.homeRowsSubtitle),
-                onTap: () =>
-                    context.pushSettingsScreen(const HomeSectionsScreen()),
+                // Row types are picked in there, and the padding slider and
+                // transition speed below depend on them.
+                onTap: () => context
+                    .pushSettingsScreen(const HomeSectionsScreen())
+                    .then((_) {
+                      if (mounted) setState(() {});
+                    }),
               ),
               _TvSettingsListTile(
                 leading: const Icon(Icons.tune),
@@ -214,33 +271,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
           _SectionHeader(l10n.settingsLooksSection),
           adaptiveListSection(
             children: [
-              EnumPreferenceTile<HomeRowsStyle>(
-                preference: UserPreferences.homeRowsStyle,
-                title: l10n.rowsType,
-                description: l10n.rowsTypeDescription,
-                icon: Icons.view_carousel,
-                labelOf: (style) => _rowsStyleLabel(l10n, style),
-                onChanged: () {
-                  _pushPersonalizationSync();
-                  _reloadHomeRows();
-                  if (!mounted) return;
-                  setState(() {});
-                },
-              ),
-              if (rowsStyle == HomeRowsStyle.v2)
-                SwitchPreferenceTile(
-                  preference: UserPreferences.modernCardsOnMyMediaRow,
-                  title: l10n.modernCardsOnMyMediaRow,
-                  subtitle: l10n.modernCardsOnMyMediaRowDescription,
-                  icon: Icons.photo_library_outlined,
-                  onChanged: () {
-                    _pushPersonalizationSync();
-                    _reloadHomeRows();
-                    if (!mounted) return;
-                    setState(() {});
-                  },
-                ),
-              if (rowsStyle == HomeRowsStyle.v2 && !isMobileUi) ...[
+              if (anyModernCards && !isMobileUi)
                 EnumPreferenceTile<ModernCardTransitionSpeed>(
                   preference: UserPreferences.modernCardTransitionSpeed,
                   title: l10n.modernCardsTransitionSpeed,
@@ -256,26 +287,19 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                     ModernCardTransitionSpeed.off => l10n.animationSpeedOff,
                   },
                 ),
-                SwitchPreferenceTile(
-                  preference: UserPreferences.delayCardExpansionOnRapidScroll,
-                  title: l10n.delayCardExpansionOnRapidScroll,
-                  subtitle: l10n.delayCardExpansionOnRapidScrollSubtitle,
-                  icon: Icons.hourglass_empty_rounded,
-                ),
-              ],
-              SliderPreferenceTile(
-                preference: rowsStyle == HomeRowsStyle.v2
-                    ? UserPreferences.modernHomeRowsPadding
-                    : UserPreferences.classicHomeRowsPadding,
+              paddingSlider(
+                modern: allModern,
                 title: l10n.homeRowsPadding,
-                description: l10n.homeRowsPaddingDescription,
-                icon: Icons.unfold_more,
-                min: rowsStyle == HomeRowsStyle.v2 ? 360 : 10,
-                max: rowsStyle == HomeRowsStyle.v2 ? 560 : 130,
-                divisions: rowsStyle == HomeRowsStyle.v2 ? 10 : 6,
                 enabled: isPaddingEnabled,
-                onChangeEnd: _pushPersonalizationSync,
               ),
+              if (rowsSettings.mixesSpacing(homeSections))
+                paddingSlider(
+                  modern: !allModern,
+                  title: allModern
+                      ? l10n.homeRowsPaddingClassic
+                      : l10n.homeRowsPaddingModern,
+                  enabled: !isFullScreenRows,
+                ),
               if (!PlatformDetection.useMobileUi)
                 SwitchPreferenceTile(
                   preference: UserPreferences.fullScreenRows,
@@ -301,15 +325,6 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 },
                 onChanged: _pushPersonalizationSync,
               ),
-              if (rowsStyle == HomeRowsStyle.v1)
-                _TvSettingsListTile(
-                  leading: const Icon(Icons.image_outlined),
-                  title: Text(l10n.imageTypePerRow),
-                  subtitle: Text(l10n.configureImageTypeForEachRow),
-                  onTap: () => context.pushSettingsScreen(
-                    const HomeRowsImageTypeScreen(),
-                  ),
-                ),
               SwitchPreferenceTile(
                 preference: UserPreferences.seriesThumbnailsEnabled,
                 title: l10n.seriesThumbnails,
@@ -317,24 +332,28 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 icon: Icons.image_aspect_ratio,
                 onChanged: _pushPersonalizationSync,
               ),
-              if (rowsStyle == HomeRowsStyle.v1 && !isMobileUi)
+              if (isMobileUi)
                 SwitchPreferenceTile(
-                  preference: UserPreferences.homeRowInfoOverlay,
-                  title: l10n.homeRowInfoOverlay,
-                  subtitle: l10n.showTitleMetadataOnHomeRows,
-                  icon: Icons.info_outline,
-                  onChanged: () {
-                    _pushPersonalizationSync();
-                    if (!mounted) return;
-                    setState(() {});
+                  preference: UserPreferences.homeBackdropEnabled,
+                  title: l10n.homeScreenBackdrop,
+                  icon: Icons.photo,
+                  onChanged: _pushPersonalizationSync,
+                )
+              else
+                StringPickerPreferenceTile(
+                  preference: UserPreferences.homeBackdropStyle,
+                  title: l10n.homeScreenBackdrop,
+                  icon: Icons.photo,
+                  options: {
+                    UserPreferences.homeBackdropOff: l10n.off,
+                    UserPreferences.homeBackdropFullScreen:
+                        l10n.homeScreenBackdropFullScreen,
+                    UserPreferences.homeBackdropCorner:
+                        l10n.homeScreenBackdropCorner,
+                    UserPreferences.homeBackdropTop: l10n.homeScreenBackdropTop,
                   },
+                  onChanged: _onHomeBackdropStyleChanged,
                 ),
-              SwitchPreferenceTile(
-                preference: UserPreferences.homeBackdropEnabled,
-                title: l10n.homeScreenBackdrop,
-                icon: Icons.photo,
-                onChanged: _pushPersonalizationSync,
-              ),
               SwitchPreferenceTile(
                 preference: UserPreferences.hideHomeMediaDescription,
                 title: l10n.hideHomeMediaDescription,
@@ -343,11 +362,30 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 onChanged: _pushPersonalizationSync,
               ),
               SwitchPreferenceTile(
-                preference: UserPreferences.episodePreviewEnabled,
-                title: l10n.mediaPreview,
-                subtitle: l10n.mediaPreviewDescription,
-                icon: Icons.ondemand_video,
+                preference: UserPreferences.hideHomeWatchProgress,
+                title: l10n.hideHomeWatchProgress,
+                subtitle: l10n.hideHomeWatchProgressSubtitle,
+                icon: Icons.linear_scale,
                 onChanged: _pushPersonalizationSync,
+              ),
+              SwitchPreferenceTile(
+                preference: UserPreferences.hideHomeUnwatchedCount,
+                title: l10n.hideHomeUnwatchedCount,
+                subtitle: l10n.hideHomeUnwatchedCountSubtitle,
+                icon: Icons.filter_9_plus_outlined,
+                onChanged: _pushPersonalizationSync,
+              ),
+              StringPickerPreferenceTile(
+                preference: UserPreferences.mediaPreviewMode,
+                title: l10n.mediaPreview,
+                description: l10n.mediaPreviewDescription,
+                icon: Icons.ondemand_video,
+                options: {
+                  UserPreferences.mediaPreviewOff: l10n.off,
+                  UserPreferences.mediaPreviewMedia: l10n.mediaPreview,
+                  UserPreferences.mediaPreviewTrailer: l10n.trailerPreview,
+                },
+                onChanged: _onMediaPreviewModeChanged,
               ),
               SwitchPreferenceTile(
                 preference: UserPreferences.previewAudioEnabled,
@@ -370,6 +408,15 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
             ],
           ),
 
+          _SectionHeader(l10n.ratings),
+          adaptiveListSection(
+            children: _ratingsSettingsTiles(
+              context,
+              l10n,
+              UserPreferences.homeRowsRatings,
+            ),
+          ),
+
           // Every source here needs the Moonbase plugin. Seerr's rows and the
           // Radarr and Sonarr calendars also need Seerr.
           if (pluginAvailable) ...[
@@ -378,20 +425,18 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
               children: [
                 _TvSettingsListTile(
                   leading: const Icon(Icons.movie_outlined),
-                  title: const Text('IMDb Lists'),
-                  subtitle: const Text(
-                    'Configure IMDb Top 250, Popular, and other charts.',
-                  ),
+                  title: Text(l10n.imdbListsTitle),
+                  subtitle: Text(l10n.imdbListsSubtitle),
                   onTap: () =>
                       context.pushSettingsScreen(const _ImdbListsScreen()),
                 ),
                 _TvSettingsListTile(
                   leading: const Icon(Icons.trending_up),
-                  title: const Text('TMDB Lists'),
+                  title: Text(l10n.tmdbListsTitle),
                   subtitle: Text(
                     tmdbAvailable
-                        ? 'Configure Popular, Top Rated, and Trending TMDB lists.'
-                        : 'TMDB API key must be configured in Moonbase settings to use this feature.',
+                        ? l10n.tmdbListsSubtitle
+                        : l10n.tmdbListsNeedsKey,
                   ),
                   onTap: tmdbAvailable
                       ? () => context.pushSettingsScreen(const _TmdbListsScreen())
@@ -400,17 +445,15 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 _TvSettingsListTile(
                   leading: const Icon(Icons.celebration_outlined),
                   title: Text(l10n.seasonalRow),
-                  subtitle: Text(l10n.seasonalRowDescription),
+                  subtitle: Text(seerrBrand(l10n.seasonalRowDescription)),
                   onTap: () =>
                       context.pushSettingsScreen(const _SeasonalRowScreen()),
                 ),
                 if (showUpcomingCalendars)
                   _TvSettingsListTile(
                     leading: const Icon(Icons.calendar_month),
-                    title: const Text('Upcoming Calendars'),
-                    subtitle: const Text(
-                      'Toggle Upcoming Calendars from Radarr/Sonarr.',
-                    ),
+                    title: Text(l10n.upcomingCalendars),
+                    subtitle: Text(l10n.upcomingCalendarsDescription),
                     onTap: () => context.pushSettingsScreen(
                       const _UpcomingCalendarsScreen(),
                     ),
@@ -422,25 +465,22 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                       width: 24,
                       height: 24,
                     ),
-                    title: const Text('Seerr Rows'),
-                    subtitle: const Text('Configure Seerr Discovery Rows.'),
+                    title: Text(l10n.seerrRowsTitle),
+                    subtitle: Text(l10n.seerrRowsSubtitle),
                     onTap: () =>
                         context.pushSettingsScreen(const _SeerrListsScreen()),
                   ),
                 _TvSettingsListTile(
                   leading: const Icon(Icons.tune_outlined),
-                  title: const Text('Custom Rows'),
-                  subtitle: const Text(
-                    'ADVANCED: Configure customized home rows from a variety of sources.',
-                  ),
+                  title: Text(l10n.customRowsTitle),
+                  subtitle: Text(l10n.customRowsSubtitle),
                   onTap: () =>
                       context.pushSettingsScreen(const _CustomListsScreen()),
                 ),
                 EnumPreferenceTile<MediaTypeBadgeBehavior>(
                   preference: UserPreferences.mediaTypeBadgeBehavior,
-                  title: 'Media type badges',
-                  description:
-                      'Show MOVIE / SERIES labels on external home-row cards',
+                  title: l10n.mediaTypeBadgesTitle,
+                  description: l10n.mediaTypeBadgesSubtitle,
                   icon: Icons.info_outline,
                   labelOf: (behavior) =>
                       _mediaTypeBadgeBehaviorLabel(l10n, behavior),
@@ -451,10 +491,8 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 ),
                 _TvSettingsListTile(
                   leading: const Icon(Icons.refresh),
-                  title: const Text('Refresh Custom Rows'),
-                  subtitle: const Text(
-                    'Force a full update of the custom row caches.',
-                  ),
+                  title: Text(l10n.refreshCustomRowsTitle),
+                  subtitle: Text(l10n.refreshCustomRowsSubtitle),
                   onTap: _refreshCustomRows,
                 ),
               ],

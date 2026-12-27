@@ -1,4 +1,9 @@
 
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import '../data/models/aggregated_item.dart';
+import '../preference/detail_section_layout.dart';
+import '../preference/user_preferences.dart';
+
 final _htmlTag = RegExp(r'<\/?[a-z0-9]*\b[^>]*>', caseSensitive: false);
 final _htmlEntity = RegExp(
   r'&(#x?[0-9a-f]+|[a-z][a-z0-9]*);',
@@ -34,11 +39,83 @@ String cleanOverview(String? input) {
   });
 }
 
-/// Whether the plot summary is being held back from someone avoiding spoilers.
-/// Only a film or an episode gives the story away, so a series or a season
-/// keeps its description whatever the setting says.
+/// The overview a details page shows for [item], with its markup stripped, or
+/// null when it has none or the viewer hid it.
+String? detailOverview(
+  AggregatedItem item,
+  UserPreferences prefs, {
+  bool isSeerr = false,
+}) {
+  if (hidesMediaDescription(
+    itemType: item.type,
+    prefs: prefs,
+    isSeerr: isSeerr,
+  )) {
+    return null;
+  }
+  final overview = cleanOverview(item.overview).trim();
+  return overview.isEmpty ? null : overview;
+}
+
+/// The tagline a details page shows for [item], or null when it has none or
+/// the Tagline section is off.
+String? detailTagline(AggregatedItem item, DetailSectionVisibility sections) {
+  if (!sections.shows(DetailSection.tagline)) return null;
+  final tagline = item.tagline?.trim();
+  return tagline == null || tagline.isEmpty ? null : tagline;
+}
+
+/// The biography a person's page shows, with its markup stripped, or null
+/// when they have none or the Biography section is off.
+String? detailBiography(
+  AggregatedItem item,
+  DetailSectionVisibility sections,
+) {
+  if (!sections.shows(DetailSection.biography)) return null;
+  final biography = cleanOverview(item.overview).trim();
+  return biography.isEmpty ? null : biography;
+}
+
+/// Whether the plot summary is being held back from someone avoiding spoilers
+/// or opting out of descriptions on video detail pages. Kids Mode hides it on
+/// every video page, Seerr ones included, and never on other pages.
 bool hidesMediaDescription({
   required String? itemType,
-  required bool hideMediaDescription,
-}) =>
-    hideMediaDescription && (itemType == 'Movie' || itemType == 'Episode');
+  UserPreferences? prefs,
+  bool? hideMediaDescription,
+  bool isSeerr = false,
+}) {
+  if (prefs == null) {
+    return !isSeerr &&
+        (hideMediaDescription ?? false) &&
+        (itemType == 'Movie' || itemType == 'Episode');
+  }
+  final kids = prefs.get(UserPreferences.kidsModeEnabled);
+  if (isSeerr && !kids) return false;
+  return switch (itemType) {
+    'Movie' =>
+      kids ||
+          _resolvedHideFlag(
+            prefs,
+            UserPreferences.hideDetailsMediaDescriptionMovie,
+          ),
+    'Series' =>
+      kids || prefs.get(UserPreferences.hideDetailsMediaDescriptionShow),
+    'Season' =>
+      kids || prefs.get(UserPreferences.hideDetailsMediaDescriptionSeason),
+    'Episode' =>
+      kids ||
+          _resolvedHideFlag(
+            prefs,
+            UserPreferences.hideDetailsMediaDescriptionEpisode,
+          ),
+    'BoxSet' =>
+      kids || prefs.get(UserPreferences.hideDetailsMediaDescriptionBoxSet),
+    _ => false,
+  };
+}
+
+bool _resolvedHideFlag(UserPreferences prefs, Preference<bool> pref) =>
+    prefs.containsPreference(pref)
+        ? prefs.get(pref)
+        : prefs.get(UserPreferences.hideDetailsMediaDescription);

@@ -20,15 +20,46 @@ concurrency:
 
 jobs:
   label:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # Comments matter only because a screenshot can arrive as one, so skip
     # comments on issues and anything another bot said.
     if: >-
       github.event_name != 'issue_comment' ||
       (github.event.issue.pull_request && github.event.comment.user.type != 'Bot')
     steps:
+      # Only a ticked Not tested box counts, so writing "not tested on iOS" in the
+      # description doesn't close anything.
+      - name: Close pull requests marked as not tested
+        if: >-
+          github.event_name == 'pull_request_target' &&
+          github.event.pull_request.state == 'open'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!/^\s*(?:[-*+]\s*)?\[[xX✓✔☑]\]\s*Not tested\b/im.test(pr.body || '')) return;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body: [
+                `Thanks for the pull request, @${pr.user.login}.`,
+                '',
+                'It is marked **Not tested**, so it has been closed. Every pull request has to be tested before it is submitted.',
+                '',
+                'Please review [CONTRIBUTING.md](https://github.com/Moonfin-Client/Moonfin-Core/blob/main/CONTRIBUTING.md), test your change, and open a new pull request once it works. Under **Testing**, say which device you tested on and its OS version.',
+              ].join('\n'),
+            });
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              state: 'closed',
+            });
+
       - name: Apply platform, server, type and evidence labels
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             // Only the relevant section is read. Scanning the whole body matched
@@ -87,7 +118,9 @@ jobs:
 
             const SERVERS = [
               ['Jellyfin', /\bJellyfin\b/i],
-              ['Emby', /\bEmby\b/i]
+              ['Emby', /\bEmby\b/i],
+              ['Plex', /\bPlex\b/i],
+              ['Silo', /\bSilo\b/i]
             ];
 
             const TYPES = [
@@ -134,13 +167,13 @@ jobs:
               apply(PLATFORMS, isAll ? [] : items);
             }
 
-            // "Both" on the feature request form gets both labels, so filtering by
-            // either server still finds it.
+            // "All" on the feature request form gets every server label, so filtering
+            // by any server still finds it. "Both" is what older issues say.
             const serverLines = section(body, /^server$/i);
             if (serverLines) {
               const items = selected(serverLines);
-              const both = items.some(i => /^both\b/i.test(i));
-              apply(SERVERS, both ? ['Jellyfin', 'Emby'] : items);
+              const all = items.some(i => /^(all|both)\b/i.test(i));
+              apply(SERVERS, all ? SERVERS.map(([label]) => label) : items);
             }
 
             const typeLines = section(body, /^type of change\b/i);
@@ -209,3 +242,46 @@ jobs:
                 if (e.status !== 404) throw e;
               }
             }
+
+      # Issues filed through gh or the API skip the forms and the labels they
+      # apply, but usually keep the form's title tag, so the type comes from that.
+      - name: Apply the type label from the title tag
+        if: >-
+          github.event_name == 'issues' &&
+          (github.event.action == 'opened' || github.event.changes.title)
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const TAGS = {
+              bug: ['Bug'],
+              ui: ['Bug', 'UI'],
+              playback: ['Bug', 'Playback'],
+              seerr: ['Bug', 'Seerr'],
+              feature: ['Feature Request'],
+            };
+
+            const issue = context.payload.issue;
+            const have = issue.labels.map(l => l.name.toLowerCase());
+            if (have.includes('bug') || have.includes('feature request')) return;
+
+            const title = issue.title || '';
+            const prefix = (title.match(/^\s*(?:\[[^\]]*\]\s*)+/) || [''])[0];
+            const tags = [...prefix.matchAll(/\[\s*([^\]]*?)\s*\]/g)].map(m => m[1].toLowerCase());
+            // Some tools write "Feature request: ..." or "Bug: ..." instead of a tag.
+            const word = title.slice(prefix.length).match(/^(feature(?: request)?|bug)\s*:/i);
+            if (word) tags.push(word[1].toLowerCase().startsWith('feature') ? 'feature' : 'bug');
+
+            const labels = tags.some(t => t.startsWith('feature'))
+              ? TAGS.feature
+              : [...new Set(tags.flatMap(t => TAGS[t] || []))];
+            if (!labels.length) {
+              core.info(`No type tag in "${title}", leaving labels alone.`);
+              return;
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels,
+            });

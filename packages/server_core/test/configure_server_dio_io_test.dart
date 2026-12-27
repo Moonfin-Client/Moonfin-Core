@@ -150,6 +150,27 @@ void main() {
       expect(mostInFlight, greaterThan(6));
     });
 
+    test('background work alone stays within the usual slots', () async {
+      await runAsBackgroundRequests(
+        () => fireConcurrently(dioWith(const Duration(seconds: 30))),
+      );
+      expect(mostInFlight, lessThanOrEqualTo(6));
+    });
+
+    test('a request from the screen in front never waits behind background '
+        'work', () async {
+      final dio = dioWith(const Duration(seconds: 30));
+      final background = runAsBackgroundRequests(() => fireConcurrently(dio));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final watch = Stopwatch()..start();
+      await dio.get<void>('/front');
+      watch.stop();
+      await background;
+      // The background queue takes ten rounds of the slow response to drain.
+      expect(watch.elapsed, lessThan(slowResponse * 3));
+      expect(mostInFlight, lessThanOrEqualTo(8));
+    });
+
     test('hands a slot back when the request fails', () async {
       final dio = dioWith(const Duration(seconds: 30));
       failEveryRequest = true;
@@ -420,6 +441,7 @@ void main() {
 
     tearDown(() async {
       gAllowSelfSignedCertificates = false;
+      gIsOwnServerHost = (_) => false;
       await server.close(force: true);
     });
 
@@ -455,10 +477,30 @@ void main() {
 
     test('is accepted once the user allows self-signed ones', () async {
       gAllowSelfSignedCertificates = true;
+      gIsOwnServerHost = (host) => host == '127.0.0.1';
       final dio = Dio();
       configureServerDio(dio);
 
       expect(await statusOf(dio), HttpStatus.noContent);
+    });
+
+    test('is still refused from a host that is not the user\'s server',
+        () async {
+      gAllowSelfSignedCertificates = true;
+      gIsOwnServerHost = (host) => host == 'my-server.lan';
+      final dio = Dio();
+      configureServerDio(dio);
+
+      await expectLater(
+        statusOf(dio),
+        throwsA(
+          isA<DioException>().having(
+            isUntrustedCertificate,
+            'an untrusted certificate',
+            isTrue,
+          ),
+        ),
+      );
     });
 
     test('is the only failure read as one', () {

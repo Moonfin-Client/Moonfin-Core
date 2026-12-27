@@ -95,7 +95,7 @@ String? spotlightLandscapeImageUrl(
 String? spotlightSeerrPosterUrl(String? posterPath) =>
     posterPath == null || posterPath.isEmpty
     ? null
-    : '$seerrPosterBase$posterPath';
+    : seerrImageUrl(seerrPosterBase, posterPath);
 
 /// A Seerr backdrop path as a TMDB URL, or null when Seerr sent none.
 String? spotlightSeerrBackdropUrl(String? backdropPath) =>
@@ -151,6 +151,15 @@ List<PersonBackdropCandidate> collectPersonLocalBackdrops(
     );
   }
   return results;
+}
+
+/// One of the backdrops a person's library titles offer, picked at random, or
+/// null while none of them has one.
+String? randomPersonLocalBackdrop(ItemDetailViewModel vm, {math.Random? random}) {
+  final candidates = collectPersonLocalBackdrops(vm);
+  if (candidates.isEmpty) return null;
+  return candidates[(random ?? math.Random()).nextInt(candidates.length)]
+      .fullUrl;
 }
 
 /// The backdrops a person's Seerr credits can offer.

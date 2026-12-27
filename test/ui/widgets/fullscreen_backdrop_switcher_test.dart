@@ -89,6 +89,52 @@ void main() {
     expect(find.text('b'), findsOneWidget);
     expect(find.text('a'), findsNothing);
   });
+
+  testWidgets('each picture is built once, through the fade and after it', (
+    tester,
+  ) async {
+    final built = <String>[];
+    Widget backdrop(String url) => MaterialApp(
+      home: FullscreenBackdropSwitcher(
+        imageUrl: url,
+        duration: const Duration(milliseconds: 800),
+        imageBuilder: (url) => _Picture(url, onInit: built.add),
+      ),
+    );
+    await tester.pumpWidget(backdrop('a'));
+    await tester.pumpWidget(backdrop('b'));
+    await tester.pump(const Duration(milliseconds: 400));
+    // c waits for b's fade to end.
+    await tester.pumpWidget(backdrop('c'));
+    await tester.pumpAndSettle();
+    expect(find.byType(_Picture), findsOneWidget);
+    expect(built, ['a', 'b', 'c']);
+
+    await tester.pumpWidget(backdrop('a'));
+    await tester.pumpAndSettle();
+    expect(built, ['a', 'b', 'c', 'a'], reason: 'coming back builds it again');
+  });
+}
+
+class _Picture extends StatefulWidget {
+  const _Picture(this.url, {required this.onInit});
+
+  final String url;
+  final ValueChanged<String> onInit;
+
+  @override
+  State<_Picture> createState() => _PictureState();
+}
+
+class _PictureState extends State<_Picture> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit(widget.url);
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(widget.url);
 }
 
 void _decodeTests() {

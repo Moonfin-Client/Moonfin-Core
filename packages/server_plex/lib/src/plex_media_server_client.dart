@@ -26,17 +26,25 @@ class PlexMediaServerClient extends MediaServerClient {
   String _baseUrl;
   String? _accessToken;
   String? _userId;
+  final GamesApi? Function(MediaServerClient client)? _gamesApi;
+  final PlexUserConfigurationStore? _configStore;
 
-  PlexMediaServerClient({required String baseUrl, required this.deviceInfo})
-    : _baseUrl = baseUrl,
-      _dio = Dio(
-        BaseOptions(
-          baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 8),
-          receiveTimeout: const Duration(seconds: 30),
-          headers: {'Accept': 'application/json'},
-        ),
-      ) {
+  PlexMediaServerClient({
+    required String baseUrl,
+    required this.deviceInfo,
+    GamesApi? Function(MediaServerClient client)? gamesApi,
+    PlexUserConfigurationStore? configStore,
+  }) : _baseUrl = baseUrl,
+       _gamesApi = gamesApi,
+       _configStore = configStore,
+       _dio = Dio(
+         BaseOptions(
+           baseUrl: baseUrl,
+           connectTimeout: const Duration(seconds: 8),
+           receiveTimeout: const Duration(seconds: 30),
+           headers: {'Accept': 'application/json'},
+         ),
+       ) {
     configureServerDio(_dio);
     _dio.interceptors.add(
       InterceptorsWrapper(
@@ -139,7 +147,12 @@ class PlexMediaServerClient extends MediaServerClient {
   late final UserLibraryApi userLibraryApi = PlexUserLibraryApi(_dio, itemsApi);
 
   @override
-  late final UserViewsApi userViewsApi = PlexUserViewsApi(_dio);
+  late final UserViewsApi userViewsApi = PlexUserViewsApi(
+    _dio,
+    () async => _userId == null
+        ? const UserConfiguration()
+        : await usersApi.getUserConfiguration(),
+  );
 
   @override
   late final LiveTvApi liveTvApi = PlexLiveTvApi(_dio);
@@ -156,6 +169,7 @@ class PlexMediaServerClient extends MediaServerClient {
     _dio,
     _requireUserId,
     (policy) => _mayDeleteMedia = policy.enableContentDeletion,
+    configStore: _configStore,
   );
 
   static Never _noAdmin() =>
@@ -193,6 +207,11 @@ class PlexMediaServerClient extends MediaServerClient {
 
   @override
   late final AdminItemsApi adminItemsApi = PlexAdminItemsApi(_dio, imageApi);
+
+  /// Retro games come from Moonbase's companion service, which the app finds
+  /// and signs for, since Plex itself has none.
+  @override
+  late final GamesApi? gamesApi = _gamesApi?.call(this);
 
   @override
   void dispose() {

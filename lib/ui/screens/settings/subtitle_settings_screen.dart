@@ -12,6 +12,7 @@ import '../../widgets/adaptive/adaptive_list_section.dart';
 import '../../widgets/settings/settings_section_header.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/settings/settings_panel.dart';
+import '../../widgets/settings/settings_preview_scope.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import 'settings_app_bar.dart';
 import 'subtitle_customization_screen.dart';
@@ -71,6 +72,32 @@ class SubtitleSettingsScreen extends StatelessWidget {
                         SubtitleMode.none => l10n.subtitleModeNoneDescription,
                       },
                     ),
+                    // The web player restarts the stream for any subtitle
+                    // change, so it can't show one for a moment.
+                    if (!PlatformDetection.isWeb)
+                      SwitchPreferenceTile(
+                        preference: UserPreferences.rewindSubtitles,
+                        title: l10n.rewindSubtitles,
+                        subtitle: l10n.rewindSubtitlesDescription,
+                        icon: Icons.replay_10,
+                      ),
+                    SwitchPreferenceTile(
+                      preference: UserPreferences.quickSubtitleToggle,
+                      title: l10n.quickSubtitleToggle,
+                      subtitle: PlatformDetection.isTV
+                          ? l10n.quickSubtitleToggleDescriptionTv
+                          : PlatformDetection.useDesktopUi
+                          ? l10n.quickSubtitleToggleDescriptionDesktop
+                          : l10n.quickSubtitleToggleDescriptionMobile,
+                      icon: Icons.closed_caption,
+                    ),
+                    if (prefs.get(UserPreferences.quickSubtitleToggle))
+                      SwitchPreferenceTile(
+                        preference: UserPreferences.quickSubtitleToggleToast,
+                        title: l10n.quickSubtitleToggleToast,
+                        subtitle: l10n.quickSubtitleToggleToastDescription,
+                        icon: Icons.notifications_none,
+                      ),
                     MultiSelectPreferenceTile(
                       preference: UserPreferences.subtitleDownloadLanguages,
                       title: l10n.subtitleDownloadLanguages,
@@ -94,7 +121,13 @@ class SubtitleSettingsScreen extends StatelessWidget {
                         icon: Icons.language,
                         options: langOptions,
                       ),
-                      if (PlatformDetection.isAndroid)
+                      SwitchPreferenceTile(
+                        preference: UserPreferences.secondarySubtitlesEnabled,
+                        title: l10n.secondarySubtitleTrack,
+                        subtitle: l10n.secondarySubtitlesEnabledSubtitle,
+                        icon: Icons.subtitles_outlined,
+                      ),
+                      if (prefs.get(UserPreferences.secondarySubtitlesEnabled))
                         StringPickerPreferenceTile(
                           preference: UserPreferences
                               .preferredSecondarySubtitleLanguage,
@@ -141,36 +174,43 @@ class SubtitleSettingsScreen extends StatelessWidget {
                   ),
                   adaptiveListSection(
                     children: [
-                      TvFocusHighlight(
-                        builder: (context, focused) {
-                          var pushed = false;
-                          final iconColor = focused
-                              ? AppColors.black.withValues(alpha: 0.54)
-                              : (Theme.of(context).iconTheme.color ??
-                                    AppColorScheme.onSurface);
-                          return ListTile(
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            leading: buildSettingsLeadingIconShell(
-                              context,
-                              icon: const Icon(Icons.style),
-                              focused: focused,
-                              iconColor: iconColor,
-                            ),
-                            title: Text(l10n.subtitleCustomization),
-                            subtitle: Text(
-                              l10n.subtitleCustomizationDescription,
-                            ),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () {
-                              if (pushed) return;
-                              pushed = true;
-                              context.pushSettingsScreen(
-                                const SubtitleCustomizationScreen(),
-                              );
-                            },
-                          );
-                        },
+                      SettingsPreviewReporter(
+                        describe: () => SettingsPreviewEntry(
+                          prefKey: UserPreferences.subtitlesTextColor.key,
+                          title: l10n.subtitleCustomization,
+                          description: l10n.subtitleCustomizationDescription,
+                        ),
+                        child: TvFocusHighlight(
+                          builder: (context, focused) {
+                            var pushed = false;
+                            final iconColor = focused
+                                ? AppColors.black.withValues(alpha: 0.54)
+                                : (Theme.of(context).iconTheme.color ??
+                                      AppColorScheme.onSurface);
+                            return ListTile(
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              leading: buildSettingsLeadingIconShell(
+                                context,
+                                icon: const Icon(Icons.style),
+                                focused: focused,
+                                iconColor: iconColor,
+                              ),
+                              title: Text(l10n.subtitleCustomization),
+                              subtitle: Text(
+                                l10n.subtitleCustomizationDescription,
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                if (pushed) return;
+                                pushed = true;
+                                context.pushSettingsScreen(
+                                  const SubtitleCustomizationScreen(),
+                                );
+                              },
+                            );
+                          },
+                        ),
                       ),
                       if (PlatformDetection.isAndroid) ...[
                         SwitchPreferenceTile(

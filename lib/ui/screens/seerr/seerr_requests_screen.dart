@@ -9,6 +9,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/repositories/seerr_repository.dart';
 import '../../../data/services/seerr/seerr_api_models.dart';
+import '../../../data/services/seerr/arr_queue.dart';
 import '../../../data/services/seerr/seerr_download_progress.dart';
 import '../../../data/services/seerr/seerr_models.dart';
 import '../../../data/viewmodels/seerr_issues_view_model.dart';
@@ -20,14 +21,17 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/seerr_preferences.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
+import '../../widgets/adaptive/adaptive_dialog.dart';
 import '../../widgets/adaptive/adaptive_glass.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/seerr_download_progress_bar.dart';
 import '../../widgets/seerr/seerr_media_type_badge.dart';
+import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/seerr/seerr_request_tile_caption.dart';
 import '../../widgets/seerr/seerr_text_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import '../../widgets/status_pill.dart';
 import '../../widgets/seerr/seerr_tv_controls.dart';
 import '../../widgets/track_selector_dialog.dart';
 import '../../../l10n/app_localizations.dart';
@@ -74,11 +78,6 @@ String _formatRequestDate(BuildContext context, String? iso) {
   return DateFormat.yMMMd(locale).format(parsed.toLocal());
 }
 
-/// Badge text in a light tint of the badge colour, like Seerr does. Keeps the
-/// badge one hue instead of dropping flat white or black into it.
-Color _badgeForeground(Color background) =>
-    Color.lerp(background, Colors.white, 0.82) ?? Colors.white;
-
 /// Poster grid on desktop and TV, stacked card on phone and tablet.
 ///
 /// On TV both `useMobileUi` and `useDesktopUi` are false, so "not mobile" is
@@ -107,6 +106,9 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
   bool _initializing = true;
   int _tab = 0;
   bool _issuesLoaded = false;
+
+  /// Silo with requests off but issues on: the Issues tab alone.
+  bool _issuesOnly = false;
   final _requestsScroll = ScrollController();
   final _issuesScroll = ScrollController();
   // Never attached. As the initial focus target it keeps RequestInitialFocus
@@ -115,6 +117,11 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
   final _initialFocusNode = FocusNode(debugLabel: 'seerrInitialContent');
   final _animatedRequestIds = <int>{};
   final _animatedIssueIds = <int>{};
+
+  /// The card that takes focus after a removal, so the remote doesn't lose it.
+  int? _refocusRequestId;
+  int _refocusTick = 0;
+  bool _removeConfirmOpen = false;
 
   @override
   void initState() {
@@ -128,6 +135,7 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
 
   Future<void> _init() async {
     final repo = await GetIt.instance.getAsync<SeerrRepository>();
+    await repo.ensureInitialized();
     final prefs = GetIt.instance<SeerrPreferences>();
     final requestsVm = SeerrRequestsViewModel(repo, prefs);
     final issuesVm = SeerrIssuesViewModel(repo);
@@ -144,9 +152,14 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
       _requestsVm = requestsVm;
       _issuesVm = issuesVm;
       _initializing = false;
+      _issuesOnly = repo.siloIssuesOnly;
+      if (_issuesOnly) {
+        _tab = 1;
+        _issuesLoaded = true;
+      }
     });
 
-    requestsVm.load();
+    if (!_issuesOnly) requestsVm.load();
     if (_issuesLoaded) {
       issuesVm.load();
     } else {
@@ -166,6 +179,11 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
 
   @override
   void didPopNext() {
+    // A reload when the Remove confirm closes would race the removal.
+    if (_removeConfirmOpen) {
+      _removeConfirmOpen = false;
+      return;
+    }
     // Coming back from a detail screen where a request may have changed.
     if (_tab == 0) {
       _requestsVm?.refresh();
@@ -223,6 +241,8 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
     return Scaffold(
       backgroundColor: AppColorScheme.background,
       body: NavigationLayout(
+        // Reached from the Seerr entry, which then stays lit.
+        activeRoute: _issuesOnly ? Destinations.seerrDiscover : null,
         showBackButton: true,
         child: _buildBody(),
       ),
@@ -272,13 +292,15 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
           ),
           child: Row(
             children: [
-              _HubTab(
-                label: l10n.seerrRequestsTitle,
-                count: _tab == 0 ? null : _requestsVm!.state.counts?.pending,
-                selected: _tab == 0,
-                onTap: () => _selectTab(0),
-              ),
-              const SizedBox(width: 20),
+              if (!_issuesOnly) ...[
+                _HubTab(
+                  label: l10n.seerrRequestsTitle,
+                  count: _tab == 0 ? null : _requestsVm!.state.counts?.pending,
+                  selected: _tab == 0,
+                  onTap: () => _selectTab(0),
+                ),
+                const SizedBox(width: 20),
+              ],
               _HubTab(
                 label: l10n.seerrIssuesTitle,
                 count: openIssues != null && openIssues > 0 ? openIssues : null,
@@ -437,12 +459,16 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
         child: _RequestCard(
           request: req,
           summary: s.summaryFor(req),
+          download: s.downloadFor(req),
+          wait: s.waitFor(req),
           canManage: s.canManageRequests,
           isActioning: s.actioningRequestId == req.id,
           onTap: () => _onRequestTap(req),
           onApprove: () => vm.approveRequest(req.id),
           onDecline: () => vm.declineRequest(req.id),
           onRetry: () => vm.retryRequest(req.id),
+          onRemove: () => _confirmRemove(vm, req),
+          focusToken: _refocusRequestId == req.id ? _refocusTick : 0,
           onFocusGained: () => _snapToTileRow(index),
           splitRequester: _splitRequester,
         ),
@@ -511,18 +537,109 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
               child: _RequestCard(
                 request: req,
                 summary: s.summaryFor(req),
+                download: s.downloadFor(req),
+                wait: s.waitFor(req),
                 canManage: s.canManageRequests,
                 isActioning: s.actioningRequestId == req.id,
                 onTap: () => _onRequestTap(req),
                 onApprove: () => vm.approveRequest(req.id),
                 onDecline: () => vm.declineRequest(req.id),
                 onRetry: () => vm.retryRequest(req.id),
+                onRemove: () => _confirmRemove(vm, req),
+                focusToken: _refocusRequestId == req.id ? _refocusTick : 0,
               ),
             );
           },
         ),
       ),
     );
+  }
+
+  /// With a remote, focus goes to the card that takes the removed one's place,
+  /// or back to the card when the removal didn't happen.
+  Future<void> _confirmRemove(
+    SeerrRequestsViewModel vm,
+    SeerrRequest request,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final media = request.media;
+    final title =
+        media?.title ??
+        media?.name ??
+        vm.state.summaryFor(request)?.title ??
+        l10n.unknown;
+    final me = vm.state.currentUser?.id;
+    final requester = request.requestedBy;
+    // An admin can remove anyone's, so say whose it is when it isn't theirs.
+    final message = requester != null && me != null && requester.id != me
+        ? l10n.removeOthersFailedRequestForTitle(title, requester.bestName)
+        : l10n.removeFailedRequestForTitle(title);
+    _removeConfirmOpen = true;
+    final confirmed = await showFocusRestoringDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: Text(
+          l10n.removeRequest,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        actions: [
+          adaptiveDialogAction(
+            onPressed: () => Navigator.pop(ctx, false),
+            autofocus: true,
+            focusRingColor: AppColorScheme.accent,
+            child: Text(l10n.keep),
+          ),
+          adaptiveDialogAction(
+            onPressed: () => Navigator.pop(ctx, true),
+            isDestructive: true,
+            backgroundColor: const Color(0xFFB71C1C),
+            focusedBackgroundColor: const Color(0xFFD32F2F),
+            child: Text(
+              l10n.removeRequest,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+    _removeConfirmOpen = false;
+    if (confirmed != true || !mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final remote =
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final before = vm.state.requests;
+    final at = before.indexWhere((r) => r.id == request.id);
+    final result = await vm.removeFailedRequest(request.id);
+    if (!mounted) return;
+    switch (result) {
+      case SeerrRemoveResult.removed:
+        if (remote && at >= 0 && before.length > 1) {
+          _refocus(before[at + 1 < before.length ? at + 1 : at - 1].id);
+        }
+      case SeerrRemoveResult.refused:
+        if (remote) _refocus(request.id);
+        messenger?.showSnackBar(
+          SnackBar(content: Text(l10n.removeFailedRequestRefused)),
+        );
+      case SeerrRemoveResult.failed:
+        if (remote) _refocus(request.id);
+        messenger?.showSnackBar(
+          SnackBar(content: Text(l10n.removeFailedRequestError)),
+        );
+    }
+  }
+
+  /// The tick lets the same card take focus a second time.
+  void _refocus(int requestId) {
+    setState(() {
+      _refocusRequestId = requestId;
+      _refocusTick++;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refocusRequestId = null;
+    });
   }
 
   void _onRequestTap(SeerrRequest request) {
@@ -629,9 +746,12 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
                 canResolve: vm.canResolve(issue),
                 isActioning: s.actioningIssueId == issue.id,
                 onTap: () => _showIssueDialog(issue),
-                onResolve: () => issue.isOpen
-                    ? vm.resolveIssue(issue.id)
-                    : vm.reopenIssue(issue.id),
+                onResolve: () => _reportIssueAction(
+                  context,
+                  issue.isOpen
+                      ? vm.resolveIssue(issue.id)
+                      : vm.reopenIssue(issue.id),
+                ),
               ),
             );
           },
@@ -784,19 +904,39 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
   }
 }
 
-String _issueTypeLabel(AppLocalizations l10n, int type) => switch (type) {
-  SeerrIssue.typeVideo => l10n.issueTypeVideo,
-  SeerrIssue.typeAudio => l10n.issueTypeAudio,
-  SeerrIssue.typeSubtitles => l10n.subtitles,
-  _ => l10n.other,
-};
+String _issueTypeLabel(AppLocalizations l10n, SeerrIssue issue) =>
+    switch (issue.category) {
+      'metadata' => l10n.issueTypeMetadata,
+      'version' => l10n.issueTypeVersion,
+      _ => switch (issue.issueType) {
+        SeerrIssue.typeVideo => l10n.issueTypeVideo,
+        SeerrIssue.typeAudio => l10n.issueTypeAudio,
+        SeerrIssue.typeSubtitles => l10n.subtitles,
+        _ => l10n.other,
+      },
+    };
+
+/// Who reported it. A Silo admin issue gathers several people's reports;
+/// its list leaves the reporters out until the thread is opened.
+String _issueReporterLabel(AppLocalizations l10n, SeerrIssue issue) {
+  final name = issue.createdBy?.bestName;
+  if (name == null) {
+    return issue.reportCount > 0
+        ? l10n.issueReportCount(issue.reportCount)
+        : l10n.reportedByName(l10n.unknown);
+  }
+  return issue.reportCount > 1
+      ? l10n.reportedByNameAndOthers(name, issue.reportCount - 1)
+      : l10n.reportedByName(name);
+}
 
 String _issueScopeLabel(AppLocalizations l10n, SeerrIssue issue) {
-  if (issue.problemSeason <= 0) return '';
-  if (issue.problemEpisode <= 0) {
-    return l10n.seasonNumber(issue.problemSeason);
+  // Specials are season 0, so the episode is checked first.
+  if (issue.problemEpisode > 0) {
+    return l10n.seasonEpisodeLabel(issue.problemSeason, issue.problemEpisode);
   }
-  return l10n.seasonEpisodeLabel(issue.problemSeason, issue.problemEpisode);
+  if (issue.problemSeason > 0) return l10n.seasonNumber(issue.problemSeason);
+  return '';
 }
 
 /// One-shot fade and slide entrance, staggered by [slot].
@@ -1408,48 +1548,27 @@ class _HubCardShell extends StatelessWidget {
   }
 }
 
-/// One badge shape for the request card, so the type badge and the status
-/// pill match in height.
-class _Badge extends StatelessWidget {
-  final String label;
-  final Color color;
-
-  const _Badge({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = _uiScale();
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 3 * scale),
-      decoration: BoxDecoration(
-        // Seerr's badge treatment: fill at 80%, a full border of the same
-        // hue, light text of that hue. Reads better on dark than solid with
-        // white text.
-        color: color.withValues(alpha: 0.8),
-        border: Border.all(color: color),
-        borderRadius: AppRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: _badgeForeground(color),
-          fontSize: 11 * scale,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
 class _RequestCard extends StatefulWidget {
   final SeerrRequest request;
   final SeerrMediaSummary? summary;
+
+  /// The download bar's summary, from the arr's queue when Moonbase could
+  /// read it, or null when nothing is downloading.
+  final SeerrDownloadSummary? download;
+
+  /// What the arr is waiting on for an approved request with nothing
+  /// grabbed yet, or null.
+  final ArrWait? wait;
   final bool canManage;
   final bool isActioning;
   final VoidCallback? onTap;
   final VoidCallback? onApprove;
   final VoidCallback? onDecline;
   final VoidCallback? onRetry;
+  final VoidCallback? onRemove;
+
+  /// The card takes focus whenever this changes to a value other than zero.
+  final int focusToken;
 
   /// Fired when this card takes focus, so the grid can slide its row to a
   /// whole-row offset instead of leaving the next one half cut.
@@ -1461,12 +1580,16 @@ class _RequestCard extends StatefulWidget {
   const _RequestCard({
     required this.request,
     this.summary,
+    this.download,
+    this.wait,
     required this.canManage,
     required this.isActioning,
     this.onTap,
     this.onApprove,
     this.onDecline,
     this.onRetry,
+    this.onRemove,
+    this.focusToken = 0,
     this.onFocusGained,
     this.splitRequester = false,
   });
@@ -1480,8 +1603,30 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
   final _approveFocus = FocusNode(debugLabel: 'request-approve');
   final _declineFocus = FocusNode(debugLabel: 'request-decline');
   final _retryFocus = FocusNode(debugLabel: 'request-retry');
+  final _removeFocus = FocusNode(debugLabel: 'request-remove');
 
   SeerrRequest get request => widget.request;
+
+  // A card shifted up by a removal can be built anew, so this runs from
+  // initState as well as didUpdateWidget.
+  void _takeFocus(int previousToken) {
+    if (widget.focusToken == 0 || widget.focusToken == previousToken) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _cardFocus.requestFocus();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _takeFocus(0);
+  }
+
+  @override
+  void didUpdateWidget(_RequestCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _takeFocus(oldWidget.focusToken);
+  }
 
   @override
   void dispose() {
@@ -1489,6 +1634,7 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
     _approveFocus.dispose();
     _declineFocus.dispose();
     _retryFocus.dispose();
+    _removeFocus.dispose();
     super.dispose();
   }
 
@@ -1504,7 +1650,7 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
 
     return _CardActionFocus(
       cardFocus: _cardFocus,
-      actionFocuses: [_approveFocus, _declineFocus, _retryFocus],
+      actionFocuses: [_approveFocus, _declineFocus, _retryFocus, _removeFocus],
       child: MouseRegion(
         onEnter: (_) => setHovered(true),
         onExit: (_) => setHovered(false),
@@ -1561,7 +1707,7 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
   ) {
     final scale = _uiScale();
     final onSurface = AppColorScheme.onSurface;
-    final downloadSummary = SeerrDownloadSummary.forRequest(request);
+    final downloadSummary = widget.download;
     final (statusLabel, statusColor) = _StatusChip.infoFor(request, l10n);
     final actions = _actions(l10n);
 
@@ -1635,12 +1781,21 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
           date: date,
           scale: scale,
           marqueeTitle: showFocusBorder,
+          note: downloadSummary?.reason,
           status: downloadSummary != null
               ? SeerrDownloadProgressBar(
                   summary: downloadSummary,
                   // The tile's own scale, so the bar stays in proportion
                   // with the caption around it.
                   scale: scale,
+                  // The caption shows the reason in the requester's place.
+                  reasonMaxLines: 0,
+                )
+              : widget.wait != null
+              ? _WaitPill(
+                  wait: widget.wait!,
+                  color: statusColor,
+                  showLastSearch: false,
                 )
               : _StatusPill(label: statusLabel, color: statusColor),
         ),
@@ -1657,7 +1812,7 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
   ) {
     final scale = _uiScale();
     final onSurface = AppColorScheme.onSurface;
-    final downloadSummary = SeerrDownloadSummary.forRequest(request);
+    final downloadSummary = widget.download;
     return SizedBox(
       // Fixed on purpose. The list gives children an unbounded height, so
       // sizing to content here (stretch, IntrinsicHeight) throws.
@@ -1723,6 +1878,11 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
                   // chip, and the two together contradict each other.
                   if (downloadSummary != null)
                     SeerrDownloadProgressBar(summary: downloadSummary)
+                  else if (widget.wait != null)
+                    _WaitPill(
+                      wait: widget.wait!,
+                      color: _StatusChip.infoFor(request, l10n).$2,
+                    )
                   else
                     _StatusChip(request: request),
                   // Pins the provenance to the foot so it lines up across the
@@ -1756,8 +1916,9 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
   }
 
   /// The phone card's action row: approve and decline side by side, each half
-  /// the width with its label, or retry, or the spinner. Empty when there is
-  /// nothing to do, so those cards keep the provenance at the foot.
+  /// the width with its label, or retry and remove the same way, or the
+  /// spinner. Empty when there is nothing to do, so those cards keep the
+  /// provenance at the foot.
   List<Widget> _phoneActions(
     AppLocalizations l10n,
     double scale,
@@ -1797,15 +1958,35 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
           ),
         ],
       );
-    } else if (widget.canManage &&
-        request.status == SeerrRequest.statusFailed) {
-      row = _CardActionButton(
-        label: l10n.retry,
-        icon: Icons.refresh,
-        color: AppColorScheme.statusPending,
-        focusNode: _retryFocus,
-        onPressed: widget.onRetry,
-      );
+    } else if (request.status == SeerrRequest.statusFailed &&
+        (widget.canManage || request.canRemove)) {
+      final retry = widget.canManage
+          ? _CardActionButton(
+              label: l10n.retry,
+              icon: Icons.refresh,
+              color: AppColorScheme.statusPending,
+              focusNode: _retryFocus,
+              onPressed: widget.onRetry,
+            )
+          : null;
+      final remove = request.canRemove
+          ? _CardActionButton(
+              label: l10n.remove,
+              icon: Icons.delete_outline,
+              color: AppColorScheme.statusError,
+              focusNode: _removeFocus,
+              onPressed: widget.onRemove,
+            )
+          : null;
+      row = retry != null && remove != null
+          ? Row(
+              children: [
+                Expanded(child: retry),
+                SizedBox(width: 8 * scale),
+                Expanded(child: remove),
+              ],
+            )
+          : (retry ?? remove)!;
     } else {
       return const [];
     }
@@ -1817,9 +1998,9 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
     ];
   }
 
-  /// The buttons over the poster's foot: approve and decline, retry, or the
-  /// spinner. Icon only, since a TV tile is too narrow for two labelled
-  /// buttons. The stacked card builds its own labelled pair inline.
+  /// The buttons over the poster's foot: approve and decline, retry and
+  /// remove, or the spinner. Icon only, since a TV tile is too narrow for two
+  /// labeled buttons. The stacked card builds its own labeled pair inline.
   List<Widget> _actions(AppLocalizations l10n) {
     if (widget.isActioning) {
       final scale = _uiScale();
@@ -1859,16 +2040,26 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
         ),
       ];
     }
-    if (widget.canManage && request.status == SeerrRequest.statusFailed) {
+    if (request.status == SeerrRequest.statusFailed) {
       return [
-        _CardActionButton(
-          label: l10n.retry,
-          icon: Icons.refresh,
-          color: AppColorScheme.statusPending,
-          focusNode: _retryFocus,
-          onPressed: widget.onRetry,
-          compact: true,
-        ),
+        if (widget.canManage)
+          _CardActionButton(
+            label: l10n.retry,
+            icon: Icons.refresh,
+            color: AppColorScheme.statusPending,
+            focusNode: _retryFocus,
+            onPressed: widget.onRetry,
+            compact: true,
+          ),
+        if (request.canRemove)
+          _CardActionButton(
+            label: l10n.removeRequest,
+            icon: Icons.delete_outline,
+            color: AppColorScheme.statusError,
+            focusNode: _removeFocus,
+            onPressed: widget.onRemove,
+            compact: true,
+          ),
       ];
     }
     return const [];
@@ -1893,11 +2084,41 @@ class _StatusStripe extends StatelessWidget {
 class _StatusPill extends StatelessWidget {
   final String label;
   final Color color;
+  final IconData? icon;
 
-  const _StatusPill({required this.label, required this.color});
+  const _StatusPill({required this.label, required this.color, this.icon});
 
   @override
-  Widget build(BuildContext context) => _Badge(label: label, color: color);
+  Widget build(BuildContext context) => StatusPill(
+    label: label,
+    color: color,
+    icon: icon,
+    fontSize: StatusPill.size * _uiScale(),
+  );
+}
+
+/// What Radarr or Sonarr is waiting on, as a pill in the request's colour,
+/// where the status pill would be.
+class _WaitPill extends StatelessWidget {
+  final ArrWait wait;
+  final Color color;
+  final bool showLastSearch;
+
+  const _WaitPill({
+    required this.wait,
+    required this.color,
+    this.showLastSearch = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, label) = arrWaitLine(
+      context,
+      wait,
+      showLastSearch: showLastSearch,
+    );
+    return _StatusPill(label: label, color: color, icon: icon);
+  }
 }
 
 class _StatusChip extends StatelessWidget {
@@ -2010,13 +2231,14 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
     final posterPath = media?.posterPath ?? widget.summary?.posterPath;
     final title =
         media?.title ?? media?.name ?? widget.summary?.title ?? l10n.unknown;
-    final reporter = issue.createdBy?.bestName ?? l10n.unknown;
+    final reporter = _issueReporterLabel(l10n, issue);
     final date = _formatRequestDate(context, issue.createdAt);
     final scope = _issueScopeLabel(l10n, issue);
     final typeLine = scope.isEmpty
-        ? _issueTypeLabel(l10n, issue.issueType).toUpperCase()
-        : '${_issueTypeLabel(l10n, issue.issueType).toUpperCase()} · $scope';
-    final replyCount = issue.comments.length - 1;
+        ? _issueTypeLabel(l10n, issue).toUpperCase()
+        : '${_issueTypeLabel(l10n, issue).toUpperCase()} · $scope';
+    // Silo's threads hold every reporter's words, so they aren't counted.
+    final replyCount = issue.siloScope == null ? issue.comments.length - 1 : 0;
 
     return _CardActionFocus(
       cardFocus: _cardFocus,
@@ -2067,7 +2289,8 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
               width: _cardPosterWidth * scale,
               child: posterPath != null
                   ? OfflineAwareImage(
-                      imageUrl: '$_tmdbPosterBase$posterPath',
+                      // Silo's posters come as whole URLs.
+                      imageUrl: seerrImageUrl(_tmdbPosterBase, posterPath),
                       fit: BoxFit.cover,
                       height: double.infinity,
                       placeholder: (_, _) =>
@@ -2109,7 +2332,7 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
                     const Spacer(),
                     Row(
                       children: [
-                        _IssueStatusChip(isOpen: issue.isOpen),
+                        _IssueStatusChip(issue: issue),
                         if (replyCount > 0) ...[
                           const SizedBox(width: 8),
                           Text(
@@ -2136,7 +2359,7 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
                       children: [
                         Expanded(
                           child: Text(
-                            l10n.reportedByName(reporter),
+                            reporter,
                             style: TextStyle(
                               color: onSurface.withValues(alpha: 0.54),
                               fontSize: 12 * scale,
@@ -2181,17 +2404,25 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
 }
 
 class _IssueStatusChip extends StatelessWidget {
-  final bool isOpen;
+  final SeerrIssue issue;
 
-  const _IssueStatusChip({required this.isOpen});
+  const _IssueStatusChip({required this.issue});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isOpen = issue.isOpen;
     return _StatusPill(
-      label: isOpen ? l10n.openStatus : l10n.resolvedStatus,
+      label: isOpen
+          ? l10n.openStatus
+          : issue.dismissed
+          ? l10n.issueStatusDismissed
+          : l10n.resolvedStatus,
       color: isOpen
           ? AppColorScheme.statusPending
+          : issue.dismissed
+          // Closed without a fix, which isn't a success.
+          ? AppColorScheme.onSurface.withValues(alpha: 0.54)
           : AppColorScheme.statusAvailable,
     );
   }
@@ -2242,19 +2473,25 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
     }
   }
 
-  void _confirmDelete() {
+  void _confirmDelete(SeerrIssue issue) {
     final l10n = AppLocalizations.of(context);
     final onSurface = AppColorScheme.onSurface;
+    final withdraw = issue.siloScope == 'report';
+    final action = withdraw ? l10n.withdrawIssueAction : l10n.delete;
     showFocusRestoringDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog.adaptive(
         backgroundColor: AppColorScheme.surface,
         title: Text(
-          l10n.delete,
+          action,
           style: TextStyle(color: onSurface),
         ),
         content: Text(
-          l10n.deleteIssueConfirm,
+          switch (issue.siloScope) {
+            'report' => l10n.withdrawIssueConfirm,
+            'issue' => l10n.deleteSiloIssueConfirm,
+            _ => l10n.deleteIssueConfirm,
+          },
           style: TextStyle(color: onSurface.withValues(alpha: 0.7)),
         ),
         actions: [
@@ -2265,13 +2502,14 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
+              final deleted = widget.vm.deleteIssue(widget.issueId);
+              _reportIssueAction(context, deleted);
               Navigator.pop(context);
-              widget.vm.deleteIssue(widget.issueId);
             },
             style: TextButton.styleFrom(
               foregroundColor: AppColorScheme.statusError,
             ),
-            child: Text(l10n.delete),
+            child: Text(action),
           ),
         ],
       ),
@@ -2305,12 +2543,12 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
         children: [
           Row(
             children: [
-              _IssueStatusChip(isOpen: issue.isOpen),
+              _IssueStatusChip(issue: issue),
               const SizedBox(width: 8),
               Text(
                 scope.isEmpty
-                    ? _issueTypeLabel(l10n, issue.issueType)
-                    : '${_issueTypeLabel(l10n, issue.issueType)} · $scope',
+                    ? _issueTypeLabel(l10n, issue)
+                    : '${_issueTypeLabel(l10n, issue)} · $scope',
                 style: TextStyle(
                   color: onSurface.withValues(alpha: 0.7),
                   fontSize: 13,
@@ -2328,9 +2566,12 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                   for (final (index, comment) in issue.comments.indexed)
                     _CommentBubble(
                       // The first comment is the description, written by
-                      // whoever reported the issue.
+                      // whoever reported the issue. Silo names its authors,
+                      // so one without a name is its tracker or the server.
                       author: comment.user?.bestName ??
-                          (index == 0 ? issue.createdBy?.bestName : null) ??
+                          (index == 0 && issue.siloScope == null
+                              ? issue.createdBy?.bestName
+                              : null) ??
                           l10n.unknown,
                       message: comment.message ?? '',
                     ),
@@ -2370,6 +2611,16 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                 ),
               ],
             ),
+            if (issue.commentsSharedWithTracker) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.issueCommentSharedWithTracker,
+                style: TextStyle(
+                  color: onSurface.withValues(alpha: 0.54),
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ],
           const SizedBox(height: 16),
           Row(
@@ -2384,18 +2635,23 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                     label: issue.isOpen ? l10n.resolveAction : l10n.reopenAction,
                     onPressed: isActioning
                         ? null
-                        : () => issue.isOpen
-                              ? vm.resolveIssue(issue.id)
-                              : vm.reopenIssue(issue.id),
+                        : () => _reportIssueAction(
+                            context,
+                            issue.isOpen
+                                ? vm.resolveIssue(issue.id)
+                                : vm.reopenIssue(issue.id),
+                          ),
                   ),
                 ),
               if (vm.canDelete(issue)) ...[
                 const SizedBox(width: 8),
                 Expanded(
                   child: SeerrDialogButton(
-                    label: l10n.delete,
+                    label: issue.siloScope == 'report'
+                        ? l10n.withdrawIssueAction
+                        : l10n.delete,
                     foreground: AppColorScheme.statusError,
-                    onPressed: isActioning ? null : _confirmDelete,
+                    onPressed: isActioning ? null : () => _confirmDelete(issue),
                   ),
                 ),
               ],
@@ -2470,4 +2726,13 @@ class _CommentBubbleState extends State<_CommentBubble> with FocusStateMixin {
       ),
     );
   }
+}
+
+/// Says so when resolving, reopening or deleting an issue failed. The
+/// messenger is taken now, since the dialog may close before the answer.
+Future<void> _reportIssueAction(BuildContext context, Future<bool> action) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final message = AppLocalizations.of(context).issueActionFailed;
+  if (await action) return;
+  messenger?.showSnackBar(SnackBar(content: Text(message)));
 }

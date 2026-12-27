@@ -1,0 +1,18 @@
+{
+  "images" : [
+    {
+      "filename" : "AppIcon-Ember-Front-1x.png",
+      "idiom" : "tv",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "AppIcon-Ember-Front-2x.png",
+      "idiom" : "tv",
+      "scale" : "2x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -9,7 +9,9 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/series_recording_episodes.dart';
+import '../../../data/services/recording_owners_service.dart';
 import '../../../data/viewmodels/live_tv_guide_view_model.dart';
+import '../../../data/services/user_data_sync.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/emby_premiere_dialog.dart';
 import '../../util/error_message.dart';
@@ -23,7 +25,9 @@ import '../../widgets/horizontal_scroll_section.dart';
 import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/live_tv_mini_player.dart';
 import '../../widgets/live_tv/live_tv_recording_icon.dart';
+import '../../widgets/live_tv/recording_owner_line.dart';
 import '../../widgets/live_tv/series_recording_dialog.dart';
+import '../../widgets/live_tv/shared_recording_warning.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../../util/focus/dpad_keys.dart';
@@ -43,6 +47,7 @@ import 'guide/guide_layout_profile.dart';
 import 'guide/guide_selection.dart';
 import 'guide/guide_window.dart';
 import 'live_tv_channel_player_loader.dart';
+import 'recording_from_start.dart';
 
 // Start fetching the next batch of channel programs this many rows before the
 // lazily-loaded edge, so rows are usually populated by the time they're visible.
@@ -62,6 +67,12 @@ const _kMiniPlayerHeight = 168.0;
 // A re-anchor waits this long after the last d-pad event, so the window
 // never moves under an in-progress navigation.
 const _kReanchorInputQuiet = Duration(seconds: 1);
+
+// Holding up or down moves a row at a time for this long, then a page at a
+// time, but no faster than one page per [_kHeldPageEvery] however quickly the
+// remote repeats.
+const _kHoldBeforePaging = Duration(milliseconds: 1500);
+const _kHeldPageEvery = Duration(milliseconds: 350);
 
 /// Indices of the controls row's buttons, left to right. LEFT/RIGHT walk this
 /// range, so a button added to the row must take the next index in order.
@@ -105,6 +116,9 @@ class LiveTvGuideScreen extends StatefulWidget {
   /// mini-player frame) instead of `Navigator.pop()`.
   final VoidCallback? onClose;
 
+  /// Leaves the hosting player before opening recordings.
+  final Future<void> Function()? onOpenRecordings;
+
   /// Lets an [embedded] host, which owns the only [PopScope] in its route,
   /// give this screen first refusal on a back press so it can reset to its
   /// entry state instead of always closing. Unused on the standalone route,
@@ -119,6 +133,7 @@ class LiveTvGuideScreen extends StatefulWidget {
     this.embedded = false,
     this.onChannelSelected,
     this.onClose,
+    this.onOpenRecordings,
     this.backController,
   });
 
@@ -208,6 +223,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// The single deferred vertical move, or null when nothing is pending.
   _PendingVerticalMove? _pendingVerticalMove;
 
+  Timer? _verticalHold;
+  bool _verticalHoldPages = false;
+
   /// One-shot timer to the next half hour. Rescheduled when it fires.
   Timer? _reanchorTimer;
   Timer? _displayClockTimer;
@@ -238,6 +256,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       initialSortBy: _prefs.get(UserPreferences.liveTvChannelSortBy),
     );
     _vm.addListener(_onChanged);
+    userDataSync.addListener(_vm.syncChannelUserData);
     widget.backController?._onBackPressed = _consumeBackIfExploring;
     WidgetsBinding.instance.addObserver(this);
     _mobileView = _prefs.get(UserPreferences.epgMobileView);
@@ -601,7 +620,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   void _scrollToRow(int index, {bool animate = true}) {
     final offset = index * _layoutProfile.rowHeight;
     final targetRow = index;
-    if (_lastFocusedRowIndex == targetRow) {
+    // The remembered row alone isn't enough: a reload can bring the rows back
+    // at the top while the row number stays, and skipping the scroll then
+    // leaves the target row unbuilt, so its focus request lands nowhere.
+    if (_lastFocusedRowIndex == targetRow && _isScrolledTo(offset)) {
       return;
     }
     _lastFocusedRowIndex = targetRow;
@@ -631,6 +653,21 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         _programScrollController.jumpTo(clamped);
       }
     }
+  }
+
+  /// Whether both row lists already sit at [offset], clamped to what each
+  /// can scroll to.
+  bool _isScrolledTo(double offset) {
+    for (final controller in [
+      _channelScrollController,
+      _programScrollController,
+    ]) {
+      if (!controller.hasClients) continue;
+      final position = controller.position;
+      final target = offset.clamp(0.0, position.maxScrollExtent);
+      if ((position.pixels - target).abs() > 0.5) return false;
+    }
+    return true;
   }
 
   FocusNode _channelFocusNodeFor(int index) {
@@ -671,6 +708,18 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _miniPlayerFocusNode.requestFocus();
   }
 
+  /// Back's stop above the grid: the filter rail, or the mini player in the
+  /// player's guide, which has no rail. False when focus can't move there.
+  bool _focusGuideHeader() {
+    if (!_mayTakeFocus) return false;
+    if (widget.miniPlayerMode) {
+      _focusMiniPlayer();
+    } else {
+      _focusFilterRail();
+    }
+    return true;
+  }
+
   void _focusFilterRail() {
     if (!_mayTakeFocus) return;
     _cancelPendingVerticalMove();
@@ -699,7 +748,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// DOWN out of the genre rail lands on the same button UP left behind.
   void _focusWindowBarFromGenres() => _focusWindowBar(_lastWindowBarIndex);
 
-  void _focusRowFromMiniPlayer() {
+  void _focusLastChannelRow() {
     final channels = _vm.filteredChannels;
     if (channels.isEmpty) return;
 
@@ -799,7 +848,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _cancelPendingVerticalMove();
     _isOpeningRecordings = true;
     try {
-      await context.push(Destinations.liveTvRecordings);
+      if (widget.onOpenRecordings case final open?) {
+        await open();
+      } else {
+        await context.push(Destinations.liveTvRecordings);
+      }
     } finally {
       _isOpeningRecordings = false;
     }
@@ -808,9 +861,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   @override
   void dispose() {
+    userDataSync.removeListener(_vm.syncChannelUserData);
     widget.backController?._onBackPressed = null;
     _reanchorTimer?.cancel();
     _displayClockTimer?.cancel();
+    _verticalHold?.cancel();
     _artworkLookupDebounce?.cancel();
     _artworkPrefetchScrollDebounce?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -899,7 +954,17 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   @override
   Widget build(BuildContext context) {
-    final content = RequestInitialFocus(child: _buildContent(context));
+    final content = Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) {
+        if (!event.logicalKey.isRecordingsKey) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent) unawaited(_openRecordings());
+        return KeyEventResult.handled;
+      },
+      child: RequestInitialFocus(child: _buildContent(context)),
+    );
     // The embedded overlay shares its host's single route and its PopScope;
     // the host asks widget.backController instead. The standalone route owns
     // its own pop attempts, so it needs its own PopScope here.
@@ -1049,9 +1114,15 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           final focusedChannel =
               !_channelRailFocused.value && focusedProgram != null
               ? _vm.channelForId(focusedProgram.channelId)
-              : (widget.currentChannel ?? _focusedChannel.value);
+              : (_focusedChannel.value ?? widget.currentChannel);
+          // On the channel column, what that channel is airing, as the full
+          // guide's hero shows.
           return _buildProgramInfoHeader(
-            program: focusedProgram,
+            program:
+                focusedProgram ??
+                (focusedChannel == null
+                    ? null
+                    : _vm.nowNextForChannel(focusedChannel.id).now),
             channel: focusedChannel,
           );
         },
@@ -1171,6 +1242,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             ? null
             : preview.isPremiere
             ? l10n.premiere
+            : preview.isNew
+            ? l10n.calendarBadgeNew
             : preview.isRepeat
             ? l10n.guideRepeatBadge
             : null;
@@ -1224,11 +1297,15 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         selectedIndex: filters.indexOf(_vm.filter),
         onSelect: (i) {
           _cancelPendingVerticalMove();
+          if (_vm.filter != filters[i]) {
+            _lastFocusedRowIndex = 0;
+            _focusedChannel.value = null;
+          }
           _vm.setFilter(filters[i]);
         },
         apple: _apple,
         focusNodeFor: _filterFocusNodeFor,
-        onNavigateDown: onNavigateDown ?? () => _focusChannelRow(0),
+        onNavigateDown: onNavigateDown ?? _focusLastChannelRow,
       ),
     );
   }
@@ -1553,7 +1630,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       onKeyEvent: (_, event) {
         if (!event.isActionable) return KeyEventResult.ignored;
         if (event.logicalKey.isDownKey) {
-          _focusRowFromMiniPlayer();
+          _focusLastChannelRow();
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -1679,7 +1756,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           return KeyEventResult.handled;
         }
         if (key.isDownKey) {
-          _focusChannelRow(0);
+          _focusLastChannelRow();
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -1845,7 +1922,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       onPressed: () => _watchChannel(channel.id),
       onKeyEvent: (_, event) {
         if (!event.isActionable) return KeyEventResult.ignored;
-        final pageDirection = event.logicalKey.pageDirection;
+        final pageDirection = _pageDirectionFor(event);
+        if (pageDirection == null) return KeyEventResult.handled;
         if (pageDirection != 0) {
           _onNavigationKey();
           _focusChannelRow(
@@ -2006,6 +2084,28 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _applyPendingVerticalMove();
     });
+  }
+
+  /// Which way [event] pages: a page key's own way, or a held up or down's
+  /// once it has built up. 0 moves a single row, and null lets a repeat pass
+  /// while the last page settles.
+  int? _pageDirectionFor(KeyEvent event) {
+    final key = event.logicalKey;
+    if (key.pageDirection != 0) return key.pageDirection;
+    if (!key.isUpKey && !key.isDownKey) return 0;
+    if (event is! KeyRepeatEvent) {
+      _verticalHold?.cancel();
+      _verticalHoldPages = false;
+      _verticalHold = Timer(
+        _kHoldBeforePaging,
+        () => _verticalHoldPages = true,
+      );
+      return 0;
+    }
+    if (!_verticalHoldPages) return 0;
+    if (_verticalHold?.isActive ?? false) return null;
+    _verticalHold = Timer(_kHeldPageEvery, () {});
+    return key.isUpKey ? -1 : 1;
   }
 
   /// Records the input so a re-anchor can stay out of the way, then drops the
@@ -2240,19 +2340,36 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   Future<void> _resetToEntryState() async {
     _resettingToEntryState = true;
     try {
-      await _goToNow();
-    } finally {
-      _resettingToEntryState = false;
+      // Not _goToNow(): its full reload tears the grid down. This keeps the
+      // rows up and only refetches programs when the window was paged away.
+      _cancelPendingVerticalMove();
+      await _vm.setWindowStart(
+        guideLeftEdge(DateTime.now()),
+        livePosition: true,
+      );
+      if (mounted) _anchorToWindowStart();
+    } catch (_) {
+      // Fall back to the full reload, which shows its own error state.
+      if (mounted) await _goToNow();
     }
-    if (!mounted) return;
+    if (!mounted) {
+      _resettingToEntryState = false;
+      return;
+    }
     final homeId = _homeChannelId;
     final channels = _vm.filteredChannels;
     int index;
     if (homeId != null) {
       index = channels.indexWhere((channel) => channel.id == homeId);
-      if (index < 0) return;
+      if (index < 0) {
+        _resettingToEntryState = false;
+        return;
+      }
     } else {
-      if (channels.isEmpty) return;
+      if (channels.isEmpty) {
+        _resettingToEntryState = false;
+        return;
+      }
       index = 0;
     }
     // Set the tracked focus target directly instead of waiting on the
@@ -2276,10 +2393,14 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     // FocusNode not yet attached, exactly as in _scheduleInitialChannelFocus.
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted) {
+        _resettingToEntryState = false;
+        return;
+      }
       binding.scheduleFrame();
       binding.addPostFrameCallback((_) {
         if (mounted) _focusChannelRow(index, animate: false);
+        _resettingToEntryState = false;
       });
     });
     binding.scheduleFrame();
@@ -2287,25 +2408,32 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   /// A back press resolves here first: if the grid has drifted from where the
   /// user would have landed opening the guide fresh, back re-homes it instead
-  /// of exiting. Returns true when it handled the press. Resolves the entry
-  /// channel's index before committing to consume the press, so a genre
-  /// filter that excludes the entry channel falls through to the normal
-  /// close/exit path instead of consuming back presses forever. With no
-  /// channel ever tuned, the target is row 0 as long as the lineup is
-  /// non-empty.
+  /// of exiting. Returns true when it handled the press. With nothing to
+  /// re-home (already there, or a filter hides the entry channel), a TV moves
+  /// focus up to the header and the next back leaves. Elsewhere the press
+  /// falls through to the normal close/exit path. With no channel ever tuned,
+  /// the target is row 0 as long as the lineup is non-empty.
   bool _consumeBackIfExploring() {
     // A reset already running owns this press. Consuming it keeps the guide
     // from closing out from under a reset that is about to land.
     if (_resettingToEntryState) return true;
-    if (!_isExploringAwayFromEntry()) return false;
+    if (PlatformDetection.isTV && !_gridHasFocus) return false;
+    if (!_isExploringAwayFromEntry()) {
+      if (!PlatformDetection.isTV) return false;
+      return _focusGuideHeader();
+    }
     final homeId = _homeChannelId;
     if (homeId != null) {
       final index = _vm.filteredChannels.indexWhere(
         (channel) => channel.id == homeId,
       );
-      if (index < 0) return false;
+      if (index < 0) {
+        if (!PlatformDetection.isTV) return false;
+        return _focusGuideHeader();
+      }
     } else if (_vm.filteredChannels.isEmpty) {
-      return false;
+      if (!PlatformDetection.isTV) return false;
+      return _focusGuideHeader();
     }
     unawaited(_resetToEntryState());
     return true;
@@ -2340,6 +2468,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       selection: _selection,
       onVerticalMove: _moveSelectionVertically,
       onPageRows: _pageChannelRows,
+      pageDirectionFor: _pageDirectionFor,
       onNavigationKey: _onNavigationKey,
       onRowMounted: _scheduleApplyPendingVerticalMove,
       windowStart: _vm.windowStart,
@@ -2359,11 +2488,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           case GuideCellKind.program:
             final program = cell.program;
             if (program == null) return;
-            if (widget.miniPlayerMode) {
-              _watchChannel(channelId);
-            } else {
-              _showProgramDetails(program);
-            }
+            _showProgramDetails(program);
           case GuideCellKind.gap:
           case GuideCellKind.filtered:
             _watchChannel(channelId);
@@ -2446,6 +2571,14 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final channels = _vm.filteredChannels;
     final index = channels.indexWhere((channel) => channel.id == channelId);
     if (index < 0) return;
+    final timerId = _vm.nowNextForChannel(channelId).now?.rawData['TimerId'];
+    if (timerId != null) {
+      final handled = await offerRecordingFromStart(
+        context,
+        timerId: timerId.toString(),
+      );
+      if (handled != false || !mounted) return;
+    }
     _vm.resetWindowOnExit(windowStart: guideLeftEdge(DateTime.now()));
     // With the setting off nothing is awaited, so the built-in player still
     // opens on this frame.
@@ -2481,6 +2614,40 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   void _showProgramDetails(GuideProgram program) {
     _cancelPendingVerticalMove();
+    final owners = supportedRecordingOwners();
+    final timerId = program.hasTimer
+        ? program.rawData['TimerId']?.toString() ?? ''
+        : '';
+    final seriesTimerId = program.hasSeriesTimer
+        ? program.rawData['SeriesTimerId']?.toString() ?? ''
+        : '';
+    if (owners == null || (timerId.isEmpty && seriesTimerId.isEmpty)) {
+      _openProgramDetails(program);
+      return;
+    }
+    // Who owns the recording decides the buttons, so it is read first. A
+    // slow or failed read opens the dialog with today's buttons.
+    if (_programDetailsPending) return;
+    _programDetailsPending = true;
+    owners
+        .lookup(
+          timerIds: [if (timerId.isNotEmpty) timerId],
+          seriesTimerIds: [if (seriesTimerId.isNotEmpty) seriesTimerId],
+        )
+        .timeout(const Duration(seconds: 2))
+        .catchError((_) {})
+        .whenComplete(() {
+          _programDetailsPending = false;
+          // Not over another screen the user moved to meanwhile.
+          if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+            _openProgramDetails(program);
+          }
+        });
+  }
+
+  bool _programDetailsPending = false;
+
+  void _openProgramDetails(GuideProgram program) {
     final pageContext = context;
     final channel = _vm.channelForId(program.channelId);
     final isFavoriteChannel = channel?.isFavorite ?? false;
@@ -2500,6 +2667,40 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     );
     var defaultActionFocusRequested = false;
     final episodeLine = program.episodeLine;
+    // Owners as read just before; all empty or unknown without the plugin's
+    // owners support, which leaves the dialog as it always was.
+    final owners = supportedRecordingOwners();
+    final timerId = hasTimer
+        ? program.rawData['TimerId']?.toString() ?? ''
+        : '';
+    final seriesTimerId = hasSeriesTimer
+        ? program.rawData['SeriesTimerId']?.toString() ?? ''
+        : '';
+    final timerOthers = owners == null || timerId.isEmpty
+        ? const <RecordingOwner>[]
+        : owners.othersOf(OwnedKind.timer, timerId);
+    final seriesOthers = owners == null || seriesTimerId.isEmpty
+        ? const <RecordingOwner>[]
+        : owners.othersOf(OwnedKind.series, seriesTimerId);
+    final ownerOthers = [
+      ...timerOthers,
+      ...seriesOthers.where(
+        (o) => !timerOthers.any((t) => t.userId == o.userId),
+      ),
+    ];
+    final canManage = canManageLiveTv();
+    // A series episode is joined through its series, so only a one-off
+    // recording offers Add to My Recordings.
+    final joinProgram =
+        canManage &&
+        !isEnded &&
+        timerId.isNotEmpty &&
+        !hasSeriesTimer &&
+        owners?.isMine(OwnedKind.timer, timerId) == false;
+    final joinSeries =
+        canManage &&
+        seriesTimerId.isNotEmpty &&
+        owners?.isMine(OwnedKind.series, seriesTimerId) == false;
 
     showFocusRestoringDialog(
       context: context,
@@ -2516,6 +2717,31 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             }
           });
         }
+        // Add (Series) to My Recordings: joins the owners as things stand.
+        Future<void> join(
+          OwnedKind kind,
+          String id,
+          String done,
+          String failed,
+        ) async {
+          if (dialogActionInProgress) return;
+          dialogActionInProgress = true;
+          try {
+            await joinRecording(kind, id);
+            if (!pageContext.mounted || !dialogContext.mounted) return;
+            Navigator.of(dialogContext).pop();
+            ScaffoldMessenger.of(
+              pageContext,
+            ).showSnackBar(SnackBar(content: Text(done)));
+          } catch (_) {
+            dialogActionInProgress = false;
+            if (!pageContext.mounted) return;
+            ScaffoldMessenger.of(
+              pageContext,
+            ).showSnackBar(SnackBar(content: Text(failed)));
+          }
+        }
+
         return AlertDialog.adaptive(
           backgroundColor: AppColorScheme.surface,
           title: Text(
@@ -2527,6 +2753,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (ownerOthers.isNotEmpty) ...[
+                  RecordingOwnerLine(others: ownerOthers),
+                  const SizedBox(height: 8),
+                ],
                 Text(
                   '${_formatTime(program.startDate)} – ${_formatTime(program.endDate)}',
                   style: const TextStyle(color: Colors.white70),
@@ -2596,9 +2826,22 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             ),
           ),
           actions: [
-            // That airing is over. Single-episode recording no longer applies.
-            if (!isEnded)
+            // Someone else's (or nobody's) one-off recording: joining comes
+            // before Cancel, the only other thing an owner could do with it.
+            if (joinProgram)
               adaptiveDialogAction(
+                onPressed: () => join(
+                  OwnedKind.timer,
+                  timerId,
+                  l10n.programSetToRecord,
+                  l10n.unableToCreateRecording,
+                ),
+                child: Text(l10n.addToMyRecordings),
+              ),
+            // That airing is over. Single-episode recording no longer applies.
+            if (canManage && !isEnded)
+              adaptiveDialogAction(
+                focusRingColor: AppColorScheme.accent,
                 autofocus: isRecordingNow,
                 focusNode: isRecordingNow ? defaultActionFocusNode : null,
                 onPressed: () async {
@@ -2607,7 +2850,27 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                   try {
                     final String? message;
                     if (hasTimer) {
-                      await _vm.toggleProgramRecording(program);
+                      // Refused while other users own the timer: they are
+                      // named first, and only Cancel for Everyone goes on.
+                      if (!await _vm.toggleProgramRecording(program)) {
+                        if (!dialogContext.mounted) return;
+                        final confirmed = await confirmSharedCancel(
+                          dialogContext,
+                          supportedRecordingOwners()?.othersOf(
+                                OwnedKind.timer,
+                                timerId,
+                              ) ??
+                              const [],
+                        );
+                        if (!confirmed) {
+                          dialogActionInProgress = false;
+                          return;
+                        }
+                        await _vm.toggleProgramRecording(
+                          program,
+                          sharedCancelConfirmed: true,
+                        );
+                      }
                       message = l10n.recordingCancelled;
                     } else {
                       final outcome = await recordAiring(
@@ -2618,14 +2881,23 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                         rawProgram: program.rawData,
                         createTimer: () => _vm.toggleProgramRecording(program),
                         stillValid: () => dialogContext.mounted,
+                        channel: channel == null
+                            ? null
+                            : recordPromptChannel(channel.number, channel.name),
                       );
-                      // The guide refreshed before the later showing was
-                      // added, so refresh again to show it.
+                      // The guide refreshed before the future showing was
+                      // added, or not at all when only the future showing was
+                      // asked for, so refresh to show it.
                       if (outcome ==
-                          RecordAiringOutcome.recordedWithLaterShowing) {
+                              RecordAiringOutcome.recordedWithLaterShowing ||
+                          outcome == RecordAiringOutcome.laterShowingOnly) {
                         await _vm.recordingChanged();
                       }
-                      message = recordAiringMessage(l10n, outcome);
+                      message = recordAiringMessage(
+                        l10n,
+                        outcome,
+                        programId: program.id,
+                      );
                     }
                     if (message == null) {
                       dialogActionInProgress = false;
@@ -2654,8 +2926,19 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                   hasTimer ? l10n.cancelRecordingAction : l10n.record,
                 ),
               ),
-            if (hasSeriesTimer)
+            if (hasSeriesTimer && joinSeries)
               adaptiveDialogAction(
+                onPressed: () => join(
+                  OwnedKind.series,
+                  seriesTimerId,
+                  l10n.seriesSetToRecord,
+                  l10n.unableToCreateSeriesRecording,
+                ),
+                child: Text(l10n.addSeriesToMyRecordings),
+              )
+            else if (canManage && hasSeriesTimer)
+              adaptiveDialogAction(
+                focusRingColor: AppColorScheme.accent,
                 onPressed: () async {
                   if (dialogActionInProgress) return;
                   final seriesTimerId = program.rawData['SeriesTimerId']
@@ -2692,8 +2975,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 },
                 child: Text(l10n.seriesRecordingSettings),
               ),
-            if (program.isSeries)
+            if (canManage && program.isSeries)
               adaptiveDialogAction(
+                focusRingColor: AppColorScheme.accent,
                 onPressed: () async {
                   if (dialogActionInProgress) return;
                   dialogActionInProgress = true;
@@ -2707,6 +2991,13 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                         dialogActionInProgress = false;
                         return;
                       }
+                    } else if (!await confirmRecordingCancel(
+                      dialogContext,
+                      OwnedKind.series,
+                      seriesTimerId,
+                    )) {
+                      dialogActionInProgress = false;
+                      return;
                     }
                     await _vm.toggleSeriesRecording(
                       program,
@@ -2748,6 +3039,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 ),
               ),
             adaptiveDialogAction(
+              focusRingColor: AppColorScheme.accent,
               onPressed: channel == null
                   ? null
                   : () async {
@@ -2785,6 +3077,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               ),
             ),
             adaptiveDialogAction(
+              focusRingColor: AppColorScheme.accent,
               autofocus: !isRecordingNow,
               focusNode: isRecordingNow ? null : defaultActionFocusNode,
               onPressed: () {
@@ -2799,6 +3092,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               ),
             ),
             adaptiveDialogAction(
+              focusRingColor: AppColorScheme.accent,
               onPressed: () {
                 if (dialogActionInProgress) return;
                 dialogActionInProgress = true;
@@ -3013,6 +3307,9 @@ class _GuideProgramRow extends StatefulWidget {
   /// Pages whole channel rows. Like any vertical move it preserves the anchor.
   final void Function(int fromRowIndex, int direction) onPageRows;
 
+  /// Asked of the screen, since a held key carries across rows as focus moves.
+  final int? Function(KeyEvent event) pageDirectionFor;
+
   /// Fired before any arrow key is acted on, so a deferred move the user has
   /// moved past can be dropped.
   final VoidCallback onNavigationKey;
@@ -3045,6 +3342,7 @@ class _GuideProgramRow extends StatefulWidget {
     required this.selection,
     required this.onVerticalMove,
     required this.onPageRows,
+    required this.pageDirectionFor,
     required this.onNavigationKey,
     required this.onRowMounted,
     required this.windowStart,
@@ -3167,8 +3465,9 @@ class _GuideProgramRowState extends State<_GuideProgramRow> {
     if (selected != KeyEventResult.ignored) return selected;
     if (!event.isActionable) return KeyEventResult.ignored;
 
+    final pageDirection = widget.pageDirectionFor(event);
+    if (pageDirection == null) return KeyEventResult.handled;
     final key = event.logicalKey;
-    final pageDirection = key.pageDirection;
     if (pageDirection != 0) {
       widget.onNavigationKey();
       widget.onPageRows(widget.rowIndex, pageDirection);

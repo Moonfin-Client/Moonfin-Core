@@ -63,7 +63,9 @@ class _GridButtonCardState extends State<GridButtonCard> with FocusStateMixin {
     final foregroundColor = effectiveFocused
         ? focusedForeground
         : AppColorScheme.onButtonNormal;
-    final scale = widget.cardFocusExpansion && effectiveFocused ? 1.05 : 1.0;
+    final scale = widget.cardFocusExpansion && effectiveFocused
+        ? AppColorScheme.cardFocusScale ?? 1.05
+        : 1.0;
     final sizeScale =
         (widget.width < widget.height ? widget.width : widget.height) / 160.0;
     final visualScale = sizeScale.clamp(0.8, 1.4);

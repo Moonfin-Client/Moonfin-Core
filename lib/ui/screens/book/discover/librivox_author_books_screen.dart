@@ -23,7 +23,7 @@ class LibrivoxAuthorBooksScreen extends StatelessWidget {
     final isMobile =
         PlatformDetection.useMobileUi || MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F182A),
+      backgroundColor: ThemeRegistry.active.book.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -113,8 +113,8 @@ class LibrivoxAuthorBooksScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             book.formattedDuration,
-                            style: const TextStyle(
-                              color: Color(0xFF9EDBFF),
+                            style: TextStyle(
+                              color: ThemeRegistry.active.book.mutedText,
                               fontSize: 13,
                             ),
                           ),

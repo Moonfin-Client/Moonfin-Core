@@ -11,18 +11,27 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../data/offline/connectivity_aware_media_server_client.dart';
 import '../../../data/offline/offline_catalog.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
+import '../../../data/services/media_server_client_factory.dart';
+import '../../../data/services/user_data_sync.dart';
+import '../../../data/utils/merged_copies.dart';
+import '../../../util/signed_in_server_features.dart';
+import '../../../util/server_url.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/home_refresh_helper.dart';
 import '../../../util/item_watch_state.dart';
+import '../../../data/services/item_membership_service.dart';
 import '../../navigation/destinations.dart';
 import '../add_to_collection_dialog.dart';
 import '../add_to_playlist_dialog.dart';
+import '../remove_from_collection_dialog.dart';
+import '../remove_from_playlist_dialog.dart';
 import '../adaptive/adaptive_dialog.dart';
 import '../change_artwork_dialog.dart';
 import '../identify_dialog.dart';
+import '../merged_copy_picker.dart';
 import '../overlay_sheet.dart';
 
 class ItemContextAction {
@@ -74,11 +83,36 @@ bool canPlayFromServer(AggregatedItem item) =>
     GetIt.instance<OfflineCatalog>().byId(item.id) != null &&
     !shouldUseOfflineCatalog();
 
+/// Plays [item] from its details page, which keeps the next episode lookup for
+/// a series and the external player preference working the way the Play
+/// button does.
+Future<void> _playOnDetails(
+  BuildContext context,
+  AggregatedItem item, {
+  bool fromStart = false,
+}) async {
+  if (!context.mounted) return;
+  await openPickedCopy(
+    context,
+    item,
+    (copy) => context.push(
+      Destinations.item(
+        copy.id,
+        serverId: copy.serverId,
+        autoPlay: true,
+        fromStart: fromStart,
+      ),
+    ),
+  );
+}
+
 /// Takes [item] off the server's resume list and keeps its progress where the
 /// server can do that (Emby), or clears the progress that keeps it there where
 /// it can't. Audio always resets, because an audiobook library's Continue row
 /// falls back to an IsResumable query that ignores Emby's flag. A failed
-/// server call resets nothing.
+/// server call resets nothing. A watched item (a rewatch stopped part way)
+/// keeps its watched state and play count: the only reset Jellyfin offers is
+/// marking it unwatched, so the caller's hide on this device is all it gets.
 Future<void> _hideFromResumeOrReset(
   ItemMutationRepository mutations,
   AggregatedItem item,
@@ -90,9 +124,78 @@ Future<void> _hideFromResumeOrReset(
       return;
     }
   }
+  if (item.isPlayed) return;
   try {
     await mutations.setPlayed(item.id, isPlayed: false);
   } catch (_) {}
+}
+
+/// The types that get the play, watched, playlist and collection actions.
+bool isContextMediaType(String? type) =>
+    type == 'Movie' ||
+    type == 'Episode' ||
+    type == 'Series' ||
+    type == 'Season' ||
+    type == 'Audio' ||
+    type == 'MusicAlbum' ||
+    type == 'BoxSet';
+
+/// Marks [item] watched or a favorite on every server that holds it and names
+/// the servers that refused. A title only one server holds takes the usual
+/// path and fails the way it always has.
+Future<void> _changeEveryCopy(
+  BuildContext context,
+  AggregatedItem item, {
+  bool? played,
+  bool? favorite,
+}) async {
+  final copies = copiesOf(item);
+  final factory = GetIt.instance<MediaServerClientFactory>();
+  if (copies.length == 1) {
+    final mutations = ItemMutationRepository(
+      factory.clientForServerOrActive(item.serverId),
+    );
+    return played != null
+        ? mutations.setPlayed(item.id, isPlayed: played)
+        : mutations.setFavorite(item.id, isFavorite: favorite!);
+  }
+  // The shared user data is keyed by item id alone, and another server can
+  // use a copy's id for a different title. So every server is asked directly
+  // and only the card's own entry changes.
+  final refused = <String>[];
+  for (final copy in copies) {
+    final api = factory.clientForServerOrActive(copy.serverId).userLibraryApi;
+    try {
+      await switch ((played, favorite)) {
+        (true, _) => api.markPlayed(copy.id),
+        (false, _) => api.unmarkPlayed(copy.id),
+        (_, true) => api.markFavorite(copy.id),
+        _ => api.unmarkFavorite(copy.id),
+      };
+    } catch (_) {
+      refused.add(mergedServerName(copy.serverId));
+    }
+  }
+  if (refused.length < copies.length) {
+    userDataSync.publish(
+      item.id,
+      played != null
+          ? {
+              'Played': played,
+              'PlayedPercentage': null,
+              'PlaybackPositionTicks': 0,
+            }
+          : {'IsFavorite': favorite},
+    );
+  }
+  if (refused.isEmpty || !context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        AppLocalizations.of(context).mergedCopiesNotChanged(refused.join(', ')),
+      ),
+    ),
+  );
 }
 
 List<ItemContextAction> contextActionsFor(
@@ -101,6 +204,8 @@ List<ItemContextAction> contextActionsFor(
   VoidCallback? onChanged,
   CollectionRemovalContext? collectionRemoval,
   bool isContinueWatchingOrNextUp = false,
+  List<ItemPlaylistMembership>? playlistMemberships,
+  List<ItemCollectionMembership>? collectionMemberships,
 }) {
   final l10n = AppLocalizations.of(context);
   final mutations = GetIt.instance<ItemMutationRepository>();
@@ -109,22 +214,30 @@ List<ItemContextAction> contextActionsFor(
   final isAdminUser = currentUser?.isAdministrator ?? false;
   final isSameServerItem = currentUser?.serverId == item.serverId;
   final requiresCollectionPermission =
-      client.serverType == ServerType.jellyfin && isSameServerItem;
+      client.features.collectionsNeedPermission && isSameServerItem;
   final canManageCollections =
       !requiresCollectionPermission ||
       currentUser?.canManageCollections == true ||
       isAdminUser;
+  // A server that hides Home cards itself (Silo) does it for this item's
+  // server only. Read when a hide is picked, not for every menu.
+  // Cards name their server by its address (Home rows, grids, detail pages)
+  // or by the app's server id, so either counts. Home cards never match the
+  // user's server id.
+  HomeDismissalsApi? dismissals() {
+    final ofThisServer = isStoredServer(
+      item.serverId,
+      serverId: currentUser?.serverId ?? '',
+      baseUrl: client.baseUrl,
+    );
+    if (!ofThisServer) return null;
+    final api = client.itemsApi;
+    return api is HomeDismissalsApi ? api as HomeDismissalsApi : null;
+  }
   final actions = <ItemContextAction>[];
   final type = item.type;
 
-  final isMediaType =
-      type == 'Movie' ||
-      type == 'Episode' ||
-      type == 'Series' ||
-      type == 'Season' ||
-      type == 'Audio' ||
-      type == 'MusicAlbum' ||
-      type == 'BoxSet';
+  final isMediaType = isContextMediaType(type);
 
   if (isMediaType) {
     final prefs = GetIt.instance<UserPreferences>();
@@ -140,29 +253,35 @@ List<ItemContextAction> contextActionsFor(
         label: l10n.goToDetailsScreen,
         onSelect: () async {
           if (!context.mounted) return;
-          context.push(
-            Destinations.itemOrPhoto(
-              item.id,
-              serverId: item.serverId,
-              type: item.type,
-              channelId: item.channelId,
+          await openPickedCopy(
+            context,
+            item,
+            (copy) => context.push(
+              Destinations.itemOrPhoto(
+                copy.id,
+                serverId: copy.serverId,
+                type: copy.type,
+                channelId: copy.channelId,
+              ),
             ),
           );
         },
       ));
     } else {
-      // First so a remote lands on it with no extra presses. The detail screen
-      // does the playing, which keeps the next episode lookup for a series and
-      // the external player preference working the way the Play button does.
+      // First so a remote lands on it with no extra presses.
       actions.add(ItemContextAction(
         icon: Icons.play_arrow,
         label: watchStateOf(item).hasProgress ? l10n.resume : l10n.play,
-        onSelect: () async {
-          if (!context.mounted) return;
-          context.push(
-            Destinations.item(item.id, serverId: item.serverId, autoPlay: true),
-          );
-        },
+        onSelect: () => _playOnDetails(context, item),
+      ));
+    }
+
+    final hasProgress = (item.playbackPositionTicks ?? 0) > 0;
+    if (hasProgress) {
+      actions.add(ItemContextAction(
+        icon: Icons.restart_alt,
+        label: l10n.restart,
+        onSelect: () => _playOnDetails(context, item, fromStart: true),
       ));
     }
 
@@ -180,34 +299,44 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
-    actions.add(ItemContextAction(
-      icon: item.isPlayed
-          ? Icons.visibility_off_outlined
-          : Icons.visibility_outlined,
-      label: item.isPlayed
-          ? l10n.contextMenuMarkUnwatched
-          : l10n.contextMenuMarkWatched,
+    ItemContextAction markPlayed(bool played) => ItemContextAction(
+      icon: played ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+      label: played
+          ? l10n.contextMenuMarkWatched
+          : l10n.contextMenuMarkUnwatched,
       onSelect: () async {
-        await mutations.setPlayed(item.id, isPlayed: !item.isPlayed);
+        await _changeEveryCopy(context, item, played: played);
         onChanged?.call();
       },
-    ));
+    );
+    // A rewatch stopped part way gets both, so it can be finished without
+    // losing its watched state.
+    if (!item.isPlayed || hasProgress) actions.add(markPlayed(true));
+    if (item.isPlayed) actions.add(markPlayed(false));
 
-    final hasProgress = item.playbackPositionTicks != null &&
-        item.playbackPositionTicks! > 0 &&
-        !item.isPlayed;
+    // A watched item with a resume point (a rewatch stopped part way) sits in
+    // Continue Watching too, so it gets the hide as well.
     if (hasProgress) {
       actions.add(ItemContextAction(
         icon: Icons.visibility_off_outlined,
         label: l10n.contextMenuHideFromContinueWatching,
         onSelect: () async {
+          // The server's own hide holds on every device and keeps the
+          // resume point. This device's list is the fallback.
+          final server = dismissals();
+          if (await _hiddenByServer(
+            () => server?.hideFromContinueWatching(item.rawData),
+          )) {
+            onChanged?.call();
+            return;
+          }
           final prefs = GetIt.instance<UserPreferences>();
           if (item.seriesId != null && item.seriesId!.isNotEmpty) {
             await prefs.hideFromContinueWatching(item.seriesId!);
           } else {
             await prefs.hideFromContinueWatching(item.id);
           }
-          await _hideFromResumeOrReset(mutations, item);
+          if (server == null) await _hideFromResumeOrReset(mutations, item);
           onChanged?.call();
         },
       ));
@@ -220,25 +349,34 @@ List<ItemContextAction> contextActionsFor(
         icon: Icons.visibility_off_outlined,
         label: l10n.contextMenuHideFromNextUp,
         onSelect: () async {
+          final server = dismissals();
+          if (await _hiddenByServer(
+            () => server?.hideFromNextUp(item.rawData),
+          )) {
+            onChanged?.call();
+            return;
+          }
           final prefs = GetIt.instance<UserPreferences>();
           await prefs.hideFromNextUp(item.seriesId!);
           await prefs.hideFromContinueWatching(item.seriesId!);
-          await _hideFromResumeOrReset(mutations, item);
+          if (server == null) await _hideFromResumeOrReset(mutations, item);
           onChanged?.call();
         },
       ));
     }
 
-    actions.add(ItemContextAction(
-      icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
-      label: item.isFavorite
-          ? l10n.contextMenuRemoveFromFavorites
-          : l10n.contextMenuAddToFavorites,
-      onSelect: () async {
-        await mutations.setFavorite(item.id, isFavorite: !item.isFavorite);
-        onChanged?.call();
-      },
-    ));
+    if (itemServerSupports(item.serverId, (f) => f.supportsFavoriteFor(type))) {
+      actions.add(ItemContextAction(
+        icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
+        label: item.isFavorite
+            ? l10n.contextMenuRemoveFromFavorites
+            : l10n.contextMenuAddToFavorites,
+        onSelect: () async {
+          await _changeEveryCopy(context, item, favorite: !item.isFavorite);
+          onChanged?.call();
+        },
+      ));
+    }
 
     if (canManageCollections) {
       actions.add(ItemContextAction(
@@ -271,24 +409,64 @@ List<ItemContextAction> contextActionsFor(
             onChanged: onChanged,
           ),
         ));
+      } else if (collectionMemberships != null &&
+          collectionMemberships.isNotEmpty) {
+        actions.add(ItemContextAction(
+          icon: Icons.playlist_remove,
+          label: l10n.contextMenuRemoveFromCollection,
+          onSelect: () async {
+            if (!context.mounted) return;
+            final removed = await RemoveFromCollectionDialog.show(
+              context,
+              item: item,
+              collections: collectionMemberships,
+              serverId: item.serverId,
+            );
+            if (removed == true) {
+              onChanged?.call();
+            }
+          },
+        ));
       }
     }
 
-    actions.add(ItemContextAction(
-      icon: Icons.playlist_add,
-      label: l10n.addToPlaylist,
-      onSelect: () async {
-        if (!context.mounted) return;
-        final added = await AddToPlaylistDialog.show(
-          context,
-          itemIds: [item.id],
-          serverId: item.serverId,
-        );
-        if (added == true) {
-          onChanged?.call();
-        }
-      },
-    ));
+    // Not for an item from a server without playlists (Silo).
+    if (itemServerSupports(item.serverId, (f) => f.supportsPlaylists)) {
+      actions.add(ItemContextAction(
+        icon: Icons.playlist_add,
+        label: l10n.addToPlaylist,
+        onSelect: () async {
+          if (!context.mounted) return;
+          final added = await AddToPlaylistDialog.show(
+            context,
+            itemIds: [item.id],
+            serverId: item.serverId,
+          );
+          if (added == true) {
+            onChanged?.call();
+          }
+        },
+      ));
+
+      if (playlistMemberships != null && playlistMemberships.isNotEmpty) {
+        actions.add(ItemContextAction(
+          icon: Icons.playlist_remove,
+          label: l10n.removeFromPlaylist,
+          onSelect: () async {
+            if (!context.mounted) return;
+            final removed = await RemoveFromPlaylistDialog.show(
+              context,
+              item: item,
+              playlists: playlistMemberships,
+              serverId: item.serverId,
+            );
+            if (removed == true) {
+              onChanged?.call();
+            }
+          },
+        ));
+      }
+    }
 
     if (isAdminUser) {
       actions.add(ItemContextAction(
@@ -359,14 +537,14 @@ List<ItemContextAction> contextActionsFor(
                 ? (item.seriesName ?? item.name)
                 : item.name;
 
-            final applied = await IdentifyDialog.show(
+            final identified = await IdentifyDialog.show(
               context,
               itemId: targetItemId,
               itemType: targetItemType,
               itemName: targetItemName,
               itemYear: isTVChild ? null : item.productionYear,
             );
-            if (applied == true) {
+            if (identified != null) {
               onChanged?.call();
             }
           },
@@ -403,15 +581,30 @@ List<ItemContextAction> contextActionsFor(
     ));
   }
 
-  if (type == 'Episode' && (item.seriesId?.isNotEmpty ?? false)) {
-    actions.add(ItemContextAction(
-      icon: Icons.tv_outlined,
-      label: l10n.contextMenuGoToSeries,
-      onSelect: () async {
-        if (!context.mounted) return;
-        context.push(Destinations.item(item.seriesId!, serverId: item.serverId));
-      },
-    ));
+  if (type == 'Episode') {
+    final onScreen = GoRouter.maybeOf(context)
+        ?.routerDelegate
+        .currentConfiguration
+        .matches
+        .lastOrNull
+        ?.matchedLocation;
+    for (final (id, icon, label) in [
+      (item.seasonId, Icons.video_library_outlined, l10n.contextMenuGoToSeason),
+      (item.seriesId, Icons.tv_outlined, l10n.contextMenuGoToSeries),
+    ]) {
+      if (id == null || id.isEmpty) continue;
+      // Opened from an episode card on that very page, it would only stack a
+      // second copy of it.
+      if (onScreen == Destinations.item(id)) continue;
+      actions.add(ItemContextAction(
+        icon: icon,
+        label: label,
+        onSelect: () async {
+          if (!context.mounted) return;
+          context.push(Destinations.item(id, serverId: item.serverId));
+        },
+      ));
+    }
   }
 
   return actions;
@@ -471,4 +664,22 @@ Future<void> _confirmAndRemoveFromCollection(
       ),
     );
   }
+}
+
+/// Runs a server's own hide of a Home card ([HomeDismissalsApi]) and
+/// reloads Home, whose rows the server now answers without the card.
+/// False when the server has none ([hide] answers null) or it failed, so the
+/// caller falls back to this device's list. On that fallback the item isn't
+/// marked unwatched as it is on Jellyfin, because on a server with
+/// dismissals that would also erase its watch history.
+Future<bool> _hiddenByServer(Future<void>? Function() hide) async {
+  try {
+    final hiding = hide();
+    if (hiding == null) return false;
+    await hiding;
+  } catch (_) {
+    return false;
+  }
+  refreshHomeRows();
+  return true;
 }

@@ -1,7 +1,9 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../util/calendar_days.dart';
 import '../models/live_tv_recording_state.dart';
 import 'recordings_view_model.dart';
 
@@ -25,7 +27,47 @@ class ScheduleViewModel extends ChangeNotifier {
   ScheduleState get state => _state;
 
   List<ScheduleGroup> _groups = const [];
-  List<ScheduleGroup> get groups => _groups;
+
+  /// The upcoming timers by day, only the owned ones while
+  /// [applyOwnerFilter] has a set.
+  List<ScheduleGroup> get groups {
+    final filter = _timerFilter;
+    if (filter == null) return _groups;
+    return _filtered ??= [
+      for (final group in _groups)
+        if (group.items.any((i) => _keeps(filter, i)))
+          ScheduleGroup(
+            dateLabel: group.dateLabel,
+            items: group.items.where((i) => _keeps(filter, i)).toList(),
+          ),
+    ];
+  }
+
+  Set<String>? _timerFilter;
+  List<ScheduleGroup>? _filtered;
+
+  /// Every loaded timer's id, ignoring [applyOwnerFilter].
+  Iterable<String> get loadedTimerIds => [
+    for (final group in _groups)
+      for (final item in group.items) ?item.timerId,
+  ];
+
+  static String _normalizeId(String id) => id.replaceAll('-', '').toLowerCase();
+
+  static bool _keeps(Set<String> filter, RecordingItem item) {
+    final id = item.timerId;
+    return id != null && filter.contains(_normalizeId(id));
+  }
+
+  /// Keeps only the timers in [timerIds], or all of them when null. Ids the
+  /// server no longer has simply match nothing.
+  void applyOwnerFilter(Set<String>? timerIds) {
+    if (timerIds == null && _timerFilter == null) return;
+    _timerFilter =
+        timerIds == null ? null : {for (final id in timerIds) _normalizeId(id)};
+    _filtered = null;
+    notifyListeners();
+  }
 
   RecordingItem? _focusedItem;
   RecordingItem? get focusedItem => _focusedItem;
@@ -57,7 +99,7 @@ class ScheduleViewModel extends ChangeNotifier {
       final response = await _client.liveTvApi.getTimers();
       if (read < _applied) return;
       final items = (response['Items'] as List?) ?? [];
-      final now = DateTime.now();
+      final now = clock.now();
 
       final timerItems = items
           .cast<Map<String, dynamic>>()
@@ -73,25 +115,17 @@ class ScheduleViewModel extends ChangeNotifier {
         final dateKey = DateFormat('yyyy-MM-dd').format(date);
         dateLabelMap.putIfAbsent(dateKey, () => date);
 
-        final item = timer.programInfo != null
-            ? RecordingItem.fromJson(timer.programInfo!)
-            : RecordingItem(
-                id: timer.id,
-                name: timer.name,
-                channelName: timer.channelName,
-                startDate: timer.startDate,
-                endDate: timer.endDate,
-                rawData: timer.rawData,
-              );
-
-        grouped.putIfAbsent(dateKey, () => []).add(item);
+        grouped
+            .putIfAbsent(dateKey, () => [])
+            .add(RecordingItem.fromTimer(timer));
       }
 
       final sortedKeys = grouped.keys.toList()..sort();
+      _filtered = null;
       _groups = sortedKeys.map((key) {
         final date = dateLabelMap[key]!;
         return ScheduleGroup(
-          dateLabel: _friendlyDate(date),
+          dateLabel: _friendlyDate(date, now),
           items: grouped[key]!,
         );
       }).toList();
@@ -111,7 +145,7 @@ class ScheduleViewModel extends ChangeNotifier {
     notifyLiveTvRecordingsChanged();
     for (var i = 0; i < _groups.length; i++) {
       final filtered =
-          _groups[i].items.where((item) => item.id != timerId).toList();
+          _groups[i].items.where((item) => item.timerId != timerId).toList();
       if (filtered.length != _groups[i].items.length) {
         _groups[i] = ScheduleGroup(
           dateLabel: _groups[i].dateLabel,
@@ -120,15 +154,13 @@ class ScheduleViewModel extends ChangeNotifier {
       }
     }
     _groups = _groups.where((g) => g.items.isNotEmpty).toList();
-    if (_focusedItem?.id == timerId) _focusedItem = null;
+    _filtered = null;
+    if (_focusedItem?.timerId == timerId) _focusedItem = null;
     notifyListeners();
   }
 
-  String _friendlyDate(DateTime date) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final dateOnly = DateTime(date.year, date.month, date.day);
-    final diff = dateOnly.difference(today).inDays;
+  String _friendlyDate(DateTime date, DateTime now) {
+    final diff = calendarDaysBetween(now, date);
 
     if (diff == 0) return 'Today';
     if (diff == 1) return 'Tomorrow';

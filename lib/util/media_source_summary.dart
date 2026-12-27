@@ -1,3 +1,5 @@
+import 'playback_time_label.dart';
+
 /// The source's streams as typed maps, or none when the server sent none.
 List<Map<String, dynamic>> mediaSourceStreams(
   Map<String, dynamic> mediaSource,
@@ -7,6 +9,24 @@ List<Map<String, dynamic>> mediaSourceStreams(
         .map((e) => e.cast<String, dynamic>())
         .toList() ??
     const [];
+
+/// What tells one version of a title from another in the version picker:
+/// container, bitrate, runtime and file size, skipping what the server left
+/// out. The runtime keeps its seconds, since cuts can differ by less than a
+/// minute.
+List<String> versionSummary(Map<String, dynamic> source) {
+  final container = source['Container'] as String?;
+  final bitrate = source['Bitrate'] as num?;
+  final ticks = (source['RunTimeTicks'] as num?)?.toInt();
+  final size = formatMediaSourceSize((source['Size'] as num?)?.toInt() ?? 0);
+  return [
+    if (container != null) container.toUpperCase(),
+    if (bitrate != null) '${(bitrate / 1000000).toStringAsFixed(1)} Mbps',
+    if (ticks != null && ticks > 0)
+      formatPlaybackDuration(Duration(microseconds: ticks ~/ 10)),
+    ?size,
+  ];
+}
 
 /// Whole megabytes up to 999, then gigabytes to two places. Null when the
 /// server sent no size.

@@ -9,6 +9,7 @@ import 'package:server_core/server_core.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../util/error_message.dart';
 import '../../../../util/image_mime.dart';
+import '../../../../util/person_kind_labels.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../widgets/adaptive/adaptive_dialog.dart';
 import '../../../widgets/identify_dialog.dart';
@@ -413,35 +414,6 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
     );
   }
 
-  /// PersonKind as the server defines it, less Unknown.
-  List<(String, String)> _personKinds(AppLocalizations l10n) => [
-    ('Actor', l10n.adminMetadataPersonKindActor),
-    ('Director', l10n.adminMetadataPersonKindDirector),
-    ('Composer', l10n.adminMetadataPersonKindComposer),
-    ('Writer', l10n.adminMetadataPersonKindWriter),
-    ('GuestStar', l10n.adminMetadataPersonKindGuestStar),
-    ('Producer', l10n.adminMetadataPersonKindProducer),
-    ('Conductor', l10n.adminMetadataPersonKindConductor),
-    ('Lyricist', l10n.adminMetadataPersonKindLyricist),
-    ('Arranger', l10n.adminMetadataPersonKindArranger),
-    ('Engineer', l10n.adminMetadataPersonKindEngineer),
-    ('Mixer', l10n.adminMetadataPersonKindMixer),
-    ('Remixer', l10n.adminMetadataPersonKindRemixer),
-    ('Creator', l10n.adminMetadataPersonKindCreator),
-    ('Artist', l10n.adminMetadataPersonKindArtist),
-    ('AlbumArtist', l10n.adminMetadataPersonKindAlbumArtist),
-    ('Author', l10n.adminMetadataPersonKindAuthor),
-    ('Illustrator', l10n.adminMetadataPersonKindIllustrator),
-    ('Penciller', l10n.adminMetadataPersonKindPenciller),
-    ('Inker', l10n.adminMetadataPersonKindInker),
-    ('Colorist', l10n.adminMetadataPersonKindColorist),
-    ('Letterer', l10n.adminMetadataPersonKindLetterer),
-    ('CoverArtist', l10n.adminMetadataPersonKindCoverArtist),
-    ('Editor', l10n.adminMetadataPersonKindEditor),
-    ('Translator', l10n.adminMetadataPersonKindTranslator),
-    ('Narrator', l10n.adminMetadataPersonKindNarrator),
-  ];
-
   List<(String, String)> _weekdays(AppLocalizations l10n) => [
     ('Sunday', l10n.adminDaySunday),
     ('Monday', l10n.adminDayMonday),
@@ -620,7 +592,7 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
         ? Map<String, dynamic>.from(_item['ProviderIds'])
         : null;
 
-    final applied = await IdentifyDialog.show(
+    final identified = await IdentifyDialog.show(
       context,
       itemId: widget.itemId,
       // An empty type means unknown, so let the dialog resolve it from the item
@@ -632,7 +604,7 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
       providerIds: providerIds,
     );
 
-    if (applied == true && mounted) {
+    if (identified != null && mounted) {
       await _load();
     }
   }
@@ -675,7 +647,7 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
         TextEditingController(text: (existing?['Name'] ?? '').toString());
     final roleController =
         TextEditingController(text: (existing?['Role'] ?? '').toString());
-    final kinds = _personKinds(l10n);
+    final kinds = personKindLabels(l10n);
     var type = (existing?['Type'] ?? '').toString();
     if (!kinds.any((k) => k.$1 == type)) {
       type = 'Actor';

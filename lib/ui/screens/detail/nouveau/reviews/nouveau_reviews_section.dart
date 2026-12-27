@@ -9,6 +9,7 @@ import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/detail_reviews.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
 import '../../../../widgets/navigation_layout.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_spacing.dart';
 
 class NouveauReviewsSection extends StatefulWidget {
@@ -122,11 +123,7 @@ class NouveauReviewsSectionState extends State<NouveauReviewsSection> {
                   : textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
 
-            SizedBox(
-              height: compact
-                  ? NouveauSpacing.mobileTitleToContent
-                  : NouveauSpacing.titleToContent,
-            ),
+            const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
 
             SizedBox(
               width: double.infinity,
@@ -152,37 +149,32 @@ class NouveauReviewsSectionState extends State<NouveauReviewsSection> {
 
                   return Padding(
                     padding: EdgeInsets.only(right: hasNext ? metrics.gap : 0),
-                    child: AnimatedScale(
-                      scale: isFocused ? 1.015 : 1,
-                      duration: _motionDuration,
-                      curve: Curves.easeOutCubic,
-                      child: Stack(
-                        children: [
-                          // The row holds focus, so the card itself only
-                          // answers taps and the outline shows the row's pick.
-                          ExcludeFocus(
-                            child: ReviewCard(review: review, width: cardWidth),
-                          ),
+                    child: Stack(
+                      children: [
+                        // The row holds focus, so the card itself only
+                        // answers taps and the outline shows the row's pick.
+                        ExcludeFocus(
+                          child: ReviewCard(review: review, width: cardWidth),
+                        ),
 
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: AnimatedContainer(
-                                duration: _motionDuration,
-                                curve: Curves.easeOutCubic,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isFocused
-                                        ? foreground.withValues(alpha: 0.96)
-                                        : foreground.withValues(alpha: 0.08),
-                                    width: isFocused ? 2 : 1,
-                                  ),
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: AnimatedContainer(
+                              duration: _motionDuration,
+                              curve: Curves.easeOutCubic,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isFocused
+                                      ? foreground.withValues(alpha: 0.96)
+                                      : foreground.withValues(alpha: 0.08),
+                                  width: isFocused ? 2 : 1,
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   );
                 },

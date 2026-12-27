@@ -39,6 +39,10 @@ class StreamResolutionResult {
   final StreamPlayMethod playMethod;
   final String? container;
   final String? videoRangeType;
+
+  /// The video codec the server says the stream carries, for a file whose
+  /// [mediaStreams] aren't known (a local Silo extra).
+  final String? videoCodec;
   final String mediaType;
   final double? normalizationGainDb;
   final List<ExternalSubtitle> externalSubtitles;
@@ -67,6 +71,36 @@ class StreamResolutionResult {
   /// store rather than a server stream URL.
   final bool isLocalMedia;
 
+  /// What to add to the player's position to get the position in the media.
+  ///
+  /// Zero when the stream starts at the start of the file, which is every
+  /// Jellyfin and Emby stream: their transcodes keep the source timeline. A
+  /// server can also cut a stream at the resume point (Silo's remuxes start
+  /// at the keyframe before it), and the player then counts from that cut.
+  /// The playback manager adds the offset to everything it reads from the
+  /// player (position, duration) and takes it off every seek, so progress
+  /// reports, the seek bar, chapters and trickplay stay on the media's own
+  /// timeline.
+  final Duration timelineOffset;
+
+  /// The player can't seek this stream on its own: a seek goes to the server
+  /// as a replan (see [StreamReplanner]), which answers a stream starting
+  /// there. Silo's remuxes are produced as they play, so they have no bytes
+  /// past what is produced and no ranges to seek in. False for every
+  /// Jellyfin and Emby stream.
+  final bool seeksThroughServer;
+
+  /// How long the viewer can pause before the server drops the stream. A
+  /// longer pause is resumed by replanning at the position (as a seek)
+  /// rather than playing a stream the server has closed. Null when the
+  /// server keeps it.
+  final Duration? reopenAfterPause;
+
+  /// How long a stream that is still growing will run, so a player that
+  /// sees no end in it can still seek. Null when the stream knows its own
+  /// length.
+  final Duration? declaredDuration;
+
   const StreamResolutionResult({
     required this.streamUrl,
     required this.mediaSourceId,
@@ -76,6 +110,7 @@ class StreamResolutionResult {
     required this.playMethod,
     this.container,
     this.videoRangeType,
+    this.videoCodec,
     this.mediaType = 'video',
     this.normalizationGainDb,
     this.externalSubtitles = const [],
@@ -89,6 +124,10 @@ class StreamResolutionResult {
     this.directPlayRequested,
     this.sourceBitrate,
     this.isLocalMedia = false,
+    this.timelineOffset = Duration.zero,
+    this.seeksThroughServer = false,
+    this.reopenAfterPause,
+    this.declaredDuration,
   });
 
   /// What the server said it would send, read off the transcode URL.
@@ -145,4 +184,12 @@ class StreamResolutionResult {
 
   /// Bits per second on the wire, or null when that is the source figure.
   int? get deliveredBitrate => deliveredFormat?.totalBitrate;
+
+  /// What the server sends at. The URL only names a cap, which says nothing
+  /// once it's at or above the file's own rate.
+  int? get servedBitrate {
+    final cap = deliveredBitrate;
+    final source = sourceBitrate;
+    return cap != null && (source == null || cap < source) ? cap : source;
+  }
 }

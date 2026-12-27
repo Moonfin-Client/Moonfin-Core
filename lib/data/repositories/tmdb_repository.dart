@@ -4,6 +4,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../util/signed_in_server_features.dart';
+import '../models/aggregated_item.dart';
+import '../services/moonbase_endpoint.dart';
+
 /// A studio for the details screen: its name and, when the plugin has a cached
 /// logo, an authenticated URL to that logo image.
 typedef StudioCompany = ({String name, String? imageUrl});
@@ -47,11 +51,38 @@ List<TmdbReview> parseTmdbReviews(Map<String, dynamic> response) => [
       ),
 ];
 
+String _studioLogoKey(String name) => name.trim().toLowerCase();
+
+/// Where a studio item keeps the TMDB image of its Moonbase logo.
+const studioLogoUrlKey = 'MoonfinStudioLogoUrl';
+
+/// Gives each studio or network Moonbase has a logo for that logo's image.
+void attachStudioLogoUrls(List<AggregatedItem> items, Map<String, String> logoUrls) {
+  if (logoUrls.isEmpty) return;
+  for (final item in items) {
+    final url = logoUrls[_studioLogoKey(item.name)];
+    if (url != null) item.rawData[studioLogoUrlKey] = url;
+  }
+}
+
+/// Moonbase's studio and network logo list as TMDB images by name, which it
+/// has already turned white for a dark logo.
+@visibleForTesting
+Map<String, String> parseStudioLogoUrls(Map<String, dynamic> response) => {
+  for (final c in (response['companies'] as List?) ?? const [])
+    if (c is Map &&
+        c['logoUrl'] is String &&
+        c['name'] is String &&
+        (c['name'] as String).trim().isNotEmpty)
+      _studioLogoKey(c['name'] as String): c['logoUrl'] as String,
+};
+
 class TmdbRepository {
   static const _maxEpisodeCacheEntries = 256;
   static const _maxSeasonCacheEntries = 64;
   static const _maxCompaniesCacheEntries = 128;
   static const _maxReviewsCacheEntries = 64;
+  static const _maxTitleDetailsEntries = 64;
 
   final MediaServerClient _client;
 
@@ -64,8 +95,23 @@ class TmdbRepository {
   final _pendingEpisodes = <String, Completer<double?>>{};
   final _pendingSeasons = <String, Completer<Map<int, double>?>>{};
   final _pendingCompanies = <String, Completer<List<StudioCompany>?>>{};
+  Future<Map<String, String>>? _studioLogoUrls;
+  final _titleDetails = <String, Future<Map<String, dynamic>?>>{};
 
   TmdbRepository(this._client);
+
+  /// The plugin's image URLs carry the token in the query, which only the
+  /// Jellyfin and Emby plugins take. Silo's plugin routes need its headers.
+  bool get _hasPlugin => serverHasMoonfinPlugin(_client);
+
+  /// Maps a Jellyfin item type to the TMDB endpoint media type (`movie` or
+  /// `tv`), or `null` for types without their own TMDB movie/series endpoint
+  /// (such as `Season`, `Episode`, or `Person`).
+  static String? tmdbMediaTypeForItemType(String? itemType) => switch (itemType) {
+    'Movie' => 'movie',
+    'Series' => 'tv',
+    _ => null,
+  };
 
   /// Fetches the item's studios (TMDB production companies) from the Moonfin
   /// plugin, which caches the logos server-side. Returns null when the plugin
@@ -103,7 +149,11 @@ class TmdbRepository {
         final id = (entry['id'] as num?)?.toInt();
         final name = entry['name']?.toString() ?? '';
         if (id == null || name.isEmpty) continue;
-        final imageUrl = entry['hasLogo'] == true ? _studioImageUrl(id) : null;
+        // Moonbase links the logo on TMDB, white when it's a dark one. An older
+        // Moonbase only serves its own copy.
+        final imageUrl = entry['hasLogo'] == true
+            ? entry['logoUrl'] as String? ?? _studioImageUrl(id)
+            : null;
         companies.add((name: name, imageUrl: imageUrl));
       }
 
@@ -119,9 +169,27 @@ class TmdbRepository {
     }
   }
 
+  /// The logo of every studio and network Moonbase has one for, by lowercased
+  /// name. A studio item carries no TMDB id, so the Studios row matches it by
+  /// name. Empty when the plugin is missing or can't list them, and a failed
+  /// fetch is tried again next time.
+  Future<Map<String, String>> getStudioLogoUrls() =>
+      _studioLogoUrls ??= _fetchStudioLogoUrls();
+
+  Future<Map<String, String>> _fetchStudioLogoUrls() async {
+    try {
+      final response = await _get('/Moonfin/Tmdb/StudioLogos', const {});
+      if (response != null) return parseStudioLogoUrls(response);
+    } catch (e) {
+      debugPrint('[Moonfin] Studio logo list fetch failed: $e');
+    }
+    _studioLogoUrls = null;
+    return const {};
+  }
+
   String? _studioImageUrl(int companyId) {
     final token = _client.accessToken;
-    if (token == null) return null;
+    if (token == null || !_hasPlugin) return null;
     return '${_client.baseUrl}/Moonfin/Tmdb/StudioImage/$companyId?${_client.serverType.tokenQueryParam}=$token';
   }
 
@@ -130,7 +198,7 @@ class TmdbRepository {
   /// [tmdbId].
   String? thumbUrl({required String type, String? tmdbId, String? imdbId}) {
     final token = _client.accessToken;
-    if (token == null) return null;
+    if (token == null || !_hasPlugin) return null;
     final MapEntry<String, String> id;
     if (tmdbId != null && tmdbId.isNotEmpty) {
       id = MapEntry('tmdbId', tmdbId);
@@ -146,6 +214,57 @@ class TmdbRepository {
         _client.serverType.tokenQueryParam: token,
       },
     ).toString();
+  }
+
+  /// What Moonbase finds on TMDB for a movie or show the server doesn't have:
+  /// overview, rating, genres, runTimeTicks, backdropPath, logoPath and
+  /// trailerUrl, with image paths relative to TMDB's image host. Null when
+  /// TMDB doesn't know the title or the call fails. A card's preview and the
+  /// panel describing it share one fetch.
+  Future<Map<String, dynamic>?> titleDetails({
+    required String type,
+    String? tmdbId,
+    String? imdbId,
+  }) {
+    final hasTmdb = tmdbId != null && tmdbId.isNotEmpty;
+    if (!hasTmdb && (imdbId == null || imdbId.isEmpty)) {
+      return Future.value(null);
+    }
+    final key = '$type:${hasTmdb ? tmdbId : imdbId}';
+    final cached = _titleDetails.remove(key);
+    if (cached != null) return _titleDetails[key] = cached;
+    if (_titleDetails.length >= _maxTitleDetailsEntries) {
+      _titleDetails.remove(_titleDetails.keys.first);
+    }
+    return _titleDetails[key] = _fetchTitleDetails(
+      type,
+      hasTmdb ? 'tmdbId' : 'imdbId',
+      hasTmdb ? tmdbId : imdbId!,
+    ).then((details) {
+      // A failed call is tried again next time.
+      if (details == null) _titleDetails.remove(key);
+      return details;
+    });
+  }
+
+  Future<Map<String, dynamic>?> _fetchTitleDetails(
+    String type,
+    String idKey,
+    String id,
+  ) async {
+    try {
+      final ep = await moonbaseEndpoint(_client, _dio);
+      if (ep == null) return null;
+      final response = await _dio.get(
+        '${ep.base}/Moonfin/Tmdb/Details',
+        queryParameters: {'type': type, idKey: id},
+        options: Options(headers: ep.headers),
+      );
+      final data = response.data;
+      return data is Map<String, dynamic> ? data : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<double?> getEpisodeRating({
@@ -314,15 +433,13 @@ class TmdbRepository {
     String path,
     Map<String, dynamic> query,
   ) async {
-    final token = _client.accessToken;
-    if (token == null) return null;
+    final ep = await moonbaseEndpoint(_client, _dio);
+    if (ep == null) return null;
 
     final response = await _dio.get(
-      '${_client.baseUrl}$path',
+      '${ep.base}$path',
       queryParameters: query,
-      options: Options(headers: {
-        'Authorization': 'MediaBrowser Token="$token"',
-      }),
+      options: Options(headers: ep.headers),
     );
 
     final data = response.data;
@@ -342,6 +459,7 @@ class TmdbRepository {
     _pendingEpisodes.clear();
     _pendingSeasons.clear();
     _pendingCompanies.clear();
+    _studioLogoUrls = null;
   }
 
   void dispose() {

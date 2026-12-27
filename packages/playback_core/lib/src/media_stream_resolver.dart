@@ -22,6 +22,36 @@ abstract class MediaStreamResolver {
     }
   }
 
+  /// Whether [mediaItem] is a recording the server is still writing.
+  static bool isRecordingInProgress(dynamic mediaItem) {
+    final raw = _rawItem(mediaItem);
+    return raw?['Type'] == 'Recording' && raw?['Status'] == 'InProgress';
+  }
+
+  /// How long a recording that's still being written will run, from [start]
+  /// or when the recording began, to the end of its program.
+  static Duration? recordingLength(dynamic mediaItem, {DateTime? start}) {
+    final raw = _rawItem(mediaItem);
+    DateTime? date(String key) {
+      final value = DateTime.tryParse('${raw?[key]}');
+      return value != null && value.year > 1 ? value : null;
+    }
+
+    final end = date('EndDate');
+    final from = start ?? date('DateCreated') ?? date('StartDate');
+    if (end == null || from == null || !end.isAfter(from)) return null;
+    return end.difference(from);
+  }
+
+  static Map? _rawItem(dynamic mediaItem) {
+    if (mediaItem is Map) return mediaItem;
+    try {
+      return mediaItem.rawData as Map?;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Emby's live HLS only works with MPEG-TS segments. With fragmented MP4 the
   /// playlist lists every segment with a zero duration and no init section,
   /// and an AAC channel fails outright because ffmpeg copies the ADTS stream
@@ -347,6 +377,8 @@ abstract class MediaStreamResolver {
 
   static const _pgsCodecs = {'pgs', 'pgssub', 'hdmv_pgs_subtitle'};
 
+  static const _subtitleFileExtensions = {'srt', 'vtt'};
+
   static bool isPgsCodec(String? codec) =>
       _pgsCodecs.contains(codec?.toLowerCase());
 
@@ -370,12 +402,18 @@ abstract class MediaStreamResolver {
       final isExternal = stream['IsExternal'] == true;
       final supportsExternal = stream['SupportsExternalStream'] == true;
       if (!isExternal && !supportsExternal) continue;
+      // The server converts a track it can't send as is, such as MP4 timed
+      // text, so the file's extension names the format the player gets.
+      final extension =
+          Uri.tryParse(deliveryUrl)?.path.split('.').last.toLowerCase();
       subs.add(ExternalSubtitle(
         deliveryUrl: '$baseUrl$deliveryUrl',
         title: stream['DisplayTitle'] as String? ??
             stream['Title'] as String?,
         language: stream['Language'] as String?,
-        codec: (stream['Codec'] as String?) ?? 'srt',
+        codec: _subtitleFileExtensions.contains(extension)
+            ? extension!
+            : (stream['Codec'] as String?) ?? 'srt',
         isDefault: stream['IsDefault'] as bool? ?? false,
         isForced: stream['IsForced'] as bool? ?? false,
         streamIndex: stream['Index'] as int?,
@@ -519,6 +557,9 @@ abstract class MediaStreamResolver {
     return null;
   }
 
+  /// [pinMediaSource] asks the server to play [mediaSourceId] itself, not
+  /// another version of the item it plans better (the viewer picked it).
+  /// Servers that always play the source named ignore it.
   Future<StreamResolutionResult> resolve(
     dynamic mediaItem, {
     Map<String, dynamic>? deviceProfile,
@@ -527,6 +568,7 @@ abstract class MediaStreamResolver {
     int? subtitleStreamIndex,
     int? startTimeTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,

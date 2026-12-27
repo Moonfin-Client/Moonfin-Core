@@ -134,7 +134,11 @@ class EmbyMediaServerClient extends MediaServerClient {
   String? get userId => _userId;
 
   @override
-  set userId(String? id) => _userId = id;
+  set userId(String? id) {
+    if (_userId == id) return;
+    _userId = id;
+    userViewsApi.accountChanged();
+  }
 
   @override
   late final AuthApi authApi = EmbyAuthApi(_dio);
@@ -144,11 +148,10 @@ class EmbyMediaServerClient extends MediaServerClient {
 
   @override
   late final PlaybackApi playbackApi =
-      EmbyPlaybackApi(_dio, () => _baseUrl);
+      EmbyPlaybackApi(_dio, () => _baseUrl, deviceInfo.id);
 
   @override
-  late final ImageApi imageApi =
-      EmbyImageApi(() => _baseUrl, () => _accessToken);
+  late final ImageApi imageApi = EmbyImageApi(() => _baseUrl);
 
   @override
   late final TrickplayApi trickplayApi =

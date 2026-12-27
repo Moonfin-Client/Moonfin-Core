@@ -1,11 +1,19 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
+import 'package:moonfin/data/services/incomplete_recordings_service.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/detail_buttons.dart';
 import 'package:moonfin/util/download_utils.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _IncompleteRecordings extends Mock
+    implements IncompleteRecordingsService {}
 
 /// Seeds the arrangement through the layout itself, so the test follows
 /// whichever per-device preference this platform reads.
@@ -76,6 +84,7 @@ void main() {
         'seerrReportIssue',
         'seerrManage',
         'keepAsComplete',
+        'addToMyRecordings',
         'admin',
       ]);
     });
@@ -100,6 +109,31 @@ void main() {
     test('watchWithGroup is hidden from offered buttons when SyncPlay is not enabled', () {
       expect(DetailButton.watchWithGroup.isOffered, isFalse);
     });
+
+    test('Keep as Complete is only offered to someone who can manage Live TV', () {
+      final incomplete = _IncompleteRecordings();
+      when(() => incomplete.supported).thenReturn(true);
+      final users = UserRepository();
+      GetIt.instance
+        ..registerSingleton<IncompleteRecordingsService>(incomplete)
+        ..registerSingleton<UserRepository>(users);
+      addTearDown(GetIt.instance.reset);
+
+      PrivateUser user({required bool canManageLiveTv}) => PrivateUser(
+        id: 'u1',
+        name: 'viewer',
+        serverId: 's1',
+        accessToken: 'token',
+        lastUsed: DateTime(2026),
+        canManageLiveTv: canManageLiveTv,
+      );
+
+      users.setCurrentUser(user(canManageLiveTv: false));
+      expect(DetailButton.keepAsComplete.isOffered, isFalse);
+
+      users.setCurrentUser(user(canManageLiveTv: true));
+      expect(DetailButton.keepAsComplete.isOffered, isTrue);
+    });
   });
 
   group('showsTvDownloadActions', () {
@@ -109,8 +143,24 @@ void main() {
 
       expect(showsTvDownloadActions(prefs), isFalse);
 
-      await prefs.set(UserPreferences.tvOfflineDownloads, true);
+      await setTvDownloadActionsShown(prefs, true);
       expect(showsTvDownloadActions(prefs), isTrue);
+    });
+
+    test('the synced TV button list is the switch', () async {
+      PlatformDetection.setTvMode(true);
+      final prefs = await _prefs();
+
+      // As a sync from another TV would write it.
+      await prefs.set(UserPreferences.hiddenDetailButtonsTv, 'trailer');
+      expect(showsTvDownloadActions(prefs), isTrue);
+
+      await setTvDownloadActionsShown(prefs, false);
+      expect(showsTvDownloadActions(prefs), isFalse);
+      expect(
+        prefs.get(UserPreferences.hiddenDetailButtonsTv),
+        'trailer,download',
+      );
     });
 
     test('non-TV platforms offer downloads unconditionally', () async {

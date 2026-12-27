@@ -11,9 +11,40 @@ class _VideoPlaybackScreen extends StatelessWidget {
       appBar: buildSettingsAppBar(context, Text(l10n.player)),
       body: ListView(
         children: [
-          const _SectionHeader('Media Player Behavior'),
+          _SectionHeader(l10n.mediaPlayerBehavior),
           adaptiveListSection(
             children: [
+              if (PlatformDetection.isAndroid)
+                EnumPreferenceTile<PlaybackEnginePreference>(
+                  preference: UserPreferences.playbackEnginePreference,
+                  title: PlatformDetection.isTV
+                      ? l10n.settingsPlaybackEngineAndroidTv
+                      : l10n.settingsPlaybackEngineAndroidTv.replaceAll(
+                          'Android TV',
+                          'Android',
+                        ),
+                  description: PlatformDetection.isTV
+                      ? l10n.settingsPlaybackEngineAndroidTvDescription
+                      : l10n.settingsPlaybackEngineAndroidTvDescription
+                            .replaceAll('Android TV', 'Android'),
+                  icon: Icons.video_settings,
+                  labelOf: (v) => switch (v) {
+                    PlaybackEnginePreference.media3 =>
+                      l10n.settingsPlaybackEngineMedia3Recommended,
+                    PlaybackEnginePreference.mpv =>
+                      l10n.settingsPlaybackEngineMpvLegacy,
+                  },
+                ),
+              if (offersApplePlayerChoice)
+                EnumPreferenceTile<ApplePlayerUi>(
+                  preference: UserPreferences.applePlayerUi,
+                  title: l10n.settingsApplePlayerUi,
+                  icon: Icons.smart_display_outlined,
+                  labelOf: (v) => switch (v) {
+                    ApplePlayerUi.flutter => l10n.settingsApplePlayerUiStandard,
+                    ApplePlayerUi.native => l10n.settingsApplePlayerUiNative,
+                  },
+                ),
               SwitchPreferenceTile(
                 preference: UserPreferences.showDescriptionOnPause,
                 title: l10n.showDescriptionOnPause,
@@ -25,11 +56,7 @@ class _VideoPlaybackScreen extends StatelessWidget {
                 title: l10n.playerZoomMode,
                 description: l10n.settingsPlayerZoomDescription,
                 icon: Icons.zoom_out_map,
-                labelOf: (v) => switch (v) {
-                  ZoomMode.fit => l10n.fit,
-                  ZoomMode.autoCrop => l10n.autoCrop,
-                  ZoomMode.stretch => l10n.stretch,
-                },
+                labelOf: (v) => zoomModeLabel(l10n, v),
               ),
               if (PlatformDetection.isIOS)
                 SwitchPreferenceTile(
@@ -62,6 +89,7 @@ class _VideoPlaybackScreen extends StatelessWidget {
                 leading: const Icon(Icons.timer_outlined),
                 title: Text(l10n.playbackTimeDisplay),
                 subtitle: Text(l10n.settingsPlaybackTimeDisplayDescription),
+                previewKey: UserPreferences.playbackTimeAboveLeft.key,
                 onTap: () => context.pushSettingsScreen(
                   const _PlaybackTimeLayoutScreen(),
                 ),
@@ -137,6 +165,41 @@ class _VideoPlaybackScreen extends StatelessWidget {
                   60000: l10n.settingsSixtySeconds,
                 },
               ),
+              if (PlatformDetection.isAppleTV)
+                EnumPreferenceTile<AppleTvClickpadSeekMode>(
+                  preference: UserPreferences.appleTvClickpadSeekMode,
+                  title: l10n.clickpadSeeking,
+                  description: l10n.clickpadSeekingDescription,
+                  icon: Icons.touch_app_outlined,
+                  labelOf: (v) => switch (v) {
+                    AppleTvClickpadSeekMode.always => l10n.always,
+                    AppleTvClickpadSeekMode.controlsVisible =>
+                      l10n.clickpadSeekingControlsVisible,
+                    AppleTvClickpadSeekMode.pausedOnly =>
+                      l10n.clickpadSeekingPausedOnly,
+                  },
+                ),
+              IntPickerPreferenceTile(
+                preference: UserPreferences.controlsHideDelay,
+                title: l10n.settingsHideControlsAfter,
+                description: l10n.settingsHideControlsAfterDescription,
+                icon: Icons.timer_outlined,
+                options: {
+                  1000: l10n.settingsOneSecond,
+                  3000: l10n.settingsThreeSeconds,
+                  5000: l10n.fiveSeconds,
+                },
+              ),
+              SliderPreferenceTile(
+                preference: UserPreferences.hdrControlsDimming,
+                title: l10n.settingsHdrControlsDimming,
+                description: l10n.settingsHdrControlsDimmingDescription,
+                icon: Icons.hdr_on,
+                min: 0,
+                max: 70,
+                divisions: 7,
+                labelOf: (value) => value == 0 ? l10n.off : '$value%',
+              ),
               SwitchPreferenceTile(
                 preference: UserPreferences.showChapterMarkers,
                 title: l10n.showChapterMarkers,
@@ -176,11 +239,18 @@ class _VideoPlaybackScreen extends StatelessWidget {
                               },
                             ),
                 ),
+                SwitchPreferenceTile(
+                  preference: UserPreferences.playerSwipeSeek,
+                  title: l10n.playerSwipeSeek,
+                  subtitle: l10n.playerSwipeSeekDescription,
+                  icon: Icons.swipe,
+                ),
               ],
               _TvSettingsListTile(
                 leading: const Icon(Icons.tune),
                 title: Text(l10n.osdButtons),
                 subtitle: Text(l10n.osdButtonsDescription),
+                previewKey: osdButtonLayout.orderPreference.key,
                 onTap: () =>
                     context.pushSettingsScreen(const _OsdButtonsScreen()),
               ),
@@ -214,7 +284,6 @@ class _VideoPlaybackScreen extends StatelessWidget {
                   // turning it on adds rows below the one being used rather
                   // than shifting it down and taking its focus with it.
                   if (showsPreviews) ...[
-                    const TrickplaySettingsPreview(),
                     SliderPreferenceTile(
                       preference: UserPreferences.trickPlayPreviewScalePercent,
                       title: l10n.trickplayPreviewScale,
@@ -401,48 +470,37 @@ class _ExternalPlayerAppPickerTileState
       final result = await showFocusRestoringDialog<String>(
         context: context,
         useRootNavigator: false,
-        builder: (dialogContext) => SimpleDialog(
-          title: Text(AppLocalizations.of(dialogContext).externalPlayerApp),
+        builder: (dialogContext) => SettingsPickerDialog(
+          title: AppLocalizations.of(dialogContext).externalPlayerApp,
           children: [
-            TvFocusHighlight(
-              builder: (_, _) => ListTile(
-                autofocus: normalizedCurrent.isEmpty,
-                leading: const Icon(Icons.help_outline),
-                title: Text(
-                  AppLocalizations.of(dialogContext).settingsAskEachTime,
-                ),
-                subtitle: Text(
-                  AppLocalizations.of(
-                    dialogContext,
-                  ).externalPlayerAskEachTimeSubtitle,
-                ),
-                trailing: normalizedCurrent.isEmpty
-                    ? const Icon(Icons.check)
-                    : null,
-                onTap: () {
-                  if (picked) return;
-                  picked = true;
-                  Navigator.pop(dialogContext, '');
-                },
-              ),
+            SettingsPickerOption(
+              autofocus: normalizedCurrent.isEmpty,
+              leading: const Icon(Icons.help_outline),
+              label: AppLocalizations.of(dialogContext).settingsAskEachTime,
+              subtitle: AppLocalizations.of(
+                dialogContext,
+              ).externalPlayerAskEachTimeSubtitle,
+              selected: normalizedCurrent.isEmpty,
+              onTap: () {
+                if (picked) return;
+                picked = true;
+                Navigator.pop(dialogContext, '');
+              },
             ),
             ..._players.asMap().entries.map((entry) {
               final index = entry.key;
               final player = entry.value;
-              final selected = player.component == normalizedCurrent;
-              return TvFocusHighlight(
-                builder: (_, _) => ListTile(
-                  autofocus: index == autofocusIndex,
-                  leading: _ExternalPlayerAppIcon(player: player),
-                  title: Text(player.label),
-                  subtitle: Text(player.packageName),
-                  trailing: selected ? const Icon(Icons.check) : null,
-                  onTap: () {
-                    if (picked) return;
-                    picked = true;
-                    Navigator.pop(dialogContext, player.component);
-                  },
-                ),
+              return SettingsPickerOption(
+                autofocus: index == autofocusIndex,
+                leading: _ExternalPlayerAppIcon(player: player),
+                label: player.label,
+                subtitle: player.packageName,
+                selected: player.component == normalizedCurrent,
+                onTap: () {
+                  if (picked) return;
+                  picked = true;
+                  Navigator.pop(dialogContext, player.component);
+                },
               );
             }),
           ],

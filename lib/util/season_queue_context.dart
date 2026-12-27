@@ -130,12 +130,16 @@ bool isSeasonFinale(
   // carries no meaning next to this season's episode numbers.
   if (isSpecialEpisode(completedItem)) return false;
 
-  final completedIndex = completedItem.indexNumber;
+  // A multi-episode file counts as its last episode.
+  final completedIndex =
+      completedItem.indexNumberEnd ?? completedItem.indexNumber;
   if (completedIndex == null) return false;
 
   int? maxEpisodeIndex;
   for (final episode in seasonEpisodes) {
-    final idx = episode.indexNumber;
+    // An inlined special's numbers belong to the Specials season.
+    if (isSpecialEpisode(episode)) continue;
+    final idx = episode.indexNumberEnd ?? episode.indexNumber;
     if (idx == null) continue;
     if (maxEpisodeIndex == null || idx > maxEpisodeIndex) {
       maxEpisodeIndex = idx;

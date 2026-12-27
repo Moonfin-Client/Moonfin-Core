@@ -1,5 +1,7 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Paints [image] blurred, drawing the blur once when the source loads.
@@ -31,6 +33,12 @@ class BakedBlurImage extends StatefulWidget {
 }
 
 class _BakedBlurImageState extends State<BakedBlurImage> {
+  // The blur the bake shrinks to, in its own pixels. On the web toImageSync
+  // reads every baked pixel back from the GPU, and a large bake stalls a frame
+  // each time the backdrop changes, so it stays as small as it can. Elsewhere
+  // a bake that small shows its pixels once it's stretched over a TV screen.
+  static const _bakedSigma = kIsWeb ? 2.0 : 8.0;
+
   // A failed load paints nothing.
   late final _listener = ImageStreamListener(_onImage, onError: (_, _) {});
   ImageStream? _stream;
@@ -108,19 +116,27 @@ class _BakedBlurImageState extends State<BakedBlurImage> {
     // The blur runs on the decoded pixels, which are scaled up or down to
     // the box, so the sigma follows that scale.
     final sigma = widget.sigma * fitted.source.width / fitted.destination.width;
+    // Blurred, the image has no detail finer than its sigma, so the bake
+    // shrinks with it.
+    final shrink = math.min(1.0, _bakedSigma / sigma);
+    final width = math.max(1, (source.width * shrink).round());
+    final height = math.max(1, (source.height * shrink).round());
     final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawImage(
+    Canvas(recorder).drawImageRect(
       source,
-      Offset.zero,
+      Rect.fromLTWH(0, 0, source.width.toDouble(), source.height.toDouble()),
+      Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
       Paint()
+        // Averages the pixels it shrinks away instead of skipping them.
+        ..filterQuality = FilterQuality.medium
         ..imageFilter = ui.ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
+          sigmaX: sigma * shrink,
+          sigmaY: sigma * shrink,
           tileMode: TileMode.decal,
         ),
     );
     final picture = recorder.endRecording();
-    final baked = picture.toImageSync(source.width, source.height);
+    final baked = picture.toImageSync(width, height);
     picture.dispose();
     return baked;
   }

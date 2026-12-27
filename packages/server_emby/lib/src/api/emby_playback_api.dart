@@ -4,22 +4,46 @@ import 'package:server_core/server_core.dart';
 class EmbyPlaybackApi implements PlaybackApi {
   final Dio _dio;
   final String Function() _getBaseUrl;
+  final String? _deviceId;
 
-  EmbyPlaybackApi(this._dio, this._getBaseUrl);
+  /// Plays opened here under a made-up session id, so their stop doesn't
+  /// open them a second time.
+  final _openMadeUpSessions = <String>{};
+
+  EmbyPlaybackApi(this._dio, this._getBaseUrl, [this._deviceId]);
 
   @override
   Future<void> reportPlaybackStart(Map<String, dynamic> info) async {
-    await _dio.post('/Sessions/Playing', data: info);
+    final report = _withPlaySession(info);
+    await _dio.post('/Sessions/Playing', data: report);
+    if (!identical(report, info)) {
+      _openMadeUpSessions.add(report['PlaySessionId'] as String);
+    }
   }
 
   @override
   Future<void> reportPlaybackProgress(Map<String, dynamic> info) async {
-    await _dio.post('/Sessions/Playing/Progress', data: info);
+    await _dio.post('/Sessions/Playing/Progress', data: _withPlaySession(info));
   }
 
   @override
   Future<void> reportPlaybackStopped(Map<String, dynamic> info) async {
-    await _dio.post('/Sessions/Playing/Stopped', data: info);
+    final report = _withPlaySession(info);
+    // Emby keeps nothing from a stop it never saw start, which is how
+    // progress from an offline play arrives on reconnect.
+    if (!identical(report, info) &&
+        !_openMadeUpSessions.remove(report['PlaySessionId'])) {
+      await _dio.post('/Sessions/Playing', data: report);
+    }
+    await _dio.post('/Sessions/Playing/Stopped', data: report);
+  }
+
+  /// Emby turns down a play report with no PlaySessionId, and a downloaded
+  /// file plays without one.
+  Map<String, dynamic> _withPlaySession(Map<String, dynamic> info) {
+    final id = info['PlaySessionId'];
+    if (id is String && id.isNotEmpty) return info;
+    return {...info, 'PlaySessionId': 'moonfin-${info['ItemId']}'};
   }
 
   @override
@@ -131,6 +155,8 @@ class EmbyPlaybackApi implements PlaybackApi {
       'AudioStreamIndex': ?audioStreamIndex,
       'SubtitleStreamIndex': ?subtitleStreamIndex,
       'LiveStreamId': ?liveStreamId,
+      // Some gateways in front of Emby refuse a stream request without it.
+      'DeviceId': ?_deviceId,
       'Static': 'true',
     };
     final uri = Uri.parse('${_getBaseUrl()}/Videos/$itemId/stream')

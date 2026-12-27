@@ -11,10 +11,10 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
-import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_spacing.dart';
 import 'nouveau_discovery_card.dart';
 import 'nouveau_discovery_rail.dart';
@@ -87,11 +87,15 @@ class NouveauDiscoverySection extends StatefulWidget {
   ) {
     final item = viewModel.item;
 
-    if (item == null || !supportsItem(item)) {
+    if (item == null) {
       return false;
     }
 
-    if (visibility.shows(DetailSection.moreLikeThis)) {
+    // The page loads no similar titles for these kinds.
+    const noSimilar = {'Person', 'BoxSet', 'Playlist', 'MusicAlbum', 'Audio'};
+
+    if (visibility.shows(DetailSection.moreLikeThis) &&
+        !noSimilar.contains(item.type)) {
       if (!viewModel.similarInitialLoadComplete) {
         return true;
       }
@@ -180,12 +184,6 @@ class NouveauDiscoverySectionState extends State<NouveauDiscoverySection>
   bool _baseRelatedCaptured = false;
 
   ItemDetailViewModel get _vm => widget.viewModel;
-
-  bool _isCompactMobile(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-
-    return !PlatformDetection.isTV && size.shortestSide < 600;
-  }
 
   GlobalKey? get topRevealKey {
     if (_related.isNotEmpty) {
@@ -882,11 +880,10 @@ class NouveauDiscoverySectionState extends State<NouveauDiscoverySection>
       return const SizedBox.shrink();
     }
 
-    final compact = _isCompactMobile(context);
+    final size = MediaQuery.sizeOf(context);
 
-    final interRailSpacing = compact
-        ? NouveauSpacing.mobileSectionGap
-        : NouveauSpacing.sectionGap;
+    final interRailSpacing =
+        detailRowRingRoom + detailRowGap(landscape: size.width >= size.height);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

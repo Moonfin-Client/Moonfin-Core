@@ -83,6 +83,7 @@ class _FakeItemsApi implements ItemsApi {
     bool? isHd,
     bool? is4K,
     bool? is3D,
+    bool? enableUserData,
   }) async {
     pageRequests++;
     final page = _pageCursor < pages.length
@@ -114,6 +115,9 @@ class _FakeClient implements MediaServerClient {
 
   @override
   String get baseUrl => 'http://server';
+
+  @override
+  ServerType get serverType => ServerType.jellyfin;
 
   @override
   String? get userId => 'user';

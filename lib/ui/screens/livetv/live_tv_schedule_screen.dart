@@ -3,16 +3,21 @@ import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../data/services/recording_owners_service.dart';
 import '../../../data/viewmodels/recordings_view_model.dart';
 import '../../../data/viewmodels/schedule_view_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/focus_scroll.dart';
 import '../../widgets/adaptive/adaptive_dialog.dart';
+import '../../widgets/live_tv/incomplete_recording.dart';
+import '../../widgets/live_tv/shared_recording_warning.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/offline_aware_image.dart';
+import 'live_tv_recordings_screen.dart';
 import 'widgets/live_tv_section_header.dart';
 
 class LiveTvScheduleScreen extends StatefulWidget {
@@ -115,8 +120,34 @@ class _LiveTvScheduleScreenState extends State<LiveTvScheduleScreen> {
   }
 
   Future<void> _cancelTimer(RecordingItem item) async {
+    if (!canManageLiveTv()) return;
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showFocusRestoringDialog<bool>(
+    // Other owners get the shared warning in place of this question.
+    final confirmed = await confirmRecordingCancel(
+      context,
+      OwnedKind.timer,
+      item.timerId,
+      confirm: () async => await _askCancelTimer(item) == true,
+    );
+
+    if (confirmed && mounted) {
+      try {
+        await _vm.cancelTimer(
+          item.timerId ?? (throw StateError('No timer for ${item.name}')),
+        );
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.failedToCancelRecording)),
+          );
+        }
+      }
+    }
+  }
+
+  Future<bool?> _askCancelTimer(RecordingItem item) {
+    final l10n = AppLocalizations.of(context);
+    return showFocusRestoringDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog.adaptive(
         backgroundColor: const Color(0xFF1A1A2E),
@@ -142,18 +173,6 @@ class _LiveTvScheduleScreenState extends State<LiveTvScheduleScreen> {
         ],
       ),
     );
-
-    if (confirmed == true) {
-      try {
-        await _vm.cancelTimer(item.id);
-      } catch (_) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.failedToCancelRecording)),
-          );
-        }
-      }
-    }
   }
 }
 
@@ -211,41 +230,43 @@ class _ScheduleGroupRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 60, bottom: 8),
-            child: Text(
-              group.dateLabel,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+    return RevealOnFocus(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 60, bottom: 8),
+              child: Text(
+                group.dateLabel,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
             ),
-          ),
-          SizedBox(
-            height: 160,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 60),
-              itemCount: group.items.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final item = group.items[index];
-                return _ScheduleCard(
-                  item: item,
-                  imageUrl: item.imageUrl(vm.imageApi),
-                  onFocused: () => vm.setFocusedItem(item),
-                  onTap: () => onCancelTimer(item),
-                );
-              },
+            SizedBox(
+              height: liveTvRowStripHeight,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: liveTvRowStripPadding,
+                itemCount: group.items.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final item = group.items[index];
+                  return _ScheduleCard(
+                    item: item,
+                    imageUrl: item.imageUrl(vm.imageApi),
+                    onFocused: () => vm.setFocusedItem(item),
+                    onTap: () => onCancelTimer(item),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

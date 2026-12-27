@@ -33,25 +33,49 @@ class PacedNetworkImage extends ImageProvider<PacedNetworkImage> {
     return PacedFrameCompleter(_loadCodec(key, decode), debugLabel: key.url);
   }
 
+  @visibleForTesting
+  static Future<http.Response> Function(
+    Uri url, {
+    Map<String, String>? headers,
+  })
+  httpGet = http.get;
+
+  // Loads of one URL at the same time share a download. The account switcher
+  // draws one avatar at several sizes at once, and Emby answers some of
+  // several identical requests for a just-changed picture with a 404.
+  static final _inFlight = <String, Future<Uint8List>>{};
+
+  static Future<Uint8List> _download(PacedNetworkImage key) {
+    final pending = _inFlight[key.url];
+    if (pending != null) return pending;
+    final download = _fetch(key);
+    _inFlight[key.url] = download;
+    download.whenComplete(() => _inFlight.remove(key.url)).ignore();
+    return download;
+  }
+
+  static Future<Uint8List> _fetch(PacedNetworkImage key) async {
+    final uri = Uri.parse(key.url);
+    final response = await httpGet(uri, headers: key.headers);
+    if (response.statusCode != 200) {
+      throw NetworkImageLoadException(
+        statusCode: response.statusCode,
+        uri: uri,
+      );
+    }
+    if (response.bodyBytes.isEmpty) {
+      throw Exception('Empty image at $uri');
+    }
+    return response.bodyBytes;
+  }
+
   static Future<ui.Codec> _loadCodec(
     PacedNetworkImage key,
     ImageDecoderCallback decode,
   ) async {
-    final uri = Uri.parse(key.url);
     try {
-      final response = await http.get(uri, headers: key.headers);
-      if (response.statusCode != 200) {
-        throw NetworkImageLoadException(
-          statusCode: response.statusCode,
-          uri: uri,
-        );
-      }
-      if (response.bodyBytes.isEmpty) {
-        throw Exception('Empty image at $uri');
-      }
-      return await decode(
-        await ui.ImmutableBuffer.fromUint8List(response.bodyBytes),
-      );
+      final bytes = await _download(key);
+      return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
     } catch (_) {
       // ResizeImage drops a failed load from the cache itself, but used on
       // its own a failure would stay cached and never retry.

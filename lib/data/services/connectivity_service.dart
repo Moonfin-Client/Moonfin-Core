@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:get_it/get_it.dart';
@@ -9,17 +8,13 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../auth/repositories/session_repository.dart';
+import '../../preview/preview_mode.dart';
 import '../../util/platform_detection.dart';
 import 'sync_service.dart';
 import 'remove_watched_service.dart';
 
 class ConnectivityService extends ChangeNotifier {
   final Connectivity _connectivity;
-  final Dio _pingDio = Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 5),
-    receiveTimeout: const Duration(seconds: 5),
-    followRedirects: false,
-  ));
   StreamSubscription<List<ConnectivityResult>>? _subscription;
   Timer? _recheckDebounce;
 
@@ -37,6 +32,20 @@ class ConnectivityService extends ChangeNotifier {
   static const _retryCap = Duration(seconds: 30);
 
   static const _probeAttempts = 2;
+
+  /// How long an answered probe stands in for a fresh one when startup asks
+  /// again. The probe the server client's arrival starts usually answered a
+  /// moment ago, and asking again behind the session's first requests could
+  /// run past startup's budget on a server that is fine.
+  static const _freshAnswer = Duration(seconds: 10);
+  DateTime? _answeredAt;
+
+  bool get _answeredRecently {
+    final at = _answeredAt;
+    return _serverReachable &&
+        at != null &&
+        DateTime.now().difference(at) < _freshAnswer;
+  }
 
   bool _isOnline = true;
   bool get isOnline => _isOnline;
@@ -57,6 +66,9 @@ class ConnectivityService extends ChangeNotifier {
   /// warming a few posters on a plan.
   bool get isCellularOnly => _isCellularOnly;
   bool _isCellularOnly = false;
+
+  static bool _hasNetwork(List<ConnectivityResult> results) =>
+      results.any((r) => r != ConnectivityResult.none);
 
   static bool _cellularOnly(List<ConnectivityResult> results) {
     final live = results.where((r) => r != ConnectivityResult.none).toList();
@@ -90,41 +102,20 @@ class ConnectivityService extends ChangeNotifier {
     @visibleForTesting Connectivity? connectivity,
     @visibleForTesting Duration retryBase = const Duration(seconds: 5),
   }) : _connectivity = connectivity ?? Connectivity(),
-       _retryBase = retryBase {
-    configureServerDio(_pingDio);
-    _pingDio.interceptors.add(redirectInterceptor(_pingDio));
-  }
+       _retryBase = retryBase;
 
   void initialize() {
-    if (!PlatformDetection.isAppleTV) {
-      _subscription =
-          _connectivity.onConnectivityChanged.listen(_onConnectivityChanged);
-    }
+    _subscription =
+        _connectivity.onConnectivityChanged.listen(_onConnectivityChanged);
     _checkInitialState();
   }
 
   Future<void> _checkInitialState() async {
-    if (PlatformDetection.isAppleTV) {
-      _isOnline = true;
-      await _checkServerReachability();
-      if (_serverReachable) {
-        _triggerSync();
-      }
-      _initialCheckDone = true;
-      notifyListeners();
-      return;
-    }
     final results = await _connectivity.checkConnectivity();
-    _isOnline = results.any((r) => r != ConnectivityResult.none);
+    _isOnline = _hasNetwork(results);
     _isCellularOnly = _cellularOnly(results);
-    if (_isOnline) {
-      await _checkServerReachability();
-      if (_serverReachable) {
-        _triggerSync();
-      }
-    } else {
-      _serverReachable = false;
-    }
+    await (_isOnline ? _checkServerReachability() : _checkWithoutNetwork());
+    if (_serverReachable) _triggerSync();
     _initialCheckDone = true;
     notifyListeners();
   }
@@ -134,15 +125,13 @@ class ConnectivityService extends ChangeNotifier {
 
     final wasOnline = _isOnline;
     final wasReachable = _serverReachable;
-    _isOnline = results.any((r) => r != ConnectivityResult.none);
+    _isOnline = _hasNetwork(results);
     _isCellularOnly = _cellularOnly(results);
 
     if (!_isOnline) {
-      _retryTimer?.cancel();
-      if (wasOnline) {
-        _serverReachable = false;
-        notifyListeners();
-      }
+      _checkWithoutNetwork().then((_) {
+        if (_serverReachable && !wasReachable) _triggerSync();
+      });
       return;
     }
 
@@ -181,15 +170,16 @@ class ConnectivityService extends ChangeNotifier {
   /// client exists and a sign-in brings no reachability edge, so this is the
   /// moment that reconciles progress recorded offline.
   Future<void> onServerClientReady(String serverId) async {
+    // An answer from the last server says nothing about this one, so startup
+    // waits for this server's own probe.
+    if (serverId != _serverId) _answeredAt = null;
     _serverId = serverId;
-    if (!_isOnline) return;
-    // Straight to the probe rather than recheckNow, which would add a
-    // connectivity_plus call on Apple TV, where the service never makes one.
     await _checkServerReachability();
     if (_serverReachable) _triggerSync();
   }
 
   void _triggerSync() {
+    if (PreviewMode.active) return;
     _nudgeSocket();
     // Every network flip lands here, and the full progress and metadata sync
     // keeps the radio and CPU busy on a device nobody is looking at. Defer it
@@ -270,46 +260,47 @@ class ConnectivityService extends ChangeNotifier {
   Future<void> _checkServerReachability() => _inFlightProbe ??= _probeServer()
       .whenComplete(() => _inFlightProbe = null);
 
+  /// Windows reports no network whenever it can't see the internet, even on a
+  /// LAN that still reaches the server, and a server on this device answers
+  /// with every radio off. So the ping still runs, and an answer counts as
+  /// online.
+  Future<void> _checkWithoutNetwork() async {
+    _retryTimer?.cancel();
+    await _checkServerReachability();
+    if (_isOnline) return;
+    _serverReachable = false;
+    notifyListeners();
+  }
+
   Future<void> _probeServer() async {
     if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
     final client = GetIt.instance<MediaServerClient>();
-    final wasReachable = _serverReachable;
-    Object? failure;
+    final serverId = _serverId;
+    var reachable = false;
     // A pooled connection the server already dropped fails exactly like a
     // server that went away, and sending the whole app to the downloads
     // catalog over one of those is worse than asking twice. The failure takes
     // the bad connection with it, so the second try needs no wait in front.
-    for (var attempt = 0; attempt < _probeAttempts; attempt++) {
+    // Each server type pings its own route (Silo has no /System/Ping), and
+    // the client's ping counts a 401 as an answer (see SystemApi.ping).
+    for (var attempt = 0; attempt < _probeAttempts && !reachable; attempt++) {
       try {
-        await _pingDio.get(
-          client.serverType == ServerType.plex
-              ? '${client.baseUrl}/identity'
-              : '${client.baseUrl}/System/Ping',
-          // Only the status matters. A proxy can label the plain text body as
-          // json, and failing to decode it would mark a healthy server down.
-          options: Options(responseType: ResponseType.plain),
-        );
-        failure = null;
-        break;
-      } on DioException catch (e) {
-        // The probe carries no token, and Emby only lets that through from its
-        // own network, so a remote server turns it down with a 401. That
-        // refusal still came from the server.
-        if (e.response?.statusCode == 401) {
-          failure = null;
-          break;
-        }
-        failure = e;
-      } catch (e) {
-        failure = e;
+        reachable = await client.systemApi.ping();
+      } catch (_) {
+        // Ping shouldn't throw, but a client that does still means no answer.
       }
     }
-    _serverReachable = failure == null;
+    // Read after the pings, since startup's budget can mark the server down
+    // while they run.
+    final wasReachable = _serverReachable;
+    _serverReachable = reachable;
+    // The server may have been switched while the pings ran.
+    if (reachable && serverId == _serverId) _answeredAt = DateTime.now();
+    if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(
         'Server marked unreachable, every probe failed',
         level: ServerLogLevel.warning,
-        error: failure,
       );
     }
     if (_serverReachable) {
@@ -320,6 +311,21 @@ class ConnectivityService extends ChangeNotifier {
     } else if (_isOnline) {
       _scheduleRetry();
     }
+    notifyListeners();
+  }
+
+  /// A ping from outside the probe (startup's token check) went unanswered,
+  /// the verdict a probe would reach. Taking it now sends the requests that
+  /// follow to the downloads catalog instead of each waiting out the connect
+  /// timeout. The retry keeps asking.
+  void reportServerUnanswered() {
+    if (!_serverReachable) return;
+    _serverReachable = false;
+    ServerLog.network(
+      'Server marked unreachable, a ping went unanswered',
+      level: ServerLogLevel.warning,
+    );
+    if (_isOnline) _scheduleRetry();
     notifyListeners();
   }
 
@@ -358,17 +364,31 @@ class ConnectivityService extends ChangeNotifier {
     return result;
   }
 
-  Future<void> recheckNow() async {
+  /// With a [budget], a server that hasn't answered by then counts as
+  /// unreachable for now, so startup can open offline instead of waiting out
+  /// both pings on a link that reports up but routes nowhere. The probe keeps
+  /// going and its answer, late or not, settles the verdict.
+  Future<void> recheckNow({Duration? budget}) async {
     final results = await _connectivity.checkConnectivity();
-    _isOnline = results.any((r) => r != ConnectivityResult.none);
+    _isOnline = _hasNetwork(results);
     _isCellularOnly = _cellularOnly(results);
-    if (_isOnline) {
-      await _checkServerReachability();
-    } else {
-      _retryTimer?.cancel();
+    if (budget != null && _isOnline && _answeredRecently) return;
+    final check = _isOnline
+        ? _checkServerReachability()
+        : _checkWithoutNetwork();
+    if (budget == null) return check;
+    await check.timeout(budget, onTimeout: () {
+      if (_inFlightProbe == null || !_serverReachable || _answeredRecently) {
+        return;
+      }
       _serverReachable = false;
+      ServerLog.network(
+        'Server marked unreachable for now, no answer within '
+        '${budget.inMilliseconds} ms',
+        level: ServerLogLevel.warning,
+      );
       notifyListeners();
-    }
+    });
   }
 
   @override

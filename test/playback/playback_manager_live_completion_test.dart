@@ -124,6 +124,14 @@ class _TestBackend extends Fake implements PlayerBackend {
     'message': 'Source error',
   });
 
+  /// A provider's refusal, as Media3 reports it for a geo-blocked channel.
+  void emitHttpStatusError(int status) => _errors.add(<String, dynamic>{
+    'event': 'error',
+    'errorCodeName': 'ERROR_CODE_IO_BAD_HTTP_STATUS',
+    'message': 'Source error',
+    'httpStatus': status,
+  });
+
   void emitLiveSourceReset() => _errors.add(<String, dynamic>{
     'event': 'playerError',
     'kind': 'live_source_reset',
@@ -229,6 +237,8 @@ class _TestResolver extends MediaStreamResolver {
   /// can model a slow re-resolve that eats into its own recovery gap.
   Duration delay = Duration.zero;
 
+  Duration? declaredDuration;
+
   /// The play method every successful resolve reports, so a test can model a
   /// channel that is already direct-played, direct-streamed or transcoded.
   StreamPlayMethod playMethod = StreamPlayMethod.transcode;
@@ -242,6 +252,7 @@ class _TestResolver extends MediaStreamResolver {
     int? subtitleStreamIndex,
     int? startTimeTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,
@@ -265,6 +276,7 @@ class _TestResolver extends MediaStreamResolver {
       playSessionId: 'session-$thisCall',
       playMethod: playMethod,
       mediaStreams: const [],
+      declaredDuration: declaredDuration,
     );
   }
 }
@@ -423,6 +435,29 @@ void main() {
         // It used to do nothing at all and leave the player on its last frame.
         expect(backend.resumeLiveEdgeCalls, 1);
         expect(service.stoppedResolutions, isEmpty);
+      } finally {
+        manager.dispose();
+      }
+    });
+
+    test('a growing recording that stops early is not reopened', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()
+        ..declaredDuration = const Duration(minutes: 90);
+      final service = _TestService();
+      final clock = _Clock();
+      final manager = _manager(backend, resolver, service, clock);
+      try {
+        await manager.playItems(<dynamic>[_movie]);
+        backend.reportedDuration = const Duration(minutes: 90);
+        backend.currentPosition = const Duration(minutes: 10);
+        clock.advance(const Duration(seconds: 30));
+
+        backend.emitCompleted();
+        await _settle();
+
+        expect(backend.resumeLiveEdgeCalls, isZero);
+        expect(resolver.calls, 1);
       } finally {
         manager.dispose();
       }
@@ -613,6 +648,69 @@ void main() {
         expect(backend.resumeLiveEdgeCalls, 1);
         expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
         expect(service.stoppedResolutions, isEmpty);
+      } finally {
+        manager.dispose();
+      }
+    });
+
+    test(
+      'a direct-played channel the provider refuses gives up at once',
+      () async {
+        final backend = _TestBackend();
+        final resolver = _TestResolver()
+          ..playMethod = StreamPlayMethod.directPlay;
+        final service = _TestService();
+        final clock = _Clock();
+        final manager = _manager(backend, resolver, service, clock);
+        try {
+          await manager.playItems(<dynamic>[_liveChannel]);
+
+          backend.emitHttpStatusError(403);
+          await _settle();
+
+          expect(backend.resumeLiveEdgeCalls, isZero);
+          expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+          expect(manager.bringupState.error, liveStreamLostError);
+        } finally {
+          manager.dispose();
+        }
+      },
+    );
+
+    test('a rate-limited direct-played channel still recovers', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()..playMethod = StreamPlayMethod.directPlay;
+      final service = _TestService();
+      final clock = _Clock();
+      final manager = _manager(backend, resolver, service, clock);
+      try {
+        await manager.playItems(<dynamic>[_liveChannel]);
+
+        backend.emitHttpStatusError(429);
+        await _settle();
+
+        expect(backend.resumeLiveEdgeCalls, 1);
+        expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+      } finally {
+        manager.dispose();
+      }
+    });
+
+    test("a server-relayed channel's 404 still recovers", () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()
+        ..playMethod = StreamPlayMethod.directStream;
+      final service = _TestService();
+      final clock = _Clock();
+      final manager = _manager(backend, resolver, service, clock);
+      try {
+        await manager.playItems(<dynamic>[_liveChannel]);
+
+        backend.emitHttpStatusError(404);
+        await _settle();
+
+        expect(backend.resumeLiveEdgeCalls, 1);
+        expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
       } finally {
         manager.dispose();
       }

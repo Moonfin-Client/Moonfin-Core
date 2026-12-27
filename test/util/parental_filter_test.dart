@@ -70,6 +70,16 @@ void main() {
       expect(filter.isBlockedRaw({'OfficialRating': 'R'}), isTrue);
       expect(filter.isBlockedRaw(const {}), isFalse);
     });
+
+    test('the media bar test keeps every unrated spelling off once anything is blocked', () {
+      final filter = ParentalFilter.fromRatings(const ['R']);
+      for (final rating in const [null, '', 'NR', 'Not Rated', 'Unrated', 'R']) {
+        expect(filter.isBlockedOrUnrated(rating), isTrue, reason: '$rating');
+      }
+      expect(filter.isBlockedOrUnrated('PG-13'), isFalse);
+      expect(ParentalFilter.none.isBlockedOrUnrated('NR'), isFalse);
+      expect(ParentalFilter.none.isBlockedOrUnrated(null), isFalse);
+    });
   });
 
   group('a rating the ladder cannot place', () {

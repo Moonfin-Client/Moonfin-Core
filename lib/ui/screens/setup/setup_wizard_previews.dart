@@ -1,20 +1,47 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:moonfin_design/moonfin_design.dart';
+import 'package:server_core/server_core.dart' hide ImageType;
 
 import '../../../auth/repositories/user_repository.dart';
+import '../../../data/models/aggregated_item.dart';
+import '../../../data/models/aggregated_library.dart';
 import '../../../data/models/media_bar_slide_item.dart';
 import '../../../data/models/media_bar_state.dart';
 import '../../../data/repositories/media_bar_repository.dart';
+import '../../../data/repositories/multi_server_repository.dart';
+import '../../../data/repositories/poster_badge_repository.dart';
+import '../../../data/repositories/user_views_repository.dart';
+import '../../../data/services/library_scope_service.dart';
+import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/viewmodels/media_bar_view_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/bottom_nav_tabs.dart';
+import '../../../preference/detail_metadata_layout.dart';
+import '../../../preference/detail_section_layout.dart';
+import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
+import '../../../preference/seerr_preferences.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/clock_format.dart';
+import '../../../util/date_format_util.dart';
+import '../../../util/game_library.dart' show libraryIcon;
+import '../../../util/live_tv_library.dart'
+    show isLiveTvLibrary, librariesForNav;
+import '../../../util/original_title.dart';
 import '../../../util/overlay_color_palette.dart';
+import '../../../util/personal_rating_intervals.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/tv_ui_scale.dart';
+import '../../layout_tree/layout_tree_view.dart';
+import '../../layout_tree/screen_layout.dart';
 import '../../widgets/bottom_nav/bottom_nav_destinations.dart';
 import '../../widgets/bottom_nav/bottom_nav_metrics.dart';
 import '../../widgets/bottom_nav/bottom_nav_model.dart';
@@ -24,7 +51,33 @@ import '../../widgets/bottom_nav/dock_bar.dart';
 import '../../widgets/bottom_nav/split_bar.dart';
 import '../../widgets/bottom_nav/strip_bar.dart';
 import '../../widgets/bounded_network_image.dart';
+import '../../widgets/carousel_panel.dart';
+import '../../widgets/downloads_nav_slot.dart';
+import '../../widgets/friends_nav_slot.dart';
+import '../../widgets/home_row_spacing.dart';
+import '../../widgets/info_area.dart';
+import '../../widgets/poster_badges.dart';
+import '../../widgets/mediabar/makd_classic.dart';
 import '../../widgets/mediabar/gallery_glow.dart';
+import '../../widgets/mediabar/media_bar_new_release_label.dart';
+import '../../widgets/left_sidebar.dart';
+import '../../widgets/modern_row.dart';
+import '../../widgets/nav_styles/mosaic_nav.dart';
+import '../../widgets/nav_styles/nav_button_style.dart';
+import '../../widgets/nav_styles/nav_entry.dart';
+import '../../widgets/nav_styles/reel_nav.dart';
+import '../../widgets/rating_display.dart';
+import '../../widgets/seerr_icons.dart';
+import '../../widgets/settings/settings_preview_scope.dart';
+import '../../widgets/user_avatar_image.dart';
+import '../detail/detail_buttons.dart';
+import '../detail/detail_layout_metrics.dart';
+import '../detail/frost/frost_detail_content.dart' show frostStageSize;
+import '../detail/item_detail_screen.dart' show PersonalRatingActionIcon;
+import '../detail/layout/detail_layout.dart';
+import '../detail/marquee/marquee_bulbs.dart';
+import '../detail/marquee/marquee_theme.dart';
+import '../home/home_backdrop.dart';
 
 /// The artwork behind every preview, shared with the home screen.
 ///
@@ -50,24 +103,63 @@ abstract final class SetupPreviewData {
     const [],
   );
 
+  /// The user's libraries, read the way the real navbar reads them, for a
+  /// navbar that lists them one by one. Empty until they've loaded.
+  static final libraries = ValueNotifier<List<AggregatedLibrary>>(const []);
+
   static Listenable? get listenable {
-    if (debugOverride != null) return debugOverride;
+    final override = debugOverride;
+    if (override != null) return Listenable.merge([override, libraries]);
     final viewModel = _viewModel;
     if (viewModel == null) return null;
-    return Listenable.merge([viewModel, _fallbackItems]);
+    return Listenable.merge([viewModel, _fallbackItems, libraries]);
   }
 
   static List<MediaBarSlideItem> get items {
     final override = debugOverride;
     if (override != null) return override.value;
     final loaded = _viewModel?.items ?? const [];
-    return loaded.isNotEmpty ? loaded : _fallbackItems.value;
+    return _drawn = keepDrawn(
+      _drawn,
+      loaded.isNotEmpty ? loaded : _fallbackItems.value,
+    );
+  }
+
+  /// The titles the previews last drew. A change to the bar's style or to what
+  /// it shows reloads it with a fresh random pick, and following that would
+  /// swap the sample under the person looking at it.
+  static List<MediaBarSlideItem> _drawn = const [];
+
+  /// [drawn] kept in its order, each title swapped for its newer copy when
+  /// [next] still has it, then topped up from [next] or cut to its count. An
+  /// empty [next] is the bar switched off or reloading, so [drawn] stays.
+  @visibleForTesting
+  static List<MediaBarSlideItem> keepDrawn(
+    List<MediaBarSlideItem> drawn,
+    List<MediaBarSlideItem> next,
+  ) {
+    if (drawn.isEmpty) return next;
+    if (next.isEmpty) return drawn;
+    final fresh = {
+      for (final item in next) (item.serverId, item.itemId): item,
+    };
+    return [
+      for (final item in drawn)
+        fresh.remove((item.serverId, item.itemId)) ?? item,
+      ...fresh.values,
+    ].take(next.length).toList();
   }
 
   static bool _loading = false;
+  static bool _loadingLibraries = false;
 
   static Future<void> ensureLoaded() async {
-    if (debugOverride != null || _loading) return;
+    // Each screen of previews starts from the bar's current titles, which
+    // also drops the last server's after a switch.
+    _drawn = const [];
+    if (debugOverride != null) return;
+    unawaited(loadLibraries());
+    if (_loading) return;
     if (items.isNotEmpty) return;
     final viewModel = _viewModel;
     if (viewModel == null) return;
@@ -101,12 +193,45 @@ abstract final class SetupPreviewData {
       _loading = false;
     }
   }
+
+  /// Whether the user's libraries include Live TV, the check the real navbar
+  /// makes before it shows its Live TV button. False until they've loaded.
+  static bool get hasLiveTv => libraries.value.any(isLiveTvLibrary);
+
+  /// Loads [libraries], for a screen that needs them with no preview up.
+  static Future<void> loadLibraries() async {
+    if (_loadingLibraries) return;
+    _loadingLibraries = true;
+    try {
+      final multiServer = GetIt.instance<UserPreferences>().get(
+        UserPreferences.enableMultiServerLibraries,
+      );
+      final loaded = multiServer
+          ? await GetIt.instance<MultiServerRepository>()
+                .getAggregatedLibraries()
+          : await GetIt.instance<UserViewsRepository>().getUserViews();
+      final shown = multiServer
+          ? await GetIt.instance<LibraryScopeService>().withoutHiddenLibraries(
+              loaded,
+            )
+          : loaded;
+      if (!sameLibraries(libraries.value, shown)) libraries.value = shown;
+    } catch (_) {
+      // The navbar's libraries keep their stand-ins without a server to ask.
+    } finally {
+      _loadingLibraries = false;
+    }
+  }
 }
 
 /// The aspect every preview card renders at, which is the screen it mocks.
 /// The wizard sizes mobile cards from the height with this, so a card never
 /// runs out of the step body.
 double setupPreviewAspect() => _designSize().aspectRatio;
+
+/// The logical size the previews lay their screen out at, for drawing more
+/// over one at the same scale.
+Size setupPreviewSize() => _designSize();
 
 /// Frame shared by every option card preview.
 class SetupPreview extends StatelessWidget {
@@ -124,11 +249,26 @@ class SetupPreview extends StatelessWidget {
 }
 
 /// The logical size the preview screen is laid out at before being scaled
-/// down, matching a typical device of the interface the wizard runs in. Every
-/// measurement inside a preview is the real widget's measurement at this size,
-/// so the scaled result keeps the true proportions.
+/// down. Every measurement inside a preview is the real widget's measurement
+/// at this size, so the scaled result keeps the true proportions. A phone or
+/// tablet uses its own screen, so an iPad previews at iPad size. A phone on
+/// its side keeps its upright screen, since the previews' landscape layouts
+/// don't fit a phone's height. A TV gets the canvas TvUiScale lays every panel
+/// out on, and desktop and web a typical screen of their interface.
 Size _designSize() {
-  if (PlatformDetection.useLeanbackUi) return const Size(960, 540);
+  if (PlatformDetection.useLeanbackUi) {
+    return tvUiLogicalSize(const Size(1920, 1080));
+  }
+  final screen = PlatformDetection.isMobile
+      ? PlatformDetection.screenLogicalSize
+      : null;
+  if (screen != null && !screen.isEmpty) {
+    if (PlatformDetection.useMobileUi &&
+        !PlatformDetection.hasTabletSizedScreen(screen)) {
+      return Size(screen.shortestSide, screen.longestSide);
+    }
+    return screen;
+  }
   if (PlatformDetection.useMobileUi) return const Size(390, 844);
   return const Size(1280, 800);
 }
@@ -136,10 +276,23 @@ Size _designSize() {
 bool get _tv => PlatformDetection.useLeanbackUi;
 bool get _phone => PlatformDetection.useMobileUi;
 
-/// TV rows render at 0.8 of the desktop size, same as _rowPlatformScale.
-double get _rowScale => _tv ? 0.8 : 1.0;
+/// Whether a detail style draws its landscape layout on the previewed screen,
+/// as detailUsesLandscapeLayout decides for the real page: always on a TV or
+/// desktop, and on a tablet on its side. A phone's canvas is always upright.
+bool get _detailLandscape {
+  final size = _designSize();
+  return !_phone || size.width > size.height;
+}
 
-double get _rowLeftInset => _phone ? 16 : (_tv ? 80 : 32);
+/// The UI scale, which Home sizes its rows and info area by.
+double _desktopScale(BuildContext context) =>
+    previewValue(context, UserPreferences.desktopUiScale).scaleFactor;
+
+/// TV rows render at 0.8 of the desktop size, same as homeRowPlatformScale.
+double _rowScale(BuildContext context) =>
+    (_tv ? 0.8 : 1.0) * _desktopScale(context);
+
+double get _rowLeftInset => _phone ? 16 : (_tv ? tvTopNavbarRowInset + 32 : 32);
 
 /// Lays [child] out at the platform design size, then scales it into the card.
 Widget _screen(Widget child) {
@@ -232,11 +385,12 @@ Widget _logoOrTitle(
   required double height,
   required TextStyle fallbackStyle,
   Alignment alignment = Alignment.bottomLeft,
+  String? heading,
 }) {
   return SizedBox(
     width: width,
     height: height,
-    child: item.logoUrl != null
+    child: item.logoUrl != null && heading == null
         ? BoundedNetworkImage(
             imageUrl: item.logoUrl!,
             fit: BoxFit.contain,
@@ -245,7 +399,7 @@ Widget _logoOrTitle(
         : Align(
             alignment: alignment,
             child: Text(
-              item.title,
+              heading ?? item.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: fallbackStyle,
@@ -254,33 +408,59 @@ Widget _logoOrTitle(
   );
 }
 
-Widget _communityRating(MediaBarSlideItem item) {
-  final rating = item.communityRating;
-  if (rating == null) return const SizedBox.shrink();
-  return Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const Icon(Icons.star_rounded, size: 16, color: Color(0xFFFFC107)),
-      const SizedBox(width: 4),
-      Text(
-        rating.toStringAsFixed(1),
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: AppColorScheme.onSurface,
-        ),
-      ),
-    ],
-  );
-}
+/// A score for every source the ratings row knows beyond the server's own,
+/// so a preview shows exactly which sources a surface's settings pick out.
+const _sampleScores = <String, double>{
+  'tomatoes_audience': 91,
+  'imdb': 7.8,
+  'tmdb': 78,
+  'metacritic': 74,
+  'metacriticuser': 71,
+  'trakt': 82,
+  'letterboxd': 3.9,
+  'myanimelist': 8.1,
+  'rogerebert': 3.5,
+};
 
-Color get _overlayColor => OverlayColorPalette.resolveColor(
-  GetIt.instance<UserPreferences>().get(UserPreferences.mediaBarOverlayColor),
+/// The viewer's own score out of ten, picked so whole, half and quarter steps
+/// each round it to something else.
+const _samplePersonalRating = 8.7;
+
+/// The real ratings row for [item] as one surface's rating settings have it,
+/// with sample scores wherever the item has none. [personal] is for the
+/// surfaces that show the viewer's own rating.
+Widget _sampleRatings(
+  BuildContext context,
+  MediaBarSlideItem item,
+  RatingSettings settings, {
+  bool personal = false,
+  bool? labels,
+  bool? badges,
+  bool singleLine = false,
+  bool inlineChips = false,
+  bool columns = false,
+  double columnTextScale = 1,
+}) => RatingsRow(
+  ratings: _sampleScores,
+  communityRating: item.communityRating ?? 7.8,
+  criticRating: item.criticRating ?? 87,
+  personalRating: personal ? _samplePersonalRating : null,
+  enableAdditionalRatings: previewValue(context, settings.additionalRatings),
+  enabledRatings: previewValue(context, settings.sources),
+  showLabels: labels ?? previewValue(context, settings.labels),
+  showBadges: badges ?? previewValue(context, settings.badges),
+  singleLine: singleLine,
+  inlineChips: inlineChips,
+  columns: columns,
+  columnTextScale: columnTextScale,
 );
 
-double get _overlayOpacity =>
-    GetIt.instance<UserPreferences>()
-        .get(UserPreferences.mediaBarOverlayOpacity)
+Color _overlayColor(BuildContext context) => OverlayColorPalette.resolveColor(
+  previewValue(context, UserPreferences.mediaBarOverlayColor),
+);
+
+double _overlayOpacity(BuildContext context) =>
+    previewValue(context, UserPreferences.mediaBarOverlayOpacity)
         .toDouble()
         .clamp(0.0, 100.0) /
     100.0;
@@ -289,39 +469,187 @@ double get _overlayOpacity =>
 // Media bar modes
 // ---------------------------------------------------------------------------
 
-Widget mediaBarPreview(String mode) => _liveOrFallback(
-  live: (context, items) => switch (mode) {
-    UserPreferences.mediaBarModeMakd => _makdBar(context, items),
-    UserPreferences.mediaBarModeBookshelf => _bookshelfBar(context, items),
-    UserPreferences.mediaBarModeGallery => _galleryBar(context, items),
-    UserPreferences.mediaBarModeBanner => _bannerBar(context, items),
-    UserPreferences.mediaBarModeAya => _ayaBar(context, items),
-    // The rows carry the whole screen with the bar off, so the preview packs
-    // them tighter than the style default to show more than one.
-    UserPreferences.mediaBarModeOff => _homeRowsScreen(
-      context,
-      items,
-      modern: !_phone,
-      rowGapOverride: 24,
-    ),
-    _ => _moonfinBar(context, items),
-  },
-  fallback: _fallbackMediaBar(mode),
-  fallbackAspect: 16 / 7,
-);
+Widget mediaBarPreview(String mode) {
+  final style = MediaBarStyle.of(mode);
+  return _liveOrFallback(
+    live: (context, titles) {
+      final items = _withNewReleasePreview(context, titles);
+      final peek = _rowPeekCover(context, style);
+      final bar = _mediaBarModePreview(context, style, items, rowPeek: peek);
+      if (peek == 0) return bar;
+      return ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            bar,
+            Positioned(
+              left: 0,
+              right: 0,
+              top: _designSize().height - peek,
+              child: _homeRowsColumn(
+                context,
+                items,
+                modern:
+                    !_phone &&
+                    previewValue(
+                      context,
+                      UserPreferences.homeRowsStyle,
+                    ).usesModernCards,
+                infoArea: false,
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+    fallback: _fallbackMediaBar(style),
+    fallbackAspect: 16 / 7,
+  );
+}
 
-/// On phones the bar takes 55 percent of the screen (46 for makd) and the
-/// rows carry on beneath, which is exactly what the preview shows too.
+/// [style]'s bar. Moonfin and MakD keep their backdrop under a row peeking
+/// [rowPeek] up into the bar and lift their content above it, and the others
+/// shrink to what's left, as on Home.
+Widget _mediaBarModePreview(
+  BuildContext context,
+  MediaBarStyle style,
+  List<MediaBarSlideItem> items, {
+  double rowPeek = 0,
+}) => switch (style) {
+  MediaBarStyle.moonfin => _moonfinBar(context, items, rowPeek),
+  MediaBarStyle.makd => _makdBar(context, items, rowPeek),
+  MediaBarStyle.bookshelf => Padding(
+    padding: EdgeInsets.only(bottom: rowPeek),
+    child: _bookshelfBar(context, items),
+  ),
+  MediaBarStyle.gallery => Padding(
+    padding: EdgeInsets.only(bottom: rowPeek),
+    child: _galleryBar(context, items),
+  ),
+  MediaBarStyle.banner => _bannerBar(context, items),
+  MediaBarStyle.aya => _ayaBar(context, items, rowPeek),
+  // The rows carry the whole screen with the bar off, so the preview packs
+  // them tighter than the style default to show more than one.
+  MediaBarStyle.off => _homeRowsScreen(
+    context,
+    items,
+    modern: !_phone,
+    rowGapOverride: 24,
+  ),
+};
+
+/// A sample of each new release label, in the order the preview tries them.
+const _sampleReleases = [
+  MediaBarNewReleaseInfo(kind: MediaBarNewRelease.newSeason, season: 2),
+  MediaBarNewReleaseInfo(kind: MediaBarNewRelease.newSeries, season: 1),
+  MediaBarNewReleaseInfo(
+    kind: MediaBarNewRelease.newEpisodes,
+    season: 2,
+    episode: 5,
+  ),
+  MediaBarNewReleaseInfo(kind: MediaBarNewRelease.newMovie),
+];
+
+/// The titles the preview draws, with a new release label on the first one
+/// while the switch is on and on none while it's off. The bar only labels a
+/// title that came out lately, so one stands in with a sample of the first
+/// picked label it can wear. Show Tagline only changes a movie's label, so it
+/// draws that one.
+List<MediaBarSlideItem> _withNewReleasePreview(
+  BuildContext context,
+  List<MediaBarSlideItem> items,
+) {
+  final plain = [for (final item in items) item.withNewRelease(null)];
+  if (!previewValue(context, UserPreferences.mediaBarNewReleaseBanner)) {
+    return plain;
+  }
+  final picked = mediaBarNewReleaseKindsOf(
+    previewValue(context, UserPreferences.mediaBarNewReleaseKinds),
+  );
+  final tagline = previewValue(context, UserPreferences.mediaBarNewMovieDetail);
+  final movieOnly =
+      _focusedKey(context) == UserPreferences.mediaBarNewMovieDetail.key;
+  for (final sample in _sampleReleases) {
+    final movie = sample.kind == MediaBarNewRelease.newMovie;
+    if (!picked.contains(mediaBarNewReleaseKindName(sample.kind)) ||
+        movieOnly && !movie) {
+      continue;
+    }
+    final lead = items.indexWhere(
+      (item) => item.itemType == (movie ? 'Movie' : 'Series'),
+    );
+    if (lead < 0) continue;
+    final release = movie && tagline
+        ? MediaBarNewReleaseInfo(
+            kind: sample.kind,
+            tagline:
+                items[lead].newRelease?.tagline ??
+                AppLocalizations.of(context).detailSectionTagline,
+          )
+        : sample;
+    return _leadingWith(plain, lead, plain[lead].withNewRelease(release));
+  }
+  return plain;
+}
+
+/// [items] with [lead] at the front in place of the one at [index].
+List<MediaBarSlideItem> _leadingWith(
+  List<MediaBarSlideItem> items,
+  int index,
+  MediaBarSlideItem lead,
+) => [
+  lead,
+  for (final (i, item) in items.indexed)
+    if (i != index) item,
+];
+
+String? _focusedKey(BuildContext context) =>
+    SettingsPreviewScope.maybeOf(context)?.focused?.prefKey;
+
+/// How many titles the bar holds, following an Item Count being tried.
+int _barCount(BuildContext context, List<MediaBarSlideItem> items) {
+  final key = UserPreferences.mediaBarItemCount.key;
+  final tried = SettingsPreviewScope.maybeOf(context)?.tryingValue(key);
+  return int.tryParse('$tried') ?? items.length;
+}
+
+/// [title] with the new release banner under it, the way every mode but
+/// bookshelf draws it. Phones keep the label alone.
+Widget _titleWithRelease(
+  MediaBarSlideItem item,
+  Widget title, {
+  bool center = false,
+}) {
+  final release = item.newRelease;
+  if (release == null) return title;
+  final alignment = center
+      ? CrossAxisAlignment.center
+      : CrossAxisAlignment.start;
+  return Column(
+    crossAxisAlignment: alignment,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      title,
+      const SizedBox(height: 8),
+      MediaBarNewReleaseLine(
+        release: release,
+        showMessage: !_phone,
+        alignment: alignment,
+      ),
+    ],
+  );
+}
+
+/// On phones the bar takes 55 percent of the screen and the rows carry on
+/// beneath, which is exactly what the preview shows too.
 Widget _phoneBarScreen(
   BuildContext context,
   List<MediaBarSlideItem> items,
-  Widget bar, {
-  double barFraction = 0.55,
-}) {
-  final height = _designSize().height * barFraction;
+  Widget bar,
+) {
   return Column(
     children: [
-      SizedBox(height: height, child: bar),
+      SizedBox(height: _designSize().height * 0.55, child: bar),
       Expanded(
         child: ClipRect(
           child: OverflowBox(
@@ -417,10 +745,14 @@ Widget _metadataWrap(
   );
 }
 
-Widget _moonfinBar(BuildContext context, List<MediaBarSlideItem> items) {
+Widget _moonfinBar(
+  BuildContext context,
+  List<MediaBarSlideItem> items, [
+  double rowPeek = 0,
+]) {
   final item = items.first;
-  final overlay = _overlayColor;
-  final op = _overlayOpacity;
+  final overlay = _overlayColor(context);
+  final op = _overlayOpacity(context);
 
   final info = Padding(
     padding: EdgeInsets.only(
@@ -440,7 +772,15 @@ Widget _moonfinBar(BuildContext context, List<MediaBarSlideItem> items) {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Phones carry the label in the card, its own first line.
+          if (_phone)
+            if (item.newRelease case final release?) ...[
+              MediaBarNewReleaseLine(release: release, showMessage: false),
+              const SizedBox(height: 6),
+            ],
           _metadataWrap(item),
+          const SizedBox(height: 6),
+          _sampleRatings(context, item, UserPreferences.mediaBarRatings),
           if (item.overview != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -463,41 +803,30 @@ Widget _moonfinBar(BuildContext context, List<MediaBarSlideItem> items) {
     fit: StackFit.expand,
     children: [
       _artwork(item.backdropUrl),
-      DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              overlay.withValues(alpha: op * 0.3),
-              overlay.withValues(alpha: op * 0.1),
-              overlay.withValues(alpha: op * 0.8),
-            ],
-            stops: const [0.0, 0.4, 1.0],
-          ),
-        ),
-      ),
       if (!_phone)
         Positioned(
           top: 56,
           left: 40,
-          child: _logoOrTitle(
+          child: _titleWithRelease(
             item,
-            width: 280,
-            height: 120,
-            fallbackStyle: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              height: 1.05,
-              color: AppColorScheme.onSurface,
-              shadows: _textShadows,
+            _logoOrTitle(
+              item,
+              width: 280,
+              height: 120,
+              fallbackStyle: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                height: 1.05,
+                color: AppColorScheme.onSurface,
+                shadows: _textShadows,
+              ),
             ),
           ),
         ),
       Positioned(
         left: 0,
         right: 0,
-        bottom: 0,
+        bottom: rowPeek,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -525,7 +854,7 @@ Widget _moonfinBar(BuildContext context, List<MediaBarSlideItem> items) {
       Positioned(
         left: 0,
         right: 0,
-        bottom: 8,
+        bottom: 8 + rowPeek,
         child: Center(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -533,7 +862,12 @@ Widget _moonfinBar(BuildContext context, List<MediaBarSlideItem> items) {
               color: overlay.withValues(alpha: op * 0.6),
               borderRadius: AppRadius.circular(12),
             ),
-            child: _dots(count: 5, active: 10, inactive: 8, inactiveAlpha: 0.5),
+            child: _dots(
+              count: _barCount(context, items),
+              active: 10,
+              inactive: 8,
+              inactiveAlpha: 0.5,
+            ),
           ),
         ),
       ),
@@ -553,224 +887,59 @@ Widget _moonfinBar(BuildContext context, List<MediaBarSlideItem> items) {
   return _phone ? _phoneBarScreen(context, items, bar) : bar;
 }
 
-Widget _makdBar(BuildContext context, List<MediaBarSlideItem> items) {
+/// The real MakD widgets at the preview's size, above a peeking first row.
+Widget _makdBar(
+  BuildContext context,
+  List<MediaBarSlideItem> items,
+  double rowPeek,
+) {
   final item = items.first;
-  final overlay = _overlayColor;
-  final op = _overlayOpacity;
   final size = _designSize();
-  final l10n = AppLocalizations.of(context);
-
-  if (_phone) {
-    final barHeight = size.height * 0.46;
-    final bar = Stack(
+  final m = MakdMetrics(size, rowPeek: rowPeek);
+  final ratings = UserPreferences.mediaBarRatings;
+  final count = _barCount(context, items);
+  return ClipRect(
+    child: Stack(
       fit: StackFit.expand,
       children: [
-        _artwork(item.backdropUrl),
-        ColoredBox(color: AppColorScheme.scrim.withValues(alpha: 0.26)),
-        Align(
-          alignment: const Alignment(0, -0.1),
-          child: _logoOrTitle(
-            item,
-            width: (size.width * 0.7).clamp(190.0, 380.0),
-            height: (barHeight * 0.18).clamp(58.0, 112.0),
-            alignment: Alignment.center,
-            fallbackStyle: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: AppColorScheme.onSurface,
-              shadows: _textShadows,
-            ),
-          ),
+        _artwork(item.backdropUrl, alignment: const Alignment(0, -0.6)),
+        MakdWash(
+          flat: m.touchPortrait,
+          color: _overlayColor(context),
+          opacity: _overlayOpacity(context),
         ),
         Positioned(
-          left: 0,
-          right: 0,
-          bottom: 24,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _metadataWrap(item, alignment: WrapAlignment.center),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _makdPlayButton(l10n, compact: true),
-                    const SizedBox(width: 10),
-                    _makdInfoButton(36, 18),
-                  ],
-                ),
-              ],
+          left: m.touchPortrait ? (m.w - m.contentWidth) / 2 : m.gutter,
+          width: m.contentWidth,
+          bottom: size.height - m.contentBottom,
+          child: MakdContent(
+            item: item,
+            m: m,
+            ratings: _sampleScores,
+            enableAdditionalRatings: previewValue(
+              context,
+              ratings.additionalRatings,
             ),
+            enabledRatings: previewValue(context, ratings.sources),
+            use24Hour: previewValue(context, UserPreferences.use24HourClock),
+            isFavorite: item.isFavorite,
+            focused: _tv ? MakdButton.info : null,
+            onPressed: (_) {},
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 14,
-          child: Center(
-            child: _dots(
-              count: 5,
-              active: 9,
-              inactive: 7,
-              inactiveAlpha: 0.45,
-              gap: 5,
-            ),
+        if (items.length > 1)
+          Positioned(
+            left: m.touchPortrait ? 0 : null,
+            right: m.touchPortrait ? 0 : 0.03 * m.w,
+            bottom: size.height - m.dotsBottom,
+            child: m.touchPortrait
+                ? Center(child: MakdDots(count: count, current: 0, m: m))
+                : MakdDots(count: count, current: 0, m: m),
           ),
-        ),
       ],
-    );
-    return _phoneBarScreen(context, items, bar, barFraction: 0.46);
-  }
-
-  final contentWidth = (size.width * 0.42).clamp(280.0, 560.0);
-  return Stack(
-    fit: StackFit.expand,
-    children: [
-      _artwork(item.backdropUrl),
-      DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [
-              overlay.withValues(alpha: op * 0.78),
-              overlay.withValues(alpha: op * 0.46),
-              overlay.withValues(alpha: op * 0.06),
-            ],
-            stops: const [0.0, 0.46, 1.0],
-          ),
-        ),
-      ),
-      DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              overlay.withValues(alpha: op * 0.12),
-              overlay.withValues(alpha: op * 0.28),
-              overlay.withValues(alpha: op * 0.78),
-            ],
-            stops: const [0.0, 0.48, 1.0],
-          ),
-        ),
-      ),
-      Positioned(
-        left: 50,
-        top: size.height * 0.22,
-        child: _logoOrTitle(
-          item,
-          width: (size.width * 0.45).clamp(220.0, 640.0),
-          height: (size.height * 0.35).clamp(90.0, 300.0),
-          fallbackStyle: TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w800,
-            height: 1.05,
-            color: AppColorScheme.onSurface,
-            shadows: _textShadows,
-          ),
-        ),
-      ),
-      Positioned(
-        left: 50,
-        bottom: 20,
-        width: contentWidth,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _metadataWrap(item),
-            if (item.overview != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                item.overview!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.38,
-                  color: AppColorScheme.onSurface.withValues(alpha: 0.88),
-                ),
-              ),
-            ],
-            if (!_tv) ...[
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  _makdPlayButton(l10n, compact: false),
-                  const SizedBox(width: 10),
-                  _makdInfoButton(46, 22),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
-      Positioned(
-        right: 20,
-        bottom: 24,
-        child: _dots(
-          count: 5,
-          active: 9,
-          inactive: 7,
-          inactiveAlpha: 0.45,
-          gap: 5,
-        ),
-      ),
-    ],
+    ),
   );
 }
-
-Widget _makdPlayButton(AppLocalizations l10n, {required bool compact}) =>
-    Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 14 : 18,
-        vertical: compact ? 7 : 10,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorScheme.buttonFocused,
-        borderRadius: AppRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.play_arrow_rounded,
-            size: compact ? 20 : 24,
-            color: AppColorScheme.onButtonFocused,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            l10n.play,
-            style: TextStyle(
-              fontSize: compact ? 14 : 17,
-              fontWeight: FontWeight.w700,
-              color: AppColorScheme.onButtonFocused,
-            ),
-          ),
-        ],
-      ),
-    );
-
-Widget _makdInfoButton(double size, double iconSize) => Container(
-  width: size,
-  height: size,
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    color: AppColorScheme.onSurface.withValues(alpha: 0.18),
-    border: Border.all(
-      color: AppColorScheme.onSurface.withValues(alpha: 0.7),
-      width: 1.5,
-    ),
-  ),
-  child: Icon(
-    Icons.info_outline_rounded,
-    size: iconSize,
-    color: AppColorScheme.onSurface,
-  ),
-);
 
 Widget _bookshelfBar(BuildContext context, List<MediaBarSlideItem> items) {
   final bar = LayoutBuilder(
@@ -787,10 +956,16 @@ Widget _bookshelfBar(BuildContext context, List<MediaBarSlideItem> items) {
       final maxSide = (((width - centerWidth) / 2) / (spineWidth + 4))
           .floor()
           .clamp(1, 20);
+      // The shelf is open part way along and holds as many books as Item
+      // Count allows.
+      final count = _barCount(context, items);
+      final before = math.min(maxSide, count ~/ 2);
+      final after = math.min(maxSide, count - before - 1);
       final active = items.first;
 
       Widget spine(int index) {
-        final item = _itemAt(items, index);
+        // The title being shown is the open book, so the spines skip it.
+        final item = _itemAt(items, index < before ? index + 1 : index);
         return Container(
           width: spineWidth,
           height: spineHeight,
@@ -952,11 +1127,11 @@ Widget _bookshelfBar(BuildContext context, List<MediaBarSlideItem> items) {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    for (var i = maxSide; i >= 1; i--) spine(i),
+                    for (var i = 0; i < before; i++) spine(i),
                     const SizedBox(width: 8),
                     book,
                     const SizedBox(width: 8),
-                    for (var i = maxSide + 1; i <= maxSide * 2; i++) spine(i),
+                    for (var i = 1; i <= after; i++) spine(before + i),
                   ],
                 ),
               ),
@@ -1156,24 +1331,27 @@ Widget _galleryBar(BuildContext context, List<MediaBarSlideItem> items) {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              Text(
-                                active.title.toUpperCase(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w900,
-                                  height: 1.02,
-                                  letterSpacing: 1.0,
-                                  color: AppColorScheme.onSurface,
-                                  shadows: [
-                                    Shadow(
-                                      blurRadius: 12,
-                                      color: AppColorScheme.scrim.withValues(
-                                        alpha: 0.7,
+                              _titleWithRelease(
+                                active,
+                                Text(
+                                  active.title.toUpperCase(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 34,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1.02,
+                                    letterSpacing: 1.0,
+                                    color: AppColorScheme.onSurface,
+                                    shadows: [
+                                      Shadow(
+                                        blurRadius: 12,
+                                        color: AppColorScheme.scrim.withValues(
+                                          alpha: 0.7,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -1193,6 +1371,13 @@ Widget _galleryBar(BuildContext context, List<MediaBarSlideItem> items) {
                                   for (final genre in active.genres.take(3))
                                     badge(genre, tinted: true),
                                 ],
+                              ),
+                              const SizedBox(height: 10),
+                              _sampleRatings(
+                                context,
+                                active,
+                                UserPreferences.mediaBarRatings,
+                                badges: false,
                               ),
                               if (active.overview != null) ...[
                                 const SizedBox(height: 14),
@@ -1334,6 +1519,11 @@ Widget _galleryCoverflow(BuildContext context, List<MediaBarSlideItem> items) {
     if (active.runtime != null) _runtimeText(active.runtime),
     if (active.officialRating != null) active.officialRating!,
   ];
+  final metaStyle = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+  );
 
   final bar = Stack(
     children: [
@@ -1422,20 +1612,43 @@ Widget _galleryCoverflow(BuildContext context, List<MediaBarSlideItem> items) {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  metaParts.join('  ·  '),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
+                // The label leads the meta line, like the real carousel.
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    if (active.newRelease case final release?) ...[
+                      MediaBarNewReleaseLine(
+                        release: release,
+                        showMessage: false,
+                        alignment: CrossAxisAlignment.center,
+                      ),
+                      Text('  ·  ', style: metaStyle),
+                    ],
+                    Flexible(
+                      child: Text(
+                        metaParts.join('  ·  '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: metaStyle,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                _sampleRatings(
+                  context,
+                  active,
+                  UserPreferences.mediaBarRatings,
+                  badges: false,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 10),
           _dots(
-            count: 5,
+            count: math.min(_barCount(context, items), 7),
             active: 18,
             inactive: 6,
             inactiveAlpha: 0.3,
@@ -1461,7 +1674,9 @@ Widget _bannerBar(BuildContext context, List<MediaBarSlideItem> items) {
   ];
 
   final banner = Padding(
-    padding: EdgeInsets.fromLTRB(16, _phone ? 24 : 0, 16, 8),
+    padding: _phone
+        ? const EdgeInsets.fromLTRB(16, 24, 16, 8)
+        : const EdgeInsets.fromLTRB(24, 0, 24, 8),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: SizedBox(
@@ -1487,20 +1702,23 @@ Widget _bannerBar(BuildContext context, List<MediaBarSlideItem> items) {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _logoOrTitle(
+                  _titleWithRelease(
                     item,
-                    width: 240,
-                    height: 56,
-                    fallbackStyle: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColorScheme.onSurface,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 10,
-                          color: AppColorScheme.scrim.withValues(alpha: 0.8),
-                        ),
-                      ],
+                    _logoOrTitle(
+                      item,
+                      width: 240,
+                      height: 56,
+                      fallbackStyle: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: AppColorScheme.onSurface,
+                        shadows: [
+                          Shadow(
+                            blurRadius: 10,
+                            color: AppColorScheme.scrim.withValues(alpha: 0.8),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -1512,6 +1730,14 @@ Widget _bannerBar(BuildContext context, List<MediaBarSlideItem> items) {
                       color: AppColorScheme.onSurface.withValues(alpha: 0.75),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  _sampleRatings(
+                    context,
+                    item,
+                    UserPreferences.mediaBarRatings,
+                    labels: false,
+                    badges: false,
+                  ),
                 ],
               ),
             ),
@@ -1519,7 +1745,7 @@ Widget _bannerBar(BuildContext context, List<MediaBarSlideItem> items) {
               top: 12,
               right: 16,
               child: _dots(
-                count: 5,
+                count: math.min(_barCount(context, items), 7),
                 active: 16,
                 inactive: 6,
                 inactiveAlpha: 0.4,
@@ -1553,9 +1779,14 @@ Widget _bannerBar(BuildContext context, List<MediaBarSlideItem> items) {
 /// Artwork first, with the logo top left and the page marks top right. The
 /// bar takes 65 percent of the screen on every platform, so the rows always
 /// show underneath it.
-Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
+Widget _ayaBar(
+  BuildContext context,
+  List<MediaBarSlideItem> items,
+  double rowPeek,
+) {
   final item = items.first;
   final size = _designSize();
+  final barHeight = rowPeek > 0 ? size.height - rowPeek : size.height * 0.65;
 
   final padding = _phone
       ? const EdgeInsets.fromLTRB(16, 60, 16, 16)
@@ -1571,7 +1802,7 @@ Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
     child: ClipRRect(
       borderRadius: AppRadius.circular(18),
       child: SizedBox(
-        height: size.height * 0.65 - padding.vertical,
+        height: barHeight - padding.vertical,
         width: double.infinity,
         child: Stack(
           fit: StackFit.expand,
@@ -1580,23 +1811,27 @@ Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
             Positioned(
               left: 44,
               top: 40,
-              child: _logoOrTitle(
-                item,
-                width: 340,
-                height: 100,
-                alignment: Alignment.topLeft,
-                fallbackStyle: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
-                  height: 1.0,
-                  color: AppColorScheme.onSurface,
-                  shadows: [
-                    Shadow(
-                      blurRadius: 20,
-                      color: AppColorScheme.scrim.withValues(alpha: 0.72),
-                    ),
-                  ],
+              // Phones show Aya's poster bare, so no banner there.
+              child: _titleWithRelease(
+                _phone ? item.withNewRelease(null) : item,
+                _logoOrTitle(
+                  item,
+                  width: 340,
+                  height: 100,
+                  alignment: Alignment.topLeft,
+                  fallbackStyle: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                    height: 1.0,
+                    color: AppColorScheme.onSurface,
+                    shadows: [
+                      Shadow(
+                        blurRadius: 20,
+                        color: AppColorScheme.scrim.withValues(alpha: 0.72),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1604,7 +1839,7 @@ Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
               top: 22,
               right: 24,
               child: _dots(
-                count: 5,
+                count: _barCount(context, items),
                 active: 16,
                 inactive: 10,
                 inactiveAlpha: 0.30,
@@ -1623,15 +1858,17 @@ Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       bar,
-      Expanded(
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topCenter,
-            maxHeight: double.infinity,
-            child: _homeRowsColumn(context, items, modern: !_phone),
+      // A peeking row is drawn over the foot of the bar instead.
+      if (rowPeek == 0)
+        Expanded(
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: double.infinity,
+              child: _homeRowsColumn(context, items, modern: !_phone),
+            ),
           ),
         ),
-      ),
     ],
   );
 }
@@ -1650,16 +1887,263 @@ Widget navbarPreview(NavbarPosition position) => _liveOrFallback(
   fallback: _fallbackNavbar(position),
 );
 
-/// The default button set: home, search, shuffle, favorites, libraries and
-/// settings, which is what the chrome shows before anyone touches a toggle.
-const _navIcons = [
-  Icons.home_rounded,
-  Icons.search_rounded,
-  Icons.shuffle_rounded,
-  Icons.favorite_rounded,
-  Icons.video_library_rounded,
-  Icons.settings_rounded,
-];
+/// Home as the settings live preview draws it: the navbar where it's set, with
+/// its buttons, labels and clock, over the rows in their set style and size.
+/// Values a settings picker is trying stand in for the saved ones.
+/// [focusCard] holds the first card in focus in Classic rows too, so Focus
+/// Color has a ring to show on.
+Widget settingsHomePreview({bool focusCard = false}) {
+  final position = GetIt.instance.isRegistered<UserPreferences>()
+      ? GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition)
+      : NavbarPosition.top;
+  return _liveOrFallback(
+    live: (context, items) {
+      final modern = previewValue(
+        context,
+        UserPreferences.homeRowsStyle,
+      ).usesModernCards;
+      // Modern rows hold the first card in focus, the way Home looks with a
+      // row in focus, so the card's grown state and its details show.
+      final focusFirst = modern || focusCard;
+      final home = switch (previewValue(
+        context,
+        UserPreferences.navbarPosition,
+      )) {
+        NavbarPosition.top => _topNavbarPreview(
+          context,
+          items,
+          modern: modern,
+          focusFirst: focusFirst,
+        ),
+        NavbarPosition.left => _leftNavbarPreview(
+          context,
+          items,
+          modern: modern,
+          focusFirst: focusFirst,
+        ),
+        NavbarPosition.bottom => _bottomNavbarPreview(
+          context,
+          items,
+          previewValue(context, UserPreferences.bottomNavbarStyle),
+          modern: modern,
+          focusFirst: focusFirst,
+        ),
+      };
+      final backdrop = settingsHomeBackdropStyle(context);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          if (backdrop != UserPreferences.homeBackdropOff)
+            HomeBackdrop(
+              url: items.first.backdropUrl,
+              blurAmount: previewValue(
+                context,
+                UserPreferences.browsingBackgroundBlurAmount,
+              ).toDouble(),
+              style: backdrop,
+            ),
+          const HomeGradientScrim(),
+          home,
+        ],
+      );
+    },
+    fallback: _fallbackNavbar(position),
+  );
+}
+
+/// The backdrop Home draws. A phone only has the switch and always fills the
+/// screen, and a style the picker is trying shows before the switch follows it.
+String settingsHomeBackdropStyle(BuildContext context) {
+  final enabled = previewValue(context, UserPreferences.homeBackdropEnabled);
+  if (_phone) {
+    return enabled
+        ? UserPreferences.homeBackdropFullScreen
+        : UserPreferences.homeBackdropOff;
+  }
+  final trying =
+      SettingsPreviewScope.maybeOf(context)
+          ?.isTrying(UserPreferences.homeBackdropStyle.key) ??
+      false;
+  return enabled || trying
+      ? previewValue(context, UserPreferences.homeBackdropStyle)
+      : UserPreferences.homeBackdropOff;
+}
+
+/// [body] as a screen under the navbar the live preview draws over Home, for a
+/// screen that keeps its own room for the bar.
+Widget settingsNavbarPreviewOver(Widget body) => _screen(
+  Builder(
+    builder: (context) {
+      final items = SetupPreviewData.items;
+      return switch (previewValue(context, UserPreferences.navbarPosition)) {
+        NavbarPosition.top => _topNavbarPreview(context, items, body: body),
+        NavbarPosition.left => _leftNavbarPreview(context, items, body: body),
+        NavbarPosition.bottom => _bottomNavbarPreview(
+          context,
+          items,
+          previewValue(context, UserPreferences.bottomNavbarStyle),
+          body: body,
+        ),
+      };
+    },
+  ),
+);
+
+typedef _IconFace = Widget Function(double size, Color color);
+
+_IconFace _iconFace(IconData icon) =>
+    (size, color) => Icon(icon, size: size, color: color);
+
+/// A panel button drops an Atlas panel.
+enum _NavRole { home, search, panel, settings, other }
+
+typedef _NavButton = ({
+  _IconFace icon,
+  String label,
+  _NavRole role,
+});
+
+bool get _seerrAvailable =>
+    GetIt.instance.isRegistered<PluginSyncService>() &&
+    GetIt.instance<PluginSyncService>().seerrAvailable;
+
+bool get _calendarAvailable =>
+    GetIt.instance.isRegistered<PluginSyncService>() &&
+    GetIt.instance<PluginSyncService>().calendarAvailable;
+
+/// The real bar waits for something saved, so it never offers a way into an
+/// empty screen.
+bool get _downloadsAvailable =>
+    DownloadsNavSlot.isSupported() && DownloadsNavSlot.hasSavedMedia();
+
+/// The user's libraries for a navbar that lists them one by one, minus the
+/// ones the real navbar leaves out. Until they've loaded, stand-ins, one per
+/// kind of title the preview has loaded.
+List<(IconData, String)> _navLibraries(
+  AppLocalizations l10n,
+  List<MediaBarSlideItem> items, {
+  required bool liveTvButton,
+  required bool kids,
+}) {
+  final loaded = SetupPreviewData.libraries.value;
+  if (loaded.isNotEmpty) {
+    return [
+      for (final library in librariesForNav(
+        loaded,
+        liveTvButton,
+        hideLiveTv: kids,
+      ))
+        (libraryIcon(library), library.name),
+    ];
+  }
+  final series = items.any((item) => item.itemType == 'Series');
+  return [
+    if (!series || items.any((item) => item.itemType == 'Movie'))
+      (Icons.movie_rounded, l10n.movies),
+    if (series) (Icons.tv_rounded, l10n.tvShows),
+  ];
+}
+
+/// The navbar's buttons in the top bar and sidebar's own order, with the
+/// icons and labels they draw. Each one waits on its switch and on the same
+/// gates the real one checks, such as the server offering the feature.
+List<_NavButton> _navButtons(
+  BuildContext context,
+  List<MediaBarSlideItem> items,
+) {
+  final l10n = AppLocalizations.of(context);
+  bool on(Preference<bool> preference) => previewValue(context, preference);
+  _NavButton icon(
+    IconData glyph,
+    String label, [
+    _NavRole role = _NavRole.other,
+  ]) => (
+    icon: _iconFace(glyph),
+    label: label,
+    role: role,
+  );
+  _NavButton asset(
+    String path,
+    String label, [
+    _NavRole role = _NavRole.other,
+  ]) => (
+    icon: (size, color) => Image.asset(
+      path,
+      width: size,
+      height: size,
+      color: color,
+      fit: BoxFit.contain,
+    ),
+    label: label,
+    role: role,
+  );
+  final kids = on(UserPreferences.kidsModeEnabled);
+  final libraries = !kids && on(UserPreferences.showLibrariesInToolbar);
+  final liveTv =
+      !kids &&
+      on(UserPreferences.showLiveTvButton) &&
+      SetupPreviewData.hasLiveTv;
+  final seerrLabel = GetIt.instance.isRegistered<SeerrPreferences>()
+      ? GetIt.instance<SeerrPreferences>().labelOrDefault(l10n.seerr)
+      : l10n.seerr;
+  return [
+    icon(Icons.home_rounded, l10n.home, _NavRole.home),
+    icon(Icons.search_rounded, l10n.search, _NavRole.search),
+    if (on(UserPreferences.showShuffleButton))
+      icon(
+        Symbols.featured_seasonal_and_gifts_rounded,
+        l10n.shufflePickSurprise,
+      ),
+    if (on(UserPreferences.showGenresButton))
+      asset('assets/icons/genres.png', l10n.genres),
+    if (on(UserPreferences.showFavoritesButton))
+      icon(Icons.favorite_rounded, l10n.favorites),
+    if (liveTv) icon(Icons.live_tv_rounded, l10n.liveTv, _NavRole.panel),
+    if (!kids &&
+        on(UserPreferences.syncPlayEnabled) &&
+        on(UserPreferences.showSyncPlayButton))
+      icon(Icons.groups_rounded, l10n.watchParties),
+    if (!kids && on(UserPreferences.showSeerrButton) && _seerrAvailable)
+      (
+        icon: (size, color) => SeerrIcon(size: size, color: color),
+        label: seerrLabel,
+        role: _NavRole.panel,
+      ),
+    if (!kids && on(UserPreferences.showCalendarButton) && _calendarAvailable)
+      icon(Icons.calendar_month_rounded, l10n.calendar),
+    if (libraries && on(UserPreferences.showLibrariesIndividually))
+      for (final (glyph, label) in _navLibraries(
+        l10n,
+        items,
+        liveTvButton: liveTv,
+        kids: kids,
+      ))
+        icon(glyph, label, _NavRole.panel)
+    else if (libraries)
+      asset('assets/icons/clapperboard.png', l10n.libraries, _NavRole.panel),
+    // The real Downloads and Messages buttons also wait for something saved
+    // or posted. The preview leaves that out so their switches show a change.
+    if (on(UserPreferences.showDownloadsButton) && _downloadsAvailable)
+      icon(Icons.download_for_offline, l10n.savedMedia),
+    if (on(UserPreferences.showFriendsButton) && FriendsNavSlot.isAvailable())
+      icon(Icons.people_alt_rounded, l10n.friends),
+    if (on(UserPreferences.showServerMessagesButton))
+      icon(Icons.info_outline_rounded, l10n.serverMessages),
+    icon(Icons.settings_rounded, l10n.settings, _NavRole.settings),
+  ];
+}
+
+/// The toolbar clock as the clock settings have it, or null when it's off.
+String? _previewClock(BuildContext context) {
+  if (previewValue(context, UserPreferences.clockBehavior) ==
+      ClockBehavior.never) {
+    return null;
+  }
+  return formatClockTime(
+    DateTime.now(),
+    use24Hour: previewValue(context, UserPreferences.use24HourClock),
+  );
+}
 
 /// The nav slot colour when the theme cycles one, the resting grey otherwise,
 /// exactly as the real buttons resolve it.
@@ -1667,37 +2151,64 @@ Color _navIconColor(int slot) =>
     AppColorScheme.navColorForSlot(slot) ??
     AppColorScheme.onSurface.withValues(alpha: 0.6);
 
-Color get _navbarSurface {
-  final prefs = GetIt.instance<UserPreferences>();
-  return OverlayColorPalette.resolveColor(
-    prefs.get(UserPreferences.navbarColor),
-  ).withValues(
-    alpha:
-        prefs.get(UserPreferences.navbarOpacity).toDouble().clamp(0.0, 100.0) /
-        100.0,
-  );
+Color _navbarSurface(BuildContext context) =>
+    OverlayColorPalette.resolveColor(
+      previewValue(context, UserPreferences.navbarColor),
+    ).withValues(
+      alpha:
+          previewValue(
+            context,
+            UserPreferences.navbarOpacity,
+          ).toDouble().clamp(0.0, 100.0) /
+          100.0,
+    );
+
+String get _userName => GetIt.instance.isRegistered<UserRepository>()
+    ? GetIt.instance<UserRepository>().currentUser?.name ?? ''
+    : '';
+
+/// The signed-in user's picture, the one the real navbar asks the server for.
+String? _userImageUrl() {
+  if (!GetIt.instance.isRegistered<UserRepository>() ||
+      !GetIt.instance.isRegistered<MediaServerClient>()) {
+    return null;
+  }
+  final user = GetIt.instance<UserRepository>().currentUser;
+  if (user == null) return null;
+  try {
+    return GetIt.instance<MediaServerClient>().imageApi.getUserImageUrl(
+      user.id,
+    );
+  } catch (_) {
+    return null;
+  }
 }
 
 Widget _navAvatar() {
-  var initial = '?';
-  if (GetIt.instance.isRegistered<UserRepository>()) {
-    final name = GetIt.instance<UserRepository>().currentUser?.name ?? '';
-    if (name.isNotEmpty) initial = name[0].toUpperCase();
-  }
-  return Container(
-    width: 40,
-    height: 40,
+  final name = _userName;
+  final fallback = Container(
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: Colors.white.withValues(alpha: 0.1),
     ),
     child: Text(
-      initial,
+      name.isEmpty ? '?' : name[0].toUpperCase(),
       style: const TextStyle(
         color: Colors.white,
         fontSize: 16,
         fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
+  return SizedBox(
+    width: 40,
+    height: 40,
+    child: ClipOval(
+      child: UserAvatarImage(
+        url: _userImageUrl(),
+        size: 40,
+        fallback: fallback,
       ),
     ),
   );
@@ -1710,6 +2221,8 @@ Widget _navbarRows(
   BuildContext context,
   List<MediaBarSlideItem> items, {
   double topInset = 12,
+  bool? modern,
+  bool focusFirst = false,
 }) {
   return Padding(
     padding: EdgeInsets.only(top: topInset),
@@ -1720,7 +2233,8 @@ Widget _navbarRows(
         child: _homeRowsColumn(
           context,
           items,
-          modern: !_phone,
+          modern: modern ?? !_phone,
+          focusFirst: focusFirst,
           rowGapOverride: 24,
         ),
       ),
@@ -1730,103 +2244,529 @@ Widget _navbarRows(
 
 /// The toolbar draws no band of its own. An avatar sits on the left, the
 /// buttons live in one translucent pill in the middle, and the clock keeps
-/// the right, all floating straight over the content.
-Widget _topNavbarPreview(BuildContext context, List<MediaBarSlideItem> items) {
+/// the right, all floating straight over the content. Tabline and Atlas lay
+/// the same buttons out their own way.
+Widget _topNavbarPreview(
+  BuildContext context,
+  List<MediaBarSlideItem> items, {
+  Widget? body,
+  bool? modern,
+  bool focusFirst = false,
+  TopNavbarStyle? style,
+}) {
   final toolbarHeight = _tv ? 95.0 : (_phone ? 60.0 : 80.0);
   final hPad = _tv ? 48.0 : (_phone ? 12.0 : 32.0);
   final vPad = _tv ? 27.0 : (_phone ? 8.0 : 10.0);
   final buttonWidth = _phone ? 40.0 : (_tv ? 44.0 : 56.0);
   final iconSize = _phone ? 22.0 : (_tv ? 24.0 : 30.0);
-  // A phone fits fewer buttons, and settings always keeps the end slot.
-  final icons = _phone
-      ? const [
-          Icons.home_rounded,
-          Icons.search_rounded,
-          Icons.shuffle_rounded,
-          Icons.settings_rounded,
-        ]
-      : _navIcons;
-  final now = DateTime.now();
-  final clock =
-      '${now.hour.toString().padLeft(2, '0')}:'
-      '${now.minute.toString().padLeft(2, '0')}';
-
-  final pill = Container(
-    decoration: BoxDecoration(
-      color: _navbarSurface,
-      borderRadius: AppRadius.circular(36),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < icons.length; i++)
-          SizedBox(
-            width: buttonWidth,
-            height: buttonWidth,
-            child: Icon(icons[i], size: iconSize, color: _navIconColor(i)),
+  final gap = _tv ? 2.0 : (_phone ? 8.0 : 12.0);
+  final buttons = _navButtons(context, items);
+  final expanded =
+      !_phone && previewValue(context, UserPreferences.navbarAlwaysExpanded);
+  final clock = _previewClock(context);
+  final clockText = clock == null
+      ? null
+      : Text(
+          clock,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColorScheme.onSurface.withValues(alpha: 0.8),
           ),
-      ],
+        );
+  final shownStyle =
+      style ??
+      previewValue<TopNavbarStyle>(context, UserPreferences.topNavbarStyle);
+
+  // The real tabs scroll once they outgrow the bar, so they clip here.
+  Widget tabs(List<Widget> children) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: gap,
+        children: children,
+      ),
     ),
   );
+  Widget iconButton(Widget icon) => SizedBox(
+    width: buttonWidth,
+    height: buttonWidth,
+    child: Center(child: icon),
+  );
 
-  return Column(
-    children: [
-      SizedBox(
-        height: toolbarHeight,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-          child: Stack(
-            alignment: Alignment.center,
+  final Widget bar;
+  switch (shownStyle) {
+    case TopNavbarStyle.classic:
+      // The real pill scrolls its buttons once they outgrow the room it's
+      // given, so the preview clips them where they'd scroll.
+      final pill = Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: _navbarSurface(context),
+          borderRadius: AppRadius.circular(36),
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Align(alignment: Alignment.centerLeft, child: _navAvatar()),
-              pill,
-              if (!_phone)
-                Align(
-                  alignment: Alignment.centerRight,
+              for (var i = 0; i < buttons.length; i++)
+                if (expanded)
+                  SizedBox(
+                    height: buttonWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          buttons[i].icon(iconSize, _navIconColor(i)),
+                          const SizedBox(width: 8),
+                          Text(
+                            buttons[i].label,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColorScheme.onSurface.withValues(
+                                alpha: 0.8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  iconButton(buttons[i].icon(iconSize, _navIconColor(i))),
+            ],
+          ),
+        ),
+      );
+      bar = Padding(
+        padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Align(alignment: Alignment.centerLeft, child: _navAvatar()),
+            // A phone's buttons can outgrow its bar, so its pill shrinks to
+            // fit.
+            if (_phone)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 48),
+                child: FittedBox(fit: BoxFit.scaleDown, child: pill),
+              )
+            else
+              // The room the real bar keeps clear of the avatar and the
+              // clock on both sides, so its pill stays centered.
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: (clock == null ? 44.0 : 96.0) + 14,
+                ),
+                child: pill,
+              ),
+            if (!_phone && clockText != null)
+              Align(alignment: Alignment.centerRight, child: clockText),
+          ],
+        ),
+      );
+    case TopNavbarStyle.tabline:
+      bar = Padding(
+        padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
+        child: Row(
+          children: [
+            Expanded(
+              child: tabs([
+                for (final button in buttons)
+                  if (button.role != _NavRole.search &&
+                      (button.role != _NavRole.settings ||
+                          PlatformDetection.isTV))
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: _phone ? 4 : 10,
+                      ),
+                      child: TablineTabLabel(
+                        label: button.label,
+                        focused: false,
+                        selected: button.role == _NavRole.home,
+                        fontSize: tablineFontSize(
+                          isMobile: _phone,
+                          isTV: PlatformDetection.isTV,
+                        ),
+                      ),
+                    ),
+              ]),
+            ),
+            const SizedBox(width: 16),
+            iconButton(
+              Icon(
+                Icons.search_rounded,
+                size: iconSize,
+                color: Colors.white.withValues(alpha: 0.85),
+              ),
+            ),
+            if (!_phone && clockText != null) ...[
+              const SizedBox(width: 18),
+              clockText,
+            ],
+            const SizedBox(width: 18),
+            _navAvatar(),
+          ],
+        ),
+      );
+    case TopNavbarStyle.atlas:
+      final surface = _navbarSurface(context);
+      final settings = buttons.indexWhere(
+        (button) => button.role == _NavRole.settings,
+      );
+      bar = DecoratedBox(
+        decoration: BoxDecoration(
+          color: atlasBarColor(surface, surface.a),
+          border: Border(
+            bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, 0),
+          child: Row(
+            children: [
+              _navAvatar(),
+              const SizedBox(width: 12),
+              Expanded(
+                child: tabs([
+                  for (var i = 0; i < buttons.length; i++)
+                    if (buttons[i].role != _NavRole.settings)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: _phone ? 12 : 16,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            buttons[i].icon(iconSize, _navIconColor(i)),
+                            const SizedBox(width: 10),
+                            Text(
+                              buttons[i].label,
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: _navIconColor(i),
+                                fontSize: _tv || _phone ? 14 : 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (buttons[i].role == _NavRole.panel) ...[
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: _navIconColor(i),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                ]),
+              ),
+              if (!_phone && clockText != null) ...[
+                const SizedBox(width: 16),
+                clockText,
+              ],
+              // Phones reach settings from the avatar.
+              if (!_phone && settings >= 0) ...[
+                const SizedBox(width: 8),
+                iconButton(
+                  buttons[settings].icon(iconSize, _navIconColor(settings)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+  }
+
+  final screen = Stack(
+    children: [
+      if (body == null)
+        Positioned.fill(
+          top: toolbarHeight,
+          child: _navbarRows(
+            context,
+            items,
+            modern: modern,
+            focusFirst: focusFirst,
+          ),
+        ),
+      if (shownStyle == TopNavbarStyle.tabline)
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: toolbarHeight * 1.9,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(gradient: kTablineScrim),
+          ),
+        ),
+      Positioned(left: 0, right: 0, top: 0, height: toolbarHeight, child: bar),
+    ],
+  );
+  if (body == null) return screen;
+  // A screen with its own top inset runs under the bar, which floats over it
+  // the way the real one does.
+  return Stack(
+    children: [
+      Positioned.fill(child: body),
+      Positioned.fill(child: screen),
+    ],
+  );
+}
+
+/// The settings that only show on the sidebar while it's open.
+final _openSidebarKeys = {
+  UserPreferences.navbarColor.key,
+  UserPreferences.navbarOpacity.key,
+  UserPreferences.clockBehavior.key,
+  UserPreferences.use24HourClock.key,
+};
+
+/// The rail as it opens under focus: its color behind the labels, the viewer
+/// at its head and the clock at its foot. No button draws focused, so the
+/// color shows.
+Widget _openSidebar(BuildContext context, List<_NavButton> buttons) {
+  const width = 264.0;
+  final backing = AppColorScheme.navFill(
+    _navbarSurface(context),
+    keepsBacking: true,
+  );
+  final clock = _previewClock(context);
+  return Positioned(
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: width + 16,
+    child: Row(
+      children: [
+        Container(
+          width: width,
+          color: backing,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 22, 14, 14),
+                child: Row(
+                  children: [
+                    _navAvatar(),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _userName,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Column(
+                      children: [
+                        for (final (i, button) in buttons.indexed)
+                          Container(
+                            height: _tv ? 40 : 44,
+                            margin: const EdgeInsets.symmetric(vertical: 1),
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: _tv ? 32 : 36,
+                                  child: button.icon(
+                                    _tv ? 24 : 28,
+                                    _navIconColor(i),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    button.label,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: _navIconColor(i),
+                                      fontSize: _tv ? 14 : 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (clock != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 16),
                   child: Text(
                     clock,
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColorScheme.onSurface.withValues(alpha: 0.8),
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
                     ),
+                  ),
+                )
+              else
+                const SizedBox(height: 16),
+            ],
+          ),
+        ),
+        Container(
+          width: 16,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [backing, backing.withValues(alpha: 0)],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The collapsed rail is a bare 72 wide gutter of icons with no backdrop, so
+/// the preview keeps it transparent too and just moves the rows over. Reel and
+/// Mosaic rest as a single button instead.
+Widget _leftNavbarPreview(
+  BuildContext context,
+  List<MediaBarSlideItem> items, {
+  Widget? body,
+  bool? modern,
+  bool focusFirst = false,
+  SidebarStyle? style,
+}) {
+  final iconSize = _tv ? 24.0 : 28.0;
+  final itemHeight = _tv ? 40.0 : 44.0;
+  final buttons = _navButtons(context, items);
+  // Home starts its rows 56 in beside the rail where a TV's top bar takes
+  // tvTopNavbarRowInset, and the rows' own inset is the top bar one.
+  final railInset = _phone ? 0.0 : 56.0 - (_tv ? tvTopNavbarRowInset : 0.0);
+  final design = _designSize();
+  final scale = navStyleScale(design, phone: _phone);
+  final Widget nav = switch (style ??
+      previewValue<SidebarStyle>(context, UserPreferences.sidebarStyle)) {
+    // A phone's sidebar rests as a menu button in the corner.
+    SidebarStyle.classic when _phone => Positioned(
+      left: 8,
+      top: 8,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.4),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          Icons.menu,
+          size: 22,
+          color: Colors.white.withValues(alpha: 0.8),
+        ),
+      ),
+    ),
+    SidebarStyle.classic when _openSidebarKeys.contains(_focusedKey(context)) =>
+      _openSidebar(context, buttons),
+    // The real rail only widens while it has focus, whatever Always Expand
+    // Navbar Labels says, and scrolls once its buttons outgrow the screen. It
+    // floats over the screen rather than pushing it aside.
+    SidebarStyle.classic => Positioned(
+      left: 0,
+      top: 0,
+      bottom: 0,
+      width: 72,
+      child: Center(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < buttons.length; i++)
+                SizedBox(
+                  height: itemHeight,
+                  child: Center(
+                    child: buttons[i].icon(iconSize, _navIconColor(i)),
                   ),
                 ),
             ],
           ),
         ),
       ),
-      Expanded(child: _navbarRows(context, items)),
-    ],
-  );
-}
-
-/// The collapsed rail is a bare 72 wide gutter of icons with no backdrop, so
-/// the preview keeps it transparent too and just moves the rows over.
-Widget _leftNavbarPreview(BuildContext context, List<MediaBarSlideItem> items) {
-  final iconSize = _tv ? 24.0 : 28.0;
-  final itemHeight = _tv ? 40.0 : 44.0;
-  return Row(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SizedBox(
-        width: 72,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < _navIcons.length; i++)
-              SizedBox(
-                height: itemHeight,
-                child: Icon(
-                  _navIcons[i],
-                  size: iconSize,
-                  color: _navIconColor(i),
-                ),
+    ),
+    // The real one sizes itself from the screen, which here is the preview's.
+    SidebarStyle.reel => Positioned.fill(
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              size: design,
+              padding: EdgeInsets.zero,
+              viewPadding: EdgeInsets.zero,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ReelNav(
+                entries: [
+                  NavEntry(
+                    id: 'home',
+                    label: AppLocalizations.of(context).home,
+                    icon: Icons.home_rounded,
+                    kind: NavEntryKind.home,
+                    current: true,
+                    onSelect: () {},
+                  ),
+                ],
+                center: 0,
+                open: false,
+                phone: _phone,
+                onOpen: () {},
+                onClose: () {},
+                onTurn: (_) {},
+                onSelect: () {},
+                openLabel: '',
               ),
-          ],
+            ),
+          ),
         ),
       ),
-      Expanded(child: _navbarRows(context, items, topInset: 24)),
+    ),
+    SidebarStyle.mosaic => Positioned(
+      left: _phone ? 8 : 20 * scale,
+      top: _phone ? 8 : 22 * scale,
+      child: mosaicMenuButton(focused: false, phone: _phone, scale: scale),
+    ),
+  };
+  return Stack(
+    children: [
+      Positioned.fill(
+        left: body == null ? railInset : 0,
+        child:
+            body ??
+            _navbarRows(
+              context,
+              items,
+              topInset: _phone ? LeftSidebar.mobileMenuExtent : 24,
+              modern: modern,
+              focusFirst: focusFirst,
+            ),
+      ),
+      nav,
     ],
   );
 }
@@ -1839,25 +2779,40 @@ Widget _leftNavbarPreview(BuildContext context, List<MediaBarSlideItem> items) {
 Widget _bottomNavbarPreview(
   BuildContext context,
   List<MediaBarSlideItem> items,
-  BottomNavbarStyle style,
-) {
+  BottomNavbarStyle style, {
+  Widget? body,
+  bool? modern,
+  bool focusFirst = false,
+}) {
   final l10n = AppLocalizations.of(context);
   final theme = BottomNavTheme.resolve(context, preview: true);
-  var name = '';
-  if (GetIt.instance.isRegistered<UserRepository>()) {
-    name = GetIt.instance<UserRepository>().currentUser?.name ?? '';
-  }
+  final name = _userName;
+  final imageUrl = _userImageUrl();
+  // The tabs come from the same switches the top bar's buttons do.
+  final gates = BottomNavTabGates(
+    kidsMode: previewValue(context, UserPreferences.kidsModeEnabled),
+    showLibraries: previewValue(context, UserPreferences.showLibrariesInToolbar),
+    showFavorites: previewValue(context, UserPreferences.showFavoritesButton),
+    showGenres: previewValue(context, UserPreferences.showGenresButton),
+    showLiveTv: previewValue(context, UserPreferences.showLiveTvButton),
+    showSeerr: previewValue(context, UserPreferences.showSeerrButton),
+    seerrAvailable: _seerrAvailable,
+    showCalendar: previewValue(context, UserPreferences.showCalendarButton),
+    calendarAvailable: _calendarAvailable,
+  );
   final views = [
     for (final item in resolveBarItems(
-      const BottomNavTabGates(),
-      '',
+      gates,
+      previewValue(context, UserPreferences.bottomNavbarTabs),
       withoutSearch: style == BottomNavbarStyle.split,
+      isAvailable: (tab) =>
+          tab != BottomNavTab.liveTv || SetupPreviewData.hasLiveTv,
     ))
       bottomNavItemView(
         item,
         l10n,
         avatar: (active, size, color) => BottomNavAvatar(
-          imageUrl: null,
+          imageUrl: imageUrl,
           name: name,
           size: BottomNavMetrics.avatarSize,
           ring: theme.onBar.withValues(alpha: 0.18),
@@ -1891,7 +2846,17 @@ Widget _bottomNavbarPreview(
 
   return Stack(
     children: [
-      Positioned.fill(child: _navbarRows(context, items, topInset: 24)),
+      Positioned.fill(
+        child:
+            body ??
+            _navbarRows(
+              context,
+              items,
+              topInset: 24,
+              modern: modern,
+              focusFirst: focusFirst,
+            ),
+      ),
       Align(
         alignment: Alignment.bottomCenter,
         child: IgnorePointer(child: ExcludeSemantics(child: bar)),
@@ -1899,6 +2864,16 @@ Widget _bottomNavbarPreview(
     ],
   );
 }
+
+Widget topNavbarStylePreview(TopNavbarStyle style) => _liveOrFallback(
+  live: (context, items) => _topNavbarPreview(context, items, style: style),
+  fallback: _fallbackNavbar(NavbarPosition.top),
+);
+
+Widget sidebarStylePreview(SidebarStyle style) => _liveOrFallback(
+  live: (context, items) => _leftNavbarPreview(context, items, style: style),
+  fallback: _fallbackNavbar(NavbarPosition.left),
+);
 
 Widget bottomNavbarStylePreview(BottomNavbarStyle style) => _liveOrFallback(
   live: (context, items) => _bottomNavbarPreview(context, items, style),
@@ -2035,22 +3010,27 @@ Widget _fallbackNavbar(NavbarPosition position) {
 // Home rows
 // ---------------------------------------------------------------------------
 
-Widget homeRowsPreview({required bool modern}) => _liveOrFallback(
-  live: (context, items) => _homeRowsScreen(
-    context,
-    items,
-    modern: modern,
-    // Modern's whole point is the focused card, so its preview holds the
-    // first card in that state with the text block it grows underneath.
-    focusFirst: modern,
-  ),
-  fallback: _fallbackHomeRows(modern: modern),
-);
+/// [carousel] picks Carousel over Modern for a modern preview. Left null it
+/// follows the Row Type setting.
+Widget homeRowsPreview({required bool modern, bool? carousel}) =>
+    _liveOrFallback(
+      live: (context, items) => _homeRowsScreen(
+        context,
+        items,
+        modern: modern,
+        carousel: carousel,
+        // Modern's whole point is the focused card, so its preview holds the
+        // first card in that state with the text block it grows underneath.
+        focusFirst: modern,
+      ),
+      fallback: _fallbackHomeRows(modern: modern),
+    );
 
 Widget _homeRowsScreen(
   BuildContext context,
   List<MediaBarSlideItem> items, {
   required bool modern,
+  bool? carousel,
   bool focusFirst = false,
   double? rowGapOverride,
 }) {
@@ -2062,6 +3042,7 @@ Widget _homeRowsScreen(
         context,
         items,
         modern: modern,
+        carousel: carousel,
         focusFirst: focusFirst,
         rowGapOverride: rowGapOverride,
       ),
@@ -2069,15 +3050,102 @@ Widget _homeRowsScreen(
   );
 }
 
+/// The sample item as a library item, for widgets that only take those.
+AggregatedItem _slideAsItem(MediaBarSlideItem item) => AggregatedItem(
+  id: item.itemId,
+  serverId: item.serverId,
+  rawData: {
+    'Name': item.title,
+    'Type': item.itemType,
+    'Overview': item.overview,
+    'ProductionYear': item.year,
+    'OfficialRating': item.officialRating,
+    'Genres': item.genres,
+    'CommunityRating': item.communityRating,
+    'CriticRating': item.criticRating,
+    if (item.runtime case final runtime?)
+      'RunTimeTicks': runtime.inMicroseconds * 10,
+  },
+);
+
+/// The colours of the 4K and HDR10 built-in labels.
+const _sampleLabels = [
+  PosterBadge(label: '4K', color: '#7C3AED'),
+  PosterBadge(label: 'HDR', color: '#CA8A04'),
+];
+
+/// Sample labels on the preview's posters, only for someone whose server gives
+/// them labels, so the preview never shows what the app never will.
+bool _showSampleLabels(BuildContext context) {
+  if (!GetIt.instance.isRegistered<PosterBadgeRepository>() ||
+      GetIt.instance<PosterBadgeRepository>().available.value != true) {
+    return false;
+  }
+  return previewValue(context, UserPreferences.showPosterLabels);
+}
+
+/// The sample rows' poster and thumb heights at the card size and UI scale
+/// being looked at, the sizes Home draws them at in every row style.
+(double, double) _sampleCardHeights(BuildContext context) {
+  final posterSize = previewValue(context, UserPreferences.posterSize);
+  final scale = _rowScale(context);
+  return (
+    modernImageHeight(posterSize, scale),
+    posterSize.landscapeHeight * scale,
+  );
+}
+
+/// How much of the media bar the first Home row covers while Peek Home Rows
+/// is on: its title and the top half of its cards, as on Home. Zero where
+/// Home doesn't peek. MakD off TV starts the rows at 65% instead, and phones
+/// only peek under MakD.
+double _rowPeekCover(BuildContext context, MediaBarStyle style) {
+  final makd = style == MediaBarStyle.makd;
+  final peeks = _phone
+      ? makd
+      : previewValue(context, UserPreferences.mediaBarRowPeek) &&
+            style.allowsRowPeek;
+  if (!peeks || previewValue(context, UserPreferences.fullScreenRows)) {
+    return 0;
+  }
+  if (!_tv && makd) return MakdMetrics(_designSize()).classicPeek;
+  final modern = previewValue(
+    context,
+    UserPreferences.homeRowsStyle,
+  ).usesModernCards;
+  final (poster, thumb) = _sampleCardHeights(context);
+  final firstRowPosters =
+      modern ||
+      _classicRowImageType(context, HomeSectionType.resume) ==
+          ImageType.poster;
+  // The title band's padding and line of text, then the cards' top padding.
+  final header = (modern ? 7.0 : 24.0) + 19.0 + 5.0;
+  return header + (firstRowPosters ? poster : thumb) / 2;
+}
+
+/// The image type a Classic sample row draws, the one picked for that row or
+/// the one every row is set to, as on Home.
+ImageType _classicRowImageType(BuildContext context, HomeSectionType section) =>
+    previewValue(context, UserPreferences.homeRowsUniversalOverride)
+    ? previewValue(context, UserPreferences.homeRowsUniversalImageType)
+    : previewValue(context, UserPreferences.homeRowImageType(section));
+
 Widget _homeRowsColumn(
   BuildContext context,
   List<MediaBarSlideItem> items, {
   required bool modern,
+  bool? carousel,
   bool focusFirst = false,
   double? rowGapOverride,
+  bool infoArea = true,
 }) {
   final l10n = AppLocalizations.of(context);
-  final scale = _rowScale;
+  final scale = _rowScale(context);
+  final isCarousel =
+      modern &&
+      (carousel ??
+          previewValue(context, UserPreferences.homeRowsStyle) ==
+              HomeRowsStyle.carousel);
 
   Widget header(String title) => Padding(
     padding: modern
@@ -2093,114 +3161,167 @@ Widget _homeRowsColumn(
     ),
   );
 
+  Widget focusRing() => Positioned(
+    top: -3.5,
+    bottom: -3.5,
+    left: -3.5,
+    right: -3.5,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius:
+            ThemeRegistry.active.borders.cardRadius + AppRadius.circular(3.5),
+        border: Border.fromBorderSide(
+          ThemeRegistry.active.borders.focusBorder.copyWith(
+            color: Color(
+              previewValue(context, UserPreferences.focusColor).colorValue,
+            ),
+            width: 3.0,
+          ),
+        ),
+      ),
+    ),
+  );
+
   Widget card(
     MediaBarSlideItem item, {
     required double height,
     required double aspect,
     String? imageUrl,
     double? progress,
+    List<PosterBadge> labels = const [],
+    bool focused = false,
   }) {
     final width = height * aspect;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: width,
-          height: height,
-          child: ClipRRect(
-            borderRadius: ThemeRegistry.active.borders.cardRadius,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _artwork(imageUrl ?? item.posterUrl),
-                if (progress != null)
-                  Positioned(
-                    left: 6,
-                    right: 6,
-                    bottom: 6,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: SizedBox(
-                        height: 6,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: (progress * 100).round(),
-                              child: ColoredBox(color: AppColorScheme.accent),
-                            ),
-                            Expanded(
-                              flex: 100 - (progress * 100).round(),
-                              child: ColoredBox(
-                                color: AppColorScheme.scrim.withValues(
-                                  alpha: 0.54,
-                                ),
-                              ),
-                            ),
-                          ],
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            SizedBox(
+              width: width,
+              height: height,
+              child: ClipRRect(
+                borderRadius: ThemeRegistry.active.borders.cardRadius,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _artwork(imageUrl ?? item.posterUrl),
+                    if (labels.isNotEmpty)
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: PosterBadgeSample(
+                          badges: labels,
+                          scale: 0.85 * scale,
                         ),
                       ),
-                    ),
-                  ),
-              ],
+                    if (progress != null)
+                      Positioned(
+                        left: 6,
+                        right: 6,
+                        bottom: 6,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(3),
+                          child: SizedBox(
+                            height: 6,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: (progress * 100).round(),
+                                  child: ColoredBox(
+                                    color: AppColorScheme.accent,
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 100 - (progress * 100).round(),
+                                  child: ColoredBox(
+                                    color: AppColorScheme.scrim.withValues(
+                                      alpha: 0.54,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
+            if (focused) focusRing(),
+          ],
         ),
-        const SizedBox(height: 6),
-        SizedBox(
-          width: width,
-          child: Text(
-            item.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: AppColorScheme.onSurface,
-              shadows: _textShadows,
+        if (!isCarousel) ...[
+          const SizedBox(height: 6),
+          SizedBox(
+            width: width,
+            child: Text(
+              item.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: AppColorScheme.onSurface,
+                shadows: _textShadows,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 2),
-        if (item.year != null)
-          Text(
-            '${item.year}',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColorScheme.onSurface.withValues(alpha: 0.6),
-              shadows: _textShadows,
+          const SizedBox(height: 2),
+          if (item.year != null)
+            Text(
+              '${item.year}',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColorScheme.onSurface.withValues(alpha: 0.6),
+                shadows: _textShadows,
+              ),
             ),
-          ),
+        ],
       ],
     );
   }
 
-  Widget cardsRow(List<Widget> cards) => Padding(
+  // The padding sits inside the scroll view and nothing clips, as on the real
+  // row, so a focused card's ring keeps the room around it.
+  Widget cardsRow(List<Widget> cards) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    physics: const NeverScrollableScrollPhysics(),
+    clipBehavior: Clip.none,
     padding: const EdgeInsets.fromLTRB(16, 5, 20, 5),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const NeverScrollableScrollPhysics(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < cards.length; i++) ...[
-            if (i > 0) const SizedBox(width: 12),
-            cards[i],
-          ],
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < cards.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          cards[i],
         ],
-      ),
+      ],
     ),
   );
 
-  final posterHeight = modern ? 240.0 * scale : 150.0 * scale;
-  final thumbHeight = 110.0 * scale;
+  final (posterHeight, thumbHeight) = _sampleCardHeights(context);
   final rowGap = rowGapOverride ?? (modern ? (_phone ? 40.0 : 60.0) : 18.0);
+  final showOverview = !previewValue(
+    context,
+    UserPreferences.hideHomeMediaDescription,
+  );
 
   // The focused modern card: same height, morphed to 16:9 on the thumb image,
   // with the focus border and the ratings and overview block it grows below,
   // spanning wider than the card the way the real extended section does.
   Widget focusedCard(MediaBarSlideItem item) {
-    final width = posterHeight * 16 / 9;
+    final grown = posterHeight * 16 / 9;
+    // A phone caps a grown card at the row's width, the way Home does.
+    final rowWidth = _designSize().width - 32;
+    final width = _phone && grown > rowWidth ? rowWidth : grown;
+    // The ratings and overview run to the end of the row as on Home, and off
+    // TV they stop at twice the card's width.
+    final room = _designSize().width - _rowLeftInset - 20;
+    final detailsWidth = _tv ? room : (width * 2).clamp(0.0, room);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -2216,165 +3337,242 @@ Widget _homeRowsColumn(
                 child: _artwork(item.backdropUrl ?? item.posterUrl),
               ),
             ),
-            Positioned(
-              top: -3.5,
-              bottom: -3.5,
-              left: -3.5,
-              right: -3.5,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius:
-                      ThemeRegistry.active.borders.cardRadius +
-                      AppRadius.circular(3.5),
-                  border: Border.fromBorderSide(
-                    ThemeRegistry.active.borders.focusBorder.copyWith(
-                      width: 3.0,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            focusRing(),
           ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          item.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: AppColorScheme.onSurface,
-            shadows: _textShadows,
-          ),
-        ),
-        const SizedBox(height: 2),
-        if (item.year != null)
+        // Carousel shows all of this in its panel instead.
+        if (!isCarousel) ...[
+          const SizedBox(height: 6),
           Text(
-            '${item.year}',
+            item.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 12,
-              color: AppColorScheme.onSurface.withValues(alpha: 0.6),
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: AppColorScheme.onSurface,
               shadows: _textShadows,
             ),
           ),
-        const SizedBox(height: 4),
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            SizedBox(width: width, height: 76),
-            Positioned(
-              left: 0,
-              top: 0,
-              width: width * 2.4,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _communityRating(item),
-                  if (item.overview != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        item.overview!,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.4,
-                          color: AppColorScheme.onSurface.withValues(
-                            alpha: 0.7,
-                          ),
-                          shadows: _textShadows,
-                        ),
-                      ),
-                    ),
-                ],
+          const SizedBox(height: 2),
+          if (item.year != null)
+            Text(
+              '${item.year}',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColorScheme.onSurface.withValues(alpha: 0.6),
+                shadows: _textShadows,
               ),
             ),
-          ],
-        ),
+          const SizedBox(height: 4),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              SizedBox(width: width, height: 76),
+              Positioned(
+                left: 0,
+                top: 0,
+                width: detailsWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _sampleRatings(
+                      context,
+                      item,
+                      UserPreferences.homeRowsRatings,
+                      personal: true,
+                      singleLine: !_phone,
+                    ),
+                    if (showOverview && item.overview != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          item.overview!,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            color: AppColorScheme.onSurface.withValues(
+                              alpha: 0.7,
+                            ),
+                            shadows: _textShadows,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
 
-  Widget row(
+  List<Widget> row(
     String title, {
-    bool thumbs = false,
+    required HomeSectionType section,
     int offset = 0,
     bool withFocus = false,
   }) {
+    final showLabels = _showSampleLabels(context);
+    final imageType = modern
+        ? ImageType.poster
+        : _classicRowImageType(context, section);
+    final wide = imageType != ImageType.poster;
     final cards = <Widget>[
       for (var i = 0; i < 8; i++)
-        if (withFocus && i == 0)
+        if (withFocus && i == 0 && modern)
           focusedCard(_itemAt(items, offset))
         else
           card(
             _itemAt(items, i + offset),
-            height: thumbs ? thumbHeight : posterHeight,
-            aspect: thumbs ? 16 / 9 : 2 / 3,
-            imageUrl: thumbs ? _itemAt(items, i + offset).backdropUrl : null,
-            progress: thumbs && i == 0 ? 0.35 : (thumbs && i == 1 ? 0.7 : null),
+            height: wide ? thumbHeight : posterHeight,
+            aspect: switch (imageType) {
+              ImageType.poster => 2 / 3,
+              ImageType.thumb => 16 / 9,
+              ImageType.banner => kBannerAspectRatio,
+            },
+            imageUrl: wide ? _itemAt(items, i + offset).backdropUrl : null,
+            progress: wide && i == 0 ? 0.35 : (wide && i == 1 ? 0.7 : null),
+            // Not every file has both, as in a real library.
+            labels: !showLabels || i % 3 == 2
+                ? const []
+                : (i % 3 == 0 ? _sampleLabels : _sampleLabels.sublist(0, 1)),
+            focused: withFocus && i == 0,
           ),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [header(title), cardsRow(cards)],
-    );
+    final desktopScale = _desktopScale(context);
+    final panelItem = _itemAt(items, offset);
+    return [
+      header(title),
+      cardsRow(cards),
+      if (isCarousel) ...[
+        SizedBox(height: carouselPanelGap(desktopScale)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
+          child: SizedBox(
+            height: carouselPanelHeight(desktopScale),
+            child: CarouselPanel(
+              item: _slideAsItem(panelItem),
+              desktopScale: desktopScale,
+              backdropUrl: panelItem.backdropUrl,
+              ratings: _sampleRatings(
+                context,
+                panelItem,
+                UserPreferences.homeRowsRatings,
+                personal: true,
+                singleLine: !_phone,
+              ),
+              showOverview: showOverview,
+            ),
+          ),
+        ),
+      ],
+    ];
   }
 
-  // Classic TV keeps the info overlay band above the rows, so its preview
-  // starts with one. Modern shows its metadata under the focused card instead.
-  final infoOverlay = !modern && _tv
+  // Classic keeps the info overlay band above the rows while Info Overlay is
+  // on, so its preview starts with one. Modern shows its metadata under the
+  // focused card instead.
+  final infoOverlay =
+      infoArea &&
+          !modern &&
+          !_phone &&
+          previewValue(context, UserPreferences.homeRowInfoOverlay)
       ? Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
           child: SizedBox(
-            height: 145,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  items.first.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: AppColorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                _metadataWrap(items.first),
-                if (items.first.overview != null) ...[
-                  const SizedBox(height: 8),
+            height: InfoArea.fixedHeight(
+              isMobile: false,
+              desktopScale: _desktopScale(context),
+            ),
+            // Right after the UI scale changes, the saved scale can be read
+            // here a frame before the text picks it up, so a column that's
+            // briefly too tall is clipped rather than overflowing.
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    items.first.overview!,
-                    maxLines: 2,
+                    items.first.title,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: AppColorScheme.onSurface,
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  _metadataWrap(items.first),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 30,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _sampleRatings(
+                        context,
+                        items.first,
+                        UserPreferences.homeRowsRatings,
+                        inlineChips: true,
+                      ),
+                    ),
+                  ),
+                  if (showOverview && items.first.overview != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      items.first.overview!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         )
       : null;
 
-  return Padding(
-    padding: EdgeInsets.only(left: _rowLeftInset - 16, top: _phone ? 8 : 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // Expanded Rows stretches every row to the bottom of the screen, so the
+  // next one starts below it and nothing peeks up.
+  final oneRowPerScreen =
+      !_phone && previewValue(context, UserPreferences.fullScreenRows);
+  // A list builds only what fits on the screen being previewed.
+  return SizedBox(
+    height: _designSize().height,
+    child: ListView(
+      padding: EdgeInsets.only(left: _rowLeftInset - 16, top: _phone ? 8 : 16),
+      physics: const NeverScrollableScrollPhysics(),
+      primary: false,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(0),
+      clipBehavior: Clip.none,
+      addRepaintBoundaries: false,
       children: [
         ?infoOverlay,
-        row(l10n.continueWatching, thumbs: !modern, withFocus: focusFirst),
-        SizedBox(height: rowGap),
-        row(l10n.recentlyAdded, offset: 3),
-        SizedBox(height: rowGap),
-        row(l10n.nextUp, thumbs: !modern, offset: 6),
+        ...row(
+          l10n.continueWatching,
+          section: HomeSectionType.resume,
+          withFocus: focusFirst,
+        ),
+        if (!oneRowPerScreen) ...[
+          SizedBox(height: rowGap),
+          ...row(
+            l10n.recentlyAdded,
+            section: HomeSectionType.latestMedia,
+            offset: 3,
+          ),
+          SizedBox(height: rowGap),
+          ...row(l10n.nextUp, section: HomeSectionType.nextUp, offset: 6),
+        ],
       ],
     ),
   );
@@ -2385,17 +3583,558 @@ Widget _homeRowsColumn(
 // ---------------------------------------------------------------------------
 
 Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
-  live: (context, items) => switch (style) {
-    DetailScreenStyle.classic => _classicDetail(context, items),
-    DetailScreenStyle.modern => _modernDetail(context, items.first),
-    DetailScreenStyle.spotlight => _spotlightDetail(context, items.first),
-    DetailScreenStyle.nouveau => _nouveauDetail(context, items),
-    DetailScreenStyle.minimalist => _minimalistDetail(context, items.first),
+  live: (context, shown) {
+    final prefs = GetIt.instance<UserPreferences>();
+    // Each sample follows the switch for its own type, as the real page does.
+    // Movies and episodes follow the older shared switch until theirs is set.
+    bool hides(String type) {
+      final own = _descriptionSwitches[type];
+      if (own == null) return false;
+      final shared =
+          (type == 'Movie' || type == 'Episode') &&
+          !prefs.containsPreference(own);
+      return previewValue(
+        context,
+        shared ? UserPreferences.hideDetailsMediaDescription : own,
+      );
+    }
+
+    final items = [
+      for (final item in _detailSamples(context, shown))
+        hides(item.itemType) ? item.withoutOverview() : item,
+    ];
+    return switch (style) {
+      DetailScreenStyle.classic => _classicDetail(context, items),
+      DetailScreenStyle.modern => _modernDetail(context, items.first),
+      DetailScreenStyle.spotlight => _spotlightDetail(context, items.first),
+      DetailScreenStyle.nouveau => _nouveauDetail(context, items),
+      DetailScreenStyle.minimalist => _minimalistDetail(context, items.first),
+      DetailScreenStyle.stage => _stageDetail(context, items.first),
+      DetailScreenStyle.premiere => _premiereDetail(context, items.first),
+      DetailScreenStyle.quickLook => _quickLookDetail(context, items),
+      DetailScreenStyle.frost => _frostDetail(context, items.first),
+      DetailScreenStyle.marquee => _marqueeDetail(context, items.first),
+    };
   },
   fallback: _fallbackDetail(style),
 );
 
-Widget _detailCircleButton(IconData icon, double diameter) => Container(
+/// The switch that hides the description on each type of title.
+final _descriptionSwitches = {
+  'Movie': UserPreferences.hideDetailsMediaDescriptionMovie,
+  'Series': UserPreferences.hideDetailsMediaDescriptionShow,
+  'Season': UserPreferences.hideDetailsMediaDescriptionSeason,
+  'Episode': UserPreferences.hideDetailsMediaDescriptionEpisode,
+  'BoxSet': UserPreferences.hideDetailsMediaDescriptionBoxSet,
+};
+
+/// [items] with the title that shows the focused setting in front: one of the
+/// type a description switch is for, or one with another name for Show
+/// Original Title. With none to pick, the first title stands in for it.
+List<MediaBarSlideItem> _detailSamples(
+  BuildContext context,
+  List<MediaBarSlideItem> items,
+) {
+  final key = _focusedKey(context);
+  final type = _descriptionSwitches.entries
+      .where((entry) => entry.value.key == key)
+      .firstOrNull
+      ?.key;
+  final renamed = key == UserPreferences.detailOriginalTitleMode.key;
+  if (type == null && !renamed) return items;
+  final at = items.indexWhere(
+    (item) => type != null
+        ? item.itemType == type && item.overview != null
+        : distinctOriginalTitle(item.title, item.originalTitle) != null,
+  );
+  if (at >= 0) return _leadingWith(items, at, items[at]);
+  return _leadingWith(
+    items,
+    0,
+    items.first.standingIn(
+      itemType: type,
+      originalTitle: renamed ? AppLocalizations.of(context).original : null,
+    ),
+  );
+}
+
+bool _showsSection(BuildContext context, DetailSection section) =>
+    !previewValue(
+      context,
+      detailSectionLayout.hiddenPreference,
+    ).split(',').contains(section.id);
+
+bool _showsLogo(BuildContext context, MediaBarSlideItem item) =>
+    item.logoUrl != null && _showsSection(context, DetailSection.logo);
+
+String _detailHeading(BuildContext context, MediaBarSlideItem item) =>
+    formatInlineTitle(
+      item.title,
+      item.originalTitle,
+      previewValue(context, UserPreferences.detailOriginalTitleMode),
+    );
+
+/// The original title on a line of its own, for the modes that give it one.
+List<Widget> _originalTitleLine(
+  BuildContext context,
+  MediaBarSlideItem item, {
+  bool hasLogo = false,
+  double fontSize = 16,
+}) {
+  final line = detailOriginalTitleSubtitle(
+    item.title,
+    item.originalTitle,
+    previewValue(context, UserPreferences.detailOriginalTitleMode),
+    hasLogo: hasLogo,
+  );
+  return [
+    if (line != null) ...[
+      const SizedBox(height: 4),
+      OriginalTitleSubtitle(text: line, fontSize: fontSize),
+    ],
+  ];
+}
+
+/// [_logoOrTitle] as the details settings have it: without the logo once its
+/// section is off, and with the original title where its setting puts it.
+Widget _detailTitle(
+  BuildContext context,
+  MediaBarSlideItem item, {
+  required double width,
+  required double height,
+  required TextStyle fallbackStyle,
+  Alignment alignment = Alignment.bottomLeft,
+}) {
+  final showLogo = _showsLogo(context, item);
+  final title = _logoOrTitle(
+    item,
+    width: width,
+    height: height,
+    alignment: alignment,
+    fallbackStyle: fallbackStyle,
+    heading: showLogo ? null : _detailHeading(context, item),
+  );
+  final line = _originalTitleLine(context, item, hasLogo: showLogo);
+  if (line.isEmpty) return title;
+  return Column(
+    crossAxisAlignment: alignment.x == 0
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [title, ...line],
+  );
+}
+
+/// The details page as the settings preview shows it: the theme's tree once
+/// the viewer took it, or else the picked style.
+Widget detailPagePreview(BuildContext context) {
+  final tree =
+      previewValue(context, UserPreferences.themeScreenLayouts) &&
+          !previewValue(context, UserPreferences.kidsModeEnabled)
+      ? detailsScreen.active
+      : null;
+  if (tree == null) {
+    return detailStylePreview(
+      previewValue(context, UserPreferences.detailScreenStyle),
+    );
+  }
+  return _liveOrFallback(
+    live: (context, items) =>
+        _treeDetail(context, _detailSamples(context, items).first, tree),
+    fallback: _fallbackDetail(DetailScreenStyle.stage),
+  );
+}
+
+/// A theme's details tree, laid out by the real page's tree view from the
+/// same sample parts Stage's preview draws.
+Widget _treeDetail(
+  BuildContext context,
+  MediaBarSlideItem item,
+  LayoutContainer tree,
+) {
+  final l10n = AppLocalizations.of(context);
+  final landscape = _detailLandscape;
+  final buttons = _detailButtons(context, auto: 3, capped: true);
+  final muted = AppColorScheme.onSurface.withValues(alpha: 0.08);
+  Widget row(String title) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        title,
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: AppColorScheme.onSurface,
+        ),
+      ),
+      const SizedBox(height: 10),
+      SizedBox(
+        height: 120,
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: AlignmentDirectional.centerStart,
+            maxWidth: double.infinity,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 8; i++)
+                  Container(
+                    width: 80,
+                    margin: const EdgeInsetsDirectional.only(end: 10),
+                    decoration: BoxDecoration(
+                      color: muted,
+                      borderRadius: AppRadius.circular(8),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
+  final blocks = <String, Widget>{
+    'backdrop': layoutPicture(_artwork(item.backdropUrl)),
+    'poster': layoutFixedWidth(
+      landscape ? 258.0 : 160.0,
+      (width) => SizedBox(
+        width: width,
+        child: AspectRatio(
+          aspectRatio: 2 / 3,
+          child: ClipRRect(
+            borderRadius: AppRadius.circular(8),
+            child: _artwork(item.posterUrl ?? item.backdropUrl),
+          ),
+        ),
+      ),
+    ),
+    'title': _detailTitle(
+      context,
+      item,
+      width: landscape ? 400 : 300,
+      height: landscape ? 110 : 72,
+      alignment: Alignment.topLeft,
+      fallbackStyle: TextStyle(
+        fontSize: landscape ? 42 : 28,
+        fontWeight: FontWeight.w700,
+        color: AppColorScheme.onSurface,
+      ),
+    ),
+    'info': Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _modernDetailMeta(context, item),
+        ..._techChips(context),
+        const SizedBox(height: 8),
+        _sampleRatings(
+          context,
+          item,
+          UserPreferences.detailsRatings,
+          personal: true,
+        ),
+      ],
+    ),
+    if (item.overview != null)
+      'overview': ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 860),
+        child: Text(
+          item.overview!,
+          maxLines: 4,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: AppColorScheme.onSurface.withValues(alpha: 0.85),
+          ),
+        ),
+      ),
+    // A narrow cell stacks Play over the circles, as the page does.
+    'actions': LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: _detailActionRow(
+          context,
+          landscape: constraints.maxWidth >= detailsNarrowActions,
+          buttons: buttons,
+          gap: 8,
+        ),
+      ),
+    ),
+    if (_showsSection(context, DetailSection.cast))
+      'cast': row(l10n.castAndCrew),
+    if (_showsSection(context, DetailSection.moreLikeThis))
+      'similar': row(l10n.moreLikeThis),
+  };
+
+  return MediaQuery(
+    data: MediaQuery.of(context).copyWith(size: _designSize()),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        if (tree.block('backdrop') == null) ...[
+          _detailBackdrop(context, _artwork(item.backdropUrl)),
+          ColoredBox(
+            color: AppColors.black.withValues(
+              alpha: 0.55 + 0.3 * _detailBackgroundAmount(context),
+            ),
+          ),
+        ],
+        ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            maxHeight: double.infinity,
+            child: Padding(
+              padding: landscape
+                  ? const EdgeInsets.fromLTRB(53, 100, 53, 0)
+                  : const EdgeInsets.fromLTRB(20, 100, 20, 0),
+              child: LayoutTreeView(
+                root: tree,
+                blocks: blocks,
+                fill: detailsFillBlocks,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Buttons a movie's details row can carry, standing in for whatever the
+/// title on screen would offer.
+const _sampleDetailButtons = [
+  DetailButton.audio,
+  DetailButton.subtitles,
+  DetailButton.trailer,
+  DetailButton.watched,
+  DetailButton.favorite,
+  DetailButton.personalRating,
+  DetailButton.playlist,
+];
+
+typedef _DetailPreviewButton = (_IconFace icon, String label);
+
+_DetailPreviewButton _ratingButton(BuildContext context, AppLocalizations l10n) {
+  final style = previewValue(context, UserPreferences.personalRatingStyle);
+  final intervals = previewValue(
+    context,
+    UserPreferences.personalRatingIntervals,
+  );
+  return (
+    (size, color) => PersonalRatingActionIcon(
+      style: style,
+      intervals: intervals,
+      rating: _samplePersonalRating,
+      likes: true,
+      size: size,
+      color: color,
+    ),
+    switch (style) {
+      PersonalRatingStyle.thumbs => l10n.like,
+      PersonalRatingStyle.stars => formatPersonalStarActionLabel(
+        _samplePersonalRating,
+        intervals,
+        '',
+      ),
+      PersonalRatingStyle.numeric => l10n.personalRatingRated,
+    },
+  );
+}
+
+/// The buttons after Play as the Detail Buttons settings have them on this
+/// kind of device, in their order, without the hidden ones, and cut to the
+/// number on screen with More holding the rest. [auto] is how many the style
+/// fits when that number is left on Auto, and with [capped] also the most it
+/// ever fits. Styles whose More is a menu fold as soon as the number is
+/// reached, the others keep a last button that would only have been swapped
+/// for More. The rating button leads while one of its own settings has focus,
+/// since most styles keep it behind More.
+List<_DetailPreviewButton> _detailButtons(
+  BuildContext context, {
+  required int auto,
+  bool menu = true,
+  bool capped = false,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final prefs = GetIt.instance<UserPreferences>();
+  final hidden = previewValue(
+    context,
+    detailButtonLayout.hiddenPreference,
+  ).split(',');
+  final shown = [
+    for (final button in detailButtonLayout.ordered(
+      _sampleDetailButtons,
+      (button) => button.id,
+      prefs,
+      order: previewValue(context, detailButtonLayout.orderPreference),
+    ))
+      if (!hidden.contains(button.id)) button,
+  ];
+  final key = _focusedKey(context);
+  if ((key == UserPreferences.personalRatingStyle.key ||
+          key == UserPreferences.personalRatingIntervals.key) &&
+      shown.remove(DetailButton.personalRating)) {
+    shown.insert(0, DetailButton.personalRating);
+  }
+  final limit = previewValue(context, UserPreferences.detailButtonsMaxVisible);
+  final wanted = switch (limit) {
+    -1 => shown.length,
+    > 0 when !menu && shown.length <= limit => shown.length,
+    > 0 => limit - 1,
+    _ => auto,
+  };
+  final visible = capped && wanted > auto ? auto : wanted;
+  return [
+    for (final button in shown.take(visible))
+      button == DetailButton.personalRating
+          ? _ratingButton(context, l10n)
+          : (_iconFace(button.icon), button.label(l10n)),
+    if (shown.length > visible) (_iconFace(Icons.more_horiz_rounded), l10n.more),
+  ];
+}
+
+/// A movie's metadata line in the order the Detail Metadata settings put it,
+/// without the entries they switch off. Status, the next episode and Seerr
+/// only show on series and requests, so a movie has none of them.
+List<(DetailMetadataItem, String)> _detailMeta(
+  BuildContext context,
+  MediaBarSlideItem item, {
+  String genreJoin = ' • ',
+}) {
+  final prefs = GetIt.instance<UserPreferences>();
+  final hidden = previewValue(
+    context,
+    detailMetadataLayout.hiddenPreference,
+  ).split(',');
+  final showFullDate = previewValue(context, UserPreferences.detailShowFullDate);
+  final locale = Localizations.maybeLocaleOf(context)?.toString();
+  String? yearText() {
+    final year = item.year;
+    if (year == null) return null;
+    if (showFullDate) {
+      return formatMediumDate(DateTime(year, 3, 15), locale: locale);
+    }
+    return year.toString();
+  }
+
+  String? textOf(DetailMetadataItem entry) => switch (entry) {
+    DetailMetadataItem.year => yearText(),
+    DetailMetadataItem.parentalRating => item.officialRating,
+    DetailMetadataItem.runtimeAndSeasons =>
+      item.runtime == null ? null : _runtimeText(item.runtime),
+    DetailMetadataItem.genres =>
+      item.genres.isEmpty ? null : item.genres.take(3).join(genreJoin),
+    _ => null,
+  };
+  return [
+    for (final entry in detailMetadataLayout.ordered(
+      DetailMetadataItem.values,
+      (entry) => entry.id,
+      prefs,
+      order: previewValue(context, detailMetadataLayout.orderPreference),
+    ))
+      if (!hidden.contains(entry.id))
+        if (textOf(entry) case final text?) (entry, text),
+  ];
+}
+
+/// The metadata line Modern and Spotlight share, with a clock on the runtime.
+Widget _modernDetailMeta(BuildContext context, MediaBarSlideItem item) {
+  final style = TextStyle(
+    fontSize: 14,
+    color: AppColorScheme.onSurface.withValues(alpha: 0.75),
+  );
+  return Wrap(
+    spacing: 8,
+    runSpacing: 6,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      for (final (i, (entry, text)) in _detailMeta(
+        context,
+        item,
+        genreJoin: ' · ',
+      ).indexed) ...[
+        if (i > 0) Text('·', style: style),
+        if (entry == DetailMetadataItem.runtimeAndSeasons)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.schedule, size: 14, color: style.color),
+              const SizedBox(width: 4),
+              Text(text, style: style),
+            ],
+          )
+        else
+          Text(text, style: style),
+      ],
+    ],
+  );
+}
+
+/// Sample stream chips under the metadata line while Technical Details is on.
+List<Widget> _techChips(BuildContext context, {double gap = 6}) {
+  if (!previewValue(context, UserPreferences.detailShowTechnicalDetails)) {
+    return const [];
+  }
+  return [
+    SizedBox(height: gap),
+    Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        for (final label in const ['4K', 'HDR', '5.1'])
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              border: Border.fromBorderSide(
+                ThemeRegistry.active.borders.chipBorder.copyWith(
+                  color: Colors.white.withValues(alpha: 0.3),
+                ),
+              ),
+              borderRadius: AppRadius.circular(4),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColorScheme.onSurface,
+              ),
+            ),
+          ),
+      ],
+    ),
+  ];
+}
+
+/// The details backdrop as its settings draw it: left out when it's switched
+/// off, and shown whole under the toolbar when a phone has Backdrop Size on Fit.
+Widget _detailBackdrop(BuildContext context, Widget art) =>
+    previewValue(context, UserPreferences.detailsBackdropEnabled)
+    ? DetailBackdropFit(
+        prefs: GetIt.instance<UserPreferences>(),
+        fits:
+            _phone &&
+            previewValue(context, UserPreferences.detailsBackdropSize) ==
+                UserPreferences.detailsBackdropFit,
+        child: art,
+      )
+    : const SizedBox.shrink();
+
+/// The details background setting from 0 to 1. Classic blurs its backdrop by
+/// it and every other style dims its backdrop by it instead.
+double _detailBackgroundAmount(BuildContext context) =>
+    previewValue(
+      context,
+      UserPreferences.detailsBackgroundBlurAmount,
+    ).clamp(0, 25) /
+    25.0;
+
+Widget _detailCircleButton(_IconFace icon, double diameter) => Container(
   width: diameter,
   height: diameter,
   decoration: BoxDecoration(
@@ -2406,7 +4145,7 @@ Widget _detailCircleButton(IconData icon, double diameter) => Container(
       width: 1.5,
     ),
   ),
-  child: Icon(icon, size: 24, color: AppColorScheme.onSurface),
+  child: Center(child: icon(24, AppColorScheme.onSurface)),
 );
 
 Widget _detailPlayPill(BuildContext context, {required bool landscape}) {
@@ -2430,13 +4169,17 @@ Widget _detailPlayPill(BuildContext context, {required bool landscape}) {
           color: AppColorScheme.onAccent,
         ),
         const SizedBox(width: 4),
-        Text(
-          l10n.play,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            height: 1.1,
-            color: AppColorScheme.onAccent,
+        Flexible(
+          child: Text(
+            l10n.play,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              height: 1.1,
+              color: AppColorScheme.onAccent,
+            ),
           ),
         ),
       ],
@@ -2444,24 +4187,61 @@ Widget _detailPlayPill(BuildContext context, {required bool landscape}) {
   );
 }
 
+/// Play beside its circle buttons in landscape, or above them in portrait,
+/// where they spread across the width unless [gap] spaces them.
+List<Widget> _detailActionRow(
+  BuildContext context, {
+  required bool landscape,
+  required List<_DetailPreviewButton> buttons,
+  double? gap,
+}) {
+  final circles = [
+    for (final (icon, _) in buttons)
+      _detailCircleButton(icon, landscape ? 52 : 48),
+  ];
+  if (landscape) {
+    return [
+      Wrap(
+        spacing: gap ?? 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [_detailPlayPill(context, landscape: true), ...circles],
+      ),
+    ];
+  }
+  return [
+    _detailPlayPill(context, landscape: false),
+    const SizedBox(height: 12),
+    if (gap == null)
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: circles)
+    else
+      Wrap(spacing: gap, runSpacing: gap, children: circles),
+  ];
+}
+
 /// The backdrop, scrims, and hero placement shared by the modern and
 /// spotlight detail previews.
-Widget _detailPreviewScaffold({
+Widget _detailPreviewScaffold(
+  BuildContext context, {
   required MediaBarSlideItem item,
   required bool landscape,
   required Widget hero,
 }) {
   final base = AppColorScheme.background;
-  const gradientScale = 0.58;
+  final amount = _detailBackgroundAmount(context);
+  final gradientScale = 0.3 + 0.7 * amount;
   return Stack(
     fit: StackFit.expand,
     children: [
       ColoredBox(color: base),
-      _artwork(
-        item.backdropUrl,
-        alignment: landscape ? Alignment.centerRight : Alignment.topCenter,
+      _detailBackdrop(
+        context,
+        _artwork(
+          item.backdropUrl,
+          alignment: landscape ? Alignment.centerRight : Alignment.topCenter,
+        ),
       ),
-      ColoredBox(color: Colors.black.withValues(alpha: 0.32)),
+      ColoredBox(color: Colors.black.withValues(alpha: 0.8 * amount)),
       if (landscape) ...[
         DecoratedBox(
           decoration: BoxDecoration(
@@ -2537,7 +4317,7 @@ Widget _detailPreviewScaffold({
 }
 
 Widget _detailActionTile(
-  IconData icon,
+  _IconFace icon,
   String label, {
   required double cell,
   required double box,
@@ -2556,7 +4336,7 @@ Widget _detailActionTile(
             color: Colors.white.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(radius),
           ),
-          child: Icon(icon, size: iconSize, color: AppColorScheme.onSurface),
+          child: Center(child: icon(iconSize, AppColorScheme.onSurface)),
         ),
         SizedBox(height: box > 50 ? 8 : 6),
         Text(
@@ -2615,7 +4395,8 @@ Widget _castPlaceholderRow({required double avatarRadius}) {
 Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
   final item = items.first;
   final l10n = AppLocalizations.of(context);
-  final desktopLayout = !_phone;
+  final desktopLayout = _detailLandscape;
+  final showPoster = _showsSection(context, DetailSection.poster);
 
   final poster = Container(
     width: desktopLayout ? 165.0 : 120.0,
@@ -2631,14 +4412,13 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
     color: Colors.white.withValues(alpha: 0.9),
     shadows: _textShadows,
   );
-  final parts = _metaParts(item);
   final meta = Wrap(
     alignment: desktopLayout ? WrapAlignment.start : WrapAlignment.center,
     crossAxisAlignment: WrapCrossAlignment.center,
     spacing: 2,
     runSpacing: 4,
     children: [
-      for (var i = 0; i < parts.length; i++) ...[
+      for (final (i, (entry, text)) in _detailMeta(context, item).indexed) ...[
         if (i > 0)
           Text(
             ' • ',
@@ -2646,17 +4426,17 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
               color: Colors.white.withValues(alpha: 0.5),
             ),
           ),
-        if (item.officialRating != null && parts[i] == item.officialRating)
+        if (entry == DetailMetadataItem.parentalRating)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Text(parts[i], style: metaStyle.copyWith(fontSize: 11)),
+            child: Text(text, style: metaStyle.copyWith(fontSize: 11)),
           )
         else
-          Text(parts[i], style: metaStyle),
+          Text(text, style: metaStyle),
       ],
     ],
   );
@@ -2676,7 +4456,8 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
           ),
         );
 
-  final titleBlock = _logoOrTitle(
+  final titleBlock = _detailTitle(
+    context,
     item,
     width: desktopLayout ? 350 : 240,
     height: desktopLayout ? 80 : 56,
@@ -2699,12 +4480,8 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
     runSpacing: desktopLayout ? 12 : 10,
     children: [
       for (final (icon, label) in [
-        (Icons.play_arrow_rounded, l10n.play),
-        (Icons.shuffle_rounded, l10n.shuffle),
-        (Icons.subtitles_outlined, l10n.subtitles),
-        (Icons.check_rounded, l10n.watched),
-        (Icons.favorite_border_rounded, l10n.favorite),
-        (Icons.more_horiz_rounded, l10n.more),
+        (_iconFace(Icons.play_arrow_rounded), l10n.play),
+        ..._detailButtons(context, auto: 4, menu: false),
       ])
         _detailActionTile(
           icon,
@@ -2726,28 +4503,105 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
       titleBlock,
       const SizedBox(height: 12),
       meta,
+      ..._techChips(context),
       const SizedBox(height: 8),
-      _communityRating(item),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+      ),
       const SizedBox(height: 8),
       overview,
     ],
   );
 
+  final rowTitleStyle = TextStyle(
+    fontSize: desktopLayout ? 20 : 17,
+    fontWeight: FontWeight.bold,
+    color: Colors.white,
+    shadows: _textShadows,
+  );
+  final similarRow = SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    physics: const NeverScrollableScrollPhysics(),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 1; i < 8; i++)
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: desktopLayout ? 150 : 120,
+                  child: AspectRatio(
+                    aspectRatio: 2 / 3,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: _artwork(
+                        _itemAt(items, i).posterUrl,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: desktopLayout ? 150 : 120,
+                  child: Text(
+                    _itemAt(items, i).title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      shadows: _textShadows,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+
+  final blur = previewValue(
+    context,
+    UserPreferences.detailsBackgroundBlurAmount,
+  ).toDouble();
+  final sigma = blur > 0 ? GlassSettings.decorativeSigma(blur) : 0.0;
+
   return Stack(
     fit: StackFit.expand,
     children: [
       if (item.backdropUrl != null)
-        ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: _artwork(item.backdropUrl),
+        _detailBackdrop(
+          context,
+          sigma > 0
+              ? ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(
+                    sigmaX: sigma,
+                    sigmaY: sigma,
+                  ),
+                  child: _artwork(item.backdropUrl),
+                )
+              : _artwork(item.backdropUrl),
         ),
-      const DecoratedBox(
+      DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xCC000000), Color(0x66000000), Color(0xCC000000)],
-            stops: [0.0, 0.3, 1.0],
+            colors: [
+              AppColorScheme.scrim.withAlpha(0xCC),
+              AppColorScheme.scrim.withAlpha(0x66),
+              AppColorScheme.scrim.withAlpha(0xCC),
+            ],
+            stops: const [0.0, 0.3, 1.0],
           ),
         ),
       ),
@@ -2766,14 +4620,18 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(child: infoColumn),
-                          const SizedBox(width: 32),
-                          poster,
+                          if (showPoster) ...[
+                            const SizedBox(width: 32),
+                            poster,
+                          ],
                         ],
                       )
                     : Column(
                         children: [
-                          poster,
-                          const SizedBox(height: 16),
+                          if (showPoster) ...[
+                            poster,
+                            const SizedBox(height: 16),
+                          ],
                           infoColumn,
                         ],
                       ),
@@ -2787,74 +4645,19 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.cast,
-                      style: TextStyle(
-                        fontSize: desktopLayout ? 20 : 17,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: _textShadows,
+                    if (_showsSection(context, DetailSection.cast)) ...[
+                      Text(l10n.castMembers, style: rowTitleStyle),
+                      const SizedBox(height: 12),
+                      _castPlaceholderRow(
+                        avatarRadius: desktopLayout ? 45 : 35,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    _castPlaceholderRow(avatarRadius: desktopLayout ? 45 : 35),
-                    const SizedBox(height: 32),
-                    Text(
-                      l10n.moreLikeThis,
-                      style: TextStyle(
-                        fontSize: desktopLayout ? 20 : 17,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: _textShadows,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 1; i < 8; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    width: desktopLayout ? 150 : 120,
-                                    child: AspectRatio(
-                                      aspectRatio: 2 / 3,
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: _artwork(
-                                          _itemAt(items, i).posterUrl,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  SizedBox(
-                                    width: desktopLayout ? 150 : 120,
-                                    child: Text(
-                                      _itemAt(items, i).title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                        shadows: _textShadows,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                      const SizedBox(height: 32),
+                    ],
+                    if (_showsSection(context, DetailSection.moreLikeThis)) ...[
+                      Text(l10n.moreLikeThis, style: rowTitleStyle),
+                      const SizedBox(height: 12),
+                      similarRow,
+                    ],
                   ],
                 ),
               ),
@@ -2868,43 +4671,13 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
 
 Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
   final l10n = AppLocalizations.of(context);
-  final landscape = !_phone;
-
-  final metaStyle = TextStyle(
-    fontSize: 14,
-    color: AppColorScheme.onSurface.withValues(alpha: 0.75),
+  final landscape = _detailLandscape;
+  // Collapsed tabs open with none picked and nothing under them.
+  final expandedTabs = previewValue(
+    context,
+    UserPreferences.detailExpandedTabs,
   );
-  final metaChildren = <Widget>[
-    if (item.year != null) Text('${item.year}', style: metaStyle),
-    if (item.officialRating != null)
-      Text(item.officialRating!, style: metaStyle),
-    if (item.runtime != null)
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.schedule,
-            size: 14,
-            color: AppColorScheme.onSurface.withValues(alpha: 0.75),
-          ),
-          const SizedBox(width: 4),
-          Text(_runtimeText(item.runtime), style: metaStyle),
-        ],
-      ),
-    if (item.genres.isNotEmpty)
-      Text(item.genres.take(3).join(' · '), style: metaStyle),
-  ];
-  final meta = Wrap(
-    spacing: 8,
-    runSpacing: 6,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      for (var i = 0; i < metaChildren.length; i++) ...[
-        if (i > 0) Text('·', style: metaStyle),
-        metaChildren[i],
-      ],
-    ],
-  );
+  final showCast = _showsSection(context, DetailSection.cast);
 
   Widget pillTab(String label, {bool selected = false}) => Container(
     height: 38,
@@ -2938,23 +4711,26 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          pillTab(l10n.cast, selected: true),
-          pillTab(l10n.studios),
-          pillTab(l10n.chapters),
-          pillTab(l10n.details),
-          if (landscape) pillTab(l10n.moreLikeThis),
+          for (final (i, label) in [
+            if (showCast) l10n.castMembers,
+            if (_showsSection(context, DetailSection.studios)) l10n.studios,
+            if (_showsSection(context, DetailSection.chapters)) l10n.chapters,
+            l10n.details,
+            if (landscape && _showsSection(context, DetailSection.moreLikeThis))
+              l10n.moreLikeThis,
+          ].indexed)
+            pillTab(label, selected: expandedTabs && i == 0),
         ],
       ),
     ),
   );
 
-  final playPill = _detailPlayPill(context, landscape: landscape);
-
   final hero = Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 300 : 260,
         height: landscape ? 75 : 64,
@@ -2965,9 +4741,15 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
         ),
       ),
       const SizedBox(height: 10),
-      meta,
+      _modernDetailMeta(context, item),
+      ..._techChips(context),
       const SizedBox(height: 6),
-      _communityRating(item),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+      ),
       if (item.overview != null) ...[
         const SizedBox(height: 8),
         ConstrainedBox(
@@ -2985,75 +4767,77 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
         ),
       ],
       const SizedBox(height: 24),
-      if (landscape)
-        Row(
-          children: [
-            playPill,
-            const SizedBox(width: 8),
-            _detailCircleButton(Icons.favorite_border_rounded, 52),
-            const SizedBox(width: 8),
-            _detailCircleButton(Icons.check_rounded, 52),
-            const SizedBox(width: 8),
-            _detailCircleButton(Icons.more_horiz_rounded, 52),
-          ],
-        )
-      else ...[
-        playPill,
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _detailCircleButton(Icons.favorite_border_rounded, 48),
-            _detailCircleButton(Icons.check_rounded, 48),
-            _detailCircleButton(Icons.subtitles_outlined, 48),
-            _detailCircleButton(Icons.more_horiz_rounded, 48),
-          ],
-        ),
-      ],
+      ..._detailActionRow(
+        context,
+        landscape: landscape,
+        buttons: _detailButtons(context, auto: landscape ? 2 : 3, menu: false),
+      ),
       SizedBox(height: landscape ? 16 : 24),
       tabBar,
-      SizedBox(height: landscape ? 8 : 12),
-      _castPlaceholderRow(avatarRadius: landscape ? 45 : 35),
+      if (expandedTabs && showCast) ...[
+        SizedBox(height: landscape ? 8 : 12),
+        _castPlaceholderRow(avatarRadius: landscape ? 45 : 35),
+      ],
     ],
   );
 
-  return _detailPreviewScaffold(item: item, landscape: landscape, hero: hero);
+  return _detailPreviewScaffold(
+    context,
+    item: item,
+    landscape: landscape,
+    hero: hero,
+  );
 }
 
 /// An all-caps genre line above an oversized title, then a section rail
 /// stacked under the actions where Modern puts tabs and Spotlight puts
 /// summary cards. Takes the whole list so the rail has real artwork.
 
-/// Artwork, the title, one play button and the episodes. The preview leaves
-/// out everything the real screen does, which is the point of it.
+/// Artwork, the title, Play with the few buttons beside it, and the episodes.
+/// The preview leaves out everything the real screen does, which is the point
+/// of it.
 Widget _minimalistDetail(BuildContext context, MediaBarSlideItem item) {
-  final landscape = !_phone;
+  final landscape = _detailLandscape;
   final cardWidth = landscape ? 96.0 : 74.0;
 
   return Stack(
     fit: StackFit.expand,
     children: [
-      _artwork(item.backdropUrl),
-      ColoredBox(color: AppColors.black.withValues(alpha: 0.55)),
+      _detailBackdrop(context, _artwork(item.backdropUrl)),
+      ColoredBox(
+        color: AppColors.black.withValues(
+          alpha: 0.35 + 0.5 * _detailBackgroundAmount(context),
+        ),
+      ),
       Padding(
         padding: EdgeInsets.fromLTRB(landscape ? 22 : 14, 0, 14, landscape ? 18 : 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Text(
-              item.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+            _detailTitle(
+              context,
+              item,
+              width: landscape ? 220 : 180,
+              height: landscape ? 52 : 44,
+              fallbackStyle: TextStyle(
                 fontSize: landscape ? 26 : 20,
+                height: 1.05,
                 fontWeight: FontWeight.w700,
                 color: AppColorScheme.onSurface,
               ),
             ),
+            const SizedBox(height: 8),
+            _sampleRatings(
+              context,
+              item,
+              UserPreferences.detailsRatings,
+              personal: true,
+            ),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
                 Container(
                   width: landscape ? 84 : 70,
@@ -3063,13 +4847,22 @@ Widget _minimalistDetail(BuildContext context, MediaBarSlideItem item) {
                     borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-                for (var i = 0; i < 2; i++)
+                for (final (icon, _) in _detailButtons(
+                  context,
+                  auto: landscape ? 4 : 3,
+                ))
                   Container(
                     width: landscape ? 30 : 26,
                     height: landscape ? 30 : 26,
                     decoration: BoxDecoration(
                       color: AppColorScheme.onSurface.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: icon(
+                        landscape ? 16 : 14,
+                        AppColorScheme.onSurface,
+                      ),
                     ),
                   ),
               ],
@@ -3096,10 +4889,1229 @@ Widget _minimalistDetail(BuildContext context, MediaBarSlideItem item) {
   );
 }
 
+/// The poster on the left with play and the circles under it and the title,
+/// ratings and tracks beside it, or the same parts stacked under a centered
+/// poster on a phone.
+Widget _stageDetail(BuildContext context, MediaBarSlideItem item) {
+  final l10n = AppLocalizations.of(context);
+  final landscape = _detailLandscape;
+  final posterWidth = landscape ? 258.0 : 160.0;
+  final buttons = _detailButtons(context, auto: 3, capped: true);
+
+  final poster = SizedBox(
+    width: posterWidth,
+    child: AspectRatio(
+      aspectRatio: 2 / 3,
+      child: ClipRRect(
+        borderRadius: AppRadius.circular(8),
+        child: _artwork(item.posterUrl ?? item.backdropUrl),
+      ),
+    ),
+  );
+  final tracks = Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final label in [l10n.audio, l10n.subtitles])
+        Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: AppColorScheme.onSurface.withValues(alpha: 0.22),
+            ),
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColorScheme.onSurface.withValues(alpha: 0.75),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+  final text = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _detailTitle(
+        context,
+        item,
+        width: landscape ? 400 : 300,
+        height: landscape ? 110 : 72,
+        alignment: landscape ? Alignment.topLeft : Alignment.bottomLeft,
+        fallbackStyle: TextStyle(
+          fontSize: landscape ? 42 : 28,
+          fontWeight: FontWeight.w700,
+          color: AppColorScheme.onSurface,
+        ),
+      ),
+      const SizedBox(height: 10),
+      _modernDetailMeta(context, item),
+      ..._techChips(context),
+      const SizedBox(height: 8),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+      ),
+      if (item.overview != null) ...[
+        const SizedBox(height: 10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: Text(
+            item.overview!,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.45,
+              color: AppColorScheme.onSurface.withValues(alpha: 0.85),
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(height: 16),
+      tracks,
+    ],
+  );
+
+  final page = landscape
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: posterWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  poster,
+                  const SizedBox(height: 18),
+                  _detailPlayPill(context, landscape: true),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (icon, _) in buttons)
+                        _detailCircleButton(icon, 52),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 44),
+            Expanded(child: text),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(child: poster),
+            const SizedBox(height: 20),
+            text,
+            const SizedBox(height: 20),
+            ..._detailActionRow(context, landscape: false, buttons: buttons),
+          ],
+        );
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      _detailBackdrop(context, _artwork(item.backdropUrl)),
+      ColoredBox(
+        color: AppColors.black.withValues(
+          alpha: 0.55 + 0.3 * _detailBackgroundAmount(context),
+        ),
+      ),
+      ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          maxHeight: double.infinity,
+          child: Padding(
+            padding: landscape
+                ? const EdgeInsets.fromLTRB(53, 100, 53, 0)
+                : const EdgeInsets.fromLTRB(20, 100, 20, 0),
+            child: page,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// The title centered over a backdrop that fills the preview with play and
+/// the circles under it, then the ratings where the page's sections start
+/// and on a TV a hint that the page runs on.
+Widget _premiereDetail(BuildContext context, MediaBarSlideItem item) {
+  final landscape = _detailLandscape;
+  final base = AppColorScheme.background;
+  final meta = [for (final (_, text) in _detailMeta(context, item)) text].join(' • ');
+  final buttons = _detailButtons(context, auto: 4);
+  final titleStyle = TextStyle(
+    fontSize: landscape ? 56 : 32,
+    fontWeight: FontWeight.w700,
+    letterSpacing: landscape ? 4 : 2,
+    color: AppColorScheme.onSurface,
+  );
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: base),
+      _detailBackdrop(
+        context,
+        _artwork(item.backdropUrl, alignment: Alignment.topCenter),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [
+              base,
+              base.withValues(
+                alpha: 0.6 + 0.3 * _detailBackgroundAmount(context),
+              ),
+              base.withValues(alpha: 0),
+            ],
+            stops: const [0.05, 0.5, 0.85],
+          ),
+        ),
+      ),
+      Padding(
+        padding: landscape
+            ? const EdgeInsets.fromLTRB(100, 0, 100, 16)
+            : const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (_showsLogo(context, item))
+              _detailTitle(
+                context,
+                item,
+                width: landscape ? 580 : 320,
+                height: landscape ? 150 : 90,
+                alignment: Alignment.bottomCenter,
+                fallbackStyle: titleStyle,
+              )
+            else ...[
+              Text(
+                _detailHeading(context, item).toUpperCase(),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle,
+              ),
+              ..._originalTitleLine(context, item),
+            ],
+            if (meta.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                meta,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorScheme.onSurface,
+                ),
+              ),
+            ],
+            ..._techChips(context),
+            if (item.overview != null) ...[
+              const SizedBox(height: 10),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 840),
+                child: Text(
+                  item.overview!,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: AppColorScheme.onSurface.withValues(alpha: 0.82),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 22),
+            if (landscape)
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _detailPlayPill(context, landscape: true),
+                  for (final (icon, _) in buttons)
+                    _detailCircleButton(icon, 52),
+                ],
+              )
+            else
+              ..._detailActionRow(context, landscape: false, buttons: buttons),
+            const SizedBox(height: 22),
+            _sampleRatings(
+              context,
+              item,
+              UserPreferences.detailsRatings,
+              personal: true,
+              singleLine: true,
+            ),
+            if (_tv) ...[
+              const SizedBox(height: 10),
+              Icon(
+                Icons.keyboard_arrow_down,
+                size: 32,
+                color: AppColorScheme.onSurface.withValues(alpha: 0.65),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// The art blurred behind a glass window that holds it sharp, with the
+/// toolbar over its foot and the tab bar under it, laid out on the same stage
+/// as the real page. A phone gets the glass sheet over the art with the
+/// buttons in a capsule.
+Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
+  final phone = !_detailLandscape;
+  final l10n = AppLocalizations.of(context);
+  final buttons = _detailButtons(context, auto: 4, capped: true);
+  final showCast =
+      _showsSection(context, DetailSection.cast) ||
+      _showsSection(context, DetailSection.crew);
+  final showSimilar = _showsSection(context, DetailSection.moreLikeThis);
+  final meta = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [_modernDetailMeta(context, item), ..._techChips(context)],
+  );
+  const glass = Color(0xE6303036);
+  const muted = Color(0x99EBEBF5);
+
+  Widget playPill({required bool phone}) => Container(
+    height: phone ? 48 : 60,
+    constraints: BoxConstraints(minWidth: phone ? 140 : 200),
+    padding: EdgeInsets.symmetric(horizontal: phone ? 20 : 28),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.86),
+      borderRadius: BorderRadius.circular(phone ? 24 : 30),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.play_arrow, size: 22, color: Colors.black),
+        const SizedBox(width: 8),
+        Text(
+          l10n.play,
+          style: TextStyle(
+            fontSize: phone ? 17 : 19,
+            fontWeight: FontWeight.w600,
+            color: Colors.black,
+          ),
+        ),
+      ],
+    ),
+  );
+  final circles = [
+    for (final (icon, _) in buttons)
+      SizedBox.square(
+        dimension: phone ? 46 : 60,
+        child: Center(child: icon(phone ? 22 : 25, Colors.white)),
+      ),
+  ];
+  final ratings = _sampleRatings(
+    context,
+    item,
+    UserPreferences.detailsRatings,
+    personal: true,
+    columns: true,
+    columnTextScale: phone ? 1 : 1.3,
+  );
+  final showArt = previewValue(context, UserPreferences.detailsBackdropEnabled);
+  final environment = [
+    if (showArt)
+      ImageFiltered(
+        imageFilter: ui.ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+        child: _artwork(item.backdropUrl),
+      ),
+    ColoredBox(color: AppColors.black.withValues(alpha: 0.55)),
+  ];
+
+  if (phone) {
+    final height = _designSize().height;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ...environment,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: height * 0.62,
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.white, Colors.white, Colors.transparent],
+              stops: [0, 0.62, 1],
+            ).createShader(rect),
+            child: showArt
+                ? _artwork(item.backdropUrl, alignment: Alignment.topCenter)
+                : const SizedBox.shrink(),
+          ),
+        ),
+        Positioned(
+          top: height * 0.42,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            decoration: const BoxDecoration(
+              color: Color(0xE61E1E22),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(38)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(child: _bar(36, 5, const Color(0x52FFFFFF))),
+                const SizedBox(height: 14),
+                Text(
+                  _detailHeading(context, item),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    height: 1.13,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                ..._originalTitleLine(context, item),
+                const SizedBox(height: 6),
+                meta,
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: const Color(0x14FFFFFF),
+                    borderRadius: BorderRadius.circular(19),
+                  ),
+                  child: Row(
+                    spacing: 2,
+                    children: [
+                      for (final (index, label) in [
+                        l10n.overview,
+                        if (showCast) l10n.castMembers,
+                        if (showSimilar) l10n.similar,
+                        l10n.details,
+                      ].indexed)
+                        Expanded(
+                          child: Container(
+                            height: 32,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: index == 0
+                                  ? const Color(0x33FFFFFF)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: index == 0 ? Colors.white : muted,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: const BoxDecoration(
+                    border: Border.symmetric(
+                      horizontal: BorderSide(
+                        color: Color(0x29FFFFFF),
+                        width: 0.5,
+                      ),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: ratings,
+                  ),
+                ),
+                if (item.overview != null) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    item.overview!,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      height: 1.38,
+                      color: Color(0xE0FFFFFF),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 12,
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: const Color(0xE63A3A40),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(width: double.infinity, child: playPill(phone: true)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: circles,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  final tabs = [
+    (Icons.smart_display_outlined, l10n.overview),
+    if (showCast) (Icons.people_outline, l10n.castAndCrew),
+    if (showSimilar) (Icons.grid_view, l10n.moreLikeThis),
+    (Icons.info_outline, l10n.details),
+  ];
+  final window = ClipRRect(
+    borderRadius: AppRadius.circular(44),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0x5C1C1C20)),
+        if (showArt) _artwork(item.backdropUrl),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [Color(0xF20C0C0E), Color(0xBD0C0C0E), Color(0x000C0C0E)],
+              stops: [0, 0.5, 0.8],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(56, 0, 56, 50),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                _detailHeading(context, item),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 64,
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -1.6,
+                  color: Colors.white,
+                ),
+              ),
+              ..._originalTitleLine(context, item, fontSize: 18),
+              const SizedBox(height: 12),
+              meta,
+              const SizedBox(height: 14),
+              Container(
+                height: 100,
+                decoration: const BoxDecoration(
+                  border: Border.symmetric(
+                    horizontal: BorderSide(color: Color(0x24FFFFFF)),
+                  ),
+                ),
+                child: ratings,
+              ),
+              if (item.overview != null) ...[
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: 744,
+                  child: Text(
+                    item.overview!,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      height: 1.44,
+                      color: Color(0xE6FFFFFF),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      ...environment,
+      LayoutBuilder(
+        builder: (context, constraints) => FittedBox(
+          child: SizedBox.fromSize(
+            size: frostStageSize(constraints),
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  top: 12,
+                  bottom: 146,
+                  child: window,
+                ),
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  bottom: 106,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: glass,
+                        borderRadius: BorderRadius.circular(38),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          playPill(phone: false),
+                          const SizedBox(width: 6),
+                          ...circles,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  bottom: 36,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: glass,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 4,
+                        children: [
+                          for (final (index, (icon, label)) in tabs.indexed)
+                            Container(
+                              height: 48,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                              ),
+                              decoration: BoxDecoration(
+                                color: index == 0
+                                    ? const Color(0x29FFFFFF)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(icon, size: 22, color: Colors.white),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    label,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// The Marquee page as it ships, at the preview's size: a movie's tabs with
+/// the first one ringed in bulbs, NOW SHOWING over the logo (not on the
+/// phone), the info line, ratings, the synopsis, the ticket with its stub
+/// and square icon tiles, the file's line, and a row of chapters. A phone
+/// centers the hero under a window onto the art.
+Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
+  final l10n = AppLocalizations.of(context);
+  final landscape = _detailLandscape;
+  final base = AppColorScheme.background;
+  final onSurface = MarqueeTheme.text;
+  final align = landscape
+      ? CrossAxisAlignment.start
+      : CrossAxisAlignment.center;
+  final meta = [for (final (_, text) in _detailMeta(context, item)) text];
+  final buttons = _detailButtons(context, auto: landscape ? 5 : 3);
+  final stub = item.runtime == null ? null : _runtimeText(item.runtime);
+  // The page's own sizes: desktop's on a wide preview, the phone's else.
+  final stripHeight = landscape ? 52.0 : 48.0;
+  final cell = landscape ? 52.0 : 48.0;
+  final ticketWidth = landscape ? 300.0 : 192.0;
+  final radius = MarqueeTheme.radius(stripHeight * 0.3);
+  // As wide as the strip: the ticket and five icons.
+  final heroWidth = ticketWidth + 5 * (cell + 8);
+
+  // A movie's tabs: the cast sits on its first tab.
+  final tabs = DecoratedBox(
+    decoration: BoxDecoration(
+      color: MarqueeTheme.tabBar,
+      borderRadius: MarqueeTheme.circular(20),
+      border: Border.all(color: MarqueeTheme.barBorder),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, label) in [
+          l10n.movie,
+          if (_showsSection(context, DetailSection.extras)) l10n.extras,
+          if (_showsSection(context, DetailSection.moreLikeThis)) l10n.similar,
+          l10n.details,
+        ].indexed)
+          Stack(
+            children: [
+              Container(
+                height: 40,
+                constraints: BoxConstraints(minWidth: landscape ? 104 : 80),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: i == 0
+                    ? BoxDecoration(
+                        color: MarqueeTheme.pillFocusFill,
+                        borderRadius: MarqueeTheme.circular(20),
+                      )
+                    : null,
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                      color: i == 0 ? onSurface : MarqueeTheme.muted,
+                    ),
+                  ),
+                ),
+              ),
+              if (i == 0)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: MarqueeBulbs(
+                      chasing: false,
+                      radius: MarqueeTheme.radius(20),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+      ],
+    ),
+  );
+
+  final ink = MarqueeTheme.onTicketFocused;
+  final ticket = Container(
+    width: ticketWidth,
+    height: stripHeight,
+    decoration: BoxDecoration(
+      color: MarqueeTheme.ticketFocused,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              Icon(Icons.play_arrow_rounded, size: 23, color: ink),
+              Flexible(
+                child: Text(
+                  l10n.play,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (stub != null) ...[
+          // The dotted tear line between the ticket and its stub.
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 3,
+            children: [
+              for (var i = 0; i < 6; i++)
+                Container(
+                  width: 3,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: ink,
+                    shape: MarqueeTheme.pixel
+                        ? BoxShape.rectangle
+                        : BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              stub,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: ink,
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  final strip = Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 8,
+    children: [
+      ticket,
+      for (final (icon, _) in buttons)
+        Container(
+          width: cell,
+          height: stripHeight,
+          decoration: BoxDecoration(
+            color: MarqueeTheme.bar,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: MarqueeTheme.barBorder),
+          ),
+          child: Center(child: icon(22, onSurface)),
+        ),
+    ],
+  );
+  // What Play plays: languages, resolution and size, as grey bars here.
+  final mediaLine = Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 10,
+    children: [
+      _bar(36, 8, _weak),
+      _bar(36, 8, _weak),
+      _bar(44, 8, _weak),
+      _bar(48, 8, _weak),
+    ],
+  );
+
+  // The row runs off the right edge, as it scrolls on the real page.
+  final cards = Row(
+    spacing: 20,
+    children: [
+      for (var i = 0; i < 5; i++)
+        Container(
+          width: landscape ? 280 : 200,
+          height: landscape ? 158 : 112,
+          decoration: BoxDecoration(
+            color: _posterFill,
+            borderRadius: AppRadius.circular(8),
+          ),
+        ),
+    ],
+  );
+  final rowTitle = Text(
+    l10n.chapters,
+    style: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: onSurface,
+    ),
+  );
+
+  // A phone preview is narrower than a phone: its one line of tabs and its
+  // strip shrink to fit rather than spill.
+  Widget fit(Widget child) => landscape
+      ? child
+      : FittedBox(fit: BoxFit.scaleDown, child: child);
+
+  final hero = Column(
+    crossAxisAlignment: align,
+    children: [
+      fit(tabs),
+      // The phone leaves a window onto the art under its tabs, and has no
+      // NOW SHOWING.
+      if (landscape) ...[
+        const SizedBox(height: 26),
+        Text(
+          l10n.marqueeNowShowing.toUpperCase(),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 2,
+            color: MarqueeTheme.faint,
+          ),
+        ),
+        const SizedBox(height: 8),
+      ] else
+        SizedBox(height: _designSize().height * 0.2),
+      _detailTitle(
+        context,
+        item,
+        width: landscape ? 440 : 240,
+        height: landscape ? 124 : 64,
+        alignment: landscape ? Alignment.bottomLeft : Alignment.bottomCenter,
+        fallbackStyle: TextStyle(
+          fontSize: landscape ? 44 : 24,
+          fontWeight: FontWeight.w700,
+          color: onSurface,
+        ),
+      ),
+      if (meta.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(
+          meta.join(' · '),
+          maxLines: landscape ? 1 : 2,
+          textAlign: landscape ? TextAlign.start : TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: MarqueeTheme.muted,
+          ),
+        ),
+      ],
+      const SizedBox(height: 8),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+        singleLine: true,
+      ),
+      if (item.overview != null) ...[
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: landscape ? heroWidth : 560),
+          child: Text(
+            item.overview!,
+            maxLines: 3,
+            textAlign: TextAlign.justify,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.45,
+              color: MarqueeTheme.muted,
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(height: 18),
+      if (landscape)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 20,
+          children: [strip, mediaLine],
+        )
+      else ...[
+        fit(strip),
+        const SizedBox(height: 12),
+        mediaLine,
+      ],
+      const SizedBox(height: 26),
+      if (_showsSection(context, DetailSection.chapters))
+        if (landscape) ...[
+          rowTitle,
+          const SizedBox(height: 14),
+          cards,
+        ] else ...[
+          Align(alignment: Alignment.centerLeft, child: rowTitle),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 112,
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                maxWidth: double.infinity,
+                child: cards,
+              ),
+            ),
+          ),
+        ],
+    ],
+  );
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: base),
+      _detailBackdrop(
+        context,
+        _artwork(
+          item.backdropUrl,
+          alignment: landscape ? Alignment.centerRight : Alignment.topCenter,
+        ),
+      ),
+      ColoredBox(
+        color: AppColors.black.withValues(
+          alpha: 0.45 + 0.35 * _detailBackgroundAmount(context),
+        ),
+      ),
+      ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          maxHeight: double.infinity,
+          maxWidth: double.infinity,
+          child: Padding(
+            padding: landscape
+                ? EdgeInsets.fromLTRB(64, _tv ? 80 : 72, 0, 0)
+                : const EdgeInsets.fromLTRB(16, 100, 16, 0),
+            child: landscape
+                ? hero
+                : SizedBox(width: _designSize().width - 32, child: hero),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// The drawer down the right over a dimmed row of titles, or the sheet up
+/// from the foot of a phone, with the backdrop, the title, its ratings, play
+/// and the circles, and Open full page at its foot.
+Widget _quickLookDetail(BuildContext context, List<MediaBarSlideItem> items) {
+  final l10n = AppLocalizations.of(context);
+  final landscape = _detailLandscape;
+  final item = items.first;
+  final meta = [for (final (_, text) in _detailMeta(context, item)) text].join(' · ');
+  final buttons = _detailButtons(context, auto: 4, capped: true);
+  final surface = Color.alphaBlend(
+    AppColorScheme.onSurface.withValues(alpha: 0.03),
+    AppColorScheme.background,
+  );
+  final inset = landscape ? 28.0 : 20.0;
+  final showArt = previewValue(context, UserPreferences.detailsBackdropEnabled);
+
+  final panel = ColoredBox(
+    color: surface,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (landscape && !showArt)
+          const SizedBox(height: 64)
+        else if (landscape)
+          SizedBox(
+            height: 230,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _artwork(item.backdropUrl, alignment: Alignment.topCenter),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [surface.withValues(alpha: 0), surface],
+                      stops: const [0.4, 1],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 14),
+            child: Center(
+              child: _bar(
+                36,
+                5,
+                AppColorScheme.onSurface.withValues(alpha: 0.3),
+              ),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: inset),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _detailHeading(context, item),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: landscape ? 30 : 26,
+                  height: 1.15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorScheme.onSurface,
+                ),
+              ),
+              ..._originalTitleLine(context, item),
+              if (meta.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColorScheme.onSurface,
+                  ),
+                ),
+              ],
+              ..._techChips(context),
+              const SizedBox(height: 8),
+              _sampleRatings(
+                context,
+                item,
+                UserPreferences.detailsRatings,
+                personal: true,
+                labels: false,
+              ),
+              const SizedBox(height: 16),
+              ..._detailActionRow(
+                context,
+                landscape: landscape,
+                buttons: buttons,
+              ),
+              if (item.overview != null) ...[
+                const SizedBox(height: 14),
+                Text(
+                  item.overview!,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: AppColorScheme.onSurface.withValues(alpha: 0.82),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const Spacer(),
+        Container(
+          height: 50,
+          margin: EdgeInsets.fromLTRB(inset, 8, inset, 24),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(
+              color: AppColorScheme.onSurface.withValues(alpha: 0.25),
+            ),
+          ),
+          child: Text(
+            l10n.quickLookOpenFullPage,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColorScheme.onSurface,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: AppColorScheme.background),
+      Padding(
+        padding: const EdgeInsets.all(40),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Row(
+            spacing: 14,
+            children: [
+              for (final shown in items.take(landscape ? 5 : 2))
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 2 / 3,
+                    child: ClipRRect(
+                      borderRadius: AppRadius.circular(10),
+                      child: _artwork(shown.posterUrl ?? shown.backdropUrl),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      ColoredBox(color: AppColors.black.withValues(alpha: 0.62)),
+      Align(
+        alignment: landscape ? Alignment.centerRight : Alignment.bottomCenter,
+        child: FractionallySizedBox(
+          widthFactor: landscape ? 0.5 : 1,
+          heightFactor: landscape ? 1 : 0.8,
+          child: ClipRRect(
+            borderRadius: landscape
+                ? BorderRadius.zero
+                : const BorderRadius.vertical(top: Radius.circular(28)),
+            child: panel,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
   final l10n = AppLocalizations.of(context);
   final item = items.first;
-  final landscape = !_phone;
+  final landscape = _detailLandscape;
 
   final metaStyle = TextStyle(
     fontSize: 14,
@@ -3107,11 +6119,14 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
   );
 
   // Genres sit in the eyebrow above the title, so they are left out here
-  // rather than repeated.
+  // rather than repeated, and hiding them hides the eyebrow.
+  final detailMeta = _detailMeta(context, item);
+  final showGenres = detailMeta.any(
+    (part) => part.$1 == DetailMetadataItem.genres,
+  );
   final metaParts = [
-    if (item.year != null) '${item.year}',
-    if (item.officialRating != null) item.officialRating!,
-    if (item.runtime != null) _runtimeText(item.runtime),
+    for (final (entry, text) in detailMeta)
+      if (entry != DetailMetadataItem.genres) text,
   ];
 
   final meta = Wrap(
@@ -3170,7 +6185,7 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (item.genres.isNotEmpty) ...[
+      if (showGenres) ...[
         Text(
           item.genres.take(3).join('   •   ').toUpperCase(),
           maxLines: 1,
@@ -3185,7 +6200,8 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
         ),
         const SizedBox(height: 8),
       ],
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 320 : 270,
         height: landscape ? 82 : 70,
@@ -3197,8 +6213,14 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
       ),
       const SizedBox(height: 14),
       meta,
+      ..._techChips(context),
       const SizedBox(height: 6),
-      _communityRating(item),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+      ),
       if (item.overview != null) ...[
         const SizedBox(height: 10),
         ConstrainedBox(
@@ -3216,64 +6238,32 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
         ),
       ],
       SizedBox(height: landscape ? 28 : 22),
-      // The portrait pill takes the full width, so it can't share a Row.
-      if (landscape)
-        Row(
-          children: [
-            _detailPlayPill(context, landscape: true),
-            const SizedBox(width: 14),
-            _detailCircleButton(Icons.favorite_border_rounded, 52),
-            const SizedBox(width: 14),
-            _detailCircleButton(Icons.more_horiz_rounded, 52),
-          ],
-        )
-      else ...[
-        _detailPlayPill(context, landscape: false),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            _detailCircleButton(Icons.favorite_border_rounded, 48),
-            const SizedBox(width: 12),
-            _detailCircleButton(Icons.more_horiz_rounded, 48),
-          ],
-        ),
+      ..._detailActionRow(
+        context,
+        landscape: landscape,
+        buttons: _detailButtons(context, auto: 2),
+        gap: landscape ? 14 : 12,
+      ),
+      if (_showsSection(context, DetailSection.moreLikeThis)) ...[
+        SizedBox(height: landscape ? 34 : 26),
+        rail,
       ],
-      SizedBox(height: landscape ? 34 : 26),
-      rail,
     ],
   );
 
-  return _detailPreviewScaffold(item: item, landscape: landscape, hero: hero);
+  return _detailPreviewScaffold(
+    context,
+    item: item,
+    landscape: landscape,
+    hero: hero,
+  );
 }
 
 Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
   final l10n = AppLocalizations.of(context);
-  final landscape = !_phone;
-
-  final metaStyle = TextStyle(
-    fontSize: 14,
-    color: AppColorScheme.onSurface.withValues(alpha: 0.75),
-  );
-  final metaChildren = <Widget>[
-    if (item.year != null) Text('${item.year}', style: metaStyle),
-    if (item.officialRating != null)
-      Text(item.officialRating!, style: metaStyle),
-    if (item.genres.isNotEmpty)
-      Text(item.genres.take(2).join(' · '), style: metaStyle),
-  ];
-  final meta = Wrap(
-    spacing: 8,
-    runSpacing: 6,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      for (var i = 0; i < metaChildren.length; i++) ...[
-        if (i > 0) Text('·', style: metaStyle),
-        metaChildren[i],
-      ],
-    ],
-  );
-
-  final playPill = _detailPlayPill(context, landscape: landscape);
+  final landscape = _detailLandscape;
+  bool anyShown(List<DetailSection> sections) =>
+      sections.any((section) => _showsSection(context, section));
 
   Widget summaryCard(IconData icon, String label) => Expanded(
     child: Container(
@@ -3336,7 +6326,8 @@ Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 300 : 260,
         height: landscape ? 75 : 64,
@@ -3347,9 +6338,15 @@ Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
         ),
       ),
       const SizedBox(height: 10),
-      meta,
+      _modernDetailMeta(context, item),
+      ..._techChips(context, gap: 8),
       const SizedBox(height: 6),
-      _communityRating(item),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+      ),
       if (item.overview != null) ...[
         const SizedBox(height: 8),
         ConstrainedBox(
@@ -3367,53 +6364,42 @@ Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
         ),
       ],
       const SizedBox(height: 24),
-      if (landscape)
-        Row(
-          children: [
-            playPill,
-            const SizedBox(width: 8),
-            _detailCircleButton(Icons.movie_outlined, 52),
-            const SizedBox(width: 8),
-            _detailCircleButton(Icons.subtitles_outlined, 52),
-            const SizedBox(width: 8),
-            _detailCircleButton(Icons.graphic_eq_rounded, 52),
-            const SizedBox(width: 8),
-            _detailCircleButton(Icons.more_horiz_rounded, 52),
-          ],
-        )
-      else ...[
-        playPill,
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _detailCircleButton(Icons.movie_outlined, 48),
-            _detailCircleButton(Icons.subtitles_outlined, 48),
-            _detailCircleButton(Icons.graphic_eq_rounded, 48),
-            _detailCircleButton(Icons.more_horiz_rounded, 48),
-          ],
-        ),
-      ],
+      ..._detailActionRow(
+        context,
+        landscape: landscape,
+        buttons: _detailButtons(context, auto: landscape ? 4 : 3),
+      ),
       SizedBox(height: landscape ? 20 : 24),
       Row(
+        spacing: 10,
         children: [
-          summaryCard(Icons.people_outline, l10n.spotlightCastCrewStudios),
-          const SizedBox(width: 10),
-          summaryCard(
-            Icons.video_library_outlined,
-            l10n.spotlightChaptersExtras,
-          ),
-          const SizedBox(width: 10),
-          summaryCard(
-            Icons.auto_awesome_outlined,
-            l10n.spotlightSimilarRecommendations,
-          ),
+          if (anyShown([
+            DetailSection.cast,
+            DetailSection.crew,
+            DetailSection.studios,
+          ]))
+            summaryCard(Icons.people_outline, l10n.spotlightCastCrewStudios),
+          if (anyShown([DetailSection.chapters, DetailSection.extras]))
+            summaryCard(
+              Icons.video_library_outlined,
+              l10n.spotlightChaptersExtras,
+            ),
+          if (anyShown([DetailSection.moreLikeThis]))
+            summaryCard(
+              Icons.auto_awesome_outlined,
+              l10n.spotlightSimilarRecommendations,
+            ),
         ],
       ),
     ],
   );
 
-  return _detailPreviewScaffold(item: item, landscape: landscape, hero: hero);
+  return _detailPreviewScaffold(
+    context,
+    item: item,
+    landscape: landscape,
+    hero: hero,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -3461,8 +6447,8 @@ Widget _backdrop() => DecoratedBox(
   child: const SizedBox.expand(),
 );
 
-Widget _fallbackMediaBar(String mode) => switch (mode) {
-  UserPreferences.mediaBarModeMoonfin => Stack(
+Widget _fallbackMediaBar(MediaBarStyle style) => switch (style) {
+  MediaBarStyle.moonfin => Stack(
     fit: StackFit.expand,
     children: [
       _backdrop(),
@@ -3477,42 +6463,42 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ),
     ],
   ),
-  UserPreferences.mediaBarModeMakd => Stack(
+  MediaBarStyle.makd => Stack(
     fit: StackFit.expand,
     children: [
       _backdrop(),
-      Center(
-        child: FractionallySizedBox(
-          widthFactor: 0.56,
-          heightFactor: 0.62,
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColorScheme.onSurface.withValues(alpha: 0.1),
-              borderRadius: AppRadius.circular(6),
-              border: Border.all(
-                color: AppColorScheme.onSurface.withValues(alpha: 0.16),
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.start,
+      Align(
+        alignment: const Alignment(-0.84, 0.2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 3,
+          children: [
+            _bar(40, 8, _strong),
+            _bar(30, 3, _weak),
+            _bar(24, 3, _weak),
+            Row(
+              mainAxisSize: MainAxisSize.min,
               spacing: 3,
-              children: [_bar(34, 4, _strong), _bar(20, 4, _weak)],
+              children: [
+                _bar(6, 6, _weak),
+                _bar(14, 6, _strong),
+                _bar(6, 6, _weak),
+              ],
             ),
-          ),
+          ],
         ),
       ),
     ],
   ),
-  UserPreferences.mediaBarModeBookshelf => Center(
+  MediaBarStyle.bookshelf => Center(
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 6,
       children: [for (var i = 0; i < 5; i++) _posterCard(18)],
     ),
   ),
-  UserPreferences.mediaBarModeGallery => Center(
+  MediaBarStyle.gallery => Center(
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -3526,7 +6512,7 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ],
     ),
   ),
-  UserPreferences.mediaBarModeAya => Padding(
+  MediaBarStyle.aya => Padding(
     padding: const EdgeInsets.all(6),
     child: Stack(
       fit: StackFit.expand,
@@ -3554,7 +6540,7 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ],
     ),
   ),
-  UserPreferences.mediaBarModeBanner => Stack(
+  MediaBarStyle.banner => Stack(
     fit: StackFit.expand,
     children: [
       _backdrop(),
@@ -3575,7 +6561,7 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ),
     ],
   ),
-  _ => Padding(
+  MediaBarStyle.off => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 8),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -3622,6 +6608,150 @@ Widget _fallbackHomeRows({required bool modern}) => Padding(
 );
 
 Widget _fallbackDetail(DetailScreenStyle style) {
+  if (style == DetailScreenStyle.frost) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _backdrop(),
+        ColoredBox(color: AppColors.black.withValues(alpha: 0.45)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 26),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColorScheme.surface.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 5,
+                children: [_bar(56, 8, _strong), _bar(40, 5, _weak)],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 17,
+          child: Center(child: _bar(60, 12, _weak)),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 4,
+          child: Center(child: _bar(80, 8, _weak)),
+        ),
+      ],
+    );
+  }
+
+  if (style == DetailScreenStyle.quickLook) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _backdrop(),
+        ColoredBox(color: AppColors.black.withValues(alpha: 0.62)),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FractionallySizedBox(
+            widthFactor: 0.5,
+            heightFactor: 1,
+            child: ColoredBox(
+              color: AppColorScheme.surface,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 5,
+                  children: [
+                    const Spacer(),
+                    _bar(48, 8, _strong),
+                    _bar(36, 5, _weak),
+                    Row(
+                      spacing: 4,
+                      children: [
+                        _bar(22, 8, _strong),
+                        _bar(8, 8, _weak),
+                        _bar(8, 8, _weak),
+                      ],
+                    ),
+                    const Spacer(flex: 2),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  if (style == DetailScreenStyle.premiere) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _backdrop(),
+        Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: 5,
+            children: [
+              _bar(60, 9, _strong),
+              _bar(44, 5, _weak),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 4,
+                children: [
+                  _bar(26, 8, _strong),
+                  _bar(8, 8, _weak),
+                  _bar(8, 8, _weak),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  if (style == DetailScreenStyle.stage) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _backdrop(),
+        Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Column(
+                spacing: 5,
+                children: [_posterCard(30), _bar(30, 8, _strong)],
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 5,
+                  children: [
+                    _bar(52, 9, _strong),
+                    _bar(40, 5, _weak),
+                    _bar(64, 5, _weak),
+                    _bar(58, 5, _weak),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   if (style == DetailScreenStyle.minimalist) {
     return Stack(
       fit: StackFit.expand,

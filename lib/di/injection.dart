@@ -143,8 +143,12 @@ Future<String> _resolveDeviceName() async {
 
     if (PlatformDetection.isLinux) {
       final info = await deviceInfo.linuxInfo;
+      final host = await PlatformDetection.hostOsRelease();
       return _fallbackIfEmpty(
-        _joinNonEmpty([info.name, info.prettyName], ' '),
+        _joinNonEmpty([
+          host?['NAME'] ?? info.name,
+          host?['PRETTY_NAME'] ?? info.prettyName,
+        ], ' '),
         'Linux Device',
       );
     }
@@ -491,6 +495,7 @@ Future<void> configureDependencies() async {
   registerServerModule();
   registerAuthModule();
   await getIt<AuthenticationStore>().init();
+  await _migrateHomeRows();
   registerPlaybackModule();
   registerAppModule();
   // Waits on the native player, so it goes after the modules a boot-time
@@ -511,6 +516,16 @@ Future<void> configureDependencies() async {
       getIt<MediaServerClientFactory>(),
     ),
   );
+}
+
+/// Moves every account stored on the device over to per-row Home settings,
+/// not only the one signed in, so switching accounts changes nobody's Home.
+Future<void> _migrateHomeRows() {
+  final auth = getIt<AuthenticationStore>();
+  return getIt<UserPreferences>().migrateHomeRows([
+    for (final server in auth.getServers())
+      for (final user in auth.getUsers(server.id)) '${server.id}_${user.id}',
+  ]);
 }
 
 String? migrateIosPath(String? storedPath, String currentDocsPath) {

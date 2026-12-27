@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/connectivity_service.dart';
 import 'package:server_core/server_core.dart';
+import 'package:server_emby/server_emby.dart';
+import 'package:server_silo/server_silo.dart';
 
 class _MockConnectivity extends Mock implements Connectivity {}
 
@@ -21,8 +24,14 @@ void main() {
   var probes = 0;
   var answer = HttpStatus.ok;
 
+  // How long the server takes to answer. Null never answers, like a link that
+  // reports up but routes nowhere.
+  Duration? answerDelay = Duration.zero;
+
   // A ping body labelled json. Empty means no body, as in every other case.
   var pingBody = '';
+
+  var paths = <String>[];
 
   setUp(() async {
     // The test binding answers every request with a 400, and the probe has to
@@ -32,10 +41,16 @@ void main() {
     failuresLeft = 0;
     probes = 0;
     answer = HttpStatus.ok;
+    answerDelay = Duration.zero;
     pingBody = '';
+    paths = [];
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       probes++;
+      paths.add(request.uri.path);
+      final delay = answerDelay;
+      if (delay == null) return;
+      if (delay > Duration.zero) await Future<void>.delayed(delay);
       request.response.statusCode = failuresLeft > 0
           ? HttpStatus.serviceUnavailable
           : answer;
@@ -47,11 +62,13 @@ void main() {
       await request.response.close();
     });
 
+    // The probe asks the client's own ping. Emby's is the one that meets a
+    // 401 from a remote server and a plain text body.
+    final baseUrl = 'http://${server.address.address}:${server.port}';
     final client = _MockMediaServerClient();
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
-    when(
-      () => client.baseUrl,
-    ).thenReturn('http://${server.address.address}:${server.port}');
+    when(() => client.systemApi)
+        .thenReturn(EmbySystemApi(Dio(BaseOptions(baseUrl: baseUrl))));
     GetIt.instance.registerSingleton<MediaServerClient>(client);
 
     connectivity = _MockConnectivity();
@@ -74,6 +91,111 @@ void main() {
       retryBase: const Duration(milliseconds: 50),
     );
   }
+
+  // Startup would otherwise wait out both pings before the downloads catalog.
+  test('a server that never answers counts as down once the budget runs out',
+      () async {
+    answerDelay = null;
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    final watch = Stopwatch()..start();
+    await service.recheckNow(budget: const Duration(milliseconds: 200));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    expect(service.canReachServer, isFalse);
+
+    // Let the probe that is still waiting fail before the service goes away.
+    await server.close(force: true);
+    await service.recheckNow();
+    expect(service.canReachServer, isFalse);
+  });
+
+  // The budget only decides for now: a slow server that does answer is back
+  // as soon as its answer lands, not cut off on every retry.
+  test('a slow server that answers after the budget is reachable again',
+      () async {
+    answerDelay = const Duration(milliseconds: 500);
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    await service.recheckNow(budget: const Duration(milliseconds: 100));
+    expect(service.canReachServer, isFalse);
+
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    expect(service.canReachServer, isTrue);
+    expect(probes, 1);
+  });
+
+  // The probe the server client's arrival starts has usually just answered,
+  // and asking again behind the session's first requests could run past the
+  // budget on a server that is fine.
+  test('startup trusts an answer from a moment ago', () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    await service.recheckNow();
+    expect(probes, 1);
+
+    await service.recheckNow(budget: const Duration(milliseconds: 100));
+    expect(probes, 1);
+    expect(service.canReachServer, isTrue);
+  });
+
+  // An account switch hands over a server nobody has asked yet, and startup
+  // opens before that server's probe is back.
+  void registerDeadServer() {
+    final dead = _MockMediaServerClient();
+    when(() => dead.serverType).thenReturn(ServerType.jellyfin);
+    when(() => dead.systemApi).thenReturn(
+      EmbySystemApi(Dio(BaseOptions(baseUrl: 'http://127.0.0.1:1'))),
+    );
+    GetIt.instance
+      ..unregister<MediaServerClient>()
+      ..registerSingleton<MediaServerClient>(dead);
+  }
+
+  test('startup asks again after a switch to another server', () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    await service.onServerClientReady('a');
+    expect(service.canReachServer, isTrue);
+
+    registerDeadServer();
+    unawaited(service.onServerClientReady('b'));
+    await service.recheckNow(budget: const Duration(seconds: 1));
+    expect(service.canReachServer, isFalse);
+  });
+
+  test('a late answer from the last server doesn\'t stand in for the next',
+      () async {
+    answerDelay = const Duration(milliseconds: 300);
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    final first = service.onServerClientReady('a');
+    registerDeadServer();
+    unawaited(service.onServerClientReady('b'));
+    await first;
+    await service.recheckNow(budget: const Duration(seconds: 1));
+    expect(service.canReachServer, isFalse);
+  });
+
+  // Startup's token check pinging into the void is the same verdict, and
+  // taking it keeps the session's next requests off the dead link.
+  test('an unanswered ping marks the server down until a retry answers',
+      () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    service.reportServerUnanswered();
+    expect(service.canReachServer, isFalse);
+    expect(probes, 0);
+
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(service.canReachServer, isTrue);
+    expect(probes, 1);
+  });
 
   // Nothing else re-asks while the verdict stands, so a lost probe has to be
   // retried on its own.
@@ -159,7 +281,34 @@ void main() {
     }
   });
 
-  test('leaves the server alone while the device itself is offline', () async {
+  test('asks the server type its own route', () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    await service.recheckNow();
+    expect(paths, ['/System/Ping']);
+
+    // Silo has no /System/Ping, so its public identity read stands in.
+    final silo = SiloMediaServerClient(
+      baseUrl: 'http://${server.address.address}:${server.port}',
+      deviceInfo: const DeviceInfo(
+        id: 'device',
+        name: 'Test Mac',
+        appName: 'Moonfin',
+        appVersion: '1.0.0',
+      ),
+    );
+    GetIt.instance
+      ..unregister<MediaServerClient>()
+      ..registerSingleton<MediaServerClient>(silo);
+    paths.clear();
+
+    await service.recheckNow();
+    expect(paths, ['/api/v2/system/identity']);
+    expect(service.canReachServer, isTrue);
+  });
+
+  test('stays offline without retrying when nothing answers', () async {
     failuresLeft = 99;
     final service = serviceOnline(online: false);
     addTearDown(service.dispose);
@@ -168,6 +317,44 @@ void main() {
     expect(service.canReachServer, isFalse);
 
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    expect(probes, 0);
+    expect(probes, 2);
+  });
+
+  test('reaches a server that answers with no network reported', () async {
+    final service = serviceOnline(online: false);
+    addTearDown(service.dispose);
+
+    await service.recheckNow();
+    expect(service.canReachServer, isTrue);
+    expect(probes, 1);
+  });
+
+  test('losing only the internet keeps a LAN server reachable', () async {
+    final events = StreamController<List<ConnectivityResult>>();
+    addTearDown(events.close);
+    when(() => connectivity.onConnectivityChanged)
+        .thenAnswer((_) => events.stream);
+    final service = serviceOnline(online: true)..initialize();
+    addTearDown(service.dispose);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    events.add([ConnectivityResult.none]);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(service.canReachServer, isTrue);
+    expect(probes, 2);
+  });
+
+  // The launch check runs before sign-in registers a client to ping.
+  test('sign-in finds the server with no network reported', () async {
+    final client = GetIt.instance<MediaServerClient>();
+    await GetIt.instance.unregister<MediaServerClient>();
+    final service = serviceOnline(online: false);
+    addTearDown(service.dispose);
+    await service.recheckNow();
+    expect(service.canReachServer, isFalse);
+
+    GetIt.instance.registerSingleton<MediaServerClient>(client);
+    await service.onServerClientReady('server');
+    expect(service.canReachServer, isTrue);
   });
 }

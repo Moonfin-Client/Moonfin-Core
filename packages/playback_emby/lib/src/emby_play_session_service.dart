@@ -4,6 +4,11 @@ import 'package:server_core/server_core.dart';
 class EmbyPlaySessionService implements PlayerService {
   final MediaServerClient _client;
 
+  /// The live stream id each session's start reported. Emby releases a
+  /// reported stream once its session goes quiet, which covers a killed app
+  /// and a stop that never arrived.
+  final _reportedLiveStreamIds = Expando<String>();
+
   EmbyPlaySessionService(this._client);
 
   @override
@@ -14,10 +19,16 @@ class EmbyPlaySessionService implements PlayerService {
     int? audioStreamIndex,
     int? subtitleStreamIndex,
   }) async {
+    // A direct-played live stream is closed as soon as it starts.
+    if (resolution.playMethod != StreamPlayMethod.directPlay &&
+        (resolution.liveStreamId?.isNotEmpty ?? false)) {
+      _reportedLiveStreamIds[resolution] = resolution.liveStreamId;
+    }
     final report = PlaybackStartReport(
       itemId: MediaStreamResolver.extractItemId(mediaItem),
       mediaSourceId: resolution.mediaSourceId,
       playSessionId: resolution.playSessionId,
+      liveStreamId: _reportedLiveStreamIds[resolution],
       playMethod: _toPlayMethod(resolution.playMethod),
       positionTicks: positionTicks,
       audioStreamIndex: audioStreamIndex,
@@ -41,6 +52,7 @@ class EmbyPlaySessionService implements PlayerService {
       itemId: MediaStreamResolver.extractItemId(mediaItem),
       mediaSourceId: resolution.mediaSourceId,
       playSessionId: resolution.playSessionId,
+      liveStreamId: _reportedLiveStreamIds[resolution],
       positionTicks: position.inMicroseconds * 10,
       isPaused: isPaused,
       audioStreamIndex: audioStreamIndex,
@@ -58,10 +70,12 @@ class EmbyPlaySessionService implements PlayerService {
     Duration position, {
     bool releaseLiveStream = true,
   }) async {
+    final reportedLiveStreamId = _reportedLiveStreamIds[resolution];
     final report = PlaybackStopReport(
       itemId: MediaStreamResolver.extractItemId(mediaItem),
       mediaSourceId: resolution.mediaSourceId,
       playSessionId: resolution.playSessionId,
+      liveStreamId: releaseLiveStream ? reportedLiveStreamId : null,
       positionTicks: position.inMicroseconds * 10,
     );
     Object? reportError;
@@ -75,8 +89,13 @@ class EmbyPlaySessionService implements PlayerService {
       reportStackTrace = stackTrace;
     }
 
+    // A Close on top of a stop that named the stream counts out another viewer
+    // of the channel.
     final liveStreamId = resolution.liveStreamId;
-    if (releaseLiveStream && liveStreamId != null && liveStreamId.isNotEmpty) {
+    if (releaseLiveStream &&
+        reportedLiveStreamId == null &&
+        liveStreamId != null &&
+        liveStreamId.isNotEmpty) {
       try {
         await _client.playbackApi.closeLiveStream(liveStreamId);
       } catch (_) {}

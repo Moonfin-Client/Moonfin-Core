@@ -25,6 +25,9 @@ class _EditableStringPreferenceTile extends StatefulWidget {
 class _EditableStringPreferenceTileState
     extends State<_EditableStringPreferenceTile> {
   late final PreferenceBinding<String> _binding;
+  // Kept for the tile's life, since a closing dialog still draws its field
+  // after showDialog returns.
+  final _controller = TextEditingController();
 
   @override
   void initState() {
@@ -37,6 +40,7 @@ class _EditableStringPreferenceTileState
 
   @override
   void dispose() {
+    _controller.dispose();
     _binding.dispose();
     super.dispose();
   }
@@ -62,7 +66,7 @@ class _EditableStringPreferenceTileState
 
   Future<void> _showEditor(BuildContext context, String current) async {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: current);
+    final controller = _controller..text = current;
     final next = await showFocusRestoringDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog.adaptive(
@@ -70,10 +74,23 @@ class _EditableStringPreferenceTileState
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: controller,
-              autofocus: true,
-              decoration: InputDecoration(hintText: widget.hintText),
+            // A one-line field spends Down on its caret, so a TV remote
+            // could never reach the buttons below it.
+            Shortcuts(
+              shortcuts: PlatformDetection.isTV
+                  ? const {
+                      SingleActivator(LogicalKeyboardKey.arrowDown):
+                          DirectionalFocusIntent(
+                            TraversalDirection.down,
+                            ignoreTextFields: false,
+                          ),
+                    }
+                  : const {},
+              child: TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: InputDecoration(hintText: widget.hintText),
+              ),
             ),
             if (widget.pickPath != null)
               Align(
@@ -102,7 +119,6 @@ class _EditableStringPreferenceTileState
       ),
     );
 
-    controller.dispose();
     if (next == null) return;
     _binding.value = next;
     widget.onChanged?.call(next);
@@ -185,7 +201,12 @@ class _DoubleSliderTileState extends State<_DoubleSliderTile> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(title: widget.title),
+    child: _buildTile(context),
+  );
+
+  Widget _buildTile(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
@@ -194,7 +215,7 @@ class _DoubleSliderTileState extends State<_DoubleSliderTile> {
         onKeyEvent: _onKeyEvent,
         onFocusChange: (focused) {
           if (focused) {
-            _ensureSettingsTileVisible(context);
+            ensureSettingsTileVisible(context);
           }
           if (_outerFocused != focused && mounted) {
             setState(() => _outerFocused = focused);
@@ -342,6 +363,7 @@ class _NavbarColorPickerTileState extends State<_NavbarColorPickerTile> {
         }
 
         return _TvSettingsListTile(
+          previewKey: UserPreferences.navbarColor.key,
           leading: const Icon(Icons.palette),
           title: Text(l10n.navbarColor),
           subtitle: Text(_labelFor(normalized, l10n)),
@@ -366,57 +388,35 @@ class _NavbarColorPickerTileState extends State<_NavbarColorPickerTile> {
 
   Future<void> _showPicker(BuildContext context, String current) async {
     final l10n = AppLocalizations.of(context);
-    final selectedIndex = _keys.indexWhere((e) => e == current);
-    final autofocusIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    final result = await showFocusRestoringDialog<String>(
-      context: context,
-      useRootNavigator: false,
-      builder: (ctx) {
-        final closeOnce = createDialogBackCloseHandler(ctx);
-        return Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: (_, event) {
-            if (!event.logicalKey.isBackKey) return KeyEventResult.ignored;
-            if (event is KeyDownEvent || event is KeyUpEvent) {
-              closeOnce();
-              return KeyEventResult.handled;
-            }
-            return KeyEventResult.ignored;
-          },
-          child: SimpleDialog(
-            title: Text(l10n.navbarColor),
-            children: _keys.asMap().entries.map((entry) {
-              final i = entry.key;
-              final key = entry.value;
-              final selected = key == current;
-              final swatch = _swatchColor(key);
-              return TvFocusHighlight(
-                builder: (_, _) => ListTile(
-                  autofocus: i == autofocusIndex,
-                  leading: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: swatch,
-                      shape: BoxShape.circle,
-                      border: Border.fromBorderSide(
-                        ThemeRegistry.active.borders.chipBorder.copyWith(
-                          color: _swatchBorder(swatch),
-                        ),
-                      ),
-                    ),
-                  ),
-                  title: Text(_labelFor(key, l10n)),
-                  trailing: selected ? const Icon(Icons.check) : null,
-                  onTap: () => Navigator.pop(ctx, key),
-                ),
-              );
-            }).toList(),
+    final preview = SettingsPreviewScope.maybeOf(context);
+    final prefKey = UserPreferences.navbarColor.key;
+    final result = await showSettingsPicker<String>(
+      context,
+      title: l10n.navbarColor,
+      values: _keys,
+      current: current,
+      labelOf: (key) => _labelFor(key, l10n),
+      leadingOf: (key) {
+        final swatch = _swatchColor(key);
+        return Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: swatch,
+            shape: BoxShape.circle,
+            border: Border.fromBorderSide(
+              ThemeRegistry.active.borders.chipBorder.copyWith(
+                color: _swatchBorder(swatch),
+              ),
+            ),
           ),
         );
       },
+      onTry: preview == null
+          ? null
+          : (key, _) => preview.tryValue(prefKey, key),
     );
+    preview?.clearTry(prefKey);
 
     if (!mounted || result == null || result == _binding.value) return;
     _binding.value = result;
@@ -436,8 +436,7 @@ class _ShuffleContentTypePickerTile extends StatefulWidget {
 
 class _ShuffleContentTypePickerTileState
     extends State<_ShuffleContentTypePickerTile> {
-  static const _labels = <String>{'movies', 'tvshows', 'both'};
-  static const _fallbackKey = 'both';
+  static const _values = ['movies', 'tvshows', 'both'];
 
   late final PreferenceBinding<String> _binding;
   bool _pickerOpen = false;
@@ -457,7 +456,11 @@ class _ShuffleContentTypePickerTileState
     super.dispose();
   }
 
-  String _normalize(String key) => _labels.contains(key) ? key : _fallbackKey;
+  String _normalize(String key) => switch (shuffleTypeFromSetting(key)) {
+    'movie' => 'movies',
+    'show' => 'tvshows',
+    _ => 'both',
+  };
 
   String _label(String key, AppLocalizations l10n) => switch (_normalize(key)) {
     'movies' => l10n.movies,
@@ -494,53 +497,116 @@ class _ShuffleContentTypePickerTileState
     if (_pickerOpen) return;
     _pickerOpen = true;
     final l10n = AppLocalizations.of(context);
-    final entries = _labels.toList();
-    final normalizedCurrent = _normalize(current);
-    final selectedIndex = entries.indexWhere((e) => e == normalizedCurrent);
-    final autofocusIndex = selectedIndex >= 0 ? selectedIndex : 0;
     try {
-      final result = await showFocusRestoringDialog<String>(
-        context: context,
-        useRootNavigator: false,
-        builder: (ctx) {
-          final closeOnce = createDialogBackCloseHandler(ctx);
-          return Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: (_, event) {
-              if (!event.logicalKey.isBackKey) return KeyEventResult.ignored;
-              if (event is KeyDownEvent || event is KeyUpEvent) {
-                closeOnce();
-                return KeyEventResult.handled;
-              }
-              return KeyEventResult.ignored;
-            },
-            child: FocusScope(
-              autofocus: true,
-              child: SimpleDialog(
-                title: Text(l10n.settingsShuffleContentTypeFilter),
-                children: entries.asMap().entries.map((entry) {
-                  final i = entry.key;
-                  final value = entry.value;
-                  final selected = value == normalizedCurrent;
-                  return TvFocusHighlight(
-                    builder: (_, _) => ListTile(
-                      autofocus: i == autofocusIndex,
-                      title: Text(_label(value, l10n)),
-                      trailing: selected ? const Icon(Icons.check) : null,
-                      onTap: () => Navigator.pop(ctx, value),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          );
-        },
+      final result = await showSettingsPicker<String>(
+        context,
+        title: l10n.settingsShuffleContentTypeFilter,
+        values: _values,
+        current: current,
+        labelOf: (value) => _label(value, l10n),
       );
 
       if (!mounted || result == null || result == _binding.value) return;
       _binding.value = result;
       widget.onChanged?.call();
+    } finally {
+      _pickerOpen = false;
+    }
+  }
+}
+
+class _AppIconPickerTile extends StatefulWidget {
+  const _AppIconPickerTile();
+
+  @override
+  State<_AppIconPickerTile> createState() => _AppIconPickerTileState();
+}
+
+class _AppIconPickerTileState extends State<_AppIconPickerTile> {
+  AppIconVariant _current = AppIconVariant.classic;
+  bool _pickerOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      AppIconService.current().then((current) {
+        if (mounted) setState(() => _current = current);
+      }),
+    );
+  }
+
+  String _label(AppIconVariant variant, AppLocalizations l10n) =>
+      switch (variant) {
+        AppIconVariant.classic => l10n.appIconClassic,
+        AppIconVariant.deepSea => l10n.appIconDeepSea,
+        AppIconVariant.pearl => l10n.appIconPearl,
+        AppIconVariant.aurora => l10n.appIconAurora,
+        AppIconVariant.dusk => l10n.appIconDusk,
+        AppIconVariant.ember => l10n.appIconEmber,
+        AppIconVariant.lagoon => l10n.appIconLagoon,
+        AppIconVariant.gilded => l10n.appIconGilded,
+        AppIconVariant.neon => l10n.appIconNeon,
+        AppIconVariant.graphite => l10n.appIconGraphite,
+        AppIconVariant.blossom => l10n.appIconBlossom,
+        AppIconVariant.starlight => l10n.appIconStarlight,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _TvSettingsListTile(
+      leading: const Icon(Icons.apps),
+      title: Text(l10n.appIcon),
+      subtitle: Text(_label(_current, l10n)),
+      onTap: () => unawaited(_showPicker(context)),
+    );
+  }
+
+  Future<void> _showPicker(BuildContext context) async {
+    if (_pickerOpen) return;
+    _pickerOpen = true;
+    final l10n = AppLocalizations.of(context);
+    try {
+      final result = await showSettingsPicker<AppIconVariant>(
+        context,
+        title: l10n.appIcon,
+        values: AppIconVariant.values,
+        current: _current,
+        labelOf: (variant) => _label(variant, l10n),
+        leadingOf: (variant) => ClipRRect(
+          borderRadius: BorderRadius.circular(9),
+          child: Image.asset(variant.previewAsset, width: 40, height: 40),
+        ),
+      );
+      if (result == null || result == _current) return;
+      // Android closes the app when the launcher entry it was opened from is
+      // disabled, so say so first.
+      if (PlatformDetection.isAndroid) {
+        if (!mounted) return;
+        final confirmed = await showFocusRestoringDialog<bool>(
+          context: this.context,
+          builder: (dialogContext) => AlertDialog.adaptive(
+            title: Text(l10n.appIcon),
+            content: Text(l10n.appIconAndroidCloses),
+            actions: [
+              adaptiveDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              adaptiveDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.ok),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true) return;
+      }
+      await AppIconService.set(result);
+      if (mounted) setState(() => _current = result);
+    } on PlatformException catch (e) {
+      debugPrint('App icon change failed: $e');
     } finally {
       _pickerOpen = false;
     }
