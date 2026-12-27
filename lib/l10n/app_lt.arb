@@ -15040,5 +15040,9 @@
     "setupRowsClassicHint": "Kompaktiškas. Daugiau eilučių ekrane vienu metu.",
     "@setupRowsClassicHint": {
         "description": "What the classic home row style gives you"
+    },
+    "playerLoadingStream": "Įkeliamas srautas...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
     }
 }
