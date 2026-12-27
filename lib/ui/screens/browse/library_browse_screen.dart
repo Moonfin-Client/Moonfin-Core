@@ -13,6 +13,7 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../data/utils/alphabet_bucket.dart';
 import '../../../data/repositories/mdblist_repository.dart';
 import '../../../data/repositories/multi_server_repository.dart';
+import '../../../data/services/item_membership_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/utils/merged_copies.dart';
 import '../../../data/viewmodels/library_browse_view_model.dart';
@@ -34,6 +35,7 @@ import '../../navigation/destinations.dart';
 import '../../navigation/route_lifecycle_observer.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../widgets/focus/can_claim_initial_focus.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -240,6 +242,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     _scrollController.addListener(_onScroll);
     if (widget.previewStyle == null) _backdrop.share();
     _prefs.addListener(_onChanged);
+    _collectionChanges.addListener(_reloadForCollections);
     InlineBackInterceptor.push(_backToAlphabet);
   }
 
@@ -276,6 +279,23 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   void didPopNext() {
     super.didPopNext();
     unawaited(_vm.syncUserDataIfStale());
+    _reloadForCollections();
+  }
+
+  final _collectionChanges = ItemMembershipService.instance.collectionChanges;
+
+  /// Reloads once a collection was changed, wherever that was done. A dialog
+  /// or detail page on top closes first, and coming back can be mid-build, so
+  /// it runs right after.
+  void _reloadForCollections() => scheduleMicrotask(() {
+    if (_onTop) unawaited(_vm.refreshIfCollectionsChanged());
+  });
+
+  /// Whether nothing covers the page. Asked from the grid, as asking from here
+  /// could rebuild the whole page whenever that changes.
+  bool get _onTop {
+    final grid = _gridAreaFocusNode.context;
+    return grid != null && grid.mounted && canClaimInitialFocus(grid);
   }
 
   @override
@@ -295,6 +315,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     _scrollController.dispose();
     _vm.removeListener(_onChanged);
     _prefs.removeListener(_onChanged);
+    _collectionChanges.removeListener(_reloadForCollections);
     _selection.dispose();
     _vm.dispose();
     disposeGridFocusNodes();
@@ -329,17 +350,65 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   LibraryBrowseState? _lastState;
 
+  /// The cards the page shows while the list loads again.
+  List<AggregatedItem>? _cardsBefore;
+
+  /// After the same list loaded again, the remote goes on from the card it was
+  /// on, or the nearest one still there, and the grid moves along with it.
+  void _keepPlace() {
+    final before = _cardsBefore ?? const [];
+    final last = lastFocusedGridIndex;
+    if (last == null || last >= before.length) return;
+    final cards = _shownCards;
+    final places = <String, int>{};
+    for (final (index, card) in cards.indexed) {
+      places.putIfAbsent(LibrarySelection.keyOf(card), () => index);
+    }
+    int? placeOf(AggregatedItem card) => places[LibrarySelection.keyOf(card)];
+    final at =
+        before.skip(last).map(placeOf).nonNulls.firstOrNull ??
+        before.take(last).toList().reversed.map(placeOf).nonNulls.firstOrNull ??
+        0;
+    lastFocusedGridIndex = at;
+    // With a mouse the grid can be scrolled away from the card used last, and
+    // then stays where it is.
+    final wasShown = _isShown(gridItemFocusNodes[last]);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_onTop) return;
+      lastFocusedGridContentVersion = gridContentVersion;
+      if (wasShown && !_focusGrid()) _focusAboveSelectionBar();
+    });
+    final geometry = _gridGeometry;
+    if (!wasShown || geometry == null || !_scrollController.hasClients) return;
+    // Sideways groups each scroll on their own.
+    if (_vm.isGrouping &&
+        _vm.scrollDirection == LibraryScrollDirection.horizontal) {
+      return;
+    }
+    final moved = gridLineStart(geometry, at) - gridLineStart(geometry, last);
+    if (moved == 0) return;
+    _scrollController.jumpTo(math.max(0, _scrollController.offset + moved));
+  }
+
   void _onChanged() {
+    if (_vm.state == LibraryBrowseState.loading && _vm.keepsPlace) {
+      _cardsBefore ??= _shownCards;
+    }
     // A new sort or filter starts over at the top. The grid stayed up through
     // the reload, so its scroll and remembered card belong to the old list.
     if (_lastState == LibraryBrowseState.loading &&
         _vm.state == LibraryBrowseState.ready) {
-      if (_scrollController.hasClients) _scrollController.jumpTo(0);
-      if (lastFocusedGridIndex != null) lastFocusedGridIndex = 0;
+      if (_vm.keepsPlace) {
+        _keepPlace();
+      } else {
+        if (_scrollController.hasClients) _scrollController.jumpTo(0);
+        if (lastFocusedGridIndex != null) lastFocusedGridIndex = 0;
+      }
       // A new list that starts like the old one still needs the grid's focus
       // nodes and fill count reset.
       _lastGridItemsLength = -1;
     }
+    if (_vm.state != LibraryBrowseState.loading) _cardsBefore = null;
     _lastState = _vm.state;
     _selection.listChanged();
     _hasSubtitlesCache = null;

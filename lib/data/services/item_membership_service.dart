@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
@@ -69,6 +70,11 @@ class ItemMembershipService {
   static const Duration _cacheTtl = Duration(minutes: 5);
 
   int _sessionGeneration = 0;
+
+  /// Goes up each time titles were added to or removed from a collection, for
+  /// a list that shows collections in place of their titles.
+  ValueListenable<int> get collectionChanges => _collectionChanges;
+  final _collectionChanges = ValueNotifier(0);
 
   // canonicalServerKey -> (playlistId -> list of (itemId, entryId))
   final Map<String, Map<String, List<({String itemId, String entryId})>>>
@@ -495,6 +501,7 @@ class ItemMembershipService {
       serverCollections[collectionId]?.addAll(itemIds);
     }
     _collectionLastFetched.remove(serverKey);
+    _collectionChanges.value++;
   }
 
   /// Updates cache when an item is removed from a collection.
@@ -512,6 +519,7 @@ class ItemMembershipService {
       serverCollections[collectionId]?.remove(itemId);
     }
     _collectionLastFetched.remove(serverKey);
+    _collectionChanges.value++;
   }
 
   /// Clears in-memory caches and invalidates any in-flight syncs (e.g. on account or server switch).

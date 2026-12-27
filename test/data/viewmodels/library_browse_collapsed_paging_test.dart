@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
+import 'package:moonfin/data/services/item_membership_service.dart';
 import 'package:moonfin/data/viewmodels/library_browse_view_model.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
@@ -159,6 +160,44 @@ void main() {
     );
     expect(vm.items, hasLength(640));
     expect(vm.hasMore, isFalse);
+  });
+
+  test('a changed collection reads the list again as far as it was, in few '
+      'requests, and only once', () async {
+    final api = _SlicingItemsApi(2400);
+    final vm = await _viewModel(api, groupCollections: true);
+    addTearDown(vm.dispose);
+    await vm.load();
+    await vm.ensureAllItemsLoaded();
+    expect(vm.items, hasLength(2400));
+    final shown = <int>{};
+    vm.addListener(() => shown.add(vm.items.length));
+
+    ItemMembershipService.instance.notifyItemAddedToCollection('', 'c', ['1']);
+    api.requests.clear();
+    await vm.refreshIfCollectionsChanged();
+    await vm.refreshIfCollectionsChanged();
+
+    expect(api.requests.map((r) => r.startIndex), <int>[0, 1000, 2000]);
+    expect(vm.items, hasLength(2400));
+    expect(vm.keepsPlace, isTrue);
+    expect(shown, {2400}, reason: 'never part of the list');
+
+    await vm.load();
+    expect(vm.keepsPlace, isFalse);
+  });
+
+  test('a changed collection means nothing to an ungrouped list', () async {
+    final api = _SlicingItemsApi(640);
+    final vm = await _viewModel(api, groupCollections: false);
+    addTearDown(vm.dispose);
+    await vm.load();
+    api.requests.clear();
+
+    ItemMembershipService.instance.notifyItemAddedToCollection('', 'c', ['1']);
+    await vm.refreshIfCollectionsChanged();
+
+    expect(api.requests, isEmpty);
   });
 
   test('a server that does not collapse keeps its usual paging', () async {

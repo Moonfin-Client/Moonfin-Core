@@ -33,6 +33,7 @@ import '../../preference/seerr_preferences.dart';
 import '../../util/episode_playability.dart';
 import '../../util/seerr_credits.dart';
 import '../../util/trace.dart';
+import '../services/item_membership_service.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
@@ -2347,6 +2348,11 @@ class ItemDetailViewModel extends ChangeNotifier {
 
     try {
       await _client.itemsApi.removeFromCollection(itemId, [item.id]);
+      ItemMembershipService.instance.notifyItemRemovedFromCollection(
+        item.serverId,
+        itemId,
+        item.id,
+      );
       final syncService = GetIt.instance<PluginSyncService>();
       final order = _customOrderIds;
       if (syncService.collectionOrderSupported(_client) && order != null) {

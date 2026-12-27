@@ -58,6 +58,23 @@ void main() {
   });
 
   group('ItemMembershipService', () {
+    test('tells about collections that changed, not playlists', () {
+      final service = ItemMembershipService.instance;
+      var told = 0;
+      void listener() => told++;
+      service.collectionChanges.addListener(listener);
+      addTearDown(() => service.collectionChanges.removeListener(listener));
+
+      service.notifyItemAddedToPlaylist('server-1', 'pl-1', ['a']);
+      service.notifyItemRemovedFromPlaylist('server-1', 'pl-1', 'a');
+      expect(told, 0);
+
+      service.notifyItemAddedToCollection('server-1', 'col-1', ['a', 'b']);
+      expect(told, 1);
+      service.notifyItemRemovedFromCollection('server-1', 'col-1', 'a');
+      expect(told, 2);
+    });
+
     test('discovers playlists containing item and caches results', () async {
       when(() => itemsApi.getPlaylists()).thenAnswer(
         (_) async => {

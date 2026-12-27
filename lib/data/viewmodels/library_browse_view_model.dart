@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -18,6 +19,7 @@ import '../models/aggregated_item.dart';
 import '../utils/blocked_ratings.dart';
 import '../repositories/mdblist_repository.dart';
 import '../repositories/multi_server_repository.dart';
+import '../services/item_membership_service.dart';
 import '../services/media_server_client_factory.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
@@ -91,7 +93,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   // on a far away server adds up to more than the bytes, so past the first
   // thousand items the pages get bigger. The small start keeps a jump to an
   // early letter quick on a slow connection.
-  int get _walkPageSize => _fetchedCount < 1000 ? 300 : 1000;
+  int get _walkPageSize => _fetchedCount < 1000 ? 300 : _maxPageSize;
+  static const _maxPageSize = 1000;
   // Name and CollectionType come back as default fields, so the library lookup
   // needs none. Asking for the full set makes the server recursively count the
   // whole library before the first item can render.
@@ -155,7 +158,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       : [item.name, ?item.sortName].join('\n');
 
   List<AggregatedItem> get items {
-    final source = _state == LibraryBrowseState.loading && _items.isEmpty
+    final source =
+        _state == LibraryBrowseState.loading && (_items.isEmpty || keepsPlace)
         ? _shownWhileLoading
         : _items;
     // The server folds accents for the searches it answers, so matching here
@@ -633,6 +637,37 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     _posterSize = _readScopedPosterSize();
   }
 
+  /// Whether titles show as the collections they're in, as of the last page.
+  bool _groupsCollections = false;
+
+  /// [ItemMembershipService.collectionChanges] when the list last started.
+  int _collectionsSeen = 0;
+
+  /// How many rows the current list reads before it shows, when it takes over
+  /// from one that was already loaded that far.
+  int _reach = 0;
+
+  /// Whether the current list replaces the same one, so the page can stay
+  /// where it was instead of starting over at the top.
+  bool get keepsPlace => _reach > 0;
+
+  /// Loads again when a collection was changed since the list was read, as far
+  /// as it had come. Does nothing while titles aren't grouped by collection.
+  Future<void> refreshIfCollectionsChanged() async {
+    if (_disposed ||
+        !_groupsCollections ||
+        _collectionsSeen ==
+            ItemMembershipService.instance.collectionChanges.value) {
+      return;
+    }
+    _lightRead = null;
+    // A new sort or filter still on its way keeps starting at the top.
+    final reach = _state == LibraryBrowseState.loading
+        ? _reach
+        : max(_fetchedCount, _firstPageSize);
+    await traceAsync('mf.library.load', () => _load(reach: reach));
+  }
+
   /// Loads again without the servers' titles read before, as after an item
   /// was changed or deleted, which a sort change doesn't call for.
   Future<void> refresh() {
@@ -642,10 +677,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
 
   Future<void> load() => traceAsync('mf.library.load', _load);
 
-  Future<void> _load() async {
+  Future<void> _load({int reach = 0}) async {
     // Any page walk still running belongs to the list we are about to drop.
     _pageWalkGeneration++;
     final generation = ++_listGeneration;
+    _collectionsSeen = ItemMembershipService.instance.collectionChanges.value;
     // A scroll page still on its way belongs to the old list, so it shouldn't
     // hold up paging of the new one.
     _loadingMore = false;
@@ -655,9 +691,10 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     // the last one landed keeps what is still shown.
     if (isPlaylistBrowse) {
       _shownWhileLoading = const [];
-    } else if (_items.isNotEmpty) {
+    } else if (_items.isNotEmpty && _state != LibraryBrowseState.loading) {
       _shownWhileLoading = _items;
     }
+    _reach = reach;
     _state = LibraryBrowseState.loading;
     _items = const [];
     _totalCount = 0;
@@ -757,7 +794,18 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       _refreshPosterSizeFromScope();
 
       await imageTypeSync;
-      await _fetchPage(0, generation: generation);
+      await _fetchPage(
+        0,
+        generation: generation,
+        pageSizeOverride: reach > 0 ? min(reach, _maxPageSize) : null,
+      );
+      while (generation == _listGeneration &&
+          _fetchedCount < reach &&
+          hasMore) {
+        final fetchedBefore = _fetchedCount;
+        await loadMore(pageSizeOverride: _maxPageSize, notify: false);
+        if (_fetchedCount == fetchedBefore) break;
+      }
       if (generation != _listGeneration) return;
       _state = LibraryBrowseState.ready;
       _shownWhileLoading = const [];
@@ -1042,6 +1090,10 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       recursive = true;
       sortBy = 'SortName';
     }
+
+    _groupsCollections =
+        groupCollections &&
+        (includeTypes?.contains('BoxSet') ?? collapseBoxSets == true);
 
     // Counting runs the whole query a second time. A collapsed browse pays
     // that on every page, and a walk through the whole list pays it dozens of
