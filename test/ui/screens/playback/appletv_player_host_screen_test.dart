@@ -7,6 +7,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/syncplay/syncplay_manager.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +73,15 @@ class _InParty extends SiloWatchPartyManager {
 
   @override
   bool get controlsPlayback => true;
+}
+
+class _InGroup extends SyncPlayManager {
+  _InGroup(super.playbackManager, super.preferences) {
+    state.enabled = true;
+  }
+
+  @override
+  bool get syncPlayServerSupported => true;
 }
 
 const _control = MethodChannel('moonfin/native_apple_player_control');
@@ -281,6 +291,51 @@ void main() {
     expect((metadata.arguments as Map)['osdButtons'], contains('audio'));
     // The room moves the queue, so this player offers no way to.
     expect((metadata.arguments as Map)['canBrowseQueue'], isFalse);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('hands the player back when SyncPlay is turned off in a group', (
+    tester,
+  ) async {
+    final prefs = await testPrefs();
+    GetIt.instance.registerSingleton<UserPreferences>(prefs);
+    final backend = NativeApplePlayerBackend(prefs);
+    addTearDown(backend.dispose);
+    GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
+    GetIt.instance.registerSingleton<SyncPlayManager>(_InGroup(manager, prefs));
+    when(() => manager.isOfflinePlayback).thenReturn(false);
+    when(() => manager.isTranscodeForced).thenReturn(false);
+
+    final groups = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_control, (call) async {
+      if (call.method == 'setUiMetadata') {
+        groups.add((call.arguments as Map)['syncPlay']);
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(_events, (_) async => null);
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(_control, null);
+      messenger.setMockMethodCallHandler(_events, null);
+    });
+    queue.setQueue([
+      {'Id': 'movie', 'RunTimeTicks': 900000000},
+    ]);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        home: const AppleTvPlayerHostScreen(),
+      ),
+    );
+    await tester.pump();
+    expect(groups.last, isNotNull);
+
+    await prefs.set(UserPreferences.syncPlayEnabled, false);
+    await tester.pump();
+    expect(groups.last, isNull);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   });

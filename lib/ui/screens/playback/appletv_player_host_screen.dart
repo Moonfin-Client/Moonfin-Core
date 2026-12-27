@@ -113,7 +113,6 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   final _chaptersFetchedItemIds = <String>{};
   StreamSubscription<Duration>? _positionSub;
   RewindSubtitles? _rewindSubtitles;
-  ({Duration from, Duration to, DateTime expiresAt})? _pendingGroupSeek;
   QuickSubtitleToggle? _quickSubtitles;
   NextAirDate? _nextAirDate;
   bool _airDateReminderSet = false;
@@ -164,7 +163,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         (_manager?.state.isPaused ?? false) &&
         !(GetIt.instance.isRegistered<PipService>() &&
             GetIt.instance<PipService>().isInPiP) &&
-        !_syncPlayActive &&
+        _syncPlay?.state.enabled != true &&
         !_followingParty,
     close: () => unawaited(_closeInBackground()),
   );
@@ -322,16 +321,6 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
           _prompts?.onPositionTick(position, manager.state.duration);
         }
         _syncCinemaSkip();
-        final pending = _pendingGroupSeek;
-        if (pending != null) {
-          if (DateTime.now().isAfter(pending.expiresAt)) {
-            _pendingGroupSeek = null;
-          } else if (position < pending.from &&
-              (position - pending.to).abs() <= const Duration(seconds: 2)) {
-            _pendingGroupSeek = null;
-            _noteSeekForSubtitles(pending.from, position);
-          }
-        }
         _rewindSubtitles?.onPosition(position);
       });
     }
@@ -1536,7 +1525,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool _canBrowseEpisodes(dynamic item) => canBrowseEpisodes(
     item,
     offline: _manager?.isOfflinePlayback ?? false,
-    inSyncPlay: _syncPlayActive || _followingParty,
+    inSyncPlay: _syncPlay?.state.enabled == true || _followingParty,
   );
 
   void _openEpisodeBrowser() {
@@ -1661,7 +1650,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool _canBrowseQueue() {
     final manager = _manager;
     if (manager == null ||
-        _syncPlayActive ||
+        _syncPlay?.state.enabled == true ||
         _followingParty) {
       return false;
     }
@@ -1753,12 +1742,13 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     };
   }
 
-  bool get _syncPlayActive =>
-      _syncPlay?.state.enabled == true && _syncPlay?.syncPlayEnabled == true;
-
   Map<String, dynamic>? _syncPlayPayload() {
     final sync = _syncPlay;
-    if (sync == null || !_syncPlayActive) return null;
+    // With the setting off the group ignores the player, so it has to move
+    // itself.
+    if (sync == null || !sync.state.enabled || !sync.syncPlayEnabled) {
+      return null;
+    }
     return {
       'groupName': sync.state.groupName ?? 'SyncPlay',
       'participants': sync.state.participants,
@@ -1950,7 +1940,6 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   void _onQueueChanged() {
     _lastMarkedPlayedItemId = null;
-    _pendingGroupSeek = null;
     _rewindSubtitles?.reset();
     _quickSubtitles?.indexBeforeOff = null;
     unawaited(_loadNextAirDate());
@@ -1980,7 +1969,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   /// Steps back by the configured amount before playing again. A group's
   /// unpause carries the position anyway.
   Future<void> _resumeWithRewind(PlaybackManager manager) async {
-    final rewindMs = _followingParty || _syncPlayActive
+    final rewindMs = _followingParty || _syncPlay?.state.enabled == true
         ? 0
         : _prefInt(UserPreferences.unpauseRewindDuration, defaultValue: 0);
     if (rewindMs > 0) {
@@ -2286,57 +2275,22 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         }
         final positionMs = (action['positionMs'] as num?)?.toInt();
         if (positionMs != null) {
-          _pendingGroupSeek = null;
           final to = Duration(milliseconds: positionMs);
           _noteSeekForSubtitles(manager.state.position, to);
           unawaited(manager.seekTo(to));
           _prompts?.onUserSeeked();
         }
       case 'userSeeked':
-        // In solo playback the native player has already seeked itself; in
-        // SyncPlay or Watch Party the native player deferred the seek to the
-        // group coordinator, so the manager forwards the request without moving
-        // the player a second time (and without updating `_lastKnownPosition`
-        // or enabling rewind subtitles until the group seek actually lands).
+        // The native player has already moved, or waits for its group to move
+        // it, so the manager only passes the seek on.
         final seekedToMs = (action['positionMs'] as num?)?.toInt();
         if (seekedToMs != null) {
           final to = Duration(milliseconds: seekedToMs);
           final fromMs = (action['fromMs'] as num?)?.toInt();
-          final isGroupCoordinated = _syncPlayActive || _followingParty;
-          final playerMoved =
-              (action['playerMoved'] as bool?) ?? !isGroupCoordinated;
-          final isDeferredGroupSeek = !playerMoved;
           if (fromMs != null) {
-            final mediaFrom = manager.mediaPositionForPlayer(
-              Duration(milliseconds: fromMs),
-            );
-            final mediaTo = manager.mediaPositionForPlayer(to);
-            if (isDeferredGroupSeek) {
-              final seekTimeout =
-                  (manager.backend?.maxSeekLatency ??
-                      const Duration(seconds: 8)) +
-                  const Duration(seconds: 5);
-              _pendingGroupSeek = mediaTo < mediaFrom
-                  ? (
-                      from: mediaFrom,
-                      to: mediaTo,
-                      expiresAt: DateTime.now().add(seekTimeout),
-                    )
-                  : null;
-            } else {
-              _pendingGroupSeek = null;
-              _noteSeekForSubtitles(mediaFrom, mediaTo);
-            }
-          } else {
-            _pendingGroupSeek = null;
+            _noteSeekForSubtitles(Duration(milliseconds: fromMs), to);
           }
-          unawaited(
-            manager.notifyExternalSeek(
-              to,
-              playerMoved: playerMoved,
-              fallbackToLocalSeek: !isGroupCoordinated,
-            ),
-          );
+          unawaited(manager.notifyExternalSeek(to));
         }
         _prompts?.onUserSeeked();
       case 'nextUpPlay':
