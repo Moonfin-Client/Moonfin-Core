@@ -430,6 +430,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     DetailScreen.quickLook,
     DetailScreen.modern,
     DetailScreen.nouveau,
+    DetailScreen.spotlight,
+    DetailScreen.minimalist,
   };
 
   bool get _canSelect =>

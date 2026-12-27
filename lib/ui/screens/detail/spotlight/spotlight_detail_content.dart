@@ -37,6 +37,7 @@ import '../../../widgets/top_toolbar.dart';
 import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_logo.dart';
+import '../detail_selection.dart';
 import '../item_detail_screen.dart'
     show
         DetailActionButtons,
@@ -412,6 +413,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       trackFocusNode: (id) =>
           _trackFocusNodes.putIfAbsent(id, () => FocusNode()),
       collectionSortFocusNode: _collectionSortFocusNode,
+      collection: DetailSelectionScope.maybeOf(context),
     );
   }
 
@@ -424,16 +426,27 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       PlatformDetection.isTV ||
       FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
 
-  Future<void> _openCard(SpotlightCardSpec spec) async {
+  /// The card with an open collection's titles, which can be selected in its
+  /// modal.
+  static const _titlesCard = 'boxset_items';
+
+  /// [selecting] starts selecting in it, for the page's own button.
+  Future<void> _openCard(
+    SpotlightCardSpec spec, {
+    bool selecting = false,
+  }) async {
     if (_modalOpen) return;
     _modalOpen = true;
+    final titles = spec.id == _titlesCard;
     try {
       final action = await SpotlightSectionModal.show<VoidCallback>(
         context,
         title: spec.effectiveModalTitle,
         icon: spec.icon,
         sections: spec.sections,
-        returnFocus: _cardFocusNodes[spec.id],
+        returnFocus: selecting
+            ? FocusManager.instance.primaryFocus
+            : _cardFocusNodes[spec.id],
         // The view model fires the Seerr lookup without awaiting it, so that a
         // slow Seerr server never holds up library content. A card opened
         // before that lands would otherwise keep the sections it was built
@@ -443,9 +456,12 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         refresh: () => _liveCardContent(spec),
         // The collection grid arrives a page at a time, and this modal is the
         // only place Spotlight shows it, so it has to ask for the rest.
-        onNearEnd: spec.id == 'boxset_items'
+        onNearEnd: titles
             ? () => unawaited(_vm.loadMoreCollectionItems())
             : null,
+        collection: titles ? DetailSelectionScope.maybeOf(context) : null,
+        selecting: selecting,
+        emptyFocus: widget.initialFocusNode,
       );
       if (mounted && action != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -460,7 +476,8 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   }
 
   /// The current state of the open card, falling back to what it was opened
-  /// with when the item is gone or the card no longer applies.
+  /// with when the item is gone or the card no longer applies. A collection's
+  /// titles are the exception, as the last one can be taken out in the modal.
   SpotlightModalContent _liveCardContent(SpotlightCardSpec opened) {
     final item = _vm.item;
     // Only the open card is rebuilt. The host notifies on every lazy load and
@@ -488,7 +505,9 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     return (
       title: card.effectiveModalTitle,
       icon: card.icon,
-      sections: card.sections,
+      sections: current == null && item != null && opened.id == _titlesCard
+          ? const []
+          : card.sections,
     );
   }
 
@@ -1015,6 +1034,9 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       overflowAsMenu = true;
     }
 
+    final titlesCard = cards.where((card) => card.id == _titlesCard).firstOrNull;
+    final selection = DetailSelectionScope.maybeOf(context);
+
     return DetailActionButtons(
       viewModel: _vm,
       itemId: item.id,
@@ -1033,6 +1055,9 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           : null,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
+      onSelectItems: titlesCard == null || selection?.onSelectItems == null
+          ? null
+          : () => _openCard(titlesCard, selecting: true),
     );
   }
 

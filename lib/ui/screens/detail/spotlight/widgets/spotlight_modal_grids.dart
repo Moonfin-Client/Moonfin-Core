@@ -17,11 +17,15 @@ import '../../../../widgets/media_card.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/seerr_icons.dart';
+import '../../../browse/library_selection.dart';
+import '../../../browse/library_selection_cards.dart';
 import '../../detail_layout_metrics.dart';
+import '../../detail_selection.dart';
 import '../../item_detail_screen.dart' show filmographyLabels;
 import '../../modern/modern_detail_content.dart'
     show StudioLogoIndex, studioLogoUrlFor;
 import '../spotlight_images.dart';
+import 'spotlight_section_modal.dart';
 
 /// Column count and cell size for a responsive modal grid.
 typedef SpotlightGridMetrics = ({
@@ -129,6 +133,12 @@ class SpotlightMediaGridSection extends StatelessWidget {
   /// Labels an episode by its show, for a person's credits.
   final bool creditLabels;
 
+  /// The window with an open collection's titles when these are some of them,
+  /// which lets them be selected and gives them a menu. [row] is which of its
+  /// grids this is, counted from the top.
+  final CollectionPage? page;
+  final int row;
+
   const SpotlightMediaGridSection({
     super.key,
     required this.items,
@@ -141,6 +151,8 @@ class SpotlightMediaGridSection extends StatelessWidget {
     this.seerrSeasonStatus,
     this.currentItemId,
     this.creditLabels = false,
+    this.page,
+    this.row = 0,
   });
 
   @override
@@ -152,6 +164,8 @@ class SpotlightMediaGridSection extends StatelessWidget {
         AppColorScheme.accentTitles ? AppColorScheme.accent : null;
     final watchedBehavior = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final seerrStyle = seerrBadgeStyle(prefs);
+    final page = this.page;
+    final selection = page?.pageSelection?.selection;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -233,7 +247,9 @@ class SpotlightMediaGridSection extends StatelessWidget {
                       isPlayed: entry.isPlayed,
                       isFavorite: entry.isFavorite,
                       itemType: entry.type,
-                      focusNode: i == 0 ? firstFocusNode : null,
+                      focusNode:
+                          page?.cardNode(cellKeys[i], row: row, index: i) ??
+                          (i == 0 ? firstFocusNode : null),
                       focusColor: focusColor,
                       cardFocusExpansion: detailCardFocusExpansion,
                       watchedBehavior: isSeerrItem
@@ -278,9 +294,25 @@ class SpotlightMediaGridSection extends StatelessWidget {
                               ),
                             ),
                           ),
+                        ?selection?.cardMark(entry),
                       ],
                       onFocus: () => spotlightScrollCellIntoView(cellContext),
-                      onTap: () => onItemTap(entry),
+                      onKeyEvent: page == null || i >= metrics.columns
+                          ? null
+                          : (_, event) => page.cardKeyToBar(event, row: row)
+                                ? KeyEventResult.handled
+                                : KeyEventResult.ignored,
+                      // Kids Mode keeps this window without a menu, which
+                      // would offer a child to change the collection.
+                      onLongPress:
+                          page == null || isSeerrItem || !selectionAllowed
+                          ? null
+                          : () => page.onCollectionCardMenu(entry),
+                      onTouchLongPress: selection?.onCardTouchLongPress(entry),
+                      onTap: () {
+                        if (selection?.tapSelects(entry) ?? false) return;
+                        onItemTap(entry);
+                      },
                     );
                   },
                 ),
@@ -291,6 +323,38 @@ class SpotlightMediaGridSection extends StatelessWidget {
     );
   }
 }
+
+/// The titles of an open collection in the sections of a
+/// [SpotlightSectionModal], one for each of [collectionGroups]. [collection] is
+/// what that window got.
+List<SpotlightModalSection> collectionTitleSections(
+  List<(String, String, List<AggregatedItem>)> groups, {
+  required ImageApi imageApi,
+  required UserPreferences prefs,
+  required DetailSelection? collection,
+  required ValueChanged<AggregatedItem> onItemTap,
+}) => [
+  for (final (row, (id, title, items)) in groups.indexed)
+    SpotlightModalSection(
+      id: 'collection_items_$id',
+      title: title,
+      count: items.length,
+      builder: (context, firstFocusNode) => SpotlightMediaGridSection(
+        items: items,
+        imageApi: imageApi,
+        prefs: prefs,
+        firstFocusNode: firstFocusNode,
+        page: collection?.source.page,
+        row: row,
+        onItemTap: (entry) {
+          // A title that can't be selected still opens, and the selection would
+          // take the Back that closes the window for it.
+          collection?.selection.stop();
+          onItemTap(entry);
+        },
+      ),
+    ),
+];
 
 /// Seerr discover grid for the Spotlight section modal: TMDB poster cells for
 /// recommendations, similar titles, and a person's Seerr credits. Cells carry

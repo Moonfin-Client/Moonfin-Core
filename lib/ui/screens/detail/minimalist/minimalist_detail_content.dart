@@ -25,6 +25,7 @@ import '../detail_extras.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_logo.dart';
 import '../detail_page.dart';
+import '../detail_selection.dart';
 import '../item_detail_screen.dart';
 import '../spotlight/widgets/spotlight_modal_grids.dart';
 import '../spotlight/widgets/spotlight_section_modal.dart';
@@ -373,6 +374,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     final hasEpisodes = item != null && _hasEpisodes(item);
     // Kids Mode keeps to its own fixed set of buttons.
     final kidsMode = widget.prefs.get(UserPreferences.kidsModeEnabled);
+    final selection = DetailSelectionScope.maybeOf(context);
     final sections = DetailSectionVisibility.of(widget.prefs);
     final showExtras =
         !kidsMode &&
@@ -404,6 +406,9 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
       onExtrasPressed: showExtras ? _openExtrasModal : null,
       onCollectionsPressed: showCollections ? _openCollectionsModal : null,
+      onSelectItems: selection?.onSelectItems == null
+          ? null
+          : () => _openCollectionsModal(selecting: true),
       collectionsLabel: ownTitles.isEmpty
           ? null
           : collectionLabel(ownTitles, l10n),
@@ -446,37 +451,30 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     await _openSectionModal(buildContent);
   }
 
-  Future<void> _openCollectionsModal() {
+  /// [selecting] starts selecting among a collection's own titles.
+  Future<void> _openCollectionsModal({bool selecting = false}) {
     final l10n = AppLocalizations.of(context);
     final item = _vm.item;
     if (item != null && item.type == 'BoxSet') {
+      final selection = DetailSelectionScope.maybeOf(context);
       return _openSectionModal(
         () => (
           title: item.name,
           icon: Icons.collections_bookmark_outlined,
-          sections: [
-            for (final (id, title, items) in collectionGroups(
-              _vm,
-              widget.prefs,
-              l10n,
-            ))
-              SpotlightModalSection(
-                id: 'collection_items_$id',
-                title: title,
-                count: items.length,
-                builder: (context, firstFocusNode) => SpotlightMediaGridSection(
-                  items: items,
-                  imageApi: _vm.imageApi,
-                  prefs: widget.prefs,
-                  firstFocusNode: firstFocusNode,
-                  onItemTap: (entry) => Navigator.of(
-                    context,
-                  ).pop(() => _openCollectionItem(entry)),
-                ),
-              ),
-          ],
+          sections: collectionTitleSections(
+            collectionGroups(_vm, widget.prefs, l10n),
+            imageApi: _vm.imageApi,
+            prefs: widget.prefs,
+            collection: selection,
+            onItemTap: (entry) => Navigator.of(
+              context,
+              rootNavigator: true,
+            ).pop(() => _openCollectionItem(entry)),
+          ),
         ),
         onNearEnd: () => unawaited(_vm.loadMoreCollectionItems()),
+        collection: selection,
+        selecting: selecting,
       );
     }
     final showMissing = _vm.showsMissingCollectionItems(widget.prefs);
@@ -526,6 +524,8 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
   Future<void> _openSectionModal(
     SpotlightModalContent Function() buildContent, {
     VoidCallback? onNearEnd,
+    DetailSelection? collection,
+    bool selecting = false,
   }) async {
     final initialContent = buildContent();
     if (initialContent.sections.isEmpty) return;
@@ -540,6 +540,9 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
       refreshOn: _vm,
       refresh: buildContent,
       onNearEnd: onNearEnd,
+      collection: collection,
+      selecting: selecting,
+      emptyFocus: widget.initialFocusNode,
     );
     if (mounted && action != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

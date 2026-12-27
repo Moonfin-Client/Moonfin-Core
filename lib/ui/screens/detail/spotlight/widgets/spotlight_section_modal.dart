@@ -1,12 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../util/focus/dpad_keys.dart';
 import '../../../../../util/platform_detection.dart';
+import '../../../../navigation/route_lifecycle_observer.dart';
 import '../../../../widgets/adaptive/sf_symbol.dart';
+import '../../../../widgets/focus/focusable_toolbar_button.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../widgets/overlay_sheet.dart';
+import '../../../browse/library_selection_bar.dart';
+import '../../detail_selection.dart';
 
 /// One section inside a [SpotlightSectionModal]: an optional header plus a
 /// grid (or list) built by [builder]. Only the first section of a modal that
@@ -52,6 +61,11 @@ typedef SpotlightModalContent = ({
 /// focus grab apply. D-pad focus is trapped inside
 /// ([TraversalEdgeBehavior.stop]); pressing back closes the modal and returns
 /// focus to [returnFocus] (the summary card that opened it).
+///
+/// With [collection] its content is the titles of an open collection, which can
+/// be selected in it. [selecting] starts that right away. It closes once the
+/// last title went, and [emptyFocus] gets the focus when [returnFocus] went
+/// too.
 abstract final class SpotlightSectionModal {
   static Future<T?> show<T>(
     BuildContext context, {
@@ -62,8 +76,12 @@ abstract final class SpotlightSectionModal {
     Listenable? refreshOn,
     SpotlightModalContent Function()? refresh,
     VoidCallback? onNearEnd,
+    DetailSelection? collection,
+    bool selecting = false,
+    FocusNode? emptyFocus,
   }) {
     FocusManager.instance.primaryFocus?.unfocus();
+    collection?.inWindow = true;
     final future = showGeneralDialog<T>(
       context: context,
       barrierDismissible: true,
@@ -77,6 +95,8 @@ abstract final class SpotlightSectionModal {
         refreshOn: refreshOn,
         refresh: refresh,
         onNearEnd: onNearEnd,
+        collection: collection,
+        selecting: selecting,
       ),
       transitionBuilder: (context, anim, secondAnim, child) {
         final scale = Tween<double>(begin: 0.96, end: 1.0).animate(
@@ -89,7 +109,17 @@ abstract final class SpotlightSectionModal {
       },
     );
     return future.whenComplete(() {
-      returnFocus?.requestFocus();
+      if (collection != null) {
+        collection.selection.stop();
+        collection.inWindow = false;
+      }
+      // A node keeps its context when another widget took its place.
+      final gone =
+          returnFocus?.parent == null || returnFocus?.context?.mounted != true;
+      (gone && !PlatformDetection.useMobileUi
+              ? emptyFocus ?? returnFocus
+              : returnFocus)
+          ?.requestFocus();
     });
   }
 }
@@ -106,6 +136,10 @@ class _SpotlightModalShell extends StatefulWidget {
   /// Called as the viewer nears the bottom, for content that pages.
   final VoidCallback? onNearEnd;
 
+  /// Selecting among the titles, when those are the content.
+  final DetailSelection? collection;
+  final bool selecting;
+
   const _SpotlightModalShell({
     required this.title,
     required this.icon,
@@ -113,19 +147,26 @@ class _SpotlightModalShell extends StatefulWidget {
     this.refreshOn,
     this.refresh,
     this.onNearEnd,
+    this.collection,
+    this.selecting = false,
   });
 
   @override
   State<_SpotlightModalShell> createState() => _SpotlightModalShellState();
 }
 
-class _SpotlightModalShellState extends State<_SpotlightModalShell> {
+class _SpotlightModalShellState extends State<_SpotlightModalShell>
+    with CollectionPage<_SpotlightModalShell>, RouteAware {
   final _trapScope = FocusScopeNode(
     debugLabel: 'SpotlightModalTrap',
     traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
   final _firstCellFocusNode = FocusNode(debugLabel: 'SpotlightModalFirstCell');
   final _scrollController = ScrollController();
+
+  /// The button that starts selecting, where a remote gets with Up from the top
+  /// row.
+  final _selectFocusNode = FocusNode(debugLabel: 'SpotlightModalSelect');
   bool _dismissed = false;
 
   late String _title = widget.title;
@@ -150,6 +191,85 @@ class _SpotlightModalShellState extends State<_SpotlightModalShell> {
     });
   }
 
+  ItemDetailViewModel? get _titles => widget.collection?.source.vm;
+
+  // Only a card of the collection asks for it.
+  @override
+  ItemDetailViewModel get pageViewModel => _titles!;
+
+  @override
+  ScrollController get pageScroll => _scrollController;
+
+  @override
+  DetailSelection? get pageSelection => widget.collection;
+
+  /// Up from the top row goes to the button that starts selecting while the bar
+  /// isn't in its place.
+  @override
+  bool cardKeyToBar(KeyEvent event, {required int row}) {
+    if (super.cardKeyToBar(event, row: row)) return true;
+    if (row != 0 ||
+        !event.isActionable ||
+        !event.logicalKey.isUpKey ||
+        _selectFocusNode.context?.mounted != true) {
+      return false;
+    }
+    _selectFocusNode.requestFocus();
+    return true;
+  }
+
+  void _onSelectionChanged() {
+    if (!mounted) return;
+    setState(() {});
+    _afterTitlesChanged();
+  }
+
+  /// Starts from the button, which the bar takes the place of along with the
+  /// focus.
+  void _startSelecting() {
+    final focused = _selectFocusNode.hasFocus;
+    widget.collection!.selection.start();
+    if (!focused) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.collection!.focusBar();
+    });
+  }
+
+  /// Something over the window closed, which can have changed its titles.
+  @override
+  void didPopNext() {
+    final titles = _titles;
+    if (titles == null) return;
+    unawaited(titles.syncUserDataIfStale());
+    unawaited(titles.syncCollectionIfChanged());
+    _afterTitlesChanged();
+  }
+
+  /// Closes the window once the last title is gone, unless one can still come
+  /// back. A few titles may not make it scroll, so what still has to load is
+  /// asked for here.
+  void _afterTitlesChanged() {
+    final collection = widget.collection;
+    if (collection == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _dismissed) return;
+      final titles = collection.source.vm;
+      if (_sections.isNotEmpty) {
+        if (titles.collectionPagesPending) _onScroll();
+        return;
+      }
+      if (!collection.source.ready ||
+          collection.selection.busy ||
+          titles.collectionLoadingMore ||
+          titles.removingFromCollection ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      collection.selection.stop();
+      _dismiss(fromKeyEvent: false);
+    });
+  }
+
   /// Takes the latest content whenever the host notifies. Every cell carries
   /// a stable key, so a rebuild reuses the elements already on screen rather
   /// than moving focus around.
@@ -162,6 +282,7 @@ class _SpotlightModalShellState extends State<_SpotlightModalShell> {
       _icon = next.icon;
       _sections = next.sections;
     });
+    _afterTitlesChanged();
   }
 
   /// Asks for the next page once the viewer is within a screenful of the
@@ -181,9 +302,16 @@ class _SpotlightModalShellState extends State<_SpotlightModalShell> {
     super.initState();
     widget.refreshOn?.addListener(_onRefresh);
     if (widget.onNearEnd != null) _scrollController.addListener(_onScroll);
+    widget.collection?.selection.addListener(_onSelectionChanged);
+    _afterTitlesChanged();
+    if (widget.selecting) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.collection?.selection.start();
+      });
+    }
     if (PlatformDetection.isTV) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _firstCellFocusNode.hasFocus) return;
+        if (!mounted || _firstCellFocusNode.hasFocus || focusLastCard()) return;
         if (_firstCellFocusNode.context?.mounted == true) {
           _firstCellFocusNode.requestFocus();
         } else {
@@ -199,22 +327,29 @@ class _SpotlightModalShellState extends State<_SpotlightModalShell> {
   @override
   void dispose() {
     widget.refreshOn?.removeListener(_onRefresh);
+    widget.collection?.selection.removeListener(_onSelectionChanged);
     _scrollController.removeListener(_onScroll);
     _trapScope.dispose();
     _firstCellFocusNode.dispose();
+    _selectFocusNode.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  /// Closes the modal exactly once. [fromKeyEvent] marks the dismissal for
-  /// [DialogBackSuppressor] so Android's follow-up popRoute is swallowed
-  /// instead of popping the detail screen underneath.
+  /// Ends the selection when there is one, and otherwise closes the modal
+  /// exactly once. [fromKeyEvent] marks it for [DialogBackSuppressor] so
+  /// Android's follow-up popRoute is swallowed instead of popping what is
+  /// underneath.
   void _dismiss({required bool fromKeyEvent}) {
     if (_dismissed || !mounted) return;
-    _dismissed = true;
     if (fromKeyEvent) {
       DialogBackSuppressor.markDismissed();
     }
+    if (selecting) {
+      widget.collection!.selection.close();
+      return;
+    }
+    _dismissed = true;
     Navigator.of(context, rootNavigator: true).pop();
   }
 
@@ -344,44 +479,54 @@ class _SpotlightModalShellState extends State<_SpotlightModalShell> {
     // Mouse users get a scrollbar; TV scrolls by focus and phones by touch.
     final showScrollbar = !PlatformDetection.isTV && !compact;
 
+    final onSelectItems = widget.collection?.onSelectItems;
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 12, 12),
+      child: Row(
+        children: [
+          if (_icon != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: AdaptiveIcon(
+                _icon!,
+                size: 22,
+                color: AppColorScheme.onSurface.withValues(alpha: 0.8),
+              ),
+            ),
+          Expanded(
+            child: Text(
+              _title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColorScheme.onSurface,
+              ),
+            ),
+          ),
+          if (onSelectItems != null)
+            _keysDownToCards(
+              FocusableToolbarButton(
+                icon: Icons.checklist,
+                tooltip: AppLocalizations.of(context).savedMediaSelectItems,
+                focusNode: _selectFocusNode,
+                onTap: _startSelecting,
+              ),
+            ),
+          if (!PlatformDetection.isTV)
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              icon: const AdaptiveIcon(Icons.close),
+              onPressed: () => _dismiss(fromKeyEvent: false),
+            ),
+        ],
+      ),
+    );
+
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 12, 12),
-          child: Row(
-            children: [
-              if (_icon != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: AdaptiveIcon(
-                    _icon!,
-                    size: 22,
-                    color: AppColorScheme.onSurface.withValues(alpha: 0.8),
-                  ),
-                ),
-              Expanded(
-                child: Text(
-                  _title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColorScheme.onSurface,
-                  ),
-                ),
-              ),
-              if (!PlatformDetection.isTV)
-                IconButton(
-                  tooltip: MaterialLocalizations.of(
-                    context,
-                  ).closeButtonTooltip,
-                  icon: const AdaptiveIcon(Icons.close),
-                  onPressed: () => _dismiss(fromKeyEvent: false),
-                ),
-            ],
-          ),
-        ),
+        onSelectItems == null ? header : _headerOrBar(header, compact),
         Container(height: 1, color: Colors.white.withValues(alpha: 0.08)),
         Expanded(
           child: showScrollbar
@@ -439,26 +584,104 @@ class _SpotlightModalShellState extends State<_SpotlightModalShell> {
 
     return FocusScope(
       node: _trapScope,
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: (node, event) {
-          if (!event.isActionable) return KeyEventResult.ignored;
-          if (event.logicalKey.isBackKey) {
-            _dismiss(fromKeyEvent: true);
-            return KeyEventResult.handled;
-          }
-          return KeyEventResult.ignored;
+      // On the scope itself, which has the focus once a card left with it.
+      onKeyEvent: (node, event) {
+        if (!event.isActionable) return KeyEventResult.ignored;
+        if (event.logicalKey.isBackKey) {
+          // One that is held ends the selection and leaves the window open.
+          if (event is KeyDownEvent) _dismiss(fromKeyEvent: true);
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          _dismiss(fromKeyEvent: false);
         },
-        child: PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, _) {
-            if (didPop) return;
-            _dismiss(fromKeyEvent: false);
-          },
-          child: Material(type: MaterialType.transparency, child: panel),
-        ),
+        child: widget.collection == null
+            ? Material(type: MaterialType.transparency, child: panel)
+            : _selectingFrame(panel),
       ),
     );
   }
+
+  /// Down from the button goes back to the card a remote came from.
+  Widget _keysDownToCards(Widget button) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: (_, event) =>
+        event.isActionable && event.logicalKey.isDownKey && focusLastCard()
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored,
+    child: button,
+  );
+
+  /// The selection bar takes the place of the header, which keeps its height,
+  /// so the titles stay where they are. Its X is then the only one in sight,
+  /// and ends the selection.
+  Widget _headerOrBar(Widget header, bool compact) {
+    final collection = widget.collection!;
+    // The bar's key is for one window, and this one can still be fading out
+    // when the next opens.
+    final selecting =
+        this.selecting && ModalRoute.of(context)?.isActive != false;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: LibrarySelectionBar.heightFor(compact: compact),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ExcludeFocus(
+            excluding: selecting,
+            child: Visibility.maintain(visible: !selecting, child: header),
+          ),
+          if (selecting)
+            LibrarySelectionBar(
+              key: collection.barKey,
+              selection: collection.selection,
+              compact: compact,
+              gutter: compact ? 8 : 24,
+              namesOnTv: false,
+              onLeaveUp: leaveBarUp,
+              onLeaveDown: focusLastCard,
+              onLeaveLeft: null,
+              onItemChanged: _onRefresh,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Back and Ctrl+A for the selection, and a Scaffold for its messages, as the
+  /// page underneath shows them behind the window. That one takes the taps
+  /// beside [panel] from the barrier.
+  Widget _selectingFrame(Widget panel) => RouteListener(
+    listener: this,
+    child: Builder(
+      builder: (context) => LibrarySelectionScope(
+        selection: widget.collection!.selection,
+        onSelectAll: () => unawaited(
+          changeWholeList(context, widget.collection!.selection.selectAll),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          resizeToAvoidBottomInset: false,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: () => _dismiss(fromKeyEvent: false),
+              ),
+              panel,
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

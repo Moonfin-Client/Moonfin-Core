@@ -26,6 +26,8 @@ import '../../../widgets/seerr/seerr_stats_card.dart';
 import '../../../widgets/seerr/seerr_tags_dialog.dart' show SeerrTagsContent;
 import '../collection_sort_dialog.dart';
 import '../detail_extras.dart';
+import '../detail_page.dart' show collectionGroups;
+import '../detail_selection.dart';
 import '../item_detail_screen.dart'
     show DetailTrackList, selectedMediaSourceForItem;
 import '../modern/modern_detail_content.dart' show studioLogoIndex;
@@ -60,6 +62,9 @@ class SpotlightCardActions {
   final FocusNode Function(String trackId) trackFocusNode;
   final FocusNode? collectionSortFocusNode;
 
+  /// Selecting among the titles of an open collection.
+  final DetailSelection? collection;
+
   const SpotlightCardActions({
     required this.openItem,
     required this.openSeerrItem,
@@ -73,6 +78,7 @@ class SpotlightCardActions {
     required this.playPlaylistTrack,
     required this.trackFocusNode,
     this.collectionSortFocusNode,
+    this.collection,
   });
 }
 
@@ -1145,24 +1151,17 @@ class _SpotlightCardsBuilder {
   }
 
   SpotlightCardSpec? _boxSetItemsCard() {
-    final libraryItems = vm.collectionItems;
-    final showMissing = vm.showsMissingCollectionItems(prefs);
-    // Slotted in by release date, the same way the parent-collection card
-    // orders its own missing titles.
-    final items = showMissing
-        ? mergeMissingByReleaseOrder(libraryItems, vm.missingCollectionItems)
-        : libraryItems;
-    if (items.isEmpty) return null;
-    final movies = items.where((i) => i.type == 'Movie').toList();
-    final series = items.where((i) => i.type == 'Series').toList();
-    final rest = items
-        .where((i) => i.type != 'Movie' && i.type != 'Series')
-        .toList();
+    final groups = collectionGroups(vm, prefs, l10n);
+    if (groups.isEmpty) return null;
+    final items = [for (final (_, _, items) in groups) ...items];
+    int count(String group) =>
+        groups.where((entry) => entry.$1 == group).firstOrNull?.$3.length ?? 0;
+    final movies = count('movies');
+    final series = count('series');
     final subtitle = [
-      if (movies.isNotEmpty) l10n.spotlightMoviesCount(movies.length),
-      if (series.isNotEmpty) l10n.spotlightShowsCount(series.length),
-      if (movies.isEmpty && series.isEmpty)
-        l10n.spotlightItemsCount(items.length),
+      if (movies > 0) l10n.spotlightMoviesCount(movies),
+      if (series > 0) l10n.spotlightShowsCount(series),
+      if (movies == 0 && series == 0) l10n.spotlightItemsCount(items.length),
     ].join(' · ');
     return SpotlightCardSpec(
       id: 'boxset_items',
@@ -1175,13 +1174,19 @@ class _SpotlightCardsBuilder {
             fallbackUrl: fallbackImageUrl,
           ) ??
           fallbackImageUrl ??
+          _firstItemLandscape(vm.collectionItems) ??
           _firstItemLandscape(items),
       icon: Icons.collections_bookmark_outlined,
-      sections: [
-        if (movies.isNotEmpty) _mediaSection(l10n.movies, movies),
-        if (series.isNotEmpty) _mediaSection(l10n.series, series),
-        if (rest.isNotEmpty) _mediaSection(l10n.spotlightMoviesAndShows, rest),
-      ],
+      sections: collectionTitleSections(
+        [
+          for (final (id, title, items) in groups)
+            (id, id == 'other' ? l10n.spotlightMoviesAndShows : title, items),
+        ],
+        imageApi: _imageApi,
+        prefs: prefs,
+        collection: actions.collection,
+        onItemTap: actions.openItem,
+      ),
     );
   }
 
