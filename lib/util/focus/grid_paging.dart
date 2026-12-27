@@ -111,10 +111,12 @@ bool pageGrid(
       _pendingPageTargets[position] = null;
       if (target != null && context.mounted) {
         final node = focusNodeFor(target);
-        _pagedFocus = node;
+        if (!node.hasPrimaryFocus) _pagedFocus = node;
         node.requestFocus();
       }
     });
+    // At either end the view may not move, which leaves no frame on its way.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
   return true;
 }

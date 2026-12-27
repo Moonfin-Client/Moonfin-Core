@@ -291,6 +291,32 @@ void main() {
       expect(controller.offset, 10 * 200);
     });
 
+    testWidgets('moves focus when the view is already at the end', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pump();
+      nodes[185].requestFocus();
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      expect(page(tester, 185, 1), isTrue);
+      await tester.pump();
+      expect(nodes[197].hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('paging back to the focused card leaves nothing behind', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      page(tester, 1, 1);
+      page(tester, 1, -1);
+      await tester.pump();
+      expect(nodes[1].hasPrimaryFocus, isTrue);
+      expect(takePagedFocus(nodes[1]), isFalse);
+    });
+
     testWidgets('the paged-to card reports its focus came from paging', (
       tester,
     ) async {

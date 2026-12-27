@@ -481,8 +481,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       fromIndex: position,
       direction: direction,
       itemCount: itemCount,
-      focusNodeFor: (index) =>
-          getGridItemFocusNode(focusIndexOf?.call(index) ?? index),
+      focusNodeFor: (index) {
+        final focusIndex = focusIndexOf?.call(index) ?? index;
+        // The card may still be waiting to build when more items arrive, and
+        // the focus restore that follows would go back to the old one.
+        lastFocusedGridIndex = focusIndex;
+        return getGridItemFocusNode(focusIndex);
+      },
     );
     if (!moved && direction > 0 && _vm.hasMore) _vm.loadMore();
   }
