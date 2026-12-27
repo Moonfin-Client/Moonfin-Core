@@ -14996,5 +14996,21 @@
     "upscaleFullHdVideo": "Padidinti 1080p vaizdo įrašo raišką",
     "@upscaleFullHdVideo": {
         "description": "Apple player setting that sharpens 1080p video up to the resolution of a larger screen, such as a 4K TV"
+    },
+    "setupOptional": "Neprivaloma",
+    "@setupOptional": {
+        "description": "Tag beside an optional section in the setup wizard"
+    },
+    "issueDetailsOptional": "Išsami informacija (neprivaloma)",
+    "@issueDetailsOptional": {
+        "description": "Label of the text box in Silo's Report Issue dialog when a description isn't required"
+    },
+    "setupTourMoreHeader": "Daugiau parinkčių rasite nustatymuose",
+    "@setupTourMoreHeader": {
+        "description": "Heading of the closing setup screen block that lists features found in settings"
+    },
+    "setupDetailMarqueeHint": "Šviečiantys skirtukai virš pavadinimo, bilieto formos paleidimo mygtukas ir atskiri skirtukai kiekvienai puslapio daliai.",
+    "@setupDetailMarqueeHint": {
+        "description": "What the Marquee detail screen style gives you"
     }
 }
