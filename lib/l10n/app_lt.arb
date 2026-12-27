@@ -13598,11 +13598,11 @@
     "@readerThemeQuiet": {
         "description": "Book reader page color, a soft dark gray"
     },
-    "readerThemeCalm": "Rami",
+    "readerThemeCalm": "Calm",
     "@readerThemeCalm": {
         "description": "Book reader page color, a soft warm tone"
     },
-    "screensaverBackdropCalm": "Ramus",
+    "screensaverBackdropCalm": "Calm",
     "@screensaverBackdropCalm": {
         "description": "Screensaver backdrop: Calm"
     },
