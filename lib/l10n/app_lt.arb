@@ -15044,5 +15044,26 @@
     "playerLoadingStream": "Įkeliamas srautas...",
     "@playerLoadingStream": {
         "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
-    }
+    },
+    "downloadScopeLoading": "Įkeliami elementai...",
+    "@downloadScopeLoading": {
+        "description": "Subtitle shown in the download scope sheet while the item list is being fetched"
+    },
+    "downloadingSubtitle": "Atsisiunčiami subtitrai…",
+    "@downloadingSubtitle": {
+        "description": "Shown while a chosen subtitle is downloaded and the server is picking it up"
+    },
+    "downloadNotificationRunningBatch": "Atsisiunčiama ({done}/{total})",
+    "@downloadNotificationRunningBatch": {
+        "description": "System notification title while a batch transfers; done is the 1-based position of the current item",
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "adminAllowSubtitleDownloading": "Leisti atsisiųsti subtitrus"
 }
