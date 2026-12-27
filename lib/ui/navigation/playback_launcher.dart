@@ -61,7 +61,7 @@ Future<bool> launchPlayerWhilePreparing(
     }
     final stale = _activeVideoLaunch!;
     _activeVideoLaunch = null;
-    stale._cancelled = true;
+    stale._giveUp(manager);
   }
 
   final session = PlaybackLaunchSession._();
@@ -84,12 +84,19 @@ Future<bool> launchPlayerWhilePreparing(
     rethrow;
   }
 
+  // A newer launch can be preparing by the time this one finds out it's over.
+  void cancelPreparation() {
+    if (_activeVideoLaunch == null || identical(_activeVideoLaunch, session)) {
+      manager.cancelPlaybackPreparation();
+    }
+  }
+
   unawaited(
     routeFuture.whenComplete(() {
       session._routeOpen = false;
       if (!session._startupFinished) {
-        session._cancelled = true;
-        manager.cancelPlaybackPreparation();
+        session._giveUp(manager);
+        cancelPreparation();
         // The slot is normally released in the finally below, but that only
         // runs once startPlayback settles. A start that hangs on an await
         // with no timeout never settles, and without this the slot survives
@@ -125,13 +132,17 @@ Future<bool> launchPlayerWhilePreparing(
       );
     }
     if (!started || startedNothing || !session.isActive) {
-      if (started && !startedNothing) {
+      // Something else may have been asked to play since, and that isn't this
+      // launch's to stop.
+      if (started &&
+          !startedNothing &&
+          session._replacementsWhenGivenUp == manager.replacementRequests) {
         unawaited(manager.stop(userInitiated: true));
       }
       if (context.mounted) {
         _closePlayerRoute(context, session);
       }
-      manager.cancelPlaybackPreparation();
+      cancelPreparation();
       return false;
     }
 
@@ -148,7 +159,7 @@ Future<bool> launchPlayerWhilePreparing(
     await routeFuture;
     return true;
   } on _PlaybackLaunchCanceledException {
-    manager.cancelPlaybackPreparation();
+    cancelPreparation();
     return false;
   } on PlaybackRefusedException {
     // The server said no and the player showed why (its bringup failed with
@@ -157,13 +168,13 @@ Future<bool> launchPlayerWhilePreparing(
     if (context.mounted) {
       _closePlayerRoute(context, session);
     }
-    manager.cancelPlaybackPreparation();
+    cancelPreparation();
     return false;
   } catch (_) {
     if (context.mounted) {
       _closePlayerRoute(context, session);
     }
-    manager.cancelPlaybackPreparation();
+    cancelPreparation();
     rethrow;
   } finally {
     session._cancelled = true;
@@ -208,9 +219,15 @@ class PlaybackLaunchSession {
   bool _routeOpen = true;
   bool _startupFinished = false;
   bool _cancelled = false;
+  int? _replacementsWhenGivenUp;
 
   bool get isActive =>
       identical(_activeVideoLaunch, this) && _routeOpen && !_cancelled;
+
+  void _giveUp(PlaybackManager manager) {
+    _cancelled = true;
+    _replacementsWhenGivenUp ??= manager.replacementRequests;
+  }
 
   Future<T> runIfActive<T>(Future<T> Function() action) {
     if (!isActive) {

@@ -99,6 +99,7 @@ void main() {
       preparing = false;
     });
     when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
+    when(() => manager.replacementRequests).thenReturn(0);
     when(() => manager.bringupState).thenAnswer(
       (_) => preparing
           ? const PlaybackBringupState(phase: PlaybackBringupPhase.preparing)

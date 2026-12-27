@@ -701,6 +701,7 @@ class PlaybackManager implements AudioOwnable {
   /// reads it to tell whether to close. Bumped through
   /// [_requestReplacement].
   int _replacementRequests = 0;
+  int get replacementRequests => _replacementRequests;
 
   /// Counts a request to play [target] instead of the current item. The
   /// current item again (repeat one, repeat all on a one-item queue, a tap

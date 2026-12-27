@@ -282,6 +282,7 @@ void main() {
     when(() => offline.getSeasonEpisodes(any()))
         .thenAnswer((_) async => const []);
     final playback = _PlaybackManager();
+    when(() => playback.replacementRequests).thenReturn(0);
     when(() => playback.state).thenReturn(PlayerState());
     when(() => playback.queueService).thenReturn(QueueService());
     final factory = _ClientFactory();

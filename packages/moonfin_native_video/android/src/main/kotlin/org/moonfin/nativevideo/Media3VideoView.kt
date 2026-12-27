@@ -4309,9 +4309,9 @@ class Media3VideoView(
         if (preserveRateHold) clearHeldStart() else cancelHeldStart()
         clearSurfaceFrameRateHint()
         endDisplayModeSwitchRecovery()
-        // A preview never applied a mode, so its idea of the original id is 0
-        // and restoring it here would undo the main player's switch.
-        if (role != "main") {
+        // With no mode of its own to take back, this would undo the one another
+        // player set in the same window.
+        if (activePreferredDisplayModeId == null) {
             return
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
@@ -4321,10 +4321,6 @@ class Media3VideoView(
         val activity = findHostActivity() ?: return
         val window = activity.window ?: return
         val originalModeId = originalPreferredDisplayModeId ?: 0
-        val currentModeId = window.attributes.preferredDisplayModeId
-        if (currentModeId == originalModeId && activePreferredDisplayModeId == null) {
-            return
-        }
 
         // Going back to the viewer's mode renegotiates HDMI like any switch
         // when the display is somewhere else, so a start that follows holds

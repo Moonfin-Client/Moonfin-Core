@@ -16,6 +16,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeClientFactory extends Fake implements MediaServerClientFactory {}
 
+class _StopCountingManager extends PlaybackManager {
+  int stops = 0;
+
+  @override
+  Future<void> stop({bool userInitiated = true}) async => stops++;
+}
+
 Future<LogService> _logService() async {
   SharedPreferences.setMockInitialValues({});
   final store = PreferenceStore();
@@ -341,6 +348,89 @@ void main() {
       router.dispose();
     },
   );
+
+  for (final replaced in [false, true]) {
+    testWidgets(
+      'a start that finishes after its player closed '
+      '${replaced ? 'leaves what plays by then alone' : 'is stopped'}',
+      (tester) async {
+        final manager = _StopCountingManager();
+        final slowStart = Completer<void>();
+        Future<bool>? launchFuture;
+
+        final router = _router(
+          onLaunch: (context) {
+            launchFuture = launchPlayerWhilePreparing(
+              context,
+              manager: manager,
+              destination: Destinations.videoPlayer,
+              startPlayback: (_) async {
+                await manager.playItems(['first']);
+                await slowStart.future;
+                return true;
+              },
+            );
+          },
+        );
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+        await tester.tap(find.byKey(const ValueKey('launch')));
+        await tester.pumpAndSettle();
+        router.pop();
+        await tester.pumpAndSettle();
+        if (replaced) await manager.playItems(['second']);
+        slowStart.complete();
+        await tester.pump();
+
+        expect(await launchFuture, isFalse);
+        expect(manager.stops, replaced ? 0 : 1);
+
+        manager.dispose();
+        router.dispose();
+      },
+    );
+  }
+
+  testWidgets('an old launch leaves the preparation of a newer one alone', (
+    tester,
+  ) async {
+    final manager = PlaybackManager();
+    final starts = [Completer<bool>(), Completer<bool>()];
+    final launches = <Future<bool>>[];
+
+    final router = _router(
+      onLaunch: (context) {
+        final start = starts[launches.length];
+        launches.add(
+          launchPlayerWhilePreparing(
+            context,
+            manager: manager,
+            destination: Destinations.videoPlayer,
+            startPlayback: (_) => start.future,
+          ),
+        );
+      },
+    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    await tester.tap(find.byKey(const ValueKey('launch')));
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('launch')));
+    await tester.pumpAndSettle();
+
+    starts.first.complete(false);
+    expect(await launches.first, isFalse);
+    expect(manager.bringupState.phase, PlaybackBringupPhase.preparing);
+
+    starts.last.complete(false);
+    await tester.pumpAndSettle();
+    expect(manager.bringupState.phase, PlaybackBringupPhase.idle);
+
+    manager.dispose();
+    router.dispose();
+  });
 
   testWidgets('a launch whose route was replaced releases the slot', (
     tester,
