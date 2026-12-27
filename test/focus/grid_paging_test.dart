@@ -212,19 +212,22 @@ void main() {
     );
   });
 
-  group('pageList', () {
-    const cardHeight = 100.0;
-    const gap = 8.0;
-    const headerHeight = 400.0;
-
+  group('pageGrid', () {
+    const geometry = (
+      perLine: 4,
+      lineExtent: 180.0,
+      lineSpacing: 20.0,
+      leadingPad: 20.0,
+    );
     late List<FocusNode> nodes;
     late ScrollController controller;
 
-    Future<void> pumpList(WidgetTester tester) async {
+    // Lazily built, so the card a page away doesn't exist yet.
+    Future<void> pumpGrid(WidgetTester tester) async {
       tester.view.physicalSize = const Size(800, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
-      nodes = List.generate(40, (i) => FocusNode(debugLabel: 'card$i'));
+      nodes = List.generate(200, (i) => FocusNode(debugLabel: 'card$i'));
       controller = ScrollController();
       addTearDown(() {
         for (final node in nodes) {
@@ -234,84 +237,68 @@ void main() {
       });
       await tester.pumpWidget(
         MaterialApp(
-          home: SingleChildScrollView(
+          home: GridView.builder(
             controller: controller,
-            child: Column(
-              children: [
-                const SizedBox(height: headerHeight),
-                for (var i = 0; i < nodes.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: gap),
-                    child: Focus(
-                      focusNode: nodes[i],
-                      child: const SizedBox(height: cardHeight),
-                    ),
-                  ),
-              ],
+            padding: const EdgeInsets.only(top: 20),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisExtent: 180,
+              mainAxisSpacing: 20,
             ),
+            itemCount: nodes.length,
+            itemBuilder: (_, i) =>
+                Focus(focusNode: nodes[i], child: const SizedBox.expand()),
           ),
         ),
       );
+      nodes[1].requestFocus();
+      await tester.pump();
     }
 
-    bool page(int from, int direction) => pageList(
-      nodes[from].context!,
+    bool page(WidgetTester tester, int from, int direction) => pageGrid(
+      tester.element(find.byType(GridView)),
+      controller: controller,
+      geometry: geometry,
       fromIndex: from,
       direction: direction,
       itemCount: nodes.length,
       focusNodeFor: (i) => nodes[i],
     );
 
-    testWidgets('pages by the whole cards in view below a header', (
-      tester,
-    ) async {
-      await pumpList(tester);
-      nodes[1].requestFocus();
-      await tester.pump();
+    testWidgets('pages the rows shown whole and back again', (tester) async {
+      await pumpGrid(tester);
 
-      // Five whole cards show under the header: 400 + 5 * 108 < 1000.
-      expect(page(1, 1), isTrue);
+      // Five rows show whole: the fifth ends right at 1000.
+      expect(page(tester, 1, 1), isTrue);
       await tester.pump();
-      expect(nodes[6].hasFocus, isTrue);
-      // The top whole card sits 24 below the viewport top.
-      expect(controller.offset, headerHeight + 5 * (cardHeight + gap) - 24);
+      expect(nodes[21].hasPrimaryFocus, isTrue);
+      expect(controller.offset, 5 * 200);
 
-      expect(page(6, -1), isTrue);
+      expect(page(tester, 21, -1), isTrue);
       await tester.pump();
-      expect(nodes[0].hasFocus, isTrue);
+      expect(nodes[1].hasPrimaryFocus, isTrue);
+      expect(page(tester, 1, -1), isFalse);
     });
 
     testWidgets('a repeat before the next frame pages on from the target', (
       tester,
     ) async {
-      await pumpList(tester);
+      await pumpGrid(tester);
+      expect(page(tester, 1, 1), isTrue);
+      expect(page(tester, 1, 1), isTrue);
       await tester.pump();
-      controller.jumpTo(headerHeight - 24);
-      await tester.pump();
-      nodes[0].requestFocus();
-      await tester.pump();
-
-      expect(page(0, 1), isTrue);
-      expect(page(0, 1), isTrue);
-      await tester.pump();
-      // Nine whole cards per page with no header in view.
-      expect(nodes[18].hasFocus, isTrue);
-      expect(
-        controller.offset,
-        headerHeight - 24 + 18 * (cardHeight + gap),
-      );
+      expect(nodes[41].hasPrimaryFocus, isTrue);
+      expect(controller.offset, 10 * 200);
     });
 
     testWidgets('the paged-to card reports its focus came from paging', (
       tester,
     ) async {
-      await pumpList(tester);
-      nodes[0].requestFocus();
+      await pumpGrid(tester);
+      page(tester, 1, 1);
       await tester.pump();
-      page(0, 1);
-      await tester.pump();
-      expect(takePagedFocus(nodes[5]), isTrue);
-      expect(takePagedFocus(nodes[5]), isFalse);
+      expect(takePagedFocus(nodes[21]), isTrue);
+      expect(takePagedFocus(nodes[21]), isFalse);
     });
   });
 }

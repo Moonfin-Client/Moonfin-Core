@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// One line of the grid, across whichever axis it scrolls.
@@ -89,78 +88,7 @@ bool pageGrid(
   required FocusNode Function(int index) focusNodeFor,
 }) {
   if (!controller.hasClients || controller.positions.length != 1) return false;
-  return _page(
-    context,
-    controller.position,
-    geometry,
-    fromIndex: fromIndex,
-    direction: direction,
-    itemCount: itemCount,
-    focusNodeFor: focusNodeFor,
-  );
-}
-
-/// [pageGrid] for a column of same-height cards that may sit anywhere in a
-/// longer scroll view. Card height, gap and where the list starts are measured
-/// from the focused card and its neighbour.
-bool pageList(
-  BuildContext context, {
-  required int fromIndex,
-  required int direction,
-  required int itemCount,
-  required FocusNode Function(int index) focusNodeFor,
-  double leadingMargin = 24,
-}) {
-  final itemContext = focusNodeFor(fromIndex).context;
-  final card = itemContext?.findRenderObject();
-  if (itemContext == null || card is! RenderBox || !card.hasSize) return false;
-  final viewport = RenderAbstractViewport.maybeOf(card);
-  final position = Scrollable.maybeOf(itemContext)?.position;
-  if (viewport == null || position == null) return false;
-  double? topOf(int index) {
-    if (index < 0 || index >= itemCount) return null;
-    final box = focusNodeFor(index).context?.findRenderObject();
-    if (box == null || !box.attached) return null;
-    return viewport.getOffsetToReveal(box, 0).offset;
-  }
-
-  final top = topOf(fromIndex)!;
-  final next = topOf(fromIndex + 1);
-  final previous = topOf(fromIndex - 1);
-  final stride = next != null
-      ? next - top
-      : previous != null
-      ? top - previous
-      : card.size.height;
-  if (stride <= 0) return false;
-  return _page(
-    context,
-    position,
-    (
-      perLine: 1,
-      lineExtent: card.size.height,
-      lineSpacing: stride - card.size.height,
-      leadingPad: leadingMargin,
-    ),
-    fromIndex: fromIndex,
-    direction: direction,
-    itemCount: itemCount,
-    focusNodeFor: focusNodeFor,
-    contentStart: top - fromIndex * stride - leadingMargin,
-  );
-}
-
-/// [contentStart] is where [geometry] begins in the scroll view.
-bool _page(
-  BuildContext context,
-  ScrollPosition position,
-  GridGeometry geometry, {
-  required int fromIndex,
-  required int direction,
-  required int itemCount,
-  required FocusNode Function(int index) focusNodeFor,
-  double contentStart = 0,
-}) {
+  final position = controller.position;
   if (!position.hasPixels || !position.hasContentDimensions) return false;
   _pagedFocus = null;
   final pending = _pendingPageTargets[position];
@@ -169,17 +97,12 @@ bool _page(
     fromIndex: pending ?? fromIndex,
     direction: direction,
     itemCount: itemCount,
-    scrollOffset: position.pixels - contentStart,
+    scrollOffset: position.pixels,
     viewportExtent: position.viewportDimension,
-    maxScrollExtent: position.maxScrollExtent - contentStart,
+    maxScrollExtent: position.maxScrollExtent,
   );
   if (page == null) return false;
-  position.jumpTo(
-    (page.offset + contentStart).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    ),
-  );
+  position.jumpTo(page.offset);
   _pendingPageTargets[position] = page.index;
   // Wait for the target card to be built at the new offset.
   if (pending == null) {
