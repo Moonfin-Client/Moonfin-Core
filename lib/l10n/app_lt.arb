@@ -15016,5 +15016,13 @@
     "setupDetailPremiereHint": "Pavadinimas per vidurį virš viso ekrano fono, o visa kita – žemiau puslapyje.",
     "@setupDetailPremiereHint": {
         "description": "What the Premiere detail screen style gives you"
+    },
+    "setupDetailNouveauHint": "Viso ekrano vaizdas su skiltimis viena po kitos vietoj skirtukų.",
+    "@setupDetailNouveauHint": {
+        "description": "What the nouveau detail screen style gives you"
+    },
+    "setupDetailSpotlightHint": "Pirmiausia – pagrindinis vaizdas, o aktoriai ir priedai – iškylančiose kortelėse.",
+    "@setupDetailSpotlightHint": {
+        "description": "What the spotlight detail screen style gives you"
     }
 }
