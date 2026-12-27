@@ -1305,11 +1305,82 @@ class PlexItemsApi implements ItemsApi {
           as Map<String, dynamic>;
 
   /// Plex takes the items to add as one URI naming them on this server.
-  Future<String> _itemsUri(List<String> itemIds) async {
+  Future<String> _itemsUri(List<String> itemIds) =>
+      _libraryUri('metadata/${itemIds.join(',')}');
+
+  Future<String> _libraryUri(String path) async {
     _machineId ??=
         (await plexContainer(_dio, '/identity'))['machineIdentifier'] as String;
-    return 'server://$_machineId/com.plexapp.plugins.library'
-        '/library/metadata/${itemIds.join(',')}';
+    return 'server://$_machineId/com.plexapp.plugins.library/library/$path';
+  }
+
+  /// The most ids one request names, so its address stays short enough.
+  static const _maxIdsPerRequest = 100;
+
+  /// The URIs that add [itemIds] in their order, and the first item as Plex
+  /// describes it. Plex skips a collection named between other items and
+  /// refuses one on its own, so a collection goes in as the titles in it.
+  Future<(List<String>, Map<String, dynamic>?)> _itemsToAdd(
+    List<String> itemIds,
+  ) async {
+    final found = <String, Map<String, dynamic>>{};
+    for (var i = 0; i < itemIds.length; i += _maxIdsPerRequest) {
+      final ids = itemIds.skip(i).take(_maxIdsPerRequest).join(',');
+      final container = await plexContainer(_dio, '/library/metadata/$ids');
+      for (final m in container['Metadata'] as List? ?? const []) {
+        if (m is Map<String, dynamic>) found['${m['ratingKey']}'] = m;
+      }
+    }
+
+    final uris = <String>[];
+    var run = <String>[];
+    Future<void> endRun() async {
+      if (run.isEmpty) return;
+      uris.add(await _itemsUri(run));
+      run = [];
+    }
+
+    for (final id in itemIds) {
+      if (found[id]?['type'] == 'collection') {
+        await endRun();
+        uris.add(await _libraryUri('collections/$id/children'));
+      } else {
+        if (run.length == _maxIdsPerRequest) await endRun();
+        run.add(id);
+      }
+    }
+    await endRun();
+    return (uris, itemIds.map((id) => found[id]).nonNulls.firstOrNull);
+  }
+
+  /// The type of [item], or of what's in it when it's a collection.
+  Future<Object?> _addedType(Map<String, dynamic>? item) async {
+    if (item?['type'] != 'collection') return item?['type'];
+    if (item!['subtype'] case final type?) return type;
+    final members = await _collectionMembers(
+      '${item['ratingKey']}',
+      _paging(0, 1),
+    );
+    final member = (members?['Metadata'] as List?)?.firstOrNull;
+    return member is Map ? member['type'] : null;
+  }
+
+  /// One request at a time, which is what keeps the order.
+  Future<void> _addAll(String listPath, Iterable<String> uris) async {
+    for (final uri in uris) {
+      await _dio.put<void>('$listPath/items', queryParameters: {'uri': uri});
+    }
+  }
+
+  /// Makes a list with the first of [uris] in it and adds the rest to that.
+  Future<Map<String, dynamic>> _createWith(
+    String path,
+    Map<String, dynamic> query,
+    List<String> uris,
+  ) async {
+    final created = await _create(path, {...query, 'uri': ?uris.firstOrNull});
+    await _addAll('$path/${created['Id']}', uris.skip(1));
+    return created;
   }
 
   Future<Map<String, dynamic>> _create(
@@ -1330,17 +1401,16 @@ class PlexItemsApi implements ItemsApi {
     List<String>? itemIds,
   }) async {
     final ids = itemIds ?? const [];
-    final first = ids.isEmpty ? null : await _plexItem(ids.first);
-    return _create('/playlists', {
-      'type': switch (first?['type']) {
+    final (uris, first) = await _itemsToAdd(ids);
+    return _createWith('/playlists', {
+      'type': switch (await _addedType(first)) {
         'artist' || 'album' || 'track' => 'audio',
         'photo' => 'photo',
         _ => 'video',
       },
       'title': name,
       'smart': 0,
-      if (ids.isNotEmpty) 'uri': await _itemsUri(ids),
-    });
+    }, uris);
   }
 
   /// Plex files a collection under the library and type of what's in it, so
@@ -1357,22 +1427,23 @@ class PlexItemsApi implements ItemsApi {
     String name,
     List<String> itemIds,
   ) async {
-    final first = await _plexItem(itemIds.first);
-    return _create('/library/collections', {
-      'type': plexTypeNumbers[plexItemToJellyfin(first)['Type']],
+    final (uris, first) = await _itemsToAdd(itemIds);
+    final type = await _addedType(first);
+    return _createWith('/library/collections', {
+      'type': plexTypeNumbers[plexItemToJellyfin({
+        ...first!,
+        'type': type,
+      })['Type']],
       'title': name,
       'smart': 0,
       'sectionId': first['librarySectionID'],
-      'uri': await _itemsUri(itemIds),
-    });
+    }, uris);
   }
 
   @override
   Future<void> addToPlaylist(String playlistId, List<String> itemIds) async {
-    await _dio.put(
-      '/playlists/$playlistId/items',
-      queryParameters: {'uri': await _itemsUri(itemIds)},
-    );
+    final (uris, _) = await _itemsToAdd(itemIds);
+    await _addAll('/playlists/$playlistId', uris);
   }
 
   @override
@@ -1384,10 +1455,8 @@ class PlexItemsApi implements ItemsApi {
       await _createCollection(name, itemIds);
       return;
     }
-    await _dio.put(
-      '/library/collections/$collectionId/items',
-      queryParameters: {'uri': await _itemsUri(itemIds)},
-    );
+    final (uris, _) = await _itemsToAdd(itemIds);
+    await _addAll('/library/collections/$collectionId', uris);
   }
 
   @override
