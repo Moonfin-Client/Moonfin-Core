@@ -59,6 +59,7 @@ import '../../../preference/detail_section_layout.dart';
 import 'detail_episode_images.dart';
 import 'kids/kids_detail_content.dart';
 import 'minimalist/minimalist_detail_content.dart';
+import 'nouveau/collection/nouveau_collection_section.dart';
 import 'nouveau/nouveau_detail_content.dart';
 import 'nouveau/hero/nouveau_action_buttons.dart';
 import 'modern/modern_detail_content.dart';
@@ -428,6 +429,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     DetailScreen.classic,
     DetailScreen.quickLook,
     DetailScreen.modern,
+    DetailScreen.nouveau,
   };
 
   bool get _canSelect =>
@@ -440,6 +442,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     final groups = switch (_screen) {
       DetailScreen.classic => _releaseOrderGroups,
       DetailScreen.modern => playlistOrderGroups,
+      DetailScreen.nouveau => nouveauCollectionGroup,
       _ => collectionGroups,
     };
     return groups(_viewModel, _prefs, AppLocalizations.of(context));

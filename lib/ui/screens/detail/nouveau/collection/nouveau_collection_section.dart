@@ -23,11 +23,28 @@ import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/overlay_sheet.dart';
 import '../../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../../widgets/seerr_icons.dart';
+import '../../../browse/library_selection.dart';
+import '../../../browse/library_selection_cards.dart';
 import '../../detail_layout_metrics.dart';
+import '../../detail_selection.dart';
 import '../../item_detail_screen.dart';
 import '../shared/nouveau_landscape_media_card.dart';
 import '../shared/nouveau_poster_card.dart';
 import '../shared/nouveau_spacing.dart';
+
+/// A collection's titles as Nouveau shows them, films and shows in one row.
+List<(String, String, List<AggregatedItem>)> nouveauCollectionGroup(
+  ItemDetailViewModel vm,
+  UserPreferences prefs,
+  AppLocalizations l10n,
+) => [('items', l10n.collection, _collectionRowItems(vm, prefs))];
+
+List<AggregatedItem> _collectionRowItems(
+  ItemDetailViewModel vm,
+  UserPreferences prefs,
+) => vm.showsMissingCollectionItems(prefs)
+    ? mergeMissingByReleaseOrder(vm.collectionItems, vm.missingCollectionItems)
+    : vm.collectionItems;
 
 class NouveauCollectionSection extends StatefulWidget {
   final ItemDetailViewModel viewModel;
@@ -99,7 +116,6 @@ class NouveauCollectionSectionState
   late String _collectionHubKey;
   late String _playlistHubKey;
 
-  List<AggregatedItem> _stableCollectionItems = const [];
   List<AggregatedItem> _stablePlaylistItems = const [];
 
   String? _focusedPlaylistDetailsId;
@@ -109,19 +125,8 @@ class NouveauCollectionSectionState
 
   ItemDetailViewModel get _vm => widget.viewModel;
 
-  List<AggregatedItem> get _collectionItems {
-    final live = _vm.collectionItems;
-    final showMissing = _vm.showsMissingCollectionItems(widget.prefs);
-    final missing = _vm.missingCollectionItems;
-
-    if (live.isNotEmpty || missing.isNotEmpty) {
-      return showMissing
-          ? mergeMissingByReleaseOrder(live, missing)
-          : live;
-    }
-
-    return _stableCollectionItems;
-  }
+  List<AggregatedItem> get _collectionItems =>
+      _collectionRowItems(_vm, widget.prefs);
 
   List<AggregatedItem> get _playlistItems {
     if (!widget.visibility.shows(DetailSection.playlistOrder)) {
@@ -134,7 +139,13 @@ class NouveauCollectionSectionState
       return live;
     }
 
-    return _stablePlaylistItems;
+    // The row stays up while the list is read again, but not once everything
+    // in it left the collection.
+    return _vm.playlistSortRefreshing ||
+            _vm.playlistIndexBuilding ||
+            _vm.playlistLoadingMore
+        ? _stablePlaylistItems
+        : const [];
   }
 
   // The node keeps its last context once the playlist rail is gone, so ask
@@ -259,8 +270,6 @@ class NouveauCollectionSectionState
 
     _createHubKeys();
 
-    _stableCollectionItems = List<AggregatedItem>.from(_vm.collectionItems);
-
     _stablePlaylistItems = List<AggregatedItem>.from(_vm.playlistItems);
 
     _sortInProgress = false;
@@ -309,10 +318,6 @@ class NouveauCollectionSectionState
   }
 
   void _captureStableItems() {
-    if (_vm.collectionItems.isNotEmpty) {
-      _stableCollectionItems = List<AggregatedItem>.from(_vm.collectionItems);
-    }
-
     if (_vm.playlistItems.isNotEmpty) {
       _stablePlaylistItems = List<AggregatedItem>.from(_vm.playlistItems);
     }
@@ -321,10 +326,6 @@ class NouveauCollectionSectionState
   void _handleViewModelChanged() {
     if (!mounted) {
       return;
-    }
-
-    if (_vm.collectionItems.isNotEmpty) {
-      _stableCollectionItems = List<AggregatedItem>.from(_vm.collectionItems);
     }
 
     if (_vm.playlistItems.isNotEmpty) {
@@ -520,6 +521,9 @@ class NouveauCollectionSectionState
       return widget.onNavigateDown?.call() ?? false;
     }
   }
+
+  /// Goes back to the card the collection's own row was left from.
+  bool focusCollection() => _isBoxSet && _focusCollectionFromMemory();
 
   bool _focusCollectionFromMemory() {
     final items = _collectionItems;
@@ -754,7 +758,11 @@ class NouveauCollectionSectionState
     );
   }
 
-  void _showItemContextMenu(BuildContext context, AggregatedItem item) {
+  void _showItemContextMenu(
+    BuildContext context,
+    AggregatedItem item, {
+    VoidCallback? onStartSelecting,
+  }) {
     if (item.isSeerrOnly) {
       return;
     }
@@ -762,6 +770,7 @@ class NouveauCollectionSectionState
     showContextMenu(
       context,
       item,
+      onStartSelecting: onStartSelecting,
       collectionRemoval: _vm.canRemoveFromCollection
           ? CollectionRemovalContext(
               collectionName: _vm.item?.name ?? '',
@@ -800,7 +809,9 @@ class NouveauCollectionSectionState
   }
 
   void _handleSortLeftEdge() {
-    if (!_navbarIsLeft) {
+    // The sidebar is out of sight while titles are selected.
+    if (!_navbarIsLeft ||
+        (DetailSelectionScope.maybeOf(context)?.active ?? false)) {
       return;
     }
 
@@ -1108,10 +1119,6 @@ class NouveauCollectionSectionState
 
     _prunePlaylistCardKeys();
 
-    if (_vm.collectionItems.isNotEmpty) {
-      _stableCollectionItems = List<AggregatedItem>.from(_vm.collectionItems);
-    }
-
     if (_vm.playlistItems.isNotEmpty) {
       _stablePlaylistItems = List<AggregatedItem>.from(_vm.playlistItems);
     }
@@ -1119,6 +1126,13 @@ class NouveauCollectionSectionState
     final collectionItems = _collectionItems;
 
     final playlistItems = _playlistItems;
+
+    // The row holds its place until the titles are in. Without any, or with
+    // the last one taken out, there is none.
+    final showCollection =
+        collectionItems.isNotEmpty ||
+        !_vm.collectionLoaded ||
+        _vm.collectionHasMore;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1138,10 +1152,16 @@ class NouveauCollectionSectionState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildCollectionRail(context, collectionItems, collectionLayout),
+            if (showCollection)
+              _buildCollectionRail(
+                context,
+                collectionItems,
+                collectionLayout,
+                selection: DetailSelectionScope.maybeOf(context)?.selection,
+              ),
 
             if (playlistItems.isNotEmpty) ...[
-              SizedBox(height: railGap),
+              if (showCollection) SizedBox(height: railGap),
 
               KeyedSubtree(
                 key: _playlistSectionRevealKey,
@@ -1158,10 +1178,13 @@ class NouveauCollectionSectionState
     );
   }
 
+  /// [selection] is for the open collection's own row. The playlist under it
+  /// shows the same titles once more, and there they only open.
   Widget _buildCollectionRail(
     BuildContext context,
     List<AggregatedItem> items,
     _CollectionPosterLayout layout, {
+    LibrarySelection? selection,
     String? title,
     Key? revealKey,
     Key? rowKey,
@@ -1173,6 +1196,24 @@ class NouveauCollectionSectionState
     final l10n = AppLocalizations.of(context);
 
     final textTheme = Theme.of(context).textTheme;
+
+    void onTap(int index, AggregatedItem item) {
+      if (selection?.tapSelects(item, index) ?? false) return;
+      _openItem(context, item);
+    }
+
+    void onMenu(int index, AggregatedItem item) {
+      if (selection == null) return _showItemContextMenu(context, item);
+      selection.onCardMenu(
+        item,
+        index: index,
+        open: (onStartSelecting) => _showItemContextMenu(
+          context,
+          item,
+          onStartSelecting: onStartSelecting,
+        ),
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1216,12 +1257,8 @@ class NouveauCollectionSectionState
                       height: layout.cardHeight,
                       itemExtent: layout.itemExtent,
                       clipBehavior: Clip.none,
-                      onTap: (_, item) {
-                        _openItem(context, item);
-                      },
-                      onLongPress: (_, item) {
-                        _showItemContextMenu(context, item);
-                      },
+                      onTap: onTap,
+                      onLongPress: onMenu,
                       onIndexChanged: onIndexChanged ?? _handleCollectionIndexChanged,
                       onVerticalNavigation: onVerticalNavigation ??
                           _handleCollectionVerticalNavigation,
@@ -1248,14 +1285,20 @@ class NouveauCollectionSectionState
                             topRightOverlay: isSeerrItem
                                 ? const SeerrBadge(size: 18)
                                 : null,
-                            onTap: () {
-                              _openItem(context, item);
-                            },
+                            selectionMark: selection?.cardMark(
+                              item,
+                              radius: BorderRadius.circular(
+                                NouveauPosterCard.radius - 1,
+                              ),
+                            ),
+                            onTap: () => onTap(index, item),
                             onLongPress: isSeerrItem
                                 ? null
-                                : () {
-                                    _showItemContextMenu(context, item);
-                                  },
+                                : () => onMenu(index, item),
+                            onTouchLongPress: selection?.onCardTouchLongPress(
+                              item,
+                              index,
+                            ),
                           ),
                         );
                       },

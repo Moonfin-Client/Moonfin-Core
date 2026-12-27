@@ -28,8 +28,16 @@ class NouveauPosterCard extends StatefulWidget {
 
   final Widget? topRightOverlay;
 
+  /// Drawn over the whole card while it can be selected.
+  final Widget? selectionMark;
+
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+
+  /// Takes a finger's long press in place of [onLongPress].
+  final VoidCallback? onTouchLongPress;
+
+  static const radius = 16.0;
 
   const NouveauPosterCard({
     super.key,
@@ -44,8 +52,10 @@ class NouveauPosterCard extends StatefulWidget {
     this.progress = 0,
     this.placeholderIcon = Icons.movie_outlined,
     this.topRightOverlay,
+    this.selectionMark,
     required this.onTap,
     this.onLongPress,
+    this.onTouchLongPress,
   });
 
   @override
@@ -61,6 +71,7 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
   static const Duration _statusHideDuration = Duration(milliseconds: 140);
 
   Timer? _secondaryEffectTimer;
+  PointerDeviceKind? _longPressKind;
 
   bool _hovered = false;
   bool _secondaryActive = false;
@@ -194,7 +205,18 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        onLongPress: widget.onLongPress,
+        onLongPressDown: widget.onLongPress == null
+            ? null
+            : (details) => _longPressKind = details.kind,
+        onLongPress: widget.onLongPress == null
+            ? null
+            : () {
+                // As in MediaCard.
+                final onTouch = _longPressKind == PointerDeviceKind.mouse
+                    ? null
+                    : widget.onTouchLongPress;
+                (onTouch ?? widget.onLongPress)?.call();
+              },
         onSecondaryTap: widget.onLongPress,
         child: AnimatedContainer(
           duration: _focusMotionDuration,
@@ -202,7 +224,7 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(NouveauPosterCard.radius),
             border: Border.all(
               color: widget.isFocused
                   ? foreground.withValues(alpha: 0.92)
@@ -390,6 +412,8 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
                       color: theme.colorScheme.primary,
                     ),
                   ),
+
+                ?widget.selectionMark,
               ],
             ),
           ),

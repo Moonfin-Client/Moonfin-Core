@@ -21,6 +21,7 @@ import '../../../../widgets/seerr/seerr_status_pill.dart';
 import '../../../../widgets/status_pill.dart';
 import '../../upcoming_episode_badge.dart';
 import '../../detail_layout_metrics.dart';
+import '../../detail_selection.dart';
 import '../../detail_logo.dart';
 import '../../detail_metadata_parts.dart';
 import '../../item_detail_screen.dart';
@@ -42,6 +43,9 @@ class NouveauHero extends StatefulWidget {
   final GlobalKey<DetailActionButtonsState> actionButtonsKey;
   final bool Function()? onNavigateDown;
 
+  /// Where Up from the buttons goes in place of the overview.
+  final FocusNode? upTarget;
+
   const NouveauHero({
     super.key,
     required this.item,
@@ -56,6 +60,7 @@ class NouveauHero extends StatefulWidget {
     required this.onActionsExpandedChanged,
     required this.actionButtonsKey,
     this.onNavigateDown,
+    this.upTarget,
   });
 
   @override
@@ -382,10 +387,14 @@ class NouveauHeroState extends State<NouveauHero> {
           : Alignment.centerLeft,
     );
 
+    final selection = DetailSelectionScope.maybeOf(context);
+
     final actions = DetailActionButtons(
       key: widget.actionButtonsKey,
       viewModel: viewModel,
       itemId: item.id,
+      onSelectItems: selection?.onSelectItems,
+      selectingItems: selection?.active ?? false,
       selectedMediaSourceId: widget.selectedMediaSourceId,
       onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
       tvPlayFocusNode: widget.initialFocusNode,
@@ -395,9 +404,9 @@ class NouveauHeroState extends State<NouveauHero> {
       fullWidthPrimary: isPhonePortrait,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
-      upTarget: _overviewFocusable && overview != null
-          ? _overviewFocusNode
-          : null,
+      upTarget:
+          widget.upTarget ??
+          (_overviewFocusable && overview != null ? _overviewFocusNode : null),
     );
 
     return Focus(
@@ -413,6 +422,10 @@ class NouveauHeroState extends State<NouveauHero> {
 
         if (key == LogicalKeyboardKey.arrowUp &&
             primaryFocus == _overviewFocusNode) {
+          if (selection?.focusBar() ?? false) {
+            return KeyEventResult.handled;
+          }
+
           final focusNavbar = NavigationLayout.focusNavbarNotifier.value;
 
           if (focusNavbar != null) {

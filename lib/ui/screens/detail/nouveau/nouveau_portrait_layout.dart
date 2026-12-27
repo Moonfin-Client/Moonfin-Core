@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../detail_hold.dart';
+import '../detail_selection.dart';
 
 class NouveauPortraitLayout extends StatelessWidget {
+  final UnderSelectionBar underBar;
   final Widget backdrop;
   final Widget hero;
   final List<Widget> sections;
@@ -18,6 +20,7 @@ class NouveauPortraitLayout extends StatelessWidget {
 
   const NouveauPortraitLayout({
     super.key,
+    this.underBar = noSelectionBar,
     required this.backdrop,
     required this.hero,
     required this.sections,
@@ -39,49 +42,54 @@ class NouveauPortraitLayout extends StatelessWidget {
         ? sections.skip(1).toList(growable: false)
         : const <Widget>[];
 
+    final resolvedHeroPadding = heroPadding.resolve(Directionality.of(context));
+
     return Stack(
       fit: StackFit.expand,
       children: [
         Positioned.fill(child: backdrop),
 
         DetailHold(
-          child: CustomScrollView(
-            controller: scrollController,
-            physics: const ClampingScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      constraints: BoxConstraints(minHeight: heroMinHeight),
-                      padding: heroPadding,
-                      alignment: Alignment.bottomLeft,
-                      child: hero,
-                    ),
-
-                    if (heroToSectionSpacing > 0)
-                      SizedBox(height: heroToSectionSpacing),
-
-                    Padding(padding: firstSectionPadding, child: firstSection),
-                  ],
-                ),
-              ),
-
-              if (remainingSections.isNotEmpty)
+          child: underBar(
+            topInset: resolvedHeroPadding.top,
+            page: (topInset) => CustomScrollView(
+              controller: scrollController,
+              physics: const ClampingScrollPhysics(),
+              slivers: [
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: remainingSectionsPadding,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: remainingSections,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        constraints: BoxConstraints(minHeight: heroMinHeight),
+                        padding: resolvedHeroPadding.copyWith(top: topInset),
+                        alignment: Alignment.bottomLeft,
+                        child: hero,
+                      ),
+
+                      if (heroToSectionSpacing > 0)
+                        SizedBox(height: heroToSectionSpacing),
+
+                      Padding(padding: firstSectionPadding, child: firstSection),
+                    ],
                   ),
                 ),
-              SliverToBoxAdapter(
-                child: SizedBox(height: bottomContentInset(context)),
-              ),
-            ],
+
+                if (remainingSections.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: remainingSectionsPadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: remainingSections,
+                      ),
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: SizedBox(height: bottomContentInset(context)),
+                ),
+              ],
+            ),
           ),
         ),
       ],

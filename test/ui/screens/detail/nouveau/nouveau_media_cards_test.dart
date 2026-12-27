@@ -50,6 +50,26 @@ void main() {
     expect(longPresses, 1);
   });
 
+  testWidgets('a poster without a menu still opens after a long press', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _TestApp(
+        child: NouveauPosterCard(
+          imageUrl: null,
+          title: 'Film',
+          width: 180,
+          height: 260,
+          isFocused: false,
+          onTap: () => taps++,
+        ),
+      ),
+    );
+    await tester.longPress(find.byType(NouveauPosterCard));
+    expect(taps, 1);
+  });
+
   testWidgets(
     'poster null artwork falls back and only finite partial progress shows',
     (tester) async {
