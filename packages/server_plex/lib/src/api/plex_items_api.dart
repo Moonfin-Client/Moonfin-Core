@@ -16,6 +16,10 @@ class PlexItemsApi implements ItemsApi {
   /// again.
   (String, List<Map<String, dynamic>>)? _lastFolder;
 
+  /// The collections each library was last grouped by, so its later pages
+  /// don't ask for them again.
+  final _groupedBy = <String, String>{};
+
   PlexItemsApi(this._dio, {bool Function()? mayDeleteMedia})
     : _mayDeleteMedia = mayDeleteMedia ?? (() => false);
 
@@ -268,7 +272,7 @@ class PlexItemsApi implements ItemsApi {
     // Plex can't filter by premiere date, so the floor is applied to what it
     // sends. A show's episodes come oldest first, so all of them are read
     // before the page is cut, while a library is paged by Plex.
-    final pagedByPlex = minPremiereDate == null || path.endsWith('/all');
+    var pagedByPlex = minPremiereDate == null || path.endsWith('/all');
 
     // Later fields only break ties, so the sort stops at the first one Plex
     // can't do. With nothing left, Plex keeps its own order, which is disc
@@ -284,7 +288,7 @@ class PlexItemsApi implements ItemsApi {
       ?_anyOf(genres),
       ?_anyOf(genreIds?.map(_genreKey).nonNulls.toList()),
     ];
-    final container = await plexContainer(_dio, path, {
+    final query = {
       if (types.isNotEmpty && path.endsWith('/all')) 'type': types.join(','),
       if (path == '/playlists') 'sectionID': ?sectionKey,
       if (sort.isNotEmpty) 'sort': sort,
@@ -304,11 +308,87 @@ class PlexItemsApi implements ItemsApi {
         'resolution': isHd ? '720,1080,4k' : 'sd,480,576',
       if (isFavorite == true) 'userRating': '$plexFavoriteRating',
       if (_wantsGuids(fields)) 'includeGuids': 1,
-      if (pagedByPlex) ..._paging(startIndex, limit),
+    };
+    // Plex can't list a collection in place of its titles, so they're filtered
+    // out by collection, which keeps Plex's sort, paging and total. A filtered
+    // or searched list stays whole, since a title that matches would vanish
+    // when its collection doesn't.
+    if (collapseBoxSetItems == true &&
+        sectionKey != null &&
+        types.contains(plexTypeNumbers['BoxSet']) &&
+        minPremiereDate == null &&
+        query.keys.every(const {'type', 'sort', 'includeGuids'}.contains)) {
+      final collections = await _collectionsOf(sectionKey, startIndex ?? 0);
+      if (collections.isNotEmpty) query['collection!'] = collections;
+    }
+    final paging = _paging(startIndex, limit);
+    var container = await plexContainer(_dio, path, {
+      ...query,
+      if (pagedByPlex) ...paging,
     });
 
+    // Plex lists nothing under /library/metadata/{id}/children for a smart
+    // collection, so an empty answer is asked again as a collection. That list
+    // takes no filters, so a filtered one stays empty, apart from the unplayed
+    // filter, which is applied below.
+    final unplayed = filters?.contains('IsUnplayed') ?? false;
+    final filtered = query.keys.any(
+      (key) =>
+          key != 'sort' &&
+          key != 'includeGuids' &&
+          !(key == 'unwatched' && query[key] == '1'),
+    );
+    var asCollection = false;
+    if (path.startsWith('/library/metadata/') &&
+        path.endsWith('/children') &&
+        !filtered &&
+        _listsNothing(container)) {
+      final members = await _collectionMembers(parent!, {
+        if (_wantsGuids(fields)) 'includeGuids': 1,
+        // Watched items are dropped below, so the page is cut after.
+        if (pagedByPlex && !unplayed) ...paging,
+      });
+      if (members != null) {
+        asCollection = true;
+        container = members;
+        if (unplayed) pagedByPlex = false;
+      }
+    }
+
+    // Plex lists no leaves for any collection, so an empty /allLeaves answer
+    // asking for playable items is read from the collection instead, and its
+    // shows, seasons, artists and albums are expanded to their episodes or
+    // tracks. A request for episodes alone stays empty so the media bar's
+    // Recently Released lists the shows instead.
+    if (path.endsWith('/allLeaves') &&
+        !filtered &&
+        includeItemTypes != null &&
+        (includeItemTypes.contains('Movie') ||
+            includeItemTypes.contains('Audio')) &&
+        _listsNothing(container)) {
+      final guids = {if (_wantsGuids(fields)) 'includeGuids': 1};
+      final members = await _collectionMembers(parent!, guids);
+      if (members != null) {
+        asCollection = true;
+        pagedByPlex = false;
+        container = {
+          'Metadata': await _playableMembers(
+            members['Metadata'],
+            includeItemTypes,
+            guids,
+          ),
+        };
+      }
+    }
+
     // Children and leaves come back unfiltered, so the type check happens here.
-    final typed = _ofTypes(_items(container['Metadata']), includeItemTypes);
+    var typed = _ofTypes(_items(container['Metadata']), includeItemTypes);
+    if (asCollection && unplayed) {
+      typed = [
+        for (final item in typed)
+          if ((item['UserData'] as Map?)?['Played'] != true) item,
+      ];
+    }
     final items = minPremiereDate == null
         ? typed
         : [
@@ -328,6 +408,70 @@ class PlexItemsApi implements ItemsApi {
       total: minPremiereDate == null ? container['totalSize'] as int? : null,
       startIndex: startIndex ?? 0,
     );
+  }
+
+  static bool _listsNothing(Map<String, dynamic> container) =>
+      (container['Metadata'] as List? ?? const []).isEmpty &&
+      (container['totalSize'] as int? ?? 0) == 0;
+
+  /// What Plex lists for [id] as a collection, or null when it isn't one.
+  Future<Map<String, dynamic>?> _collectionMembers(
+    String id,
+    Map<String, dynamic> query,
+  ) async {
+    try {
+      return await plexContainer(
+        _dio,
+        '/library/collections/$id/children',
+        query,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// A collection's [members] with each show, season, artist or album replaced
+  /// by its episodes or tracks, in the collection's order, unless [types] asks
+  /// for it as it is.
+  Future<List<Object?>> _playableMembers(
+    Object? members,
+    List<String> types,
+    Map<String, dynamic> query,
+  ) async {
+    Future<List<Object?>> playable(Object? member) async {
+      if (member is! Map) return const [];
+      final (own, inside, list) = switch (member['type']) {
+        'show' => ('Series', 'Episode', 'allLeaves'),
+        'season' => ('Season', 'Episode', 'children'),
+        'artist' => ('MusicArtist', 'Audio', 'allLeaves'),
+        'album' => ('MusicAlbum', 'Audio', 'children'),
+        _ => (null, null, null),
+      };
+      if (own == null || types.contains(own) || !types.contains(inside)) {
+        return [member];
+      }
+      final container = await plexContainer(
+        _dio,
+        '/library/metadata/${member['ratingKey']}/$list',
+        query,
+      );
+      return container['Metadata'] as List? ?? const [];
+    }
+
+    // A few at a time, so a big collection neither waits on each show in turn
+    // nor asks for all of them at once.
+    const batch = 6;
+    final all = members as List? ?? const [];
+    return [
+      for (var i = 0; i < all.length; i += batch)
+        for (final items in await Future.wait(
+          all.skip(i).take(batch).map(playable),
+        ))
+          ...items,
+    ];
   }
 
   /// One level of a library's folders. Plex lists the subfolders ahead of the
@@ -384,6 +528,26 @@ class PlexItemsApi implements ItemsApi {
     }
     return entries;
   }
+
+  /// The tag ids of [section]'s collections, which is how its titles name
+  /// them, not by ratingKey.
+  Future<String> _collectionsOf(String section, int startIndex) async {
+    final known = _groupedBy[section];
+    if (startIndex > 0 && known != null) return known;
+    final container = await plexContainer(
+      _dio,
+      '/library/sections/$section/all',
+      {'type': plexTypeNumbers['BoxSet']},
+    );
+    return _groupedBy[section] = [
+      for (final c in container['Metadata'] as List? ?? const [])
+        if (c is Map) ?c['index'],
+    ].take(_maxGroupedCollections).join(',');
+  }
+
+  /// Keeps the request under the 8 KB a reverse proxy usually allows. Titles
+  /// in the collections past it stay listed.
+  static const _maxGroupedCollections = 800;
 
   static bool _premieredSince(Map<String, dynamic> item, DateTime floor) {
     final premiered = DateTime.tryParse(item['PremiereDate'] as String? ?? '');

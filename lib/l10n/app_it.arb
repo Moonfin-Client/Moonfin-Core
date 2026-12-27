@@ -18854,5 +18854,98 @@
     "homeRowsAllRows": "Tutte le righe",
     "@homeRowsAllRows": {
         "description": "Rows settings: heading of the section that sets the type, details and image type for every row that follows it"
+    },
+    "playerLoadingStream": "Caricamento Stream…",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "imdbListsTitle": "Liste IMDb",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "tmdbListsTitle": "Liste TMDB",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "seerrRowsSubtitle": "Configura le Righe Scopri di Seerr.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Righe Personalizzate",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "rewatchRowTitle": "Riguarda",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Mostra Riga Da Riguardare",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Mostra la riga Da Riguardare nelle Sezioni Home",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Scegli l'ordinamento degli elementi completati",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Visti di Recente",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Casuale",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Includi Film",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Mostra i film visti nella riga Da Riguardare",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Includi Serie",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Mostra le serie TV viste nella riga Da Riguardare",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Includi Collezioni",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Mostra le collezioni viste nella riga Da Riguardare",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "Riga Collezioni",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "Riga Collezioni da {server}",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "Riga Generi",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "Riga Playlist",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "stillWatchingPromptDescription": "Chiedi se continuare a guardare dopo X episodi consecutivi.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
     }
 }

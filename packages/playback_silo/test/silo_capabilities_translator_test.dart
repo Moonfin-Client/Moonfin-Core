@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:playback_core/playback_core.dart';
 import 'package:playback_silo/playback_silo.dart';
 import 'package:test/test.dart';
 
@@ -241,6 +242,61 @@ void main() {
     test('fits Silo\'s start-request schema', () => _expectFitsContract(caps));
   });
 
+  test('an MPEG-4 profile limit narrows mpeg4 alone', () {
+    SiloClientCapabilities caps(Map<String, Object> codecProfile) {
+      final profile = _narrowProfile();
+      (profile['DirectPlayProfiles'] as List).first['VideoCodec'] =
+          'h264,mpeg4';
+      (profile['CodecProfiles'] as List).add({
+        'Type': 'Video',
+        'Codec': 'mpeg4',
+        ...codecProfile,
+      });
+      return siloCapabilitiesFromDeviceProfile(profile);
+    }
+
+    const none = {
+      'Condition': 'NotEquals',
+      'Property': 'VideoProfile',
+      'Value': 'none',
+    };
+    const simpleOnly = {
+      'Condition': 'EqualsAny',
+      'Property': 'VideoProfile',
+      'Value': 'Simple Profile|simple',
+    };
+
+    final limited = caps({
+      'Conditions': [none, simpleOnly],
+    });
+    expect(limited.clientCapabilities['codecs_video'], ['h264', 'mpeg4']);
+    expect(limited.clientCapabilities['video_decode'], [
+      {
+        'codec': 'mpeg4',
+        'profiles': ['Simple Profile', 'simple'],
+        'hardware': false,
+      },
+    ]);
+    _expectFitsContract(limited);
+
+    for (final unlimited in [
+      {
+        'Conditions': [none],
+      },
+      {
+        'Conditions': [simpleOnly],
+        'ApplyConditions': [
+          {'Condition': 'GreaterThan', 'Property': 'Width', 'Value': '1920'},
+        ],
+      },
+    ]) {
+      expect(
+        caps(unlimited).clientCapabilities,
+        isNot(contains('video_decode')),
+      );
+    }
+  });
+
   group('channel ceilings on a server with per-codec ceilings', () {
     Map<String, dynamic> audio(String? codec, int channels) => {
       'Type': 'VideoAudio',
@@ -411,6 +467,25 @@ void main() {
       claims(SiloPlayerTraits.web),
       isNot(contains('client_dv8_base_layer_fallback_v1')),
     );
+  });
+
+  test('a player without HEVC handles no Dolby Vision itself', () {
+    final profile = _mpvProfile();
+    stripVetoedVideoCodecs(profile, {'hevc', 'h265'});
+    final caps = siloCapabilitiesFromDeviceProfile(
+      profile,
+      traits: SiloPlayerTraits.media3.withDolbyVision7Transform(
+        SiloDolbyVision7Transform.toHdr10,
+      ),
+    );
+    final original = caps.deliveries['original_http']!;
+    expect(original['validated_claims'], ['client_selected_audio_track_v1']);
+    expect(original['transformations'], isEmpty);
+    expect(
+      caps.clientFeatures,
+      isNot(contains('client_video_transformations_v1')),
+    );
+    _expectFitsContract(caps);
   });
 
   test('Media3 converting Dolby Vision 7 itself says so for the original', () {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import '../../theme/focus_foreground.dart';
 import '../../widgets/baked_gradient.dart';
+import '../../widgets/bidi_text.dart';
 import '../../widgets/bounded_network_image.dart';
 import '../../widgets/offline_aware_image.dart';
 import '../../widgets/anime_marker_badge.dart';
@@ -29,6 +30,7 @@ import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/repositories/tmdb_repository.dart';
 import '../../../data/services/background_service.dart';
 import '../../../data/services/auto_download_service.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/services/download_service.dart';
 import '../../../data/utils/video_range_label.dart';
 import '../../../data/utils/merged_copies.dart';
@@ -166,6 +168,7 @@ import '../../../util/language_matching.dart';
 import '../../../util/media_source_summary.dart';
 import '../../../util/subtitle_track_logic.dart';
 import '../../../util/audio_track_logic.dart';
+import '../../../util/detail_track_highlight.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/original_title.dart';
@@ -390,14 +393,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   StreamSubscription<String?>? _backgroundSub;
   bool _themeMusicStarted = false;
   bool _seerrRedirectDone = false;
-  String? _selectedMediaSourceId;
   bool _showNavbar = true;
+  DetailScreen? _drawnScreen;
   bool _actionsExpanded = false;
   bool _fullPageOpened = false;
   Timer? _focusedBackdropDebounce;
   String? _lastFocusedBackdropItemId;
   String? _lastDetailBackdropKey;
-  String? _lastDetailItemId;
   bool _showedCardCopy = false;
   final GlobalKey<NouveauDetailContentState> _nouveauContentKey =
       GlobalKey<NouveauDetailContentState>();
@@ -613,14 +615,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           }
         });
       }
-      if (!_viewModel.isCardCopy && _lastDetailItemId != item.id) {
-        _lastDetailItemId = item.id;
-        if (item.mediaSources.isNotEmpty) {
-          _selectedMediaSourceId = item.mediaSources.first['Id']?.toString();
-        } else {
-          _selectedMediaSourceId = null;
-        }
-      }
       // The card's copy hasn't been through the parental gate yet.
       if (!_themeMusicStarted && !widget.quickLook && !_viewModel.isCardCopy) {
         _themeMusicStarted = true;
@@ -661,15 +655,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     personTree: activePersonLayout(_prefs) != null,
   );
 
+  /// Read from the view model each time, so it always matches the progress the
+  /// item shows.
+  String? get _selectedMediaSourceId => _viewModel.isCardCopy
+      ? null
+      : _viewModel.pickedMediaSourceId ??
+            _viewModel.item?.mediaSources.firstOrNull?['Id']?.toString();
+
   DetailContentArgs get _contentArgs => DetailContentArgs(
     viewModel: _viewModel,
     prefs: _prefs,
     backdropUrl: _backdropUrl,
     selectedMediaSourceId: _selectedMediaSourceId,
-    onSelectedMediaSourceChanged: (id) {
-      setState(() => _selectedMediaSourceId = id);
-      _viewModel.load(mediaSourceId: id);
-    },
+    onSelectedMediaSourceChanged: (id) => _viewModel.load(mediaSourceId: id),
     initialFocusNode: _ensureInitialFocusNode(),
     autoPlay: widget.autoPlay,
     actionsExpanded: _actionsExpanded,
@@ -792,6 +790,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Whatever replaces the content starts at its top, so a navbar the old
+    // content hid comes back with it.
+    final drawn = _viewModel.state == ItemDetailState.ready ? _screen : null;
+    if (drawn != _drawnScreen) {
+      _drawnScreen = drawn;
+      _showNavbar = true;
+    }
     final type = _viewModel.item?.type;
     final useTargetNode = type != null && type != 'Photo';
     final node = useTargetNode ? _ensureInitialFocusNode() : null;
@@ -1056,6 +1061,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         onSelectedMediaSourceChanged: a.onSelectedMediaSourceChanged,
         onBackdropItemFocused: a.onBackdropItemFocused,
         autoPlay: a.autoPlay,
+        onToggleNavbar: a.onToggleNavbar,
       ),
       DetailScreen.modern => ModernDetailContent(
         viewModel: a.viewModel,
@@ -1100,6 +1106,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         onPlayFromChapter: a.onPlayFromChapter,
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
+        onToggleNavbar: a.onToggleNavbar,
       ),
       DetailScreen.minimalist => MinimalistDetailContent(
         viewModel: a.viewModel,
@@ -1172,6 +1179,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
         onPlayFromChapter: a.onPlayFromChapter,
+        onToggleNavbar: a.onToggleNavbar,
       ),
       DetailScreen.none => const SizedBox.shrink(),
     };

@@ -14,6 +14,7 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
@@ -419,11 +420,14 @@ class _AllGenresScreenState extends State<AllGenresScreen>
           _besideNavbar(context, Column(
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isMobile ? 16.0 : _horizontalPadding,
-                  isMobile ? MediaQuery.of(context).padding.top + 8 : 20.0,
-                  isMobile ? 16.0 : _horizontalPadding,
-                  8,
+                padding: withSafeSides(
+                  context,
+                  EdgeInsets.fromLTRB(
+                    isMobile ? 16.0 : _horizontalPadding,
+                    isMobile ? MediaQuery.of(context).padding.top + 8 : 20.0,
+                    isMobile ? 16.0 : _horizontalPadding,
+                    8,
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -510,11 +514,14 @@ class _AllGenresScreenState extends State<AllGenresScreen>
 
         return GridView.builder(
           controller: _scrollController,
-          padding: EdgeInsets.fromLTRB(
-            hPad,
-            20,
-            hPad,
-            bottomNavContentPadding(context, 32),
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(
+              hPad,
+              20,
+              hPad,
+              bottomNavContentPadding(context, 32),
+            ),
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,

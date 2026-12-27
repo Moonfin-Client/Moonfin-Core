@@ -164,6 +164,15 @@ void main() {
     test('with no client set up nothing is hidden', () async {
       await getIt.reset();
       expect(playlists('silo'), isTrue);
+      expect(itemIsOnActiveServer('silo'), isTrue);
+    });
+
+    test('only an item of the active server is on it', () {
+      expect(itemIsOnActiveServer('emby'), isTrue);
+      expect(itemIsOnActiveServer('https://emby.example/'), isTrue);
+      expect(itemIsOnActiveServer('silo'), isFalse);
+      expect(itemIsOnActiveServer(null), isTrue);
+      expect(itemIsOnActiveServer('unknown'), isTrue);
     });
   });
 }

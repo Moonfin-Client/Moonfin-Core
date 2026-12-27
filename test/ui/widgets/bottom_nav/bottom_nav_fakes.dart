@@ -15,6 +15,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/util/game_library.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -124,6 +125,7 @@ Future<void> tearDownBottomNav() async {
   PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
   ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
   NavigationLayout.chromeFocusRoots.clear();
+  HubFocusMemory.clearAll();
   await GetIt.instance.reset();
 }
 

@@ -4700,7 +4700,7 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_showsSection(context, DetailSection.cast)) ...[
-                      Text(l10n.cast, style: rowTitleStyle),
+                      Text(l10n.castMembers, style: rowTitleStyle),
                       const SizedBox(height: 12),
                       _castPlaceholderRow(
                         avatarRadius: desktopLayout ? 45 : 35,
@@ -4766,7 +4766,7 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (i, label) in [
-            if (showCast) l10n.cast,
+            if (showCast) l10n.castMembers,
             if (_showsSection(context, DetailSection.studios)) l10n.studios,
             if (_showsSection(context, DetailSection.chapters)) l10n.chapters,
             l10n.details,
@@ -5372,7 +5372,7 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
                     children: [
                       for (final (index, label) in [
                         l10n.overview,
-                        if (showCast) l10n.cast,
+                        if (showCast) l10n.castMembers,
                         if (showSimilar) l10n.similar,
                         l10n.details,
                       ].indexed)

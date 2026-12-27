@@ -128,6 +128,25 @@ void main() {
     expect(vm.canRemoveFromCollection, isTrue);
   });
 
+  test('a smart collection does not offer removal', () async {
+    when(
+      () => itemsApi.getItem(
+        'boxset-1',
+        mediaSourceId: any(named: 'mediaSourceId'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Id': 'boxset-1',
+        'Type': 'BoxSet',
+        'Name': 'Smart Crossovers',
+        'IsSmart': true,
+      },
+    );
+
+    final vm = await loadedVm();
+    expect(vm.canRemoveFromCollection, isFalse);
+  });
+
   test('a server that limits editing decides per collection', () async {
     final editable = _EditableItemsApi();
     stubCollection(editable);

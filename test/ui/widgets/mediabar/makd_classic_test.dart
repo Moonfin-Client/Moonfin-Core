@@ -102,6 +102,26 @@ void main() {
     expect(m.dotsBottom, closeTo(900 * 0.635, 0.01));
   });
 
+  testWidgets('the slide in keeps its art mounted when the blur ends', (
+    tester,
+  ) async {
+    bool blurring() =>
+        tester.widget<ImageFiltered>(find.byType(ImageFiltered)).enabled;
+    await tester.pumpWidget(
+      MakdSlideIn(
+        blur: true,
+        child: StatefulBuilder(builder: (_, _) => const SizedBox()),
+      ),
+    );
+    final art = tester.state(find.byType(StatefulBuilder));
+    expect(blurring(), isTrue);
+
+    await tester.pump(const Duration(milliseconds: 1300));
+
+    expect(tester.state(find.byType(StatefulBuilder)), same(art));
+    expect(blurring(), isFalse);
+  });
+
   testWidgets('a bright overlay color only tints the dark wash', (
     tester,
   ) async {

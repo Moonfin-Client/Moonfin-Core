@@ -11,6 +11,9 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import com.it_nomads.fluttersecurestorage.FlutterSecureStorage
+import com.it_nomads.fluttersecurestorage.FlutterSecureStorageConfig
+import com.it_nomads.fluttersecurestorage.SecurePreferencesCallback
 import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
@@ -34,6 +37,8 @@ import java.security.MessageDigest
  * the signed-in servers the Dart layer recorded in moonfin_art_hosts.
  */
 class MoonfinArtProvider : ContentProvider() {
+    private var secureStorage: FlutterSecureStorage? = null
+
     override fun onCreate(): Boolean = true
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
@@ -102,10 +107,41 @@ class MoonfinArtProvider : ContentProvider() {
         return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
     }
 
+    // The tokens the app saved through flutter_secure_storage, read without a
+    // Flutter engine since the launcher can ask for a poster while none runs.
+    @Synchronized
+    private fun secureTokens(): String? {
+        val ctx = context ?: return null
+        val config = FlutterSecureStorageConfig(emptyMap())
+        val key = "${config.sharedPreferencesKeyPrefix}_server_token_artwork"
+        // Opening the storage before the app has written to it would set up
+        // its keys a second time.
+        val saved = ctx
+            .getSharedPreferences(config.effectiveDataPrefsName, Context.MODE_PRIVATE)
+            .contains(key)
+        if (!saved) return null
+        if (secureStorage == null) {
+            val opening = FlutterSecureStorage(ctx)
+            opening.initialize(
+                config,
+                object : SecurePreferencesCallback<Void> {
+                    override fun onSuccess(result: Void?) {
+                        secureStorage = opening
+                    }
+
+                    override fun onError(e: Exception) {}
+                },
+            )
+        }
+        return runCatching { secureStorage?.read(key) }.getOrNull()
+    }
+
     // The app keeps the server token out of the URI, so it's added back here.
-    // URIs saved by older builds still carry it and are left as they are.
+    // URIs saved by older builds still carry it and are left as they are. The
+    // tokens are only in shared preferences on a device with no usable secure
+    // storage.
     private fun withToken(url: URL): URL {
-        val raw = flutterPref("moonfin_art_tokens") ?: return url
+        val raw = secureTokens() ?: flutterPref("moonfin_art_tokens") ?: return url
         val port = if (url.port == -1) url.defaultPort else url.port
         val token = runCatching {
             JSONObject(raw).optString("${url.protocol}://${url.host.lowercase()}:$port")

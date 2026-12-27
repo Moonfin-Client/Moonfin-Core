@@ -2144,6 +2144,28 @@ void main() {
 
       expect(_videoProfileCondition(profile, 'mpeg4'), 'Equals');
     });
+
+    test('a decoder that shows no ASP B-frames keeps to Simple Profile', () {
+      List<String> conditions({required bool asp}) {
+        final profile = DeviceProfileBuilder.build(
+          supportsMpeg4: true,
+          supportsMpeg4Asp: asp,
+        );
+        final mpeg4 = (profile['CodecProfiles'] as List<dynamic>)
+            .cast<Map<dynamic, dynamic>>()
+            .firstWhere((p) => p['Type'] == 'Video' && p['Codec'] == 'mpeg4');
+        return [
+          for (final c in mpeg4['Conditions'] as List<dynamic>)
+            '${c['Condition']} ${c['Value']}',
+        ];
+      }
+
+      expect(conditions(asp: true), ['NotEquals none']);
+      expect(conditions(asp: false), [
+        'NotEquals none',
+        'EqualsAny Simple Profile|simple',
+      ]);
+    });
   });
 
   group('DeviceProfileBuilder direct play containers', () {

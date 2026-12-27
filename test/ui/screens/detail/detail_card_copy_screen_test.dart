@@ -573,4 +573,83 @@ void main() {
     expect(chrome(), isFalse);
     await unmount(tester);
   });
+
+  bool navbarShown(WidgetTester tester) => tester
+      .widget<NavigationLayout>(find.byType(NavigationLayout))
+      .showNavigationChrome;
+
+  ScrollPosition pageScroll(WidgetTester tester) => tester
+      .stateList<ScrollableState>(find.byType(Scrollable))
+      .map((scrollable) => scrollable.position)
+      .firstWhere(
+        (p) =>
+            p.axis == Axis.vertical &&
+            p.hasContentDimensions &&
+            p.maxScrollExtent > 0,
+      );
+
+  Future<void> pumpScrolledPage(
+    WidgetTester tester,
+    DetailScreenStyle style,
+  ) async {
+    // Short enough that every style has somewhere to scroll.
+    usePhoneView(tester, size: const Size(390, 400));
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await prefs.set(UserPreferences.detailScreenStyle, style);
+    await pumpScreen(tester, _movieCard);
+    itemsApi.pending['item-1']!.complete({
+      ..._movieCard.rawData,
+      'Overview': 'An overview',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(navbarShown(tester), isTrue);
+
+    pageScroll(tester).jumpTo(100);
+    await tester.pump();
+    expect(navbarShown(tester), isFalse);
+  }
+
+  for (final style in const [
+    DetailScreenStyle.classic,
+    DetailScreenStyle.modern,
+    DetailScreenStyle.spotlight,
+    DetailScreenStyle.nouveau,
+    DetailScreenStyle.stage,
+    DetailScreenStyle.premiere,
+    DetailScreenStyle.marquee,
+  ]) {
+    testWidgets('${style.name} hides the navbar while scrolled, through a '
+        'settings change too', (tester) async {
+      await pumpScrolledPage(tester, style);
+
+      await prefs.set(
+        UserPreferences.use24HourClock,
+        !prefs.get(UserPreferences.use24HourClock),
+      );
+      await tester.pump();
+      expect(navbarShown(tester), isFalse);
+
+      pageScroll(tester).jumpTo(0);
+      await tester.pump();
+      expect(navbarShown(tester), isTrue);
+
+      await unmount(tester);
+    });
+  }
+
+  testWidgets('a style that comes in under a scrolled page shows the navbar', (
+    tester,
+  ) async {
+    await pumpScrolledPage(tester, DetailScreenStyle.stage);
+
+    await prefs.set(
+      UserPreferences.detailScreenStyle,
+      DetailScreenStyle.classic,
+    );
+    await tester.pump();
+    expect(navbarShown(tester), isTrue);
+
+    await unmount(tester);
+  });
 }

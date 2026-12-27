@@ -231,7 +231,8 @@ RAR_EXPORT int rar_extract(
     }
 
     // Set extraction options
-    int flags = ARCHIVE_EXTRACT_TIME | ARCHIVE_EXTRACT_PERM | ARCHIVE_EXTRACT_ACL | ARCHIVE_EXTRACT_FFLAGS;
+    int flags = ARCHIVE_EXTRACT_TIME | ARCHIVE_EXTRACT_PERM | ARCHIVE_EXTRACT_ACL | ARCHIVE_EXTRACT_FFLAGS |
+                ARCHIVE_EXTRACT_SECURE_NODOTDOT;
     archive_write_disk_set_options(ext, flags);
     archive_write_disk_set_standard_lookup(ext);
 
@@ -246,6 +247,12 @@ RAR_EXPORT int rar_extract(
 
     // Extract each entry
     while ((r = archive_read_next_header(a, &entry)) == ARCHIVE_OK) {
+        // Only files and folders come out. A link could point a later entry outside dest_path.
+        unsigned int type = archive_entry_filetype(entry);
+        if (archive_entry_hardlink(entry) != NULL || (type != AE_IFREG && type != AE_IFDIR)) {
+            continue;
+        }
+
         // Build full output path
         const char* entry_path = archive_entry_pathname(entry);
         size_t full_path_len = strlen(dest_path) + strlen(entry_path) + 2;
