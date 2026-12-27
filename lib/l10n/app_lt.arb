@@ -15024,5 +15024,21 @@
     "setupDetailSpotlightHint": "Pirmiausia – pagrindinis vaizdas, o aktoriai ir priedai – iškylančiose kortelėse.",
     "@setupDetailSpotlightHint": {
         "description": "What the spotlight detail screen style gives you"
+    },
+    "setupDetailModernHint": "Kinematografiškas, su skirtukais aktoriams ir priedams.",
+    "@setupDetailModernHint": {
+        "description": "What the modern detail screen style gives you"
+    },
+    "setupDetailClassicHint": "Viskas centruota vienoje krūvoje.",
+    "@setupDetailClassicHint": {
+        "description": "What the classic detail screen style gives you"
+    },
+    "setupRowsModernHint": "Didesnės kortelės su pavadinimais po jomis.",
+    "@setupRowsModernHint": {
+        "description": "What the modern home row style gives you"
+    },
+    "setupRowsClassicHint": "Kompaktiškas. Daugiau eilučių ekrane vienu metu.",
+    "@setupRowsClassicHint": {
+        "description": "What the classic home row style gives you"
     }
 }
