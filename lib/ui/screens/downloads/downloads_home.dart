@@ -208,9 +208,10 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final catalog = ref
-        .watch(downloadedCatalogProvider)
-        .maybeWhen(data: (value) => value, orElse: () => DownloadCatalog.empty);
+    // Keep showing the last list when a read fails.
+    final catalog =
+        ref.watch(downloadedCatalogProvider).valueOrNull ??
+        DownloadCatalog.empty;
     final storage = ref
         .watch(storageUsedProvider)
         .maybeWhen(data: (value) => value, orElse: () => 0);
@@ -220,7 +221,10 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
 
     final tabs = _buildTabs(l10n, catalog.items);
     // Fall back to All for good, so the old tab doesn't reopen if it returns.
-    if (!tabs.any((tab) => tab.kind == _tab)) _tab = _SavedTabKind.all;
+    if (!tabs.any((tab) => tab.kind == _tab)) {
+      _tab = _SavedTabKind.all;
+      _selected.clear();
+    }
     final tabIndex = tabs.indexWhere((tab) => tab.kind == _tab);
     final current = tabs[tabIndex];
     final showsActiveDownloads = current.kind == _SavedTabKind.active;

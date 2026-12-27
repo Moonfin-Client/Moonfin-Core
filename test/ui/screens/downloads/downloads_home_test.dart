@@ -285,12 +285,14 @@ void main() {
       episode: 1,
     );
 
+    late StreamController<DownloadCatalog> catalog;
+
     Future<void Function(List<DownloadedItem>)> openTab(
       WidgetTester tester,
       String label,
       List<DownloadedItem> items,
     ) async {
-      final catalog = StreamController<DownloadCatalog>();
+      catalog = StreamController<DownloadCatalog>();
       addTearDown(catalog.close);
       void save(List<DownloadedItem> items) => catalog.add(
         DownloadCatalog(items: items, containerArtwork: const {}),
@@ -350,6 +352,41 @@ void main() {
       save([movie, episode]);
       await tester.pumpAndSettle();
       expect(openLabel(tester), l10n.all);
+    });
+
+    testWidgets('a failed read keeps the open tab and its rows', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final save = await openTab(tester, l10n.movies, [movie, episode]);
+
+      catalog.addError(StateError('read failed'));
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.movies);
+      expect(find.text('Children of Men'), findsOneWidget);
+
+      save([movie, episode]);
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.movies);
+    });
+
+    testWidgets('a selection is dropped when the open tab goes away', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final save = await openTab(tester, l10n.movies, [movie, episode]);
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.savedMediaSelectItems));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Children of Men'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.deleteSelectedCount(1)), findsOneWidget);
+
+      save([episode]);
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.all);
+      expect(find.text(l10n.deleteSelectedCount(1)), findsNothing);
     });
   });
 }
