@@ -1495,6 +1495,296 @@ void main() {
     });
   });
 
+  group('watched collections', () {
+    // Answers the way Plex does: a collection carries no watched state, and a
+    // library lists the tags of those that still hold something unwatched.
+    Map<String, dynamic> collection(
+      int id, {
+      String? subtype = 'movie',
+      Object? childCount = '3',
+      int? section,
+      bool smart = false,
+      bool tagged = true,
+    }) => {
+      'ratingKey': '$id',
+      'type': 'collection',
+      'title': 'Collection $id',
+      'subtype': ?subtype,
+      'childCount': ?childCount,
+      if (tagged) 'index': 9000 + id,
+      if (smart) 'smart': '1',
+      'librarySectionID': ?section,
+    };
+    Map<String, dynamic> tags(List<int> ids) => {
+      'size': ids.length,
+      // Plex leaves an empty list out.
+      if (ids.isNotEmpty)
+        'Directory': [
+          for (final id in ids) {'key': '${9000 + id}', 'title': 'Tag $id'},
+        ],
+    };
+    (PlexItemsApi, List<RequestOptions>) server(
+      Map<String, Map<String, dynamic>?> answers,
+    ) {
+      final requests = <RequestOptions>[];
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, handler) {
+            requests.add(options);
+            final type = options.queryParameters['type'];
+            final answer =
+                answers['${options.path}?type=$type'] ?? answers[options.path];
+            if (answer == null) {
+              handler.reject(
+                DioException.badResponse(
+                  statusCode: 500,
+                  requestOptions: options,
+                  response: Response(
+                    requestOptions: options,
+                    statusCode: 500,
+                  ),
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {'MediaContainer': answer},
+              ),
+            );
+          }),
+        );
+      return (PlexItemsApi(dio), requests);
+    }
+
+    Map<String, Object?> played(Map<String, dynamic> result) => {
+      for (final item in result['Items'] as List)
+        item['Id'] as String: item['UserData']['Played'],
+    };
+    List<RequestOptions> lookups(List<RequestOptions> requests) => [
+      for (final request in requests)
+        if (request.path.endsWith('/collection')) request,
+    ];
+    Future<Map<String, dynamic>> list(PlexItemsApi api) => api.getItems(
+      parentId: 'section-1',
+      includeItemTypes: ['Movie', 'BoxSet'],
+      recursive: true,
+    );
+
+    test('a library asks once which of them still hold something', () async {
+      final (api, requests) = server({
+        '/library/sections/1/all': {
+          'Metadata': [
+            collection(1),
+            collection(2),
+            {'ratingKey': '3', 'type': 'movie', 'viewCount': 1},
+            collection(4, childCount: 2),
+          ],
+        },
+        '/library/sections/1/collection': tags([2, 7]),
+      });
+
+      final result = await list(api);
+
+      expect(played(result), {'1': true, '2': false, '3': true, '4': true});
+      expect(requests, hasLength(2));
+      expect(requests.last.path, '/library/sections/1/collection');
+      expect(requests.last.queryParameters, {'type': 1, 'unwatched': '1'});
+      for (final item in result['Items'] as List) {
+        expect(item['UserData'], isNot(contains('UnplayedItemCount')));
+      }
+    });
+
+    test('a library with everything watched ticks them all', () async {
+      final (api, _) = server({
+        '/library/sections/1/all': {
+          'Metadata': [collection(1), collection(2)],
+        },
+        '/library/sections/1/collection': tags([]),
+      });
+
+      expect(played(await list(api)), {'1': true, '2': true});
+    });
+
+    test('each library and kind is asked on its own', () async {
+      final (api, requests) = server({
+        '/library/all': {
+          'Metadata': [
+            collection(1, section: 1),
+            collection(2, section: 5),
+            collection(3, section: 2, subtype: 'show'),
+            collection(4, section: 2, subtype: 'show'),
+          ],
+        },
+        '/library/sections/1/collection': tags([]),
+        '/library/sections/5/collection': tags([1, 2]),
+        '/library/sections/2/collection': tags([4]),
+      });
+
+      final result = await api.getItems(includeItemTypes: ['BoxSet']);
+
+      expect(played(result), {'1': true, '2': false, '3': true, '4': false});
+      expect(
+        {for (final r in lookups(requests)) r.path: r.queryParameters},
+        {
+          '/library/sections/1/collection': {'type': 1, 'unwatched': '1'},
+          '/library/sections/5/collection': {'type': 1, 'unwatched': '1'},
+          '/library/sections/2/collection': {
+            'type': 2,
+            'unwatchedLeaves': '1',
+          },
+        },
+      );
+      expect(requests, hasLength(4));
+    });
+
+    test('reads by id, the detail page and search agree', () async {
+      final watched = collection(1, section: 1);
+      final partly = collection(2, section: 1);
+      final (api, requests) = server({
+        '/library/metadata/1,2': {
+          'Metadata': [watched, partly],
+        },
+        '/library/metadata/1': {
+          'Metadata': [watched],
+        },
+        '/library/metadata/2': {
+          'Metadata': [partly],
+        },
+        '/hubs/search': {
+          'Hub': [
+            {
+              'Metadata': [watched, partly],
+            },
+          ],
+        },
+        '/library/sections/1/collection': tags([2]),
+      });
+
+      expect(played(await api.getItems(ids: ['1', '2'])), {
+        '1': true,
+        '2': false,
+      });
+      expect((await api.getItem('1'))['UserData']['Played'], isTrue);
+      expect((await api.getItem('2'))['UserData']['Played'], isFalse);
+      expect(played(await api.getItems(searchTerm: 'collection')), {
+        '1': true,
+        '2': false,
+      });
+      // Every read asks again, since what's watched changes in between.
+      expect(lookups(requests), hasLength(4));
+
+      requests.clear();
+      final movies = await api.getItems(
+        searchTerm: 'collection',
+        includeItemTypes: ['Movie'],
+      );
+      expect(movies['Items'], isEmpty);
+      expect(lookups(requests), isEmpty);
+    });
+
+    test('one Plex never lists there keeps its state', () async {
+      final unlisted = [
+        collection(1, smart: true),
+        collection(2, childCount: null),
+        collection(3, childCount: 0),
+        collection(4, childCount: '0'),
+        collection(5, tagged: false),
+        collection(6, subtype: 'artist'),
+        collection(7, subtype: null),
+      ];
+      final (api, requests) = server({
+        '/library/sections/1/all': {
+          'Metadata': [collection(10), ...unlisted],
+        },
+        '/library/sections/2/all': {'Metadata': unlisted},
+        '/library/metadata/10': {
+          'Metadata': [collection(10)],
+        },
+        '/library/sections/1/collection': tags([]),
+      });
+
+      expect(played(await list(api)), {
+        '10': true,
+        for (var id = 1; id <= 7; id++) '$id': false,
+      });
+
+      // Without one that can be looked up, or its library, nothing is asked.
+      requests.clear();
+      await api.getItems(parentId: 'section-2', includeItemTypes: ['BoxSet']);
+      expect((await api.getItem('10'))['UserData']['Played'], isFalse);
+      expect(requests.map((r) => r.path), [
+        '/library/sections/2/all',
+        '/library/metadata/10',
+      ]);
+    });
+
+    test('a list without collections asks nothing more', () async {
+      final (api, requests) = server({
+        '/library/sections/1/all': {
+          'Metadata': [
+            {'ratingKey': '3', 'type': 'movie'},
+          ],
+        },
+      });
+
+      expect(played(await list(api)), {'3': false});
+      expect(requests, hasLength(1));
+    });
+
+    test('a failed or broken answer leaves them as they were', () async {
+      for (final answer in <Map<String, dynamic>?>[
+        null,
+        const {},
+        const {'size': 3},
+        const {'size': 1, 'Directory': 'broken'},
+        const {
+          'size': 1,
+          'Directory': [
+            {'title': 'No key'},
+          ],
+        },
+        const {
+          'size': 1,
+          'totalSize': 2,
+          'Directory': [
+            {'key': '9002'},
+          ],
+        },
+      ]) {
+        final (api, requests) = server({
+          '/library/sections/1/all': {
+            'totalSize': 1,
+            'Metadata': [collection(1)],
+          },
+          '/library/sections/1/collection': answer,
+        });
+
+        final result = await list(api);
+
+        expect(played(result), {'1': false}, reason: '$answer');
+        expect(result['TotalRecordCount'], 1);
+        expect(lookups(requests), hasLength(1));
+      }
+    });
+
+    test('one failing library leaves the others their ticks', () async {
+      final (api, _) = server({
+        '/library/all': {
+          'Metadata': [
+            collection(1, section: 1),
+            collection(2, section: 5),
+          ],
+        },
+        '/library/sections/5/collection': tags([]),
+      });
+
+      final result = await api.getItems(includeItemTypes: ['BoxSet']);
+      expect(played(result), {'1': false, '2': true});
+    });
+  });
+
   group('playlists and collections', () {
     (PlexItemsApi, List<RequestOptions>) server() {
       final requests = <RequestOptions>[];
