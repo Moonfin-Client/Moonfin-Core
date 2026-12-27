@@ -13,6 +13,7 @@ import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../detail_layout_metrics.dart';
+import '../detail_selection.dart';
 import 'marquee_layout.dart';
 import 'marquee_rows.dart';
 import 'marquee_theme.dart';
@@ -187,9 +188,11 @@ class MarqueePeopleGroup extends StatelessWidget {
     final tileWidth = m.personPhoto + 24 * m.scale;
     final gap = (m.isTv ? 4.0 : 6.0) * m.scale;
     final height = detailRowRingRoom + m.personPhoto + 52 * m.scale;
+    // Out of sight while titles are selected.
     final sidebar =
         GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition) ==
-        NavbarPosition.left;
+            NavbarPosition.left &&
+        !(DetailSelectionScope.maybeOf(context)?.active ?? false);
     return MarqueeScrollHost(
       builder: (context, scroll) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/focus/dpad_keys.dart';
@@ -75,6 +76,29 @@ List<AggregatedItem> marqueeCollectionFilms({
       ? mergeMissingByReleaseOrder(films, missing)
       : [...films, ...missing];
 }
+
+/// An open collection's titles as Marquee shows them, films and shows in one
+/// row.
+List<(String, String, List<AggregatedItem>)> marqueeCollectionGroup(
+  ItemDetailViewModel vm,
+  UserPreferences prefs,
+  AppLocalizations l10n,
+) => [
+  (
+    'items',
+    l10n.items,
+    marqueeCollectionFilms(
+      owned: vm.collectionItems,
+      missing: marqueeMissingFilms(vm, prefs),
+      followPlayOrder: DetailSectionVisibility.of(
+        prefs,
+      ).shows(DetailSection.playlistOrder),
+      sort: vm.collectionSort,
+      playOrder: vm.flattenedIds,
+      playItems: vm.collectionPlaylistItems,
+    ),
+  ),
+];
 
 /// The title Play starts: the latest one being rewatched when all are
 /// watched, else the one stopped part way, else the first not watched, else

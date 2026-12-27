@@ -41,6 +41,7 @@ import '../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../../util/seerr_credits.dart';
 import '../../../widgets/add_to_playlist_dialog.dart';
 import '../../../widgets/track_action_dialog.dart';
+import '../../browse/library_selection_cards.dart';
 import '../detail_episode_images.dart';
 import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
@@ -176,6 +177,34 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   @override
   ValueChanged<bool>? get pageNavbarToggle => null;
+
+  /// Only the first tab has the collection's titles.
+  @override
+  String? get openGroup => _tab == MarqueeTab.main ? null : '';
+
+  /// The row keeps its titles until all have loaded, and Shift+click counts by
+  /// what is in it.
+  @override
+  List<AggregatedItem> inShownOrder(List<AggregatedItem> titles) {
+    final rest = {for (final f in titles) f.id: f};
+    return [for (final f in _shownFilms) ?rest.remove(f.id), ...rest.values];
+  }
+
+  @override
+  void openTitles() => _openTab(MarqueeTab.main);
+
+  /// The cards go straight to the bar, so the tabs over them come after that.
+  @override
+  void leaveBarUp() => _toTabs();
+
+  /// The row has the focus itself, and knows the card.
+  @override
+  bool focusLastCard() {
+    final row = pageNode('row-films');
+    if (row.context?.mounted != true) return false;
+    _focus(row);
+    return true;
+  }
 
   FocusNode _tabNode(MarqueeTab tab) => pageNode('tab-${tab.name}');
 
@@ -382,14 +411,21 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// Down from the strip: the first stop, or a page further down when the
   /// tab has nothing to focus.
   void _belowStrip() {
+    // Up from the titles goes past the sort control then.
+    if (selecting && _sortNode.context?.mounted == true) {
+      return _focus(_sortNode);
+    }
     final first = _stops.firstOrNull;
     if (first != null) return _focus(first);
     _scrollPage(down: true);
   }
 
-  /// Up from the strip: the synopsis when it takes focus, else the tabs.
+  /// Up from the strip: the synopsis when it takes focus, else the tabs. The
+  /// selection bar comes before either.
   void _aboveStrip() {
-    if (_synopsisFocusable) {
+    if (selecting) {
+      toNavbar();
+    } else if (_synopsisFocusable) {
       _synopsisNode.requestFocus();
     } else {
       _toTabs();
@@ -450,7 +486,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     if (index >= tabs.length) {
       return _openSeason(seasons[index - tabs.length], focusRow: m.isTv);
     }
-    final tab = tabs[index];
+    _openTab(tabs[index]);
+  }
+
+  void _openTab(MarqueeTab tab) {
     if (tab == _tab && _seasonId == null) return;
     setState(() {
       _tab = tab;
@@ -458,6 +497,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       _posterId = null;
     });
     if (pageScroll.hasClients) pageScroll.jumpTo(0);
+    if (selecting) pageSelection!.selection.listChanged();
   }
 
   void _openSeason(AggregatedItem season, {bool focusRow = false}) {
@@ -945,7 +985,15 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       _parts(_tabItem, sections, pieces),
       _seen,
     );
-    if (!tabs.contains(_tab)) _tab = tabs.first;
+    if (!tabs.contains(_tab)) {
+      _tab = tabs.first;
+      // As a tab picked by hand does.
+      if (selecting) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) pageSelection?.selection.listChanged();
+        });
+      }
+    }
     // The fixed tabs other than the first shrink the hero; season tabs keep
     // it whole.
     final compact = season == null && _tab != tabs.first;
@@ -1197,16 +1245,20 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         _openSeasonSheet(seasons, season, m);
       },
       onUp: () {
-        if (navbarIsTop) toNavbar();
+        if (selecting || navbarIsTop) toNavbar();
       },
       onDown: () =>
           _synopsisFocusable ? _synopsisNode.requestFocus() : _toStrip(),
-      onLeftEdge: navbarIsTop
+      onLeftEdge: navbarIsTop || selecting
           ? null
           : () => NavigationLayout.focusNavbarNotifier.value?.call(),
     );
 
     final phone = m.isPhone;
+    // The selection bar can reach a little past where the tabs start. The space
+    // under them gives that back, so the rest of the page stays put.
+    final covered = pageSelection?.barBottom(context) ?? 0;
+    final past = math.max(0.0, covered - m.top);
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1215,9 +1267,13 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         // tabs and the title, except a book's or an audiobook's: its cover
         // already stands there.
         SizedBox(
-          height: phone && !marqueeHasCoverHero(item.type)
-              ? MediaQuery.sizeOf(context).height * 0.2
-              : m.gap * 1.6,
+          height: math.max(
+            0,
+            (phone && !marqueeHasCoverHero(item.type)
+                    ? MediaQuery.sizeOf(context).height * 0.2
+                    : m.gap * 1.6) -
+                past,
+          ),
         ),
         _contentBox(m, hero),
         // The compact header ends on a line of bulbs, so the tab's own
@@ -1253,33 +1309,41 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       // On the phone the art is part of the page, as on Premiere: sharp at
       // the top, faded into the background at its foot, and gone once the
       // page scrolls, so the rest reads on a plain background.
-      page = SingleChildScrollView(
-        controller: pageScroll,
-        padding: EdgeInsets.only(bottom: bottom),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: (MediaQuery.sizeOf(context).height * 0.62).clamp(
-                360.0,
-                640.0,
+      final artHeight = (MediaQuery.sizeOf(context).height * 0.62).clamp(
+        360.0,
+        640.0,
+      );
+      page = underSelectionBar(
+        topInset: m.top,
+        topPicture: SizedBox(height: artHeight, child: _art(item, m)),
+        page: (topInset) => SingleChildScrollView(
+          controller: pageScroll,
+          padding: EdgeInsets.only(bottom: bottom),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -covered,
+                left: 0,
+                right: 0,
+                height: artHeight,
+                child: _art(item, m),
               ),
-              child: _art(item, m),
-            ),
-            Padding(
-              padding: EdgeInsets.only(left: m.side, top: m.top),
-              child: DetailHold(child: column),
-            ),
-          ],
+              Padding(
+                padding: EdgeInsets.only(left: m.side, top: topInset),
+                child: DetailHold(child: column),
+              ),
+            ],
+          ),
         ),
       );
     } else {
-      page = SingleChildScrollView(
-        controller: pageScroll,
-        padding: EdgeInsets.only(left: m.side, top: m.top, bottom: bottom),
-        child: DetailHold(child: column),
+      page = underSelectionBar(
+        topInset: m.top,
+        page: (topInset) => SingleChildScrollView(
+          controller: pageScroll,
+          padding: EdgeInsets.only(left: m.side, top: topInset, bottom: bottom),
+          child: DetailHold(child: column),
+        ),
       );
     }
 
@@ -1299,6 +1363,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       scrollController: pageScroll,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      takesBack: !selecting,
       onToggleNavbar: widget.onToggleNavbar,
       child: body,
     );
@@ -1396,6 +1461,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       key: key ?? actionsKey,
       viewModel: rowVm,
       itemId: item.id,
+      onSelectItems: pageSelection?.onSelectItems,
+      selectingItems: selecting,
       selectedMediaSourceId: vm == null
           ? widget.selectedMediaSourceId
           : sourceId,
@@ -2910,29 +2977,29 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         if (mounted && vm == _vm) unawaited(vm.loadAllCollectionItems());
       });
     }
-    final followPlayOrder = sections.shows(DetailSection.playlistOrder);
-    if (awaitsPages || (followPlayOrder && _vm.playlistIndexBuilding)) {
+    if (awaitsPages ||
+        (sections.shows(DetailSection.playlistOrder) &&
+            _vm.playlistIndexBuilding)) {
       final owned = {for (final f in _vm.collectionItems) f.id: f};
       return [
         for (final f in _shownFilms)
           if (f.serverId == 'seerr') f else ?owned[f.id],
       ];
     }
-    return _shownFilms = marqueeCollectionFilms(
-      owned: _vm.collectionItems,
-      missing: marqueeMissingFilms(_vm, widget.prefs),
-      followPlayOrder: followPlayOrder,
-      sort: _vm.collectionSort,
-      playOrder: _vm.flattenedIds,
-      playItems: _vm.collectionPlaylistItems,
-    );
+    final l10n = AppLocalizations.of(context);
+    return _shownFilms = marqueeCollectionGroup(
+      _vm,
+      widget.prefs,
+      l10n,
+    ).single.$3;
   }
 
   FocusNode get _sortNode => pageNode('collection-sort');
 
   /// The Films row: the collection's titles in Play's order, the one Play
   /// starts first in line for focus. With the play order on, the sort
-  /// control ends its title line, and Up from the row stops on it.
+  /// control ends its title line, and Up from the row stops on it. While
+  /// titles are selected Up goes to the bar.
   _Section? _filmsRow(
     AggregatedItem item,
     List<AggregatedItem> films,
@@ -2947,6 +3014,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     final sortable =
         sections.shows(DetailSection.playlistOrder) && !_vm.isSeerrOnly;
     final vertical = _vertical(node);
+    final selection = pageSelection?.selection;
     String subtitle(AggregatedItem f) {
       final runtime = f.runtime;
       return [
@@ -2962,8 +3030,20 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         title: collectionLabel(collectionGroups(_vm, widget.prefs, l10n), l10n),
         count: films.length,
         cards: [
-          for (final f in films)
-            MarqueeCard.item(context, f, _vm.imageApi, subtitle: subtitle(f)),
+          for (final (i, f) in films.indexed)
+            MarqueeCard.item(
+              context,
+              f,
+              _vm.imageApi,
+              subtitle: subtitle(f),
+              onTap: () {
+                if (selection?.tapSelects(f, i) ?? false) return;
+                openMarqueeItem(context, f);
+              },
+              onLongPress: f.isSeerrOnly ? null : () => onCollectionCardMenu(f),
+              onTouchLongPress: selection?.onCardTouchLongPress(f, i),
+              selectionMark: selection?.cardMark(f),
+            ),
         ],
         metrics: m,
         node: node,
@@ -2977,6 +3057,11 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           }
         },
         onVertical: (isUp) {
+          if (isUp && selecting) {
+            rememberRowCard(node);
+            toNavbar();
+            return true;
+          }
           if (isUp && sortable && _sortNode.context?.mounted == true) {
             _sortNode.requestFocus();
             return true;

@@ -74,6 +74,7 @@ import 'detail_extras.dart';
 import 'detail_logo.dart';
 import 'detail_metadata_parts.dart';
 import 'detail_screen_picker.dart';
+import 'marquee/marquee_collection.dart';
 import 'marquee/marquee_detail_content.dart';
 import 'marquee/marquee_ticket.dart';
 import 'premiere/premiere_detail_content.dart';
@@ -432,6 +433,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     DetailScreen.nouveau,
     DetailScreen.spotlight,
     DetailScreen.minimalist,
+    DetailScreen.marquee,
   };
 
   bool get _canSelect =>
@@ -445,6 +447,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       DetailScreen.classic => _releaseOrderGroups,
       DetailScreen.modern => playlistOrderGroups,
       DetailScreen.nouveau => nouveauCollectionGroup,
+      DetailScreen.marquee => marqueeCollectionGroup,
       _ => collectionGroups,
     };
     return groups(_viewModel, _prefs, AppLocalizations.of(context));

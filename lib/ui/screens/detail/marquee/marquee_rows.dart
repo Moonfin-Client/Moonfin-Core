@@ -18,6 +18,7 @@ import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/seerr_icons.dart';
 import '../detail_layout_metrics.dart';
+import '../detail_selection.dart';
 import 'marquee_layout.dart';
 import 'marquee_theme.dart';
 
@@ -33,6 +34,9 @@ class MarqueeCard {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
+  /// Takes a finger's long press in place of [onLongPress].
+  final VoidCallback? onTouchLongPress;
+
   /// The mouse came over the card: a chance to load it ahead of a click.
   final VoidCallback? onHover;
 
@@ -42,6 +46,9 @@ class MarqueeCard {
 
   /// Drawn over the whole image, for a card that has none (a chapter).
   final Widget? art;
+
+  /// Drawn over the image while the title can be selected.
+  final Widget? selectionMark;
 
   /// A button at the bottom left of the image, for the mouse: play an
   /// episode, open a season. Null for none.
@@ -69,9 +76,11 @@ class MarqueeCard {
     this.imageUrl,
     this.aspectRatio = 16 / 9,
     this.onLongPress,
+    this.onTouchLongPress,
     this.onHover,
     this.selected = false,
     this.art,
+    this.selectionMark,
     this.action,
     this.isPlayed = false,
     this.playedPercentage,
@@ -95,7 +104,9 @@ class MarqueeCard {
     VoidCallback? onTap,
     VoidCallback? onHover,
     VoidCallback? onLongPress,
+    VoidCallback? onTouchLongPress,
     bool selected = false,
+    Widget? selectionMark,
     ({IconData icon, String tooltip, VoidCallback onTap})? action,
     int? seerrStatus,
   }) {
@@ -118,7 +129,9 @@ class MarqueeCard {
       onTap: onTap ?? () => openMarqueeItem(context, item),
       onHover: onHover,
       onLongPress: onLongPress,
+      onTouchLongPress: onTouchLongPress,
       selected: selected,
+      selectionMark: selectionMark,
       action: action,
       isPlayed: !seerr && item.isPlayed,
       playedPercentage: seerr || item.type == 'Season'
@@ -414,8 +427,10 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
             : 0);
     final focusColor = MarqueeTheme.focusRing;
     final watched = prefs.get(UserPreferences.watchedIndicatorBehavior);
+    // Out of sight while titles are selected.
     final sidebar =
-        prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
+        prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left &&
+        !(DetailSelectionScope.maybeOf(context)?.active ?? false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,6 +548,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                                 bottom: 12 * m.scale,
                                 child: _CardAction(action: action, metrics: m),
                               ),
+                            ?card.selectionMark,
                           ],
                           // A click takes over from the remote: focus stands on
                           // the clicked card without sliding the row.
@@ -542,6 +558,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                             card.onTap();
                           },
                           onLongPress: card.onLongPress,
+                          onTouchLongPress: card.onTouchLongPress,
                         ),
                         if (card.overview case final overview?)
                           Padding(
