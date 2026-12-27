@@ -14942,5 +14942,13 @@
     "settingsGeneralSubtitle": "Kalba, laikrodis, įvestis ir našumas",
     "@settingsGeneralSubtitle": {
         "description": "Subtitle for the General settings root entry"
+    },
+    "watchPartyStatusReady": "Pasiruošęs",
+    "@watchPartyStatusReady": {
+        "description": "Member status in a watch party lobby"
+    },
+    "watchPartyStatusJoining": "Jungiasi",
+    "@watchPartyStatusJoining": {
+        "description": "Member status in a watch party lobby"
     }
 }
