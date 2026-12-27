@@ -112,6 +112,7 @@ class _Manager extends PlaybackManager {
   bool fallbackOpensNewSession = false;
   bool failedBeforeReady = false;
   bool readyBeforeFailure = false;
+  bool throwAfterFailure = false;
   int _session = 0;
   int _requestRevision = 0;
   PlaybackBringupState _latest = const PlaybackBringupState.idle();
@@ -208,7 +209,10 @@ class _Manager extends PlaybackManager {
       onReadyPublished?.call();
     }
     if (request != _requestRevision || session != _session) return;
-    if (id == failedChannel) publish(PlaybackBringupPhase.failed);
+    if (id == failedChannel) {
+      publish(PlaybackBringupPhase.failed);
+      if (throwAfterFailure) throw StateError('resolver failed');
+    }
     state.setPlaying(id != failedChannel);
   }
 
@@ -245,13 +249,15 @@ class _Manager extends PlaybackManager {
 // Native callbacks can publish a replacement lineup after a late tune.
 class _NativeControls {
   List<Map> cards = [];
+  Map metadata = {};
   final messages = <Object?>[];
   Completer<void>? pendingResume;
   bool resuming = false;
 
   Future<void> record(MethodCall call) async {
     if (call.method == 'setUiMetadata') {
-      cards = ((call.arguments as Map)['channelList'] as List).cast<Map>();
+      metadata = call.arguments as Map;
+      cards = (metadata['channelList'] as List).cast<Map>();
     } else if (call.method == 'showMessage') {
       messages.add((call.arguments as Map)['actionLabel']);
     } else if (call.method == 'resume' && pendingResume != null) {
@@ -441,12 +447,13 @@ void main() {
   const nativeControl = MethodChannel('moonfin/native_apple_player_control');
   const nativeEvents = MethodChannel('moonfin/native_apple_player_events');
 
-  Future<void> sendNativeAction(WidgetTester tester, String event, {String? channelId}) async {
+  Future<void> sendNativeAction(WidgetTester tester, String event, {String? channelId, int? mbps}) async {
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
       nativeEvents.name,
       const StandardMethodCodec().encodeSuccessEnvelope({
         'event': event,
         'channelId': ?channelId,
+        'mbps': ?mbps,
       }),
       (_) {},
     );
@@ -964,6 +971,23 @@ void main() {
     );
   }
 
+  testTvPlayer('a superseded initial Apple TV tune cannot fail a newer tune to the same station', (tester) async {
+    final original = holdNextTune();
+    final controls = await pumpGroupPlayer(tester, channels: const [ard, zdf]);
+    for (final channel in [zdf, ard]) {
+      await sendNativeAction(tester, 'selectChannel', channelId: channel.id);
+      await tester.pumpAndSettle();
+    }
+    expect(manager.playedChannelIds, ['ard', 'zdf', 'ard']);
+    expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+    expect(controls.messages, isEmpty);
+
+    await releaseAndSettle(tester, original);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(controls.messages, isEmpty);
+    expect(controls.selected, 'ard');
+  });
+
   for (final present in [false, true]) {
     testWidgets(present
         ? 'Apple TV presentation leaves the existing timeout prompt in Flutter'
@@ -1165,6 +1189,28 @@ void main() {
     expect(manager.playedChannelIds, ['ard', 'zdf', 'ard']);
   });
 
+  for (final throws in [false, true]) {
+    testTvPlayer('native quality recovery adopts the failed Guide selection (throws: $throws)', (tester) async {
+      manager.throwAfterFailure = throws;
+      final controls = await pumpGroupPlayer(tester);
+      await failZdfTune(tester, native: true);
+      expect(controls.lineup, ['ard']);
+      expect(lastChannel(), 'ard');
+      final request = manager.playbackRequestRevision;
+      final session = manager.playbackSessionToken;
+
+      await sendNativeAction(tester, 'setBitrate', mbps: 2);
+      expect(manager.bitrates, [2]);
+      manager.publishBringup(zdfState(PlaybackBringupPhase.opening, session + 1));
+      manager.publishBringup(zdfState(PlaybackBringupPhase.ready, session + 1));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(manager.playbackRequestRevision, request);
+      expect(controls.lineup, ['zdf', 'news24']);
+      expect(controls.selected, 'zdf');
+      expect(lastChannel(), 'zdf');
+    });
+  }
+
   testTvPlayer('after a failed Guide tune the native carousel uses the old lineup', (tester) async {
     final controls = await pumpGroupPlayer(tester, channels: const [ard, zdf, news24]);
     await failZdfTune(tester, native: true);
@@ -1189,11 +1235,24 @@ void main() {
   ]) {
     testWidgets('native Guide adopts only its own late tune ($outcome)', (tester) async {
       useTvLayout();
-      final controls = await pumpGroupPlayer(tester);
+      final controls = await pumpGroupPlayer(tester, carouselChannels: const [ardRow]);
+      final api = GetIt.instance<MediaServerClient>().liveTvApi;
+      guideRequest(api).thenAnswer((_) async =>
+          airingProgramme('local-news', 'ard', 'Local News', DateTime.now(), minutesAgo: 10, minutesLeft: 20));
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump(const Duration(seconds: 1));
+      expect(controls.metadata['topSubtitle'], 'Local News');
       final ready = holdNextTune();
       await tuneZdf(tester);
       expect(manager.playedChannelIds, ['ard', 'zdf']);
       expect(manager.bringupState.phase, PlaybackBringupPhase.opening);
+      expect(controls.metadata['topTitle'], zdf.name);
+      expect(controls.metadata['liveChannelNumber'], zdfRow['ChannelNumber']);
+      expect(controls.metadata['isFavorite'], zdf.isFavorite);
+      expect(controls.metadata['topSubtitle'], isEmpty);
+      expect(controls.metadata['liveProgram'], isNull);
+      expect(controls.metadata['liveRecord'], isNull);
+      expect(controls.lineup, ['ard']);
       final token = manager.bringupState.sessionToken!;
       final queuedMessage = outcome == 'queued Flutter message';
       final messenger = ScaffoldMessenger.of(tester.element(find.byType(AppleTvLiveTvPlayerHostScreen)));
@@ -1442,6 +1501,35 @@ void main() {
     await releaseAndSettle(tester, teardown);
     expect(returned, [null]);
   });
+
+  for (final afterReady in [false, true]) {
+    testTvPlayer('Back reports a native tune recovered by changing quality (after ready: $afterReady)', (tester) async {
+      final returned = <GuidePlaybackResult?>[];
+      await pumpRoutedPlayer(
+        tester, Destinations.liveTvGuide, native: true, channels: const [ard, zdf],
+        guideFilter: sports, onReturn: returned.add,
+      );
+      await sendNativeAction(tester, 'presented');
+      if (!afterReady) manager.failedChannel = zdf.id;
+      await sendNativeAction(tester, 'selectChannel', channelId: zdf.id);
+      await tester.pumpAndSettle();
+      if (afterReady) {
+        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+        manager.publishBringup(zdfState(PlaybackBringupPhase.failed, manager.playbackSessionToken));
+        await tester.pump();
+      }
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+
+      await sendNativeAction(tester, 'setBitrate', mbps: 2);
+      final session = manager.playbackSessionToken + 1;
+      manager.publishBringup(zdfState(PlaybackBringupPhase.opening, session));
+      manager.publishBringup(zdfState(PlaybackBringupPhase.ready, session));
+      await tester.pump(const Duration(milliseconds: 350));
+      await sendNativeAction(tester, 'userExited');
+      await tester.pumpAndSettle();
+      expect(returned, [(channelId: 'zdf', filter: sports)]);
+    });
+  }
 
   for (final native in [false, true]) {
     for (final outcome in [

@@ -121,10 +121,16 @@ class _AppleTvLiveTvPlayerHostScreenState
   late List<GuideChannel> _syncedChannels;
   late GuideFilterChoice _guideFilter;
   GuidePlaybackSelection? _pendingGuideSelection;
-  ({int requestRevision, int minimumSessionToken})? _timedOutTune;
+  ({int requestRevision, int minimumSessionToken})? _recoverableTune;
   String? _flutterTuneFailure;
 
   GuideChannel get _currentChannel => _syncedChannels[_currentIndex];
+
+  // Present the requested station without committing its lineup before Ready.
+  GuideChannel get _displayChannel =>
+      _pendingGuideSelection?.channel.withSyncedUserData() ?? _currentChannel;
+  GuideProgram? get _displayProgram =>
+      _currentProgram?.channelId == _displayChannel.id ? _currentProgram : null;
 
   void _adoptGuideSelection(GuidePlaybackSelection selection) {
     _syncedChannels = [
@@ -133,7 +139,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     _currentIndex = selection.index;
     _guideFilter = selection.filter;
     _pendingGuideSelection = null;
-    _clearTuneTimeout();
+    _clearTuneRecovery();
   }
 
   @override
@@ -170,7 +176,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       if (!mounted || _exiting) return;
       final recovered =
           state.phase == PlaybackBringupPhase.ready &&
-          _finishTimedOutTune();
+          _finishRecoveredTune();
       if (!recovered) _pushMetadata();
       if (state.phase == PlaybackBringupPhase.ready) {
         _pushSubtitleStyle(force: true);
@@ -182,6 +188,13 @@ class _AppleTvLiveTvPlayerHostScreenState
           identical(state, _manager.bringupState) &&
           _channelIsUp &&
           !_exiting) {
+        final session = state.sessionToken;
+        if (session != null && _ownsConfirmedTuneRequest(state)) {
+          _recoverableTune = (
+            requestRevision: _manager.playbackRequestRevision,
+            minimumSessionToken: session,
+          );
+        }
         _channelIsUp = false;
         _showChannelFailed(_currentChannel.name);
       }
@@ -354,7 +367,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   Future<void> _playCurrentChannel() async {
-    _clearTuneTimeout();
+    _clearTuneRecovery();
     _captions.onNewStream();
     // Until the new channel is up, a failure belongs to the tune below.
     _channelIsUp = false;
@@ -395,6 +408,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     );
     if (!mounted ||
         _exiting ||
+        (requestRevision != null && requestRevision != _manager.playbackRequestRevision) ||
         selection != _pendingGuideSelection ||
         (selection == null && _currentChannel.id != channel.id)) {
       return;
@@ -413,28 +427,36 @@ class _AppleTvLiveTvPlayerHostScreenState
         requestRevision != previousRequest &&
         requestRevision == _manager.playbackRequestRevision;
     if (!isReady) {
-      final session = minimumSession;
+      // A resolver can publish failure and throw before the observer returns it.
+      final failedSession = latest.phase == PlaybackBringupPhase.failed &&
+              latest.itemId == channel.id &&
+              readySession == _manager.playbackSessionToken &&
+              readySession != null &&
+              readySession > previousSession
+          ? readySession
+          : null;
+      final session = minimumSession ?? observedSession ?? failedSession;
       final request = requestRevision;
-      // Startup can report a failure before a fallback in the same request.
+      // Changing quality can reopen a failed tune under the same request.
       if (session != null &&
           request != null &&
           request != previousRequest &&
           request == _manager.playbackRequestRevision) {
-        _timedOutTune = (
+        _recoverableTune = (
           requestRevision: request,
           minimumSessionToken: session,
         );
-        if (_finishTimedOutTune()) return;
+        if (_finishRecoveredTune()) return;
       }
       if (selection != null) _pushMetadata();
-      _showChannelFailed(channel.name, timedOut: _timedOutTune != null);
+      _showChannelFailed(channel.name, timedOut: minimumSession != null && _recoverableTune != null);
       return;
     }
     _finishChannelTune(selection);
   }
 
-  bool _matchesTimedOutTune(PlaybackBringupState state) {
-    final tune = _timedOutTune;
+  bool _matchesRecoverableTune(PlaybackBringupState state) {
+    final tune = _recoverableTune;
     final channelId = (_pendingGuideSelection?.channel ?? _currentChannel).id;
     final session = state.sessionToken;
     return tune != null &&
@@ -445,10 +467,10 @@ class _AppleTvLiveTvPlayerHostScreenState
         tune.requestRevision == _manager.playbackRequestRevision;
   }
 
-  bool _finishTimedOutTune() {
+  bool _finishRecoveredTune() {
     final latest = _manager.bringupState;
     if (latest.phase != PlaybackBringupPhase.ready ||
-        !_matchesTimedOutTune(latest)) {
+        !_matchesRecoverableTune(latest)) {
       return false;
     }
     _finishChannelTune(_pendingGuideSelection);
@@ -464,15 +486,15 @@ class _AppleTvLiveTvPlayerHostScreenState
       );
       _readSchedule();
     } else {
-      _clearTuneTimeout();
+      _clearTuneRecovery();
     }
     _confirmedTuneRequest.value = _manager.playbackRequestRevision;
     _pushMetadata();
     _warmSchedule();
   }
 
-  void _clearTuneTimeout() {
-    _timedOutTune = null;
+  void _clearTuneRecovery() {
+    _recoverableTune = null;
     if (_flutterTuneFailure != null) {
       setState(() => _flutterTuneFailure = null);
     }
@@ -829,7 +851,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   Map<String, dynamic>? _liveProgramPayload() {
-    final program = _currentProgram;
+    final program = _displayProgram;
     if (program == null) return null;
     return {
       'name': program.name,
@@ -844,7 +866,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   /// What the record button shows, present while the airing on now can be
   /// recorded. Since it's on now, a timer of its own means it's recording.
   Map<String, dynamic>? _liveRecordPayload() {
-    final program = _currentProgram;
+    final program = _displayProgram;
     if (program == null || !canRecordAiring(program)) return null;
     return {'series': program.hasSeriesTimer, 'timer': program.hasTimer};
   }
@@ -916,7 +938,7 @@ class _AppleTvLiveTvPlayerHostScreenState
 
   List<Map<String, dynamic>> _liveStreamInfoSections() {
     final resolution = _manager.currentResolution;
-    final channel = _currentChannel;
+    final channel = _displayChannel;
     return buildPlaybackInfoSections(
       l10n: AppLocalizations.of(context),
       resolution: resolution,
@@ -934,7 +956,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       channel: channel.number == null
           ? channel.name
           : '${channel.number} ${channel.name}',
-      program: _currentProgram?.name,
+      program: _displayProgram?.name,
       player: 'AetherEngine',
       device: _deviceLabel,
       audioRoute: playbackAudioRoute(resolution?.mediaSourceId),
@@ -944,7 +966,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   void _pushMetadata() {
     final backend = _backend;
     if (backend == null || !mounted) return;
-    final channel = _currentChannel;
+    final channel = _displayChannel;
 
     final audioStreams =
         (_manager.currentResolution?.mediaStreams ??
@@ -959,7 +981,7 @@ class _AppleTvLiveTvPlayerHostScreenState
 
     backend.setUiMetadata(
       topTitle: channel.name,
-      topSubtitle: _currentProgram?.name ?? '',
+      topSubtitle: _displayProgram?.name ?? '',
       chapters: const [],
       hasPrevious: false,
       hasNext: false,
@@ -1121,7 +1143,10 @@ class _AppleTvLiveTvPlayerHostScreenState
   void _onChannelUserDataChanged() {
     if (!mounted) return;
     final updated = GuideChannel.withSyncedUserDataAll(_syncedChannels);
-    if (updated == null) return;
+    if (updated == null) {
+      if (_pendingGuideSelection != null) _pushMetadata();
+      return;
+    }
     if (_guideFilter.$2 == null &&
         _carouselPrewarm?.viewModel.sortBy == ChannelSortBy.favoritesFirst) {
       final currentId = _currentChannel.id;
@@ -1137,7 +1162,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   /// setFavorite flips the synced flag at once, and the user data listener
   /// pushes the new heart. A failed request flips it back the same way.
   Future<void> _toggleChannelFavorite() async {
-    final channel = _currentChannel;
+    final channel = _displayChannel;
     try {
       await ItemMutationRepository(
         _client,
