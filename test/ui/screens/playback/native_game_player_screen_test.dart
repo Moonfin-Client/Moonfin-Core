@@ -23,11 +23,13 @@ import 'package:moonfin/ui/screens/playback/native_game_player_screen.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/util/core_input_descriptors.dart';
 import 'package:moonfin/util/game_cores.dart';
+import 'package:moonfin/util/game_storage.dart';
 import 'package:moonfin/util/native_controller_mapping.dart';
 import 'package:moonfin/util/platform_detection.dart';
 // Transitive via path_provider; not worth promoting to a direct pubspec.yaml
 // dependency just for this test-only fake.
 // ignore: depend_on_referenced_packages
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:server_core/server_core.dart';
 import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interface.dart';
@@ -148,8 +150,20 @@ class _FakeGamesApi extends GamesApi {
     String destPath, {
     void Function(int received, int total)? onProgress,
   }) async {
+    if (romDownloadsToCut > 0) {
+      romDownloadsToCut--;
+      // Half the file reaches the disk, then the connection drops.
+      await File(
+        destPath,
+      ).writeAsBytes(romBytes.sublist(0, romBytes.length ~/ 2));
+      throw const SocketException('Connection reset by peer');
+    }
     await File(destPath).writeAsBytes(romBytes);
   }
+
+  /// How many ROM downloads still to cut off partway, to stand in for the
+  /// app being killed or the network dropping mid-download.
+  int romDownloadsToCut = 0;
 
   @override
   Future<void> downloadBios(
@@ -930,6 +944,71 @@ void main() {
       }
     },
   );
+
+  testWidgets('a ROM download cut short leaves nothing to reuse, so the next '
+      'start downloads it again', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      gamesApi.romBytes = List<int>.filled(4096, 7);
+      gamesApi.romDownloadsToCut = 1;
+      gamesApi.detail = const GameDetail(
+        id: 'game1',
+        title: 'Crash Bandicoot (USA)',
+        system: 'PlayStation',
+        core: 'psx',
+        fileName: 'Crash Bandicoot (USA).chd',
+        sizeBytes: 0,
+        bios: [],
+      );
+      Future<void> open() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NativeGamePlayerScreen(
+              libraryId: 'lib1',
+              gameId: 'game1',
+              core: 'psx',
+              startFresh: true,
+              hardwareRenderingEnabled: false,
+              player: player,
+            ),
+          ),
+        );
+        for (
+          var i = 0;
+          i < 60 &&
+              find.byType(Texture).evaluate().isEmpty &&
+              find.textContaining('Could not start').evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+      }
+
+      await open();
+      expect(find.textContaining('Could not start'), findsOneWidget);
+      final romDir = await tester.runAsync(
+        () => GameStorage.romDir('lib1', 'game1'),
+      );
+      final names = await tester.runAsync(
+        () => romDir!.list().map((e) => p.basename(e.path)).toList(),
+      );
+      expect(names, isNot(contains('Crash Bandicoot (USA).chd')));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await open();
+
+      expect(find.byType(Texture), findsOneWidget);
+      expect(player.romPath, endsWith('Crash Bandicoot (USA).chd'));
+      expect(await tester.runAsync(File(player.romPath!).length), 4096);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 
   group('PlayStation discs', () {
     // Opens a zipped PlayStation game through the real _prepare() flow and
