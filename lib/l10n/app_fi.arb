@@ -14661,7 +14661,7 @@
             }
         }
     },
-    "quickConnectScanHint": "Tai skannaa tämä puhelimella, joka on kirjautuneena palvelimellesi",
+    "quickConnectScanHint": "Tai skannaa tämä puhelimella, joka on kirjautunut palvelimellesi",
     "@quickConnectScanHint": {
         "description": "Caption under the Quick Connect QR code that opens the server's web page with the code filled in"
     },
@@ -16507,7 +16507,7 @@
             }
         }
     },
-    "switchToUser": "Vaihda {name}",
+    "switchToUser": "Vaihda käyttäjään {name}",
     "@switchToUser": {
         "description": "Phone button in the Switch User sheet that switches to the selected account",
         "placeholders": {
@@ -16516,7 +16516,7 @@
             }
         }
     },
-    "signedInAsOnServer": "Kirjautunut sisään käyttäjänä {user} palvelimella {server}",
+    "signedInAsOnServer": "Kirjautuneena käyttäjänä {user} palvelimella {server}",
     "@signedInAsOnServer": {
         "description": "Line at the top of the Switch User screen naming the current account and its server",
         "placeholders": {
@@ -21520,7 +21520,7 @@
     "@avatarPickerYourPicture": {
         "description": "Caption beside the current profile picture in the TV avatar picker"
     },
-    "avatarPickerKeepCurrent": "Säilytä nykyinen kuvasi",
+    "avatarPickerKeepCurrent": "Pidä nykyinen kuvasi",
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     },
