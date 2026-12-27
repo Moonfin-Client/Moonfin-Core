@@ -2963,7 +2963,7 @@
     "@compressDynamicRange": {
         "description": "Description for night mode"
     },
-    "advancedMpv": "Išplėstinė mpv",
+    "advancedMpv": "Išplėstinės mpv parinktys",
     "@advancedMpv": {
         "description": "Section title for advanced mpv settings"
     },
@@ -3200,7 +3200,7 @@
     "@mobile": {
         "description": "Profile: mobile"
     },
-    "tv": "televizorius",
+    "tv": "TV",
     "@tv": {
         "description": "Profile: TV"
     },
@@ -4541,7 +4541,7 @@
     "adminDrawerNetworking": "Tinklo kūrimas",
     "adminDrawerApiKeys": "API raktai",
     "adminDrawerBackups": "Atsarginės kopijos",
-    "adminDrawerLogs": "Rąstai",
+    "adminDrawerLogs": "Žurnalai",
     "adminDrawerScheduledTasks": "Suplanuotos užduotys",
     "adminDrawerPlugins": "Papildiniai",
     "adminDrawerRepositories": "Saugyklos",
@@ -5327,7 +5327,7 @@
     "adminThrottleBuffering": "Droselio buferis",
     "adminTrickplaySaved": "Trickplay nustatymai išsaugoti",
     "adminTrickplayLoadFailed": "Nepavyko įkelti Trickplay nustatymų",
-    "adminEnableHardwareAcceleration": "Įjungti aparatinės spartinimą",
+    "adminEnableHardwareAcceleration": "Įjungti aparatinį spartinimą",
     "adminEnableKeyFrameExtraction": "Įjungti tik pagrindinių kadrų išgavimą",
     "adminKeyFrameSubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminScanBehavior": "Nuskaitymo elgsena",
@@ -5339,7 +5339,7 @@
     "adminTileWidth": "Plytelių plotis",
     "adminTileHeight": "Plytelių aukštis",
     "adminQualitySubtitle": "Mažesnės reikšmės = geresnė kokybė, didesni failai",
-    "adminProcessThreads": "Apdoroti gijas",
+    "adminProcessThreads": "Proceso gijos",
     "adminResumeSaved": "Tęsti nustatymai išsaugoti",
     "adminResumeLoadFailed": "Nepavyko įkelti tęsimo nuostatų",
     "adminResumeDescription": "Konfigūruokite, kada turinys turėtų būti pažymėtas kaip iš dalies arba visiškai paleistas.",
@@ -5918,7 +5918,7 @@
     "adminResumeMaxAudiobookPct": "Didžiausias garso knygos atnaujinimo procentas",
     "adminStreamingBitrateLimit": "Nuotolinio kliento pralaidumo riba (Mbps)",
     "adminStreamingBitrateLimitHint": "Palikite tuščią arba 0 neribotam",
-    "adminTrickplayHwAccel": "Įjungti aparatinės spartinimą",
+    "adminTrickplayHwAccel": "Įjungti aparatinį spartinimą",
     "adminTrickplayHwEncoding": "Įjungti aparatinį kodavimą",
     "adminTrickplayKeyFrameOnly": "Įjungti tik pagrindinių kadrų išgavimą",
     "adminTrickplayKeyFrameOnlySubtitle": "Greitesnis, bet mažesnis tikslumas",
@@ -6086,7 +6086,7 @@
     "adminTrickplayProcessPriority": "Proceso prioritetas",
     "adminTrickplayTileWidth": "Plytelių plotis",
     "adminTrickplayTileHeight": "Plytelių aukštis",
-    "adminTrickplayProcessThreads": "Apdoroti gijas",
+    "adminTrickplayProcessThreads": "Proceso gijos",
     "adminTrickplayWidthResolutions": "Pločio raiškos",
     "adminMetadataDefault": "Numatytoji",
     "adminMetadataContentTypeUpdated": "Turinio tipas atnaujintas",
@@ -6754,7 +6754,7 @@
     "@settingsAudioFallbackCodec": {
         "description": "Setting for fallback audio codec"
     },
-    "settingsAudioPassthroughAdvanced": "Tiesioginis perdavimas (išplėstiniai)",
+    "settingsAudioPassthroughAdvanced": "Tiesioginis perdavimas (papildomi)",
     "@settingsAudioPassthroughAdvanced": {
         "description": "Section title for advanced passthrough controls"
     },
@@ -7167,7 +7167,7 @@
     "adminServerPathData": "Duomenys",
     "adminServerPathImageCache": "Vaizdo talpykla",
     "adminServerPathCache": "Talpykla",
-    "adminServerPathLogs": "Rąstai",
+    "adminServerPathLogs": "Žurnalai",
     "adminServerPathMetadata": "Metaduomenys",
     "adminServerPathTranscode": "Perkoduoti",
     "adminServerPathWeb": "Žiniatinklis",
@@ -8522,7 +8522,7 @@
     "@enableTunnelingTitle": {
         "description": "Setting title: enable tunneled video playback (advanced)"
     },
-    "enableTunnelingSubtitle": "Išplėstinis. Nukreipia garsą ir vaizdą per susietą aparatinį kelią. Pagal numatytuosius nustatymus išjungta, nes kai kuriuose įrenginiuose sukelia garso ir vaizdo trikdžius.",
+    "enableTunnelingSubtitle": "Pažengusiems. Nukreipia garsą ir vaizdą per susietą aparatinį kelią. Pagal numatytuosius nustatymus išjungta, nes kai kuriuose įrenginiuose sukelia garso ir vaizdo trikdžius.",
     "@enableTunnelingSubtitle": {
         "description": "Setting subtitle for enable tunneling"
     },
@@ -8982,7 +8982,7 @@
     },
     "selectAllStudios": "Pasirinkti viską",
     "filtersHeader": "Filtrai",
-    "interfaceLayoutTv": "televizorius",
+    "interfaceLayoutTv": "TV",
     "@interfaceLayoutTv": {
         "description": "Interface layout option: 10-foot TV layout"
     },
@@ -9018,7 +9018,7 @@
     "@setupStyleModern": {
         "description": "Name of the newer layout, offered in the setup wizard"
     },
-    "adminMetadataDisplayOrderTv": "televizorius",
+    "adminMetadataDisplayOrderTv": "TV",
     "adminMetadataLockFieldName": "Pavadinimas",
     "adminMetadataLockFieldGenres": "Žanrai",
     "adminMetadataLockFieldCast": "Žmonės",
@@ -9209,7 +9209,7 @@
     "@seasonalRowCountryOther": {
         "description": "Country option for a country the seasonal row does not list"
     },
-    "settingsAdvancedSection": "Išplėstinė",
+    "settingsAdvancedSection": "Pažengusiems",
     "@settingsAdvancedSection": {
         "description": "Section header on the Playback settings screen"
     },
@@ -9264,7 +9264,7 @@
         "description": "Home Rows editor: heading of the group of disabled rows from IMDb, TMDB, Letterboxd and MDBList lists"
     },
     "adminEmbyConnect": "Emby Connect",
-    "adminTranscodingHwaAdvanced": "Išplėstiniai",
+    "adminTranscodingHwaAdvanced": "Pažengusiems",
     "musicLibraryStyleClassic": "Classic",
     "@musicLibraryStyleClassic": {
         "description": "Music library style option: the original rows"
@@ -9970,11 +9970,11 @@
     "@navigationSpeedSubtitle": {
         "description": "Description for the navigation animation speed setting"
     },
-    "advancedPlayback": "Papildomi atkūrimo nustatymai",
+    "advancedPlayback": "Išplėstinės atkūrimo parinktys",
     "@advancedPlayback": {
         "description": "Settings screen for advanced player routing, external players and mpv"
     },
-    "adminTranscodingHwaHelp": "Išplėstinis režimas leidžia pasirinkti aparatinius kodekus ir nustatyti jų eilės tvarką.",
+    "adminTranscodingHwaHelp": "Išplėstinės parinktys leidžia pasirinkti aparatinius kodekus ir nustatyti jų eilės tvarką.",
     "calendarSettingsStyleAgenda": "Tvarkarašti",
     "@calendarSettingsStyleAgenda": {
         "description": "Calendar style that lists episodes and movies day by day"
@@ -14705,7 +14705,7 @@
     "@rewatchSortRandom": {
         "description": "Settings: Rewatch row sort option, random order"
     },
-    "stillWatchingPromptDescription": "Raginimas „Žiūrėti toliau“ po X serijų iš eilės.",
+    "stillWatchingPromptDescription": "Raginimas „Žiūrėti toliau“ po X epizodų iš eilės.",
     "@stillWatchingPromptDescription": {
         "description": "Settings: description of the Still Watching Prompt"
     },
@@ -15688,7 +15688,7 @@
     "@playerSwipeGestures": {
         "description": "Setting for player swipe gestures"
     },
-    "playerSwipeGesturesDescription": "Braukite aukštyn arba žemyn grotuve: kairėje keisite ryškumą, dešinėje – garsumą",
+    "playerSwipeGesturesDescription": "Braukite aukštyn arba žemyn leistuve: kairėje keisite ryškumą, dešinėje – garsumą",
     "@playerSwipeGesturesDescription": {
         "description": "Description for player swipe gestures"
     },
@@ -16583,7 +16583,7 @@
     "adminHiddenFromUnusedDevices": "Slėpti prisijungimo ekranuose įrenginiuose, kuriuose naudotojas dar nebuvo prisijungęs",
     "adminUnlimited": "Neribota",
     "adminAutoRemoteQuality": "Automatinė nuotolinė kokybė (Mbps)",
-    "adminAutoRemoteQualityHelp": "Naudojama nuotoliniu būdu, kai grotuve nustatyta automatinė kokybė. Palikite tuščią, kad būtų aptikta automatiškai.",
+    "adminAutoRemoteQualityHelp": "Naudojama nuotoliniu būdu, kai leistuve nustatyta automatinė kokybė. Palikite tuščią, kad būtų aptikta automatiškai.",
     "adminAllowCameraUpload": "Leisti įkėlimą iš kameros",
     "adminAllowMediaConversion": "Leisti medijos konvertavimą",
     "adminAllowSyncTranscoding": "Leisti atsisiuntimus, kuriems reikia perkodavimo",
@@ -16658,7 +16658,7 @@
     "adminSyncJobTransferring": "Perkeliama",
     "adminSyncJobCompletedWithError": "Baigta su klaidomis",
     "adminPageDescDatabase": "Podėlio dydis ir priežiūra",
-    "adminDatabaseWarning": "Tai išplėstiniai nustatymai. Palikite numatytąsias reikšmes, nebent turite priežastį jas keisti.",
+    "adminDatabaseWarning": "Tai išplėstinės parinktys. Palikite numatytąsias reikšmes, nebent turite priežastį jas keisti.",
     "adminDatabaseCacheSize": "Duomenų bazės podėlio dydis (MB)",
     "adminDatabaseCacheSizeHelp": "Kiek kiekvieno duomenų bazės failo serveris laiko atmintyje. Didesnė reikšmė gali pagreitinti serverį. Įsigalioja paleidus iš naujo.",
     "adminDatabaseOptimize": "Optimizuoti duomenų bazę išjungiant serverį",
@@ -17145,11 +17145,11 @@
     "@playerPlayingInPictureInPicture": {
         "description": "Shown in the web player where the video was, while the video plays in the browser's floating picture-in-picture window"
     },
-    "playerTooltipMinimize": "Sumažinti grotuvą",
+    "playerTooltipMinimize": "Sumažinti leistuvą",
     "@playerTooltipMinimize": {
         "description": "Tooltip label for shrinking the video player into the mini player bar so the viewer can keep browsing"
     },
-    "miniPlayerOpenPlayer": "Atidaryti grotuvą",
+    "miniPlayerOpenPlayer": "Atidaryti leistuvą",
     "@miniPlayerOpenPlayer": {
         "description": "Tooltip label for returning from the video mini player bar to the full player"
     },
@@ -17537,7 +17537,7 @@
     "@externalPlayerLiveTvOnly": {
         "description": "Setting that limits the external player to Live TV channels"
     },
-    "externalPlayerLiveTvOnlySubtitle": "Naudoti išorinį grotuvą tiesioginei TV, o visa kita atkurti vidiniame grotuve.",
+    "externalPlayerLiveTvOnlySubtitle": "Naudoti išorinį leistuvą tiesioginei TV, o visa kita atkurti vidiniame leistuve.",
     "@externalPlayerLiveTvOnlySubtitle": {
         "description": "Description for the Live TV Only external player setting"
     },
@@ -17662,7 +17662,7 @@
     "@watchPartyScanInvite": {
         "description": "TV lobby line next to the invite QR code"
     },
-    "watchPartyStartsTogether": "Paleidimas palaukia visų grotuvų, ne ilgiau kaip 10 sekundžių, tada skaičiuoja atgal 3, 2, 1.",
+    "watchPartyStartsTogether": "Paleidimas palaukia visų leistuvų, ne ilgiau kaip 10 sekundžių, tada skaičiuoja atgal 3, 2, 1.",
     "@watchPartyStartsTogether": {
         "description": "Lobby note on how a party starts"
     },
@@ -17678,7 +17678,7 @@
     "@watchPartyStatusNotWatching": {
         "description": "Member status in a watch party"
     },
-    "watchPartyWaitingFor": "Laukiama grotuvo ({name})",
+    "watchPartyWaitingFor": "Laukiama leistuvo ({name})",
     "@watchPartyWaitingFor": {
         "description": "Shown while a party waits for one member's player to load",
         "placeholders": {
@@ -17792,7 +17792,7 @@
     "@watchPartySendToParty": {
         "description": "Hint in the watch party chat field"
     },
-    "watchPartyReplyHaha": "Haha",
+    "watchPartyReplyHaha": "Cha-Cha",
     "@watchPartyReplyHaha": {
         "description": "TV quick reply in a watch party chat"
     },
@@ -17808,7 +17808,7 @@
     "@watchPartyReactionLove": {
         "description": "Name of a watch party reaction"
     },
-    "watchPartyReactionHaha": "Haha",
+    "watchPartyReactionHaha": "Cha-Cha",
     "@watchPartyReactionHaha": {
         "description": "Name of a watch party reaction"
     },
@@ -18575,7 +18575,7 @@
     "transcodeDolbyVisionFallbackHint": "Patarimas: atkūrimo nustatymuose nustatykite parinktį „Atsarginis Dolby Vision režimas“ į „Paleisti kaip HDR10“, kad išvengtumėte perkodavimo.",
     "transcodeDisplayReportsNoHdr": "Prijungtas ekranas nepraneša, kad palaiko HDR arba Dolby Vision.",
     "transcodeDisplayLacksHdr10ForFallback": "Prijungtas ekranas nepalaiko HDR10, reikalingo atsarginiam Dolby Vision režimui.",
-    "transcodeRefFramesNotSupported": "Vaizdo atskaitos kadrų skaičius viršija grotuvo ribas.",
+    "transcodeRefFramesNotSupported": "Vaizdo atskaitos kadrų skaičius viršija leistuvo ribas.",
     "transcodeInterlacedVideoNotSupported": "Perpintos skleistinės vaizdo įrašas nepalaikomas.",
     "transcodeSecondaryAudioNotSupported": "Antrinį garso srautą reikia perkoduoti.",
     "transcodeDirectPlayError": "Tiesioginis paleidimas šiam medijos formatui nepalaikomas.",
@@ -18675,7 +18675,7 @@
     "@playbackTimeElapsed": {
         "description": "Progress bar time option showing how far into the item playback is"
     },
-    "playbackTimeMusicSection": "Muzikos grotuvas",
+    "playbackTimeMusicSection": "Muzikos leistuvas",
     "@playbackTimeMusicSection": {
         "description": "Section header above the music progress bar time option"
     },
@@ -18824,7 +18824,7 @@
     "@openTrailersExternally": {
         "description": "Details screen setting that hands trailers to the system"
     },
-    "openTrailersExternallySubtitle": "Anonsai atidaromi YouTube programėlėje arba naršyklėje vietoj integruoto grotuvo",
+    "openTrailersExternallySubtitle": "Anonsai atidaromi YouTube programėlėje arba naršyklėje vietoj integruoto leistuvo",
     "@openTrailersExternallySubtitle": {
         "description": "Subtitle for the external trailers setting"
     },
@@ -19243,7 +19243,7 @@
     "@skippingAndAutoplay": {
         "description": "Settings screen for media segment skipping, cinema mode and autoplay"
     },
-    "advancedPlaybackSubtitle": "Grotuvo nukreipimas, išoriniai grotuvai ir mpv",
+    "advancedPlaybackSubtitle": "Leistuvo nukreipimas, išoriniai leistuvai ir mpv",
     "@advancedPlaybackSubtitle": {
         "description": "Subtitle for the Advanced Playback entry"
     },
@@ -19275,7 +19275,7 @@
     "@settingsDetailsPageSubtitle": {
         "description": "Subtitle for the Details Page entry on the Appearance settings screen"
     },
-    "settingsPlaybackSubtitle": "Grotuvas, kokybė, garsas, subtitrai, praleidimas ir bendros peržiūros",
+    "settingsPlaybackSubtitle": "Leistuvas, kokybė, garsas, subtitrai, praleidimas ir bendros peržiūros",
     "@settingsPlaybackSubtitle": {
         "description": "Subtitle for the Playback settings root entry"
     },
@@ -20572,7 +20572,7 @@
     "@afterHoursBoxSet": {
         "description": "Flashes in the Case Stack arcade game on every third perfect landing in a row, which widens the stack. A box set of discs"
     },
-    "afterHoursBufferRun": "Krovimosi bėgimas",
+    "afterHoursBufferRun": "Buffer Run",
     "@afterHoursBufferRun": {
         "description": "Name of an After Hours arcade game, the easter egg in Settings > About. A pun on video buffering"
     },
@@ -20592,7 +20592,7 @@
     "@afterHoursBufferRunTouch": {
         "description": "Touchscreen controls of the Buffer Run arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
     },
-    "afterHoursFastForward": "Greitasis prasukimas",
+    "afterHoursFastForward": "Fast Forward",
     "@afterHoursFastForward": {
         "description": "Name of an After Hours arcade game, the easter egg in Settings > About. Named after the playback control"
     },
@@ -20612,7 +20612,7 @@
     "@afterHoursFastForwardTouch": {
         "description": "Touchscreen controls of the Fast Forward arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
     },
-    "afterHoursCableCrawl": "Kabelio vingiai",
+    "afterHoursCableCrawl": "Cable Crawl",
     "@afterHoursCableCrawl": {
         "description": "Name of an After Hours arcade game, the easter egg in Settings > About, where you steer an HDMI cable"
     },
@@ -20632,7 +20632,7 @@
     "@afterHoursCableCrawlTouch": {
         "description": "Touchscreen controls of the Cable Crawl arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
     },
-    "afterHoursCaseStack": "Dėklų bokštas",
+    "afterHoursCaseStack": "Case Stack",
     "@afterHoursCaseStack": {
         "description": "Name of an After Hours arcade game, the easter egg in Settings > About, where you stack Blu-ray cases"
     },
@@ -20652,7 +20652,7 @@
     "@afterHoursCaseStackTouch": {
         "description": "Touchscreen controls of the Case Stack arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
     },
-    "afterHoursPixelPurge": "Pikselių valymas",
+    "afterHoursPixelPurge": "Pixel Purge",
     "@afterHoursPixelPurge": {
         "description": "Name of an After Hours arcade game, the easter egg in Settings > About, where you clear video compression artifacts"
     },
@@ -20832,7 +20832,7 @@
     "@afterHoursCastShelfCatLine": {
         "description": "What the Shelf Cat does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
     },
-    "afterHoursCastBluCase": "„Blu-ray“ dėklas",
+    "afterHoursCastBluCase": "Blu-ray dėklas",
     "@afterHoursCastBluCase": {
         "description": "Name of an obstacle in the Case Stack arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
     },
