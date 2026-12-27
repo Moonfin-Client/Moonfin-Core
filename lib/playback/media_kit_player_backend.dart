@@ -2332,13 +2332,13 @@ class MediaKitPlayerBackend extends PlayerBackend
   Future<void> _sizeTexture() async {
     final controller = _videoController;
     if (controller == null || _isDisposed) return;
-    final crop = _letterboxCropper.geometry?.rect;
-    (int?, int?) size = (crop?.w, crop?.h);
+    final crop = _letterboxCropper.geometry;
+    (int?, int?) size = (crop?.displayWidth, crop?.rect.h);
     final params = _decodedVideoParams;
     // mpv reports the stored size; a quarter turn shows it the other way up.
     final turned = params?.rotate == 90 || params?.rotate == 270;
-    final width = crop?.w ?? (turned ? params?.dh : params?.dw);
-    final height = crop?.h ?? (turned ? params?.dw : params?.dh);
+    final width = crop?.displayWidth ?? (turned ? params?.dh : params?.dw);
+    final height = crop?.rect.h ?? (turned ? params?.dw : params?.dh);
     final window = PlatformDispatcher.instance.implicitView?.physicalSize;
     if ((PlatformDetection.isWindows || PlatformDetection.isLinux) &&
         width != null &&

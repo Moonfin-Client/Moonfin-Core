@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Native extends Fake implements NativePlayer {
   final properties = <String, String>{};
-  final observers = <String, Future<void> Function(String)>{};
 
   @override
   Future<String> getProperty(
@@ -31,9 +30,7 @@ class _Native extends Fake implements NativePlayer {
     String property,
     Future<void> Function(String) listener, {
     bool waitForInitialization = true,
-  }) async {
-    observers[property] = listener;
-  }
+  }) async {}
 }
 
 class _Streams extends Fake implements PlayerStream {
@@ -100,6 +97,17 @@ void main() {
       expect(player.native.properties['keepaspect'], keepaspect);
     });
   }
+
+  test('leaving the native window puts mpv back on Fit', () async {
+    final presenter = Object();
+    backend.hdrOutput.presenter = presenter;
+    backend.hdrOutput.status.value = HdrOutputStatus.active;
+    await backend.setNativeWindowZoom(ZoomMode.stretch);
+    await backend.releaseNativeHdrPresenter(presenter);
+
+    expect(player.native.properties['panscan'], '0');
+    expect(player.native.properties['keepaspect'], 'yes');
+  });
 
   test('the texture path leaves mpv alone', () async {
     await backend.setNativeWindowZoom(ZoomMode.stretch);
