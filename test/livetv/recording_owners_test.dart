@@ -22,6 +22,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/live_tv/live_tv_recording_dialog.dart';
 import 'package:moonfin/ui/widgets/live_tv/recording_owner_badge.dart';
 import 'package:moonfin/ui/widgets/live_tv/recording_owner_line.dart';
+import 'package:moonfin/ui/widgets/live_tv/series_recording_dialog.dart';
 import 'package:moonfin/ui/widgets/live_tv/shared_recording_warning.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -851,6 +852,70 @@ void main() {
     ) async {
       expect(await ask(tester, OwnedKind.timer), isTrue);
       expect(ownQuestions, 1);
+    });
+  });
+
+  group('changeSeriesRecordingEpisodes', () {
+    late _MockLiveTvApi liveTv;
+
+    Future<void> open(WidgetTester tester) async {
+      liveTv = _MockLiveTvApi();
+      when(
+        () => liveTv.getSeriesTimer('s1'),
+      ).thenAnswer((_) async => {'Id': 's1'});
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => changeSeriesRecordingEpisodes(
+                context: context,
+                liveTvApi: liveTv,
+                seriesTimerId: 's1',
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('warns first while the plugin is down', (tester) async {
+      service.setSupported(true);
+      adapter.failing['/Owners/Lookup'] = 503;
+      await tester.runAsync(() => service.lookup(timerIds: ['other']));
+      await open(tester);
+      expect(find.text(en.sharedSeriesChangeUnknown), findsOneWidget);
+      await tester.tap(find.text(en.sharedKeepAsIs));
+      await tester.pumpAndSettle();
+      verifyNever(() => liveTv.getSeriesTimer(any()));
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.sharedChangeForEveryone));
+      await tester.pumpAndSettle();
+      expect(find.text(en.seriesRecordingNewEpisodesOnly), findsOneWidget);
+    });
+
+    testWidgets('names the usual reason when others share it', (tester) async {
+      service.setSupported(true);
+      adapter.seriesTimers['s1'] = [_jordan];
+      await open(tester);
+      expect(find.text(en.sharedSeriesChange), findsOneWidget);
+    });
+
+    testWidgets('goes straight to the choices when one read fails', (
+      tester,
+    ) async {
+      service.setSupported(true);
+      adapter.failing['/Owners/Lookup'] = 500;
+      await open(tester);
+      expect(find.text(en.sharedSeriesChangeUnknown), findsNothing);
+      expect(find.text(en.seriesRecordingNewEpisodesOnly), findsOneWidget);
     });
   });
 

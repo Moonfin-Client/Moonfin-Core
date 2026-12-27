@@ -20385,6 +20385,10 @@
     "@sharedSeriesChange": {
         "description": "Warning before changing a series recording other users share"
     },
+    "sharedSeriesChangeUnknown": "Couldn't check whether other users also record this series. Changes apply to everyone.",
+    "@sharedSeriesChangeUnknown": {
+        "description": "Warning before changing a series recording when its owners couldn't be read"
+    },
     "sharedKeepAsIs": "Keep As Is",
     "@sharedKeepAsIs": {
         "description": "Button: leave the shared series recording unchanged"

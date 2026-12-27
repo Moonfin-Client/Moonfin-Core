@@ -106,12 +106,16 @@ Future<bool> confirmUncheckedDelete(
 }
 
 /// Warns that changing a series recording other users share changes it for
-/// all of them. The caller skips this when the rule has no other owners.
-Future<bool> confirmSharedSeriesChange(BuildContext context) {
+/// all of them, or that they may when the plugin is down and it couldn't be
+/// [checked]. The caller skips this when the rule has no other owners.
+Future<bool> confirmSharedSeriesChange(
+  BuildContext context, {
+  bool checked = true,
+}) {
   final l10n = AppLocalizations.of(context);
   return _confirm(
     context,
-    message: l10n.sharedSeriesChange,
+    message: checked ? l10n.sharedSeriesChange : l10n.sharedSeriesChangeUnknown,
     keepLabel: l10n.sharedKeepAsIs,
     goLabel: l10n.sharedChangeForEveryone,
   );

@@ -44,19 +44,21 @@ Future<SeriesRecordingEpisodes?> showSeriesRecordingEpisodesDialog({
 
 /// Shows an existing rule's choice and saves a different one. Returns whether
 /// the rule changed. API errors reach the caller. When other users share the
-/// rule, they are warned first that a change applies to everyone.
+/// rule, or the plugin is down and can't say, warns first that a change applies
+/// to everyone.
 Future<bool> changeSeriesRecordingEpisodes({
   required BuildContext context,
   required LiveTvApi liveTvApi,
   required String seriesTimerId,
 }) async {
-  if (supportedRecordingOwners() != null) {
-    final others = await freshOtherOwners(OwnedKind.series, seriesTimerId);
-    if (!context.mounted) return false;
-    if (others.isNotEmpty && !await confirmSharedSeriesChange(context)) {
-      return false;
-    }
-    if (!context.mounted) return false;
+  final others = await freshOtherOwners(OwnedKind.series, seriesTimerId);
+  if (!context.mounted) return false;
+  if (others.isNotEmpty || recordingOwnersOutage()) {
+    final confirmed = await confirmSharedSeriesChange(
+      context,
+      checked: others.isNotEmpty,
+    );
+    if (!confirmed || !context.mounted) return false;
   }
   final timer = await liveTvApi.getSeriesTimer(seriesTimerId);
   if (!context.mounted) return false;
