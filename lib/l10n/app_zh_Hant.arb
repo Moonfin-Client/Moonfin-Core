@@ -10323,7 +10323,7 @@
     "@queuedDownload": {
         "description": "Status label for a download waiting in the queue for a free download slot"
     },
-    "queuedMoreCount": "{count, plural, =1{一個已排入佇列} other{{count} 個已排入佇列}}",
+    "queuedMoreCount": "{count, plural, =1{1 個已排入佇列} other{{count} 個已排入佇列}}",
     "@queuedMoreCount": {
         "description": "Row under the active downloads list standing in for queued items not shown individually",
         "placeholders": {
