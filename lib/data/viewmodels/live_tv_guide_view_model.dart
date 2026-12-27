@@ -617,8 +617,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   /// Records the program, or cancels its recording. Returns false, having
-  /// changed nothing, when other users also own the timer and
-  /// [sharedCancelConfirmed] is not set: the caller shows the program dialog
+  /// changed nothing, when other users also own the timer, or the plugin is
+  /// down and can't say, and [sharedCancelConfirmed] is not set: the caller shows the program dialog
   /// or the shared warning instead, so one press never cancels other people's
   /// recording.
   Future<bool> toggleProgramRecording(
@@ -631,7 +631,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         throw StateError('TimerId missing for scheduled program ${program.id}');
       }
       if (!sharedCancelConfirmed &&
-          (await freshOtherOwners(OwnedKind.timer, timerId)).isNotEmpty) {
+          ((await freshOtherOwners(OwnedKind.timer, timerId)).isNotEmpty ||
+              recordingOwnersOutage())) {
         return false;
       }
       await _client.liveTvApi.cancelTimer(timerId);

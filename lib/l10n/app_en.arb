@@ -20323,6 +20323,10 @@
             }
         }
     },
+    "sharedCancelUnknown": "Couldn't check whether other users also have this in My Recordings. Cancelling stops it for everyone.",
+    "@sharedCancelUnknown": {
+        "description": "Warning before cancelling a recording when its owners couldn't be read"
+    },
     "sharedDeleteOne": "{name} also has this in My Recordings. Deleting removes it for everyone.",
     "@sharedDeleteOne": {
         "description": "Warning before deleting a shared recording (one other user)",
@@ -20356,6 +20360,10 @@
     "sharedDeleteUnknown": "Couldn't check whether other users recorded any of these episodes. Deleting removes them for everyone.",
     "@sharedDeleteUnknown": {
         "description": "Warning before deleting a series or season when its episodes' owners couldn't be read"
+    },
+    "sharedDeleteUnknownOne": "Couldn't check whether other users also have this in My Recordings. Deleting removes it for everyone.",
+    "@sharedDeleteUnknownOne": {
+        "description": "Warning before deleting one episode, movie or video when its owners couldn't be read"
     },
     "sharedDeleteMaybeMore": "Not every episode could be checked, so other users may have recorded some too.",
     "@sharedDeleteMaybeMore": {

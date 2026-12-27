@@ -299,7 +299,8 @@ void _deleteItemInBackground(
 /// about, since a finished recording comes back as an Episode, Movie or Video.
 /// The plugin only names owners for recordings. A series or season asks about
 /// every episode under it, since deleting it deletes them all, and says so when
-/// that couldn't be checked in full.
+/// that couldn't be checked in full. A single item says so only while the plugin
+/// is down, and only for the types a recording can have.
 Future<bool?> _confirmSharedRecordingDelete(
   BuildContext context,
   AggregatedItem item,
@@ -321,13 +322,16 @@ Future<bool?> _confirmSharedRecordingDelete(
         )
       : (
           others: await freshOtherOwners(OwnedKind.item, item.id),
-          complete: true,
+          complete:
+              !const {'Episode', 'Movie', 'Video', 'Recording'}
+                  .contains(item.type) ||
+              !recordingOwnersOutage(),
         );
   if (!context.mounted) return null;
   if (others.isNotEmpty) {
     return confirmSharedDelete(context, others, complete: complete);
   }
-  return complete ? null : confirmUncheckedDelete(context);
+  return complete ? null : confirmUncheckedDelete(context, single: !isShow);
 }
 
 /// Adds the id of every episode under [show] to [ids]. No limit is sent, but a

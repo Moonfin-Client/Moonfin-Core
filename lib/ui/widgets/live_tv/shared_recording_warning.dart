@@ -29,8 +29,20 @@ Future<bool> confirmSharedCancel(
   );
 }
 
+/// Asks before cancelling a recording while the plugin can't say who else has
+/// it. True when it is fine to go ahead.
+Future<bool> confirmUncheckedCancel(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return _confirm(
+    context,
+    message: l10n.sharedCancelUnknown,
+    keepLabel: l10n.sharedKeep,
+    goLabel: l10n.sharedCancelForEveryone,
+  );
+}
+
 /// Asks before cancelling the [kind] recording [id]. When other users also own
-/// it, only the shared warning shows; otherwise [confirm] runs (the screen's
+/// it, or the plugin is down and can't say, only that warning shows; otherwise [confirm] runs (the screen's
 /// own question, or none), so the user never answers two dialogs in a row.
 /// A recording nobody owns (scheduled by another client, or made before the
 /// plugin kept owners) never warns: unowned recordings are fair game, by the
@@ -41,11 +53,13 @@ Future<bool> confirmRecordingCancel(
   String? id, {
   Future<bool> Function()? confirm,
 }) async {
-  final others = id == null || id.isEmpty
-      ? const <RecordingOwner>[]
-      : await freshOtherOwners(kind, id);
+  final hasId = id != null && id.isNotEmpty;
+  final others = hasId
+      ? await freshOtherOwners(kind, id)
+      : const <RecordingOwner>[];
   if (!context.mounted) return false;
   if (others.isNotEmpty) return confirmSharedCancel(context, others);
+  if (hasId && recordingOwnersOutage()) return confirmUncheckedCancel(context);
   return confirm == null ? true : confirm();
 }
 
@@ -76,12 +90,16 @@ Future<bool> confirmSharedDelete(
 }
 
 /// Asks before deleting a show when the owners of its episodes couldn't all be
-/// read, so other users may have some of them. True when it is fine to go ahead.
-Future<bool> confirmUncheckedDelete(BuildContext context) {
+/// read, or a [single] item when the plugin is down, so other users may have
+/// them. True when it is fine to go ahead.
+Future<bool> confirmUncheckedDelete(
+  BuildContext context, {
+  bool single = false,
+}) {
   final l10n = AppLocalizations.of(context);
   return _confirm(
     context,
-    message: l10n.sharedDeleteUnknown,
+    message: single ? l10n.sharedDeleteUnknownOne : l10n.sharedDeleteUnknown,
     keepLabel: l10n.sharedKeep,
     goLabel: l10n.sharedDeleteForEveryone,
   );

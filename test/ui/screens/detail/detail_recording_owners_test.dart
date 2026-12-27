@@ -353,6 +353,44 @@ void main() {
     expect(owners.isMine(OwnedKind.item, 'episode1'), isFalse);
   });
 
+  Future<void> pressDelete(WidgetTester tester) async {
+    if (find.byIcon(Icons.delete_forever).evaluate().isEmpty) {
+      if (find.byIcon(Icons.settings).evaluate().isEmpty) {
+        await tester.tap(find.byIcon(Icons.expand_more));
+        await tester.pump();
+      }
+      await tester.tap(find.byIcon(Icons.settings));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byIcon(Icons.delete_forever));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('deleting one recording says so while the plugin is down', (
+    tester,
+  ) async {
+    when(
+      () => sync.refreshAvailability(client),
+    ).thenAnswer((_) async => false);
+    owners.setSupported(true);
+    adapter.status = 503;
+    await tester.runAsync(() => owners.lookup(itemIds: ['other']));
+    expect(owners.supported, isFalse);
+    await pumpButtons(tester);
+    await pressDelete(tester);
+    expect(find.text(en.sharedDeleteUnknownOne), findsOneWidget);
+    await tester.tap(find.text(en.sharedKeep));
+    await tester.pumpAndSettle();
+
+    owners.setSupported(false);
+    await pressDelete(tester);
+    expect(find.text(en.sharedDeleteUnknownOne), findsNothing);
+    expect(find.text(en.deleteItem), findsOneWidget);
+  });
+
   group('deleting a whole show', () {
     void serveEpisodes(Future<Map<String, dynamic>> Function() answer) {
       when(
@@ -374,22 +412,6 @@ void main() {
       ],
       'TotalRecordCount': 2,
     };
-
-    Future<void> pressDelete(WidgetTester tester) async {
-      if (find.byIcon(Icons.delete_forever).evaluate().isEmpty) {
-        if (find.byIcon(Icons.settings).evaluate().isEmpty) {
-          await tester.tap(find.byIcon(Icons.expand_more));
-          await tester.pump();
-        }
-        await tester.tap(find.byIcon(Icons.settings));
-        await tester.pumpAndSettle();
-      }
-      await tester.tap(find.byIcon(Icons.delete_forever));
-      for (var i = 0; i < 4; i++) {
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
 
     testWidgets('names everyone else who recorded any episode', (tester) async {
       owners.setSupported(true);

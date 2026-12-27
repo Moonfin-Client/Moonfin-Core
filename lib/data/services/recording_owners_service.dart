@@ -523,6 +523,14 @@ void _pingForOwners(RecordingOwnersService owners) {
 /// The owners service when the server's plugin keeps owners, else null.
 RecordingOwnersService? supportedRecordingOwners() => _supportedOwners();
 
+/// Whether the plugin stopped answering, so nobody can say who owns a
+/// recording. False for a plugin that is only slow or doesn't keep owners.
+bool recordingOwnersOutage() {
+  final getIt = GetIt.instance;
+  return getIt.isRegistered<RecordingOwnersService>() &&
+      getIt<RecordingOwnersService>()._outage;
+}
+
 /// Whether an item from [serverId] is on the active server, the one the owners
 /// service asks. An item opened from another signed-in server has owners only
 /// on that server, so owner features stay off for it. Unknown servers, and
@@ -560,7 +568,8 @@ Future<void> joinRecording(OwnedKind kind, String id) async {
 
 /// The owners of [id] other than the current user, read fresh from the plugin
 /// first. Empty when the plugin doesn't keep owners; a failed or slow read
-/// falls back to what was cached.
+/// falls back to what was cached. Also empty in a [recordingOwnersOutage],
+/// which callers check for afterwards.
 Future<List<RecordingOwner>> freshOtherOwners(OwnedKind kind, String id) async {
   final owners = _supportedOwners();
   if (owners == null || id.isEmpty) return const [];
@@ -588,11 +597,10 @@ Future<({List<RecordingOwner> others, bool complete})> freshOtherOwnersOfItems(
 }) async {
   final owners = _supportedOwners();
   if (owners == null) {
-    final getIt = GetIt.instance;
-    final outage =
-        getIt.isRegistered<RecordingOwnersService>() &&
-        getIt<RecordingOwnersService>()._outage;
-    return (others: const <RecordingOwner>[], complete: !outage);
+    return (
+      others: const <RecordingOwner>[],
+      complete: !recordingOwnersOutage(),
+    );
   }
   final ids = {...knownIds};
   var complete = true;

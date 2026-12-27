@@ -781,6 +781,79 @@ void main() {
     });
   });
 
+  group('confirmRecordingCancel', () {
+    late int ownQuestions;
+
+    Future<bool?> ask(WidgetTester tester, OwnedKind kind) async {
+      ownQuestions = 0;
+      bool? result;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => result = await confirmRecordingCancel(
+                context,
+                kind,
+                'id1',
+                confirm: () async {
+                  ownQuestions++;
+                  return true;
+                },
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      if (find.text(en.sharedCancelUnknown).evaluate().isEmpty) return result;
+      expect(result, isNull);
+      // A stray Enter on a remote keeps the recording.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(result, isFalse);
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.sharedCancelForEveryone));
+      await tester.pumpAndSettle();
+      return result;
+    }
+
+    for (final kind in [OwnedKind.timer, OwnedKind.series]) {
+      testWidgets('warns once the plugin is known to be down (${kind.name})', (
+        tester,
+      ) async {
+        service.setSupported(true);
+        adapter.failing['/Owners/Lookup'] = 503;
+        await tester.runAsync(() => service.lookup(timerIds: ['other']));
+        expect(service.supported, isFalse);
+        expect(await ask(tester, kind), isTrue);
+        // The warning takes the place of the screen's own question.
+        expect(ownQuestions, 0);
+      });
+    }
+
+    testWidgets('a plugin that only fails one read gets the usual question', (
+      tester,
+    ) async {
+      service.setSupported(true);
+      adapter.failing['/Owners/Lookup'] = 500;
+      expect(await ask(tester, OwnedKind.timer), isTrue);
+      expect(ownQuestions, 1);
+    });
+
+    testWidgets('a plugin that keeps no owners gets the usual question', (
+      tester,
+    ) async {
+      expect(await ask(tester, OwnedKind.timer), isTrue);
+      expect(ownQuestions, 1);
+    });
+  });
+
   group('toggleProgramRecording', () {
     late _MockLiveTvApi liveTv;
     late _MockClient guideClient;
@@ -810,6 +883,15 @@ void main() {
       adapter.timers['t1'] = [_jordan];
       expect(await vm.toggleProgramRecording(scheduled()), isFalse);
       verifyNever(() => liveTv.cancelTimer(any()));
+    });
+
+    test('with the plugin down it does not cancel until confirmed', () async {
+      service.setSupported(true);
+      adapter.failing['/Owners/Lookup'] = 503;
+      expect(await vm.toggleProgramRecording(scheduled()), isFalse);
+      verifyNever(() => liveTv.cancelTimer(any()));
+      await vm.toggleProgramRecording(scheduled(), sharedCancelConfirmed: true);
+      verify(() => liveTv.cancelTimer('t1')).called(1);
     });
 
     test('confirmed, it cancels the timer', () async {
