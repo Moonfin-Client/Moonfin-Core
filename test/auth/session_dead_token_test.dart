@@ -214,8 +214,17 @@ class _RecordingSyncPlay extends Fake implements SyncPlayManager {
   final List<String> events;
 
   @override
-  Future<void> leaveForSessionChange({bool notifyServer = true}) async {
-    events.add(notifyServer ? 'leave' : 'leave without request');
+  Future<void> leaveForSessionChange({
+    bool notifyServer = true,
+    bool waitForServer = true,
+  }) async {
+    events.add(
+      !notifyServer
+          ? 'leave without request'
+          : waitForServer
+          ? 'leave'
+          : 'leave without waiting',
+    );
   }
 }
 
@@ -463,7 +472,7 @@ void main() {
     test('signing out leaves the group before stopping playback', () async {
       await repo(_TestClientFactory()).destroyCurrentSession();
 
-      expect(events, ['leave', 'stop']);
+      expect(events, ['leave without waiting', 'stop']);
     });
 
     test('a rejected token leaves the group without a request', () async {

@@ -922,10 +922,12 @@ class SessionRepository {
 
   Future<void> _leaveSyncPlayForSessionChange({
     bool notifyServer = true,
+    bool waitForServer = true,
   }) async {
     if (!GetIt.instance.isRegistered<SyncPlayManager>()) return;
     await GetIt.instance<SyncPlayManager>().leaveForSessionChange(
       notifyServer: notifyServer,
+      waitForServer: waitForServer,
     );
   }
 
@@ -1060,7 +1062,10 @@ class SessionRepository {
 
   Future<void> _destroyCurrentSession({required bool tokenKnownInvalid}) async {
     _forgetUnrememberedPinOfActive();
-    await _leaveSyncPlayForSessionChange(notifyServer: !tokenKnownInvalid);
+    await _leaveSyncPlayForSessionChange(
+      notifyServer: !tokenKnownInvalid,
+      waitForServer: false,
+    );
     await _stopPlaybackForSessionChange();
     _remoteVolumeGeneration++;
     _remoteNavigationGeneration++;

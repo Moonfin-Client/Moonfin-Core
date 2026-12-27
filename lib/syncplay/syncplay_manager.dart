@@ -115,6 +115,10 @@ class SyncPlayManager extends ChangeNotifier {
   String? _activeServerId;
   MediaServerClient? _currentClientRef;
   int? _lastClockOffsetMs;
+  int _groupRequests = 0;
+  int? _groupRequestSession;
+  int _membership = 0;
+  int _groupUpdates = 0;
   String? _lastCommandKey;
   int _lastSyncPositionMs = 0;
   int _lastSyncTimeMs = 0;
@@ -297,13 +301,22 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   /// Forgets the outgoing server, then tells it this session left the group.
-  /// [notifyServer] is false when the server has already rejected the token.
-  Future<void> leaveForSessionChange({bool notifyServer = true}) async {
+  /// [notifyServer] is false when the server has already rejected the token,
+  /// and [waitForServer] false returns without waiting for the Leave.
+  Future<void> leaveForSessionChange({
+    bool notifyServer = true,
+    bool waitForServer = true,
+  }) async {
     final api = _state.enabled && notifyServer ? _api : null;
     _activeServerId = null;
     _currentClientRef = null;
     _forgetServer();
     if (api == null) return;
+    final leave = _leaveQuietly(api);
+    if (waitForServer) await leave;
+  }
+
+  Future<void> _leaveQuietly(SyncPlayApi api) async {
     try {
       await api.leaveGroup().timeout(const Duration(seconds: 5));
     } catch (_) {}
@@ -319,6 +332,7 @@ class SyncPlayManager extends ChangeNotifier {
       _resetState();
     }
     _lastClockOffsetMs = null;
+    _createdEmptyGroup = false;
   }
 
   void _setLoading(bool value) {
@@ -379,12 +393,14 @@ class SyncPlayManager extends ChangeNotifier {
     _setLoading(true);
     _errorMessage = null;
     _createdEmptyGroup = withCurrentQueueSnapshot;
-    final generation = _usersGeneration;
+    final request = _startGroupRequest();
+    final session = _usersGeneration;
+    final client = _currentClient;
+    final token = client?.accessToken;
     try {
       await api.createGroup(name);
-      if (generation != _usersGeneration) {
-        _createdEmptyGroup = false;
-        _setLoading(false);
+      if (session != _usersGeneration) {
+        _dropStaleGroupRequest(api, client, token, request);
         return;
       }
       _state.enabled = true;
@@ -395,11 +411,15 @@ class SyncPlayManager extends ChangeNotifier {
         await syncCurrentPlaybackQueueToGroup();
       }
     } catch (e) {
+      if (session != _usersGeneration) {
+        _endGroupRequest(request);
+        return;
+      }
       _createdEmptyGroup = false;
       _errorMessage = 'Failed to create group';
       _logger.w('SyncPlay createGroup failed', error: e);
     }
-    _setLoading(false);
+    _endGroupRequest(request);
   }
 
   Future<void> joinGroup(
@@ -414,11 +434,14 @@ class SyncPlayManager extends ChangeNotifier {
     if (api == null) return;
     _setLoading(true);
     _errorMessage = null;
-    final generation = _usersGeneration;
+    final request = _startGroupRequest();
+    final session = _usersGeneration;
+    final client = _currentClient;
+    final token = client?.accessToken;
     try {
       await api.joinGroup(groupId);
-      if (generation != _usersGeneration) {
-        _setLoading(false);
+      if (session != _usersGeneration) {
+        _dropStaleGroupRequest(api, client, token, request);
         return;
       }
       _state.enabled = true;
@@ -429,10 +452,41 @@ class SyncPlayManager extends ChangeNotifier {
         await syncCurrentPlaybackQueueToGroup();
       }
     } catch (e) {
+      if (session != _usersGeneration) {
+        _endGroupRequest(request);
+        return;
+      }
       _errorMessage = 'Failed to join group';
       _logger.w('SyncPlay joinGroup failed', error: e);
     }
+    _endGroupRequest(request);
+  }
+
+  int _startGroupRequest() {
+    _groupRequestSession = _usersGeneration;
+    return ++_groupRequests;
+  }
+
+  void _endGroupRequest(int request) {
+    if (request != _groupRequests) return;
     _setLoading(false);
+  }
+
+  /// Leaves the group a previous session's create or join joined, while the
+  /// client still holds that session's token and nothing newer has started.
+  void _dropStaleGroupRequest(
+    SyncPlayApi api,
+    MediaServerClient? client,
+    String? token,
+    int request,
+  ) {
+    if (token != null &&
+        client?.accessToken == token &&
+        request == _groupRequests &&
+        !_state.enabled) {
+      unawaited(_leaveQuietly(api));
+    }
+    _endGroupRequest(request);
   }
 
   Future<void> leaveGroup() async {
@@ -447,6 +501,7 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   void _resetState() {
+    _membership++;
     _state = SyncPlayState();
     _createdEmptyGroup = false;
     _ignoreWaitEnabled = false;
@@ -537,9 +592,15 @@ class SyncPlayManager extends ChangeNotifier {
     final groupId = _state.groupId;
     final api = _api;
     if (groupId == null || groupId.isEmpty || api == null) return;
+    final membership = _membership;
+    final updates = _groupUpdates;
+    bool superseded() =>
+        membership != _membership ||
+        updates != _groupUpdates ||
+        _state.groupId != groupId;
     try {
       final group = await api.getGroup(groupId);
-      if (!_state.enabled || _state.groupId != groupId) return;
+      if (superseded()) return;
       _state.groupId = group.groupId;
       _state.groupName = group.groupName;
       _state.participants = group.participants;
@@ -550,7 +611,7 @@ class SyncPlayManager extends ChangeNotifier {
     } catch (_) {
       try {
         final groups = await api.getGroups();
-        if (!_state.enabled || _state.groupId != groupId) return;
+        if (superseded()) return;
         final match = groups.firstWhere(
           (g) => g.groupId == groupId,
           orElse: () => const SyncPlayGroupInfo(groupId: ''),
@@ -566,6 +627,7 @@ class SyncPlayManager extends ChangeNotifier {
         _reconcileLocalPlayback();
         notifyListeners();
       } catch (_) {
+        if (superseded()) return;
         _errorMessage = 'Failed to recover SyncPlay state';
         notifyListeners();
       }
@@ -594,6 +656,7 @@ class SyncPlayManager extends ChangeNotifier {
 
   void handlePlaybackCommand(SyncPlayCommand command) {
     if (!_state.enabled || !syncPlayEnabled) return;
+    _groupUpdates++;
     final groupId = _state.groupId;
     if (groupId != null && groupId.isNotEmpty && command.groupId != groupId) {
       return;
@@ -638,8 +701,16 @@ class SyncPlayManager extends ChangeNotifier {
 
   void handleGroupUpdate(SyncPlayGroupUpdate update) {
     if (!syncPlayEnabled) return;
+    _groupUpdates++;
     switch (update.type) {
       case SyncPlayGroupUpdateType.groupJoined:
+        // Ignore a joined message meant for a previous session's request.
+        final requestSession = _groupRequestSession;
+        if (!_state.enabled &&
+            requestSession != null &&
+            requestSession != _usersGeneration) {
+          return;
+        }
         final payload = update.payload as SyncPlayGroupJoinedPayload;
         final info = payload.info;
         _state.enabled = true;
@@ -1882,11 +1953,13 @@ class SyncPlayManager extends ChangeNotifier {
   Future<void> requestSetIgnoreWait(bool enabled) async {
     if (!_state.enabled || !syncPlayEnabled) return;
     final previous = _ignoreWaitEnabled;
+    final membership = _membership;
     _ignoreWaitEnabled = enabled;
     notifyListeners();
     try {
       await _api?.setIgnoreWait(enabled);
     } catch (_) {
+      if (membership != _membership) return;
       _ignoreWaitEnabled = previous;
       _setError('Failed to update ignore-wait');
     }

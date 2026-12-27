@@ -39,18 +39,39 @@ class _FakeSyncPlayApi extends Fake implements SyncPlayApi {
     await joinGate?.future;
   }
 
+  /// Holds create requests open until completed.
+  Completer<void>? createGate;
+
   @override
-  Future<void> leaveGroup() async => calls.add('leave');
+  Future<void> createGroup(String groupName) async {
+    calls.add('create');
+    await createGate?.future;
+  }
+
+  /// Holds leave requests open until completed.
+  Completer<void>? leaveGate;
+
+  @override
+  Future<void> leaveGroup() async {
+    calls.add('leave');
+    await leaveGate?.future;
+  }
 
   @override
   Future<void> sendPing(int ping) async {}
 
+  /// Fails ignore-wait requests when completed with an error.
+  Completer<void>? ignoreWaitGate;
+
   @override
-  Future<void> setIgnoreWait(bool ignore) async {}
+  Future<void> setIgnoreWait(bool ignore) async => ignoreWaitGate?.future;
+
+  /// Answers group reads when completed.
+  Completer<SyncPlayGroupInfo>? groupGate;
 
   @override
   Future<SyncPlayGroupInfo> getGroup(String groupId) =>
-      Completer<SyncPlayGroupInfo>().future;
+      (groupGate ?? Completer<SyncPlayGroupInfo>()).future;
 }
 
 class _MockMediaServerClient extends Mock implements MediaServerClient {}
@@ -72,6 +93,7 @@ void main() {
   late _FakeSyncPlayApi api;
   late SyncPlayManager manager;
   late MediaServerClient client;
+  late String token;
 
   setUp(() {
     playbackManager = PlaybackManager();
@@ -80,12 +102,17 @@ void main() {
     when(() => client.baseUrl).thenReturn('http://jf');
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
     when(() => client.syncPlayApi).thenReturn(api);
+    token = 'token-a';
+    when(() => client.accessToken).thenAnswer((_) => token);
     manager = SyncPlayManager(playbackManager, _FakeUserPreferences());
     manager.setActiveClient(client);
   });
 
   tearDown(() async {
     api.clockGate?.complete();
+    for (final gate in [api.joinGate, api.createGate, api.leaveGate]) {
+      if (gate != null && !gate.isCompleted) gate.complete();
+    }
     await manager.leaveForSessionChange(notifyServer: false);
     playbackManager.dispose();
   });
@@ -245,4 +272,178 @@ void main() {
       async.flushMicrotasks();
     });
   });
+
+  test('a session change can return before the Leave is answered', () {
+    fakeAsync((async) {
+      manager.joinGroup('g1');
+      async.flushMicrotasks();
+      api.leaveGate = Completer<void>();
+
+      var returned = false;
+      manager
+          .leaveForSessionChange(waitForServer: false)
+          .then((_) => returned = true);
+      async.flushMicrotasks();
+
+      expect(returned, isTrue);
+      expect(api.calls.last, 'leave');
+      api.leaveGate!.complete();
+      async.flushMicrotasks();
+    });
+  });
+
+  test('a join finished for the previous session leaves its group', () async {
+    api.joinGate = Completer<void>();
+    final joining = manager.joinGroup('g1');
+    await settle();
+    await manager.leaveForSessionChange();
+    manager.setActiveClient(client);
+
+    api.joinGate!.complete();
+    await joining;
+
+    expect(api.calls, ['join', 'leave']);
+    expect(manager.state.enabled, isFalse);
+  });
+
+  test('a join finished after the token changed sends no Leave', () async {
+    api.joinGate = Completer<void>();
+    final joining = manager.joinGroup('g1');
+    await settle();
+    await manager.leaveForSessionChange();
+    token = 'token-b';
+    manager.setActiveClient(client);
+
+    api.joinGate!.complete();
+    await joining;
+
+    expect(api.calls, ['join']);
+  });
+
+  test('a joined message for the previous session is ignored', () async {
+    api.joinGate = Completer<void>();
+    final joining = manager.joinGroup('g1');
+    await settle();
+    await manager.leaveForSessionChange();
+    manager.setActiveClient(client);
+
+    manager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.groupJoined,
+        payload: SyncPlayGroupJoinedPayload(
+          SyncPlayGroupInfo(groupId: 'g1', groupName: 'Group'),
+        ),
+      ),
+    );
+
+    expect(manager.state.enabled, isFalse);
+    api.joinGate!.complete();
+    await joining;
+  });
+
+  test(
+    'a create for the previous session leaves a newer one loading',
+    () async {
+      api.createGate = Completer<void>();
+      final first = manager.createGroup('A');
+      await settle();
+      await manager.leaveForSessionChange();
+      manager.setActiveClient(client);
+
+      final firstGate = api.createGate!;
+      api.createGate = Completer<void>();
+      final second = manager.createGroup('B', withCurrentQueueSnapshot: false);
+      await settle();
+      firstGate.complete();
+      await first;
+
+      expect(manager.isLoading, isTrue);
+      api.createGate!.complete();
+      await second;
+      expect(manager.isLoading, isFalse);
+      expect(manager.state.enabled, isTrue);
+      expect(api.calls, ['create', 'create']);
+    },
+  );
+
+  test('a group read is dropped when a newer update arrives first', () async {
+    await join();
+    manager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.groupJoined,
+        payload: SyncPlayGroupJoinedPayload(
+          SyncPlayGroupInfo(
+            groupId: 'g1',
+            groupName: 'Group',
+            state: SyncPlayGroupState.idle,
+          ),
+        ),
+      ),
+    );
+    api.groupGate = Completer<SyncPlayGroupInfo>();
+    manager.handleRealtimeConnected();
+    await settle();
+
+    manager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.stateUpdate,
+        payload: SyncPlayStateUpdatePayload(
+          SyncPlayStateUpdate(state: SyncPlayGroupState.paused),
+        ),
+      ),
+    );
+    api.groupGate!.complete(
+      const SyncPlayGroupInfo(
+        groupId: 'g1',
+        groupName: 'Group',
+        state: SyncPlayGroupState.playing,
+      ),
+    );
+    await settle();
+
+    expect(manager.state.groupState, SyncPlayGroupState.paused);
+  });
+
+  test('a failed ignore-wait request does not undo a leave', () async {
+    await join();
+    await manager.requestSetIgnoreWait(true);
+    api.ignoreWaitGate = Completer<void>();
+    final request = manager.requestSetIgnoreWait(false);
+    await settle();
+
+    await manager.leaveGroup();
+    api.ignoreWaitGate!.completeError(Exception('offline'));
+    await request;
+
+    expect(manager.ignoreWaitEnabled, isFalse);
+    expect(manager.errorMessage, isNull);
+  });
+
+  test(
+    'a joined message after the old request is answered is ignored',
+    () async {
+      api.joinGate = Completer<void>();
+      final joining = manager.joinGroup('g1');
+      await settle();
+      await manager.leaveForSessionChange();
+      manager.setActiveClient(client);
+      api.joinGate!.complete();
+      await joining;
+
+      manager.handleGroupUpdate(
+        const SyncPlayGroupUpdate(
+          groupId: 'g1',
+          type: SyncPlayGroupUpdateType.groupJoined,
+          payload: SyncPlayGroupJoinedPayload(
+            SyncPlayGroupInfo(groupId: 'g1', groupName: 'Group'),
+          ),
+        ),
+      );
+
+      expect(manager.state.enabled, isFalse);
+    },
+  );
 }
