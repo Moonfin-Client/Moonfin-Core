@@ -42,6 +42,7 @@ import '../../../widgets/seerr_icons.dart';
 import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../detail_selection.dart';
 import '../minimalist/widgets/minimalist_episodes_section.dart'
     show minimalistEpisodeImageUrl;
 import '../item_detail_screen.dart';
@@ -203,7 +204,7 @@ class FrostDetailContent extends StatefulWidget {
 }
 
 class _FrostDetailContentState extends State<FrostDetailContent>
-    with DetailPage<FrostDetailContent> {
+    with CollectionPage<FrostDetailContent>, DetailPage<FrostDetailContent> {
   _Tab _tab = _Tab.overview;
 
   /// Set when the episodes come into view (the tab, or another season), so

@@ -20,6 +20,7 @@ import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../detail_selection.dart';
 import '../item_detail_screen.dart';
 import '../detail_hold.dart';
 
@@ -67,7 +68,7 @@ class StageDetailContent extends StatefulWidget {
 /// Stage's parts, built from the page's settings. Stage lays them out its
 /// own way, and a theme's tree places them as blocks.
 abstract class StagePageState<T extends StageDetailContent> extends State<T>
-    with DetailPage<T> {
+    with CollectionPage<T>, DetailPage<T> {
   @override
   ItemDetailViewModel get pageViewModel => widget.viewModel;
 
@@ -168,6 +169,8 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
           key: actionsKey,
           viewModel: vm,
           itemId: vm.item?.id,
+          onSelectItems: pageSelection?.onSelectItems,
+          selectingItems: selecting,
           selectedMediaSourceId: widget.selectedMediaSourceId,
           onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
           tvPlayFocusNode: widget.initialFocusNode,
@@ -339,7 +342,7 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
 
   /// Up from a circle goes to the button above it. Up from Play goes to the
   /// toolbar when it runs along the top, and stays put beside a sidebar,
-  /// which Left already opens.
+  /// which Left already opens. The selection bar sits above it either way.
   void _onUpProxyFocus(bool focused) {
     if (!focused) return;
     final play = widget.initialFocusNode;
@@ -348,7 +351,8 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
       (actionNeighbor(from, down: false) ?? play)?.requestFocus();
       return;
     }
-    if (navbarIsTop && NavigationLayout.focusNavbarNotifier.value != null) {
+    if (selecting ||
+        navbarIsTop && NavigationLayout.focusNavbarNotifier.value != null) {
       toNavbar();
     } else {
       play?.requestFocus();
@@ -387,16 +391,15 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
     );
     final actions = _buildActions(landscape, posterWidth);
     final header = _buildHeader(item, landscape, sections, overview);
-    final top = stageTopInset(context);
     final side = stageLeadingInset(
       context,
       landscape: landscape,
       prefs: widget.prefs,
     );
 
-    final Widget page;
+    final Widget Function(double top) page;
     if (landscape) {
-      page = SingleChildScrollView(
+      page = (top) => SingleChildScrollView(
         controller: pageScroll,
         padding: EdgeInsets.fromLTRB(
           side,
@@ -440,7 +443,7 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
         ),
       );
     } else {
-      page = SingleChildScrollView(
+      page = (top) => SingleChildScrollView(
         controller: pageScroll,
         padding: EdgeInsets.fromLTRB(
           side,
@@ -465,11 +468,15 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
       );
     }
 
+    final content = underSelectionBar(
+      topInset: stageTopInset(context),
+      page: page,
+    );
     final body = Stack(
       fit: StackFit.expand,
       children: [
         pageBackdrop(item, widget.backdropUrl, landscape: landscape),
-        if (landscape) page else DetailHold(child: page),
+        if (landscape) content else DetailHold(child: content),
       ],
     );
 
@@ -477,6 +484,7 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
       scrollController: pageScroll,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      takesBack: !selecting,
       child: body,
     );
   }

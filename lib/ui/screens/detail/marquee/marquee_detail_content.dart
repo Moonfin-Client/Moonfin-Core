@@ -45,6 +45,7 @@ import '../detail_episode_images.dart';
 import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../detail_selection.dart';
 import '../item_detail_screen.dart';
 import '../upcoming_episode_badge.dart';
 import '../minimalist/widgets/minimalist_episodes_section.dart';
@@ -112,7 +113,10 @@ class MarqueeDetailContent extends StatefulWidget {
 typedef _Section = ({FocusNode? node, Widget child});
 
 class _MarqueeDetailContentState extends State<MarqueeDetailContent>
-    with DetailPage<MarqueeDetailContent>, RouteAware {
+    with
+        CollectionPage<MarqueeDetailContent>,
+        DetailPage<MarqueeDetailContent>,
+        RouteAware {
   MarqueeTab _tab = MarqueeTab.main;
   final _seen = <MarqueeTab>{};
 

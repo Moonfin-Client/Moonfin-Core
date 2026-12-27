@@ -25,6 +25,7 @@ import '../../../widgets/seerr/seerr_streaming_row.dart';
 import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../detail_selection.dart';
 import '../item_detail_screen.dart';
 import '../../../../util/original_title.dart';
 import '../../../../util/overview_text.dart';
@@ -148,7 +149,9 @@ class QuickLookDetailContent extends StatefulWidget {
 }
 
 class _QuickLookDetailContentState extends State<QuickLookDetailContent>
-    with DetailPage<QuickLookDetailContent> {
+    with
+        CollectionPage<QuickLookDetailContent>,
+        DetailPage<QuickLookDetailContent> {
   // The stops under the buttons, top to bottom. Rebuilt with the drawer,
   // since which ones exist depends on what loaded.
   List<FocusNode> _stops = const [];
