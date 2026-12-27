@@ -57,6 +57,7 @@ class SyncPlayManager extends ChangeNotifier {
   TimeSyncManager? _timeSync;
   Timer? _pingTimer;
   Timer? _scheduledTimer;
+  Timer? _queueApplyTimer;
   Timer? _bufferingTimer;
   Timer? _readyTimer;
   Timer? _driftTimer;
@@ -418,8 +419,7 @@ class SyncPlayManager extends ChangeNotifier {
     _stopTimeSync();
     _stopPingLoop();
     _stopPlaybackObservers();
-    _scheduledTimer?.cancel();
-    _scheduledTimer = null;
+    _cancelScheduledAction();
     _driftTimer?.cancel();
     _driftTimer = null;
     _lastCommandKey = null;
@@ -770,10 +770,12 @@ class SyncPlayManager extends ChangeNotifier {
       return;
     }
 
-    Timer(const Duration(milliseconds: 750), () {
+    _queueApplyTimer = Timer(const Duration(milliseconds: 750), () {
       if (!_state.enabled) return;
       if (_state.currentPlaylistItemId != targetPlaylistItemId) return;
-      if (_needsSeek(startMs)) _seekPlayer(startMs);
+      if (targetPlaylistItemId != null && _needsSeek(startMs)) {
+        _seekPlayer(startMs);
+      }
       if (!shouldAutoPlay && _playbackManager.state.isPlaying) {
         _applyLocalPause();
       }
@@ -1012,8 +1014,7 @@ class SyncPlayManager extends ChangeNotifier {
       _applyingRemoteCommand = false;
     }
     _clearLocalCorrections();
-    _scheduledTimer?.cancel();
-    _scheduledTimer = null;
+    _cancelScheduledAction();
     _driftTimer?.cancel();
     _driftTimer = null;
     _state.groupState = SyncPlayGroupState.idle;
@@ -1201,6 +1202,8 @@ class SyncPlayManager extends ChangeNotifier {
   void _cancelScheduledAction() {
     _scheduledTimer?.cancel();
     _scheduledTimer = null;
+    _queueApplyTimer?.cancel();
+    _queueApplyTimer = null;
   }
 
   void _scheduleDriftCorrection() {

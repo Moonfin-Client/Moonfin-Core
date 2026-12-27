@@ -795,7 +795,7 @@ void main() {
   });
 
   SyncPlayCommand command(SyncPlayCommandType type, Duration position,
-      {int delayMs = 0}) {
+      {int delayMs = 0, String playlistItemId = 'pl1'}) {
     final when =
         syncPlayManager.timeSyncManager!.getServerTimeNow() + delayMs;
     return SyncPlayCommand(
@@ -804,7 +804,30 @@ void main() {
       positionTicks: position.inMicroseconds * 10,
       whenUtcMs: when,
       emittedAtUtcMs: when,
-      playlistItemId: 'pl1',
+      playlistItemId: playlistItemId,
+    );
+  }
+
+  void restartFromQueue() {
+    syncPlayManager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.playQueue,
+        payload: SyncPlayPlayQueuePayload(
+          SyncPlayPlayQueueUpdate(
+            reason: SyncPlayQueueUpdateReason.newPlaylist,
+            lastUpdate: '2026-01-01T00:00:10.000Z',
+            playlist: [
+              SyncPlayQueueItem(itemId: 'ep1', playlistItemId: 'pl9'),
+            ],
+            playingItemIndex: 0,
+            startPositionTicks: 0,
+            isPlaying: false,
+            shuffleMode: SyncPlayShuffleMode.sorted,
+            repeatMode: SyncPlayRepeatMode.repeatNone,
+          ),
+        ),
+      ),
     );
   }
 
@@ -887,5 +910,43 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 800));
 
     expect(backend.currentPosition, Duration.zero);
+  });
+
+  test('a Seek is not undone by an earlier queue update', () async {
+    restartFromQueue();
+    syncPlayManager.handlePlaybackCommand(
+      command(
+        SyncPlayCommandType.seek,
+        credits + const Duration(seconds: 1),
+        playlistItemId: 'pl9',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+
+    expect(backend.currentPosition, credits + const Duration(seconds: 1));
+  });
+
+  test('an emptied queue leaves the player where it is', () async {
+    syncPlayManager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.playQueue,
+        payload: SyncPlayPlayQueuePayload(
+          SyncPlayPlayQueueUpdate(
+            reason: SyncPlayQueueUpdateReason.removeItems,
+            lastUpdate: '2026-01-01T00:00:09.000Z',
+            playlist: [],
+            playingItemIndex: -1,
+            startPositionTicks: 0,
+            isPlaying: false,
+            shuffleMode: SyncPlayShuffleMode.sorted,
+            repeatMode: SyncPlayRepeatMode.repeatNone,
+          ),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+
+    expect(backend.currentPosition, credits);
   });
 }
