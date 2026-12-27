@@ -79,6 +79,7 @@ const _cardProfile = <String, dynamic>{
       ],
     },
   ],
+  'PlexBurnSubtitles': false,
 };
 
 /// A small stream for a card. The player opens it at `start`, and `release`
@@ -112,6 +113,8 @@ Future<CardStream> openCardStream(
     deviceProfile: _cardProfile,
     maxStreamingBitrate: 4000000,
     startTimeTicks: position.inMicroseconds * 10,
+    // Asking Plex about direct play opens a second session that can't be ended.
+    enableDirectPlay: client.serverType != ServerType.plex,
   );
   final start = position - stream.timelineOffset;
   return (
@@ -120,10 +123,17 @@ Future<CardStream> openCardStream(
     start: stream.seeksThroughServer || start.isNegative
         ? Duration.zero
         : start,
-    // Silo ends the session with the stream, and a stop at zero leaves the
-    // resume point alone.
-    release: () => client.serverType == ServerType.silo
-        ? service.onPlaybackStop(item, stream, Duration.zero)
-        : service.stopTranscoding(stream),
+    release: () async {
+      // Silo ends the session with the stream, and a stop at zero leaves the
+      // resume point alone.
+      if (client.serverType == ServerType.silo) {
+        return service.onPlaybackStop(item, stream, Duration.zero);
+      }
+      await service.stopTranscoding(stream);
+      // Without this, Plex counts the session against its limits for minutes.
+      await client.playbackApi.reportPlaybackStopped({
+        'PlaySessionId': stream.playSessionId,
+      });
+    },
   );
 }

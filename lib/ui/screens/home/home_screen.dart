@@ -1928,19 +1928,19 @@ class HomeRowListState extends State<HomeRowList>
     _previewStopTimer?.cancel();
     _previewStopTimer = null;
     _previewRequestId++;
+    Future<void>? playerStopped;
     if (!kIsWeb) {
       unawaited(_previewPlayer?.setVolume(0));
-      _previewPlayer?.stop();
+      playerStopped = _previewPlayer?.stop();
     }
     if (_previewUsingMedia3) {
       _previewUsingMedia3 = false;
       unawaited(_media3PreviewBackend!.release(previewOnly: true));
       _media3PreviewBackend.resetVolumeState();
     }
-    Future<void>? textureReleased;
     if (_previewUsingTexture) {
       _previewUsingTexture = false;
-      textureReleased = _releaseTexturePreviewPlayer();
+      playerStopped = _releaseTexturePreviewPlayer();
     }
     if (releaseResources || kIsWeb) {
       _previewCompletedSub?.cancel();
@@ -1955,7 +1955,7 @@ class HomeRowListState extends State<HomeRowList>
       _previewReady = false;
       _pendingPreviewKey = null;
     }
-    _stopPreviewEncoding(after: textureReleased);
+    _stopPreviewEncoding(after: playerStopped);
     _themeMusicService.setExternalAudioActive(false);
   }
 
@@ -1980,6 +1980,8 @@ class HomeRowListState extends State<HomeRowList>
     if (release == null) return;
     unawaited(
       (after ?? Future<void>.value())
+          .timeout(_previewOpenTimeout)
+          .catchError((_) {})
           .then((_) => release())
           .catchError((_) {}),
     );
@@ -2002,13 +2004,14 @@ class HomeRowListState extends State<HomeRowList>
     final requestId = ++_previewRequestId;
 
     _previewStopTimer?.cancel();
+    Future<void>? playerStopped;
     if (kIsWeb) {
       _previewCompletedSub?.cancel();
       _previewCompletedSub = null;
       _disposePreviewPlayer();
       _previewController = null;
     } else {
-      _previewPlayer?.stop();
+      playerStopped = _previewPlayer?.stop();
     }
     if (_previewUsingMedia3) {
       await _media3PreviewBackend!.stop();
@@ -2018,7 +2021,7 @@ class HomeRowListState extends State<HomeRowList>
       await _releaseTexturePreviewPlayer();
       _previewUsingTexture = false;
     }
-    _stopPreviewEncoding();
+    _stopPreviewEncoding(after: playerStopped);
     _themeMusicService.setExternalAudioActive(true);
 
     try {
@@ -2036,9 +2039,9 @@ class HomeRowListState extends State<HomeRowList>
           : await _resolvePreviewClip(client!, item);
       if (source == null) return;
       if (!_isPreviewRequestActive(requestId, null)) {
-        // Silo opens a session with the address. The others have nothing to
-        // stop until the player asks for the stream.
-        if (client?.serverType == ServerType.silo) {
+        // Plex and Silo open a session with the address. The others have
+        // nothing to stop until the player asks for the stream.
+        if (client?.serverType case ServerType.plex || ServerType.silo) {
           unawaited(source.stream.release().catchError((_) {}));
         }
         return;
@@ -2144,6 +2147,10 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
         await applyMpvClientCertificate(player, previewUrl);
+        // Opening it now would start the transcode again after its stop.
+        if (!_isPreviewRequestActive(requestId, previewKey)) {
+          return;
+        }
         await player.open(media).timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           await player.stop();
@@ -2475,20 +2482,16 @@ class HomeRowListState extends State<HomeRowList>
   }
 
   Duration _previewSeekPosition(AggregatedItem item) {
-    final resume = _playbackPositionFromRaw(item);
-    if (resume != null && resume > Duration.zero) {
-      return resume;
-    }
-
-    final duration = item.runtime;
-    if (duration != null && duration > Duration.zero) {
-      // If the video is shorter than 15 minutes, start at 0 instead of 3 mins
-      if (duration < const Duration(minutes: 15)) {
-        return Duration.zero;
-      }
-    }
-
-    return const Duration(minutes: 3);
+    // Plex gives a movie split over several files one length and one resume
+    // point, and a card only plays the first file.
+    final firstFile = item.partCount > 1 ? item.mediaSources.firstOrNull : null;
+    final firstTicks = firstFile?['RunTimeTicks'];
+    return previewClipStart(
+      resume: _playbackPositionFromRaw(item),
+      runtime: firstTicks is num
+          ? Duration(microseconds: firstTicks ~/ 10)
+          : item.runtime,
+    );
   }
 
   Duration? _playbackPositionFromRaw(AggregatedItem item) {

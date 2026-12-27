@@ -385,10 +385,12 @@ class PlexWebSocketClient extends _ReconnectingWebSocketClient {
         } else {
           _sessionStates[key] = state;
         }
+        // A home preview's stop names no title.
+        final itemId = '${session['ratingKey'] ?? ''}';
         if (state != previous &&
             (state == 'paused' || state == 'stopped') &&
-            session['ratingKey'] != null) {
-          changed.add('${session['ratingKey']}');
+            itemId.isNotEmpty) {
+          changed.add(itemId);
         }
       }
       if (changed.isNotEmpty) unawaited(_refresh(changed));

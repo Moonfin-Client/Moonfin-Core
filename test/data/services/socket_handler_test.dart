@@ -205,17 +205,22 @@ void main() {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     Uri? opened;
-    String playing(String state) => jsonEncode({
+    String playing(
+      String state, {
+      String session = '5',
+      String title = '18799',
+    }) => jsonEncode({
       'NotificationContainer': {
         'type': 'playing',
         'PlaySessionStateNotification': [
-          {'sessionKey': '5', 'ratingKey': '18799', 'state': state},
+          {'sessionKey': session, 'ratingKey': title, 'state': state},
         ],
       },
     });
     server.listen((request) async {
       opened = request.uri;
       final socket = await WebSocketTransformer.upgrade(request);
+      socket.add(playing('stopped', session: '6', title: ''));
       for (final state in ['playing', 'paused', 'paused', 'stopped']) {
         socket.add(playing(state));
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -241,6 +246,7 @@ void main() {
       allOf(containsPair('Played', true), containsPair('PlayedPercentage', null)),
     );
     expect(plex.itemsApi.asked.first, ['18799']);
+    expect(plex.itemsApi.asked.expand((ids) => ids), isNot(contains('')));
   });
 
   group('a server that accepts and never answers', () {

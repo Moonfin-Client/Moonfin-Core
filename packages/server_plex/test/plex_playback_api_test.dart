@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:server_plex/src/api/plex_playback_api.dart';
 import 'package:test/test.dart';
@@ -46,13 +48,17 @@ const _item = {
   ],
 };
 
-(PlexPlaybackApi, _FakeServer) _api(String decision, {String type = 'movie'}) {
+(PlexPlaybackApi, _FakeServer) _api(
+  String decision, {
+  String type = 'movie',
+  Map<String, dynamic> item = _item,
+}) {
   final server = _FakeServer(
     (options) => switch (options.uri.path) {
       '/library/metadata/1715' => {
         'MediaContainer': {
           'Metadata': [
-            {..._item, 'type': type},
+            {...item, 'type': type},
           ],
         },
       },
@@ -90,6 +96,12 @@ const _item = {
 
 RequestOptions _request(_FakeServer server, String path) =>
     server.requests.lastWhere((r) => r.uri.path == path);
+
+List<Map<String, String>> _decisions(_FakeServer server) => [
+  for (final request in server.requests)
+    if (request.uri.path == '/video/:/transcode/universal/decision')
+      request.uri.queryParameters,
+];
 
 void main() {
   test('the app profile turns into Plex names, with codecs filled in', () {
@@ -269,27 +281,17 @@ void main() {
       final put = _request(server, '/library/parts/3720');
       expect(put.method, 'PUT');
       expect(put.queryParameters, {'subtitleStreamID': 8882, 'allParts': 1});
-      final decisions = server.requests
-          .where((r) => r.uri.path == '/video/:/transcode/universal/decision')
-          .toList();
-      expect(decisions, hasLength(2));
-      expect(decisions.first.uri.queryParameters['subtitles'], 'none');
-      expect(decisions.first.uri.queryParameters['directPlay'], '0');
-      expect(decisions.first.uri.queryParameters['directStream'], '0');
-      expect(
-        decisions.first.uri.queryParameters.containsKey('session'),
-        isFalse,
-      );
+      final decision = _decisions(server).single;
+      expect(decision['directPlay'], '0');
+      expect(decision['directStream'], '0');
       final source = (info['MediaSources'] as List).single as Map;
       expect(source['SupportsDirectPlay'], isFalse);
-      expect(source['TranscodeReasons'], [
-        'No direct play video profile exists.',
-      ]);
+      expect(source['TranscodeReasons'], ['Direct play is disabled.']);
       final url = Uri.parse(source['TranscodingUrl'] as String);
       expect(url.path, '/video/:/transcode/universal/start.m3u8');
       expect(url.queryParameters['session'], info['PlaySessionId']);
       expect(url.queryParameters['subtitles'], 'burn');
-      expect(decisions.last.uri.queryParameters, url.queryParameters);
+      expect(decision, url.queryParameters);
       expect(source['DefaultSubtitleStreamIndex'], 2);
       final burned = (source['MediaStreams'] as List).firstWhere(
         (s) => s['Index'] == 2,
@@ -297,6 +299,47 @@ void main() {
       expect(burned['DeliveryMethod'], 'Encode');
     },
   );
+
+  test('a transcode allowed to direct play is decided twice', () async {
+    final (api, server) = _api('transcode');
+
+    final info = await api.getPlaybackInfo(
+      '1715',
+      requestBody: {'SubtitleStreamIndex': 2},
+    );
+
+    final [first, start] = _decisions(server);
+    expect(first['directPlay'], '1');
+    expect(first['subtitles'], 'none');
+    expect(first.containsKey('session'), isFalse);
+    expect(start['directPlay'], '0');
+    expect(start['subtitles'], 'burn');
+    expect(start['session'], info['PlaySessionId']);
+    final source = (info['MediaSources'] as List).single as Map;
+    expect(source['TranscodeReasons'], [
+      'No direct play video profile exists.',
+    ]);
+  });
+
+  test('a card leaves the selected subtitle out and still selected', () async {
+    final item = jsonDecode(jsonEncode(_item));
+    item['Media'][0]['Part'][0]['Stream'][2]['selected'] = true;
+    final (api, server) = _api('transcode', item: item);
+
+    for (final (burn, subtitles) in [(null, 'burn'), (false, 'none')]) {
+      final info = await api.getPlaybackInfo(
+        '1715',
+        requestBody: {
+          'EnableDirectPlay': false,
+          'DeviceProfile': {'PlexBurnSubtitles': ?burn},
+        },
+      );
+      final source = (info['MediaSources'] as List).single as Map;
+      final url = Uri.parse(source['TranscodingUrl'] as String);
+      expect(url.queryParameters['subtitles'], subtitles);
+    }
+    expect(server.requests.map((r) => r.method), everyElement('GET'));
+  });
 
   test('a player that draws no subtitles gets them in the picture', () async {
     // One in the file, one next to it, and WebVTT, which Plex can't burn in.
@@ -309,10 +352,7 @@ void main() {
           'DeviceProfile': {'SubtitleProfiles': []},
         },
       );
-      final decision = server.requests.firstWhere(
-        (r) => r.uri.path == '/video/:/transcode/universal/decision',
-      );
-      expect(decision.uri.queryParameters['directPlay'], drawn ? '0' : '1');
+      expect(_decisions(server).first['directPlay'], drawn ? '0' : '1');
       final source = (info['MediaSources'] as List).single as Map;
       final url = Uri.parse(source['TranscodingUrl'] as String);
       expect(url.queryParameters['subtitles'], drawn ? 'burn' : 'none');
@@ -594,6 +634,24 @@ void main() {
           containsPair('duration', 180046),
         ),
       );
+
+      final card = (await api.getPlaybackInfo('23070'))['PlaySessionId'];
+      Future<Object?> reportedLength() async {
+        await api.reportPlaybackProgress({
+          'ItemId': '23070',
+          'RunTimeTicks': 900230000,
+          'PlaySessionId': card,
+        });
+        return _request(server, '/:/timeline').queryParameters['duration'];
+      }
+
+      expect(await reportedLength(), 180046);
+      await api.reportPlaybackStopped({'PlaySessionId': card});
+      expect(_request(server, '/:/timeline').queryParameters, {
+        'state': 'stopped',
+        'X-Plex-Session-Identifier': card,
+      });
+      expect(await reportedLength(), 90023);
     },
   );
 

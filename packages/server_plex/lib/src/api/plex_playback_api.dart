@@ -329,11 +329,14 @@ class PlexPlaybackApi implements PlaybackApi {
     // that for any it's meant to show. Other players get a sidecar file on its
     // own, and an embedded subtitle is only burned in when they need a
     // transcode anyway. Plex can't decode a track it lists as codec none
-    // (WebVTT), and burning one kills its transcoder, so it's left out.
+    // (WebVTT), and burning one kills its transcoder, so it's left out. A card
+    // turns this off, because asking for no subtitle would change the viewer's
+    // choice on the server.
     final burnSubtitle =
         subtitle != null &&
         (drawsNone || subtitle['key'] == null) &&
-        subtitle['codec'] != 'none';
+        subtitle['codec'] != 'none' &&
+        profile?['PlexBurnSubtitles'] != false;
     final directPlayable =
         request['EnableDirectPlay'] != false && !(drawsNone && burnSubtitle);
     final directStream = request['EnableDirectStream'] == false ? '0' : '1';
@@ -392,8 +395,8 @@ class PlexPlaybackApi implements PlaybackApi {
     // The first decision goes without a session or a burn, because Plex keeps
     // a session's first answer and a burn would rule out direct play. It's
     // also the one whose reason counts, since the start always turns direct
-    // play off.
-    final (:directPlay, :why) = await decide(params);
+    // play off. Each one holds a slot on the server until it times out, so
+    // with direct play off already only the start's is asked for.
     final start = {
       ...params,
       'directPlay': '0',
@@ -401,8 +404,9 @@ class PlexPlaybackApi implements PlaybackApi {
       'session': session,
       'X-Plex-Session-Identifier': session,
     };
+    final (:directPlay, :why) = await decide(directPlayable ? params : start);
     // Plex can refuse a start whose session has no decision of its own.
-    if (!directPlay) await decide(start);
+    if (directPlayable && !directPlay) await decide(start);
 
     final source =
         (target == null
@@ -473,6 +477,14 @@ class PlexPlaybackApi implements PlaybackApi {
     // A free channel has nothing on the server to report to.
     if (plexChannelOf('${info['ItemId']}') != null) return Future.value();
     final span = state == 'stopped' ? _spans.remove(session) : _spans[session];
+    // A card names only its session, which ends it and leaves the resume point
+    // alone.
+    if (state == 'stopped' && info['ItemId'] == null) {
+      return _dio.get<dynamic>(
+        '/:/timeline',
+        queryParameters: {'state': state, 'X-Plex-Session-Identifier': session},
+      );
+    }
     final key = span?.key ?? info['ItemId'];
     final runTime = info['RunTimeTicks'] as int?;
     final duration = span?.total ?? (runTime == null ? null : runTime ~/ 10000);

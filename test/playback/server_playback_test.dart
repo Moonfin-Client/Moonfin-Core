@@ -4,7 +4,7 @@ import 'package:server_core/server_core.dart';
 
 class _PlaybackApi extends Fake implements PlaybackApi {
   Map<String, dynamic>? request;
-  String? stopped;
+  final stops = <Object?>[];
 
   @override
   Future<Map<String, dynamic>> getPlaybackInfo(
@@ -33,7 +33,11 @@ class _PlaybackApi extends Fake implements PlaybackApi {
   Future<void> stopActiveEncodings({
     required String deviceId,
     String? playSessionId,
-  }) async => stopped = playSessionId;
+  }) async => stops.add(playSessionId);
+
+  @override
+  Future<void> reportPlaybackStopped(Map<String, dynamic> info) async =>
+      stops.add(info);
 }
 
 class _PlexClient extends Fake implements MediaServerClient {
@@ -71,9 +75,19 @@ void main() {
     // Plex's playlist covers the whole film, so the player does the seeking.
     expect(stream.start, const Duration(minutes: 3));
     expect(client.playbackApi.request?['MaxStreamingBitrate'], 4000000);
+    expect(client.playbackApi.request?['EnableDirectPlay'], isFalse);
     expect(client.playbackApi.request?['AudioStreamIndex'], isNull);
+    // A choice of none would turn the viewer's subtitles off on the server.
+    expect(client.playbackApi.request?['SubtitleStreamIndex'], isNull);
+    expect(
+      client.playbackApi.request?['DeviceProfile'],
+      containsPair('PlexBurnSubtitles', false),
+    );
 
     await stream.release();
-    expect(client.playbackApi.stopped, 'session');
+    expect(client.playbackApi.stops, [
+      'session',
+      {'PlaySessionId': 'session'},
+    ]);
   });
 }
