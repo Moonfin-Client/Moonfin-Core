@@ -2717,7 +2717,7 @@
     "@inVideo": {
         "description": "Option: show in video"
     },
-    "seasonalEffects": "Vuodenaika efektit",
+    "seasonalEffects": "Kausi Efektit",
     "@seasonalEffects": {
         "description": "Setting for seasonal visual effects"
     },
@@ -4544,7 +4544,7 @@
     "adminDrawerLogs": "Lokit",
     "adminDrawerScheduledTasks": "Ajastetut tehtävät",
     "adminDrawerPlugins": "Laajennukset",
-    "adminDrawerRepositories": "Pakettivarastot",
+    "adminDrawerRepositories": "Tietovarastot",
     "adminDrawerLiveTv": "Live TV",
     "adminExitTooltip": "Poistu",
     "adminDashboardLoadFailed": "Koontinäyttöä ei voitu ladata",
@@ -6609,7 +6609,7 @@
     "settingsSyncplayMinimumSpeedDelay": "Miniminopeusviive",
     "settingsSyncplayMaximumSpeedDelay": "Suurin nopeuden viive",
     "settingsSyncplaySpeedDuration": "Nopeuden kesto",
-    "settingsSyncplayMinimumSkipDelay": "Minimi ohitusviive",
+    "settingsSyncplayMinimumSkipDelay": "Minimiajastin Ohitukselle",
     "settingsSyncplayExtraOffset": "SyncPlay Ylimääräinen offset",
     "onNow": "Käytössä Nyt",
     "collections": "Kokoelmat",
@@ -6677,7 +6677,7 @@
     "@localAccount": {
         "description": "Auth option label for Seerr sign in using local Seerr credentials"
     },
-    "seasonalEffectsDescription": "Visuaaliset tehosteet ja vuodenaika efektit",
+    "seasonalEffectsDescription": "Visuaaliset tehosteet ja kausi koristeluelementit",
     "@seasonalEffectsDescription": {
         "description": "Description for seasonal effects settings"
     },
@@ -9309,7 +9309,7 @@
     "@removeAllDownloadedGamesConfirm": {
         "description": "Confirmation prompt before deleting every downloaded game"
     },
-    "settingsSkipButtonAutoHide": "Piilota ohituspainike automaattisesti",
+    "settingsSkipButtonAutoHide": "Piilota Ohituspainike Automaattisesti",
     "@settingsSkipButtonAutoHide": {
         "description": "Setting label for automatically dismissing the skip intro and outro button after a delay"
     },
@@ -11382,11 +11382,11 @@
     "@settingsAnimationSpeed": {
         "description": "Section header in General Style settings for configuring motion and transition speeds"
     },
-    "pageTransitions": "Sivun Siirtymät",
+    "pageTransitions": "Sivusiirtymät",
     "@pageTransitions": {
         "description": "Setting title for adjusting the speed of page navigation transitions"
     },
-    "pageTransitionsSubtitle": "Säätää siirtymäaikaa sivuja selattaessa",
+    "pageTransitionsSubtitle": "Säätää häivytysaikaa sivulta toiselle siirryttäessä",
     "@pageTransitionsSubtitle": {
         "description": "Description for the page transitions animation speed setting"
     },
@@ -13566,11 +13566,11 @@
     "@qualityAndDecodingSubtitle": {
         "description": "Subtitle for the Quality & Decoding entry"
     },
-    "skippingAndAutoplay": "Ohitus & Autoplay",
+    "skippingAndAutoplay": "Ohitus & Automaattinen Toisto",
     "@skippingAndAutoplay": {
         "description": "Settings screen for media segment skipping, cinema mode and autoplay"
     },
-    "advancedPlayback": "Edistynyt toisto",
+    "advancedPlayback": "Edistynyt Toisto",
     "@advancedPlayback": {
         "description": "Settings screen for advanced player routing, external players and mpv"
     },
@@ -14435,22 +14435,22 @@
     "@homeRowsExternalLists": {
         "description": "Home Rows editor: heading of the group of disabled rows from IMDb, TMDB, Letterboxd and MDBList lists"
     },
-    "adminPremiereNoteLiveTv": "Suora TV-lähetys vaatii Emby Premiere -sovelluksen. Ilman sitä palvelin ei tuo kanavia eikä tallenna mitään",
-    "adminPremiereNoteBackups": "Varmuuskopiointi- ja palautustoiminnot edellyttävät Emby Premiere -ohjelmistoa kokeilujakson päätyttyä.",
-    "adminGeneralRunAtStartup": "Käynnistä palvelin järjestelmän käynnistyksen yhteydessä",
+    "adminPremiereNoteLiveTv": "Live TV vaatii Emby Premiere -tilauksen. Ilman sitä palvelin ei tuo kanavia eikä tallenna mitään.",
+    "adminPremiereNoteBackups": "Varmuuskopiointi ja palautus vaatii Emby Premiere -tilauksen kokeilujakson päätyttyä.",
+    "adminGeneralRunAtStartup": "Käynnistä palvelin käynnistyksen yhteydessä",
     "adminGeneralLaunchWebApp": "Avaa verkkosovellus selaimessa, kun palvelin käynnistyy",
-    "adminGeneralBannerText": "Aloitusnäytön bannerin teksti",
-    "adminGeneralBannerTextHelp": "Näytetään jokaiselle käyttäjälle aloitusnäytöllä",
+    "adminGeneralBannerText": "Aloitusnäytön banneriteksti",
+    "adminGeneralBannerTextHelp": "Näytetään jokaiselle käyttäjälle heidän kotinäytöllään",
     "adminGeneralSectionMaintenance": "Huoltotila",
     "adminGeneralMaintenanceMode": "Aseta palvelin huoltotilaan",
-    "adminGeneralMaintenanceModeHelp": "Käyttäjille näkyy vain huoltoviesti.",
-    "adminGeneralMaintenanceMessage": "Huoltotiedote",
-    "adminGeneralMaintenanceMessageHelp": "Jätä kenttä tyhjäksi, jos haluat näyttää yleisen viestin kunkin käyttäjän kielellä.",
+    "adminGeneralMaintenanceModeHelp": "Käyttäjät näkevät vain huoltoviestin.",
+    "adminGeneralMaintenanceMessage": "Huoltoviesti",
+    "adminGeneralMaintenanceMessageHelp": "Jätä tyhjäksi yleistä viestiä varten jokaisen käyttäjän omalla kielellä.",
     "adminGeneralSectionUpdates": "Automaattiset päivitykset",
     "adminGeneralAutoUpdate": "Päivitä palvelin automaattisesti",
-    "adminGeneralAutoRestart": "Käynnistä tietokone uudelleen automaattisesti päivitysten asentamiseksi",
-    "adminGeneralAutoRestartHelp": "Palvelin käynnistyy uudelleen vain silloin, kun aktiivisia käyttäjiä ei ole.",
-    "adminTaskTriggerSystemEvent": "Järjestelmätapahtuman jälkeen ({event})",
+    "adminGeneralAutoRestart": "Käynnistä uudelleen automaattisesti päivitysten asentamiseksi",
+    "adminGeneralAutoRestartHelp": "Palvelin käynnistyy uudelleen vain silloin, kun käyttäjiä ei ole aktiivisena.",
+    "adminTaskTriggerSystemEvent": "Järjestelmätapahtuman ({event}) jälkeen",
     "@adminTaskTriggerSystemEvent": {
         "placeholders": {
             "event": {
@@ -14483,8 +14483,8 @@
     "adminEmbyRestoreServerId": "Palauta palvelintunnus",
     "adminEmbyRestoreServerIdHelp": "Poista tämä valinta käytöstä, kun palautat saman varmuuskopion useammalle kuin yhdelle palvelimelle.",
     "adminEmbyRestoreShuttingDown": "Palautus on valmis ja palvelin sammuu. Käynnistä se uudelleen, jos se ei käynnisty itsestään.",
-    "adminHiddenRemotely": "Piilota kirjautumisnäytöt, kun olet yhteydessä etäyhteyden kautta",
-    "adminHiddenFromUnusedDevices": "Piilota kirjautumissivut laitteilta, joilla käyttäjä ei ole koskaan kirjautunut sisään",
+    "adminHiddenRemotely": "Piilota kirjautumisnäytöiltä etäyhteydessä",
+    "adminHiddenFromUnusedDevices": "Piilota kirjautumisnäytöiltä laitteilla, joilla he eivät ole koskaan kirjautuneet sisään",
     "adminSimultaneousStreamLimitHelp": "Rajoittaa, kuinka monta videota tämä käyttäjä voi toistaa kerralla.",
     "adminUnlimited": "Rajoittamaton",
     "adminAutoRemoteQuality": "Automaattisen etäyhteyden laatu (Mbps)",
@@ -14498,7 +14498,7 @@
     "adminTagMode": "Tunniste-tila",
     "adminEmbyConnect": "Emby Connect",
     "adminEmbyConnectUser": "Emby Connectin käyttäjätunnus tai sähköpostiosoite",
-    "adminEmbyConnectHelp": "Tämän ansiosta käyttäjä voi kirjautua sisään mistä tahansa Emby-sovelluksesta ilman, että hän tietää palvelimen osoitetta.",
+    "adminEmbyConnectHelp": "Anna tämän käyttäjän kirjautua sisään mistä tahansa Emby-sovelluksesta ilman palvelimen osoitetta.",
     "adminEmbyConnectLink": "Linkki",
     "adminEmbyConnectUnlink": "Poista linkki",
     "adminEmbyConnectLinked": "Yhdistetty Emby Connectiin",
@@ -14509,7 +14509,7 @@
     "adminLibExcludeFromSearch": "Jätä pois yleisestä hausta",
     "adminLibForcedSubtitlesOnly": "Lataa vain pakolliset tekstitykset",
     "adminLibImportCollections": "Tuo kokoelmia metatietojen latausohjelmista",
-    "adminLibThumbnailInterval": "Esikatselupikkukuvien väli",
+    "adminLibThumbnailInterval": "Esikatselupikkukuvan aikaväli",
     "adminLibThumbnailEverySeconds": "Joka {count} sekunti",
     "@adminLibThumbnailEverySeconds": {
         "placeholders": {
@@ -14787,7 +14787,7 @@
     "@pinResetFailed": {
         "description": "Shown on sign in when Forgot PIN could not clear a PIN kept on the server"
     },
-    "cinemaSkipPrerolls": "Elokuvamoodin ohituspainike",
+    "cinemaSkipPrerolls": "Elokuvatilan Ohituspainike",
     "cinemaSkipPrerollsDescription": "Näytä Ohita-painike Cinema-tilan elokuvatrailereiden, mainosten ja muiden esittelyvideoiden aikana.",
     "bookReadingUnavailableTitle": "Kirjoja ei voi lukea Apple TV:ssä",
     "@bookReadingUnavailableTitle": {
@@ -15310,7 +15310,7 @@
     "@playerTransportPosition": {
         "description": "Settings label for where the play, skip and seek buttons sit in the video player"
     },
-    "playerTransportPositionDescription": "Näytä toisto-, ohitus- ja hakutoiminnot videon keskellä tai alareunan palkissa",
+    "playerTransportPositionDescription": "Näytä toisto, ohitus ja kelaus videon keskellä tai kiinnitettynä alalaitaan",
     "@playerTransportPositionDescription": {
         "description": "Settings description for where the video player's play buttons sit"
     },
@@ -16584,11 +16584,11 @@
             }
         }
     },
-    "seerrBadgeStyle": "Tunnuksen tyyli",
+    "seerrBadgeStyle": "Merkkityyli",
     "@seerrBadgeStyle": {
         "description": "Setting title for how posters show their Seerr status"
     },
-    "seerrBadgeStyleDescription": "Badge sijoittaa Seerrin pisteen kulmaan. Bannerissa tilatiedot näkyvät julisteen yläreunassa.",
+    "seerrBadgeStyleDescription": "Merkki asettaa Seerr pisteen kulmaan. Banneri esittää tilan julisteen yläosassa.",
     "@seerrBadgeStyleDescription": {
         "description": "Setting description for the Seerr badge style choices"
     },
