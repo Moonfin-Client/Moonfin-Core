@@ -43,6 +43,7 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   Completer<void>? startHold;
   Completer<void>? progressHold;
   Completer<void>? stopHold;
+  Completer<void>? closeHold;
   bool stopFails = false;
   var _opened = 0;
 
@@ -141,8 +142,10 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   }
 
   @override
-  Future<void> closeLiveStream(String liveStreamId) async =>
-      _release(liveStreamId);
+  Future<void> closeLiveStream(String liveStreamId) async {
+    await closeHold?.future;
+    _release(liveStreamId);
+  }
 
   @override
   Future<void> stopTranscoding(StreamResolutionResult resolution) async =>
