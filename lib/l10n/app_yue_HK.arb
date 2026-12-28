@@ -4952,7 +4952,7 @@
     "adminBackupsLoadFailed": "無法載入備份",
     "adminCreateBackup": "建立備份",
     "adminNoBackups": "未找到備份",
-    "adminViewDetails": "看詳情",
+    "adminViewDetails": "查看詳情",
     "restore": "恢復",
     "adminLogsLoadFailed": "載入伺服器日誌失敗",
     "adminNoLogFiles": "未找到日誌文件",
@@ -6159,7 +6159,7 @@
     "castAirPlay": "AirPlay",
     "castDlna": "DLNA",
     "castRemotePlayback": "遠端回放",
-    "castControlFailed": "Cast control failed: {error}",
+    "castControlFailed": "投放控制失敗：{error}",
     "@castControlFailed": {
         "placeholders": {
             "error": {
@@ -6167,7 +6167,7 @@
             }
         }
     },
-    "castKindControls": "{kind} Controls",
+    "castKindControls": "{kind} 控制項",
     "@castKindControls": {
         "placeholders": {
             "kind": {
@@ -7647,7 +7647,7 @@
     "@chatCreate": {
         "description": "Button that creates a group chat"
     },
-    "trackActionViewDetails": "看詳情",
+    "trackActionViewDetails": "查看詳情",
     "achievementsUnlockedMore": "+{count} more",
     "@achievementsUnlockedMore": {
         "description": "Follows the first few badge names when more were unlocked at once",
