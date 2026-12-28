@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
@@ -261,9 +259,6 @@ class PosterBadgeCorners extends StatelessWidget {
 class _BottomRightStack extends FlowDelegate {
   const _BottomRightStack();
 
-  /// Keeps the stack readable on a card too short to fit it.
-  static const _minScale = 0.5;
-
   @override
   BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
       BoxConstraints(maxWidth: constraints.maxWidth);
@@ -276,7 +271,7 @@ class _BottomRightStack extends FlowDelegate {
     final total = sizes.fold(0.0, (sum, size) => sum + size.height);
     final fit = sizes.first.isEmpty || total <= context.size.height
         ? 1.0
-        : math.max(_minScale, context.size.height / total);
+        : context.size.height / total;
     var bottom = context.size.height;
     for (final (i, size) in sizes.indexed) {
       bottom -= size.height * fit;

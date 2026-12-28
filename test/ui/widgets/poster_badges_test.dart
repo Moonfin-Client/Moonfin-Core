@@ -140,15 +140,15 @@ void main() {
     await pump(const SizedBox.shrink());
     expect(tester.getRect(find.byType(PosterBadgePill)), alone);
 
-    // A card with no room to spare: labels alone keep their size, and stay
-    // readable above an owner picture.
-    Future<double> shortCard(Widget bottomRight) async {
+    // On a card with no room to spare, labels alone keep their size. With an
+    // owner picture, both stay below the watched tick.
+    Future<void> shortCard(double height, Widget bottomRight) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Center(
             child: SizedBox(
               width: 150,
-              height: 84,
+              height: height,
               child: PosterBadgeCorners(
                 itemId: 'ep',
                 top: 40,
@@ -159,14 +159,31 @@ void main() {
           ),
         ),
       );
-      return tester.getRect(find.byType(PosterBadgePill)).height;
     }
 
-    expect(await shortCard(const SizedBox.shrink()), alone.height);
+    await shortCard(84, const SizedBox.shrink());
     expect(
-      await shortCard(const SizedBox(width: 40, height: 40)),
-      greaterThanOrEqualTo(alone.height / 2),
+      tester.getRect(find.byType(PosterBadgePill)).height,
+      moreOrLessEquals(alone.height),
     );
+    for (final height in [84.0, 90.0, 100.0]) {
+      await shortCard(
+        height,
+        const SizedBox(key: owner, width: 40, height: 40),
+      );
+      final tickBottom =
+          tester.getRect(find.byType(PosterBadgeCorners)).top + 40;
+      for (final finder in [
+        find.byType(PosterBadgePill),
+        find.byKey(owner),
+      ]) {
+        expect(
+          tester.getRect(finder).top,
+          greaterThanOrEqualTo(tickBottom - 0.01),
+          reason: '$height',
+        );
+      }
+    }
 
     // A media card stacks its own badge the same way.
     await tester.pumpWidget(
