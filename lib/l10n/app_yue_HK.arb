@@ -6435,7 +6435,7 @@
     "settingsJoinDiscord": "加入 Discord",
     "settingsJoinDiscordSubtitle": "與社群聊天",
     "settingsJoinTheDiscord": "加入 Discord",
-    "settingsSupportMoonfin": "支援Moonfin",
+    "settingsSupportMoonfin": "支援 Moonfin",
     "settingsLegal": "合法的",
     "settingsLicenses": "許可證",
     "settingsOpenSourceLicenseNotices": "開源授權聲明",
@@ -6688,11 +6688,11 @@
     "@settingsAudioEac3JocPassthrough": {
         "description": "Setting for EAC3 JOC Atmos passthrough"
     },
-    "settingsAudioDtsCorePassthrough": "DTS Core Passthrough",
+    "settingsAudioDtsCorePassthrough": "DTS Core 直通",
     "@settingsAudioDtsCorePassthrough": {
         "description": "Setting for DTS core passthrough"
     },
-    "settingsAudioDtsHdPassthrough": "DTS-HD MA Passthrough",
+    "settingsAudioDtsHdPassthrough": "DTS-HD MA 直通",
     "@settingsAudioDtsHdPassthrough": {
         "description": "Setting for DTS-HD MA passthrough"
     },
@@ -6951,7 +6951,7 @@
     "loadingInstalledPlayers": "正在載入已安裝的播放器…",
     "connection": "連線",
     "audioTranscodeTarget": "Audio Transcode Target",
-    "passthrough": "Passthrough",
+    "passthrough": "直通",
     "supportedOnThisDevice": "Supported on this device",
     "notSupportedOnThisDevice": "Not Supported on this device",
     "settingsAudioDtsXPassthrough": "DTS:X (DTS UHD) Passthrough",
@@ -7181,7 +7181,7 @@
     "autoHdrSwitchingDescription": "Automatically enable HDR for HDR video playback and restore display mode on exit.",
     "whenFullscreen": "When fullscreen",
     "transcodingLimits": "Transcoding Limits",
-    "settingsSupportMoonfinSubtitle": "Donate a coffee to the developer",
+    "settingsSupportMoonfinSubtitle": "請開發者飲杯咖啡",
     "scrollWheelActionOff": "離開",
     "@scrollWheelActionOff": {
         "description": "Scroll wheel action option: do nothing"
@@ -7605,7 +7605,7 @@
     "@moveDown": {
         "description": "Moves a button one place later in its row"
     },
-    "settingsAudioPassthroughMode": "Passthrough",
+    "settingsAudioPassthroughMode": "直通",
     "@settingsAudioPassthroughMode": {
         "description": "Title of the audio passthrough mode selector"
     },
