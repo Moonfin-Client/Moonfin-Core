@@ -233,6 +233,9 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
     final clampedIndex = initialIndex.clamp(0, episodes.length - 1);
 
+    // Near the end, the rail can't scroll far enough to put it first.
+    _pendingSeasonEpisodeIndex = clampedIndex;
+
     final contentWidth =
         episodes.length * layout.cardWidth +
         (episodes.length - 1) * layout.cardSpacing;

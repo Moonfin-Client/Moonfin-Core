@@ -273,7 +273,8 @@ void main() {
       episodesFocusNode: node,
     );
 
-    Widget nouveau() => NouveauEpisodesSection(
+    Widget nouveau({Key? key}) => NouveauEpisodesSection(
+      key: key,
       viewModel: vm,
       actionButtonsKey: GlobalKey<DetailActionButtonsState>(),
       prefs: prefs,
@@ -412,6 +413,34 @@ void main() {
       await pumpAt(tester, nouveau());
       expect(tab(tester), 0);
       expect(railIds(tester)[start(tester)], 'special');
+    });
+
+    testWidgets('Nouveau goes down from its tab to the episode it opened on', (
+      tester,
+    ) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      addTearDown(
+        () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+      );
+      // The rail can't scroll far enough to put the last ones on the left.
+      when(() => vm.seriesEpisodes).thenReturn([
+        for (var n = 1; n <= 10; n++)
+          _episode('special-$n', seasonId: 'specials', season: 0, n: n),
+        for (var n = 1; n <= 2; n++)
+          _episode('one-$n', seasonId: 'one', season: 1, n: n),
+      ]);
+      final section = GlobalKey<NouveauEpisodesSectionState>();
+      await pumpAt(tester, nouveau(key: section));
+      section.currentState!.focusTop();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      final row = tester.state<LockedFocusRowState<AggregatedItem>>(
+        find.byType(LockedFocusRow<AggregatedItem>),
+      );
+      expect(row.focusedItemContext, isNotNull);
+      expect(railIds(tester)[row.focusedIndex], 'one-1');
+      expect(tab(tester), 1);
     });
 
     testWidgets('Nouveau moves past a next up that was just watched', (
