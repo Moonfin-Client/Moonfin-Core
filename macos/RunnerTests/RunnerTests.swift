@@ -3,6 +3,7 @@ import AVFoundation
 import AetherEngine
 import FlutterMacOS
 import XCTest
+@testable import moonfin_game_host
 
 @testable import Moonfin
 
@@ -327,6 +328,38 @@ final class MoonfinDartProjectTests: XCTestCase {
         XCTAssertEqual(
             impellerEnabled(MoonfinDartProject()), impellerEnabled(FlutterDartProject()))
         #endif
+    }
+}
+
+/// Flutter drops a frame's buffer before the GPU has drawn it, and a buffer
+/// that goes back to the pool that early shows a black picture.
+final class GameFramePoolTests: XCTestCase {
+
+    private func nextSurface(_ pool: GameFramePool, width: Int = 240) -> IOSurfaceID? {
+        autoreleasepool {
+            pool.nextBuffer(width: width, height: 160)
+                .flatMap { CVPixelBufferGetIOSurface($0)?.takeUnretainedValue() }
+                .map(IOSurfaceGetID)
+        }
+    }
+
+    func testRecentFramesKeepTheirSurfacesAfterFlutterLetsGo() {
+        let pool = GameFramePool()
+        let surfaces = (0..<60).compactMap { _ in nextSurface(pool) }
+        XCTAssertEqual(surfaces.count, 60)
+        let span = GameFramePool.heldFrames + 1
+        for start in 0...(surfaces.count - span) {
+            XCTAssertEqual(Set(surfaces[start..<(start + span)]).count, span)
+        }
+    }
+
+    func testAResolutionChangeLeavesTheLastFrameAlone() {
+        let pool = GameFramePool()
+        let before = nextSurface(pool)
+        let after = nextSurface(pool, width: 320)
+        XCTAssertNotNil(before)
+        XCTAssertNotNil(after)
+        XCTAssertNotEqual(before, after)
     }
 }
 

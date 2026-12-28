@@ -14,9 +14,7 @@ final class GameVideoOutput: NSObject, FlutterTexture {
   private let host: OpaquePointer
   private(set) var textureId: Int64 = -1
 
-  private var pool: CVPixelBufferPool?
-  private var poolWidth = 0
-  private var poolHeight = 0
+  private let frames = GameFramePool()
   private var alive = true
   private let lock = NSLock()
 
@@ -42,17 +40,7 @@ final class GameVideoOutput: NSObject, FlutterTexture {
 
     let w = Int(width)
     let h = Int(height)
-    if pool == nil || poolWidth != w || poolHeight != h {
-      pool = Self.makePool(width: w, height: h)
-      poolWidth = w
-      poolHeight = h
-    }
-    guard let pool else { return nil }
-
-    var pbOut: CVPixelBuffer?
-    guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pbOut) == kCVReturnSuccess,
-      let pb = pbOut
-    else { return nil }
+    guard let pb = frames.nextBuffer(width: w, height: h) else { return nil }
 
     CVPixelBufferLockBaseAddress(pb, [])
     if let dst = CVPixelBufferGetBaseAddress(pb) {
@@ -86,6 +74,39 @@ final class GameVideoOutput: NSObject, FlutterTexture {
     alive = false
     lock.unlock()
     textures.unregisterTexture(textureId)
+  }
+}
+
+// Pixel buffers for the frames handed to Flutter. The macOS engine lets go of a
+// buffer as soon as it has made a Metal texture from it, before the GPU has
+// drawn it. With nothing else holding on, the buffer goes straight back to the
+// pool and its surface draws black, so the latest few are held here until the
+// frames using them are done.
+final class GameFramePool {
+  // As many frames as Flutter can have on their way to the screen.
+  static let heldFrames = 3
+
+  private var pool: CVPixelBufferPool?
+  private var width = 0
+  private var height = 0
+  private var held: [CVPixelBuffer] = []
+
+  func nextBuffer(width: Int, height: Int) -> CVPixelBuffer? {
+    if pool == nil || self.width != width || self.height != height {
+      pool = Self.makePool(width: width, height: height)
+      self.width = width
+      self.height = height
+    }
+    guard let pool else { return nil }
+
+    var buffer: CVPixelBuffer?
+    guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) == kCVReturnSuccess,
+      let buffer
+    else { return nil }
+
+    held.append(buffer)
+    if held.count > Self.heldFrames { held.removeFirst() }
+    return buffer
   }
 
   private static func makePool(width: Int, height: Int) -> CVPixelBufferPool? {
