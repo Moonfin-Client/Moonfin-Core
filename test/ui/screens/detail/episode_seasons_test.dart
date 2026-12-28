@@ -414,6 +414,29 @@ void main() {
       expect(railIds(tester)[start(tester)], 'special');
     });
 
+    testWidgets('Nouveau moves past a next up that was just watched', (
+      tester,
+    ) async {
+      final watched = _item('numbered', 'Episode', {
+        ...numbered.rawData,
+        'UserData': {'Played': true},
+      });
+      final second = _episode('second', seasonId: 'one', season: 1, n: 2);
+      when(() => vm.nextUp).thenReturn(watched);
+      when(() => vm.seriesEpisodes).thenReturn([watched, second]);
+      await pumpAt(tester, nouveau());
+      expect(railIds(tester)[start(tester)], 'second');
+    });
+
+    testWidgets('Nouveau opens a season numbered below zero', (tester) async {
+      when(() => vm.item).thenReturn(lost);
+      when(() => vm.episodes).thenReturn([
+        _episode('below-zero', seasonId: 'lost', season: -1),
+      ]);
+      await pumpAt(tester, nouveau());
+      expect(railIds(tester), ['below-zero']);
+    });
+
     testWidgets("Nouveau opens a season's page on an unwatched special in it", (
       tester,
     ) async {

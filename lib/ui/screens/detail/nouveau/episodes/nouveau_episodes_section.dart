@@ -1137,21 +1137,26 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     );
   }
 
-  /// The show's next up, else the first unwatched episode, else the first. On
-  /// a show, the last two leave out Specials when there is a regular season.
+  /// The show's next up unless just watched, else the first unwatched episode,
+  /// else the first. On a show, the last two leave out Specials when there is a
+  /// regular season.
   AggregatedItem? _resolveNextUpEpisode(List<AggregatedItem> episodes) {
     if (episodes.isEmpty) return null;
 
     final nextUpId = _vm.nextUp?.id;
 
     for (final episode in episodes) {
-      if (episode.id == nextUpId) return episode;
+      if (episode.id == nextUpId && !episode.isPlayed) return episode;
     }
 
-    final from = _isSeries
-        ? ItemDetailViewModel.firstRegularSeason(_vm.seasonsOf(episodes))
-        : 0;
-    final candidates = episodes.where((e) => _vm.seasonOf(e) >= from);
+    var candidates = episodes;
+
+    if (_isSeries) {
+      final from = ItemDetailViewModel.firstRegularSeason(
+        _vm.seasonsOf(episodes),
+      );
+      candidates = episodes.where((e) => _vm.seasonOf(e) >= from).toList();
+    }
 
     return candidates.firstWhere(
       (episode) => !episode.isPlayed,
