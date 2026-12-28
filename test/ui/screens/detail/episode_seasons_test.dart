@@ -188,6 +188,16 @@ void main() {
     expect(vm.seasonLabel(en, vm.seasonOf(other)), 'Web Shorts');
   });
 
+  test('an episode with no number comes first, but last in Specials', () {
+    final loose = _episode('loose', seasonId: 'one', season: 1);
+    final sorted = [special, looseSpecial, numbered, loose]
+      ..sort(vm.compareInSeasons);
+    expect(
+      sorted.map((e) => e.id),
+      ['special', 'loose-special', 'loose', 'numbered'],
+    );
+  });
+
   test('the unknown season comes last, in lists and in order', () {
     expect(vm.seasonsOf(vm.seriesEpisodes), [0, 1, _unknown]);
     final sorted = [...vm.seriesEpisodes]..sort(vm.compareInSeasons);

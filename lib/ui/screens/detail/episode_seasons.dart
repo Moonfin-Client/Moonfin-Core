@@ -42,10 +42,13 @@ extension EpisodeSeasons on ItemDetailViewModel {
   }
 
   /// Two episodes of the same season, by number, then name. Those with no
-  /// number come last, where the server puts them and playback gets to them.
+  /// number go where the server, and so playback, has them: first, but last
+  /// in Specials.
   int compareInSeason(AggregatedItem a, AggregatedItem b) {
-    const last = ItemDetailViewModel.unknownSeason;
-    final number = (a.indexNumber ?? last).compareTo(b.indexNumber ?? last);
+    final missing = seasonOf(a) == 0 ? ItemDetailViewModel.unknownSeason : 0;
+    final number = (a.indexNumber ?? missing).compareTo(
+      b.indexNumber ?? missing,
+    );
     return number != 0
         ? number
         : a.name.toLowerCase().compareTo(b.name.toLowerCase());
