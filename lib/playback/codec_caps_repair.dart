@@ -2,6 +2,19 @@
 /// app clears.
 const int avcFloorLevel = 41;
 
+/// Version of the Android codec probe result layout. Must match
+/// `CODEC_PROBE_VERSION` in MediaCodecCapabilities.kt. Bump this whenever a
+/// probe change invalidates results cached by earlier builds, so installs
+/// upgrading from an older app version probe again instead of keeping the old
+/// answer until the next firmware update.
+const int codecProbeVersion = 2;
+
+/// Whether [caps] came from the current version of the native codec probe.
+/// Results cached before the version was recorded carry no version key and
+/// are treated as stale.
+bool codecCapsMatchCurrentProbe(Map<String, dynamic> caps) =>
+    caps['codecProbeVersion'] == codecProbeVersion;
+
 /// Whether an Android MediaCodec probe result reports no usable H264 support.
 /// A cold-start probe can race codec enumeration and come back this way, and
 /// every Android device that reaches this code plays H264, so such a result

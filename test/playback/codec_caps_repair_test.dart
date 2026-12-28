@@ -2,6 +2,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/codec_caps_repair.dart';
 
 void main() {
+  group('codecCapsMatchCurrentProbe', () {
+    test('accepts a result from the current probe version', () {
+      expect(
+        codecCapsMatchCurrentProbe(const {
+          'codecProbeVersion': codecProbeVersion,
+        }),
+        isTrue,
+      );
+    });
+
+    test('rejects a result cached before the version was recorded', () {
+      expect(codecCapsMatchCurrentProbe(const {}), isFalse);
+    });
+
+    test('rejects a result from a different probe version', () {
+      expect(
+        codecCapsMatchCurrentProbe(const {'codecProbeVersion': 1}),
+        isFalse,
+      );
+      expect(
+        codecCapsMatchCurrentProbe(const {'codecProbeVersion': '2'}),
+        isFalse,
+      );
+    });
+  });
+
   group('codecCapsLookDegenerate', () {
     test('a healthy probe result is not degenerate', () {
       expect(

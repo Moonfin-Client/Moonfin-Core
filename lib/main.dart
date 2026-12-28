@@ -378,7 +378,10 @@ Future<void> _seedCapabilitiesFromCache() async {
     final codecs = await DeviceCapabilityCache.readMap(
       DeviceCapabilityCache.codecKey,
     );
-    if (codecs != null) {
+    // A result from an older probe version is ignored here as well as on the
+    // probe path, so a launch that cannot probe doesn't fall back to a claim
+    // the current probe would reject.
+    if (codecs != null && codecCapsMatchCurrentProbe(codecs)) {
       PlatformDetection.setMediaCodecCapabilities(codecs);
     }
   }
@@ -565,9 +568,10 @@ Future<void> _detectAndSetCodecCapabilities() async {
       DeviceCapabilityCache.codecKey,
       build: build,
     );
-    // A result saved before a key was added would hide that capability
-    // until the next firmware update, so this looks for the newest key.
-    if (cached != null && cached.containsKey('mpeg4AspDropsBFrames')) {
+    // A result saved before a key was added, or by an older probe version,
+    // would hide that capability until the next firmware update, so only a
+    // result from the current probe version counts here.
+    if (cached != null && codecCapsMatchCurrentProbe(cached)) {
       PlatformDetection.setMediaCodecCapabilities(cached);
       return;
     }

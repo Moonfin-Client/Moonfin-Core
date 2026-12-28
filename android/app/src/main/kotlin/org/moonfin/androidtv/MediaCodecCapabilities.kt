@@ -13,6 +13,12 @@ object MediaCodecCapabilities {
     // Some MediaTek TVs list their VC-1 decoder as video/VC1.
     private const val MIME_VIDEO_VC1_ALIAS = "video/vc1"
 
+    // Version of the probe result map. Bump when a probe change invalidates
+    // results cached by earlier builds, so existing installs probe again instead
+    // of keeping the old answer until the next firmware update. Keep in step with
+    // codecProbeVersion in lib/playback/codec_caps_repair.dart.
+    const val CODEC_PROBE_VERSION = 2
+
     private fun buildCodecInfos(includeSoftwareDecoders: Boolean): Array<MediaCodecInfo> {
         val codecListKind = if (includeSoftwareDecoders) {
             MediaCodecList.ALL_CODECS
@@ -39,12 +45,27 @@ object MediaCodecCapabilities {
     // sees as a black screen rather than a transcode.
     private fun overstatesAvcHigh10(info: MediaCodecInfo): Boolean = isMediaTek(info)
 
-    // Some Qualcomm OMX HEVC decoders (observed on SDM660 / Redmi Note 5 Pro
-    // "bouquet", OMX.qcom.video.decoder.hevc) advertise Main10/Main10HDR10 profile
-    // levels but expose no 10-bit output color format (no P010), so direct play
-    // dies at the decoder. Don't take a Qualcomm OMX HEVC Main10 claim at its
-    // word unless the decoder also advertises a P010 10-bit output format.
+    // Some Qualcomm OMX HEVC decoders advertise Main10/Main10HDR10 profile levels
+    // without a 10-bit output color format (no P010), so direct play dies at the
+    // decoder. Observed on SDM660 (Redmi Note 5 Pro "bouquet",
+    // OMX.qcom.video.decoder.hevc): Main10/Main10HDR10 claimed at Main 5.1, but
+    // only 8-bit YUV and vendor opaque formats exposed.
+    //
+    // Keep the guard scoped to SDM660. Other Qualcomm platforms can do real 10-bit
+    // decode through a surface with vendor formats (TP10/UBWC) and no P010, and
+    // excluding those would transcode content they can play.
+    private fun isSdm660Platform(): Boolean {
+        val socModel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Build.SOC_MODEL
+        } else {
+            null
+        }
+        return socModel.equals("sdm660", ignoreCase = true) ||
+            Build.BOARD.equals("sdm660", ignoreCase = true)
+    }
+
     private fun overstatesHevcMain10(info: MediaCodecInfo): Boolean {
+        if (!isSdm660Platform()) return false
         val name = info.name
         if (!name.startsWith("OMX.qcom.", ignoreCase = true) ||
             !name.contains("hevc", ignoreCase = true)
@@ -53,7 +74,7 @@ object MediaCodecCapabilities {
         }
         val capabilities = runCatching {
             info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_HEVC)
-        }.getOrNull() ?: return false
+        }.getOrNull() ?: return true
         return !capabilities.colorFormats.contains(
             MediaCodecInfo.CodecCapabilities.COLOR_FormatYUVP010,
         )
@@ -216,9 +237,10 @@ object MediaCodecCapabilities {
         val avcHigh10Level = getAvcLevel(CodecProfileLevel.AVCProfileHigh10, avcHigh10Infos)
 
         val supportsHevc = hasCodecForMime(MediaFormat.MIMETYPE_VIDEO_HEVC, codecInfos)
-        // Some Qualcomm OMX HEVC decoders advertise Main10/HDR10 profile levels without
-        // a 10-bit output format (no P010), so taking them at their word sends 10-bit
-        // HEVC to a decoder that can't play it. Filter them out of 10-bit claims.
+        // Some SDM660 Qualcomm OMX HEVC decoders advertise Main10/HDR10 profile
+        // levels without a 10-bit output format (no P010), so taking them at their
+        // word sends 10-bit HEVC to a decoder that can't play it. Filter them out
+        // of 10-bit claims.
         val hevcMain10Infos = codecInfos.filter { info ->
             (includeSoftwareDecoders || !isSoftwareDecoder(info)) &&
                 !overstatesHevcMain10(info)
@@ -360,6 +382,7 @@ object MediaCodecCapabilities {
             "deviceHardware" to Build.HARDWARE,
             "deviceSocModel" to (readBuildStringField("SOC_MODEL") ?: ""),
             "knownHevcDoviHdr10PlusBug" to (Build.MODEL in modelsWithDoViHdr10PlusBug),
+            "codecProbeVersion" to CODEC_PROBE_VERSION,
         )
     }
 
