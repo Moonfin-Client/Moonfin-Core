@@ -17,6 +17,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
 import '../../screensaver/screensaver_controller.dart';
+import '../../widgets/overlay_sheet.dart';
 import '../../widgets/track_selector_dialog.dart';
 
 /// Where each of [count] tiles goes in [size]: two share the longer side,
@@ -91,6 +92,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   Timer? _hideTimer;
   bool _controlsVisible = true;
   bool _leaving = false;
+  final _gaveUpChannel = Completer<void>();
 
   LiveTvMultiviewController _createController() {
     final getIt = GetIt.instance;
@@ -128,6 +130,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    InlineBackInterceptor.push(_leaveFromBack, wouldHandle: () => _isOnTop);
     _screensaver.setMultiviewActive(true);
     _controller
       ..onTakenOver = _onTakenOver
@@ -144,6 +147,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    InlineBackInterceptor.remove(_leaveFromBack);
     _hideTimer?.cancel();
     _controller
       ..removeListener(_onChanged)
@@ -201,6 +205,8 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
     final onButton =
         focused != null &&
         focused is! FocusScopeNode &&
+        // A button that was hidden can still be the one with the focus.
+        focused.context?.mounted == true &&
         !_focusNodes.containsValue(focused) &&
         focused.context?.findAncestorStateOfType<_LiveTvMultiviewScreenState>() ==
             this;
@@ -217,14 +223,38 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
     navigator.pop();
   }
 
+  /// With a [channel], the normal player opens it next, so its tuner has to be
+  /// free first. Leaving again during that wait gives the channel up.
   Future<void> _leave([GuideChannel? channel]) async {
-    if (_leaving) return;
+    if (_leaving) {
+      if (channel == null && !_gaveUpChannel.isCompleted) {
+        _gaveUpChannel.complete();
+      }
+      return;
+    }
     setState(() => _leaving = true);
-    // Whatever opens next may need the tuners these tiles hold.
-    try {
-      await _controller.closeAll().timeout(_exitTimeout);
-    } catch (_) {}
+    if (channel != null) {
+      try {
+        await Future.any([_controller.closeAndSettle(), _gaveUpChannel.future]);
+      } catch (_) {}
+      if (_gaveUpChannel.isCompleted) channel = null;
+    }
+    if (channel == null) {
+      try {
+        await _controller.closeAll().timeout(_exitTimeout);
+      } catch (_) {}
+    }
     if (mounted) Navigator.of(context).pop(channel);
+  }
+
+  bool get _isOnTop => mounted && ModalRoute.of(context)?.isCurrent == true;
+
+  /// The app pops a page on Escape without asking its [PopScope], which would
+  /// skip the wait for the tuners.
+  bool _leaveFromBack() {
+    if (!_isOnTop) return false;
+    unawaited(_leave());
+    return true;
   }
 
   void _showControls() {
@@ -406,6 +436,8 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
                       },
                     ),
                   ),
+                  if (_leaving)
+                    const Center(child: CircularProgressIndicator()),
                   // A remote opens the same actions with OK.
                   if (_controlsVisible &&
                       !PlatformDetection.isTV &&

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +13,7 @@ import 'package:moonfin/playback/multiview/multiview_controller.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_multiview_screen.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
+import 'package:moonfin/ui/widgets/overlay_sheet.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -225,6 +228,69 @@ void main() {
       await settle(tester);
       expect(popped, isTrue);
       expect(result?.id, '2');
+      await close(tester);
+    });
+
+    testWidgets('a full multiview hands its channel over once a tuner is free, '
+        'and Back meanwhile gives the channel up', (tester) async {
+      for (final back in [false, true]) {
+        popped = false;
+        result = null;
+        await open(tester, count: 4);
+        await tester.tap(find.byTooltip('Fullscreen'));
+        await settle(tester);
+        expect(h.server.busy, isEmpty);
+        expect(popped, isFalse);
+        if (back) {
+          await tester.binding.handlePopRoute();
+          await settle(tester);
+          expect(popped, isTrue);
+          expect(result, isNull);
+        } else {
+          await tester.pump(const Duration(seconds: 3));
+          await settle(tester);
+          expect(popped, isTrue);
+          expect(result?.id, '1');
+        }
+        await close(tester);
+      }
+    });
+
+    testWidgets('Escape in the app waits for the streams, and leaves a dialog '
+        'to close itself', (tester) async {
+      await open(tester);
+      expect(InlineBackInterceptor.wouldHandleBack, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+      expect(InlineBackInterceptor.wouldHandleBack, isFalse);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      final hold = h.server.stopHold = Completer<void>();
+      expect(InlineBackInterceptor.handleBack(), isTrue);
+      await settle(tester);
+      expect(popped, isFalse);
+      hold.complete();
+      await settle(tester);
+      expect(popped, isTrue);
+      await close(tester);
+      expect(InlineBackInterceptor.wouldHandleBack, isFalse);
+    });
+
+    testWidgets('focus goes back to the tile when its button hides', (
+      tester,
+    ) async {
+      await open(tester);
+      final button = find.descendant(
+        of: find.byTooltip('Fullscreen'),
+        matching: find.byIcon(Icons.fullscreen_rounded),
+      );
+      Focus.of(tester.element(button)).requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 6));
+      await settle(tester);
+      expect(find.byTooltip('Fullscreen'), findsNothing);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'MultiviewTile');
       await close(tester);
     });
 
