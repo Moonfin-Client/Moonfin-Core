@@ -999,11 +999,7 @@ void main() {
         () => GameStorage.romDir('lib1', 'game1'),
       );
       final names = await tester.runAsync(
-        () => romDir!
-            .list(recursive: true)
-            .where((e) => e is File)
-            .map((e) => p.basename(e.path))
-            .toList(),
+        () => romDir!.list().map((e) => p.basename(e.path)).toList(),
       );
       // The download never wrote to the game's own path, and nothing it
       // wrote is left behind.

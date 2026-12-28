@@ -89,7 +89,9 @@ void main() {
       );
 
       expect(written, isNot(target.path));
-      expect(p.dirname(written!), p.join(dir.path, '.moonfin-partial'));
+      // Staged beside the app's own folders, never inside the game's.
+      final games = (await GameStorage.romsRoot()).parent;
+      expect(p.dirname(written!), p.join(games.path, 'partial'));
       expect(await target.exists(), isFalse);
       expect(await filesIn(dir), isEmpty);
     });
@@ -129,9 +131,11 @@ void main() {
     });
 
     test('finished files are kept and counted whatever they are called, '
-        'including names shaped like a partial download', () async {
+        'including names an earlier staging scheme used', () async {
       final dir = await GameStorage.romDir('lib1', 'game1');
       const names = [
+        '.moonfin-partial',
+        'partial',
         '.moonfin-download-0123456789abcdef',
         '0123456789abcdef',
         'game.sfc',
@@ -163,25 +167,25 @@ void main() {
       expect(await target.readAsBytes(), full);
     });
 
-    test('a partial download left by an earlier run is cleared and never '
-        'listed as a game', () async {
+    test('a partial download left by an earlier run is never counted in a '
+        'game and is cleared by the next download', () async {
       final dir = await GameStorage.romDir('lib1', 'game1');
       await GameStorage.writeMeta(dir, 'Resident Evil 2', 'N64');
-      final staging = Directory(p.join(dir.path, '.moonfin-partial'));
+      final staging = Directory(
+        p.join((await GameStorage.romsRoot()).parent.path, 'partial'),
+      );
       await staging.create();
       final leftover = File(p.join(staging.path, '0123456789abcdef'));
       await leftover.writeAsBytes(full.sublist(0, 100));
-
-      expect(await GameStorage.list(), isEmpty);
-      expect(await leftover.exists(), isFalse);
 
       await GameStorage.downloadInto(
         File(p.join(dir.path, 'game.z64')),
         (path) => File(path).writeAsBytes(full),
       );
+      expect(await leftover.exists(), isFalse);
       final games = await GameStorage.list();
       expect(games.single.title, 'Resident Evil 2');
-      expect(games.single.bytes, greaterThanOrEqualTo(full.length));
+      expect(games.single.bytes, lessThan(full.length + 100));
     });
   });
 }
