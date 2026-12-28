@@ -193,6 +193,7 @@ class _TestService implements PlayerService {
 }
 
 const _channel = <String, dynamic>{'Id': 'channel-1', 'Type': 'TvChannel'};
+const _movie = <String, dynamic>{'Id': 'movie-1', 'Type': 'Movie'};
 
 PlaybackManager _manager(
   _TestBackend backend,
@@ -279,6 +280,39 @@ void main() {
       service.releaseHold!.complete();
       await tester.pump(Duration.zero);
       expect(released, isTrue);
+      manager.dispose();
+    },
+  );
+
+  testWidgets(
+    'a movie being asked for or stopped does not count as a release',
+    (tester) async {
+      final resolver = _TestResolver()..hold = Completer<void>();
+      final service = _TestService()..releaseHold = Completer<void>();
+      final manager = _manager(_TestBackend(), resolver, service);
+      Future<bool> released() async {
+        var released = false;
+        unawaited(manager.streamReleases.then((_) => released = true));
+        await tester.pump(Duration.zero);
+        return released;
+      }
+
+      final overtaken = manager.playItems(<dynamic>[_movie]);
+      await tester.pump();
+      expect(resolver.calls, 1);
+      await manager.stop();
+      expect(await released(), isTrue);
+
+      resolver.hold!.complete();
+      await overtaken;
+      expect(service.stops, <String>['session-1']);
+      expect(await released(), isTrue);
+
+      await manager.playItems(<dynamic>[_movie]);
+      await manager.stop();
+      expect(service.stops, <String>['session-1', 'session-2']);
+      expect(await released(), isTrue);
+      service.releaseHold!.complete();
       manager.dispose();
     },
   );

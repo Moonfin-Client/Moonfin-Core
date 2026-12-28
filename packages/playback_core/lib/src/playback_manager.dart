@@ -3606,7 +3606,7 @@ class PlaybackManager implements AudioOwnable {
           enableDirectStream: enableDirectStream && !originalFile,
           enableTranscoding: enableTranscoding && !originalFile,
         );
-        _trackStreamWork(answer);
+        if (_isLiveTvItem(item)) _trackStreamWork(answer);
         return await answer;
       } catch (e) {
         // A server can turn a play down outright, and its reason is all the
@@ -4612,7 +4612,9 @@ class PlaybackManager implements AudioOwnable {
             releaseLiveStream: releases,
           )
           .catchError((_) {});
-      if (releases) _trackStreamWork(_lastStopReport);
+      if (releases && _isLiveTvItem(generation.item)) {
+        _trackStreamWork(_lastStopReport);
+      }
     } catch (_) {}
   }
 
@@ -4622,8 +4624,9 @@ class PlaybackManager implements AudioOwnable {
   /// so the server keeps the resume point.
   Future<void> get lastStopReport => _lastStopReport;
 
-  /// Streams being asked for or given back. An overtaken start only gives its
-  /// own back once the server has answered it.
+  /// Live TV streams being asked for or given back, as only those take a
+  /// tuner. An overtaken start only gives its own back once the server has
+  /// answered it.
   final _streamWork = <Future<void>>{};
 
   void _trackStreamWork(Future<void>? work) {
@@ -4635,7 +4638,7 @@ class PlaybackManager implements AudioOwnable {
     _streamWork.add(tracked);
   }
 
-  /// Completes once no stream is being asked for or given back, for another
+  /// Completes once no channel is being asked for or given back, for another
   /// player that needs the tuner after a [stop]. Unlike [lastStopReport], a
   /// later stop that releases nothing doesn't replace it.
   Future<void> get streamReleases async {
@@ -5821,7 +5824,7 @@ class PlaybackManager implements AudioOwnable {
         currentPos,
         releaseLiveStream: releases,
       );
-      if (releases) _trackStreamWork(stopReport);
+      if (releases && _isLiveTvItem(item)) _trackStreamWork(stopReport);
       if (resolution.playMethod == StreamPlayMethod.directPlay) {
         // No server-side job to tear down, so don't delay the restart.
         if (stopReport != null) {
@@ -6294,7 +6297,9 @@ class PlaybackManager implements AudioOwnable {
                     )
                     .catchError((_) {}) ??
                 Future<void>.value();
-            if (releases) _trackStreamWork(_lastStopReport);
+            if (releases && _isLiveTvItem(reportItem)) {
+              _trackStreamWork(_lastStopReport);
+            }
           } catch (_) {}
         }
         if (releaseServerResources &&
@@ -6349,7 +6354,7 @@ class PlaybackManager implements AudioOwnable {
           releaseLiveStream: releases,
         )
         .catchError((_) {});
-    if (releases) _trackStreamWork(report);
+    if (releases && _isLiveTvItem(item)) _trackStreamWork(report);
   }
 
   void dispose() {
