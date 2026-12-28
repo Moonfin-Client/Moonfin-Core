@@ -34,6 +34,9 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   /// Holds a channel's tune until completed, for closing a tile meanwhile.
   final holds = <String, Completer<void>>{};
 
+  /// How long a tuner stays busy after its stream was given back.
+  Duration tunerDelay = Duration.zero;
+
   /// Holds every report of a kind until completed.
   Completer<void>? startHold;
   Completer<void>? progressHold;
@@ -49,7 +52,11 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   void _release(String id) {
     log.add('release $id');
     releases.update(id, (count) => count + 1, ifAbsent: () => 1);
-    busy.remove(id);
+    if (tunerDelay == Duration.zero) {
+      busy.remove(id);
+    } else {
+      Timer(tunerDelay, () => busy.remove(id));
+    }
   }
 
   @override
@@ -147,6 +154,10 @@ class FakeMultiviewPlayer implements MultiviewPlayer {
   /// Channels start on their own unless a test wants to say when.
   bool autoStart = true;
 
+  /// Hold every open or stop until completed.
+  Completer<void>? openHold;
+  Completer<void>? stopHold;
+
   void emit(MultiviewPlayerEvent event) => _events.add(event);
 
   @override
@@ -159,6 +170,7 @@ class FakeMultiviewPlayer implements MultiviewPlayer {
   Future<void> open(StreamResolutionResult resolution) async {
     opens++;
     url = resolution.streamUrl;
+    await openHold?.future;
     if (autoStart) emit(MultiviewPlayerEvent.progress);
   }
 
@@ -166,7 +178,10 @@ class FakeMultiviewPlayer implements MultiviewPlayer {
   Future<void> setVolume(double volume) async => this.volume = volume;
 
   @override
-  Future<void> stop() async => url = null;
+  Future<void> stop() async {
+    await stopHold?.future;
+    url = null;
+  }
 
   @override
   Future<void> dispose() async {
