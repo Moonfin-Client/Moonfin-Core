@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +33,7 @@ import '../../util/user_image_url.dart';
 import '../navigation/destinations.dart';
 import '../navigation/home_refresh_bus.dart';
 import '../navigation/route_lifecycle_observer.dart';
+import 'baked_gradient.dart';
 import 'downloads_nav_slot.dart';
 import 'friends_nav_slot.dart';
 import 'expandable_icon_button.dart';
@@ -79,6 +81,10 @@ class TopToolbar extends StatefulWidget {
   final bool showBackButton;
   final FocusNode? contentFocusNode;
 
+  /// True while the page is scrolled under the toolbar. The classic style
+  /// draws only its buttons, so it darkens what passes behind them.
+  final ValueListenable<bool>? scrolledUnder;
+
   /// True while focus is inside the toolbar or its Atlas panel, so screens can
   /// avoid stealing its d-pad keys. Mirrors [LeftSidebar.isFocusedNotifier].
   static final ValueNotifier<bool> isFocusedNotifier = ValueNotifier<bool>(
@@ -90,6 +96,7 @@ class TopToolbar extends StatefulWidget {
     this.activeRoute,
     this.showBackButton = false,
     this.contentFocusNode,
+    this.scrolledUnder,
   });
 
   /// Extra height the embedded music bar adds to the toolbar when audio is
@@ -1177,29 +1184,62 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     );
   }
 
+  Widget _overScrim({
+    required double height,
+    required Widget scrim,
+    required Widget child,
+  }) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        height: MediaQuery.paddingOf(context).top + height,
+        child: IgnorePointer(child: scrim),
+      ),
+      child,
+    ],
+  );
+
   Widget _wrapStyle(TopNavbarStyle style, Widget toolbar, double totalHeight) {
     final scoped = NavButtonStyle(style: style, child: toolbar);
     switch (style) {
       case TopNavbarStyle.classic:
-        return scoped;
-      case TopNavbarStyle.tabline:
-        final top = MediaQuery.paddingOf(context).top;
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              height: top + totalHeight * 1.9,
-              child: const IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: kTablineScrim),
-                ),
+        final scrolledUnder = widget.scrolledUnder;
+        if (scrolledUnder == null) return scoped;
+        final color = AppColorScheme.scrim;
+        return _overScrim(
+          height: totalHeight * 1.2,
+          scrim: ValueListenableBuilder(
+            valueListenable: scrolledUnder,
+            builder: (_, under, child) => AnimatedOpacity(
+              opacity: under ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: child,
+            ),
+            child: BakedGradient(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  color.withValues(alpha: 0.95),
+                  color.withValues(alpha: 0.85),
+                  color.withValues(alpha: 0),
+                ],
+                stops: const [0, 0.6, 1],
               ),
             ),
-            scoped,
-          ],
+          ),
+          child: scoped,
+        );
+      case TopNavbarStyle.tabline:
+        return _overScrim(
+          height: totalHeight * 1.9,
+          scrim: const DecoratedBox(
+            decoration: BoxDecoration(gradient: kTablineScrim),
+          ),
+          child: scoped,
         );
       case TopNavbarStyle.atlas:
         return NavBackGuard(

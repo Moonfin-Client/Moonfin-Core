@@ -26,7 +26,8 @@ class NavigationLayout extends StatefulWidget {
   final bool showNavigationChrome;
 
   /// Keep the top toolbar fixed instead of letting it translate away as the
-  /// content scrolls. No effect off-TV, where the toolbar is already fixed.
+  /// content scrolls. Off TV it's already fixed, and this only says the page
+  /// never scrolls under it.
   final bool pinTopToolbar;
 
   static bool get allowBottomNavbar =>
@@ -148,6 +149,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _contentFocusNode = FocusNode(debugLabel: 'NavigationContent');
   final _contentKey = GlobalKey(debugLabel: 'navigationLayoutContent');
   final ValueNotifier<double> _toolbarScrollOffset = ValueNotifier<double>(0.0);
+  final _scrolledUnderToolbar = ValueNotifier<bool>(false);
   late NavbarPosition _position;
   late BottomNavbarStyle _bottomStyle;
   bool _keyboardVisible = false;
@@ -245,6 +247,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
     _queueSub?.cancel();
     _contentFocusNode.dispose();
     _toolbarScrollOffset.dispose();
+    _scrolledUnderToolbar.dispose();
     super.dispose();
   }
 
@@ -394,8 +397,16 @@ class _NavigationLayoutState extends State<NavigationLayout>
     );
   }
 
+  bool _onScrolledUnder(ScrollMetrics metrics, int depth) {
+    if (metrics.axis == Axis.vertical && depth <= 1) {
+      _scrolledUnderToolbar.value = metrics.pixels > 8;
+    }
+    return false;
+  }
+
   Widget _buildToolbar() {
     final translateWithScroll = PlatformDetection.isTV && !widget.pinTopToolbar;
+    final scrollsUnder = !PlatformDetection.isTV && !widget.pinTopToolbar;
     final content = _content;
     final toolbar = ListenableBuilder(
       listenable: NavigationLayout.trailerChromeListenable,
@@ -418,6 +429,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
           activeRoute: widget.activeRoute,
           showBackButton: widget.showBackButton,
           contentFocusNode: _contentFocusNode,
+          scrolledUnder: scrollsUnder ? _scrolledUnderToolbar : null,
         ),
       ),
     );
@@ -433,6 +445,14 @@ class _NavigationLayoutState extends State<NavigationLayout>
               return false;
             },
             child: content,
+          )
+        : scrollsUnder
+        ? NotificationListener<ScrollMetricsNotification>(
+            onNotification: (n) => _onScrolledUnder(n.metrics, n.depth),
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (n) => _onScrolledUnder(n.metrics, n.depth),
+              child: content,
+            ),
           )
         : content;
     final musicExtra = TopToolbar.musicBarExtraHeight();

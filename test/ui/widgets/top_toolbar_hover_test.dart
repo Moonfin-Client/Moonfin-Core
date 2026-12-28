@@ -13,6 +13,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/widgets/baked_gradient.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 import 'package:moonfin/util/game_library.dart';
@@ -184,6 +185,50 @@ void main() {
     await tester.pump();
 
     expect(_homeLabel, findsNothing);
+  });
+
+  testWidgets('the classic bar darkens only while the page is under it', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    Future<void> pumpPage({required double height}) async {
+      await tester.pumpWidget(
+        _host(
+          NavigationLayout(
+            activeRoute: '/home',
+            child: SingleChildScrollView(
+              controller: controller,
+              child: SizedBox(height: height),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    double scrim() => tester
+        .widget<AnimatedOpacity>(
+          find
+              .ancestor(
+                of: find.byType(BakedGradient),
+                matching: find.byType(AnimatedOpacity),
+              )
+              .first,
+        )
+        .opacity;
+
+    await pumpPage(height: 5000);
+    expect(scrim(), 0);
+
+    controller.jumpTo(300);
+    await tester.pump();
+    expect(scrim(), 1);
+
+    // A page that gets shorter goes back to the top without a scroll.
+    await pumpPage(height: 100);
+    expect(controller.offset, 0);
+    expect(scrim(), 0);
   });
 
   // The app scales all text by the UI scale, so the test does too.
