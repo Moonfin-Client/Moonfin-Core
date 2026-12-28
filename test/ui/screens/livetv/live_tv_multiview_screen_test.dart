@@ -99,7 +99,15 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       h = MultiviewHarness();
-      final channels = [for (var i = 1; i <= 6; i++) channel('$i')];
+      final channels = [
+        for (var i = 1; i <= 5; i++) channel('$i'),
+        const GuideChannel(
+          id: '6',
+          name: 'Channel 6',
+          number: '6.1',
+          rawData: {},
+        ),
+      ];
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -377,12 +385,12 @@ void main() {
       }
     });
 
-    testWidgets('Change channel offers only channels that are not shown', (
-      tester,
-    ) async {
+    testWidgets('Change channel lists the channels not shown yet, with their '
+        'numbers', (tester) async {
       await open(tester);
       await tester.tap(find.byTooltip('Change channel'));
       await settle(tester);
+      expect(find.text('6.1  Channel 6'), findsOneWidget);
       // Only the name on its own tile.
       expect(find.textContaining('Channel 2'), findsOneWidget);
       await tester.tap(find.text('Channel 3'));
