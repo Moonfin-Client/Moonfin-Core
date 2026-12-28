@@ -288,6 +288,54 @@ void main() {
       expect(cachedAfter, isEmpty);
     });
 
+    for (final (type, nests) in [
+      (ServerType.jellyfin, true),
+      (ServerType.emby, true),
+      (ServerType.plex, false),
+    ]) {
+      test('a collection added to another one on ${type.name} is '
+          '${nests ? '' : 'not '}noted as being in it', () async {
+        when(() => client.serverType).thenReturn(type);
+        when(
+          () => itemsApi.getAncestors(any()),
+        ).thenAnswer((_) async => const []);
+        when(
+          () => itemsApi.getItems(
+            includeItemTypes: const ['BoxSet'],
+            recursive: true,
+            sortBy: 'SortName',
+            fields: 'BasicSyncInfo',
+          ),
+        ).thenAnswer(
+          (_) async => {
+            'Items': [
+              for (final id in ['col-1', 'col-2']) {'Id': id, 'Name': id},
+            ],
+          },
+        );
+        when(
+          () => itemsApi.getItems(
+            parentId: any(named: 'parentId'),
+            fields: 'BasicSyncInfo',
+          ),
+        ).thenAnswer((_) async => {'Items': const []});
+        final service = ItemMembershipService.instance;
+        await service.getCollectionsContaining(_movie());
+
+        // Plex takes the titles in it instead of the collection.
+        service.notifyItemAddedToCollection('server-1', 'col-1', [
+          'col-2',
+          'movie-1',
+        ]);
+
+        expect(
+          service.getCachedCollectionsContaining(_movie(id: 'col-2')),
+          hasLength(nests ? 1 : 0),
+        );
+        expect(service.getCachedCollectionsContaining(_movie()), hasLength(1));
+      });
+    }
+
     test('skips smart collections without requesting their items', () async {
       when(() => itemsApi.getAncestors('movie-1')).thenAnswer((_) async => []);
 

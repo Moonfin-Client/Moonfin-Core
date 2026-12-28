@@ -458,7 +458,8 @@ class ItemMembershipService {
   }
 
   /// Updates cache when an item is added to a playlist. The server assigns the
-  /// entry id a removal needs, so the next lookup fetches it.
+  /// entry id a removal needs, so the next lookup fetches it. Call it as well
+  /// when adding failed, which can be after part of a long list went in.
   void notifyItemAddedToPlaylist(
     String serverId,
     String playlistId,
@@ -486,7 +487,8 @@ class ItemMembershipService {
     _playlistLastFetched.remove(serverKey);
   }
 
-  /// Updates cache when an item is added to a collection.
+  /// Updates cache when an item is added to a collection. When adding failed,
+  /// which can be after part of a long list went in, call it without ids.
   void notifyItemAddedToCollection(
     String serverId,
     String collectionId,
@@ -498,7 +500,15 @@ class ItemMembershipService {
     final serverCollections = _collectionMembers[serverKey];
     if (serverCollections != null &&
         serverCollections.containsKey(collectionId)) {
-      serverCollections[collectionId]?.addAll(itemIds);
+      // Plex adds the titles of a collection instead of the collection, and
+      // the next lookup fetches those.
+      final flattened =
+          _getClient(serverId).features.supportsNestedCollections
+          ? const <String, String>{}
+          : _collectionNames[serverKey] ?? const <String, String>{};
+      serverCollections[collectionId]?.addAll(
+        itemIds.where((id) => !flattened.containsKey(id)),
+      );
     }
     _collectionLastFetched.remove(serverKey);
     _collectionChanges.value++;

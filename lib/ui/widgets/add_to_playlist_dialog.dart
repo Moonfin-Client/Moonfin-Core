@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -79,7 +81,7 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _playlists = []);
+      if (mounted) setState(() => _playlists ??= []);
     }
   }
 
@@ -93,6 +95,7 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
+      _tellMayHaveChanged(playlistId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -102,6 +105,11 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
       }
     }
   }
+
+  /// A long list goes out in several requests, and the ones before the one
+  /// that failed did add theirs.
+  void _tellMayHaveChanged(String playlistId) => ItemMembershipService.instance
+      .notifyItemAddedToPlaylist(widget.serverId ?? '', playlistId, const []);
 
   Future<void> _createAndAdd() async {
     final name = _nameController.text.trim();
@@ -121,7 +129,10 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
       }
       if (mounted) Navigator.pop(context, result.isNotEmpty);
     } catch (_) {
+      _tellMayHaveChanged('');
       if (mounted) {
+        // The playlist itself can be there, so it's offered to add to.
+        unawaited(_loadPlaylists());
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).playlistCreateFailed),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -127,7 +129,7 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _collections = []);
+        setState(() => _collections ??= []);
       }
     }
   }
@@ -198,12 +200,22 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
+      _tellMayHaveChanged(collectionId);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(_errorMessage(error))));
     }
   }
+
+  /// A long list goes out in several requests, and the ones before the one
+  /// that failed did add theirs.
+  void _tellMayHaveChanged(String collectionId) =>
+      ItemMembershipService.instance.notifyItemAddedToCollection(
+        widget.serverId ?? '',
+        collectionId,
+        const [],
+      );
 
   Future<void> _createAndAdd() async {
     final name = _nameController.text.trim();
@@ -230,7 +242,10 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (error) {
+      _tellMayHaveChanged('');
       if (!mounted) return;
+      // The collection itself can be there, so it's offered to add to.
+      unawaited(_loadCollections());
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(_errorMessage(error))));

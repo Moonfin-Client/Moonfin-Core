@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/services/item_membership_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -28,10 +30,25 @@ class _ItemsApi extends Fake implements ItemsApi {
   final List<String> names;
   final added = <(String, List<String>)>[];
 
+  /// Every request to add fails, after a new list was made for it.
+  bool fails = false;
+  int playlistReads = 0;
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
     switch (invocation.memberName) {
+      case #getPlaylistItems:
+        return Future.value(const <String, dynamic>{'Items': <dynamic>[]});
+      case #createPlaylist || #createCollection:
+        names.add(invocation.namedArguments[#name] as String);
+        if (invocation.memberName == #createPlaylist && fails) {
+          return Future<Map<String, dynamic>>.error(StateError('halfway'));
+        }
+        return Future.value(<String, dynamic>{'Id': 'l${names.length - 1}'});
+      case #addToCollection || #addToPlaylist when fails:
+        return Future<void>.error(StateError('halfway'));
       case #getItems || #getPlaylists:
+        if (invocation.memberName == #getPlaylists) playlistReads++;
         return Future.value(<String, dynamic>{
           'Items': <Map<String, dynamic>>[
             for (final (i, name) in names.indexed) {'Id': 'l$i', 'Name': name},
@@ -79,8 +96,10 @@ void main() {
     api = _ItemsApi(names ?? many);
     when(() => client.itemsApi).thenReturn(api);
     when(() => client.baseUrl).thenReturn('http://server');
+    when(() => client.serverType).thenReturn(ServerType.plex);
     final factory = _MockClientFactory();
     when(() => factory.serverIdOf(client)).thenReturn('a');
+    when(() => factory.clientForServerOrActive(any())).thenReturn(client);
     GetIt.instance
       ..registerSingleton<UserPreferences>(UserPreferences(store))
       ..registerSingleton<MediaServerClient>(client)
@@ -323,6 +342,70 @@ void main() {
         expect(onField(), isTrue);
         await press(tester, LogicalKeyboardKey.tab);
         expect(onRow(tester, 'List 1'), isTrue);
+      });
+
+      testWidgets('Tab and a screen reader pass by what a search left out', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await open(tester, InterfaceLayout.desktop, playlist: playlist);
+        await search(tester, 'zor');
+        expect(find.text('List 1', skipOffstage: false), findsOneWidget);
+
+        final passed = <String?>{};
+        for (var i = 0; i < 10; i++) {
+          await press(tester, LogicalKeyboardKey.tab);
+          final row = FocusManager.instance.primaryFocus?.context
+              ?.findAncestorWidgetOfExactType<FocusableDialogRow>();
+          if (row != null) passed.add(row.label);
+        }
+        expect(passed, {'Zorro', 'Cancel', create});
+        expect(find.semantics.byLabel('Zorro'), findsOne);
+        expect(find.semantics.byLabel(RegExp('List')), findsNothing);
+        semantics.dispose();
+      });
+
+      testWidgets('part of a long list can be in when adding it fails, so what '
+          'shows it reads again', (tester) async {
+        await open(tester, InterfaceLayout.desktop, playlist: playlist);
+        final service = ItemMembershipService.instance;
+        addTearDown(service.clearCache);
+        const item = AggregatedItem(id: '1', serverId: '', rawData: {});
+        await service.getPlaylistsContaining(item);
+        final reads = api.playlistReads;
+        final changes = service.collectionChanges.value;
+        api.fails = true;
+
+        await tester.tap(find.text('List 1'));
+        await settleFocus(tester);
+        expect(find.byType(Dialog), findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget);
+        if (playlist) {
+          await service.getPlaylistsContaining(item);
+          expect(api.playlistReads, reads + 1);
+        } else {
+          expect(service.collectionChanges.value, changes + 1);
+        }
+      });
+
+      testWidgets('a new list that was made before adding failed is there to '
+          'pick', (tester) async {
+        await open(
+          tester,
+          InterfaceLayout.desktop,
+          playlist: playlist,
+          names: many.take(2).toList(),
+        );
+        api.fails = true;
+        await tester.tap(find.text(create));
+        await settleFocus(tester);
+        await tester.enterText(find.byType(TextField).last, 'Half a list');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settleFocus(tester);
+
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.text('Half a list'), findsOneWidget);
+        expect(find.text('List 1'), findsOneWidget);
       });
 
       for (final size in const [Size(320, 568), Size(568, 320)]) {
