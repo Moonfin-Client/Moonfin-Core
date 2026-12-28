@@ -14,6 +14,18 @@ import 'package:moonfin/ui/widgets/media_badge.dart';
 import 'package:moonfin/ui/widgets/poster_badges.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _OnPaint extends CustomPainter {
+  _OnPaint(this.onPaint);
+
+  final VoidCallback onPaint;
+
+  @override
+  void paint(Canvas canvas, Size size) => onPaint();
+
+  @override
+  bool shouldRepaint(_OnPaint oldDelegate) => true;
+}
+
 class _MockRepository extends Mock implements PosterBadgeRepository {}
 
 Future<void> _pump(WidgetTester tester, PosterBadge badge) => tester.pumpWidget(
@@ -140,9 +152,9 @@ void main() {
     await pump(const SizedBox.shrink());
     expect(tester.getRect(find.byType(PosterBadgePill)), alone);
 
-    // On a card with no room to spare, labels alone keep their size. With an
-    // owner picture, both stay below the watched tick.
-    Future<void> shortCard(double height, Widget bottomRight) async {
+    // Short of room, both shrink to stay below the watched tick. With too
+    // little for that, the owner picture goes and the labels keep their size.
+    Future<Rect> shortCard(double height, Widget bottomRight) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Center(
@@ -159,30 +171,27 @@ void main() {
           ),
         ),
       );
+      return tester.getRect(find.byType(PosterBadgePill));
     }
 
-    await shortCard(84, const SizedBox.shrink());
-    expect(
-      tester.getRect(find.byType(PosterBadgePill)).height,
-      moreOrLessEquals(alone.height),
+    var painted = false;
+    final picture = CustomPaint(
+      key: owner,
+      size: const Size(40, 40),
+      painter: _OnPaint(() => painted = true),
     );
-    for (final height in [84.0, 90.0, 100.0]) {
-      await shortCard(
-        height,
-        const SizedBox(key: owner, width: 40, height: 40),
-      );
-      final tickBottom =
-          tester.getRect(find.byType(PosterBadgeCorners)).top + 40;
-      for (final finder in [
-        find.byType(PosterBadgePill),
-        find.byKey(owner),
-      ]) {
-        expect(
-          tester.getRect(finder).top,
-          greaterThanOrEqualTo(tickBottom - 0.01),
-          reason: '$height',
-        );
-      }
+    final shrunk = await shortCard(120, picture);
+    expect(painted, isTrue);
+    expect(shrunk.height, lessThan(alone.height));
+    final cardTop = tester.getRect(find.byType(PosterBadgeCorners)).top;
+    expect(shrunk.top, greaterThanOrEqualTo(cardTop + 40 - 0.01));
+
+    for (final height in [84.0, 100.0]) {
+      final labelsOnly = await shortCard(height, const SizedBox.shrink());
+      expect(labelsOnly.height, moreOrLessEquals(alone.height));
+      painted = false;
+      expect(await shortCard(height, picture), labelsOnly);
+      expect(painted, isFalse);
     }
 
     // A media card stacks its own badge the same way.

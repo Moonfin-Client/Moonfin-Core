@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
@@ -188,8 +190,8 @@ class PosterBadgeCorners extends StatelessWidget {
   final double bottom;
 
   /// Sits in the bottom-right corner, with that corner's labels above it. The
-  /// two shrink together when they would reach above [top]. When it draws
-  /// nothing the labels keep their size.
+  /// two shrink together when they would reach above [top]. The labels keep
+  /// their size when it draws nothing or the card is too short for both.
   final Widget? bottomRight;
 
   const PosterBadgeCorners({
@@ -259,6 +261,9 @@ class PosterBadgeCorners extends StatelessWidget {
 class _BottomRightStack extends FlowDelegate {
   const _BottomRightStack();
 
+  /// Any smaller and neither is readable, so the picture gives way.
+  static const _minScale = 0.5;
+
   @override
   BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
       BoxConstraints(maxWidth: constraints.maxWidth);
@@ -269,11 +274,12 @@ class _BottomRightStack extends FlowDelegate {
       for (var i = 0; i < context.childCount; i++) context.getChildSize(i)!,
     ];
     final total = sizes.fold(0.0, (sum, size) => sum + size.height);
-    final fit = sizes.first.isEmpty || total <= context.size.height
-        ? 1.0
-        : context.size.height / total;
+    var fit = math.min(1.0, context.size.height / total);
+    final labelsOnly = sizes.first.isEmpty || fit < _minScale;
+    if (labelsOnly) fit = 1;
     var bottom = context.size.height;
     for (final (i, size) in sizes.indexed) {
+      if (i == 0 && labelsOnly) continue;
       bottom -= size.height * fit;
       context.paintChild(
         i,
