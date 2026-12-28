@@ -34,6 +34,7 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
   bool _handoffToInternalPlayer = false;
   AggregatedItem? _completionFinishedEpisode;
   AggregatedItem? _completionNextEpisode;
+  String? _completionSeasonContext;
   String _status = 'Preparing external playback...';
   String _playerLabel = 'External player';
 
@@ -269,17 +270,29 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
 
         if (currentItem.type == 'Episode' &&
             !_prefs.get(UserPreferences.autoplayNextEpisode)) {
+          final queue = _manager.queueService;
+          final hasNext =
+              queue.hasNext &&
+              queue.currentIndex >= 0 &&
+              queue.currentIndex + 1 < queue.length;
           final completionNext = resolveEpisodeCompletionTarget(
             autoplayNextEpisode: false,
             behavior: _prefs.get(UserPreferences.onEpisodeCompletion),
             currentItem: currentItem,
-            nextItem: _manager.queueService.peekNext,
+            nextItem: hasNext ? queue.peekNext : null,
             completed: launchResult.completed,
           );
           _completionFinishedEpisode = completionNext != null
               ? currentItem
               : null;
           _completionNextEpisode = completionNext;
+          _completionSeasonContext =
+              completionNext != null && completionNext.parentIndexNumber == 0
+              ? regularSeasonIdFromQueue(
+                  _manager.queueService.items,
+                  seriesId: completionNext.seriesId,
+                )
+              : null;
           break;
         }
 
@@ -364,6 +377,7 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
         context,
         finishedEpisode: _completionFinishedEpisode,
         nextEpisode: _completionNextEpisode,
+        fallbackSeasonContext: _completionSeasonContext,
       );
       return;
     }

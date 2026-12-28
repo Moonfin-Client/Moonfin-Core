@@ -419,6 +419,142 @@ void main() {
         expect(find.text('item:series-1|server:srv-1'), findsOneWidget);
       },
     );
+
+    test(
+      'regularSeasonIdFromQueue finds regular season for consecutive specials and returns null for Specials-only queue',
+      () {
+        const sp1 = AggregatedItem(
+          id: 'sp-1',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'sp-1',
+            'Type': 'Episode',
+            'SeriesId': 'ser-1',
+            'ParentIndexNumber': 0,
+            'SeasonId': 'season-0',
+          },
+        );
+        const sp2 = AggregatedItem(
+          id: 'sp-2',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'sp-2',
+            'Type': 'Episode',
+            'SeriesId': 'ser-1',
+            'ParentIndexNumber': 0,
+            'SeasonId': 'season-0',
+          },
+        );
+        const reg = AggregatedItem(
+          id: 'ep-1',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'ep-1',
+            'Type': 'Episode',
+            'SeriesId': 'ser-1',
+            'ParentIndexNumber': 2,
+            'SeasonId': 'season-2',
+          },
+        );
+
+        expect(
+          regularSeasonIdFromQueue([sp1, sp2, reg], seriesId: 'ser-1'),
+          'season-2',
+        );
+        expect(
+          regularSeasonIdFromQueue([sp1, sp2], seriesId: 'ser-1'),
+          isNull,
+        );
+      },
+    );
+
+    testWidgets(
+      'preserves fallbackSeasonContext between consecutive specials launched from a season page',
+      (tester) async {
+        const sp1 = AggregatedItem(
+          id: 'ep-sp1',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'ep-sp1',
+            'Type': 'Episode',
+            'SeriesId': 'ser-1',
+            'ParentIndexNumber': 0,
+            'SeasonId': 'season-0',
+          },
+        );
+        const sp2 = AggregatedItem(
+          id: 'ep-sp2',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'ep-sp2',
+            'Type': 'Episode',
+            'SeriesId': 'ser-1',
+            'ParentIndexNumber': 0,
+            'SeasonId': 'season-0',
+          },
+        );
+        final router = _buildRouter(
+          onExit: (context) => exitPlayerRoute(
+            context,
+            finishedEpisode: sp1,
+            nextEpisode: sp2,
+            fallbackSeasonContext: 'season-2',
+          ),
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        router.push(Destinations.item('season-2', serverId: 'srv-1'));
+        await tester.pumpAndSettle();
+        router.push(Destinations.videoPlayer);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('exit-player')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('item:ep-sp2|server:srv-1|season:season-2'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'navigateAfterPlayerPopped navigates on matching revealed route and skips when replaced',
+      (tester) async {
+        final router = _buildRouter(onExit: (_) {});
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        router.push(Destinations.item(_ep1.id, serverId: _ep1.serverId));
+        await tester.pumpAndSettle();
+        router.push(Destinations.videoPlayer);
+        await tester.pumpAndSettle();
+
+        // System Back reveals /item/ep-1 -> navigates to ep-2.
+        router.pop();
+        await tester.pumpAndSettle();
+        navigateAfterPlayerPopped(
+          router,
+          expectedUnderlyingPath: Destinations.item(_ep1.id),
+          finishedEpisode: _ep1,
+          nextEpisode: _ep2,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('item:ep-2|server:srv-1'), findsOneWidget);
+
+        // Notification replaces route to /home -> does not overwrite with ep-2.
+        router.go(Destinations.home);
+        await tester.pumpAndSettle();
+        navigateAfterPlayerPopped(
+          router,
+          expectedUnderlyingPath: Destinations.item(_ep1.id),
+          finishedEpisode: _ep1,
+          nextEpisode: _ep2,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('home'), findsOneWidget);
+      },
+    );
   });
 }
 

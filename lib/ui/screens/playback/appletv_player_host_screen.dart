@@ -114,6 +114,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   String? _deviceLabel;
   final _chaptersFetchedItemIds = <String>{};
   StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<bool>? _backendCompletedSub;
+  Object? _reachedEndItem;
   RewindSubtitles? _rewindSubtitles;
   QuickSubtitleToggle? _quickSubtitles;
   NextAirDate? _nextAirDate;
@@ -263,8 +265,17 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     if (_backend case final backend? when backend.isPlayerSuspended) {
       unawaited(backend.resumePlayer());
     }
-    _exitSub = _backend?.userExitStream.listen((_) => _handleExit());
+    _exitSub = _backend?.userExitStream.listen(
+      (_) => _handleExit(allowRecordedCompletion: true),
+    );
     _actionSub = _backend?.uiActionStream.listen(_handleUiAction);
+    _backendCompletedSub = _backend?.completedStream.listen((completed) {
+      if (!completed) {
+        _reachedEndItem = null;
+      } else if (_manager?.suppressAutoNext == true) {
+        _reachedEndItem = _manager?.queueService.currentItem;
+      }
+    });
     final manager = _manager;
     if (manager != null) {
       _bringupState = manager.bringupState;
@@ -1937,6 +1948,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   void _onQueueChanged() {
+    if (!identical(_manager?.queueService.currentItem, _reachedEndItem)) {
+      _reachedEndItem = null;
+    }
     _lastMarkedPlayedItemId = null;
     _rewindSubtitles?.reset();
     _quickSubtitles?.indexBeforeOff = null;
@@ -2462,7 +2476,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _handleExit();
   }
 
-  void _handleExit({bool finished = false, bool naturalCompletion = false}) {
+  void _handleExit({
+    bool finished = false,
+    bool naturalCompletion = false,
+    bool allowRecordedCompletion = false,
+  }) {
     if (_exiting || !mounted) return;
     _exiting = true;
     final queue = _manager?.queueService;
@@ -2480,7 +2498,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
             behavior: prefs.get(UserPreferences.onEpisodeCompletion),
             currentItem: currentItem,
             nextItem: hasNext ? queue.peekNext : null,
-            completed: finished || naturalCompletion,
+            completed:
+                finished ||
+                naturalCompletion ||
+                (allowRecordedCompletion &&
+                    identical(_reachedEndItem, currentItem)),
           );
     _finishedExitItem = finished ? currentItem : null;
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
@@ -2490,6 +2512,13 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
           ? currentItem
           : null,
       nextEpisode: completionNext,
+      fallbackSeasonContext:
+          completionNext != null && completionNext.parentIndexNumber == 0
+          ? regularSeasonIdFromQueue(
+              queue?.items ?? const [],
+              seriesId: completionNext.seriesId,
+            )
+          : null,
     );
   }
 
@@ -2511,6 +2540,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _actionSub?.cancel();
     _screensaverPlayingSub?.cancel();
     _positionSub?.cancel();
+    _backendCompletedSub?.cancel();
     _prompts?.dispose();
     _episodeBrowser?.dispose();
     // A minimized video keeps playing, and the mini bar keeps the display

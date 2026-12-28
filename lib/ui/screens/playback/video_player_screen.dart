@@ -466,6 +466,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   String? _expectedUnderlyingPathOnExit;
   AggregatedItem? _completionFinishedEpisode;
   AggregatedItem? _completionNextEpisode;
+  String? _completionSeasonContext;
 
   /// When the series' next episode airs, for the end card of an episode the
   /// library has nothing after yet. The card shows while [_showNextUp] is set
@@ -2986,6 +2987,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         ? exitingItem
         : null;
     _completionNextEpisode = completionNext;
+    _completionSeasonContext =
+        completionNext != null && completionNext.parentIndexNumber == 0
+        ? regularSeasonIdFromQueue(
+            _queue.items,
+            seriesId: completionNext.seriesId,
+          )
+        : null;
     setState(() {
       _isStopping = true;
     });
@@ -3080,6 +3088,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (current != null && !identical(current, _exitingItem)) {
       _completionFinishedEpisode = null;
       _completionNextEpisode = null;
+      _completionSeasonContext = null;
     }
   }
 
@@ -3096,6 +3105,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       finishedEpisode: _completionFinishedEpisode,
       nextEpisode: _completionNextEpisode,
       alreadyPopped: alreadyPopped,
+      fallbackSeasonContext: _completionSeasonContext,
     );
   }
 
@@ -4421,15 +4431,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           _clearStaleCompletionTarget();
           if (_readyToPop &&
               !_completionNavigated &&
-              _completionNextEpisode != null &&
-              topPlayerRoutePath(context) == _expectedUnderlyingPathOnExit) {
+              _completionNextEpisode != null) {
             _completionNavigated = true;
-            exitPlayerRoute(
-              context,
-              finishedEpisode: _completionFinishedEpisode,
-              nextEpisode: _completionNextEpisode,
-              alreadyPopped: true,
-            );
+            final router = GoRouter.of(context);
+            final expected = _expectedUnderlyingPathOnExit;
+            final finished = _completionFinishedEpisode;
+            final next = _completionNextEpisode;
+            final seasonContext = _completionSeasonContext;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              navigateAfterPlayerPopped(
+                router,
+                expectedUnderlyingPath: expected,
+                finishedEpisode: finished,
+                nextEpisode: next,
+                fallbackSeasonContext: seasonContext,
+              );
+            });
           }
           return;
         }
@@ -8663,7 +8680,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final item = _queue.currentItem;
     if (item is! AggregatedItem) return;
     final people = await _resolveCastPeople(item);
-    if (!mounted) return;
+    if (!mounted || _isStopping) return;
     if (people.isEmpty) return;
 
     final imageApi = _clientForItem(item).imageApi;
