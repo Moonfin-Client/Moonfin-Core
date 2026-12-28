@@ -277,6 +277,45 @@ void main() {
       expect(InlineBackInterceptor.wouldHandleBack, isFalse);
     });
 
+    testWidgets('a tile the server never answers does not hold the channel '
+        'back for good', (tester) async {
+      await open(tester);
+      final hold = h.server.holds['5'] = Completer<void>();
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Fullscreen'));
+      await tester.pump(const Duration(seconds: 10));
+      expect(popped, isFalse);
+      await tester.pump(const Duration(seconds: 11));
+      await settle(tester);
+      expect(popped, isTrue);
+      expect(result?.id, '1');
+      hold.complete();
+      await close(tester);
+    });
+
+    testWidgets('a dialog opened while leaving closes with the screen', (
+      tester,
+    ) async {
+      await open(tester);
+      final hold = h.server.stopHold = Completer<void>();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      unawaited(
+        showDialog<void>(
+          context: tester.element(find.byType(LiveTvMultiviewScreen)),
+          builder: (_) => const Text('Shortcuts'),
+        ),
+      );
+      await settle(tester);
+      expect(find.text('Shortcuts'), findsOneWidget);
+      hold.complete();
+      await settle(tester);
+      expect(find.text('Shortcuts'), findsNothing);
+      expect(popped, isTrue);
+      await close(tester);
+    });
+
     testWidgets('focus goes back to the tile when its button hides', (
       tester,
     ) async {

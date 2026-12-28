@@ -122,6 +122,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       source,
       enableDirectPlay: enableDirectPlay,
       enableDirectStream: enableDirectStream,
+      enableTranscoding: enableTranscoding,
     );
 
     if (playMethod == StreamPlayMethod.transcode || playMethod == StreamPlayMethod.directStream) {
@@ -248,11 +249,13 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     PlaybackMediaSource source, {
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
+    bool enableTranscoding = true,
   }) {
     // Asking for neither direct route means the caller needs the transcode,
     // whatever else the server still offers.
     if (!enableDirectPlay &&
         !enableDirectStream &&
+        enableTranscoding &&
         source.supportsTranscoding &&
         source.transcodingUrl != null) {
       return (

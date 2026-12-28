@@ -41,6 +41,9 @@ void main() {
         ..add(channel('2'));
       // Long enough for each tile to have a progress report under way.
       async.elapse(const Duration(seconds: 6));
+      for (final player in h.players) {
+        player.stopHold = Completer<void>();
+      }
 
       final start = clock.now();
       unawaited(AppExit.prepareForExit());

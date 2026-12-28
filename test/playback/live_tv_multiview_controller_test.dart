@@ -363,6 +363,46 @@ void main() {
       async.elapse(const Duration(seconds: 6));
       expect(lastReport(), 'progress 2#2');
     }, count: 3);
+
+    multiview('a tile that loses the sound is not reported once more', (
+      async,
+      h,
+    ) {
+      final hold = h.server.progressHold = Completer<void>();
+      async.elapse(const Duration(seconds: 1));
+      h.controller.add(channel('2'));
+      // The first tile's report is under way when the second sends its own.
+      async.elapse(const Duration(milliseconds: 4500));
+      h.server.progressHold = null;
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.log, contains('progress 2#2'));
+      h.controller.select(h.controller.tiles[1]);
+      hold.complete();
+      async.elapse(const Duration(milliseconds: 10));
+      expect(
+        h.server.log.where((line) => line == 'progress 1#1'),
+        hasLength(1),
+      );
+    }, count: 1);
+
+    multiview("the first tile waits for another player's stream, but not "
+        'forever', (async, h) {
+      final release = Completer<void>();
+      unawaited(h.server.tunerUse.waitFor(release.future));
+      h.controller.add(channel('1'));
+      async.elapse(const Duration(seconds: 6));
+      expect(h.server.openedChannels, isEmpty);
+      release.complete();
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.openedChannels, ['1']);
+
+      unawaited(h.server.tunerUse.waitFor(Completer<void>().future));
+      h.controller.add(channel('2'));
+      async.elapse(const Duration(seconds: 14));
+      expect(h.server.openedChannels, ['1']);
+      async.elapse(const Duration(seconds: 2));
+      expect(h.server.openedChannels, ['1', '2']);
+    }, count: 0);
   });
 
   group('with every tuner in use', () {
@@ -797,6 +837,13 @@ void main() {
     test('is raised for a channel that can play directly', () async {
       expect(await asked(directPlay: true), 20000000);
     });
+
+    test(
+      'is the whole one if direct play hangs on an unknown bitrate',
+      () async {
+        expect(await asked(directPlay: true, source: 0), 40000000);
+      },
+    );
 
     test('set by the viewer is kept', () async {
       expect(await asked(ceiling: 15000000), 15000000);

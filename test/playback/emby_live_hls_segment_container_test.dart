@@ -119,7 +119,10 @@ class _FakeClient extends Fake implements MediaServerClient {
 
 void main() {
   group('Emby still offering direct play', () {
-    Future<StreamPlayMethod> route({required bool direct}) async {
+    Future<StreamPlayMethod> route({
+      required bool direct,
+      bool transcoding = true,
+    }) async {
       final result = await EmbyMediaStreamResolver(
         _FakeClient(
           _FakePlaybackApi(
@@ -139,12 +142,20 @@ void main() {
         <String, dynamic>{'Id': 'c1', 'Type': 'TvChannel'},
         enableDirectPlay: direct,
         enableDirectStream: direct,
+        enableTranscoding: transcoding,
       );
       return result.playMethod;
     }
 
     test('transcodes when neither direct route is allowed', () async {
       expect(await route(direct: false), StreamPlayMethod.transcode);
+    });
+
+    test('does not transcode when that is not allowed either', () async {
+      expect(
+        await route(direct: false, transcoding: false),
+        isNot(StreamPlayMethod.transcode),
+      );
     });
 
     test('plays directly otherwise', () async {

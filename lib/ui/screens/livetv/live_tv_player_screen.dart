@@ -1943,7 +1943,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     // Multiview needs the tuner this channel had.
     try {
       await _manager.lastStopReport.timeout(const Duration(seconds: 5));
-    } catch (_) {}
+    } catch (_) {
+      unawaited(MultiviewTuners.shared.waitFor(_manager.lastStopReport));
+    }
     if (!mounted) return;
     if (_exitAsked) {
       await _releasePlayerDisplayMode();
