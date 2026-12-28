@@ -5018,8 +5018,8 @@
             }
         }
     },
-    "adminRunNow": "立即運行",
-    "adminTriggerRemoveFailed": "Failed to remove trigger: {error}",
+    "adminRunNow": "立即執行",
+    "adminTriggerRemoveFailed": "無法移除觸發條件：{error}",
     "@adminTriggerRemoveFailed": {
         "placeholders": {
             "error": {
