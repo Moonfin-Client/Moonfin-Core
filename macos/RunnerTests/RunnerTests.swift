@@ -347,9 +347,10 @@ final class GameFramePoolTests: XCTestCase {
         let pool = GameFramePool()
         let surfaces = (0..<60).compactMap { _ in nextSurface(pool) }
         XCTAssertEqual(surfaces.count, 60)
-        let span = GameFramePool.heldFrames + 1
-        for start in 0...(surfaces.count - span) {
-            XCTAssertEqual(Set(surfaces[start..<(start + span)]).count, span)
+        // The new frame and the three before it. Written out rather than taken
+        // from heldFrames, so holding fewer fails here.
+        for start in 0...(surfaces.count - 4) {
+            XCTAssertEqual(Set(surfaces[start..<(start + 4)]).count, 4)
         }
     }
 
