@@ -124,6 +124,26 @@ void main() {
       expect(await namesIn(dir), ['game.z64']);
     });
 
+    test('a finished game whose name starts like a partial download is '
+        'kept and counted', () async {
+      final dir = await GameStorage.romDir('lib1', 'game1');
+      final target = File(p.join(dir.path, '.moonfin-download-demo.sfc'));
+
+      await GameStorage.downloadInto(
+        target,
+        (path) => File(path).writeAsBytes(full),
+      );
+      await GameStorage.downloadInto(
+        File(p.join(dir.path, 'other.sfc')),
+        (path) => File(path).writeAsBytes(full),
+      );
+
+      expect(await target.readAsBytes(), full);
+      final games = await GameStorage.list();
+      expect(await target.exists(), isTrue);
+      expect(games.single.bytes, full.length * 2);
+    });
+
     test('a very long file name still downloads', () async {
       final dir = await GameStorage.romDir('lib1', 'game1');
       final name = '${'x' * 250}.z64';

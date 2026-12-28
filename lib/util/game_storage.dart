@@ -59,8 +59,14 @@ class GameStorage {
     }
   }
 
+  /// Only the exact names [downloadInto] makes, so a real game or BIOS file
+  /// that happens to start with the prefix is kept and counted.
+  static final _partialName = RegExp(
+    '^${RegExp.escape(_partialPrefix)}[0-9a-f]{16}\$',
+  );
+
   static bool _isPartial(String path) =>
-      p.basename(path).startsWith(_partialPrefix);
+      _partialName.hasMatch(p.basename(path));
 
   static String _randomToken() => List.generate(
     8,
