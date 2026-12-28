@@ -20,37 +20,41 @@ class GameStorage {
   /// without asking the server, which matters when the TV is offline.
   static const _metaFile = '.game';
 
-  /// Starts the name of a download still in progress. Short and fixed, so a
-  /// long game name never pushes it past the file-name limit, and hidden, so
-  /// it can't be mistaken for a ROM or BIOS file.
-  static const _partialPrefix = '.moonfin-download-';
+  /// Holds downloads still in progress, inside the folder they download into
+  /// so the final rename stays on one filesystem. ROM and BIOS files are
+  /// always a single name directly in that folder (sanitizeDownloadFileName
+  /// rejects separators), so no finished file can ever be in here, and
+  /// cleanup never looks anywhere else.
+  static const _partialDir = '.moonfin-partial';
 
   /// Partial downloads this run of the app is still writing.
   static final _activeDownloads = <String>{};
 
   static final _random = Random.secure();
 
-  /// Downloads [target] into a partial file of its own in the same folder and
-  /// moves it into place only once [download] completes. A download that is
-  /// cut short, by a dropped connection or the app being closed, leaves
-  /// [target] missing, so the next start fetches it again instead of loading
-  /// part of a game. Because every call writes its own file, a second start
-  /// while an earlier download is still running can never move the other's
-  /// unfinished bytes into place.
+  /// Downloads [target] into a partial file of its own and moves it into
+  /// place only once [download] completes. A download that is cut short, by
+  /// a dropped connection or the app being closed, leaves [target] missing,
+  /// so the next start fetches it again instead of loading part of a game.
+  /// Because every call writes its own file, a second start while an earlier
+  /// download is still running can never move the other's unfinished bytes
+  /// into place. The partial file's name is short and fixed-length, so long
+  /// game names never hit the file-name limit.
   static Future<void> downloadInto(
     File target,
     Future<void> Function(String path) download,
   ) async {
     final folder = target.parent;
     await _clearLeftoverDownloads(folder);
-    final name = '$_partialPrefix${_randomToken()}';
-    final partial = File(p.join(folder.path, name));
-    _activeDownloads.add(name);
+    final staging = Directory(p.join(folder.path, _partialDir));
+    await staging.create(recursive: true);
+    final partial = File(p.join(staging.path, _randomToken()));
+    _activeDownloads.add(partial.path);
     try {
       await download(partial.path);
       await partial.rename(target.path);
     } finally {
-      _activeDownloads.remove(name);
+      _activeDownloads.remove(partial.path);
       try {
         if (await partial.exists()) await partial.delete();
       } on FileSystemException {
@@ -58,15 +62,6 @@ class GameStorage {
       }
     }
   }
-
-  /// Only the exact names [downloadInto] makes, so a real game or BIOS file
-  /// that happens to start with the prefix is kept and counted.
-  static final _partialName = RegExp(
-    '^${RegExp.escape(_partialPrefix)}[0-9a-f]{16}\$',
-  );
-
-  static bool _isPartial(String path) =>
-      _partialName.hasMatch(p.basename(path));
 
   static String _randomToken() => List.generate(
     8,
@@ -76,11 +71,11 @@ class GameStorage {
   /// Deletes partial downloads in [folder] that no running download owns,
   /// left behind when an earlier run of the app was closed mid-download.
   static Future<void> _clearLeftoverDownloads(Directory folder) async {
-    if (!await folder.exists()) return;
+    final staging = Directory(p.join(folder.path, _partialDir));
+    if (!await staging.exists()) return;
     try {
-      await for (final entry in folder.list(followLinks: false)) {
-        if (entry is! File || !_isPartial(entry.path)) continue;
-        if (_activeDownloads.contains(p.basename(entry.path))) continue;
+      await for (final entry in staging.list(followLinks: false)) {
+        if (entry is! File || _activeDownloads.contains(entry.path)) continue;
         try {
           await entry.delete();
         } on FileSystemException {
@@ -222,7 +217,11 @@ class GameStorage {
     var hasGameFiles = false;
     try {
       await for (final entry in dir.list(recursive: true, followLinks: false)) {
-        if (entry is! File || _isPartial(entry.path)) continue;
+        if (entry is! File) continue;
+        if (p.split(p.relative(entry.path, from: dir.path)).first ==
+            _partialDir) {
+          continue;
+        }
         total += await entry.length();
         if (p.basename(entry.path) != _metaFile) hasGameFiles = true;
       }

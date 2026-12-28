@@ -66,8 +66,12 @@ void main() {
       }
     }
 
-    Future<List<String>> namesIn(Directory dir) =>
-        dir.list().map((e) => p.basename(e.path)).toList();
+    // Every file under [dir], as paths relative to it.
+    Future<List<String>> filesIn(Directory dir) => dir
+        .list(recursive: true)
+        .where((e) => e is File)
+        .map((e) => p.relative(e.path, from: dir.path))
+        .toList();
 
     test('a download cut short leaves no file at the target and no '
         'partial file behind', () async {
@@ -85,9 +89,9 @@ void main() {
       );
 
       expect(written, isNot(target.path));
-      expect(p.dirname(written!), dir.path);
+      expect(p.dirname(written!), p.join(dir.path, '.moonfin-partial'));
       expect(await target.exists(), isFalse);
-      expect(await namesIn(dir), isEmpty);
+      expect(await filesIn(dir), isEmpty);
     });
 
     test('a second download started while the first is still running '
@@ -121,27 +125,29 @@ void main() {
       await second;
       expect(await target.readAsBytes(), full);
       expect(paths.toSet(), hasLength(2));
-      expect(await namesIn(dir), ['game.z64']);
+      expect(await filesIn(dir), ['game.z64']);
     });
 
-    test('a finished game whose name starts like a partial download is '
-        'kept and counted', () async {
+    test('finished files are kept and counted whatever they are called, '
+        'including names shaped like a partial download', () async {
       final dir = await GameStorage.romDir('lib1', 'game1');
-      final target = File(p.join(dir.path, '.moonfin-download-demo.sfc'));
+      const names = [
+        '.moonfin-download-0123456789abcdef',
+        '0123456789abcdef',
+        'game.sfc',
+      ];
+      for (final name in names) {
+        await GameStorage.downloadInto(
+          File(p.join(dir.path, name)),
+          (path) => File(path).writeAsBytes(full),
+        );
+      }
 
-      await GameStorage.downloadInto(
-        target,
-        (path) => File(path).writeAsBytes(full),
-      );
-      await GameStorage.downloadInto(
-        File(p.join(dir.path, 'other.sfc')),
-        (path) => File(path).writeAsBytes(full),
-      );
-
-      expect(await target.readAsBytes(), full);
       final games = await GameStorage.list();
-      expect(await target.exists(), isTrue);
-      expect(games.single.bytes, full.length * 2);
+      for (final name in names) {
+        expect(await File(p.join(dir.path, name)).readAsBytes(), full);
+      }
+      expect(games.single.bytes, full.length * names.length);
     });
 
     test('a very long file name still downloads', () async {
@@ -161,9 +167,9 @@ void main() {
         'listed as a game', () async {
       final dir = await GameStorage.romDir('lib1', 'game1');
       await GameStorage.writeMeta(dir, 'Resident Evil 2', 'N64');
-      final leftover = File(
-        p.join(dir.path, '.moonfin-download-0123456789abcdef'),
-      );
+      final staging = Directory(p.join(dir.path, '.moonfin-partial'));
+      await staging.create();
+      final leftover = File(p.join(staging.path, '0123456789abcdef'));
       await leftover.writeAsBytes(full.sublist(0, 100));
 
       expect(await GameStorage.list(), isEmpty);
