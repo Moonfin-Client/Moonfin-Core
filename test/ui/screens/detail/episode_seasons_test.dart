@@ -415,9 +415,8 @@ void main() {
       expect(railIds(tester)[start(tester)], 'special');
     });
 
-    testWidgets('Nouveau goes down from its tab to the episode it opened on', (
-      tester,
-    ) async {
+    testWidgets('Nouveau goes down from its tab to the episode it opened on, '
+        'or the first in view once scrolled', (tester) async {
       PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
       addTearDown(
         () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
@@ -441,6 +440,24 @@ void main() {
       expect(row.focusedItemContext, isNotNull);
       expect(railIds(tester)[row.focusedIndex], 'one-1');
       expect(tab(tester), 1);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      HubFocusMemory.clearAll();
+      await pumpAt(tester, nouveau(key: section));
+      section.currentState!.focusTop();
+      await tester.pumpAndSettle();
+      final rail = find.byType(LockedFocusRow<AggregatedItem>);
+      tester
+          .widget<LockedFocusRow<AggregatedItem>>(rail)
+          .controller!
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(
+        tester.state<LockedFocusRowState<AggregatedItem>>(rail).focusedIndex,
+        0,
+      );
     });
 
     testWidgets('Nouveau moves past a next up that was just watched', (
