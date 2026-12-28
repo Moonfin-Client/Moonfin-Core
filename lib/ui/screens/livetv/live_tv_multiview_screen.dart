@@ -85,6 +85,10 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   /// viewer here. The streams are still released after that.
   static const _exitTimeout = Duration(seconds: 4);
 
+  /// The same for a channel that opens next. It's worth a longer wait, but a
+  /// tile's request to a server that doesn't answer can take minutes.
+  static const _handOverTimeout = Duration(seconds: 20);
+
   final _screensaver = GetIt.instance<ScreensaverController>();
   late final LiveTvMultiviewController _controller =
       widget.controller ?? _createController();
@@ -235,7 +239,10 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
     setState(() => _leaving = true);
     if (channel != null) {
       try {
-        await Future.any([_controller.closeAndSettle(), _gaveUpChannel.future]);
+        await Future.any([
+          _controller.closeAndSettle(),
+          _gaveUpChannel.future,
+        ]).timeout(_handOverTimeout);
       } catch (_) {}
       if (_gaveUpChannel.isCompleted) channel = null;
     }
@@ -244,7 +251,16 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
         await _controller.closeAll().timeout(_exitTimeout);
       } catch (_) {}
     }
-    if (mounted) Navigator.of(context).pop(channel);
+    if (!mounted) return;
+    // A dialog can have opened during the wait.
+    final navigator = Navigator.of(context)
+      ..popUntil((route) => route is PageRoute);
+    if (_isOnTop) {
+      navigator.pop(channel);
+    } else {
+      // Another page did, so Back has to work once the viewer returns.
+      setState(() => _leaving = false);
+    }
   }
 
   bool get _isOnTop => mounted && ModalRoute.of(context)?.isCurrent == true;

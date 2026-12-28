@@ -87,6 +87,10 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
   /// can tell that it's no longer wanted.
   int _request = 0;
 
+  /// The certificate setup of the latest open. The next one waits for it, so
+  /// it can't put an earlier host's certificate back.
+  Future<void> _certificate = Future<void>.value();
+
   /// The positions that show the picture moved. Opening a stream reports zero
   /// before there is one, and mpv takes its position from the video for as
   /// long as there is any, so one that stands still means a frozen picture.
@@ -113,6 +117,10 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
     await _set('demuxer-max-bytes', _demuxerBytes);
     await _set('demuxer-max-back-bytes', _demuxerBackBytes);
     await _set('sid', 'no');
+    await _set(
+      'volume-max',
+      MediaKitPlayerBackend.maxVolume.toStringAsFixed(0),
+    );
     if (PlatformDetection.isAndroid && PlatformDetection.isTV) {
       await _set('ao', 'audiotrack');
     }
@@ -133,7 +141,13 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
   Future<void> open(StreamResolutionResult resolution) async {
     final request = ++_request;
     await _ready;
-    await applyMpvClientCertificate(_player, resolution.streamUrl);
+    final earlier = _certificate;
+    final certificate = earlier.then((_) async {
+      if (request != _request) return;
+      await applyMpvClientCertificate(_player, resolution.streamUrl);
+    });
+    _certificate = certificate.catchError((_) {});
+    await certificate;
     if (request != _request) return;
     _open = true;
     final headers = resolution.requestHeaders;

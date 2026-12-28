@@ -61,8 +61,11 @@ class MultiviewStreams {
         // the normal player.
         final source = directPlay ? _sourceBitrate(item) : 0;
         // A full multiview has to fit through the connection, and a stream
-        // keeps its bitrate when more tiles join it.
-        final share = measured ~/ LiveTvMultiviewController.maxTiles;
+        // keeps its bitrate when more tiles join it. A channel of unknown
+        // bitrate would lose direct play to that, so it gets the whole one.
+        final share = directPlay && source == 0
+            ? measured
+            : measured ~/ LiveTvMultiviewController.maxTiles;
         bitrate = max(share, source);
         profile['MaxStreamingBitrate'] = bitrate;
       }
@@ -151,6 +154,17 @@ class MultiviewTuners {
           if (!spare) _held--;
         })
         .timeout(_releaseTimeout, onTimeout: settle);
+    _crowdedReleases.remove(done.future);
+    done.complete();
+  }
+
+  /// Has the tiles wait for a [release] of a stream that isn't multiview's.
+  Future<void> waitFor(Future<void> release) async {
+    final done = Completer<void>();
+    _crowdedReleases.add(done.future);
+    try {
+      await release.timeout(_releaseTimeout);
+    } catch (_) {}
     _crowdedReleases.remove(done.future);
     done.complete();
   }
@@ -319,6 +333,10 @@ class MultiviewTile extends ChangeNotifier {
 
   static const _firstFrameTimeout = Duration(seconds: 30);
   static const _playerStopTimeout = Duration(seconds: 3);
+
+  /// A closed tile opens nothing after it, and an app on its way out has to
+  /// send every stop within two seconds.
+  static const _closedPlayerStopTimeout = Duration(milliseconds: 500);
   static const _tickInterval = Duration(seconds: 5);
 
   /// Ticks without the picture moving before the stream counts as dead.
@@ -544,7 +562,9 @@ class MultiviewTile extends ChangeNotifier {
     _session = null;
     final position = player.position;
     try {
-      await player.stop().timeout(_playerStopTimeout);
+      await player.stop().timeout(
+        _closed ? _closedPlayerStopTimeout : _playerStopTimeout,
+      );
     } catch (_) {}
     await session.release(position);
   }
@@ -640,6 +660,7 @@ class LiveTvMultiviewController extends ChangeNotifier implements AudioOwnable {
     if (selected == null || identical(selected, tile)) return;
     // One already under way may have reached the server first.
     await selected._session?._progress;
+    if (!identical(selected, _selected)) return;
     await selected._session?.reportProgress(selected.player.position);
   }
 
