@@ -363,12 +363,13 @@ void main() {
           GoRoute(path: path, builder: (_, _) => Text('page $path')),
         GoRoute(
           path: Destinations.liveTvPlayer,
-          builder: (_, _) => const LiveTvPlayerScreen(
-            channels: [
+          builder: (_, _) => LiveTvPlayerScreen(
+            channels: const [
               GuideChannel(id: 'ard', name: 'Das Erste', rawData: {}),
               GuideChannel(id: 'zdf', name: 'ZDF', rawData: {}),
             ],
             startIndex: 0,
+            createMultiview: () => MultiviewHarness().controller,
           ),
         ),
       ],
@@ -418,69 +419,84 @@ void main() {
     expect(manager.playedChannelIds, ['ard']);
   });
 
-  testWidgets('a dialog opened during the handoff to multiview does not keep '
-      'the player from taking a channel back', (tester) async {
+  for (final stop in [false, true]) {
+    testWidgets('a page opened during the handoff to multiview holds it up, '
+        'and then ${stop ? 'Stop still leaves' : 'multiview opens'}', (
+      tester,
+    ) async {
+      PlatformDetection.setTvMode(false);
+      final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide);
+      final report = manager.stopReport = Completer<void>();
+      await tester.tap(find.byTooltip(l10n.multiview));
+      await tester.pump();
+      if (stop) await pressUnmapped(tester, LogicalKeyboardKey.mediaStop);
+      final navigator = Navigator.of(
+        tester.element(find.byType(LiveTvPlayerScreen)),
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const Text('watch party')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      report.complete();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('watch party'), findsOneWidget);
+      expect(
+        find.byType(LiveTvMultiviewScreen, skipOffstage: false),
+        findsNothing,
+      );
+
+      navigator.pop();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      if (stop) {
+        expect(topLocation(router), Destinations.liveTvGuide);
+        expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+        return;
+      }
+      expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
+      // Close the list that asks for a second channel, then go back.
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byTooltip(l10n.fullscreen));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+      expect(manager.playedChannelIds, ['ard', 'ard']);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+  }
+
+  testWidgets('a dialog opened during the handoff to multiview holds it up '
+      'until it closes', (tester) async {
     PlatformDetection.setTvMode(false);
     await pumpPlayer(tester);
     final report = manager.stopReport = Completer<void>();
     await tester.tap(find.byTooltip(l10n.multiview));
     await tester.pump();
+    final player = tester.element(find.byType(LiveTvPlayerScreen));
     unawaited(
       showDialog<void>(
-        context: tester.element(find.byType(LiveTvPlayerScreen)),
+        context: player,
         builder: (_) => const Text('shortcuts'),
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('shortcuts'), findsOneWidget);
     report.complete();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('shortcuts'), findsOneWidget);
+    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+
+    Navigator.of(player).pop();
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
-
-    // Close the list that asks for a second channel, then go back.
-    await tester.binding.handlePopRoute();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.byTooltip(l10n.fullscreen));
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
-    expect(find.text('shortcuts'), findsNothing);
-    expect(manager.playedChannelIds, ['ard', 'ard']);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 10));
-  });
-
-  testWidgets('a page opened during the handoff to multiview stays on top, '
-      'and the player offers the channel again', (tester) async {
-    PlatformDetection.setTvMode(false);
-    await pumpPlayer(tester);
-    final report = manager.stopReport = Completer<void>();
-    await tester.tap(find.byTooltip(l10n.multiview));
-    await tester.pump();
-    final navigator = Navigator.of(
-      tester.element(find.byType(LiveTvPlayerScreen)),
-    );
-    unawaited(
-      navigator.push(
-        MaterialPageRoute<void>(builder: (_) => const Text('watch party')),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    report.complete();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('watch party'), findsOneWidget);
-    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
-
-    navigator.pop();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text(l10n.retry));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(manager.playedChannelIds, ['ard', 'ard']);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });

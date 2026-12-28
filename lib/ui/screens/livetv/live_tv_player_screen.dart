@@ -116,6 +116,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
 
   /// Stop was pressed while the channel was being handed to multiview.
   bool _exitAsked = false;
+
+  /// Completes when a route may have opened or closed above this one.
+  var _routeChanged = Completer<void>();
   bool _isSwitching = false;
   bool _isGuidePickerOpen = false;
   final _guideBackController = LiveTvGuideBackController();
@@ -337,7 +340,15 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeChanged.complete();
+    _routeChanged = Completer<void>();
+  }
+
+  @override
   void dispose() {
+    _routeChanged.complete();
     userDataSync.removeListener(_onChannelUserDataChanged);
     _screensaverPlayingSub?.cancel();
     _screensaverController.setPlaybackActive(false);
@@ -1927,6 +1938,14 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
 
   bool get _canMultiview => supportsLiveTvMultiview(_client.serverType);
 
+  /// A dialog, or the player a watch party opens, can cover this screen at any
+  /// moment. What pushes or pops a page has to wait until it is gone.
+  Future<void> _untilOnTop() async {
+    while (mounted && ModalRoute.of(context)?.isCurrent != true) {
+      await _routeChanged.future;
+    }
+  }
+
   /// Hands the channel to multiview, which opens on top of this screen, and
   /// takes back the one the viewer picks there. Leaving multiview leaves Live
   /// TV too.
@@ -1947,16 +1966,8 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       unawaited(MultiviewTuners.shared.waitFor(_manager.lastStopReport));
     }
     if (!mounted) return;
-    // A dialog opened during the wait would end up under multiview and keep
-    // this screen from taking the channel back.
-    Navigator.of(context).popUntil((route) => route is PageRoute);
-    // A watch party can open its own player during the wait. This one then
-    // offers the channel again once the viewer is back.
-    if (ModalRoute.of(context)?.isCurrent != true) {
-      _isStopping = false;
-      _showChannelFailedCard(_currentChannel.name);
-      return;
-    }
+    await _untilOnTop();
+    if (!mounted) return;
     if (_exitAsked) {
       await _releasePlayerDisplayMode();
       if (mounted) Navigator.of(context).pop();
