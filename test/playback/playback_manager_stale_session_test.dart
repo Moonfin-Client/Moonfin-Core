@@ -177,6 +177,7 @@ class _TestResolver extends MediaStreamResolver {
       <Map<String, dynamic>?>[];
   StreamPlayMethod playMethod = StreamPlayMethod.directStream;
   bool isLocalMedia = false;
+  String? deliveredVideoCodec;
   List<Map<String, dynamic>> mediaStreams = const [];
 
   @override
@@ -206,8 +207,14 @@ class _TestResolver extends MediaStreamResolver {
     requestedDeviceProfiles.add(deviceProfile);
     final type = (mediaItem as Map<String, dynamic>)['Type'];
     final isLive = type == 'TvChannel' || type == 'LiveTvChannel';
+    final baseUrl = 'https://example.test/session-$calls';
+    final streamUrl = deliveredVideoCodec == null
+        ? baseUrl
+        : Uri.parse(baseUrl)
+            .replace(queryParameters: {'VideoCodec': deliveredVideoCodec})
+            .toString();
     return StreamResolutionResult(
-      streamUrl: 'https://example.test/session-$calls',
+      streamUrl: streamUrl,
       mediaSourceId: 'source-$calls',
       liveStreamId: isLive ? 'live-$calls' : null,
       playSessionId: 'session-$calls',
@@ -1995,6 +2002,194 @@ void main() {
       expect(resolver.calls, 1);
       expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
     } finally {
+      manager.dispose();
+    }
+  });
+
+  test('an HEVC source transcoded to H.264 is not retried when H.264 fails',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'h264'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'hevc-source-h264-output', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'h264-delivered',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('an H.264 source transcoded to HEVC retries without HEVC', () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'hevc'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'h264', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'h264-source-hevc-output', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'hevc-delivered',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect((retryTranscoding.single as Map)['VideoCodec'], 'h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('a transcoded copy fallback vetoes the source codec', () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'copy'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'copied-hevc', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'copied-hevc-failure',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect((retryTranscoding.single as Map)['VideoCodec'], 'h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('unsupported video on an existing transcode records the veto', () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'unsupported-hevc-transcode', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'unsupported_video',
+        'message': 'No renderer took the video track',
+      });
+      await pumpEventQueue(times: 10);
+
+      // Already transcoding: stop rather than retry automatically.
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+      expect(manager.bringupState.error, unsupportedVideoError);
+
+      // But the codec stays vetoed for a later playback of the same item.
+      await manager.startQueuedPlayback();
+      expect(resolver.calls, 2);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect((retryTranscoding.single as Map)['VideoCodec'], 'h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('a duplicate typed decoder failure does not stop its recovery',
+      () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver();
+    final manager = _manager(backend, resolver, _TestService());
+    final resolveGate = Completer<void>();
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'duplicate-decoder-failure', 'Type': 'Movie'},
+      ]);
+      resolver.resolveGate = resolveGate;
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'duplicate-pair',
+      });
+      await pumpEventQueue(times: 4);
+      expect(resolver.calls, 2);
+
+      // The old player repeats the same failure while its replacement is
+      // still resolving.
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'duplicate-pair',
+      });
+      await pumpEventQueue(times: 4);
+      resolveGate.complete();
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+      expect(backend.playing, isTrue);
+
+      // A redelivery after recovery finished is stale too.
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'duplicate-pair',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+      expect(backend.playing, isTrue);
+    } finally {
+      if (!resolveGate.isCompleted) resolveGate.complete();
       manager.dispose();
     }
   });

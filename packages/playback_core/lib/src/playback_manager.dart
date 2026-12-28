@@ -331,6 +331,9 @@ class PlaybackManager implements AudioOwnable {
   // decoder failure that requested recovery. This survives _playCurrentItem's
   // reset of the ordinary recovery latch without swallowing later errors.
   String? _suppressedDecoderFailureEventId;
+  // The last typed decoder failure already acted on. A backend that
+  // redelivers it after recovery must not stop the replacement session.
+  String? _handledDecoderFailureEventId;
   dynamic _videoDecoderRecoveryAttemptedQueueItem;
   // True only while a re-resolve stops the old player, before the
   // replacement starts, so the old player's typed failures stay dropped.
@@ -706,6 +709,7 @@ class PlaybackManager implements AudioOwnable {
 
   void _beginNewPlaybackSource(String reason) {
     _abandonLiveRecovery(reason);
+    _handledDecoderFailureEventId = null;
     _videoDecoderRecoveryAttemptedQueueItem = null;
     _vetoedVideoCodecs.clear();
     // A pause belongs to the item it was made on.
@@ -1404,6 +1408,7 @@ class PlaybackManager implements AudioOwnable {
     _streamRecoveryInFlight = false;
     _suppressNextGenericBackendError = false;
     _suppressedDecoderFailureEventId = null;
+    _handledDecoderFailureEventId = null;
     _endLiveStallWatch();
     _disposeStreamSubs();
     _backend = backend;
@@ -2310,18 +2315,18 @@ class PlaybackManager implements AudioOwnable {
     return added;
   }
 
-  /// Records [resolution]'s video codec as one this device can't decode, so
-  /// the recovery and every later resolve of the item get it re-encoded.
-  /// Returns whether that added a codec the profile can now leave out.
+  /// Records the video codec the decoder just failed on as one this device
+  /// can't decode, so the recovery and every later resolve of the item get it
+  /// re-encoded. Returns whether that added a codec the profile can now leave
+  /// out.
   ///
   /// Not limited to replan-capable resolvers: Jellyfin and Emby recover by
   /// resolving afresh, and the rebuilt profile strips the vetoed codecs there
   /// too (see [stripVetoedVideoCodecs]). H.264 stays, since it's what the
   /// server transcodes to.
-  bool _vetoSourceVideoCodec(StreamResolutionResult resolution) {
+  bool _vetoFailedVideoCodec(StreamResolutionResult resolution) {
     if (resolution.isLocalMedia || _isOfflinePlayback) return false;
-    final codec =
-        _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
+    final codec = _failedVideoCodec(resolution);
     if (codec == null || codec == 'h264') return false;
     // The profile names HEVC under both of its labels.
     const hevc = {'hevc', 'h265'};
@@ -2329,6 +2334,23 @@ class PlaybackManager implements AudioOwnable {
     final before = _vetoedVideoCodecs.length;
     _vetoedVideoCodecs.addAll(wanted);
     return _vetoedVideoCodecs.length > before;
+  }
+
+  /// The codec whose decoder failed. A transcode's delivered codec can differ
+  /// from the source (a HEVC file encoded to H.264, or the reverse), so prefer
+  /// the target named in the stream URL and fall back to the source metadata
+  /// only when the URL does not state a concrete codec.
+  static String? _failedVideoCodec(StreamResolutionResult resolution) {
+    if (resolution.playMethod == StreamPlayMethod.transcode) {
+      final delivered = resolution.deliveredFormat?.videoCodec?.toLowerCase();
+      if (delivered != null &&
+          delivered.isNotEmpty &&
+          delivered != 'copy' &&
+          !delivered.contains(',')) {
+        return delivered;
+      }
+    }
+    return _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
   }
 
   /// The resolver as a [StreamCredentialRefresher] for [current]'s stream,
@@ -2964,8 +2986,23 @@ class PlaybackManager implements AudioOwnable {
       // The ordinary recovery latch is reset during _playCurrentItem, so keep
       // the paired event ID separately. A backend that emits only the typed
       // event needs no generic-error suppression.
-      _suppressedDecoderFailureEventId =
+      final decoderFailureEventId =
           event['decoderFailureEventId']?.toString();
+      _suppressedDecoderFailureEventId = decoderFailureEventId;
+      // A recovery tears the old player down while resolving its replacement.
+      // Decoder failures still arriving in that window belong to the player
+      // being replaced, not the new session, and stopping for one would kill
+      // the recovery that is already under way.
+      if (_streamRecoveryInFlight) return;
+      // A redelivered typed event for a failure already handled must not stop
+      // the replacement session it triggered.
+      if (decoderFailureEventId != null &&
+          decoderFailureEventId == _handledDecoderFailureEventId) {
+        return;
+      }
+      if (decoderFailureEventId != null) {
+        _handledDecoderFailureEventId = decoderFailureEventId;
+      }
       if (_currentItemIsLive) {
         _abandonLiveRecovery('typed video decoder failure is terminal');
       }
@@ -2984,7 +3021,7 @@ class PlaybackManager implements AudioOwnable {
       // transcode still stops at once.
       var vetoChanged = false;
       if (canRecover) {
-        vetoChanged = _vetoSourceVideoCodec(resolutionNow);
+        vetoChanged = _vetoFailedVideoCodec(resolutionNow);
       }
       final isDirectRoute = resolutionNow != null &&
           (resolutionNow.playMethod == StreamPlayMethod.directPlay ||
@@ -3042,6 +3079,14 @@ class PlaybackManager implements AudioOwnable {
     // and recover when we can actually re-resolve, otherwise let the failure
     // surface.
     if (kind == 'unsupported_container' || kind == 'unsupported_video') {
+      // No renderer took the video track, so this codec joins the ones the
+      // server must not copy into, or encode as, the next transcode. Record
+      // it even when the guard below stops playback: an existing transcode
+      // can be carrying the codec, and a later start of the item must not
+      // choose it again.
+      if (kind == 'unsupported_video' && resolution != null) {
+        _vetoFailedVideoCodec(resolution);
+      }
       if (!canReResolve()) {
         if (kind == 'unsupported_video' && !_streamRecoveryInFlight) {
           await _stopForUnsupportedVideo();
@@ -3049,11 +3094,6 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
       _suppressNextGenericBackendError = true;
-      // No renderer took the video track, so this codec joins the ones the
-      // server must not copy into, or encode as, the next transcode.
-      if (kind == 'unsupported_video' && resolution != null) {
-        _vetoSourceVideoCodec(resolution);
-      }
       await recoverViaTranscode();
       return;
     }
