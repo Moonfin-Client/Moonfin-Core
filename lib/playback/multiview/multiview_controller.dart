@@ -88,6 +88,10 @@ class MultiviewTuners {
   /// the others busy, can make the tuner device end another tile's stream.
   static const settleTime = Duration(seconds: 3);
 
+  /// How long a tile waits for the server to confirm a release. Past that the
+  /// stream still counts as held until the server answers.
+  static const _releaseTimeout = Duration(seconds: 15);
+
   /// One for the whole app, since a multiview opened right after another was
   /// closed needs the same tuners.
   static final shared = MultiviewTuners();
@@ -124,19 +128,28 @@ class MultiviewTuners {
     }
   }
 
-  Future<void> _release(Future<void> Function() giveBack) async {
+  /// A [spare] is a second stream of a tile that goes on playing, so the tile
+  /// keeps counting as one.
+  Future<void> _release(
+    Future<void> Function() giveBack, {
+    bool spare = false,
+  }) async {
     final crowded = _isCrowded;
     final done = Completer<void>();
     if (crowded) _crowdedReleases.add(done.future);
-    try {
-      await giveBack();
-    } finally {
+    void settle() {
       // Others may have taken the last tuners in the meantime.
       if (crowded || _isCrowded) _sinceRelease = clock.stopwatch()..start();
-      _held--;
-      _crowdedReleases.remove(done.future);
-      done.complete();
     }
+
+    await giveBack()
+        .whenComplete(() {
+          settle();
+          if (!spare) _held--;
+        })
+        .timeout(_releaseTimeout, onTimeout: settle);
+    _crowdedReleases.remove(done.future);
+    done.complete();
   }
 
   /// Waits for the releases under way, or else for the time left after the
@@ -156,7 +169,13 @@ class MultiviewTuners {
 /// One stream opened on the server, from the resolve that opened it to the
 /// single release that gives it back.
 class _ServerSession {
-  _ServerSession(this._tuners, this._service, this._item, this.resolution);
+  _ServerSession(
+    this._tuners,
+    this._service,
+    this._item,
+    this.resolution, {
+    required this._log,
+  });
 
   static const _reportTimeout = Duration(seconds: 5);
 
@@ -164,49 +183,60 @@ class _ServerSession {
   final PlayerService _service;
   final AggregatedItem _item;
   final StreamResolutionResult resolution;
+  final void Function(String message)? _log;
 
   Future<void>? _start;
   Future<void>? _progress;
   Future<void>? _release;
+  Duration? _stoppedAt;
 
   bool get started => _start != null;
 
   void start() => _start ??= _reportStart();
 
   Future<void> _reportStart() async {
-    try {
-      await _service.onPlaybackStart(
-        _item,
-        resolution,
-        positionTicks: 0,
-        subtitleStreamIndex: -1,
-      );
-    } catch (_) {}
+    await _quietly(
+      _reported(
+        _service.onPlaybackStart(
+          _item,
+          resolution,
+          positionTicks: 0,
+          subtitleStreamIndex: -1,
+        ),
+      ),
+    );
     // The player reads the channel's own URL, so the server's copy would only
     // keep a second tuner or connection busy.
-    if (_isDirect) await _tuners._release(_closeLiveStream);
+    if (_isDirect) await _tuners._release(_closeLiveStream, spare: true);
   }
+
+  /// A report that lands after the stop would list the stream as playing
+  /// again, so it's followed by another stop.
+  Future<void> _reported(Future<void> report) =>
+      report.catchError((_) {}).whenComplete(() {
+        if (_stoppedAt case final position?) {
+          unawaited(_reportStop(position, releaseLiveStream: false));
+        }
+      });
 
   bool get _isDirect => resolution.playMethod == StreamPlayMethod.directPlay;
 
   void reportProgress(Duration position) {
     if (!started || _progress != null || _release != null) return;
-    _progress = _service
-        .onPlaybackProgress(
-          _item,
-          resolution,
-          position,
-          subtitleStreamIndex: -1,
-        )
-        .catchError((_) {})
-        .whenComplete(() => _progress = null);
+    _progress = _reported(
+      _service.onPlaybackProgress(
+        _item,
+        resolution,
+        position,
+        subtitleStreamIndex: -1,
+      ),
+    ).whenComplete(() => _progress = null);
   }
 
-  /// Safe to call again: only the first call reaches the server.
-  Future<void> release(Duration position) => _release ??= _isDirect && started
-      // The server's copy went back at the start.
-      ? _doRelease(position)
-      : _tuners._release(() => _doRelease(position));
+  /// Safe to call again: only the first call reaches the server. The player
+  /// has to be stopped, as one playing directly holds a tuner of its own.
+  Future<void> release(Duration position) =>
+      _release ??= _tuners._release(() => _doRelease(position));
 
   Future<void> _doRelease(Duration position) async {
     if (!started) {
@@ -216,26 +246,42 @@ class _ServerSession {
       await _closeLiveStream();
       return;
     }
-    // A report that lands after the stop would list the stream as playing
-    // again with nothing left to stop it.
-    await _quietly(_start!);
-    if (_progress case final progress?) await _quietly(progress);
-    await _quietly(
-      _service.onPlaybackStop(
+    await Future.wait([
+      _start!,
+      if (_progress case final progress?) _quietly(progress),
+    ]);
+    final stoppedAt = position.isNegative ? Duration.zero : position;
+    _stoppedAt = stoppedAt;
+    await _reportStop(stoppedAt, releaseLiveStream: !_isDirect);
+    if (!_isDirect) await _quietly(_service.stopTranscoding(resolution));
+  }
+
+  /// Not repeated when it fails. The server may have acted on it all the same,
+  /// and releasing a stream twice can cut off another viewer of the channel.
+  Future<void> _reportStop(
+    Duration position, {
+    required bool releaseLiveStream,
+  }) async {
+    try {
+      await _service.onPlaybackStop(
         _item,
         resolution,
-        position.isNegative ? Duration.zero : position,
-        releaseLiveStream: !_isDirect,
-      ),
-    );
-    if (!_isDirect) await _quietly(_service.stopTranscoding(resolution));
+        position,
+        releaseLiveStream: releaseLiveStream,
+      );
+    } catch (error) {
+      _log?.call(
+        'Multiview: stopping channel ${_item.id} failed: ${error.runtimeType}',
+      );
+    }
   }
 
   Future<void> _closeLiveStream() async {
     final id = resolution.liveStreamId;
-    if (id != null && id.isNotEmpty) {
-      await _quietly(_service.closeLiveStream(id));
-    }
+    if (id == null || id.isEmpty) return;
+    try {
+      await _service.closeLiveStream(id);
+    } catch (_) {}
   }
 
   static Future<void> _quietly(Future<void> work) async {
@@ -345,6 +391,7 @@ class MultiviewTile extends ChangeNotifier {
         _owner._streams.service,
         item,
         resolution,
+        log: _owner._log,
       );
       if (!overtaken()) await player.open(resolution);
     } catch (error) {
