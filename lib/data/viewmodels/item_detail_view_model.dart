@@ -19,6 +19,7 @@ import '../models/lyrics.dart';
 import '../models/tmdb_item_ref.dart';
 import '../offline/connectivity_aware_media_server_client.dart';
 import '../services/blocked_content_gate.dart';
+import '../services/item_handoff.dart';
 import '../services/media_server_client_factory.dart';
 import '../services/row_data_source.dart';
 import '../services/series_track_sync.dart';
@@ -1484,7 +1485,14 @@ class ItemDetailViewModel extends ChangeNotifier {
         // Starts the series lookup an unrated episode needs alongside the item
         // rather than after it. The check below then answers from its cache.
         if (card != null && gate != null) unawaited(gate.isBlocked(card));
-        final data = await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
+        final handedOver = mediaSourceId == null
+            ? itemHandoff.take(
+                serverId: _serverId ?? _client.baseUrl,
+                itemId: itemId,
+              )
+            : null;
+        final data = handedOver ??
+            await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
         await _loadProgressVersion(data);
         final candidate = _withVersionProgress(
           AggregatedItem(
@@ -1707,6 +1715,13 @@ class ItemDetailViewModel extends ChangeNotifier {
       return load;
     }
 
+    // The extras only decide the Trailer button, so they hold the row only
+    // when the item's own counts leave that open.
+    Future<void> loadFeatures() {
+      final load = _loadFeatures();
+      return _trailerKnownWithoutFeatures ? load : forActions(load);
+    }
+
     unawaited(forActions(_loadProbedMediaSources()));
     // Deliberately outside the Future.wait below, so a slow Seerr server never
     // holds up library content that is already here.
@@ -1724,7 +1739,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       futures.add(forActions(_loadSeasons()));
       futures.add(forActions(_loadNextUp()));
       futures.add(_loadSimilar());
-      futures.add(forActions(_loadFeatures()));
+      futures.add(loadFeatures());
       unawaited(forActions(_loadUpcomingEpisode()));
     } else if (type == 'Season') {
       unawaited(_syncSeriesTrackChoices());
@@ -1732,14 +1747,14 @@ class ItemDetailViewModel extends ChangeNotifier {
       futures.add(forActions(_loadEpisodes()));
       futures.add(_loadSeasonCast());
       futures.add(_loadSimilar());
-      futures.add(forActions(_loadFeatures()));
+      futures.add(loadFeatures());
     } else if (type == 'Episode') {
       unawaited(_syncSeriesTrackChoices());
       futures.add(forActions(_loadRatings()));
       futures.add(_loadEpisodes());
       futures.add(_loadParentCast());
       futures.add(_loadSimilar());
-      futures.add(forActions(_loadFeatures()));
+      futures.add(loadFeatures());
     } else if (type == 'MusicArtist') {
       futures.add(forActions(_loadAlbums()));
       futures.add(forActions(_loadTracks(artistId: itemId)));
@@ -1763,7 +1778,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         type == 'Video') {
       futures.add(forActions(_loadRatings()));
       futures.add(_loadSimilar());
-      futures.add(forActions(_loadFeatures()));
+      futures.add(loadFeatures());
       if (type == 'Movie') unawaited(_loadReviews());
     } else {
       futures.add(forActions(_loadRatings()));
@@ -1771,6 +1786,14 @@ class ItemDetailViewModel extends ChangeNotifier {
     }
     unawaited(_settleActions(actionInputs));
     await Future.wait(futures);
+  }
+
+  bool get _trailerKnownWithoutFeatures {
+    final item = _item;
+    if (item == null) return false;
+    return item.specialFeatureCount == 0 ||
+        item.localTrailerCount > 0 ||
+        item.remoteTrailers.isNotEmpty;
   }
 
   Future<void> _settleActions(List<Future> inputs) async {
@@ -3195,6 +3218,12 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   Future<void> _loadFeatures() async {
     final parts = _loadAdditionalParts();
+    // Skips a round trip on most films, which have no extras to list.
+    if (_item?.specialFeatureCount == 0) {
+      _features = await parts;
+      notifyListeners();
+      return;
+    }
     try {
       final items = await _client.itemsApi.getSpecialFeatures(itemId);
       final mapped = _mapItems(items).where((item) => item.id != itemId).toList()

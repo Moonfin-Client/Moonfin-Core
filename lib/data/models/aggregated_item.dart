@@ -352,6 +352,11 @@ class AggregatedItem {
   /// server recognizes.
   int get localTrailerCount => _toInt(rawData['LocalTrailerCount']) ?? 0;
 
+  /// How many extras the server lists for this item, or null when it didn't
+  /// say. Trailers kept beside the media are counted in [localTrailerCount]
+  /// instead.
+  int? get specialFeatureCount => _toInt(rawData['SpecialFeatureCount']);
+
   /// How many files a video is split across, like DVD1 and DVD2.
   int get partCount => _toInt(rawData['PartCount']) ?? 1;
 

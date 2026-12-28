@@ -31,6 +31,7 @@ import '../../../data/repositories/user_views_repository.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
 import '../../widgets/modern_row.dart';
 import '../../../data/services/theme_music_service.dart';
+import '../../../data/services/item_handoff.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/row_data_source.dart';
@@ -4951,9 +4952,12 @@ class HomeRowListState extends State<HomeRowList>
     final client =
         factory.getClientIfExists(item.serverId) ?? factory.getActiveClient();
     try {
-      final raw = await client.itemsApi.getItem(
-        item.id,
-        fields: 'MediaSources,MediaStreams',
+      // Fetched whole, as the item page asks for it, so pressing OK can open
+      // the page from this copy.
+      final raw = await itemHandoff.fetch(
+        client,
+        serverId: item.serverId,
+        itemId: item.id,
       );
       final badges = technicalDetailsFor(
         AggregatedItem(id: item.id, serverId: item.serverId, rawData: raw),
