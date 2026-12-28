@@ -13,12 +13,18 @@ import '../support/multiview_fakes.dart';
 
 class _ThemeMusic implements AudioOwnable {
   final revoked = <RevokeReason>[];
+  void Function()? onRevoked;
 
   @override
   AudioProducer get audioProducerId => AudioProducer.themeMusic;
 
   @override
-  Future<void> onAudioRevoked(RevokeReason reason) async => revoked.add(reason);
+  Future<void> onAudioRevoked(RevokeReason reason) async {
+    // As long as a fade out takes.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    revoked.add(reason);
+    onRevoked?.call();
+  }
 }
 
 class _SlowOwner implements AudioOwnable {
@@ -118,12 +124,16 @@ void main() {
 
     test('is taken from theme music before the first channel opens', () {
       fakeAsync((async) {
-        final h = MultiviewHarness();
         final theme = _ThemeMusic();
-        h.arbiter.register(theme);
-        unawaited(h.arbiter.acquire(AudioProducer.multiview));
+        final arbiter = PlaybackArbiter()..register(theme);
+        unawaited(arbiter.acquire(AudioProducer.themeMusic));
         async.flushMicrotasks();
+        final h = MultiviewHarness(arbiter: arbiter);
+        theme.onRevoked = () => h.server.log.add('theme music off');
+        h.controller.add(channel('1'));
+        async.elapse(const Duration(seconds: 1));
         expect(theme.revoked, [RevokeReason.exclusive]);
+        expect(h.server.log.take(2), ['theme music off', 'open 1#1']);
         h.controller.dispose();
         async.elapse(const Duration(seconds: 1));
       });
@@ -318,6 +328,21 @@ void main() {
       count: 2,
       method: StreamPlayMethod.directPlay,
     );
+
+    multiview('a channel the server passes on keeps its live stream until the '
+        'tile closes', (async, h) {
+      h.server
+        ..method = StreamPlayMethod.directPlay
+        ..streamHost = 'http://server';
+      h.controller.add(channel('1'));
+      async.elapse(const Duration(seconds: 6));
+      expect(h.controller.tiles[0].status, MultiviewTileStatus.playing);
+      expect(h.server.busy, {'1#1'});
+      h.controller.change(h.controller.tiles[0], channel('2'));
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.releases, {'1#1': 1});
+      expect(h.server.busy, {'2#2'});
+    }, count: 0);
 
     multiview("the stop doesn't wait for the server's copy to close, but the "
         'release does', (async, h) {
@@ -660,6 +685,22 @@ void main() {
       expectOpensAfter(async, h, release + MultiviewTuners.settleTime, ['5']);
     }, count: 3);
 
+    multiview('a tile waits for a tune removed in flight once another took the '
+        'last tuner', (async, h) {
+      final hold = h.server.holds['3'] = Completer<void>();
+      h.controller.add(channel('3'));
+      async.elapse(const Duration(seconds: 1));
+      h.controller
+        ..remove(h.controller.tiles[2])
+        ..add(channel('5'))
+        ..add(channel('6'));
+      async.elapse(const Duration(seconds: 2));
+      expect(h.server.openedChannels, ['1', '2', '3', '5']);
+      hold.complete();
+      expectOpensAfter(async, h, MultiviewTuners.settleTime, ['6']);
+      expect(h.server.releases, {'3#3': 1});
+    }, count: 2);
+
     multiview('a tile removed during the wait is gone at once', (async, h) {
       final player = h.playerOf(1);
       h.controller.change(h.controller.tiles[1], channel('5'));
@@ -719,6 +760,23 @@ void main() {
         ..add(channel('5'));
       expectOpensAtOnce(async, h, '5');
     }, count: 3);
+
+    multiview('for a tile added or changed after one was removed before the '
+        'server answered it', (async, h) {
+      final hold = h.server.holds['2'] = Completer<void>();
+      h.controller.add(channel('2'));
+      async.elapse(const Duration(seconds: 1));
+      h.controller
+        ..remove(h.controller.tiles[1])
+        ..add(channel('5'));
+      expectOpensAtOnce(async, h, '5');
+      h.controller.change(h.controller.tiles[0], channel('6'));
+      expectOpensAtOnce(async, h, '6');
+      expect(h.server.busy, contains('2#2'));
+      hold.complete();
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.releases['2#2'], 1);
+    }, count: 1);
 
     multiview('for a new multiview', (async, h) {
       unawaited(h.controller.closeAll());

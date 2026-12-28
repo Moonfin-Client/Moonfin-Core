@@ -33,6 +33,10 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   StreamPlayMethod method = StreamPlayMethod.directStream;
   bool transcodes = true;
 
+  /// Where streams are read from: the channel's own address, unless a test has
+  /// the server pass them on.
+  String streamHost = 'http://channel';
+
   /// Holds a channel's tune until completed, for closing a tile meanwhile.
   final holds = <String, Completer<void>>{};
 
@@ -90,7 +94,7 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
     busy.add(id);
     await holds[channelId]?.future;
     return StreamResolutionResult(
-      streamUrl: 'http://server/$id',
+      streamUrl: '$streamHost/$id',
       mediaSourceId: channelId,
       liveStreamId: id,
       playSessionId: 'session-$id',
@@ -217,7 +221,7 @@ class MultiviewHarness {
       streams: MultiviewStreams(
         resolver: server,
         service: server,
-        serverId: 'server',
+        serverId: 'http://server',
         deviceProfile: ({required forceTranscode}) => {},
         directPlayEnabled: () => directPlay,
       ),

@@ -254,7 +254,21 @@ class _ServerSession {
         }
       });
 
-  bool get _isDirect => resolution.playMethod == StreamPlayMethod.directPlay;
+  /// Whether the player reads the channel's own URL. The server can also call
+  /// it direct play when it passes the channel on itself, and that needs its
+  /// live stream for as long as the tile plays.
+  bool get _isDirect =>
+      resolution.playMethod == StreamPlayMethod.directPlay &&
+      !_isOnServer(Uri.tryParse(resolution.streamUrl));
+
+  bool _isOnServer(Uri? url) {
+    final server = Uri.tryParse(_item.serverId);
+    return url != null &&
+        server != null &&
+        url.scheme == server.scheme &&
+        url.host == server.host &&
+        url.port == server.port;
+  }
 
   /// Completes once the server has the report, or the one still under way.
   Future<void> reportProgress(Duration position) async {
@@ -385,6 +399,10 @@ class MultiviewTile extends ChangeNotifier {
 
   _ServerSession? _session;
 
+  /// Set while the server is asked for a stream. A release then has to wait
+  /// for the answer, which can take minutes.
+  bool _resolving = false;
+
   /// The generation the player was last opened for.
   int? _openedFor;
   final _closing = Completer<void>();
@@ -437,7 +455,11 @@ class MultiviewTile extends ChangeNotifier {
       rawData: _channel.rawData,
     );
     try {
-      final resolution = await _resolve(item, overtaken);
+      _resolving = true;
+      final resolution = await _resolve(
+        item,
+        overtaken,
+      ).whenComplete(() => _resolving = false);
       if (resolution == null) return;
       // Held from here on even when overtaken, so that it gets released.
       _session = _ServerSession(
@@ -475,8 +497,16 @@ class MultiviewTile extends ChangeNotifier {
         forceTranscode: _forcedTranscode,
       );
       // Last thing before asking, so that no release can slip in between.
-      while (!overtaken() && tuners._isSettling) {
-        await tuners._settled(orUntil: _overtaken.future);
+      while (!overtaken()) {
+        if (tuners._isSettling) {
+          await tuners._settled(orUntil: _overtaken.future);
+        } else if (tuners._isCrowded &&
+            _owner._releasesBefore(this).isNotEmpty) {
+          // Another tile took the last tuner since this one began.
+          await Future.any([_owner._othersReleased(this), _overtaken.future]);
+        } else {
+          break;
+        }
         // The retry window is for the server's answer, not for this wait.
         watch.reset();
       }
@@ -774,17 +804,20 @@ class LiveTvMultiviewController extends ChangeNotifier implements AudioOwnable {
   });
 
   /// Waits until other tiles' streams on their way out are closed, so a new
-  /// one can have the tuner. Those of a multiview closed just before only
-  /// matter when it left no tuner free.
-  Future<void> _othersReleased(MultiviewTile tile) {
+  /// one can have the tuner. Those still behind a tune in flight, or of a
+  /// multiview closed just before, only matter when no tuner is free.
+  Future<void> _othersReleased(MultiviewTile tile) =>
+      Future.wait(_releasesBefore(tile));
+
+  List<Future<void>> _releasesBefore(MultiviewTile tile) {
     final crowded = _tuners._isCrowded;
-    return Future.wait([
+    return [
       for (final MapEntry(key: release, value: other)
           in _tuners._tracked.entries)
         if (!identical(other, tile) &&
-            (crowded || identical(other._owner, this)))
+            (crowded || (identical(other._owner, this) && !other._resolving)))
           release,
-    ]);
+    ];
   }
 
   Future<void> _trackRelease(MultiviewTile tile, Future<void> release) {
