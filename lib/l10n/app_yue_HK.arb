@@ -8,7 +8,7 @@
     "@signIn": {
         "description": "Sign in heading and button label"
     },
-    "connectingToServer": "Connecting to {serverName}",
+    "connectingToServer": "正在連線至 {serverName}",
     "@connectingToServer": {
         "description": "Subtitle showing which server the user is connecting to",
         "placeholders": {
@@ -45,7 +45,7 @@
     "@loginFailed": {
         "description": "Generic login failure message"
     },
-    "quickConnectUnavailable": "QuickConnect unavailable: {detail}",
+    "quickConnectUnavailable": "無法使用快速連接： {detail}",
     "@quickConnectUnavailable": {
         "description": "Quick Connect generic error message",
         "placeholders": {
@@ -54,7 +54,7 @@
             }
         }
     },
-    "quickConnectUnavailableWithStatus": "QuickConnect unavailable ({status}): {detail}",
+    "quickConnectUnavailableWithStatus": "無法使用快速連接 ({status})：{detail}",
     "@quickConnectUnavailableWithStatus": {
         "description": "Quick Connect error message with HTTP status info",
         "placeholders": {
@@ -115,7 +115,7 @@
     "@removeServer": {
         "description": "Dialog title for removing a saved server"
     },
-    "removeServerConfirmation": "Remove \"{serverName}\" from your servers?",
+    "removeServerConfirmation": "要從您的伺服器清單中移除 \"{serverName}\" 嗎？",
     "@removeServerConfirmation": {
         "description": "Confirmation message when removing a saved server",
         "placeholders": {
@@ -148,11 +148,11 @@
     "@connect": {
         "description": "Button to initiate connection to a server"
     },
-    "secureStorageUnavailable": "安全儲存不可用",
+    "secureStorageUnavailable": "安全儲存空間不可用",
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin 無法存取您的系統金鑰環。登入可以繼續，但在密鑰環解鎖之前，安全令牌儲存可能不可用。",
+    "secureStorageUnavailableMessage": "Moonfin 無法存取您的系統鑰匙圈。您仍可繼續登入，但在解鎖鑰匙圈前，可能無法使用安全權杖儲存功能。",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -164,7 +164,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "在 Moonfin 和 Neon Pulse 之間切換，無需重新啟動應用程式",
+    "settingsAppearanceThemeSubtitle": "套用完全自訂的主題，並在 Apple 或 Material 風格介面間切換。",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -172,11 +172,11 @@
     "@themeMoonfin": {
         "description": "Display name for the Moonfin theme"
     },
-    "themeMoonfinSubtitle": "目前的 Moonfin 外觀你們都喜歡",
+    "themeMoonfinSubtitle": "Moonfin 原始簡潔的預設風格。",
     "@themeMoonfinSubtitle": {
         "description": "Preview description for the Moonfin theme"
     },
-    "themeNeonPulse": "Neon Pulse",
+    "themeNeonPulse": "霓虹脈衝",
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
@@ -358,7 +358,7 @@
     "@thisFolderIsEmpty": {
         "description": "Empty state for folder browse screen"
     },
-    "itemCountLabel": "{count} items",
+    "itemCountLabel": "{count} 個項目",
     "@itemCountLabel": {
         "description": "Subtitle showing number of items in a folder or collection",
         "placeholders": {
@@ -620,7 +620,7 @@
     "@unreadBooksReady": {
         "description": "Subtitle for unread discoveries rail"
     },
-    "quickAccessFavorites": "快速存取您經​​常閱讀的書籍。",
+    "quickAccessFavorites": "快速存取您經常閱讀的書籍。",
     "@quickAccessFavorites": {
         "description": "Subtitle for favorites book rail"
     },
@@ -821,7 +821,7 @@
     "@downloadZip": {
         "description": "Button label for zip download external link"
     },
-    "sectionCountLabel": "{count} sections",
+    "sectionCountLabel": "{count} 個區塊",
     "@sectionCountLabel": {
         "description": "Detail chip showing number of sections in audiobook",
         "placeholders": {
@@ -978,7 +978,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "沒有找到該作者的書籍。",
+    "noBooksFound": "找不到書籍",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -986,7 +986,7 @@
     "@unableToLoadAuthorDetails": {
         "description": "Error message when author details fail to load"
     },
-    "published": "Published {year}",
+    "published": "{year} 年發布",
     "@published": {
         "description": "Publication year for an author book tile",
         "placeholders": {
@@ -999,7 +999,7 @@
     "@publicationDateUnknown": {
         "description": "Placeholder when publication date is unknown"
     },
-    "seasonCount": "{count, plural, =1{1 Season} other{{count} Seasons}}",
+    "seasonCount": "{count, plural, =1{1 季} other{{count} 季}}",
     "@seasonCount": {
         "description": "Number of seasons for a series",
         "placeholders": {
@@ -1008,7 +1008,7 @@
             }
         }
     },
-    "endsAt": "Ends at {time}",
+    "endsAt": "於 {time} 結束",
     "@endsAt": {
         "description": "Label showing when media will end",
         "placeholders": {
@@ -1677,7 +1677,7 @@
     "@castingViaDlna": {
         "description": "Cast mini bar label for DLNA"
     },
-    "secondsCount": "{seconds} seconds",
+    "secondsCount": "{seconds} 秒",
     "@secondsCount": {
         "description": "Double-tap skip overlay duration label",
         "placeholders": {
@@ -2262,7 +2262,7 @@
             }
         }
     },
-    "searchFailedError": "Search failed: {error}",
+    "searchFailedError": "搜尋失敗： {error}",
     "@searchFailedError": {
         "description": "Shown when search encounters an error",
         "placeholders": {
@@ -2307,7 +2307,7 @@
     "@deleteDownload": {
         "description": "Dialog title for deleting a download"
     },
-    "removeItemAndFiles": "Remove \"{name}\" and its files?",
+    "removeItemAndFiles": "移除 \"{name}\" 及其檔案？",
     "@removeItemAndFiles": {
         "description": "Confirmation to delete a downloaded item and its files",
         "placeholders": {
@@ -2367,7 +2367,7 @@
     "@deleteEpisode": {
         "description": "Dialog title for deleting an episode"
     },
-    "removeName": "Remove \"{name}\"?",
+    "removeName": "移除 \"{name}\"？",
     "@removeName": {
         "description": "Confirmation to remove an item by name",
         "placeholders": {
@@ -2519,7 +2519,7 @@
     "@database": {
         "description": "Storage breakdown label for database"
     },
-    "ofStorageLimit": "of {limit} limit",
+    "ofStorageLimit": "上限 {limit}",
     "@ofStorageLimit": {
         "description": "Text showing storage used of total limit",
         "placeholders": {
@@ -2685,7 +2685,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "僅劇集：使用與每行影像類型相符的系列圖稿",
+    "seriesThumbnailsDescription": "電視影集改用主視覺圖片，而非單集縮圖。",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -2815,7 +2815,7 @@
     "@scaleOnDevice": {
         "description": "Refresh rate option: scale on device"
     },
-    "trickPlay": "特技遊戲",
+    "trickPlay": "縮圖預覽",
     "@trickPlay": {
         "description": "Setting for trick play thumbnails"
     },
@@ -2999,7 +2999,7 @@
     "@nextUpTimeout": {
         "description": "Setting for next up timeout"
     },
-    "secondsValue": "{value}s",
+    "secondsValue": "{value} 秒",
     "@secondsValue": {
         "description": "Seconds value display",
         "placeholders": {
@@ -6135,7 +6135,7 @@
     "rememberMyChoice": "記住我的選擇",
     "playHdr10Fallback": "播放 HDR10 後備",
     "requestTranscode": "請求轉碼",
-    "integrationRowsDiscoveredCount": "{count, plural, one {# row discovered} other {# rows discovered}}",
+    "integrationRowsDiscoveredCount": "{count, plural, one {已找到 # 列} other {已找到 # 列}}",
     "@integrationRowsDiscoveredCount": {
         "description": "Plural label for number of rows discovered in integration status",
         "placeholders": {
@@ -6212,7 +6212,7 @@
     "pinForgot": "忘記密碼？",
     "pinClear": "清除",
     "pinBackspace": "退格鍵",
-    "quickConnectFailedWithMessage": "Quick Connect failed: {message}",
+    "quickConnectFailedWithMessage": "快速連接失敗： {message}",
     "@quickConnectFailedWithMessage": {
         "placeholders": {
             "message": {
@@ -6294,7 +6294,7 @@
     "stillWatchingContent": "播放已暫停。你還在看嗎？",
     "stillWatchingStop": "停止",
     "stillWatchingContinue": "繼續",
-    "skipSegment": "Skip {segment}",
+    "skipSegment": "略過 {segment}",
     "@skipSegment": {
         "placeholders": {
             "segment": {
@@ -6644,7 +6644,7 @@
     "@cancelRecordingAction": {
         "description": "Button label to cancel a scheduled live TV recording"
     },
-    "programSetToRecord": "Program set to record",
+    "programSetToRecord": "已排程錄影",
     "@programSetToRecord": {
         "description": "Snackbar confirmation after scheduling a live TV program recording"
     },
@@ -6819,15 +6819,15 @@
     "@autoplayNextEpisode": {
         "description": "Setting title: automatically start the next episode"
     },
-    "autoplayNextEpisodeSubtitle": "Automatically play the next episode when available.",
+    "autoplayNextEpisodeSubtitle": "若有下一集，系統將自動播放。",
     "@autoplayNextEpisodeSubtitle": {
         "description": "Setting subtitle for autoplay next episode"
     },
-    "skipSilenceTitle": "Skip silence",
+    "skipSilenceTitle": "略過靜音",
     "@skipSilenceTitle": {
         "description": "Setting title: skip silent audio segments during playback"
     },
-    "skipSilenceSubtitle": "Automatically skip silent audio segments when supported by the stream.",
+    "skipSilenceSubtitle": "串流支援時，自動略過靜音片段。",
     "@skipSilenceSubtitle": {
         "description": "Setting subtitle for skip silence"
     },
@@ -6921,15 +6921,15 @@
     },
     "savedThemesDeleteTooltip": "Delete saved theme",
     "savedThemesManageSubtitle": "Manage downloaded plugin themes on this device",
-    "themeEditor": "Theme Editor",
-    "themeEditorSubtitle": "Open the Moonfin Theme Editor in your browser",
+    "themeEditor": "主題編輯器",
+    "themeEditorSubtitle": "在瀏覽器中開啟 Moonfin 主題編輯器",
     "homeScreen": "Home Screen",
     "bottomBar": "Bottom Bar",
     "homeRowsStyleClassic": "Classic",
     "homeRowsStyleModern": "Modern",
-    "homeRowsSection": "Home Rows",
-    "rowsType": "Rows Type",
-    "rowsTypeDescription": "Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows.",
+    "homeRowsSection": "首頁列",
+    "rowsType": "列類型",
+    "rowsTypeDescription": "經典模式保留各列的圖片類型與資訊覆蓋層。現代模式使用直式轉背景圖列。輪播模式在各列下方新增詳細資訊面板。",
     "displayFavoritesRows": "Display Favorites Rows",
     "displayFavoritesRowsSubtitle": "Show Favorite Movies, Series, and other favorite rows in Home Sections.",
     "favoritesRowSorting": "Favorites Row Sorting",
@@ -6949,7 +6949,7 @@
     "externalPlayerApp": "External player app",
     "externalPlayerAskEachTimeSubtitle": "Show app chooser when playback starts.",
     "loadingInstalledPlayers": "Loading installed players...",
-    "connection": "Connection",
+    "connection": "連線",
     "audioTranscodeTarget": "Audio Transcode Target",
     "passthrough": "Passthrough",
     "supportedOnThisDevice": "Supported on this device",
@@ -6975,7 +6975,7 @@
     "webDiagnosticsIntro": "Use this page to diagnose browser connectivity issues (CORS, mixed content, and discovery settings).",
     "webDiagnosticsDetectedMixedContentFailure": "Detected Mixed-Content Failure",
     "webDiagnosticsDetectedCorsPreflightFailure": "Detected CORS/Preflight Failure",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin detected an HTTPS page trying to call an HTTP server URL. Browsers block this request before it reaches your server.",
+    "webDiagnosticsMixedContentFailureBody": "Moonfin 偵測到 HTTPS 頁面正嘗試呼叫 HTTP 伺服器網址。瀏覽器會在請求抵達伺服器前先行封鎖。",
     "webDiagnosticsCorsFailureBody": "Moonfin detected a browser-level request failure that is commonly caused by missing CORS or preflight headers on the media server.",
     "webDiagnosticsTargetUrl": "Target URL: {url}",
     "@webDiagnosticsTargetUrl": {
@@ -7005,9 +7005,9 @@
     "webDiagnosticsDiscoveryProxyUrl": "Discovery Proxy URL",
     "notConfigured": "not configured",
     "webDiagnosticsMixedContent": "Mixed Content",
-    "webDiagnosticsMixedContentDetected": "This page is loaded over HTTPS, but one or more configured URLs are HTTP. Browsers block HTTPS pages from calling HTTP APIs.",
-    "webDiagnosticsMixedContentFix": "Fix: serve your media server or proxy endpoint via HTTPS, or load Moonfin over HTTP on trusted local networks only.",
-    "webDiagnosticsNoMixedContentDetected": "No obvious mixed-content configuration detected from current runtime settings.",
+    "webDiagnosticsMixedContentDetected": "此頁面是透過 HTTPS 載入，但有一或多個已設定的網址使用 HTTP。瀏覽器會封鎖 HTTPS 頁面呼叫 HTTP API。",
+    "webDiagnosticsMixedContentFix": "解決方法：透過 HTTPS 提供媒體伺服器或代理端點服務，或僅在受信任的區域網路中使用 HTTP 載入 Moonfin。",
+    "webDiagnosticsNoMixedContentDetected": "從目前的運作設定中，未偵測到明顯的混合內容設定問題。",
     "webDiagnosticsCorsChecklist": "CORS Checklist",
     "webDiagnosticsCorsChecklistItem1": "• Allow the browser origin in Access-Control-Allow-Origin.",
     "webDiagnosticsCorsChecklistItem2": "• Include Authorization, X-Emby-Authorization, and X-Emby-Token in Access-Control-Allow-Headers.",
@@ -7015,7 +7015,7 @@
     "webDiagnosticsCorsChecklistItem4": "• Return 204 to OPTIONS preflight requests.",
     "webDiagnosticsHeaderSnippetTitle": "Example Header Snippet (nginx-style)",
     "note": "Note",
-    "webDiagnosticsNonWebNote": "This diagnostics route is intended for web builds. If you are seeing this on another platform, these checks may not apply.",
+    "webDiagnosticsNonWebNote": "此診斷路由專為網頁版建置版本設計。若您在其他平台上看到此頁面，這些檢查項目可能不適用。",
     "backToServerSelect": "Back To Server Select",
     "signOutAllUsers": "Sign Out All Users",
     "voiceSearchPermissionPermanentlyDenied": "Microphone permission is permanently denied. Enable it in system settings.",
@@ -7025,14 +7025,14 @@
     "voiceSearchMicrophoneError": "Microphone error.",
     "voiceSearchNeedsInternet": "Voice search needs internet.",
     "voiceSearchServiceBusy": "Voice service is busy. Try again.",
-    "microphonePermissionPermanentlyDenied": "Microphone permission is permanently denied.",
-    "microphonePermissionDenied": "Microphone permission is denied.",
-    "speechRecognitionUnavailable": "Speech recognition is unavailable on this device.",
+    "microphonePermissionPermanentlyDenied": "麥克風權限已被永久拒絕。",
+    "microphonePermissionDenied": "麥克風權限已被拒絕。",
+    "speechRecognitionUnavailable": "此裝置不支援語音辨識功能。",
     "openIosRoutePicker": "Open iOS route picker",
     "airPlayRoutePickerUnavailable": "AirPlay route picker is unavailable on this device.",
     "videos": "Videos",
     "trailers": "Trailers",
-    "programs": "Programs",
+    "programs": "節目",
     "songs": "Songs",
     "photoAlbums": "Photo Albums",
     "photos": "Photos",
@@ -7169,10 +7169,10 @@
             }
         }
     },
-    "cbrExtractionPluginUnavailable": "CBR extraction plugin is not available on this platform.",
-    "failedToExtractCbrArchive": "Failed to extract .cbr archive.",
-    "cb7ExtractionUnavailable": "CB7 extraction is not available on this platform.",
-    "cb7ExtractionPluginUnavailable": "CB7 extraction plugin is not available on this platform.",
+    "cbrExtractionPluginUnavailable": "此平台不支援 CB7 解壓縮外掛程式。",
+    "failedToExtractCbrArchive": "無法解壓縮 .cbr 壓縮檔。",
+    "cb7ExtractionUnavailable": "此平台不支援 CB7 解壓縮功能。",
+    "cb7ExtractionPluginUnavailable": "此平台不支援 CB7 解壓縮外掛程式。",
     "loadingShuffle": "Loading shuffle...",
     "libraryShuffleLabel": "LIBRARY SHUFFLE",
     "randomShuffleLabel": "RANDOM SHUFFLE",
@@ -7190,7 +7190,7 @@
     "@settingsNone": {
         "description": "Option label to hide all decorations on media segment countdown overlay"
     },
-    "themeStoreSave": "節省",
+    "themeStoreSave": "儲存",
     "posterCategory": "海報",
     "bannerCategory": "橫幅",
     "logoCategory": "標識",
@@ -7200,11 +7200,11 @@
     "@subtitleModeAlways": {
         "description": "Subtitle mode: always play"
     },
-    "detailScreenStyleMoonfin": "Classic",
+    "detailScreenStyleMoonfin": "經典",
     "@detailScreenStyleMoonfin": {
         "description": "Detail screen style option: the classic centered layout"
     },
-    "detailScreenStyleModern": "Modern",
+    "detailScreenStyleModern": "現代",
     "@detailScreenStyleModern": {
         "description": "Detail screen style option: the responsive cinematic layout"
     },
@@ -7473,7 +7473,7 @@
     "@detailSectionSeerrPersonAppearances": {
         "description": "Details screen Seerr section: a person's appearances"
     },
-    "detailSectionBiography": "傳",
+    "detailSectionBiography": "個人簡介",
     "@detailSectionBiography": {
         "description": "Details screen section: a person's biography"
     },
@@ -8194,7 +8194,7 @@
             }
         }
     },
-    "detailScreenStyleNouveau": "Nouveau",
+    "detailScreenStyleNouveau": "新藝術",
     "@detailScreenStyleNouveau": {
         "description": "Detail screen style option: nouveau full-screen layout with integrated sections"
     },
@@ -8758,7 +8758,7 @@
     "@queuedDownload": {
         "description": "Status label for a download waiting in the queue for a free download slot"
     },
-    "queuedMoreCount": "{count, plural, other{另外 {count} 項待下載}}",
+    "queuedMoreCount": "{count, plural, =1{另有 1 項} other{另有 {count} 項}}",
     "@queuedMoreCount": {
         "description": "Row under the active downloads list standing in for queued items not shown individually",
         "placeholders": {
@@ -14067,7 +14067,7 @@
     "rendering": "渲染",
     "mpvConfiguration": "MPV 設定",
     "externalPlayerAppDescription": "設定外部播放器以啟用長按播放選項",
-    "locallyDecodedCodecs": "本機解碼的編解碼器",
+    "locallyDecodedCodecs": "本機解碼編解碼器",
     "transcodeTargetCodecs": "轉碼目標編解碼器",
     "hevcSoftwareDirectPlay": "直接播放 HEVC（軟件解碼）",
     "hevcSoftwareDirectPlaySubtitle": "直接播放最高 1080p 的 HEVC 原始檔案，而非要求伺服器轉碼。此 Apple TV 會以軟件解碼，因此較大的 10-bit 或高位元率檔案可能會出現卡頓。",
