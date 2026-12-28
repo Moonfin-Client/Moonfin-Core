@@ -23,10 +23,13 @@ import 'package:moonfin/platform/pip_service.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
+import 'package:moonfin/ui/screens/livetv/live_tv_multiview_screen.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_player_screen.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel.dart';
 import 'package:moonfin/util/platform_detection.dart';
+
+import '../../../support/multiview_fakes.dart';
 
 class _Client extends Mock implements MediaServerClient {}
 
@@ -46,6 +49,9 @@ class _Log extends Fake implements LogService {
 class _Screensaver extends Fake implements ScreensaverController {
   @override
   void setPlaybackActive(bool active) {}
+
+  @override
+  void setMultiviewActive(bool active) {}
 }
 
 class _Backend extends Fake implements PlayerBackend {
@@ -160,6 +166,11 @@ class _Manager extends PlaybackManager {
   Future<void> stop({bool userInitiated = true}) async {
     stops++;
   }
+
+  Completer<void>? stopReport;
+
+  @override
+  Future<void> get lastStopReport async => stopReport?.future;
 }
 
 // Issue #1189: a live stream that keeps a window, like an internet channel's
@@ -233,20 +244,24 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpPlayer(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1920, 1080);
+  Future<void> pumpPlayer(
+    WidgetTester tester, {
+    Size size = const Size(1920, 1080),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en')],
-        home: const LiveTvPlayerScreen(
-          channels: [
+        home: LiveTvPlayerScreen(
+          channels: const [
             GuideChannel(id: 'ard', name: 'Das Erste', rawData: {}),
             GuideChannel(id: 'zdf', name: 'ZDF', rawData: {}),
           ],
           startIndex: 0,
+          createMultiview: () => MultiviewHarness().controller,
         ),
       ),
     );
@@ -349,7 +364,10 @@ void main() {
         GoRoute(
           path: Destinations.liveTvPlayer,
           builder: (_, _) => const LiveTvPlayerScreen(
-            channels: [GuideChannel(id: 'ard', name: 'Das Erste', rawData: {})],
+            channels: [
+              GuideChannel(id: 'ard', name: 'Das Erste', rawData: {}),
+              GuideChannel(id: 'zdf', name: 'ZDF', rawData: {}),
+            ],
             startIndex: 0,
           ),
         ),
@@ -380,6 +398,81 @@ void main() {
 
   String topLocation(GoRouter router) =>
       router.routerDelegate.currentConfiguration.matches.last.matchedLocation;
+
+  testWidgets('Stop during the handoff to multiview leaves, and Channel Up '
+      'does not tune', (tester) async {
+    PlatformDetection.setTvMode(false);
+    final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide);
+    final report = manager.stopReport = Completer<void>();
+    await tester.tap(find.byTooltip(l10n.multiview));
+    await tester.pump();
+    await pressUnmapped(tester, LogicalKeyboardKey.channelUp);
+    await pressUnmapped(tester, LogicalKeyboardKey.mediaStop);
+    expect(topLocation(router), Destinations.liveTvPlayer);
+    report.complete();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(topLocation(router), Destinations.liveTvGuide);
+    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+    expect(manager.playedChannelIds, ['ard']);
+  });
+
+  testWidgets('a phone can turn upright in multiview, and the player locks '
+      'again on return', (tester) async {
+    PlatformDetection.setTvMode(false);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final orientations = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          orientations.add(call.arguments as List<Object?>);
+        }
+        return null;
+      },
+    );
+    await pumpPlayer(tester);
+    expect(orientations.last, hasLength(2));
+    await tester.tap(find.byTooltip(l10n.multiview));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
+    expect(orientations.last, isEmpty);
+
+    // Close the list that asks for a second channel, then go back.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip(l10n.fullscreen));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+    expect(orientations.last, hasLength(2));
+    expect(manager.playedChannelIds, ['ard', 'ard']);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('every control can be reached on an upright phone', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(false);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    backend.window = const LiveSeekWindow(start: Duration.zero, edge: twoHours);
+    manager.state.setPosition(twoHours);
+    await pumpPlayer(tester, size: const Size(390, 844));
+    expect(tester.takeException(), isNull);
+    final last = find.byTooltip(l10n.playbackInformation);
+    await tester.ensureVisible(last);
+    await tester.pump();
+    expect(tester.getRect(last).right, lessThanOrEqualTo(390));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   testWidgets("Guide opens the full guide in the player's place", (
     tester,
