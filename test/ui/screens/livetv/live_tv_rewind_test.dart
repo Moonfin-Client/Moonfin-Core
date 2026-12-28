@@ -573,6 +573,43 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  testWidgets('a video started while Fullscreen waits keeps playing, and Live '
+      'TV closes under it', (tester) async {
+    PlatformDetection.setTvMode(false);
+    final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide);
+    await tester.tap(find.byTooltip(l10n.multiview));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    // Close the list that asks for a second channel, then pick this one.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip(l10n.fullscreen));
+    final navigator = Navigator.of(
+      tester.element(find.byType(LiveTvMultiviewScreen)),
+    );
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const Text('video')),
+      ),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    final stops = manager.stops;
+    // Loaded as any playback is, and kept when its page is minimized.
+    manager.queueService.setQueue(['video']);
+    navigator.pop();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(manager.playedChannelIds, ['ard']);
+    expect(manager.stops, stops);
+    expect(topLocation(router), Destinations.liveTvGuide);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('a phone can turn upright in multiview, and the player locks '
       'again on return', (tester) async {
     PlatformDetection.setTvMode(false);

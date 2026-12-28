@@ -2005,7 +2005,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     );
     // A remote command can close both screens at once.
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    final index = chosen == null
+    // A video that was started while multiview closed goes on in the mini
+    // player. This screen's own playback was stopped before multiview opened.
+    final othersPlay = _manager.queueService.currentItem != null;
+    final index = chosen == null || othersPlay
         ? -1
         : _syncedChannels.indexWhere((channel) => channel.id == chosen.id);
     if (index < 0) {
