@@ -103,6 +103,21 @@ void main() {
     });
   });
 
+  test('never closes while multiview is up, and counts again after it', () {
+    idle((async, controller) {
+      controller.setMultiviewActive(true);
+      async.elapse(const Duration(hours: 3));
+      expect(controller.visible.value, isFalse);
+      expect(manager.events, isEmpty);
+
+      controller.setMultiviewActive(false);
+      async.elapse(const Duration(minutes: 29));
+      expect(manager.events, isEmpty);
+      async.elapse(const Duration(minutes: 1));
+      expect(manager.events, ['exit']);
+    });
+  });
+
   test('never closes while a game runs', () {
     idle((async, controller) {
       controller.setGameActive(true);

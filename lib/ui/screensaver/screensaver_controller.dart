@@ -58,6 +58,7 @@ class ScreensaverController {
   bool _activityPaused = false;
   bool _playbackActive = false;
   bool _gameActive = false;
+  bool _multiviewActive = false;
   bool _streamPlaying = false;
   bool _trailerActive = false;
   bool _homePreviewActive = false;
@@ -92,6 +93,13 @@ class ScreensaverController {
   /// is handled natively and never restarts the sleep timer.
   void setGameActive(bool value) {
     _gameActive = value;
+    setPlaybackActive(value);
+  }
+
+  /// Multiview counts as playback too. Its channels play beside the playback
+  /// manager, so sleep has to be told about them.
+  void setMultiviewActive(bool value) {
+    _multiviewActive = value;
     setPlaybackActive(value);
   }
 
@@ -237,6 +245,7 @@ class ScreensaverController {
       _sleepAfterCache > 0 &&
       !_activityPaused &&
       !_gameActive &&
+      !_multiviewActive &&
       !_streamPlaying;
 
   void _restartSleepTimer() {

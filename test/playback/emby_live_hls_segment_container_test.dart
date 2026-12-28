@@ -58,6 +58,15 @@ class _FakePlaybackApi extends Fake implements PlaybackApi {
   Map<String, dynamic>? lastBody;
 
   @override
+  String getStreamUrl(
+    String itemId, {
+    String? mediaSourceId,
+    String? audioStreamIndex,
+    String? subtitleStreamIndex,
+    String? liveStreamId,
+  }) => 'https://server/videos/$itemId/stream';
+
+  @override
   Future<Map<String, dynamic>> getPlaybackInfo(
     String itemId, {
     Map<String, dynamic>? requestBody,

@@ -21,7 +21,7 @@ class _Client extends Mock implements MediaServerClient {}
 
 class _Screensaver extends Fake implements ScreensaverController {
   @override
-  void setPlaybackActive(bool active) {}
+  void setMultiviewActive(bool active) {}
 }
 
 void main() {

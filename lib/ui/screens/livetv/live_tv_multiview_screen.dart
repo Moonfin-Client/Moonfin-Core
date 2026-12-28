@@ -128,7 +128,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _screensaver.setPlaybackActive(true);
+    _screensaver.setMultiviewActive(true);
     _controller
       ..onTakenOver = _onTakenOver
       ..addListener(_onChanged)
@@ -151,7 +151,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
     for (final node in _focusNodes.values) {
       node.dispose();
     }
-    _screensaver.setPlaybackActive(false);
+    _screensaver.setMultiviewActive(false);
     super.dispose();
   }
 
