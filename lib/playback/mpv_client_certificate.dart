@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:server_core/server_core.dart';
 
@@ -15,6 +16,20 @@ final String? _linuxCaBundle = PlatformDetection.isLinux
         '/etc/ssl/ca-bundle.pem',
       ].where((path) => File(path).existsSync()).firstOrNull
     : null;
+
+Future<void> _pemWrites = Future<void>.value();
+
+/// Writes [pem] unless [file] already holds it, one file at a time, since
+/// another player may be reading the same one.
+@visibleForTesting
+Future<void> writePemFile(File file, String pem) {
+  final write = _pemWrites.then((_) async {
+    if (await file.exists() && await file.readAsString() == pem) return;
+    await file.writeAsString(pem);
+  });
+  _pemWrites = write.catchError((_) {});
+  return write;
+}
 
 /// Points mpv at the client certificate for [url]'s host, or clears the one a
 /// previous open set. mpv only takes file paths and has no key password, so
@@ -47,8 +62,8 @@ Future<void> applyMpvClientCertificate(Player player, String url) async {
     if (certificate != null) {
       final certFile = await clientCertificateFile(certificate.host, 'crt');
       final keyFile = await clientCertificateFile(certificate.host, 'key');
-      await certFile.writeAsString(certificate.chainPem);
-      await keyFile.writeAsString(certificate.keyPem);
+      await writePemFile(certFile, certificate.chainPem);
+      await writePemFile(keyFile, certificate.keyPem);
       certPath = certFile.path;
       keyPath = keyFile.path;
     }

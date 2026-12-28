@@ -42,7 +42,7 @@ class MultiviewStreams {
   deviceProfile;
   final bool Function() directPlayEnabled;
 
-  /// The measured ceiling to send when the viewer set none.
+  /// The measured ceiling to share between the tiles when the viewer set none.
   final Future<int?> Function()? autoBitrate;
 
   /// Works out how to ask for [item]. The server isn't asked for a stream until
@@ -60,7 +60,10 @@ class MultiviewStreams {
         // A measurement never stops a channel from playing directly, as in
         // the normal player.
         final source = directPlay ? _sourceBitrate(item) : 0;
-        bitrate = max(measured, source);
+        // A full multiview has to fit through the connection, and a stream
+        // keeps its bitrate when more tiles join it.
+        final share = measured ~/ LiveTvMultiviewController.maxTiles;
+        bitrate = max(share, source);
         profile['MaxStreamingBitrate'] = bitrate;
       }
     }

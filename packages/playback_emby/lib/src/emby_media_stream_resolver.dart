@@ -121,6 +121,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       itemId,
       source,
       enableDirectPlay: enableDirectPlay,
+      enableDirectStream: enableDirectStream,
     );
 
     if (playMethod == StreamPlayMethod.transcode || playMethod == StreamPlayMethod.directStream) {
@@ -246,7 +247,19 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     String itemId,
     PlaybackMediaSource source, {
     bool enableDirectPlay = true,
+    bool enableDirectStream = true,
   }) {
+    // Asking for neither direct route means the caller needs the transcode,
+    // whatever else the server still offers.
+    if (!enableDirectPlay &&
+        !enableDirectStream &&
+        source.supportsTranscoding &&
+        source.transcodingUrl != null) {
+      return (
+        '${_client.baseUrl}${source.transcodingUrl}',
+        StreamPlayMethod.transcode,
+      );
+    }
     final remotePath = source.path;
     final isManagedLiveStream =
         source.liveStreamId != null && source.liveStreamId!.isNotEmpty;
