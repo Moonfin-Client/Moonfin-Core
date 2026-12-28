@@ -151,6 +151,9 @@ class AggregatedItem {
 
   int? get playbackPositionTicks => _toInt(_userData?['PlaybackPositionTicks']);
 
+  /// Whether it's watched with no rewatch under way.
+  bool get isWatchedThrough => isPlayed && (playbackPositionTicks ?? 0) == 0;
+
   Duration? get playbackPosition => playbackPositionTicks != null
       ? Duration(microseconds: playbackPositionTicks! ~/ 10)
       : null;

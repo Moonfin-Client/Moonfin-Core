@@ -303,6 +303,7 @@ class LibrarySelection extends ChangeNotifier {
                 item,
                 played: played,
                 keepGoing: sameAccount,
+                skipWatched: true,
               )
             : const <String>[];
         serverIds.addAll(refused);
@@ -321,7 +322,8 @@ class LibrarySelection extends ChangeNotifier {
     }
     _selected.removeAll(changed);
     if (_disposed) return (count: failed, serverIds: serverIds);
-    if (changed.isNotEmpty) {
+    // One that some of its servers refused changed on the others.
+    if (changed.isNotEmpty || serverIds.isNotEmpty) {
       if (source.reloadsAfterMark) {
         _reloadOnStop = true;
       } else {
@@ -385,12 +387,11 @@ class LibrarySelection extends ChangeNotifier {
 
   /// The card's menu doesn't offer Mark as Watched on a watched title either,
   /// and Plex would count another play. Unwatched always goes out, since a
-  /// show part way through isn't watched but has progress to clear.
+  /// show part way through isn't watched but has progress to clear. So does a
+  /// title on several servers, as the card can't tell which of them have it as
+  /// watched: it shows it once any of them took it.
   static bool _needsMarking(AggregatedItem item, bool played) =>
-      !played ||
-      copiesOf(item).any(
-        (copy) => !copy.isPlayed || (copy.playbackPositionTicks ?? 0) > 0,
-      );
+      !played || !item.isWatchedThrough || copiesOf(item).length > 1;
 
   Object? _shown;
   bool _listReady = false;

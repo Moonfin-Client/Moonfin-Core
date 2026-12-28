@@ -1250,6 +1250,70 @@ void main() {
       );
     });
 
+    Future<void> mark(WidgetTester tester, IconData icon) async {
+      await tapBar(tester, icon);
+      await answer(tester);
+    }
+
+    // The card is the copy on a.
+    for (final (refusing, taking) in [('a', 'b'), ('b', 'a')]) {
+      testWidgets('trying again only asks $refusing, which refused, as '
+          'another play would count on $taking', (tester) async {
+        final apis = {'a': server.userLibraryApi, 'b': other.userLibraryApi};
+        apis[refusing]!.fails.add('$refusing-shared');
+        await pump(tester);
+        await tester.longPress(card('Shared'));
+        await settle(tester);
+        await mark(tester, Icons.visibility_outlined);
+        expect(selectedCards(tester), {'Shared'});
+        expect(apis[taking]!.sent, ['+$taking-shared']);
+        // It's the server the card is from that says whether it's watched.
+        expect(
+          tester.widget<MediaCard>(card('Shared')).isPlayed,
+          taking == 'a',
+        );
+
+        await mark(tester, Icons.visibility_outlined);
+        expect(selectedCards(tester), {'Shared'});
+        apis[refusing]!.fails.clear();
+        await mark(tester, Icons.visibility_outlined);
+        expect(bar, findsNothing);
+        expect(apis[taking]!.sent, ['+$taking-shared']);
+        expect(apis[refusing]!.sent, List.filled(3, '+$refusing-shared'));
+        expect(apis[refusing]!.played, {'$refusing-shared': true});
+      });
+
+      testWidgets('one that $taking has as watched already is only sent to '
+          '$refusing, until that took it', (tester) async {
+        final apis = {'a': server.userLibraryApi, 'b': other.userLibraryApi};
+        apis[taking]!.played['$taking-shared'] = true;
+        apis[refusing]!.fails.add('$refusing-shared');
+        await pump(tester);
+        await tester.longPress(card('Shared'));
+        await settle(tester);
+        await mark(tester, Icons.visibility_outlined);
+        expect(selectedCards(tester), {'Shared'});
+
+        apis[refusing]!.fails.clear();
+        await mark(tester, Icons.visibility_outlined);
+        expect(bar, findsNothing);
+        expect(apis[taking]!.sent, isEmpty);
+        expect(apis[refusing]!.sent, List.filled(2, '+$refusing-shared'));
+      });
+    }
+
+    testWidgets('unwatched goes to every server, watched there or not', (
+      tester,
+    ) async {
+      other.userLibraryApi.played['b-shared'] = true;
+      await pump(tester);
+      await tester.longPress(card('Shared'));
+      await settle(tester);
+      await mark(tester, Icons.visibility_off_outlined);
+      expect(server.userLibraryApi.sent, ['-a-shared']);
+      expect(other.userLibraryApi.sent, ['-b-shared']);
+    });
+
     testWidgets('a playlist gets the ids of the one server with all of them', (
       tester,
     ) async {
