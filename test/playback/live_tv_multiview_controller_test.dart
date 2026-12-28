@@ -264,6 +264,57 @@ void main() {
       method: StreamPlayMethod.directPlay,
     );
 
+    for (final report in ['start', 'progress']) {
+      multiview('a $report report that lands after the stop is followed by '
+          'another stop, and the stream is released once', (async, h) {
+        final hold = Completer<void>();
+        if (report == 'start') {
+          h.server.startHold = hold;
+          h.controller.add(channel('2'));
+        } else {
+          h.server.progressHold = hold;
+          h.controller.add(channel('2'));
+          async.elapse(const Duration(seconds: 5));
+        }
+        async.elapse(const Duration(seconds: 1));
+        h.controller.remove(h.controller.tiles[1]);
+        async.elapse(const Duration(seconds: 6));
+        expect(h.server.releases['2#2'], 1);
+        final before = h.server.log.length;
+        hold.complete();
+        async.elapse(const Duration(seconds: 1));
+        expect(h.server.log.skip(before).where((line) => line.contains('#2')), [
+          '$report 2#2',
+          'stop 2#2',
+        ]);
+        expect(h.server.releases['2#2'], 1);
+      }, count: 1);
+    }
+
+    multiview('a slow start report does not stop a tile that plays on', (
+      async,
+      h,
+    ) {
+      final hold = h.server.startHold = Completer<void>();
+      h.controller.add(channel('2'));
+      async.elapse(const Duration(seconds: 8));
+      hold.complete();
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.log, isNot(contains('stop 2#2')));
+    }, count: 1);
+
+    multiview('a stop the server refuses is logged and not repeated', (
+      async,
+      h,
+    ) {
+      h.server.stopFails = true;
+      h.controller.remove(h.controller.tiles[1]);
+      async.elapse(const Duration(seconds: 10));
+      expect(h.server.log.where((line) => line == 'stop 2#2'), hasLength(1));
+      expect(h.messages.single, contains('stopping channel 2 failed'));
+      h.server.stopFails = false;
+    }, count: 2);
+
     multiview('progress is reported for each tile while it plays', (async, h) {
       async.elapse(const Duration(seconds: 5));
       expect(h.server.log, containsAll(['progress 1#1', 'progress 2#2']));
@@ -310,6 +361,25 @@ void main() {
       );
       expect(h.controller.tiles[1].status, MultiviewTileStatus.playing);
       expect(h.players.map((player) => player.opens), [1, 2, 1, 1]);
+    });
+
+    multiview('a change waits when the channels play directly too', (async, h) {
+      // The server's copies are gone, but each player holds a tuner.
+      expect(h.server.busy, isEmpty);
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      expectOpensAfter(async, h, release + MultiviewTuners.settleTime, ['5']);
+    }, method: StreamPlayMethod.directPlay);
+
+    multiview('a release the server is slow to confirm still counts', (
+      async,
+      h,
+    ) {
+      final hold = h.server.stopHold = Completer<void>();
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      async.elapse(const Duration(seconds: 8));
+      expect(h.server.openedChannels, ['1', '2', '3', '4']);
+      hold.complete();
+      expectOpensAfter(async, h, MultiviewTuners.settleTime, ['5']);
     });
 
     multiview('a tile added after a removal waits', (async, h) {

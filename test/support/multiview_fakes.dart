@@ -33,6 +33,12 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
 
   /// Holds a channel's tune until completed, for closing a tile meanwhile.
   final holds = <String, Completer<void>>{};
+
+  /// Holds every report of a kind until completed.
+  Completer<void>? startHold;
+  Completer<void>? progressHold;
+  Completer<void>? stopHold;
+  bool stopFails = false;
   var _opened = 0;
 
   List<String> get openedChannels => [
@@ -87,7 +93,10 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
     int? positionTicks,
     int? audioStreamIndex,
     int? subtitleStreamIndex,
-  }) async => log.add('start ${resolution.liveStreamId}');
+  }) async {
+    await startHold?.future;
+    log.add('start ${resolution.liveStreamId}');
+  }
 
   @override
   Future<void> onPlaybackProgress(
@@ -99,7 +108,10 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
     int? subtitleStreamIndex,
     int? volumeLevel,
     bool? isMuted,
-  }) async => log.add('progress ${resolution.liveStreamId}');
+  }) async {
+    await progressHold?.future;
+    log.add('progress ${resolution.liveStreamId}');
+  }
 
   @override
   Future<void> onPlaybackStop(
@@ -111,7 +123,9 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
     log.add('stop ${resolution.liveStreamId}');
     // As slow as a server that has to wait for its encoder.
     await Future<void>.delayed(const Duration(milliseconds: 100));
+    await stopHold?.future;
     if (releaseLiveStream) _release(resolution.liveStreamId!);
+    if (stopFails) throw StateError('stop refused');
   }
 
   @override
