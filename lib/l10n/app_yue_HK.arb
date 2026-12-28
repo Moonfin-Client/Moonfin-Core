@@ -3052,7 +3052,7 @@
     "@tenSeconds": {
         "description": "Duration: 10 seconds"
     },
-    "fifteenSeconds": "15秒",
+    "fifteenSeconds": "15 秒",
     "@fifteenSeconds": {
         "description": "Duration: 15 seconds"
     },
@@ -6489,7 +6489,7 @@
     "settingsUnpauseRewindDescription": "按下暫停按鈕後恢復播放時，該倒回幾秒？",
     "settingsSkipBackLengthDescription": "按下快退按鈕後跳回多少秒。",
     "settingsOneSecond": "1 秒",
-    "settingsThreeSeconds": "3秒",
+    "settingsThreeSeconds": "3 秒",
     "settingsFortyFiveSeconds": "45秒",
     "settingsSixtySeconds": "60秒",
     "settingsSkipForwardLengthDescription": "按下快轉按鈕後快轉多少秒。",
