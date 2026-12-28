@@ -418,6 +418,41 @@ void main() {
     expect(manager.playedChannelIds, ['ard']);
   });
 
+  testWidgets('a dialog opened during the handoff to multiview does not keep '
+      'the player from taking a channel back', (tester) async {
+    PlatformDetection.setTvMode(false);
+    await pumpPlayer(tester);
+    final report = manager.stopReport = Completer<void>();
+    await tester.tap(find.byTooltip(l10n.multiview));
+    await tester.pump();
+    unawaited(
+      showDialog<void>(
+        context: tester.element(find.byType(LiveTvPlayerScreen)),
+        builder: (_) => const Text('shortcuts'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('shortcuts'), findsOneWidget);
+    report.complete();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
+
+    // Close the list that asks for a second channel, then go back.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip(l10n.fullscreen));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+    expect(find.text('shortcuts'), findsNothing);
+    expect(manager.playedChannelIds, ['ard', 'ard']);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('a phone can turn upright in multiview, and the player locks '
       'again on return', (tester) async {
     PlatformDetection.setTvMode(false);

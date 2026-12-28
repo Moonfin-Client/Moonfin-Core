@@ -1947,6 +1947,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       unawaited(MultiviewTuners.shared.waitFor(_manager.lastStopReport));
     }
     if (!mounted) return;
+    // A dialog opened during the wait would end up under multiview and keep
+    // this screen from taking the channel back.
+    Navigator.of(context).popUntil((route) => route is PageRoute);
     if (_exitAsked) {
       await _releasePlayerDisplayMode();
       if (mounted) Navigator.of(context).pop();
