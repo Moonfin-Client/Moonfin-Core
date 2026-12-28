@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
@@ -34,6 +35,9 @@ class MockItemDetailViewModel extends Mock implements ItemDetailViewModel {}
 class MockPluginSyncService extends Mock implements PluginSyncService {}
 class MockSeerrPreferences extends Mock implements SeerrPreferences {}
 class MockMediaServerClient extends Mock implements MediaServerClient {}
+class MockMediaServerClientFactory extends Mock
+    implements MediaServerClientFactory {}
+class MockPlaybackApi extends Mock implements PlaybackApi {}
 class MockImageApi extends Mock implements ImageApi {}
 class MockItemsApi extends Mock implements ItemsApi {}
 class MockUserRepository extends Mock implements UserRepository {}
@@ -336,6 +340,51 @@ void main() {
 
     expect(find.text('Cast'), findsOneWidget);
     expect(selectedTabLabel(tester), 'Similar');
+  });
+
+  testWidgets('Details asks how an item would play only when it has a media source', (tester) async {
+    final factory = MockMediaServerClientFactory();
+    when(() => factory.clientForServerOrActive(any())).thenReturn(mediaClient);
+    GetIt.instance.registerSingleton<MediaServerClientFactory>(factory);
+    final playbackApi = MockPlaybackApi();
+    when(() => mediaClient.playbackApi).thenReturn(playbackApi);
+    when(() => mediaClient.userId).thenReturn('user-1');
+    Future<Map<String, dynamic>> playbackInfo() => playbackApi.getPlaybackInfo(
+          any(),
+          requestBody: any(named: 'requestBody'),
+          userId: 'user-1',
+        );
+    when(playbackInfo).thenAnswer(
+      (_) async => {
+        'MediaSources': [
+          {'Id': 'source-1', 'SupportsDirectPlay': true},
+        ],
+      },
+    );
+    AggregatedItem item(String type, [Map<String, dynamic>? source]) => AggregatedItem(
+          id: 'item-1',
+          serverId: 'server-1',
+          rawData: {
+            'Id': 'item-1',
+            'Name': 'Favorites',
+            'Type': type,
+            if (source != null) 'MediaSources': [source],
+          },
+        );
+
+    // A playlist or an album draws its first tab, which is Details until its
+    // tracks load.
+    for (final type in const ['Playlist', 'MusicAlbum', 'Movie']) {
+      when(() => vm.item).thenReturn(item(type));
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    verifyNever(playbackInfo);
+
+    when(() => vm.item).thenReturn(item('Movie', {'Id': 'source-1'}));
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    verify(playbackInfo).called(1);
   });
 
   testWidgets('a collection opens on Movies when its studios load before its movies', (tester) async {

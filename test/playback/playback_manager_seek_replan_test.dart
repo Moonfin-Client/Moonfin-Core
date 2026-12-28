@@ -8,6 +8,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final positions = StreamController<Duration>.broadcast(sync: true);
   final durations = StreamController<Duration>.broadcast(sync: true);
   final List<Duration> playStarts = <Duration>[];
+  final List<Map<String, dynamic>> payloads = <Map<String, dynamic>>[];
   final List<Duration> seeks = <Duration>[];
   bool playing = false;
   Duration currentPosition = Duration.zero;
@@ -86,6 +87,7 @@ class _TestBackend extends Fake implements PlayerBackend {
     Duration startPosition = Duration.zero,
   }) async {
     playStarts.add(startPosition);
+    payloads.add(Map<String, dynamic>.from(mediaItem as Map));
     currentPosition = startPosition;
     playing = true;
   }
@@ -273,6 +275,45 @@ void main() {
       const Duration(minutes: 20),
       const Duration(minutes: 22),
     ]);
+  });
+
+  test('a background stop ends a seek under way, not one made after the '
+      'return', () async {
+    await start();
+    final gate = resolver.gate = Completer<void>();
+    final old = manager.seekTo(const Duration(minutes: 20));
+    await pumpEventQueue();
+    unawaited(manager.seekTo(const Duration(minutes: 21)));
+    await manager.stopForBackground(manager.queueService.currentItem);
+    resolver.gate = null;
+    await manager.startQueuedPlayback(
+      startPosition: const Duration(minutes: 20),
+      freshResolution: true,
+    );
+    await manager.seekTo(const Duration(minutes: 30));
+    gate.complete();
+    await old;
+    expect(resolver.requests.map((r) => r.position), [
+      const Duration(minutes: 20),
+      const Duration(minutes: 30),
+    ]);
+  });
+
+  test(
+    'a stream that seeks through the server reopens on a dropped connection',
+    () async {
+      await start();
+      expect(backend.payloads.last['reopenOnConnectionLoss'], isTrue);
+    },
+  );
+
+  test('a stream that seeks itself is left to the player', () async {
+    manager.setResolver(_PlainResolver());
+    await start();
+    expect(
+      backend.payloads.last.containsKey('reopenOnConnectionLoss'),
+      isFalse,
+    );
   });
 
   test('a stream that seeks itself is seeked by the player', () async {

@@ -1939,6 +1939,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get downloadUnwatchedMovies => 'All unwatched movies';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Loading items...';
 
   @override
@@ -2966,6 +2972,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String playerMatchingDisplayRate(String fps) {
     return 'Matching display to $fps fps…';
   }
+
+  @override
+  String get playerLoadingStream => 'Loading Stream...';
+
+  @override
+  String get playerStoppingPrevious => 'Stopping previous playback...';
+
+  @override
+  String get playerRestoringPosition => 'Restoring position...';
 
   @override
   String get failedToLoadRecordings => 'Falha ao carregar gravações';
@@ -20451,6 +20466,132 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get favoriteSongsRow => 'Favorite Songs';
+
+  @override
+  String get imdbListsTitle => 'IMDb Lists';
+
+  @override
+  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+
+  @override
+  String get tmdbListsTitle => 'TMDB Lists';
+
+  @override
+  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+
+  @override
+  String get tmdbListsNeedsKey =>
+      'TMDB API key must be configured in Moonbase settings to use this feature.';
+
+  @override
+  String get seerrRowsTitle => 'Seerr Rows';
+
+  @override
+  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+
+  @override
+  String get customRowsTitle => 'Custom Rows';
+
+  @override
+  String get customRowsSubtitle =>
+      'ADVANCED: Configure customized home rows from a variety of sources.';
+
+  @override
+  String get mediaTypeBadgesTitle => 'Media type badges';
+
+  @override
+  String get mediaTypeBadgesSubtitle =>
+      'Show MOVIE / SERIES labels on external home-row cards';
+
+  @override
+  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+
+  @override
+  String get refreshCustomRowsSubtitle =>
+      'Force a full update of the custom row caches.';
+
+  @override
+  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+
+  @override
+  String get refreshCustomRowsProgressBody =>
+      'Refreshing your custom rows and updating their caches...';
+
+  @override
+  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+
+  @override
+  String refreshCustomRowsFailed(String detail) {
+    return 'Failed to refresh custom rows: $detail';
+  }
+
+  @override
+  String get rewatchRowTitle => 'Rewatch';
+
+  @override
+  String get displayRewatchRow => 'Display Rewatch Row';
+
+  @override
+  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+
+  @override
+  String get rewatchSortDescription =>
+      'Choose sorting method for completed items';
+
+  @override
+  String get rewatchSortRecentlyWatched => 'Recently Watched';
+
+  @override
+  String get rewatchSortRandom => 'Random';
+
+  @override
+  String get rewatchIncludeMovies => 'Include Movies';
+
+  @override
+  String get rewatchIncludeMoviesSubtitle =>
+      'Show watched movies in the rewatch row';
+
+  @override
+  String get rewatchIncludeShows => 'Include Shows';
+
+  @override
+  String get rewatchIncludeShowsSubtitle =>
+      'Show watched TV shows in the rewatch row';
+
+  @override
+  String get rewatchIncludeCollections => 'Include Collections';
+
+  @override
+  String get rewatchIncludeCollectionsSubtitle =>
+      'Show watched collections in the rewatch row';
+
+  @override
+  String get homeRowKindCollections => 'Collections row';
+
+  @override
+  String homeRowKindCollectionsFrom(String server) {
+    return 'Collections row from $server';
+  }
+
+  @override
+  String get homeRowKindGenres => 'Genres row';
+
+  @override
+  String get homeRowKindPlaylists => 'Playlists row';
+
+  @override
+  String get homeRowKindAudio => 'Audio row';
+
+  @override
+  String get stillWatchingPromptDescription =>
+      'Prompt to Continue Watching after X consecutive episodes.';
+
+  @override
+  String get audioRedetectTitle => 'Re-detect & apply recommended';
+
+  @override
+  String get audioRedetectSubtitle =>
+      'Re-run audio detection and reset to the recommended settings.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -20480,6 +20621,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get animeMarkerSubbedAndDubbed => 'Legendado/Dublado';
+
+  @override
+  String get animeMarkerSubbedShort => 'Sub';
+
+  @override
+  String get animeMarkerDubbedShort => 'Dublado';
+
+  @override
+  String get animeMarkerSubbedAndDubbedShort => 'Sub e Dublado';
 
   @override
   String get animeMarkerPending => 'Pendente';
@@ -20858,6 +21008,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get detailScreenStyleMinimalist => 'Minimalista';
+
+  @override
+  String get detailScreenStyleStage => 'Palco';
 
   @override
   String get detailScreenStylePremiere => 'Estreia';
@@ -22293,6 +22446,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get carServerUnreachable => 'Não foi possível acessar seu servidor';
+
+  @override
+  String get carInstantMix => 'Mix instantâneo';
 
   @override
   String downloadsCount(int count) {
@@ -25362,6 +25518,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Combine as duas linhas em uma única seção inicial';
 
   @override
+  String get continueWatchingDefaultAction => 'Ação Padrão';
+
+  @override
+  String get continueWatchingDefaultActionDescription =>
+      'O que acontece ao selecionar Continuar Assistindo ou Próximo';
+
+  @override
+  String get goToDetailsScreen => 'Ir para Detalhes';
+
+  @override
+  String get playImmediately => 'Tocar imediatamente';
+
+  @override
   String get nextUpMaxDays => 'Máximo de dias para Próximos';
 
   @override
@@ -26081,6 +26250,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get keep => 'Manter';
+
+  @override
+  String get removeRequest => 'Remover Pedido';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -31655,6 +31827,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get contextMenuRemoveFromFavorites => 'Remover dos Favoritos';
 
   @override
+  String get contextMenuGoToSeason => 'Ir para Temporada';
+
+  @override
   String get contextMenuGoToSeries => 'Ir para a série';
 
   @override
@@ -32469,6 +32644,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get homeRowsStyleModern => 'Moderno';
+
+  @override
+  String get homeRowsStyleCarousel => 'Carrossel';
 
   @override
   String get homeRowsSection => 'Linhas iniciais';
@@ -35028,6 +35206,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Uma tela de detalhes limpa e com menos elementos visuais';
 
   @override
+  String get setupStyleStage => 'Palco';
+
+  @override
   String get setupStylePremiere => 'Estreia';
 
   @override
@@ -35039,6 +35220,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get setupNavbarStyleQuestion =>
       'Qual estilo de barra de navegação você prefere?';
+
+  @override
+  String get setupTopNavbarStyleQuestion =>
+      'Qual deve ser a aparência da barra do topo?';
+
+  @override
+  String get setupSidebarStyleQuestion =>
+      'Qual deve ser a aparência da barra lateral?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -35074,6 +35263,45 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get setupCurrent => 'Atual';
+
+  @override
+  String get setupTvHint =>
+      'Cima e baixo para prever · OK para selecionar · Voltar duas vezes pula';
+
+  @override
+  String get setupNavbarTopHint => 'Abas ao longo do topo da tela.';
+
+  @override
+  String get setupNavbarLeftHint =>
+      'Uma fina barra de ícones no lado esquerdo.';
+
+  @override
+  String get setupMediaBarMoonfinHint =>
+      'Arte grande com título, detalhes e visão geral ao longo dela.';
+
+  @override
+  String get setupMediaBarMakdHint =>
+      'Arte grande precedida por um grande logo do título.';
+
+  @override
+  String get setupMediaBarBookshelfHint =>
+      'Títulos aparecem como livros em uma prateleira, com o destacado aparente.';
+
+  @override
+  String get setupMediaBarGalleryHint =>
+      'Título em destaque aberto, com os próximos alinhados ao seu lado.';
+
+  @override
+  String get setupMediaBarBannerHint =>
+      'Um banner mais curto sobre as linhas, para que a tela acomode mais deles.';
+
+  @override
+  String get setupMediaBarAyaHint =>
+      'Arte primeiro em um painel emoldurado, com suas linhas logo abaixo.';
+
+  @override
+  String get setupMediaBarOffHint =>
+      'Sem área de destaque. A tela inicial abre direto nas suas linhas.';
 
   @override
   String get runSetupAgain => 'Executar configuração novamente';

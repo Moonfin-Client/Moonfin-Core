@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/carousel_panel.dart';
+import 'package:moonfin/util/platform_detection.dart';
 
 Widget _app(Widget child) => MaterialApp(
   home: Scaffold(
@@ -106,5 +107,35 @@ void main() {
 
     expect(find.byType(BoundedNetworkImage), findsOneWidget);
     expect(_panelDecoration(tester).color!.a, 1);
+  });
+
+  testWidgets('right to left moves the backdrop to the left, clear of the '
+      'details', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await tester.pumpWidget(
+      _app(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: CarouselPanel(
+            item: _episode(),
+            desktopScale: 1,
+            backdropUrl: 'http://fake/backdrop.jpg',
+          ),
+        ),
+      ),
+    );
+
+    final middle = tester.getCenter(find.byType(CarouselPanel)).dx;
+    expect(
+      tester.getCenter(find.byType(BoundedNetworkImage)).dx,
+      lessThan(middle),
+    );
+    expect(
+      tester.getCenter(find.text('The Umbrella Academy')).dx,
+      greaterThan(middle),
+    );
   });
 }

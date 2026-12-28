@@ -12,7 +12,9 @@ import 'settings/settings_preview_scope.dart';
 final _textShadows = [
   Shadow(blurRadius: 4, color: AppColors.black.withValues(alpha: 0.54)),
 ];
-const _coreRatingSources = {'tomatoes', 'stars', 'personal'};
+
+/// The ratings a server sends with an item, which show without the extras.
+const coreRatingSources = {'tomatoes', 'stars', 'personal'};
 
 String _normalizeRatingSource(String source) {
   return source == 'popcorn' ? 'tomatoes_audience' : source;
@@ -23,6 +25,35 @@ String _normalizeRatingSource(String source) {
 String _selectionSource(String source) {
   return source == 'tmdb_episode' ? 'tmdb' : source;
 }
+
+/// The sources checked in the picker, in the order it saved them.
+List<String> pickedRatingSources(String csv) => [
+  for (final source in csv.split(','))
+    if (source.trim().isNotEmpty) _normalizeRatingSource(source.trim()),
+];
+
+/// Whether [source] draws for a picker that holds [picked].
+///
+/// With Additional Ratings off only the server's own ratings show, and one
+/// the viewer unchecked stays hidden. My Rating isn't in the default list, so
+/// with the extras off it shows without being picked.
+bool ratingSourceShows(
+  String source, {
+  required bool additionalRatings,
+  required Iterable<String> picked,
+}) {
+  final key = _selectionSource(source);
+  if (additionalRatings) return picked.contains(key);
+  return key == 'personal' ||
+      (coreRatingSources.contains(key) && picked.contains(key));
+}
+
+/// Null for a score outside its scale, since the server returns a zero for an
+/// unrated item.
+double? ratingInScale(double? rating, double max) =>
+    rating == null || !rating.isFinite || rating <= 0 || rating > max
+    ? null
+    : rating;
 
 class RatingsRow extends StatelessWidget {
   final Map<String, double> ratings;
@@ -73,9 +104,8 @@ class RatingsRow extends StatelessWidget {
 
   /// Null when there is nothing to draw, so the caller skips its spacing too.
   ///
-  /// Drops scores outside their scale, since the server returns a zero for an
-  /// unrated item, and draws nothing at all in Kids Mode. A screen with no room
-  /// for the sources' names passes [labels] false.
+  /// Drops scores outside their scale and draws nothing at all in Kids Mode. A
+  /// screen with no room for the sources' names passes [labels] false.
   static Widget? forDetailScreen({
     required AggregatedItem item,
     required Map<String, double> extraRatings,
@@ -87,20 +117,10 @@ class RatingsRow extends StatelessWidget {
   }) {
     if (!prefs.effectiveShowDetailRatings) return null;
 
-    final community = _inScale(item.communityRating, 10);
-    final critic = _inScale(item.criticRating?.toDouble(), 100);
-
-    if (extraRatings.isEmpty &&
-        community == null &&
-        critic == null &&
-        item.personalRating == null) {
-      return null;
-    }
-
     return RatingsRow(
       ratings: extraRatings,
-      communityRating: community,
-      criticRating: critic?.round(),
+      communityRating: ratingInScale(item.communityRating, 10),
+      criticRating: ratingInScale(item.criticRating?.toDouble(), 100)?.round(),
       personalRating: item.personalRating,
       enableAdditionalRatings: prefs.get(
         UserPreferences.enableAdditionalRatings,
@@ -111,7 +131,7 @@ class RatingsRow extends StatelessWidget {
       columns: columns,
       columnTextScale: columnTextScale,
       centered: centered,
-    );
+    ).orNull;
   }
 
   /// A media bar slide's ratings by the media bar's settings, or null when
@@ -124,13 +144,10 @@ class RatingsRow extends StatelessWidget {
     bool? showLabels,
     bool? showBadges,
   }) {
-    final community = _inScale(item.communityRating, 10);
-    final critic = _inScale(item.criticRating?.toDouble(), 100);
-    if (ratings.isEmpty && community == null && critic == null) return null;
     return RatingsRow(
       ratings: ratings,
-      communityRating: community,
-      criticRating: critic?.round(),
+      communityRating: ratingInScale(item.communityRating, 10),
+      criticRating: ratingInScale(item.criticRating?.toDouble(), 100)?.round(),
       enableAdditionalRatings: prefs.get(
         UserPreferences.mediaBarEnableAdditionalRatings,
       ),
@@ -139,14 +156,42 @@ class RatingsRow extends StatelessWidget {
           showLabels ?? prefs.get(UserPreferences.mediaBarShowRatingLabels),
       showBadges:
           showBadges ?? prefs.get(UserPreferences.mediaBarShowRatingBadges),
-    );
+    ).orNull;
   }
 
-  static double? _inScale(double? rating, double max) {
-    if (rating == null || !rating.isFinite || rating <= 0 || rating > max) {
-      return null;
+  /// This row, or null when it draws nothing, so the caller skips its spacing
+  /// too.
+  RatingsRow? get orNull => _shown.isEmpty ? null : this;
+
+  /// The ratings to draw, in the picker's order.
+  List<MapEntry<String, double>> get _shown {
+    final picked = pickedRatingSources(enabledRatings);
+    final all = <String, double>{
+      'personal': ?personalRating,
+      'stars': ?communityRating,
+      'tomatoes': ?criticRating?.toDouble(),
+    };
+    for (final entry in ratings.entries) {
+      final source = _normalizeRatingSource(entry.key);
+      // The server's own rating wins over a fetched one for the same slot.
+      if (source == 'tomatoes' && criticRating != null) continue;
+      if (source == 'stars' && communityRating != null) continue;
+      all[source] = entry.value;
     }
-    return rating;
+
+    // An unpicked personal rating sorts first, since the viewer's own score is
+    // the one they chose to set.
+    int orderOf(String key) => picked.indexOf(_selectionSource(key));
+
+    return [
+      for (final entry in all.entries)
+        if (ratingSourceShows(
+          entry.key,
+          additionalRatings: enableAdditionalRatings,
+          picked: picked,
+        ))
+          entry,
+    ]..sort((a, b) => orderOf(a.key).compareTo(orderOf(b.key)));
   }
 
   /// The viewer picked how ratings read on the detail screen, so the row
@@ -162,63 +207,7 @@ class RatingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = enabledRatings
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .map(_normalizeRatingSource)
-        .toSet();
-
-    final allRatings = <String, double>{};
-
-    if (personalRating != null) {
-      allRatings['personal'] = personalRating!;
-    }
-
-    if (communityRating != null) {
-      allRatings['stars'] = communityRating!;
-    }
-
-    for (final entry in ratings.entries) {
-      final source = _normalizeRatingSource(entry.key);
-      // The server's own rating wins over a fetched one for the same slot.
-      if (source == 'tomatoes' && criticRating != null) continue;
-      if (source == 'stars' && communityRating != null) continue;
-      allRatings[source] = entry.value;
-    }
-
-    if (!allRatings.containsKey('tomatoes') && criticRating != null) {
-      allRatings['tomatoes'] = criticRating!.toDouble();
-    }
-
-    if (allRatings.isEmpty) return const SizedBox.shrink();
-
-    final filtered = allRatings.entries.where((e) {
-      final source = _selectionSource(e.key);
-      // The picker belongs to the extra ratings, so with those off it stops
-      // applying and the server's own ratings still show.
-      if (!enableAdditionalRatings) return _coreRatingSources.contains(source);
-      return enabled.contains(source);
-    }).toList();
-
-    final enabledList = enabledRatings
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-      .map(_normalizeRatingSource)
-        .toList();
-    final enabledOrder = {
-      for (var i = 0; i < enabledList.length; i++) enabledList[i]: i,
-    };
-    // A personal rating outside the picker order leads the row rather than
-    // trailing it, since the viewer's own score is the one they chose to set.
-    int orderOf(String key) {
-      final source = _selectionSource(key);
-      return enabledOrder[source] ?? (source == 'personal' ? -1 : 999);
-    }
-
-    filtered.sort((a, b) => orderOf(a.key).compareTo(orderOf(b.key)));
-
+    final filtered = _shown;
     if (filtered.isEmpty) return const SizedBox.shrink();
 
     if (columns) return _columns(filtered.take(7), columnTextScale);

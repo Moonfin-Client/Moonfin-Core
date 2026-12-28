@@ -122,7 +122,7 @@ class AutoDownloadWorker(
                 // these two.
                 flutterEngine.plugins.add(JniPlugin())
                 flutterEngine.plugins.add(JniFlutterPlugin())
-                // Token fallback while restoring the saved sign-in.
+                // The saved sign-in's tokens.
                 flutterEngine.plugins.add(FlutterSecureStoragePlugin())
                 // The Wi-Fi-only check.
                 flutterEngine.plugins.add(ConnectivityPlugin())

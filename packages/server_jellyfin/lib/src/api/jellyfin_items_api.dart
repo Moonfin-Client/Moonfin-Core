@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
-class JellyfinItemsApi implements ItemsApi, ItemCollectionsApi {
+class JellyfinItemsApi
+    implements ItemsApi, ItemCollectionsApi, TrickplayManifestApi {
   final Dio _dio;
   final String Function() _getUserId;
 
@@ -169,6 +170,31 @@ class JellyfinItemsApi implements ItemsApi, ItemCollectionsApi {
       },
     );
     return response.data as Map<String, dynamic>;
+  }
+
+  /// Items in a playlist, season or shuffle queue come from list queries that
+  /// leave `Trickplay` out, so the player asks for the one it plays.
+  @override
+  Future<Map<String, dynamic>?> getTrickplayManifest(
+    String itemId, {
+    required String mediaSourceId,
+  }) async {
+    final response = await _dio.get(
+      '/Items',
+      queryParameters: {
+        'UserId': _getUserId(),
+        'Ids': itemId,
+        'Fields': 'Trickplay',
+        'EnableImages': false,
+        'EnableUserData': false,
+      },
+    );
+    final items = (response.data as Map<String, dynamic>)['Items'] as List?;
+    final item = items?.firstOrNull as Map<String, dynamic>?;
+    // Jellyfin lists every version's previews. Another version's sheets don't
+    // exist for this file, so only its own entry counts.
+    final previews = (item?['Trickplay'] as Map?)?[mediaSourceId];
+    return previews == null ? null : {mediaSourceId: previews};
   }
 
   @override

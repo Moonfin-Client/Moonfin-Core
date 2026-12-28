@@ -317,7 +317,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     WidgetsBinding.instance.addObserver(this);
     _player = widget.player ?? NativeGamePlayer.create();
     _acquireGameplayArtworkBlock();
-    _acquireScreensaverBlock();
     _enterImmersive();
     // A game owns every key from here; a stale IME binding from the browse
     // screen's search field would otherwise sit in front of the d-pad.
@@ -333,7 +332,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     if (_readsGamepadsInDart) {
       _gamepadEvents = Gamepads.normalizedEvents.listen(_onGamepadEvent);
     }
-    _prepare();
+    _start();
   }
 
   void _acquireGameplayArtworkBlock() {
@@ -356,7 +355,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     _artworkActivityGate?.setGameplayActive(false);
   }
 
-  // The screensaver controller owns the wake lock, so marking playback active
+  // The screensaver controller owns the wake lock, so marking the game active
   // does both jobs at once: the display stays awake, and the idle screensaver
   // stays disarmed. Taking the wake lock directly leaves the controller
   // believing the app is idle, and the screensaver then draws itself over a
@@ -365,14 +364,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   void _acquireScreensaverBlock() {
     if (!GetIt.instance.isRegistered<ScreensaverController>()) return;
     _screensaverController = GetIt.instance<ScreensaverController>();
-    _screensaverController!.setPlaybackActive(true);
+    _screensaverController!.setGameActive(true);
   }
 
   void _releaseScreensaverBlock() {
     final controller = _screensaverController;
     if (controller == null) return;
     _screensaverController = null;
-    controller.setPlaybackActive(false);
+    controller.setGameActive(false);
   }
 
   @override
@@ -485,6 +484,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   void _setFatalError(String message) {
     if (!mounted) return;
     _releaseGameplayArtworkBlock();
+    // Nothing is running any more, so the TV may sleep on the error screen.
+    _releaseScreensaverBlock();
     final hadTexture = _textureId != null && !_sessionStopped;
     setState(() {
       _error = message;
@@ -992,6 +993,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
   }
 
+  /// Holds the screensaver and sleep off while the game loads and runs. A
+  /// load that fails lets them go again, so the TV may sleep on the error.
+  Future<void> _start() async {
+    _acquireScreensaverBlock();
+    await _prepare();
+    if (_error != null) _releaseScreensaverBlock();
+  }
+
   Future<void> _prepare() async {
     // Every failure path releases the block, so a retry has to take it again.
     _acquireGameplayArtworkBlock();
@@ -1313,7 +1322,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _error = null;
       _progress = null;
     });
-    await _prepare();
+    await _start();
   }
 
   String _startFailureMessage(Object error) {

@@ -611,9 +611,10 @@ bool marqueeHasCoverHero(String? type) => switch (type) {
   _ => false,
 };
 
-/// The line under a cover hero's title: a book's or an audiobook's author,
-/// then for a book its series and number in it; an album's artist; where an
-/// artist comes from and when; "Playlist". Null with none.
+/// The line under a cover hero's title. A book or an audiobook gets its
+/// author, then the book an audiobook file is part of, or for a book its
+/// series and number in it. An album gets its artist, an artist where they
+/// come from and when, and a playlist "Playlist". Null with none.
 String? marqueeByline(AggregatedItem item, AppLocalizations l10n) {
   switch (item.type) {
     case 'MusicAlbum':
@@ -627,6 +628,7 @@ String? marqueeByline(AggregatedItem item, AppLocalizations l10n) {
   final number = item.indexNumber;
   final parts = [
     ?bookAuthorName(item),
+    ?item.partOfBook,
     if (series != null && series.isNotEmpty)
       number == null ? series : l10n.marqueeSeriesBook(series, number),
   ];

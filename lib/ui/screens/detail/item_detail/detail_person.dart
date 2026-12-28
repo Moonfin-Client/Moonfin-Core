@@ -415,7 +415,7 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              BidiText(
                                 widget.text,
                                 style: style,
                                 textAlign: widget.textAlign,
@@ -439,7 +439,7 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          BidiText(
                             widget.text,
                             style: style,
                             maxLines:

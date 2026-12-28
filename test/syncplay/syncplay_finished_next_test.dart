@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -276,7 +277,9 @@ class _FakeClientFactory extends Fake implements MediaServerClientFactory {
   }
 }
 
-class _FakeUserPreferences extends Fake implements UserPreferences {
+class _FakeUserPreferences extends Fake
+    with ChangeNotifier
+    implements UserPreferences {
   @override
   T get<T>(Preference<T> preference) => preference.defaultValue;
 }
