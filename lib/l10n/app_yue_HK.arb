@@ -269,7 +269,7 @@
     "@retryHomeRows": {
         "description": "Button to retry loading home rows after failure"
     },
-    "guide": "指導",
+    "guide": "指南",
     "@guide": {
         "description": "Live TV guide button label"
     },
@@ -440,7 +440,7 @@
     "@extraLarge": {
         "description": "Size option: extra large"
     },
-    "libraryGenresTitle": "{name} — Genres",
+    "libraryGenresTitle": "{name} — 類型",
     "@libraryGenresTitle": {
         "description": "Header title showing library name with genres suffix",
         "placeholders": {
@@ -493,7 +493,7 @@
     "@justNow": {
         "description": "Relative time for less than a minute ago"
     },
-    "minutesAgo": "{count}m ago",
+    "minutesAgo": "{count} 分鐘前",
     "@minutesAgo": {
         "description": "Relative time in minutes",
         "placeholders": {
@@ -502,7 +502,7 @@
             }
         }
     },
-    "hoursAgo": "{count}h ago",
+    "hoursAgo": "{count} 小時前",
     "@hoursAgo": {
         "description": "Relative time in hours",
         "placeholders": {
@@ -511,7 +511,7 @@
             }
         }
     },
-    "daysAgo": "{count}d ago",
+    "daysAgo": "{count} 天前",
     "@daysAgo": {
         "description": "Relative time in days",
         "placeholders": {
@@ -649,7 +649,7 @@
             }
         }
     },
-    "genresCount": "{count} genres",
+    "genresCount": "{count} 個類型",
     "@genresCount": {
         "description": "Metric pill showing genre count",
         "placeholders": {
@@ -1358,11 +1358,11 @@
     "@writers": {
         "description": "Metadata label for writers"
     },
-    "studio": "工作室",
+    "studio": "製作公司",
     "@studio": {
         "description": "Metadata label for studio"
     },
-    "studioMoreCount": "+{count} more",
+    "studioMoreCount": "+{count} 個",
     "@studioMoreCount": {
         "description": "Label showing additional studio count",
         "placeholders": {
@@ -1945,7 +1945,7 @@
             }
         }
     },
-    "percentRead": "{percent}% read",
+    "percentRead": "已閱讀 {percent}%",
     "@percentRead": {
         "description": "Chip label showing reading progress",
         "placeholders": {
@@ -2158,7 +2158,7 @@
     "@close": {
         "description": "Button label to close a dialog"
     },
-    "failedToPlayChannel": "Failed to play {name}",
+    "failedToPlayChannel": "無法播放 {name}",
     "@failedToPlayChannel": {
         "description": "Error when live TV channel playback fails",
         "placeholders": {
@@ -3036,19 +3036,19 @@
     "@resumeAndSkip": {
         "description": "Section title for resume and skip settings"
     },
-    "resumeRewind": "繼續回顧",
+    "resumeRewind": "恢復倒帶",
     "@resumeRewind": {
         "description": "Setting for resume rewind"
     },
-    "unpauseRewind": "恢復回顧",
+    "unpauseRewind": "取消暫停倒帶",
     "@unpauseRewind": {
         "description": "Setting for rewinding a little when resuming from pause"
     },
-    "fiveSeconds": "5秒",
+    "fiveSeconds": "5 秒",
     "@fiveSeconds": {
         "description": "Duration: 5 seconds"
     },
-    "tenSeconds": "10秒",
+    "tenSeconds": "10 秒",
     "@tenSeconds": {
         "description": "Duration: 10 seconds"
     },
@@ -3205,7 +3205,7 @@
             }
         }
     },
-    "failedToLoadProfileSettings": "Failed to load {profile} profile settings.",
+    "failedToLoadProfileSettings": "無法載入 {profile} 設定檔設定。",
     "@failedToLoadProfileSettings": {
         "description": "Error when profile settings fail to load",
         "placeholders": {
@@ -3214,7 +3214,7 @@
             }
         }
     },
-    "syncedSettingsToProfile": "Synced local settings to {profile} profile.",
+    "syncedSettingsToProfile": "已將本機設定同步至 {profile} 設定檔。",
     "@syncedSettingsToProfile": {
         "description": "Message when settings are synced to a profile",
         "placeholders": {
@@ -4188,7 +4188,7 @@
     "@playInMoonfin": {
         "description": "Button to play available media in Moonfin"
     },
-    "requestedByName": "Requested by {name}",
+    "requestedByName": "由 {name} 請求",
     "@requestedByName": {
         "description": "Label showing who requested media",
         "placeholders": {
@@ -4213,7 +4213,7 @@
     "@recommendations": {
         "description": "Section title for recommended media"
     },
-    "cancelRequestForTitle": "Cancel request for \"{title}\"?",
+    "cancelRequestForTitle": "取消 \"{title}\" 的請求？",
     "@cancelRequestForTitle": {
         "description": "Confirmation message for single request cancellation",
         "placeholders": {
@@ -4481,7 +4481,7 @@
     "adminMediaOverview": "媒體概覽",
     "adminMediaTotalsError": "無法載入伺服器媒體總數。",
     "adminMediaOverviewSubtitle": "快速了解該伺服器上有多少內容。",
-    "adminPluginUpdatesAvailable": "Plugin updates available: {count}",
+    "adminPluginUpdatesAvailable": "可用外掛更新：{count}",
     "@adminPluginUpdatesAvailable": {
         "placeholders": {
             "count": {
@@ -4489,7 +4489,7 @@
             }
         }
     },
-    "adminPluginsRequiringRestart": "Plugins requiring restart: {count}",
+    "adminPluginsRequiringRestart": "需要重新啟動的外掛：{count}",
     "@adminPluginsRequiringRestart": {
         "placeholders": {
             "count": {
@@ -4497,7 +4497,7 @@
             }
         }
     },
-    "adminFailedScheduledTasks": "Failed scheduled tasks: {count}",
+    "adminFailedScheduledTasks": "失敗的排程工作：{count}",
     "@adminFailedScheduledTasks": {
         "placeholders": {
             "count": {
@@ -4546,7 +4546,7 @@
     "adminNoActiveSessions": "沒有活動會話",
     "adminRecentActivity": "最近的活動",
     "adminNoRecentActivity": "最近沒有活動",
-    "adminCommandFailed": "Command failed: {error}",
+    "adminCommandFailed": "指令執行失敗：{error}",
     "@adminCommandFailed": {
         "placeholders": {
             "error": {
@@ -4574,7 +4574,7 @@
     "direct": "直接的",
     "adminDisconnect": "斷開",
     "adminClearDates": "明確日期",
-    "adminActivityLoadFailed": "Failed to load activity log: {error}",
+    "adminActivityLoadFailed": "無法載入活動紀錄：{error}",
     "@adminActivityLoadFailed": {
         "placeholders": {
             "error": {
@@ -4586,7 +4586,7 @@
     "adminEditDeviceName": "編輯設備名稱",
     "adminCustomName": "自訂名稱",
     "adminDeviceNameUpdated": "設備名稱已更新",
-    "adminDeviceUpdateFailed": "Failed to update device: {error}",
+    "adminDeviceUpdateFailed": "無法更新裝置：{error}",
     "@adminDeviceUpdateFailed": {
         "placeholders": {
             "error": {
@@ -4596,7 +4596,7 @@
     },
     "adminDeleteDevice": "刪除設備",
     "adminDeviceDeleted": "設備已刪除",
-    "adminDeviceDeleteFailed": "Failed to delete device: {error}",
+    "adminDeviceDeleteFailed": "無法刪除裝置：{error}",
     "@adminDeviceDeleteFailed": {
         "placeholders": {
             "error": {
@@ -5027,7 +5027,7 @@
             }
         }
     },
-    "adminTriggerAddFailed": "Failed to add trigger: {error}",
+    "adminTriggerAddFailed": "無法新增觸發條件：{error}",
     "@adminTriggerAddFailed": {
         "placeholders": {
             "error": {
@@ -5042,7 +5042,7 @@
     "adminTriggerType": "觸發類型",
     "adminTimeLimit": "時間限制（可選）",
     "adminNoLimit": "無限制",
-    "adminHours": "{hours} hour(s)",
+    "adminHours": "{hours} 小時",
     "@adminHours": {
         "placeholders": {
             "hours": {
@@ -5052,7 +5052,7 @@
     },
     "adminDayOfWeek": "星期幾",
     "adminSearchPlugins": "搜尋插件...",
-    "adminPluginToggleFailed": "Failed to toggle plugin: {error}",
+    "adminPluginToggleFailed": "無法切換外掛：{error}",
     "@adminPluginToggleFailed": {
         "placeholders": {
             "error": {
@@ -5061,7 +5061,7 @@
         }
     },
     "adminUninstallPlugin": "解除安裝插件",
-    "adminUninstallPluginConfirm": "Are you sure you want to uninstall \"{name}\"?",
+    "adminUninstallPluginConfirm": "確定要解除安裝 \"{name}\" 嗎？",
     "@adminUninstallPluginConfirm": {
         "placeholders": {
             "name": {
@@ -5069,7 +5069,7 @@
             }
         }
     },
-    "adminPluginUninstallFailed": "Failed to uninstall plugin: {error}",
+    "adminPluginUninstallFailed": "無法解除安裝外掛：{error}",
     "@adminPluginUninstallFailed": {
         "placeholders": {
             "error": {
@@ -5077,7 +5077,7 @@
             }
         }
     },
-    "adminPackageInstallFailed": "Failed to install package: {error}",
+    "adminPackageInstallFailed": "無法安裝套件：{error}",
     "@adminPackageInstallFailed": {
         "placeholders": {
             "error": {
@@ -5085,7 +5085,7 @@
             }
         }
     },
-    "adminPluginUpdateFailed": "Failed to install update: {error}",
+    "adminPluginUpdateFailed": "無法安裝更新：{error}",
     "@adminPluginUpdateFailed": {
         "placeholders": {
             "error": {
@@ -5093,7 +5093,7 @@
             }
         }
     },
-    "adminPluginsLoadFailed": "Failed to load plugins: {error}",
+    "adminPluginsLoadFailed": "無法載入外掛：{error}",
     "@adminPluginsLoadFailed": {
         "placeholders": {
             "error": {
@@ -5111,7 +5111,7 @@
             }
         }
     },
-    "adminCatalogLoadFailed": "Failed to load catalog: {error}",
+    "adminCatalogLoadFailed": "無法載入目錄：{error}",
     "@adminCatalogLoadFailed": {
         "placeholders": {
             "error": {
@@ -5124,7 +5124,7 @@
     "adminExperimentalIntegration": "實驗性整合",
     "adminExperimentalWarning": "插件設定整合仍處於實驗階段。某些設定頁面可能無法正確呈現。",
     "continueAction": "繼續",
-    "adminPluginRemoveAfterRestart": "\"{name}\" will be removed after server restart",
+    "adminPluginRemoveAfterRestart": "\"{name}\" 將於伺服器重新啟動後移除",
     "@adminPluginRemoveAfterRestart": {
         "placeholders": {
             "name": {
@@ -5132,7 +5132,7 @@
             }
         }
     },
-    "adminUninstallFailed": "Failed to uninstall: {error}",
+    "adminUninstallFailed": "無法解除安裝：{error}",
     "@adminUninstallFailed": {
         "placeholders": {
             "error": {
@@ -5140,7 +5140,7 @@
             }
         }
     },
-    "adminPluginUpdating": "Updating \"{name}\" to v{version}...",
+    "adminPluginUpdating": "正在將 \"{name}\" 更新至 v{version}…",
     "@adminPluginUpdating": {
         "placeholders": {
             "name": {
@@ -5152,7 +5152,7 @@
         }
     },
     "adminMissingAuthToken": "無法開啟設定：缺少身份驗證令牌。",
-    "adminPluginLoadFailed": "Failed to load plugin: {error}",
+    "adminPluginLoadFailed": "無法載入外掛：{error}",
     "@adminPluginLoadFailed": {
         "placeholders": {
             "error": {
@@ -5202,7 +5202,7 @@
     "adminRepositoryUrl": "儲存庫網址",
     "adminAddEntry": "新增條目",
     "adminInvalidUrl": "無效網址",
-    "adminPluginSettingsLoadFailed": "Unable to load plugin settings: {error}",
+    "adminPluginSettingsLoadFailed": "無法載入外掛設定：{error}",
     "@adminPluginSettingsLoadFailed": {
         "placeholders": {
             "error": {
@@ -5210,7 +5210,7 @@
             }
         }
     },
-    "adminCouldNotOpenUrl": "Could not open {uri}",
+    "adminCouldNotOpenUrl": "無法開啟 {uri}",
     "@adminCouldNotOpenUrl": {
         "placeholders": {
             "uri": {
@@ -6648,7 +6648,7 @@
     "@programSetToRecord": {
         "description": "Snackbar confirmation after scheduling a live TV program recording"
     },
-    "recordingCancelled": "Recording cancelled",
+    "recordingCancelled": "已取消錄製",
     "@recordingCancelled": {
         "description": "Snackbar confirmation after cancelling a live TV recording"
     },
@@ -6871,11 +6871,11 @@
     "@subtitlesUseEmbeddedFontSizesSubtitle": {
         "description": "Setting subtitle for embedded font sizes toggle"
     },
-    "useDetailedSubHeadings": "Use Detailed Sub-Headings",
+    "useDetailedSubHeadings": "使用詳細副標題",
     "@useDetailedSubHeadings": {
         "description": "Label for setting to toggle detailed or minimal subrow on library pages"
     },
-    "useDetailedSubHeadingsDescription": "Show detailed or minimal subrow on Library pages.",
+    "useDetailedSubHeadingsDescription": "在媒體庫頁面顯示詳細或精簡次列",
     "@useDetailedSubHeadingsDescription": {
         "description": "Subtitle for the use detailed sub headings setting"
     },
@@ -6889,7 +6889,7 @@
             }
         }
     },
-    "savedThemesDeletedMessage": "Deleted \"{themeName}\" from this device.",
+    "savedThemesDeletedMessage": "已從此裝置刪除 \"{themeName}\"。",
     "@savedThemesDeletedMessage": {
         "description": "Status message shown after deleting a saved custom theme",
         "placeholders": {
@@ -6898,7 +6898,7 @@
             }
         }
     },
-    "savedThemesDeleteFailedMessage": "Could not delete \"{themeName}\".",
+    "savedThemesDeleteFailedMessage": "無法刪除 \"{themeName}\"。",
     "@savedThemesDeleteFailedMessage": {
         "description": "Status message shown when deleting a saved custom theme fails",
         "placeholders": {
@@ -6907,10 +6907,10 @@
             }
         }
     },
-    "savedThemesTitle": "Saved themes",
+    "savedThemesTitle": "已儲存的主題",
     "savedThemesDescription": "These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.",
-    "savedThemesEmpty": "No saved themes were found for this server.",
-    "savedThemesCurrentThemeId": "{themeId} • Currently active",
+    "savedThemesEmpty": "找不到此伺服器的已儲存主題。",
+    "savedThemesCurrentThemeId": "{themeId} • 目前使用中",
     "@savedThemesCurrentThemeId": {
         "description": "Subtitle showing the saved theme id when it is currently selected",
         "placeholders": {
@@ -6919,8 +6919,8 @@
             }
         }
     },
-    "savedThemesDeleteTooltip": "Delete saved theme",
-    "savedThemesManageSubtitle": "Manage downloaded plugin themes on this device",
+    "savedThemesDeleteTooltip": "刪除已儲存的主題",
+    "savedThemesManageSubtitle": "管理此裝置上已下載的外掛主題",
     "themeEditor": "主題編輯器",
     "themeEditorSubtitle": "在瀏覽器中開啟 Moonfin 主題編輯器",
     "homeScreen": "主畫面",
@@ -6932,11 +6932,11 @@
     "rowsTypeDescription": "經典模式保留各列的圖片類型與資訊覆蓋層。現代模式使用直式轉背景圖列。輪播模式在各列下方新增詳細資訊面板。",
     "displayFavoritesRows": "Display Favorites Rows",
     "displayFavoritesRowsSubtitle": "在首頁區塊顯示喜愛的電影、劇集及其他收藏列。",
-    "favoritesRowSorting": "Favorites Row Sorting",
-    "favoritesRowSortingDescription": "Sort Favorites rows by date added, release date, alphabetically, and more.",
+    "favoritesRowSorting": "收藏集橫列排序",
+    "favoritesRowSortingDescription": "依加入日期、發行日期、字母順序等方式排序「我的最愛」橫列。",
     "displayCollectionsRows": "Display Collections Rows",
-    "displayCollectionsRowsSubtitle": "Show Collections rows in Home Sections.",
-    "collectionsRowSorting": "Collections Row Sorting",
+    "displayCollectionsRowsSubtitle": "在首頁區塊顯示合集列。",
+    "collectionsRowSorting": "收藏集橫列排序",
     "collectionsRowSortingDescription": "依加入日期、發行日期、字母順序等方式排序合集列。",
     "displayGenresRows": "顯示類型橫列",
     "displayGenresRowsSubtitle": "在首頁區塊顯示類型列。",
@@ -6945,7 +6945,7 @@
     "genresRowItems": "類型橫列項目",
     "genresRowItemsDescription": "在類型橫列中顯示電影、劇集，或兩者皆顯示。",
     "appearance": "外觀",
-    "cardSize": "Card Size",
+    "cardSize": "卡片大小",
     "externalPlayerApp": "外部播放器應用程式",
     "externalPlayerAskEachTimeSubtitle": "開始播放時顯示應用程式選擇器。",
     "loadingInstalledPlayers": "正在載入已安裝的播放器…",
@@ -6970,14 +6970,14 @@
     "automaticQueuing": "自動加入待播清單",
     "preferSdhSubtitles": "優先使用 SDH 字幕",
     "preferSdhSubtitlesSubtitle": "自動選擇字幕時，優先選用 SDH / CC 字幕軌。",
-    "webDiagnostics": "Web diagnostics",
-    "webDiagnosticsTitle": "Moonfin Web Diagnostics",
-    "webDiagnosticsIntro": "Use this page to diagnose browser connectivity issues (CORS, mixed content, and discovery settings).",
-    "webDiagnosticsDetectedMixedContentFailure": "Detected Mixed-Content Failure",
-    "webDiagnosticsDetectedCorsPreflightFailure": "Detected CORS/Preflight Failure",
+    "webDiagnostics": "網頁診斷",
+    "webDiagnosticsTitle": "Moonfin 網頁診斷",
+    "webDiagnosticsIntro": "使用此頁面診斷瀏覽器連線問題（CORS、混合內容與探索設定）。",
+    "webDiagnosticsDetectedMixedContentFailure": "偵測到混合內容失敗",
+    "webDiagnosticsDetectedCorsPreflightFailure": "偵測到 CORS / 預檢失敗",
     "webDiagnosticsMixedContentFailureBody": "Moonfin 偵測到 HTTPS 頁面正嘗試呼叫 HTTP 伺服器網址。瀏覽器會在請求抵達伺服器前先行封鎖。",
-    "webDiagnosticsCorsFailureBody": "Moonfin detected a browser-level request failure that is commonly caused by missing CORS or preflight headers on the media server.",
-    "webDiagnosticsTargetUrl": "Target URL: {url}",
+    "webDiagnosticsCorsFailureBody": "Moonfin 偵測到瀏覽器層級的請求失敗，通常是由於媒體伺服器缺少 CORS 或預檢標頭所致。",
+    "webDiagnosticsTargetUrl": "目標網址：{url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
         "placeholders": {
@@ -6986,7 +6986,7 @@
             }
         }
     },
-    "webDiagnosticsDetail": "Detail: {detail}",
+    "webDiagnosticsDetail": "詳細資料：{detail}",
     "@webDiagnosticsDetail": {
         "description": "Error detail shown in diagnostics summary",
         "placeholders": {
@@ -6995,60 +6995,60 @@
             }
         }
     },
-    "webDiagnosticsCurrentRuntimeContext": "Current Runtime Context",
-    "webDiagnosticsOrigin": "Origin",
-    "webDiagnosticsScheme": "Scheme",
-    "webDiagnosticsPluginMode": "Plugin Mode",
-    "webDiagnosticsWebRtcScan": "WebRTC Scan",
-    "webDiagnosticsForcedServerUrl": "Forced Server URL",
-    "webDiagnosticsDefaultServerUrl": "Default Server URL",
-    "webDiagnosticsDiscoveryProxyUrl": "Discovery Proxy URL",
-    "notConfigured": "not configured",
-    "webDiagnosticsMixedContent": "Mixed Content",
+    "webDiagnosticsCurrentRuntimeContext": "目前執行階段內容",
+    "webDiagnosticsOrigin": "來源",
+    "webDiagnosticsScheme": "配置",
+    "webDiagnosticsPluginMode": "外掛模式",
+    "webDiagnosticsWebRtcScan": "WebRTC 掃描",
+    "webDiagnosticsForcedServerUrl": "強制伺服器網址",
+    "webDiagnosticsDefaultServerUrl": "預設伺服器網址",
+    "webDiagnosticsDiscoveryProxyUrl": "探索代理網址",
+    "notConfigured": "尚未設定",
+    "webDiagnosticsMixedContent": "混合內容",
     "webDiagnosticsMixedContentDetected": "此頁面是透過 HTTPS 載入，但有一或多個已設定的網址使用 HTTP。瀏覽器會封鎖 HTTPS 頁面呼叫 HTTP API。",
     "webDiagnosticsMixedContentFix": "解決方法：透過 HTTPS 提供媒體伺服器或代理端點服務，或僅在受信任的區域網路中使用 HTTP 載入 Moonfin。",
     "webDiagnosticsNoMixedContentDetected": "從目前的運作設定中，未偵測到明顯的混合內容設定問題。",
-    "webDiagnosticsCorsChecklist": "CORS Checklist",
-    "webDiagnosticsCorsChecklistItem1": "• Allow the browser origin in Access-Control-Allow-Origin.",
-    "webDiagnosticsCorsChecklistItem2": "• Include Authorization, X-Emby-Authorization, and X-Emby-Token in Access-Control-Allow-Headers.",
-    "webDiagnosticsCorsChecklistItem3": "• Expose Content-Range and Accept-Ranges for streaming and seek behavior.",
-    "webDiagnosticsCorsChecklistItem4": "• Return 204 to OPTIONS preflight requests.",
-    "webDiagnosticsHeaderSnippetTitle": "Example Header Snippet (nginx-style)",
-    "note": "Note",
-    "webDiagnosticsNonWebNote": "此診斷路由專為網頁版建置版本設計。若您在其他平台上看到此頁面，這些檢查項目可能不適用。",
-    "backToServerSelect": "Back To Server Select",
-    "signOutAllUsers": "Sign Out All Users",
-    "voiceSearchPermissionPermanentlyDenied": "Microphone permission is permanently denied. Enable it in system settings.",
-    "voiceSearchPermissionRequired": "Microphone permission is required for voice search.",
-    "voiceSearchNoMatch": "Did not catch that. Try again.",
-    "voiceSearchNoSpeechDetected": "No speech detected.",
-    "voiceSearchMicrophoneError": "Microphone error.",
-    "voiceSearchNeedsInternet": "Voice search needs internet.",
-    "voiceSearchServiceBusy": "Voice service is busy. Try again.",
+    "webDiagnosticsCorsChecklist": "CORS 檢查清單",
+    "webDiagnosticsCorsChecklistItem1": "• 在 Access-Control-Allow-Origin 中允許瀏覽器來源。",
+    "webDiagnosticsCorsChecklistItem2": "• 在 Access-Control-Allow-Headers 中包含 Authorization、X-Emby-Authorization 與 X-Emby-Token。",
+    "webDiagnosticsCorsChecklistItem3": "• 公開 Content-Range 與 Accept-Ranges 以支援串流與快轉定位。",
+    "webDiagnosticsCorsChecklistItem4": "• 對 OPTIONS 預檢請求傳回 204。",
+    "webDiagnosticsHeaderSnippetTitle": "標頭範例片段（nginx 風格）",
+    "note": "附註",
+    "webDiagnosticsNonWebNote": "此診斷路由專為網頁版建置設計。若在其他平台上看到此頁面，這些檢查項目可能不適用。",
+    "backToServerSelect": "返回伺服器選擇",
+    "signOutAllUsers": "登出所有使用者",
+    "voiceSearchPermissionPermanentlyDenied": "麥克風權限已被永久拒絕，請在系統設定中啟用。",
+    "voiceSearchPermissionRequired": "語音搜尋需要麥克風權限。",
+    "voiceSearchNoMatch": "聽不清楚，請再試一次。",
+    "voiceSearchNoSpeechDetected": "未偵測到語音。",
+    "voiceSearchMicrophoneError": "麥克風發生錯誤。",
+    "voiceSearchNeedsInternet": "語音搜尋需要網際網路連線。",
+    "voiceSearchServiceBusy": "語音服務忙碌中，請再試一次。",
     "microphonePermissionPermanentlyDenied": "麥克風權限已被永久拒絕。",
     "microphonePermissionDenied": "麥克風權限已被拒絕。",
     "speechRecognitionUnavailable": "此裝置不支援語音辨識功能。",
-    "openIosRoutePicker": "Open iOS route picker",
-    "airPlayRoutePickerUnavailable": "AirPlay route picker is unavailable on this device.",
-    "videos": "Videos",
+    "openIosRoutePicker": "開啟 iOS 路由選擇器",
+    "airPlayRoutePickerUnavailable": "此裝置無法使用 AirPlay 路由選擇器。",
+    "videos": "影片",
     "trailers": "預告片",
     "programs": "節目",
-    "songs": "Songs",
-    "photoAlbums": "Photo Albums",
-    "photos": "Photos",
+    "songs": "歌曲",
+    "photoAlbums": "相簿",
+    "photos": "相片",
     "people": "People",
     "recentlyReleasedEpisodes": "Recently Released Episodes",
     "watchAgain": "Watch Again",
-    "guestAppearances": "Guest Appearances",
+    "guestAppearances": "客串演出",
     "appearancesSeerr": "出場次數 (Seerr)",
-    "watchWithGroup": "Watch with group",
+    "watchWithGroup": "與群組一起觀看",
     "errors": "Errors",
     "warnings": "Warnings",
     "disk": "光碟",
-    "openInBrowser": "以瀏覽器開啟",
+    "openInBrowser": "在瀏覽器中開啟",
     "embeddedBrowserNotAvailable": "此平台不支援內嵌瀏覽器。",
-    "adminRestartServerConfirmation": "Are you sure you want to restart the server?",
-    "adminShutdownServerConfirmation": "Are you sure you want to shut down the server? You will need to restart it manually.",
+    "adminRestartServerConfirmation": "確定要重新啟動伺服器嗎？",
+    "adminShutdownServerConfirmation": "確定要關閉伺服器嗎？你需要手動重新啟動。",
     "internal": "內部",
     "idle": "閒置",
     "os": "OS",
@@ -7103,8 +7103,8 @@
     "adminDrawerSectionAdvanced": "Advanced",
     "adminDrawerSectionPlugins": "Plugins",
     "adminDrawerSectionLiveTv": "Live TV",
-    "homeVideos": "Home Videos",
-    "mixedContent": "Mixed Content",
+    "homeVideos": "家庭影片",
+    "mixedContent": "混合內容",
     "homeVideosAndPhotos": "Home Videos & Photos",
     "mixedMoviesAndShows": "Mixed Movies & Shows",
     "intelQuickSync": "Intel Quick Sync",
@@ -7584,7 +7584,7 @@
         "description": "Status shown in the in-game menu while the game is paused"
     },
     "audiobookBookmarks": "書籤",
-    "bookPercentRead": "{percent}% 已讀",
+    "bookPercentRead": "已閱讀 {percent}%",
     "@bookPercentRead": {
         "description": "Reading progress label on book cards",
         "placeholders": {
@@ -7648,7 +7648,7 @@
         "description": "Button that creates a group chat"
     },
     "trackActionViewDetails": "查看詳情",
-    "achievementsUnlockedMore": "+{count} more",
+    "achievementsUnlockedMore": "+{count} 個",
     "@achievementsUnlockedMore": {
         "description": "Follows the first few badge names when more were unlocked at once",
         "placeholders": {
@@ -18063,7 +18063,7 @@
     "@siloServerRowSubtitle": {
         "description": "Subtitle of a Home row the media server curates itself (a Silo home section), on Home and in Home settings"
     },
-    "playlistSortCriticRating": "影評人評分",
+    "playlistSortCriticRating": "影評評分",
     "@playlistSortCriticRating": {
         "description": "Label for sorting playlist items by critic rating"
     },
