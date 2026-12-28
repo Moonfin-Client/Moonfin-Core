@@ -344,6 +344,33 @@ void main() {
       expect(h.server.busy, {'2#2'});
     }, count: 0);
 
+    for (final (address, streams, passedOn) in [
+      ('http://server/jellyfin', 'http://server/iptv', false),
+      ('http://server/jellyfin', 'http://server/jellyfin2/Videos', false),
+      ('http://server/jellyfin', 'http://server/jellyfin/Videos', true),
+      ('http://server/jellyfin/', 'http://server/jellyfin/Videos', true),
+      ('http://server/', 'http://server/Videos', true),
+    ]) {
+      test('a stream at $streams is ${passedOn ? '' : 'not '}passed on by '
+          '$address', () {
+        fakeAsync((async) {
+          final h = MultiviewHarness(
+            server: FakeTvServer()
+              ..address = address
+              ..method = StreamPlayMethod.directPlay
+              ..streamHost = streams,
+          );
+          h.controller.add(channel('1'));
+          async.elapse(const Duration(seconds: 6));
+          expect(h.controller.tiles[0].status, MultiviewTileStatus.playing);
+          expect(h.server.busy, passedOn ? {'1#1'} : isEmpty);
+          h.controller.dispose();
+          async.elapse(const Duration(seconds: 1));
+          expect(h.server.releases, {'1#1': 1});
+        });
+      });
+    }
+
     multiview("the stop doesn't wait for the server's copy to close, but the "
         'release does', (async, h) {
       h.server.method = StreamPlayMethod.directPlay;

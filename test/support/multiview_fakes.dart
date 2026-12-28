@@ -19,6 +19,7 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   FakeTvServer({this.tuners = 4});
 
   final int tuners;
+  String address = 'http://server';
 
   /// Shared by every multiview on this server, as the app's own is.
   final tunerUse = MultiviewTuners();
@@ -221,7 +222,7 @@ class MultiviewHarness {
       streams: MultiviewStreams(
         resolver: server,
         service: server,
-        serverId: 'http://server',
+        serverId: server.address,
         deviceProfile: ({required forceTranscode}) => {},
         directPlayEnabled: () => directPlay,
       ),

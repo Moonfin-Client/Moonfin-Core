@@ -263,11 +263,13 @@ class _ServerSession {
 
   bool _isOnServer(Uri? url) {
     final server = Uri.tryParse(_item.serverId);
-    return url != null &&
-        server != null &&
-        url.scheme == server.scheme &&
+    if (url == null || server == null) return false;
+    // Something else can run on the same address, beside the server's path.
+    final path = server.path.endsWith('/') ? server.path : '${server.path}/';
+    return url.scheme == server.scheme &&
         url.host == server.host &&
-        url.port == server.port;
+        url.port == server.port &&
+        url.path.startsWith(path);
   }
 
   /// Completes once the server has the report, or the one still under way.
