@@ -5706,7 +5706,7 @@
     "adminMetadataImageBackdrop": "Fonas",
     "adminMetadataImageLogo": "Logotipas",
     "adminMetadataImageBanner": "Reklamjuostė",
-    "adminMetadataImageThumb": "Nykštys",
+    "adminMetadataImageThumb": "Miniatiūra",
     "adminMetadataRecursive": "Rekursyvus",
     "adminMetadataProvider": "Teikėjas",
     "adminMetadataImageUpdated": "{imageType} paveikslėlis atnaujintas",
