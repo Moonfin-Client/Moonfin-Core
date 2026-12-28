@@ -642,6 +642,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// True while the index is being built. The playlist area shows a spinner.
   bool _playlistIndexBuilding = false;
   bool get playlistIndexBuilding => _playlistIndexBuilding;
+
+  /// Whether titles were added while the index was being built, which it may
+  /// have read past.
+  bool _playlistIndexOutdated = false;
   bool _playlistFallbackTriggered = false;
   bool _playlistSortRefreshing = false;
   bool get playlistSortRefreshing => _playlistSortRefreshing;
@@ -1431,6 +1435,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _collectionChangesSeen =
         ItemMembershipService.instance.collectionChanges.value;
     _playlistIndexBuilding = false;
+    _playlistIndexOutdated = false;
     _playlistFallbackTriggered = false;
     _playlistSortRefreshing = false;
     _playlistFetchedCount = 0;
@@ -2419,7 +2424,13 @@ class ItemDetailViewModel extends ChangeNotifier {
     // An answer that got lost, or a title already taken out elsewhere, fails
     // too, and only the server knows it's gone.
     if (refused.isNotEmpty && await _syncCollectionItems()) {
-      refused.removeAll(_removed.skip(before));
+      final left = _removed.skip(before).toSet();
+      final gone = [
+        for (final item in items)
+          if (refused.contains(item.id) && left.contains(item.id)) item,
+      ];
+      if (gone.isNotEmpty && sameAccount()) _tellRemoved(gone);
+      refused.removeAll(left);
     }
     if (_removed.length > before && sameAccount()) await _saveCollectionOrder();
     // With few loaded titles left the page may not scroll far enough to ask
@@ -2569,7 +2580,14 @@ class ItemDetailViewModel extends ChangeNotifier {
         final knownTotal = _collectionTotalCount;
         final items = <AggregatedItem>[];
         final before = {for (final item in _collectionItems) item.id};
-        final gone = {...before};
+        // The playlist has read on in an order of its own, so it can show
+        // members the grid hasn't come to. A show is in it as its episodes.
+        final gone = {
+          ...before,
+          for (final entry
+              in _playlistIndexEntries ?? const <_PlaylistItemIndexEntry>[])
+            ?(entry.isMember ? entry.id : entry.seriesId),
+        };
         var reach = max(loaded, _collectionPageSize);
         var read = 0;
         int? total;
@@ -2627,9 +2645,14 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   /// Goes over the collection again for the playlist after titles were added,
-  /// with its sort and how far it was read left as they are.
+  /// with its sort and how far it was read left as they are. While the playlist
+  /// is still being put together it waits for that.
   Future<void> _extendPlaylistIndex() async {
-    if (_flattenedIds == null || _playlistIndexBuilding) return;
+    if (_playlistIndexBuilding) {
+      _playlistIndexOutdated = true;
+      return;
+    }
+    if (_flattenedIds == null) return;
     final load = _collectionLoad;
     final removed = _removed.length;
     bool stale() => _isDisposed || load != _collectionLoad;
@@ -2961,6 +2984,10 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_removed.length > removed) unawaited(_saveCollectionOrder());
 
     await loadMorePlaylistItems();
+    if (_playlistIndexOutdated && !_playlistIndexBuilding) {
+      _playlistIndexOutdated = false;
+      await _extendPlaylistIndex();
+    }
   }
 
   /// The saved [order] with the members it doesn't have yet on the end, in

@@ -365,12 +365,26 @@ void main() {
     useSavedOrder(['m002', 'm001', 'm000']);
     final box = _Collection(3)..lies.add('m001');
     final vm = await open(box, type: ServerType.plex);
+    final changes = ItemMembershipService.instance.collectionChanges;
+    final before = changes.value;
 
     expect(await remove(vm, {'m001'}), 0);
     expect(ids(vm.collectionItems), ['m000', 'm002']);
     expect(orders, [
       ['m002', 'm000'],
     ]);
+    // A library under the page has to hear of it too.
+    expect(changes.value, before + 1);
+  });
+
+  test('a title that was refused isn\'t told as gone', () async {
+    final box = _Collection(3)..refuses.add('m001');
+    final vm = await open(box, type: ServerType.plex);
+    final changes = ItemMembershipService.instance.collectionChanges;
+    final before = changes.value;
+
+    expect(await remove(vm, {'m001'}), 1);
+    expect(changes.value, before);
   });
 
   test('more than a page goes out in pieces and both lists read on where '
@@ -561,6 +575,57 @@ void main() {
       expect(ids(vm.collectionItems), containsAll(before));
       await vm.loadAllCollectionItems();
       expect(ids(vm.collectionItems), box.members.map((m) => m['Id']));
+    });
+  });
+
+  group('a title only the playlist has loaded', () {
+    late _Collection box;
+    late ItemDetailViewModel vm;
+
+    setUp(() async {
+      box = _Collection(70);
+      useSavedOrder([for (final m in box.members.reversed) m['Id'] as String]);
+      vm = await open(box);
+      expect(ids(vm.collectionItems), isNot(contains('m060')));
+      expect(ids(vm.playlistItems), contains('m060'));
+    });
+
+    test('leaves it once it was removed elsewhere', () async {
+      changed(() => box.members.removeWhere((m) => m['Id'] == 'm060'));
+      await vm.syncCollectionIfChanged();
+      await settle();
+      expect(ids(vm.playlistItems), isNot(contains('m060')));
+      expect(vm.flattenedIds, hasLength(69));
+      expect(ids(vm.collectionItems), hasLength(50));
+      await vm.loadAllCollectionItems();
+      expectWholeGrid(vm, box);
+    });
+
+    test('takes its episodes along when it\'s a show', () async {
+      box = _Collection(70)..add('show', at: 60, type: 'Series');
+      box.episodes['show'] = [
+        for (var i = 0; i < 3; i++)
+          {'Id': 'e$i', 'Name': 'Episode $i', 'Type': 'Episode', 'SeriesId': 'show'},
+      ];
+      useSavedOrder(['e0', 'e1', 'e2']);
+      vm = await open(box);
+      expect(ids(vm.collectionItems), isNot(contains('show')));
+      expect(ids(vm.playlistItems), containsAll(['e0', 'e1', 'e2']));
+
+      changed(() => box.members.removeWhere((m) => m['Id'] == 'show'));
+      await vm.syncCollectionIfChanged();
+      await settle();
+      expect(vm.flattenedIds!.where((id) => id.startsWith('e')), isEmpty);
+      expect(ids(vm.playlistItems), isNot(contains('e0')));
+      expect(vm.flattenedIds, hasLength(70));
+    });
+
+    test('stays when another one was', () async {
+      changed(() => box.members.removeWhere((m) => m['Id'] == 'm003'));
+      await vm.syncCollectionIfChanged();
+      await settle();
+      expect(ids(vm.playlistItems), contains('m060'));
+      expect(vm.flattenedIds, hasLength(69));
     });
   });
 
@@ -865,6 +930,21 @@ void main() {
       await settle();
       expect(ids(vm.missingCollectionItems), ['4']);
     });
+  });
+
+  test('a title added while the playlist is first read joins it', () async {
+    final box = _Collection(3);
+    final vm = create(box);
+    final scan = box.hold(_Ask.scan);
+    unawaited(vm.load());
+    await until(() => box.reached(_Ask.scan) && vm.collectionItems.isNotEmpty);
+
+    changed(() => box.add('new'));
+    await vm.syncCollectionIfChanged();
+    expect(ids(vm.collectionItems), contains('new'));
+    scan.complete();
+    await settle();
+    expect(ids(vm.playlistItems), ['new', 'm000', 'm001', 'm002']);
   });
 
   group('the playlist of a collection that got a title', () {
