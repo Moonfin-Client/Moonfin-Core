@@ -159,11 +159,15 @@ class MultiviewTuners {
       await Future.any([Future.wait(_crowdedReleases), orUntil]);
       return;
     }
-    final settled = Completer<void>();
-    final timer = Timer(_remaining, settled.complete);
-    await Future.any([settled.future, orUntil]);
-    timer.cancel();
+    await _pause(_remaining, orUntil: orUntil);
   }
+}
+
+Future<void> _pause(Duration duration, {required Future<void> orUntil}) async {
+  final over = Completer<void>();
+  final timer = Timer(duration, over.complete);
+  await Future.any([over.future, orUntil]);
+  timer.cancel();
 }
 
 /// One stream opened on the server, from the resolve that opened it to the
@@ -336,6 +340,9 @@ class MultiviewTile extends ChangeNotifier {
   Future<void> _queue = Future<void>.value();
 
   _ServerSession? _session;
+
+  /// The generation the player was last opened for.
+  int? _openedFor;
   bool _closed = false;
   bool _forcedTranscode = false;
   int _recoveries = 0;
@@ -357,6 +364,9 @@ class MultiviewTile extends ChangeNotifier {
     _forcedTranscode = forceTranscode;
     _stopWatching();
     _setStatus(MultiviewTileStatus.loading);
+    unawaited(_owner._trackRelease(this, _enqueue(_endSession)));
+    // Coming back from the background tunes every tile.
+    if (_owner._suspended) return _queue;
     return _enqueue(() => _tune(generation));
   }
 
@@ -367,7 +377,6 @@ class MultiviewTile extends ChangeNotifier {
   }
 
   Future<void> _tune(int generation) async {
-    await _endSession();
     bool overtaken() => generation != _generation;
     if (overtaken()) return;
     await _owner._audioClaim;
@@ -393,28 +402,27 @@ class MultiviewTile extends ChangeNotifier {
         resolution,
         log: _owner._log,
       );
-      if (!overtaken()) await player.open(resolution);
+      if (!overtaken()) {
+        _openedFor = generation;
+        _firstFrameTimer = Timer(
+          _firstFrameTimeout,
+          () => _onFailure('no picture in time'),
+        );
+        // An open that hangs must not keep the tile from moving on.
+        await Future.any([player.open(resolution), _overtaken.future]);
+      }
     } catch (error) {
       if (!overtaken()) _onFailure(error.runtimeType.toString());
       return;
     }
-    if (overtaken()) {
-      await _endSession();
-      return;
-    }
-    // The first frame can arrive before open returns.
-    if (_session!.started) return;
-    _firstFrameTimer = Timer(
-      _firstFrameTimeout,
-      () => _onFailure('no picture in time'),
-    );
+    if (overtaken()) await _endSession();
   }
 
   Future<StreamResolutionResult?> _resolve(
     AggregatedItem item,
     bool Function() overtaken,
   ) async {
-    final watch = Stopwatch()..start();
+    final watch = clock.stopwatch()..start();
     final tuners = _owner._tuners;
     Future<StreamResolutionResult?> resolve() async {
       final open = await _owner._streams.prepare(
@@ -430,21 +438,22 @@ class MultiviewTile extends ChangeNotifier {
       return overtaken() ? null : await tuners._hold(open);
     }
 
-    try {
-      return await resolve();
-    } catch (_) {
+    while (true) {
+      try {
+        return await resolve();
+      } catch (_) {
+        if (overtaken()) return null;
+        if (watch.elapsed + _resolveRetryDelay > _resolveRetryWindow) rethrow;
+      }
+      await _pause(_resolveRetryDelay, orUntil: _overtaken.future);
       if (overtaken()) return null;
-      if (watch.elapsed > _resolveRetryWindow) rethrow;
     }
-    await Future<void>.delayed(_resolveRetryDelay);
-    return overtaken() ? null : await resolve();
   }
 
   void _onPlayerEvent(MultiviewPlayerEvent event) {
     final session = _session;
-    if (_closed || session == null || _status == MultiviewTileStatus.failed) {
-      return;
-    }
+    // Once overtaken, the stream only waits to be closed.
+    if (session == null || _openedFor != _generation) return;
     if (event == MultiviewPlayerEvent.failed) {
       _onFailure('stream ended');
       return;

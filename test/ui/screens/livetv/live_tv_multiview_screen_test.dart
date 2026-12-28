@@ -58,10 +58,7 @@ void main() {
       for (final size in [landscape, portrait]) {
         final [large, a, b] = multiviewLayout(3, size);
         expect(a.size, b.size);
-        expect(
-          large.width * large.height,
-          greaterThan(2 * a.width * a.height),
-        );
+        expect(large.width * large.height, greaterThan(2 * a.width * a.height));
       }
     });
   });
@@ -202,7 +199,10 @@ void main() {
       await open(tester);
       h.server.failing.add('5');
       h.controller.change(h.controller.tiles[1], channel('5'));
-      await tester.pump(const Duration(seconds: 3));
+      // As long as a busy tuner is asked for again.
+      for (var i = 0; i < 11; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
       await settle(tester);
       expect(find.text('Failed to play Channel 5'), findsOneWidget);
       expect(h.controller.tiles[0].status, MultiviewTileStatus.playing);
@@ -228,38 +228,39 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('Android frees the tuners in the background, desktop plays on', (
-      tester,
-    ) async {
-      await open(tester);
-      void cycle(List<AppLifecycleState> states) =>
-          states.forEach(tester.binding.handleAppLifecycleStateChanged);
-      const away = [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-      ];
-      const back = [
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ];
+    testWidgets(
+      'Android frees the tuners in the background, desktop plays on',
+      (tester) async {
+        await open(tester);
+        void cycle(List<AppLifecycleState> states) =>
+            states.forEach(tester.binding.handleAppLifecycleStateChanged);
+        const away = [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ];
+        const back = [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ];
 
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-      cycle(away);
-      await tester.pump(const Duration(seconds: 1));
-      expect(h.server.busy, hasLength(2));
-      cycle(back);
+        debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+        cycle(away);
+        await tester.pump(const Duration(seconds: 1));
+        expect(h.server.busy, hasLength(2));
+        cycle(back);
 
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      cycle(away);
-      await tester.pump(const Duration(seconds: 1));
-      expect(h.server.busy, isEmpty);
-      cycle(back);
-      await settle(tester);
-      expect(h.server.busy, hasLength(2));
-      debugDefaultTargetPlatformOverride = null;
-      await close(tester);
-    });
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        cycle(away);
+        await tester.pump(const Duration(seconds: 1));
+        expect(h.server.busy, isEmpty);
+        cycle(back);
+        await settle(tester);
+        expect(h.server.busy, hasLength(2));
+        debugDefaultTargetPlatformOverride = null;
+        await close(tester);
+      },
+    );
   });
 }

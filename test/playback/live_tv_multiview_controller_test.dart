@@ -159,13 +159,46 @@ void main() {
       async,
       h,
     ) {
+      h.server.tunerDelay = const Duration(seconds: 2);
       h.controller
         ..remove(h.controller.tiles[0])
         ..add(channel('5'));
       async.elapse(const Duration(seconds: 4));
       expect(h.server.log, isNot(contains('refused 5')));
+      expect(h.server.openedChannels, ['1', '2', '3', '4', '5']);
+      expect(h.controller.tiles.last.channel.id, '5');
       expect(h.controller.tiles.last.status, MultiviewTileStatus.playing);
     });
+
+    multiview(
+      'a tuner that is slow to free up is asked for again',
+      (async, h) {
+        h.server.tunerDelay = const Duration(seconds: 7);
+        h.controller.change(h.controller.tiles[1], channel('5'));
+        async.elapse(const Duration(seconds: 6));
+        expect(h.server.log, contains('refused 5'));
+        expect(h.controller.tiles[1].status, MultiviewTileStatus.loading);
+        async.elapse(const Duration(seconds: 4));
+        expect(h.controller.tiles[1].status, MultiviewTileStatus.playing);
+      },
+      count: 2,
+      tuners: 2,
+    );
+
+    multiview('two tiles changed together both let go before either opens', (
+      async,
+      h,
+    ) {
+      final hold = h.playerOf(1).stopHold = Completer<void>();
+      h.controller
+        ..change(h.controller.tiles[0], channel('5'))
+        ..change(h.controller.tiles[1], channel('6'));
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.openedChannels, ['1', '2']);
+      hold.complete();
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.openedChannels, ['1', '2', '5', '6']);
+    }, count: 2);
 
     multiview('surfing on before a tune answers keeps only the last channel', (
       async,
@@ -579,7 +612,7 @@ void main() {
     multiview('when the fourth tile failed and holds no stream', (async, h) {
       h.server.failing.add('4');
       h.controller.add(channel('4'));
-      async.elapse(const Duration(seconds: 5));
+      async.elapse(const Duration(seconds: 11));
       expect(h.controller.tiles[3].status, MultiviewTileStatus.failed);
       h.controller.change(h.controller.tiles[0], channel('5'));
       expectOpensAtOnce(async, h, '5');
@@ -590,7 +623,7 @@ void main() {
     multiview('one unavailable channel leaves the others playing', (async, h) {
       h.server.failing.add('5');
       h.controller.change(h.controller.tiles[1], channel('5'));
-      async.elapse(const Duration(seconds: 6));
+      async.elapse(const Duration(seconds: 14));
       expect(h.controller.tiles.map((tile) => tile.status), [
         MultiviewTileStatus.playing,
         MultiviewTileStatus.failed,
@@ -635,6 +668,25 @@ void main() {
       expect(h.server.busy, {'1#1'});
     }, count: 1);
 
+    multiview('an open that hangs ends as failed and gives its stream back', (
+      async,
+      h,
+    ) {
+      final player = h.playerOf(1);
+      final hold = player.openHold = Completer<void>();
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      for (var i = 0; i < 65; i++) {
+        h.playerOf(0).emit(MultiviewPlayerEvent.progress);
+        async.elapse(const Duration(seconds: 1));
+      }
+      expect(h.controller.tiles[1].status, MultiviewTileStatus.failed);
+      expect(h.server.directPlayAsked['5'], [true, false]);
+      expect(h.server.busy, {'1#1'});
+      hold.complete();
+      async.elapse(const Duration(seconds: 1));
+      expect(h.controller.tiles[1].status, MultiviewTileStatus.failed);
+    }, count: 2);
+
     multiview('a stream that keeps dying is given up and released', (async, h) {
       for (var i = 0; i < 3; i++) {
         h.playerOf(1).emit(MultiviewPlayerEvent.failed);
@@ -674,6 +726,25 @@ void main() {
     expect(h.audible, [h.playerOf(0)]);
     expect(h.server.openedChannels.skip(4), ['1', '2', '3', '4']);
   });
+
+  multiview('nothing opens a stream in the background', (async, h) {
+    // Still closing, so the player can report a last event.
+    final hold = h.playerOf(0).stopHold = Completer<void>();
+    unawaited(h.controller.suspend());
+    async.flushMicrotasks();
+    h.playerOf(0).emit(MultiviewPlayerEvent.failed);
+    h.controller
+      ..retry(h.controller.tiles[0])
+      ..change(h.controller.tiles[1], channel('5'));
+    hold.complete();
+    async.elapse(const Duration(seconds: 30));
+    expect(h.server.openedChannels, ['1', '2']);
+    expect(h.server.busy, isEmpty);
+
+    h.controller.resume();
+    async.elapse(const Duration(seconds: 1));
+    expect(h.server.openedChannels.skip(2), ['1', '5']);
+  }, count: 2);
 
   test('is offered on Android, Windows and Linux, for Jellyfin and Emby', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
