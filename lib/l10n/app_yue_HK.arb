@@ -5010,7 +5010,7 @@
             }
         }
     },
-    "adminTaskLoadFailed": "Failed to load task: {error}",
+    "adminTaskLoadFailed": "無法載入工作：{error}",
     "@adminTaskLoadFailed": {
         "placeholders": {
             "error": {
