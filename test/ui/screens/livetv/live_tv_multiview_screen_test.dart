@@ -522,6 +522,18 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('an arrow key brings the channel names back', (tester) async {
+      await open(tester);
+      await tester.pump(const Duration(seconds: 6));
+      expect(find.text('Channel 1'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(find.text('Channel 1'), findsOneWidget);
+      expect(h.controller.selected, h.controller.tiles[1]);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'MultiviewTile');
+      await close(tester);
+    });
+
     testWidgets('focus goes back to the tile when its button hides', (
       tester,
     ) async {

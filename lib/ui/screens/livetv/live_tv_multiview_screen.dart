@@ -406,6 +406,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
       _ => null,
     };
     if (direction == null || !event.isActionable) return KeyEventResult.ignored;
+    _showControls();
     // The buttons lie over the tiles, so one of them can be the nearest. They
     // are left out of this search only, which keeps them reachable by Tab.
     _controlsNode.descendantsAreTraversable = false;
