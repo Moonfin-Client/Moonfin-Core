@@ -282,14 +282,17 @@ class _ServerSession {
       return;
     }
     _releasing.complete();
+    final start = _start!;
     await Future.wait([
-      _start!,
+      _settled(start),
       if (_progress case final progress?) _settled(progress),
     ]);
     final stoppedAt = position.isNegative ? Duration.zero : position;
     _stoppedAt = stoppedAt;
     await _reportStop(stoppedAt, releaseLiveStream: !_isDirect);
     if (!_isDirect) await _quietly(_service.stopTranscoding(resolution));
+    // The server's copy of a direct stream may still be closing.
+    await start;
   }
 
   /// Not repeated when it fails. The server may have acted on it all the same,

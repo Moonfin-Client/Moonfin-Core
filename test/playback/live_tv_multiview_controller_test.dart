@@ -319,6 +319,24 @@ void main() {
       method: StreamPlayMethod.directPlay,
     );
 
+    multiview("the stop doesn't wait for the server's copy to close, but the "
+        'release does', (async, h) {
+      h.server.method = StreamPlayMethod.directPlay;
+      final hold = h.server.closeHold = Completer<void>();
+      h.controller.add(channel('2'));
+      async.elapse(const Duration(seconds: 1));
+      var closed = false;
+      unawaited(h.controller.closeAll().then((_) => closed = true));
+      // An app exit allows two seconds.
+      async.elapse(const Duration(milliseconds: 1900));
+      expect(h.server.log, contains('stop 2#2'));
+      expect(closed, isFalse);
+      hold.complete();
+      async.elapse(const Duration(milliseconds: 100));
+      expect(closed, isTrue);
+      expect(h.server.releases['2#2'], 1);
+    }, count: 1);
+
     for (final report in ['start', 'progress']) {
       multiview('a $report report that lands after the stop is followed by '
           'another stop, and the stream is released once', (async, h) {
