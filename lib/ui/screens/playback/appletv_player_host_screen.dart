@@ -736,6 +736,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     prefs.get(UserPreferences.trickPlayFollowScrubPosition),
     prefs.get(UserPreferences.trickPlayPauseWhileScrubbing),
     prefs.get(UserPreferences.appleTvClickpadSeekMode).name,
+    prefs.get(UserPreferences.hideTvPlayButtons),
     // A track is saved when it changes, which a session remote can do too.
     _manager?.subtitleStreamIndex,
     _manager?.audioStreamIndex,

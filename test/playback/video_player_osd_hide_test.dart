@@ -26,6 +26,7 @@ import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/osd_buttons.dart';
+import 'package:moonfin/ui/widgets/playback/seek_icons.dart';
 import 'package:moonfin/ui/screens/playback/player_media_row.dart';
 import 'package:moonfin/ui/screens/playback/video_player_screen.dart';
 import 'package:moonfin/ui/screens/playback/video_queue_panel.dart';
@@ -850,6 +851,17 @@ void main() {
         expect(find.byIcon(Icons.skip_previous_rounded), findsNothing);
         expect(find.byIcon(Icons.skip_next_rounded), findsNothing);
         expect(find.byIcon(Icons.pause_rounded), findsNothing);
+        final prefs = GetIt.instance<UserPreferences>();
+        expect(
+          find.byIcon(seekBackIcon(prefs.get(UserPreferences.skipBackLength))),
+          findsNothing,
+        );
+        expect(
+          find.byIcon(
+            seekForwardIcon(prefs.get(UserPreferences.skipForwardLength)),
+          ),
+          findsNothing,
+        );
         expect(focused(), 'video_player_tv_seekbar');
 
         // Down lands on the extra buttons rather than a missing play button.
@@ -864,6 +876,36 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.select);
         await advance(tester, 100);
         expect(manager.transport, ['pause']);
+
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('with the play buttons hidden, Left on a lone button stays '
+          'on it', (tester) async {
+        String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(UserPreferences.hideTvPlayButtons, true);
+        await prefs.set(
+          UserPreferences.hiddenOsdButtonsTv,
+          [
+            for (final button in OsdButton.values)
+              if (button != OsdButton.speed) button.id,
+          ].join(','),
+        );
+        await playOnTv(tester);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await advance(tester, 600);
+        expect(focused(), 'video_player_tv_seekbar');
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await advance(tester, 100);
+        final lone = focused();
+        expect(lone, startsWith('video_player_tv_secondary'));
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await advance(tester, 100);
+        expect(focused(), lone);
+        expect(manager.seeks, isEmpty);
 
         await tester.pump(const Duration(seconds: 2));
         await tester.pumpWidget(const SizedBox());

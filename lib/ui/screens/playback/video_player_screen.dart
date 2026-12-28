@@ -527,6 +527,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final _tvSecondaryLastFocus = FocusNode(
     debugLabel: 'video_player_tv_secondary_last',
   );
+  // Holds the row under the TV seek bar, so Down can find whatever is in it.
+  final _tvSecondaryRowFocus = FocusNode(
+    debugLabel: 'video_player_tv_secondary_row',
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
   bool _seekbarFocused = false;
   bool _isDesktopFullscreen = false;
   bool _isAlwaysOnTop = false;
@@ -1303,6 +1309,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvSecondaryFocus.dispose();
     _tvTransportLastFocus.dispose();
     _tvSecondaryLastFocus.dispose();
+    _tvSecondaryRowFocus.dispose();
     if (!_isMinimizing) unawaited(_autoHdrSwitcher.restore());
     if (!_isMinimizing) TrackPicker.resetDelays();
     _themeMusicService.setExternalAudioActive(false);
@@ -4073,14 +4080,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           }
           return KeyEventResult.handled;
         }
-        // With the transport hidden, a lone extra button starts the row too.
-        final loneSecondary =
-            _tvPlayButtonsHidden &&
-            primaryFocus == _tvSecondaryLastFocus &&
-            _tvSecondaryFocus.context == null;
         if (primaryFocus == _tvTransportFirstFocus ||
-            primaryFocus == _tvSecondaryFocus ||
-            loneSecondary) {
+            primaryFocus == _tvSecondaryFocus) {
           _showControls();
           return KeyEventResult.handled;
         }
@@ -5771,15 +5772,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                   _focusTvSkipSegment();
                                   return KeyEventResult.handled;
                                 case LogicalKeyboardKey.arrowDown:
-                                  // Without the transport, the extra
-                                  // buttons are the row under the bar.
-                                  final below = !_tvPlayButtonsHidden
-                                      ? _primaryPlayFocus
-                                      : _tvSecondaryFocus.context != null
-                                      ? _tvSecondaryFocus
-                                      : _tvSecondaryLastFocus;
-                                  if (below.context != null) {
-                                    below.requestFocus();
+                                  if (_tvPlayButtonsHidden) {
+                                    _firstTvSecondaryTarget()?.requestFocus();
+                                  } else if (_primaryPlayFocus.context !=
+                                      null) {
+                                    _primaryPlayFocus.requestFocus();
                                   }
                                   return KeyEventResult.handled;
                                 case LogicalKeyboardKey.select:
@@ -6296,30 +6293,52 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (first < 0) return buttons;
     final last = buttons.lastIndexWhere((button) => button is _TvFocusButton);
 
+    // With the transport hidden nothing sits left of the row, so Left on its
+    // first button stays put instead of walking back up to the seek bar.
+    final VoidCallback? leftBoundary = _tvPlayButtonsHidden && first == 0
+        ? () {}
+        : null;
     final wired = [...buttons];
     if (first != last) {
       wired[first] = _withTvFocusNode(
         wired[first] as _TvFocusButton,
         _tvSecondaryFocus,
+        onLeftBoundary: leftBoundary,
       );
     }
     wired[last] = _withTvFocusNode(
       wired[last] as _TvFocusButton,
       _tvSecondaryLastFocus,
+      onLeftBoundary: first == last ? leftBoundary : null,
       onRightBoundary: () {},
     );
     return wired;
   }
 
+  /// The leftmost button still on screen in the row under the TV seek bar.
+  /// Read from the row itself, so a group play button counts and a button
+  /// that went away with the last item doesn't.
+  FocusNode? _firstTvSecondaryTarget() {
+    final targets = [
+      for (final node in _tvSecondaryRowFocus.traversalDescendants)
+        if (node.context?.mounted == true) node,
+    ];
+    if (targets.isEmpty) return null;
+    targets.sort((a, b) => a.rect.left.compareTo(b.rect.left));
+    return targets.first;
+  }
+
   _TvFocusButton _withTvFocusNode(
     _TvFocusButton button,
     FocusNode focusNode, {
+    VoidCallback? onLeftBoundary,
     VoidCallback? onRightBoundary,
   }) => _TvFocusButton(
     focusNode: focusNode,
     extent: button.extent,
     tooltip: button.tooltip,
     onPressed: button.onPressed,
+    onLeftBoundary: onLeftBoundary,
     onRightBoundary: onRightBoundary,
     child: button.child,
   );
@@ -6611,6 +6630,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
         if (PlatformDetection.isTV) {
           return Focus(
+            focusNode: _tvSecondaryRowFocus,
             skipTraversal: true,
             canRequestFocus: false,
             onKeyEvent: (node, event) {
@@ -9062,6 +9082,7 @@ class _TvFocusButton extends StatefulWidget {
     this.focusNode,
     this.tooltip,
     this.onPressed,
+    this.onLeftBoundary,
     this.onRightBoundary,
   });
 
@@ -9069,6 +9090,7 @@ class _TvFocusButton extends StatefulWidget {
   final double extent;
   final String? tooltip;
   final VoidCallback? onPressed;
+  final VoidCallback? onLeftBoundary;
   final VoidCallback? onRightBoundary;
   final Widget child;
 
@@ -9150,6 +9172,10 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent || event is KeyRepeatEvent) {
           if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+            if (widget.onLeftBoundary != null) {
+              widget.onLeftBoundary!();
+              return KeyEventResult.handled;
+            }
             final moved = FocusScope.of(context).previousFocus();
             return moved ? KeyEventResult.handled : KeyEventResult.ignored;
           }
