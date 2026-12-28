@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playback_core/playback_core.dart';
@@ -269,7 +269,8 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
         }
 
         if (currentItem.type == 'Episode' &&
-            !_prefs.get(UserPreferences.autoplayNextEpisode)) {
+            !_prefs.get(UserPreferences.autoplayNextEpisode) &&
+            _manager.queueService.repeatMode != RepeatMode.repeatOne) {
           final queue = _manager.queueService;
           final hasNext =
               queue.hasNext &&

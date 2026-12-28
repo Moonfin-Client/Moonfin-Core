@@ -102,6 +102,28 @@ String? _resolveSpecialSeasonContext({
   return null;
 }
 
+bool _matchesCompletedEpisodeRoute({
+  required GoRouter router,
+  required RouteMatchBase? targetMatch,
+  required AggregatedItem? finishedEpisode,
+}) {
+  if (finishedEpisode == null || targetMatch == null) return false;
+  if (targetMatch.matchedLocation != Destinations.item(finishedEpisode.id)) {
+    return false;
+  }
+  final targetUri = targetMatch is ImperativeRouteMatch
+      ? targetMatch.matches.uri
+      : router.routerDelegate.currentConfiguration.uri;
+  final routeServerId = targetUri.queryParameters['serverId'];
+  if (routeServerId != null &&
+      routeServerId.isNotEmpty &&
+      finishedEpisode.serverId.isNotEmpty &&
+      routeServerId != finishedEpisode.serverId) {
+    return false;
+  }
+  return true;
+}
+
 /// Closes the player route and, when [nextEpisode] is non-null, navigates to
 /// its details page. If the route uncovered by popping the player is the
 /// completed episode's own details page, replaces it so Back returns to the
@@ -118,16 +140,15 @@ void exitPlayerRoute(
   String? fallbackSeasonContext,
 }) {
   final router = GoRouter.of(context);
-  final completedPath = finishedEpisode == null
-      ? null
-      : Destinations.item(finishedEpisode.id);
   final matches = router.routerDelegate.currentConfiguration.matches;
   final targetMatch = alreadyPopped
       ? _topRouteMatch(matches)
       : _underlyingRouteMatch(matches);
-  final targetUnderlyingPath = targetMatch?.matchedLocation;
-  final replacesCompletedEpisode =
-      completedPath != null && targetUnderlyingPath == completedPath;
+  final replacesCompletedEpisode = _matchesCompletedEpisodeRoute(
+    router: router,
+    targetMatch: targetMatch,
+    finishedEpisode: finishedEpisode,
+  );
 
   final seasonContext = nextEpisode == null
       ? null
@@ -190,11 +211,11 @@ void navigateAfterPlayerPopped(
     return;
   }
 
-  final completedPath = finishedEpisode == null
-      ? null
-      : Destinations.item(finishedEpisode.id);
-  final replacesCompletedEpisode =
-      completedPath != null && topMatch?.matchedLocation == completedPath;
+  final replacesCompletedEpisode = _matchesCompletedEpisodeRoute(
+    router: router,
+    targetMatch: topMatch,
+    finishedEpisode: finishedEpisode,
+  );
   final seasonContext = _resolveSpecialSeasonContext(
     router: router,
     targetMatch: topMatch,
