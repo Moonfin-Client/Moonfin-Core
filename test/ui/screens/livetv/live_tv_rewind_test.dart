@@ -459,6 +459,18 @@ void main() {
     sleep.cancel();
   });
 
+  testWidgets('a group takes the sleep timer button away', (tester) async {
+    await pumpPlayer(tester);
+    final sleep = GetIt.instance<SleepTimerController>();
+    final manager = GetIt.instance<PlaybackManager>()
+      ..onTransportInterceptorChanged = sleep.transportChanged;
+    expect(find.byTooltip(l10n.audiobookSleepTimer), findsOneWidget);
+
+    manager.setTransportInterceptor((_, {position}) async => true);
+    await tester.pump();
+    expect(find.byTooltip(l10n.audiobookSleepTimer), findsNothing);
+  });
+
   testWidgets('a sleep timer running out closes the player', (tester) async {
     final router = await pumpRoutedPlayer(tester, Destinations.home);
     GetIt.instance<SleepTimerController>().startDuration(

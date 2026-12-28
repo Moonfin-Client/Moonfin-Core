@@ -299,9 +299,9 @@ void main() {
     await store.init();
     manager = _Manager();
     GetIt.instance.registerSingleton<PlaybackManager>(manager);
-    GetIt.instance.registerSingleton<SleepTimerController>(
-      SleepTimerController(manager),
-    );
+    final sleep = SleepTimerController(manager);
+    GetIt.instance.registerSingleton<SleepTimerController>(sleep);
+    manager.onTransportInterceptorChanged = sleep.transportChanged;
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
     client = _Client();
     GetIt.instance.registerSingleton<MediaServerClient>(client);
@@ -711,6 +711,26 @@ void main() {
     router.push('/play');
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a group takes the sleep timer button away', (tester) async {
+    final sleep = GetIt.instance<SleepTimerController>();
+    await pushPlayer(tester);
+    expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+    sleep.startDuration(const Duration(minutes: 30));
+    await tester.pump();
+    expect(find.byIcon(Icons.bedtime), findsOneWidget);
+
+    manager.setTransportInterceptor((_, {position}) async => true);
+    await tester.pump();
+    expect(sleep.isActive, isFalse);
+    expect(find.byIcon(Icons.bedtime), findsNothing);
+    expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
+
+    manager.setTransportInterceptor(null);
+    await tester.pump();
+    expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('a sleep timer running out closes the player', (tester) async {
     await pushPlayer(tester);
@@ -2181,6 +2201,8 @@ void main() {
 
     final sleep = GetIt.instance<SleepTimerController>()
       ..startDuration(const Duration(minutes: 30));
+    var calledAGroup = false;
+    sleep.onStoppedForGroup.listen((_) => calledAGroup = true);
     await tester.pump();
     expect(find.byIcon(Icons.bedtime), findsOneWidget);
 
@@ -2190,6 +2212,7 @@ void main() {
     await tester.pump();
     expect(manager.transport, ['pause'], reason: 'the phone hands off');
     expect(sleep.isActive, isFalse, reason: 'it only follows this player');
+    expect(calledAGroup, isFalse);
     expect(cast.selections.single.startPositionTicks, 20 * 10000000);
     manager.state.setPlaying(false);
     await tester.pumpAndSettle();

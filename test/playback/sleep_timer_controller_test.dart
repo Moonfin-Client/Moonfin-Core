@@ -392,26 +392,98 @@ void main() {
     });
   });
 
-  test('running out in a SyncPlay group pauses only this player', () async {
-    final manager = _BackedManager();
-    final sleep = SleepTimerController(manager);
-    final sentToGroup = <TransportAction>[];
-    manager.setTransportInterceptor((action, {position}) async {
-      sentToGroup.add(action);
-      return true;
+  group('in a SyncPlay group', () {
+    late _BackedManager manager;
+    late SleepTimerController sleep;
+    late List<TransportAction> sentToGroup;
+    late int stops;
+
+    void play(String type) => manager.queueService.setQueue([
+      AggregatedItem(id: type, serverId: 's', rawData: {'Type': type}),
+    ]);
+
+    void join() =>
+        manager.setTransportInterceptor((action, {position}) async {
+          sentToGroup.add(action);
+          return true;
+        });
+
+    setUp(() {
+      manager = _BackedManager();
+      sleep = SleepTimerController(manager);
+      manager.onTransportInterceptorChanged = sleep.transportChanged;
+      manager.state.setPlaying(true);
+      sentToGroup = [];
+      stops = 0;
+      sleep.onStoppedForGroup.listen((_) => stops++);
     });
-    manager.state.setPlaying(true);
-    var expiries = 0;
-    sleep.onExpired.listen((_) => expiries++);
 
-    sleep.startEndOfItem(currentPositionMs: 0, totalDurationMs: 60000);
-    manager.state.setPosition(const Duration(milliseconds: 58000));
-    await pumpEventQueue();
+    tearDown(() => sleep.dispose());
 
-    expect(expiries, 1);
-    expect(sentToGroup, isEmpty);
-    expect(manager.backend.pauses, 1);
-    sleep.dispose();
+    test('joining turns off a video timer and says so', () async {
+      play('Episode');
+      sleep.startDuration(const Duration(minutes: 30));
+      expect(sleep.offeredForVideo, isTrue);
+
+      join();
+      await pumpEventQueue();
+      expect(sleep.isActive, isFalse);
+      expect(sleep.offeredForVideo, isFalse);
+      expect(stops, 1);
+
+      manager.setTransportInterceptor(null);
+      await pumpEventQueue();
+      expect(sleep.offeredForVideo, isTrue);
+      expect(stops, 1);
+    });
+
+    test('joining lets the end of a video autoplay again', () {
+      play('Episode');
+      sleep.startEndOfItem(currentPositionMs: 0, totalDurationMs: 60000);
+      expect(manager.onBeforeAutoNext, isNotNull);
+      join();
+      expect(manager.onBeforeAutoNext, isNull);
+    });
+
+    test('joining without a timer says nothing, but tells the players', () async {
+      var changes = 0;
+      sleep.addListener(() => changes++);
+      play('Episode');
+      join();
+      await pumpEventQueue();
+      expect(stops, 0);
+      expect(changes, 1);
+    });
+
+    test("an audiobook's timer keeps running and pauses only this player", () {
+      fakeAsync((async) {
+        play('AudioBook');
+        var expiries = 0;
+        sleep.onExpired.listen((_) => expiries++);
+        sleep.startDuration(const Duration(seconds: 2));
+        join();
+        async.elapse(const Duration(seconds: 2));
+
+        expect(expiries, 1);
+        expect(stops, 0);
+        expect(sentToGroup, isEmpty);
+        expect(manager.backend.pauses, 1);
+      });
+    });
+
+    test("an audiobook's timer stops once the group plays a video", () {
+      fakeAsync((async) {
+        play('AudioBook');
+        sleep.startDuration(const Duration(minutes: 30));
+        join();
+        play('Movie');
+        async.elapse(const Duration(seconds: 1));
+
+        expect(sleep.isActive, isFalse);
+        expect(stops, 1);
+        expect(manager.backend.pauses, 0);
+      });
+    });
   });
 
   test('a countdown only runs while something plays', () {

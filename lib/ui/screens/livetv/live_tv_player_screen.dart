@@ -88,6 +88,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   final _screensaverController = GetIt.instance<ScreensaverController>();
   final _sleep = GetIt.instance<SleepTimerController>();
   late bool _sleepActive = _sleep.isActive;
+  late bool _sleepOffered = _sleep.offeredForVideo;
   StreamSubscription<void>? _sleepExpirySub;
   SubtitleStyle? _lastSubtitleStyle;
 
@@ -1301,7 +1302,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _tvBitrateFocus,
     if (_canRecordCurrentProgram) _tvRecordFocus,
     _tvFavoriteFocus,
-    _tvSleepFocus,
+    if (_sleepOffered) _tvSleepFocus,
     _tvPlaybackInfoFocus,
   ];
 
@@ -1777,12 +1778,19 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _showInfo();
   }
 
-  /// Rebuilds only when the timer starts or stops, which is all the button
-  /// shows. The countdown ticks every second and the remaining time is read
+  /// Rebuilds only when the timer starts, stops, or is no longer offered,
+  /// which is all the button shows. The countdown ticks every second and the remaining time is read
   /// when the menu opens.
   void _onSleepTimerChanged() {
-    if (!mounted || _sleep.isActive == _sleepActive) return;
-    setState(() => _sleepActive = _sleep.isActive);
+    if (!mounted) return;
+    if (_sleep.isActive == _sleepActive &&
+        _sleep.offeredForVideo == _sleepOffered) {
+      return;
+    }
+    setState(() {
+      _sleepActive = _sleep.isActive;
+      _sleepOffered = _sleep.offeredForVideo;
+    });
   }
 
   /// Closes the player rather than leaving a paused channel open, which would
@@ -2801,13 +2809,16 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                       : l10n.favoriteChannel,
                   onPressed: () => unawaited(_toggleChannelFavorite()),
                 ),
-                _buildOverlayControlButton(
-                  focusNode: PlatformDetection.isTV ? _tvSleepFocus : null,
-                  icon: _sleepActive ? Icons.bedtime : Icons.bedtime_outlined,
-                  iconColor: _sleepActive ? AppColorScheme.accent : Colors.white,
-                  tooltip: l10n.audiobookSleepTimer,
-                  onPressed: _showSleepTimerMenu,
-                ),
+                if (_sleepOffered)
+                  _buildOverlayControlButton(
+                    focusNode: PlatformDetection.isTV ? _tvSleepFocus : null,
+                    icon: _sleepActive ? Icons.bedtime : Icons.bedtime_outlined,
+                    iconColor: _sleepActive
+                        ? AppColorScheme.accent
+                        : Colors.white,
+                    tooltip: l10n.audiobookSleepTimer,
+                    onPressed: _showSleepTimerMenu,
+                  ),
                 _buildOverlayControlButton(
                   focusNode: PlatformDetection.isTV ? _tvPlaybackInfoFocus : null,
                   icon: Icons.info_outline_rounded,

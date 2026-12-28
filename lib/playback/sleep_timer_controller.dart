@@ -32,8 +32,39 @@ class SleepTimerController extends ChangeNotifier {
 
   final PlaybackManager _manager;
   final _expiryController = StreamController<void>.broadcast();
+  final _groupStopController = StreamController<void>.broadcast();
 
   Stream<void> get onExpired => _expiryController.stream;
+
+  /// Fires when joining a group turned off a running timer.
+  Stream<void> get onStoppedForGroup => _groupStopController.stream;
+
+  /// Whether the video and Live TV players offer the timer. A SyncPlay group
+  /// or Watch Party would open the player again when it moved on to its next
+  /// video, and a cast plays on somewhere this timer doesn't follow.
+  bool get offeredForVideo => !_manager.hasTransportInterceptor;
+
+  bool get _groupPlaysVideo {
+    if (offeredForVideo) return false;
+    final item = _manager.queueService.currentItem;
+    return !(item is AggregatedItem && item.isAudioLike);
+  }
+
+  /// To be called when a group or a cast takes over the playback controls or
+  /// lets go of them. The players show or hide their button on the
+  /// notification.
+  void transportChanged() {
+    if (isActive && _groupPlaysVideo) {
+      _stopForGroup();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  void _stopForGroup() {
+    cancel();
+    _groupStopController.add(null);
+  }
 
   SleepTimerMode _mode = SleepTimerMode.off;
   Duration _remaining = Duration.zero;
@@ -341,6 +372,12 @@ class SleepTimerController extends ChangeNotifier {
   }
 
   void _onTick() {
+    // An audiobook's timer keeps running in a group, until the group moves on
+    // to a video.
+    if (_groupPlaysVideo) {
+      _stopForGroup();
+      return;
+    }
     if (_isPaused || !_manager.state.isPlaying) return;
     _remaining = _remaining - const Duration(seconds: 1);
     if (_remaining <= Duration.zero) {
@@ -376,8 +413,8 @@ class SleepTimerController extends ChangeNotifier {
 
   void _completeAndStop() {
     try {
-      // In a SyncPlay group a pause goes to every member, and the timer is
-      // only this viewer's.
+      // An audiobook can play in a SyncPlay group, where a pause goes to every
+      // member, and the timer is only this listener's.
       unawaited(
         _manager.hasTransportInterceptor
             ? _manager.backend?.pause() ?? Future<void>.value()
@@ -392,6 +429,7 @@ class SleepTimerController extends ChangeNotifier {
   void dispose() {
     cancel();
     _expiryController.close();
+    _groupStopController.close();
     super.dispose();
   }
 }

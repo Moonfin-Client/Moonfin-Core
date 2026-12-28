@@ -75,10 +75,6 @@ class _AppleTvLiveTvPlayerHostScreenState
   late int _currentIndex;
   NativeSleepTimerMenu? _sleepTimer;
   bool _exiting = false;
-
-  /// The sleep timer closed the player, which a SyncPlay group plays on
-  /// without. Stopping as the viewer would stop everyone.
-  bool _closedBySleepTimer = false;
   bool _switching = false;
   bool _inGuide = false;
   bool _recordingFlow = false;
@@ -283,9 +279,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     }
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     try {
-      GetIt.instance<PlaybackManager>().stop(
-        userInitiated: !_closedBySleepTimer,
-      );
+      GetIt.instance<PlaybackManager>().stop(userInitiated: true);
     } catch (_) {}
     super.dispose();
   }
@@ -1048,7 +1042,6 @@ class _AppleTvLiveTvPlayerHostScreenState
   /// open over the player closes with it.
   void _onSleepTimerExpired() {
     if (!mounted || _exiting) return;
-    _closedBySleepTimer = true;
     final playerRoute = ModalRoute.of(context);
     if (playerRoute != null) {
       Navigator.of(context).popUntil((route) => route == playerRoute);

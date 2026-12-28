@@ -109,6 +109,8 @@ void applySleepTimerChoice(
   required int positionMs,
   required int durationMs,
 }) {
+  // The menu can still be open when the viewer joins a group.
+  if (!controller.offeredForVideo) return;
   switch (choice.kind) {
     case SleepTimerChoiceKind.off:
       controller.cancel();

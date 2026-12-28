@@ -197,6 +197,32 @@ void main() {
     await closePlayer(tester);
   });
 
+  testWidgets('a group takes the button away and a late pick does nothing', (
+    tester,
+  ) async {
+    await openPlayer(tester);
+    await pick(tester, {'kind': 'minutes', 'minutes': 30});
+    expect(timer.isActive, isTrue);
+
+    when(() => manager.hasTransportInterceptor).thenReturn(true);
+    timer.transportChanged();
+    await tester.pump();
+    Object? sent() =>
+        (calls.lastWhere((c) => c.method == 'setUiMetadata').arguments
+            as Map)['sleepTimer'];
+    expect(sent(), isNull);
+    expect(timer.isActive, isFalse);
+
+    await pick(tester, {'kind': 'minutes', 'minutes': 30});
+    expect(timer.isActive, isFalse);
+
+    when(() => manager.hasTransportInterceptor).thenReturn(false);
+    timer.transportChanged();
+    await tester.pump();
+    expect(sent(), isNotNull);
+    await closePlayer(tester);
+  });
+
   testWidgets('a pick starts the timer and the menu shows it', (tester) async {
     await openPlayer(tester);
 
@@ -316,8 +342,7 @@ void main() {
 
     expect(find.byType(AppleTvLiveTvPlayerHostScreen), findsNothing);
     expect(calls.map((c) => c.method), contains('dismiss'));
-    // Stopping as the viewer would stop a whole SyncPlay group.
-    verify(() => manager.stop(userInitiated: false)).called(1);
+    verify(() => manager.stop(userInitiated: true)).called(1);
     await closePlayer(tester);
   });
 }

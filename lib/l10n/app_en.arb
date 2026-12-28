@@ -15374,6 +15374,10 @@
     "@playerSleepEndOfNextItem": {
         "description": "Sleep timer choice in the video player that lets the current episode autoplay into the next one, then pauses just before that one ends"
     },
+    "playerSleepOffInGroup": "Sleep timer turned off. It doesn't work in group playback.",
+    "@playerSleepOffInGroup": {
+        "description": "Message shown when joining a SyncPlay group or Watch Party turns off a sleep timer that was running"
+    },
     "playerSleepCustomLess": "{count} min less",
     "@playerSleepCustomLess": {
         "description": "Button in the custom sleep timer picker that shortens the time",

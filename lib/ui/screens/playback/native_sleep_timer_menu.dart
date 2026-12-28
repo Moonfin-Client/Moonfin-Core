@@ -55,6 +55,7 @@ class NativeSleepTimerMenu {
   int get _minutesLeft => (_controller.remaining.inSeconds / 60).ceil();
 
   Object _state(List<SleepTimerChoice> choices) => (
+    _controller.offeredForVideo,
     [for (final choice in choices) choice.kind.name].join(','),
     _controller.mode,
     _controller.totalRequested.inMinutes,
@@ -67,10 +68,12 @@ class NativeSleepTimerMenu {
     if (_sent != null && _state(_choices) != _sent) _onChanged();
   }
 
-  Map<String, dynamic> payload() {
+  /// Null leaves the button out of the player.
+  Map<String, dynamic>? payload() {
     final l10n = _l10n();
     final choices = _choices;
     _sent = _state(choices);
+    if (!_controller.offeredForVideo) return null;
     final running = runningSleepTimerChoice(choices, _controller);
     return {
       'active': _controller.isActive,

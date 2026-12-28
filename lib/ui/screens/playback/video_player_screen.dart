@@ -222,6 +222,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final _sleep = GetIt.instance<SleepTimerController>();
   StreamSubscription<void>? _sleepExpirySub;
   late bool _sleepActive = _sleep.isActive;
+  late bool _sleepOffered = _sleep.offeredForVideo;
   final SiloWatchPartyManager? _watchParty =
       GetIt.instance.isRegistered<SiloWatchPartyManager>()
       ? GetIt.instance<SiloWatchPartyManager>()
@@ -2479,8 +2480,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (mounted) setState(() {});
   }
 
-  /// Rebuilds only when the timer starts or stops, which is all the button
-  /// shows. The countdown ticks every second and the remaining time is read
+  /// Rebuilds only when the timer starts, stops, or is no longer offered,
+  /// which is all the button shows. The countdown ticks every second and the remaining time is read
   /// when the menu opens.
   ///
   /// A Next Up card that came up behind the menu would still play the next
@@ -2493,8 +2494,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _manager.suppressAutoNext = false;
       setState(() => _showNextUp = false);
     }
-    if (_sleep.isActive == _sleepActive) return;
-    setState(() => _sleepActive = _sleep.isActive);
+    if (_sleep.isActive == _sleepActive &&
+        _sleep.offeredForVideo == _sleepOffered) {
+      return;
+    }
+    setState(() {
+      _sleepActive = _sleep.isActive;
+      _sleepOffered = _sleep.offeredForVideo;
+    });
   }
 
   /// The timer has paused playback, so the player closes and leaves the
@@ -6436,9 +6443,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                   : Colors.white,
             ),
           OsdButton.speed: ?speedButton,
-          // The timer follows the player here, which is paused while a
-          // receiver plays.
-          if (!_castOwnsTransport && shows(OsdButton.sleepTimer))
+          if (_sleepOffered && shows(OsdButton.sleepTimer))
             OsdButton.sleepTimer: _controlButton(
               _sleepActive ? Icons.bedtime : Icons.bedtime_outlined,
               onPressed: _showSleepTimerMenu,
@@ -8774,10 +8779,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final kind = _castService.activeKind;
     if (kind == null || kind == CastTargetKind.airPlay) return;
     if (_castService.castItemNotifier.value?.id != item.id) return;
-    _manager.setTransportInterceptor(_castTransport);
     // It would stand still while the receiver plays on, with no button left
-    // to turn it off.
+    // to turn it off. Ahead of the takeover, which would call this a group.
     _sleep.cancel();
+    _manager.setTransportInterceptor(_castTransport);
     setState(() => _castOwnsTransport = true);
     // The copy here is paused under the casting cover, so it can't float.
     unawaited(_activeHtmlVideoBackend?.exitPictureInPicture());
