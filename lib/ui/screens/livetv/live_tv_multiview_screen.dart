@@ -93,6 +93,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   late final LiveTvMultiviewController _controller =
       widget.controller ?? _createController();
   final _focusNodes = <MultiviewTile, FocusNode>{};
+  final _controlsNode = FocusNode(canRequestFocus: false, skipTraversal: true);
   Timer? _hideTimer;
   bool _controlsVisible = true;
   bool _leaving = false;
@@ -159,6 +160,7 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
     for (final node in _focusNodes.values) {
       node.dispose();
     }
+    _controlsNode.dispose();
     _screensaver.setMultiviewActive(false);
     super.dispose();
   }
@@ -395,7 +397,28 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
       if (event is KeyDownEvent) unawaited(_showActions(tile));
       return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    final direction = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => TraversalDirection.up,
+      LogicalKeyboardKey.arrowDown => TraversalDirection.down,
+      LogicalKeyboardKey.arrowLeft => TraversalDirection.left,
+      LogicalKeyboardKey.arrowRight => TraversalDirection.right,
+      _ => null,
+    };
+    if (direction == null || !event.isActionable) return KeyEventResult.ignored;
+    // The buttons lie over the tiles, so one of them can be the nearest. They
+    // are left out of this search only, which keeps them reachable by Tab.
+    _controlsNode.descendantsAreTraversable = false;
+    _focusNodes[tile]?.focusInDirection(direction);
+    _controlsNode.descendantsAreTraversable = true;
+    return KeyEventResult.handled;
+  }
+
+  /// Arrow keys retrace their last step, which would lead back to a button.
+  void _onControlsFocusChange(bool focused) {
+    final scope = _controlsNode.enclosingScope;
+    final context = _controlsNode.context;
+    if (focused || scope == null || context == null) return;
+    FocusTraversalGroup.maybeOf(context)?.invalidateScopeData(scope);
   }
 
   @override
@@ -465,7 +488,11 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
                       bottom: AppSpacing.spaceLg,
                       child: ListenableBuilder(
                         listenable: selected,
-                        builder: (context, _) => _buildControls(selected),
+                        builder: (context, _) => Focus(
+                          focusNode: _controlsNode,
+                          onFocusChange: _onControlsFocusChange,
+                          child: _buildControls(selected),
+                        ),
                       ),
                     ),
                 ],

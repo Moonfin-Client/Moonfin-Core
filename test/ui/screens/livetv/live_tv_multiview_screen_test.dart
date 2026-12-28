@@ -206,6 +206,51 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('arrow keys stay on the tiles while the buttons show, and Tab '
+        'still reaches those', (tester) async {
+      await open(tester, count: 4);
+      final tiles = h.controller.tiles;
+      Future<void> press(LogicalKeyboardKey key, int expected) async {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        expect(find.byTooltip('Remove'), findsOneWidget);
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'MultiviewTile');
+        expect(tiles.indexOf(h.controller.selected!), expected);
+      }
+
+      const down = LogicalKeyboardKey.arrowDown;
+      const right = LogicalKeyboardKey.arrowRight;
+      const up = LogicalKeyboardKey.arrowUp;
+      const left = LogicalKeyboardKey.arrowLeft;
+      await press(down, 2);
+      await press(right, 3);
+      // Nothing lies beyond the edge, not even the buttons.
+      await press(down, 3);
+      await press(right, 3);
+      await press(left, 2);
+      await press(up, 0);
+      await press(right, 1);
+      await press(down, 3);
+
+      bool onButton() =>
+          FocusManager.instance.primaryFocus?.context
+              ?.findAncestorWidgetOfExactType<IconButton>() !=
+          null;
+      for (var i = 0; i < 4 && !onButton(); i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(onButton(), isTrue);
+      // Back on a tile, an arrow key doesn't return to the button.
+      await tester.sendKeyEvent(up);
+      await tester.pump();
+      expect(onButton(), isFalse);
+      await tester.sendKeyEvent(down);
+      await tester.pump();
+      expect(onButton(), isFalse);
+      await close(tester);
+    });
+
     testWidgets('a failed tile shows its own error and retries', (
       tester,
     ) async {
