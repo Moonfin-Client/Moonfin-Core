@@ -6348,7 +6348,7 @@
     "@playerTooltipExitFullscreen": {
         "description": "Tooltip label for exiting fullscreen in player"
     },
-    "playerTooltipLockLandscape": "鎖風景",
+    "playerTooltipLockLandscape": "鎖定橫向",
     "@playerTooltipLockLandscape": {
         "description": "Tooltip label for locking landscape orientation in player"
     },
@@ -6356,11 +6356,11 @@
     "@playerTooltipUnlockOrientation": {
         "description": "Tooltip label for unlocking orientation lock in player"
     },
-    "playerTooltipPrevious": "以前的",
+    "playerTooltipPrevious": "上一個",
     "@playerTooltipPrevious": {
         "description": "Tooltip label for previous item control in player"
     },
-    "playerTooltipSeekBack": "回頭尋找",
+    "playerTooltipSeekBack": "倒帶",
     "@playerTooltipSeekBack": {
         "description": "Tooltip label for seek back control in player"
     },
@@ -6572,7 +6572,7 @@
         "description": "Setting for next up behavior"
     },
     "settingsNextUpDisplayDescription": "擴展顯示包含劇集插圖和描述的完整卡片。最小顯示緊湊的倒數疊加。禁用會完全隱藏提示。",
-    "playerTooltipFloatOnTop": "浮在上面",
+    "playerTooltipFloatOnTop": "視窗置頂",
     "@playerTooltipFloatOnTop": {
         "description": "Tooltip label for enabling always-on-top in desktop player"
     },
