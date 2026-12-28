@@ -90,6 +90,17 @@ class GameStorage {
     }
   }
 
+  /// Clears ROM partial downloads no running download owns, so Downloaded
+  /// Games and its Remove actions give back the space an interrupted download
+  /// left behind. Partial files hold no game of their own, so any that no
+  /// download is writing are leftovers.
+  static Future<void> _clearLeftoverRomDownloads() async {
+    final staging = Directory(
+      p.join((await romsRoot()).parent.path, 'partial'),
+    );
+    if (await staging.exists()) await _clearLeftoverDownloads(staging);
+  }
+
   static Future<Directory> _dir(Directory parent, String name) async {
     final dir = Directory('${parent.path}/$name');
     await dir.create(recursive: true);
@@ -157,6 +168,7 @@ class GameStorage {
 
   /// Every cached game, largest first.
   static Future<List<CachedGame>> list() async {
+    await _clearLeftoverRomDownloads();
     final root = await romsRoot();
     final games = <CachedGame>[];
     await for (final library in root.list()) {
@@ -181,11 +193,13 @@ class GameStorage {
     if (await game.directory.exists()) {
       await game.directory.delete(recursive: true);
     }
+    await _clearLeftoverRomDownloads();
   }
 
   static Future<void> deleteAll() async {
     final root = await romsRoot();
     if (await root.exists()) await root.delete(recursive: true);
+    await _clearLeftoverRomDownloads();
   }
 
   static Future<({String? title, String? system})?> _readMeta(

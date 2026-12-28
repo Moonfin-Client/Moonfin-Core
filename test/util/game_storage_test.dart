@@ -167,6 +167,47 @@ void main() {
       expect(await target.readAsBytes(), full);
     });
 
+    test('Downloaded Games and its Remove actions clear partial downloads '
+        'left by an earlier run, but never a running one', () async {
+      final dir = await GameStorage.romDir('lib1', 'game1');
+      final staging = Directory(
+        p.join((await GameStorage.romsRoot()).parent.path, 'partial'),
+      );
+      Future<File> leftover() async {
+        await staging.create(recursive: true);
+        final file = File(p.join(staging.path, '0123456789abcdef'));
+        await file.writeAsBytes(full.sublist(0, 100));
+        return file;
+      }
+
+      // Listing clears a leftover but leaves a download that's still running.
+      final resume = Completer<void>();
+      final started = Completer<String>();
+      final running = GameStorage.downloadInto(
+        File(p.join(dir.path, 'game.z64')),
+        (path) {
+          started.complete(path);
+          return streamInHalves(path, resume.future);
+        },
+      );
+      final runningPath = await started.future;
+      var stale = await leftover();
+      await GameStorage.list();
+      expect(await stale.exists(), isFalse);
+      expect(await File(runningPath).exists(), isTrue);
+      resume.complete();
+      await running;
+
+      final game = (await GameStorage.list()).single;
+      stale = await leftover();
+      await GameStorage.delete(game);
+      expect(await stale.exists(), isFalse);
+
+      stale = await leftover();
+      await GameStorage.deleteAll();
+      expect(await stale.exists(), isFalse);
+    });
+
     test('a partial download left by an earlier run is never counted in a '
         'game and is cleared by the next download', () async {
       final dir = await GameStorage.romDir('lib1', 'game1');
