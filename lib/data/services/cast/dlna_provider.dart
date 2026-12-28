@@ -8,6 +8,7 @@ import 'package:playback_jellyfin/playback_jellyfin.dart';
 import 'package:playback_plex/playback_plex.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../util/audio_track_logic.dart';
 import '../../../util/platform_detection.dart';
 import '../../../playback/silo_playback_environment.dart';
 import '../../../ui/navigation/destinations.dart';
@@ -19,6 +20,7 @@ import 'cast_session_reporter.dart';
 import 'cast_target.dart';
 import 'cast_transport_controls.dart';
 import 'native_dlna_channel.dart';
+import 'playback_selection.dart';
 import 'receiver_device_profiles.dart';
 
 /// The MIME type a DLNA renderer is told the stream has. Some renderers (LG)
@@ -91,21 +93,13 @@ bool dlnaNeedsServerTrackPick(
       ? (sources.length == 1 ? sources.single : null)
       : sources.where((s) => s['Id'] == mediaSourceId).firstOrNull;
   if (source == null) return true;
-  final fileDefault = _defaultAudioIndex(_toStreams(source['MediaStreams']));
+  final fileDefault = fileDefaultAudioIndex(_toStreams(source['MediaStreams']));
   return fileDefault == null || audioStreamIndex != fileDefault;
 }
 
 List<Map<String, dynamic>> _toStreams(Object? value) => value is List
     ? value.whereType<Map>().map((m) => m.cast<String, dynamic>()).toList()
     : const [];
-
-int? _defaultAudioIndex(List<Map<String, dynamic>> streams) {
-  final audio = streams.where((s) => s['Type'] == 'Audio');
-  final chosen =
-      audio.where((s) => s['IsDefault'] == true).firstOrNull ??
-      audio.firstOrNull;
-  return (chosen?['Index'] as num?)?.toInt();
-}
 
 /// [resolution] as the renderer sees it. A Jellyfin or Emby conversion is
 /// produced as it plays, so the renderer can't seek in it: it starts where
@@ -226,19 +220,15 @@ class DlnaProvider
   }
 
   @override
-  Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+    final item = selection.item;
     final client =
         _clientFactory.getClientIfExists(item.serverId) ??
         GetIt.instance<MediaServerClient>();
+    final mediaSourceId = selection.mediaSourceId;
+    final audioStreamIndex = selection.audioStreamIndex;
+    final subtitleStreamIndex = selection.subtitleStreamIndex;
+    final startPositionTicks = selection.startPositionTicks;
     final hasExplicitIndices = dlnaNeedsServerTrackPick(
       item,
       mediaSourceId: mediaSourceId,
@@ -274,7 +264,7 @@ class DlnaProvider
               ? null
               : startPositionTicks,
           mediaSourceId: mediaSourceId,
-          pinMediaSource: pinMediaSource,
+          pinMediaSource: selection.pinMediaSource,
           enableDirectPlay: !hasExplicitIndices,
           enableDirectStream: !hasExplicitIndices,
         ),

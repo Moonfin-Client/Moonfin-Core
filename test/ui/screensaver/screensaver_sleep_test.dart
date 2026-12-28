@@ -60,6 +60,17 @@ void main() {
     });
   }
 
+  test('closes after an hour when nobody has touched the setting', () async {
+    await prefs.removePreference(UserPreferences.sleepAfterIdle);
+    idle((async, _) {
+      async.elapse(const Duration(minutes: 59));
+      expect(manager.events, isEmpty);
+
+      async.elapse(const Duration(minutes: 1));
+      expect(manager.events, ['exit']);
+    });
+  });
+
   test('closes the app once the set time passes with nothing going on', () {
     idle((async, _) {
       async.elapse(const Duration(minutes: 29));
@@ -89,6 +100,19 @@ void main() {
 
       async.elapse(const Duration(hours: 3));
       expect(manager.events, isEmpty);
+    });
+  });
+
+  test('never closes while a game runs', () {
+    idle((async, controller) {
+      controller.setGameActive(true);
+      async.elapse(const Duration(hours: 3));
+      expect(controller.visible.value, isFalse);
+      expect(manager.events, isEmpty);
+
+      controller.setGameActive(false);
+      async.elapse(const Duration(minutes: 30));
+      expect(manager.events, ['exit']);
     });
   });
 

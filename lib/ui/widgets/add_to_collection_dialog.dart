@@ -113,12 +113,17 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
       }
       if (!mounted) return;
       setState(() {
-        _collections = items.cast<Map<String, dynamic>>().map((raw) {
-          return _CollectionEntry(
-            id: raw['Id']?.toString() ?? '',
-            name: raw['Name'] as String? ?? '',
-          );
-        }).toList();
+        // A smart collection fills itself, so nothing can be added to it.
+        _collections = items
+            .cast<Map<String, dynamic>>()
+            .where((raw) => raw['IsSmart'] != true)
+            .map((raw) {
+              return _CollectionEntry(
+                id: raw['Id']?.toString() ?? '',
+                name: raw['Name'] as String? ?? '',
+              );
+            })
+            .toList();
       });
     } catch (_) {
       if (mounted) {

@@ -365,16 +365,18 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
-    actions.add(ItemContextAction(
-      icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
-      label: item.isFavorite
-          ? l10n.contextMenuRemoveFromFavorites
-          : l10n.contextMenuAddToFavorites,
-      onSelect: () async {
-        await _changeEveryCopy(context, item, favorite: !item.isFavorite);
-        onChanged?.call();
-      },
-    ));
+    if (itemServerSupports(item.serverId, (f) => f.supportsFavoriteFor(type))) {
+      actions.add(ItemContextAction(
+        icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
+        label: item.isFavorite
+            ? l10n.contextMenuRemoveFromFavorites
+            : l10n.contextMenuAddToFavorites,
+        onSelect: () async {
+          await _changeEveryCopy(context, item, favorite: !item.isFavorite);
+          onChanged?.call();
+        },
+      ));
+    }
 
     if (canManageCollections) {
       actions.add(ItemContextAction(
