@@ -648,6 +648,43 @@ void main() {
         });
       }
 
+      // The bar grows with it. Without a film Modern has no Up Next, and less
+      // room over its heading.
+      for (final layout in [Layout.desktop, Layout.tv]) {
+        for (final film in [true, if (selecting.tabs) false]) {
+          testWidgets('stays where it was on a ${layout.name} at the largest '
+              'UI scale, ${film ? 'with' : 'without'} a film', (
+            tester,
+          ) async {
+            if (!film) {
+              await setUpAgain([
+                for (final item in mixedTitles())
+                  if (item['Type'] != 'Movie') item,
+              ]);
+            }
+            await prefs.set(
+              UserPreferences.desktopUiScale,
+              DesktopUiScale.greatGrandparents,
+            );
+            await pump(tester, layout);
+            final button = selecting.window
+                ? find.descendant(
+                    of: titlesWindow,
+                    matching: find.byIcon(Icons.checklist),
+                  )
+                : find.byIcon(Icons.checklist, skipOffstage: false);
+            await tester.ensureVisible(button.first);
+            await settle(tester);
+            final before = tester.getCenter(button.first).dy;
+            await tapHeaderButton(tester);
+            expect(bar, findsOneWidget);
+            expect(tester.getCenter(button.first).dy, closeTo(before, 1));
+            await tapBar(tester, Icons.close);
+            expect(tester.getCenter(button.first).dy, closeTo(before, 1));
+          });
+        }
+      }
+
       for (final layout in Layout.values) {
         testWidgets('stays where it was on a ${layout.name} after a question '
             'and after removing', (tester) async {

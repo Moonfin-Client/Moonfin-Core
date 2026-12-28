@@ -138,11 +138,15 @@ class DetailSelection {
     return safe + math.max(0, spare / 2).floorToDouble();
   }
 
-  /// How far down the page the bar reaches, which is nothing while it's gone.
-  double barBottom(BuildContext context) => active
-      ? barTop(context) +
-            LibrarySelectionBar.heightFor(compact: detailIsCompact(context))
-      : 0;
+  /// How far down the page the bar reaches while it's up. It grows with the UI
+  /// scale, so a style with little room over its heading always keeps this
+  /// much, or the heading would move as the bar comes.
+  double barReach(BuildContext context) =>
+      barTop(context) +
+      LibrarySelectionBar.heightFor(compact: detailIsCompact(context));
+
+  /// [barReach], or nothing while the bar is gone.
+  double barBottom(BuildContext context) => active ? barReach(context) : 0;
 }
 
 /// Hands a style the page's [DetailSelection], or null where it has none.

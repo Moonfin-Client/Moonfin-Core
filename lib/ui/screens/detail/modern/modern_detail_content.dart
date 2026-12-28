@@ -5437,6 +5437,7 @@ class _ModernDetailContentState extends State<ModernDetailContent>
         ? ModernLandscapeLayout(
             underBar: underSelectionBar,
             barBottom: barBottom,
+            barReach: pageSelection?.barReach(context) ?? 0,
             backdrop: backdrop,
             hero: hero,
             upNext: upNext,

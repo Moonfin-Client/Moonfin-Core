@@ -16,9 +16,11 @@ import '../detail_selection.dart';
 /// are no tabs.
 class ModernLandscapeLayout extends StatelessWidget {
   /// Starts the page under the selection bar, which reaches down to
-  /// [barBottom], or 0 while there is none.
+  /// [barBottom], or 0 while there is none. [barReach] is how far down it
+  /// comes, up or not, and 0 on a page that has none.
   final UnderSelectionBar underBar;
   final double barBottom;
+  final double barReach;
   final Widget backdrop;
   final Widget hero;
   final Widget? upNext;
@@ -33,6 +35,7 @@ class ModernLandscapeLayout extends StatelessWidget {
     super.key,
     this.underBar = noSelectionBar,
     this.barBottom = 0,
+    this.barReach = 0,
     required this.backdrop,
     required this.hero,
     required this.tabBar,
@@ -85,11 +88,16 @@ class ModernLandscapeLayout extends StatelessWidget {
     final leftPadding = _leftPadding;
 
     // What's over the page's top goes to the bar first, and what that doesn't
-    // cover comes out of the room over the heading.
+    // cover comes out of the room over the heading and over Up Next. At a large
+    // UI scale those are too little for it.
+    final safeTop = MediaQuery.paddingOf(context).top;
+    final roomOver = hasUpNext ? min(24.0, 24.0 / scale) : 0.0;
     final top =
-        (hasUpNext ? topInset - 24 : topInset - 12) / scale +
-        10 / scale +
-        (barBottom > 0 ? MediaQuery.paddingOf(context).top - barBottom : 0);
+        max(
+          (hasUpNext ? topInset - 24 : topInset - 12) / scale + 10 / scale,
+          barReach - safeTop - roomOver,
+        ) +
+        (barBottom > 0 ? safeTop - barBottom : 0);
     final cut = max(0.0, -top);
 
     return Stack(

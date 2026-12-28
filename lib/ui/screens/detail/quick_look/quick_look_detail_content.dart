@@ -345,7 +345,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
         ? _kSheetHandleRoom
         : picture != null
         ? _pictureHeight - 34
-        : 64.0;
+        : math.max(64.0, pageSelection?.barReach(context) ?? 0);
     final open = Padding(
       padding: EdgeInsets.fromLTRB(
         pad,
