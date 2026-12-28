@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -8,7 +9,9 @@ import 'package:moonfin/data/services/leaving_soon.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/leaving_soon_request_dialog.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_text_field.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_tv_controls.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -115,5 +118,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(closed, isTrue);
     expect(answer?.error, 'Already scheduled');
+  });
+
+  testWidgets('the TV keyboard stays shut while the request is out', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await openDialog(tester);
+    tester
+            .widget<SeerrTextField>(find.byType(SeerrTextField))
+            .controller
+            .text =
+        'Nobody watches it';
+    await tester.pump();
+    await tester.tap(send);
+    await tester.pump();
+    expect(sent, hasLength(1));
+
+    await tester.tap(find.byType(SeerrTextField), warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    expect(CustomTVTextField.isKeyboardVisibleNotifier.value, isFalse);
+
+    replies.last.complete(
+      const LeavingSoonRequestResult(success: true, statusCode: 200),
+    );
+    await tester.pumpAndSettle();
+    expect(closed, isTrue);
+    expect(answer?.success, isTrue);
   });
 }

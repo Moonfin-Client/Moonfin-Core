@@ -81,11 +81,19 @@ class _RequestDeletionDialogState extends State<_RequestDeletionDialog> {
             style: TextStyle(color: AppColorScheme.onSurface),
           ),
           const SizedBox(height: 16),
-          SeerrTextField(
-            controller: _reason,
-            hint: l10n.requestDeletionReason,
-            maxLines: PlatformDetection.isTV ? 1 : 3,
-            maxLength: leavingSoonReasonLimit,
+          // Off while sending. The TV keyboard is a route of its own, and the
+          // reply would close that instead of this dialog.
+          IgnorePointer(
+            ignoring: _sending,
+            child: ExcludeFocus(
+              excluding: _sending,
+              child: SeerrTextField(
+                controller: _reason,
+                hint: l10n.requestDeletionReason,
+                maxLines: PlatformDetection.isTV ? 1 : 3,
+                maxLength: leavingSoonReasonLimit,
+              ),
+            ),
           ),
           if (_error case final error?) ...[
             const SizedBox(height: 12),
