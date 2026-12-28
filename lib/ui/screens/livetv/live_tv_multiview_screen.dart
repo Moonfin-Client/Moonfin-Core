@@ -86,8 +86,9 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   static const _exitTimeout = Duration(seconds: 4);
 
   /// The same for a channel that opens next. It's worth a longer wait, but a
-  /// tile's request to a server that doesn't answer can take minutes.
-  static const _handOverTimeout = Duration(seconds: 20);
+  /// tile's request to a server that doesn't answer can take minutes. Has to
+  /// outlast a release that is never confirmed and the tuner's wait after it.
+  static const _handOverTimeout = Duration(seconds: 25);
 
   final _screensaver = GetIt.instance<ScreensaverController>();
   late final LiveTvMultiviewController _controller =
