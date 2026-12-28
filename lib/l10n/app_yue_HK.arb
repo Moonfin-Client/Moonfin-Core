@@ -6453,7 +6453,7 @@
             }
         }
     },
-    "settingsBoth": "兩個都",
+    "settingsBoth": "兩者",
     "settingsShuffleContentTypeFilter": "隨機播放內容類型過濾器",
     "settingsVideoPlaybackPreferences": "影片播放首選項",
     "settingsVideoPlaybackPreferencesSubtitle": "核心視訊引擎和串流品質設置",
@@ -6488,7 +6488,7 @@
     "settingsResumeRewindDescription": "恢復播放時（從「繼續觀看」或媒體項目頁面），應倒回多少秒？",
     "settingsUnpauseRewindDescription": "按下暫停按鈕後恢復播放時，該倒回幾秒？",
     "settingsSkipBackLengthDescription": "按下快退按鈕後跳回多少秒。",
-    "settingsOneSecond": "1秒",
+    "settingsOneSecond": "1 秒",
     "settingsThreeSeconds": "3秒",
     "settingsFortyFiveSeconds": "45秒",
     "settingsSixtySeconds": "60秒",
