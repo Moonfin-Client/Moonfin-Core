@@ -29,6 +29,7 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   final releases = <String, int>{};
   final failing = <String>{};
   final directPlayAsked = <String, List<bool>>{};
+  final bitrateAsked = <String, int?>{};
   StreamPlayMethod method = StreamPlayMethod.directStream;
 
   /// Holds a channel's tune until completed, for closing a tile meanwhile.
@@ -75,6 +76,7 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   }) async {
     final channelId = mediaItem.id as String;
     (directPlayAsked[channelId] ??= []).add(enableDirectPlay);
+    bitrateAsked[channelId] = maxStreamingBitrate;
     if (failing.contains(channelId)) throw StateError('no such channel');
     if (busy.length >= tuners) {
       log.add('refused $channelId');

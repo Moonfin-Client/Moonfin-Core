@@ -56,7 +56,7 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
     unawaited(_player.setPlaylistMode(PlaylistMode.none));
     _ready = _configure();
     _subs = [
-      _player.stream.position.listen((_) => _emit(.progress)),
+      picturePositions(_player.stream.position).listen((_) => _emit(.progress)),
       _player.stream.completed.listen((completed) {
         if (completed) _emit(.failed);
       }),
@@ -82,6 +82,17 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
   /// False while nothing should be playing, so what a closing stream still
   /// reports isn't taken for the next one's.
   bool _open = false;
+
+  /// Goes up with every open, stop and dispose, so an open still preparing
+  /// can tell that it's no longer wanted.
+  int _request = 0;
+
+  /// The positions that show the picture moved. Opening a stream reports zero
+  /// before there is one, and mpv takes its position from the video for as
+  /// long as there is any, so one that stands still means a frozen picture.
+  @visibleForTesting
+  static Stream<Duration> picturePositions(Stream<Duration> positions) =>
+      positions.where((position) => position != Duration.zero).distinct();
 
   @override
   Stream<MultiviewPlayerEvent> get events => _events.stream;
@@ -120,8 +131,10 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
 
   @override
   Future<void> open(StreamResolutionResult resolution) async {
+    final request = ++_request;
     await _ready;
     await applyMpvClientCertificate(_player, resolution.streamUrl);
+    if (request != _request) return;
     _open = true;
     final headers = resolution.requestHeaders;
     await _player.open(
@@ -144,12 +157,14 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
 
   @override
   Future<void> stop() {
+    _request++;
     _open = false;
     return _player.stop();
   }
 
   @override
   Future<void> dispose() async {
+    _request++;
     _open = false;
     for (final sub in _subs) {
       await sub.cancel();

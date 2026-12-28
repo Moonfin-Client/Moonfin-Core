@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/playback/multiview/multiview_controller.dart';
 import 'package:moonfin/playback/multiview/multiview_player.dart';
 import 'package:playback_core/playback_core.dart';
@@ -745,6 +746,52 @@ void main() {
     async.elapse(const Duration(seconds: 1));
     expect(h.server.openedChannels.skip(2), ['1', '5']);
   }, count: 2);
+
+  group('bitrate', () {
+    Future<int?> asked({
+      bool directPlay = false,
+      int? ceiling,
+      int source = 20000000,
+    }) async {
+      final server = FakeTvServer();
+      final streams = MultiviewStreams(
+        resolver: server,
+        service: server,
+        serverId: 'server',
+        deviceProfile: ({required forceTranscode}) => {
+          'MaxStreamingBitrate': ?ceiling,
+        },
+        directPlayEnabled: () => directPlay,
+        autoBitrate: () async => 40000000,
+      );
+      final open = await streams.prepare(
+        AggregatedItem(
+          id: '1',
+          serverId: 'server',
+          rawData: {
+            'MediaSources': [
+              {'Bitrate': source},
+            ],
+          },
+        ),
+        forceTranscode: false,
+      );
+      await open();
+      return server.bitrateAsked['1'];
+    }
+
+    test('four tiles share the measured one', () async {
+      expect(await asked(), 10000000);
+    });
+
+    test('is raised for a channel that can play directly', () async {
+      expect(await asked(directPlay: true), 20000000);
+    });
+
+    test('set by the viewer is kept', () async {
+      expect(await asked(ceiling: 15000000), 15000000);
+    });
+  });
 
   test('is offered on Android, Windows and Linux, for Jellyfin and Emby', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
