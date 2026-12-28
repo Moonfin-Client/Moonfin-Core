@@ -285,18 +285,34 @@ void main() {
     await pumpPlayer(tester);
     final favorite = find.byTooltip(l10n.favoriteChannel);
     expect(favorite, findsOneWidget);
-    expect(tester.widget<Icon>(find.descendant(
-      of: favorite, matching: find.byIcon(Icons.favorite_border),
-    )).color, Colors.white);
+    expect(
+      tester
+          .widget<Icon>(
+            find.descendant(
+              of: favorite,
+              matching: find.byIcon(Icons.favorite_border),
+            ),
+          )
+          .color,
+      Colors.white,
+    );
 
     await tester.tap(favorite);
     await tester.pump();
     verify(() => userLibrary.markFavorite('ard')).called(1);
     final unfavorite = find.byTooltip(l10n.unfavoriteChannel);
     expect(unfavorite, findsOneWidget);
-    expect(tester.widget<Icon>(find.descendant(
-      of: unfavorite, matching: find.byIcon(Icons.favorite),
-    )).color, Theme.of(tester.element(unfavorite)).colorScheme.error);
+    expect(
+      tester
+          .widget<Icon>(
+            find.descendant(
+              of: unfavorite,
+              matching: find.byIcon(Icons.favorite),
+            ),
+          )
+          .color,
+      Theme.of(tester.element(unfavorite)).colorScheme.error,
+    );
 
     await press(tester, LogicalKeyboardKey.channelUp);
     await tester.pump(const Duration(milliseconds: 100));
@@ -497,6 +513,45 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('leaving multiview leaves Live TV too', (tester) async {
+    PlatformDetection.setTvMode(false);
+    final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide);
+    await tester.tap(find.byTooltip(l10n.multiview));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
+    // Close the list that asks for a second channel, then leave.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.binding.handlePopRoute();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(topLocation(router), Destinations.liveTvGuide);
+    expect(manager.playedChannelIds, ['ard']);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a server that does not confirm the stop holds multiview up for '
+      'five seconds only', (tester) async {
+    PlatformDetection.setTvMode(false);
+    await pumpPlayer(tester);
+    final report = manager.stopReport = Completer<void>();
+    await tester.tap(find.byTooltip(l10n.multiview));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
+    report.complete();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
@@ -789,10 +844,7 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'LiveTvPlayPause');
 
     await press(tester, LogicalKeyboardKey.arrowRight);
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      'LiveTvSkipForward',
-    );
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'LiveTvSkipForward');
     expect(manager.seeks, hasLength(1));
 
     await tester.pumpWidget(const SizedBox());
@@ -812,10 +864,7 @@ void main() {
     expect(find.byTooltip(l10n.playerTooltipSeekBack), findsOneWidget);
 
     await press(tester, LogicalKeyboardKey.arrowRight);
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      'LiveTvSkipForward',
-    );
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'LiveTvSkipForward');
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -891,51 +940,45 @@ void main() {
     Slider slider(WidgetTester tester) =>
         tester.widget<Slider>(find.byType(Slider));
 
-    testWidgets(
-      'desktop starts at the saved level and keeps a new one',
-      (tester) async {
-        PlatformDetection.setTvMode(false);
-        final prefs = GetIt.instance<UserPreferences>();
-        await prefs.set(UserPreferences.playerVolume, 40.0);
-        await pumpPlayer(tester);
+    testWidgets('desktop starts at the saved level and keeps a new one', (
+      tester,
+    ) async {
+      PlatformDetection.setTvMode(false);
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.playerVolume, 40.0);
+      await pumpPlayer(tester);
 
-        expect(backend.volumes, [40]);
-        expect(slider(tester).value, 0.4);
+      expect(backend.volumes, [40]);
+      expect(slider(tester).value, 0.4);
 
-        slider(tester).onChanged!(0.75);
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(backend.volumes.last, 75);
-        expect(prefs.get(UserPreferences.playerVolume), 75);
+      slider(tester).onChanged!(0.75);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(backend.volumes.last, 75);
+      expect(prefs.get(UserPreferences.playerVolume), 75);
 
-        manager.reportVolumeState(volume: 20, isMuted: false);
-        await tester.pump();
-        expect(slider(tester).value, 0.2);
+      manager.reportVolumeState(volume: 20, isMuted: false);
+      await tester.pump();
+      expect(slider(tester).value, 0.2);
 
-        await tester.pumpWidget(const SizedBox());
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.linux),
-    );
+      await tester.pumpWidget(const SizedBox());
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
-    testWidgets(
-      'desktop mute goes back to the level it left',
-      (tester) async {
-        PlatformDetection.setTvMode(false);
-        await pumpPlayer(tester);
-        slider(tester).onChanged!(0.6);
-        await tester.pump();
+    testWidgets('desktop mute goes back to the level it left', (tester) async {
+      PlatformDetection.setTvMode(false);
+      await pumpPlayer(tester);
+      slider(tester).onChanged!(0.6);
+      await tester.pump();
 
-        await tester.tap(find.byTooltip(l10n.mute));
-        await tester.pump();
-        expect(backend.volumes.last, 0);
+      await tester.tap(find.byTooltip(l10n.mute));
+      await tester.pump();
+      expect(backend.volumes.last, 0);
 
-        await tester.tap(find.byTooltip(l10n.unmute));
-        await tester.pump();
-        expect(backend.volumes.last, 60);
+      await tester.tap(find.byTooltip(l10n.unmute));
+      await tester.pump();
+      expect(backend.volumes.last, 60);
 
-        await tester.pumpWidget(const SizedBox());
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.linux),
-    );
+      await tester.pumpWidget(const SizedBox());
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
     testWidgets('TV leaves the volume to the remote', (tester) async {
       await pumpPlayer(tester);
