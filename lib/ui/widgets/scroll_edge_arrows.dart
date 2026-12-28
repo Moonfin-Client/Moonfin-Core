@@ -3,6 +3,17 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../util/platform_detection.dart';
 
+/// Which ways the row on [controller] can still scroll. Neither before it has
+/// been laid out.
+({bool back, bool forward}) scrollRoom(ScrollController controller) {
+  final position = controller.positions.singleOrNull;
+  final measured = position != null && position.hasContentDimensions;
+  return (
+    back: measured && position.extentBefore > 1,
+    forward: measured && position.extentAfter > 1,
+  );
+}
+
 /// Buttons over the ends of a sideways row on desktop, since a mouse wheel
 /// only scrolls up and down. Each one shows while there's more that way, and
 /// a press moves the row most of a screen's worth.
@@ -23,8 +34,7 @@ class ScrollEdgeArrows extends StatefulWidget {
 }
 
 class _ScrollEdgeArrowsState extends State<ScrollEdgeArrows> {
-  bool _back = false;
-  bool _forward = false;
+  var _room = (back: false, forward: false);
 
   @override
   void initState() {
@@ -47,15 +57,9 @@ class _ScrollEdgeArrowsState extends State<ScrollEdgeArrows> {
   }
 
   void _refresh() {
-    final position = widget.controller.positions.singleOrNull;
-    final measured = position != null && position.hasContentDimensions;
-    final back = measured && position.extentBefore > 1;
-    final forward = measured && position.extentAfter > 1;
-    if (!mounted || (back == _back && forward == _forward)) return;
-    setState(() {
-      _back = back;
-      _forward = forward;
-    });
+    final room = scrollRoom(widget.controller);
+    if (!mounted || room == _room) return;
+    setState(() => _room = room);
   }
 
   void _page(int direction) {
@@ -111,14 +115,14 @@ class _ScrollEdgeArrowsState extends State<ScrollEdgeArrows> {
         clipBehavior: Clip.none,
         children: [
           widget.child,
-          if (_back)
+          if (_room.back)
             Positioned(
               left: 0,
               top: 0,
               bottom: 0,
               child: _arrow(Icons.chevron_left, -1),
             ),
-          if (_forward)
+          if (_room.forward)
             Positioned(
               right: 0,
               top: 0,

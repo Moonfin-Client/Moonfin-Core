@@ -61,6 +61,7 @@ import '../../../util/global_shortcut_focus.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/locked_focus_row.dart';
 import '../../widgets/home_row_spacing.dart';
+import '../../widgets/horizontal_scroll_section.dart';
 import '../../widgets/game/game_poster_card.dart';
 import '../../widgets/game/retro_artwork_shape.dart';
 import '../../widgets/focus/row_glide.dart';
@@ -3393,21 +3394,6 @@ class HomeRowListState extends State<HomeRowList>
         _fillCheckAsks[entry.key] = (extent, count);
       }
     }
-  }
-
-  void _scrollHomeRowHorizontal(int rowIndex, double delta) {
-    final controller = _rowHorizontalControllers[_rowIdForIndex(rowIndex)];
-    if (controller == null || !controller.hasClients) return;
-
-    final target = (controller.offset + delta).clamp(
-      0.0,
-      controller.position.maxScrollExtent,
-    );
-    controller.animateTo(
-      target,
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeInOut,
-    );
   }
 
   LockedFocusRowState? _rowStateOf(int rowIndex) {
@@ -7345,28 +7331,10 @@ class HomeRowListState extends State<HomeRowList>
                     ],
                   ),
                 ),
-                if (showHeaderControls) ...[
-                  Focus(
-                    canRequestFocus: false,
-                    skipTraversal: true,
-                    descendantsAreFocusable: false,
-                    child: IconButton(
-                      icon: const Icon(Icons.chevron_left),
-                      onPressed: () => _scrollHomeRowHorizontal(rowIndex, -480),
-                      visualDensity: VisualDensity.compact,
-                    ),
+                if (showHeaderControls)
+                  HorizontalScrollControls(
+                    controller: _rowHorizontalController(rowIndex),
                   ),
-                  Focus(
-                    canRequestFocus: false,
-                    skipTraversal: true,
-                    descendantsAreFocusable: false,
-                    child: IconButton(
-                      icon: const Icon(Icons.chevron_right),
-                      onPressed: () => _scrollHomeRowHorizontal(rowIndex, 480),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

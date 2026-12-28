@@ -16,25 +16,30 @@ void main() {
     WidgetTester tester, {
     required String title,
     bool showControls = true,
-  }) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: HorizontalScrollSection(
-          title: title,
-          showControls: showControls,
-          contentSpacing: 12,
-          builder: (context, controller) => SizedBox(
-            height: 80,
-            child: ListView(
-              controller: controller,
-              scrollDirection: Axis.horizontal,
-              children: const [SizedBox(key: Key('row'), width: 2000)],
+    double rowWidth = 2000,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HorizontalScrollSection(
+            title: title,
+            showControls: showControls,
+            contentSpacing: 12,
+            builder: (context, controller) => SizedBox(
+              height: 80,
+              child: ListView(
+                controller: controller,
+                scrollDirection: Axis.horizontal,
+                children: [SizedBox(key: const Key('row'), width: rowWidth)],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+    // The chevrons show once the row has been measured.
+    await tester.pump();
+  }
 
   Finder chevrons() => find.byIcon(Icons.chevron_right);
 
@@ -77,14 +82,7 @@ void main() {
 
     await pump(tester, title: 'Next Up', showControls: false);
     expect(rowTop(), withChevrons);
-    expect(
-      tester
-          .widget<Visibility>(
-            find.ancestor(of: chevrons(), matching: find.byType(Visibility)),
-          )
-          .visible,
-      isFalse,
-    );
+    expect(chevrons().hitTestable(), findsNothing);
   });
 
   testWidgets('an untitled section with no controls has no header at all', (
@@ -100,6 +98,44 @@ void main() {
     expect(find.byType(Spacer), findsNothing);
     // 80 is the row on its own: no header, and no contentSpacing above it.
     expect(tester.getSize(find.byType(HorizontalScrollSection)).height, 80);
+  });
+
+  testWidgets('a row that fits hides its chevrons until it gains cards', (
+    tester,
+  ) async {
+    await pump(tester, title: 'Recommendations', rowWidth: 100);
+    expect(chevrons().hitTestable(), findsNothing);
+
+    await pump(tester, title: 'Recommendations');
+    expect(chevrons().hitTestable(), findsOneWidget);
+
+    await pump(tester, title: 'Recommendations', rowWidth: 100);
+    expect(chevrons().hitTestable(), findsNothing);
+  });
+
+  testWidgets('a chevron only works while the row can go its way', (
+    tester,
+  ) async {
+    await pump(tester, title: '');
+    bool enabled(IconData icon) =>
+        tester
+            .widget<IconButton>(find.widgetWithIcon(IconButton, icon))
+            .onPressed !=
+        null;
+    expect(enabled(Icons.chevron_left), isFalse);
+    expect(enabled(Icons.chevron_right), isTrue);
+
+    final controller = tester
+        .widget<ListView>(find.byType(ListView))
+        .controller!;
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    expect(enabled(Icons.chevron_left), isTrue);
+    expect(enabled(Icons.chevron_right), isFalse);
+
+    // More cards loading must bring it back without a scroll.
+    await pump(tester, title: '', rowWidth: 4000);
+    expect(enabled(Icons.chevron_right), isTrue);
   });
 
   testWidgets('the chevrons scroll the row they were given', (tester) async {
@@ -142,6 +178,7 @@ void main() {
     );
 
     expect(controller.offset, 0);
+    await tester.pump();
 
     await tester.tap(find.byIcon(Icons.chevron_right));
     await tester.pumpAndSettle();
@@ -184,6 +221,7 @@ void main() {
       ),
     );
 
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.chevron_left));
     await tester.tap(find.byIcon(Icons.chevron_right));
     await tester.pumpAndSettle();
