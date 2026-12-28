@@ -8,6 +8,13 @@ import '../util/episode_playability.dart';
 
 bool _navigatedOnEpisodeCompletion = false;
 
+/// Marks that completion navigation is pending for the current pop so covered
+/// detail screens skip their `lastPlayed` redirect before a post-frame
+/// [navigateAfterPlayerPopped] callback runs.
+void markEpisodeCompletionNavigationPending() {
+  _navigatedOnEpisodeCompletion = true;
+}
+
 /// Returns true once when [exitPlayerRoute] just navigated to the next episode
 /// on completion, allowing covered detail screens to skip their own post-exit
 /// `lastPlayed` redirect before GoRouter finishes mounting the new route.
@@ -172,10 +179,16 @@ void navigateAfterPlayerPopped(
   AggregatedItem? nextEpisode,
   String? fallbackSeasonContext,
 }) {
-  if (nextEpisode == null) return;
+  if (nextEpisode == null) {
+    _navigatedOnEpisodeCompletion = false;
+    return;
+  }
   final matches = router.routerDelegate.currentConfiguration.matches;
   final topMatch = _topRouteMatch(matches);
-  if (topMatch?.matchedLocation != expectedUnderlyingPath) return;
+  if (topMatch?.matchedLocation != expectedUnderlyingPath) {
+    _navigatedOnEpisodeCompletion = false;
+    return;
+  }
 
   final completedPath = finishedEpisode == null
       ? null
@@ -190,10 +203,7 @@ void navigateAfterPlayerPopped(
     fallbackSeasonContext: fallbackSeasonContext,
   );
 
-  _navigatedOnEpisodeCompletion = true;
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    _navigatedOnEpisodeCompletion = false;
-  });
+  _navigatedOnEpisodeCompletion = false;
 
   final nextRoute = Destinations.item(
     nextEpisode.id,

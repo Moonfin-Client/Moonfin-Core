@@ -542,7 +542,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('item:ep-2|server:srv-1'), findsOneWidget);
 
-        // Notification replaces route to /home -> does not overwrite with ep-2.
+        // Notification replaces route to /home -> does not overwrite with ep-2
+        // and clears any pending suppression flag.
+        markEpisodeCompletionNavigationPending();
         router.go(Destinations.home);
         await tester.pumpAndSettle();
         navigateAfterPlayerPopped(
@@ -553,6 +555,42 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('home'), findsOneWidget);
+        expect(consumeEpisodeCompletionNavigation(), isFalse);
+      },
+    );
+
+    testWidgets(
+      'markEpisodeCompletionNavigationPending suppresses detail lastPlayed redirect before post-frame navigation',
+      (tester) async {
+        const ep3 = AggregatedItem(
+          id: 'ep-3',
+          serverId: 'srv-1',
+          rawData: {'Id': 'ep-3', 'Type': 'Episode'},
+        );
+        final router = _buildRouter(onExit: (_) {});
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        router.push(Destinations.item(_ep1.id, serverId: _ep1.serverId));
+        await tester.pumpAndSettle();
+        router.push(Destinations.videoPlayer);
+        await tester.pumpAndSettle();
+
+        // System Back pops player after advancing E1 -> E2: didPop marks pending
+        // synchronously before DetailActionButtons resumes on a microtask.
+        markEpisodeCompletionNavigationPending();
+        router.pop();
+        expect(consumeEpisodeCompletionNavigation(), isTrue);
+        await tester.pumpAndSettle();
+
+        navigateAfterPlayerPopped(
+          router,
+          expectedUnderlyingPath: Destinations.item(_ep1.id),
+          finishedEpisode: _ep2,
+          nextEpisode: ep3,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('item:ep-3|server:srv-1'), findsOneWidget);
       },
     );
   });

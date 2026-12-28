@@ -4433,6 +4433,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               !_completionNavigated &&
               _completionNextEpisode != null) {
             _completionNavigated = true;
+            markEpisodeCompletionNavigationPending();
             final router = GoRouter.of(context);
             final expected = _expectedUnderlyingPathOnExit;
             final finished = _completionFinishedEpisode;
