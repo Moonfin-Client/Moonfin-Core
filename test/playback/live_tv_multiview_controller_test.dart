@@ -353,6 +353,16 @@ void main() {
       async.elapse(const Duration(seconds: 5));
       expect(h.server.log, containsAll(['progress 1#1', 'progress 2#2']));
     }, count: 2);
+
+    multiview('the server hears last of the tile with the sound', (async, h) {
+      String lastReport() =>
+          h.server.log.lastWhere((line) => line.startsWith('progress'));
+      async.elapse(const Duration(seconds: 12));
+      expect(lastReport(), 'progress 1#1');
+      h.controller.select(h.controller.tiles[1]);
+      async.elapse(const Duration(seconds: 6));
+      expect(lastReport(), 'progress 2#2');
+    }, count: 3);
   });
 
   group('with every tuner in use', () {

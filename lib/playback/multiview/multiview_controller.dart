@@ -238,16 +238,17 @@ class _ServerSession {
 
   bool get _isDirect => resolution.playMethod == StreamPlayMethod.directPlay;
 
-  void reportProgress(Duration position) {
-    if (!started || _progress != null || _release != null) return;
-    _progress = _reported(
+  /// Completes once the server has the report, or the one still under way.
+  Future<void> reportProgress(Duration position) async {
+    if (!started || _release != null) return;
+    await (_progress ??= _reported(
       _service.onPlaybackProgress(
         _item,
         resolution,
         position,
         subtitleStreamIndex: -1,
       ),
-    ).whenComplete(() => _progress = null);
+    ).whenComplete(() => _progress = null));
   }
 
   /// Safe to call again: only the first call reaches the server. The player
@@ -491,7 +492,7 @@ class MultiviewTile extends ChangeNotifier {
       _onFailure('stalled');
       return;
     }
-    _session?.reportProgress(player.position);
+    unawaited(_owner._reportProgress(this));
   }
 
   void _onFailure(String reason) {
@@ -631,6 +632,17 @@ class LiveTvMultiviewController extends ChangeNotifier implements AudioOwnable {
     notifyListeners();
   }
 
+  /// The tiles share one client session, for which the server shows whatever
+  /// was reported last. So the tile with the sound reports again after others.
+  Future<void> _reportProgress(MultiviewTile tile) async {
+    await tile._session?.reportProgress(tile.player.position);
+    final selected = _selected;
+    if (selected == null || identical(selected, tile)) return;
+    // One already under way may have reached the server first.
+    await selected._session?._progress;
+    await selected._session?.reportProgress(selected.player.position);
+  }
+
   void change(MultiviewTile tile, GuideChannel channel) {
     if (!_tiles.contains(tile) || shows(channel.id)) return;
     unawaited(tile._tuneTo(channel));
@@ -674,6 +686,16 @@ class LiveTvMultiviewController extends ChangeNotifier implements AudioOwnable {
 
   /// Completes once the server has every stream back.
   Future<void> closeAll() => _closing ??= _closeAll();
+
+  /// Like [closeAll], but also gives the tuners time to free up, for another
+  /// player that opens a channel next.
+  Future<void> closeAndSettle() async {
+    await closeAll();
+    final never = Completer<void>().future;
+    while (_tuners._isSettling) {
+      await _tuners._settled(orUntil: never);
+    }
+  }
 
   Future<void> _closeAll() async {
     _arbiter.unregister(this);
