@@ -97,10 +97,12 @@ class ScreensaverController {
   }
 
   /// Multiview counts as playback too. Its channels play beside the playback
-  /// manager, so sleep has to be told about them.
+  /// manager, whose own player starts and stops underneath it.
   void setMultiviewActive(bool value) {
+    if (_multiviewActive == value) return;
     _multiviewActive = value;
-    setPlaybackActive(value);
+    _refreshWakeLock();
+    _onStateChanged();
   }
 
   /// Apple TV presents its player over the Flutter view, so our screensaver
@@ -134,6 +136,7 @@ class ScreensaverController {
       _enabledCache &&
       !_activityPaused &&
       !_playbackActive &&
+      !_multiviewActive &&
       (!_streamPlaying || (_duringAudioCache && _playingAudio)) &&
       !_trailerActive &&
       !_homePreviewActive &&
@@ -331,7 +334,7 @@ class ScreensaverController {
         !_screenHandedBack &&
         wakeLockNeeded(
           activityPaused: _activityPaused,
-          playbackActive: _playbackActive,
+          playbackActive: _playbackActive || _multiviewActive,
           streamPlaying: _streamPlaying,
           trailerActive: _trailerActive || _homePreviewActive,
           screensaverVisible: visible.value,
