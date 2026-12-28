@@ -453,6 +453,38 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  testWidgets('a page opened during the handoff to multiview stays on top, '
+      'and the player offers the channel again', (tester) async {
+    PlatformDetection.setTvMode(false);
+    await pumpPlayer(tester);
+    final report = manager.stopReport = Completer<void>();
+    await tester.tap(find.byTooltip(l10n.multiview));
+    await tester.pump();
+    final navigator = Navigator.of(
+      tester.element(find.byType(LiveTvPlayerScreen)),
+    );
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const Text('watch party')),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    report.complete();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('watch party'), findsOneWidget);
+    expect(find.byType(LiveTvMultiviewScreen), findsNothing);
+
+    navigator.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.retry));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(manager.playedChannelIds, ['ard', 'ard']);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('a phone can turn upright in multiview, and the player locks '
       'again on return', (tester) async {
     PlatformDetection.setTvMode(false);

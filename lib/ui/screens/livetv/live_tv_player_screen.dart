@@ -1950,6 +1950,13 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     // A dialog opened during the wait would end up under multiview and keep
     // this screen from taking the channel back.
     Navigator.of(context).popUntil((route) => route is PageRoute);
+    // A watch party can open its own player during the wait. This one then
+    // offers the channel again once the viewer is back.
+    if (ModalRoute.of(context)?.isCurrent != true) {
+      _isStopping = false;
+      _showChannelFailedCard(_currentChannel.name);
+      return;
+    }
     if (_exitAsked) {
       await _releasePlayerDisplayMode();
       if (mounted) Navigator.of(context).pop();
