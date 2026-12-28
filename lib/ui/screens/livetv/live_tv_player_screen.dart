@@ -1396,7 +1396,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   void _showChannelCarousel() {
-    if (_isCarouselOpen || _isGuidePickerOpen || !PlatformDetection.isTV) {
+    if (_isStopping ||
+        _isCarouselOpen ||
+        _isGuidePickerOpen ||
+        !PlatformDetection.isTV) {
       return;
     }
     _hideTimer?.cancel();
@@ -1454,7 +1457,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       (channel) => channel.id == channelId,
     );
     if (selectedIndex < 0 || !_isCarouselOpen) return;
-    if (_isSwitching) return;
+    if (_isSwitching || _isStopping) return;
     if (selectedIndex == _currentIndex) {
       _dismissChannelCarousel();
       return;
@@ -1959,11 +1962,12 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     final androidPip = PlatformDetection.isAndroid && !PlatformDetection.isTV;
     if (androidPip) _pipService.enableAutoPiP(false, owner: this);
     await _manager.stop(userInitiated: false);
-    // Multiview needs the tuner this channel had.
+    // Multiview needs the tuner this channel had, or was about to get.
+    final released = _manager.streamReleases;
     try {
-      await _manager.lastStopReport.timeout(const Duration(seconds: 5));
+      await released.timeout(const Duration(seconds: 5));
     } catch (_) {
-      unawaited(MultiviewTuners.shared.waitFor(_manager.lastStopReport));
+      unawaited(MultiviewTuners.shared.waitFor(released));
     }
     if (!mounted) return;
     await _untilOnTop();
@@ -1977,6 +1981,15 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     if (PlatformDetection.isMobile) {
       unawaited(SystemChrome.setPreferredOrientations([]));
     }
+    // A player that covered this screen may have been for another server.
+    await _manager.configureResolverForItem(
+      AggregatedItem(
+        id: _currentChannel.id,
+        serverId: _client.baseUrl,
+        rawData: _currentChannel.rawData,
+      ),
+    );
+    if (!mounted) return;
     final multiview = widget.createMultiview?.call();
     final chosen = await Navigator.of(context).push<GuideChannel>(
       PageRouteBuilder(

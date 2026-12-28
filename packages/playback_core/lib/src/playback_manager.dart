@@ -3593,7 +3593,7 @@ class PlaybackManager implements AudioOwnable {
         }
       }
       try {
-        return await _resolver!.resolve(
+        final answer = _resolver!.resolve(
           item,
           deviceProfile: profile,
           maxStreamingBitrate: cap,
@@ -3606,6 +3606,8 @@ class PlaybackManager implements AudioOwnable {
           enableDirectStream: enableDirectStream && !originalFile,
           enableTranscoding: enableTranscoding && !originalFile,
         );
+        _trackStreamWork(answer);
+        return await answer;
       } catch (e) {
         // A server can turn a play down outright, and its reason is all the
         // player has to show before it closes. Other errors carry text meant
@@ -4601,14 +4603,16 @@ class PlaybackManager implements AudioOwnable {
     final service = generation.service;
     if (service == null) return;
     try {
+      final releases = _claimLiveStreamRelease(generation.resolution);
       _lastStopReport = service
           .onPlaybackStop(
             generation.item,
             generation.resolution,
             generation.stopPosition,
-            releaseLiveStream: _claimLiveStreamRelease(generation.resolution),
+            releaseLiveStream: releases,
           )
           .catchError((_) {});
+      if (releases) _trackStreamWork(_lastStopReport);
     } catch (_) {}
   }
 
@@ -4617,6 +4621,30 @@ class PlaybackManager implements AudioOwnable {
   /// The latest stop report, for anything about to close the app to wait on
   /// so the server keeps the resume point.
   Future<void> get lastStopReport => _lastStopReport;
+
+  /// Streams being asked for or given back. An overtaken start only gives its
+  /// own back once the server has answered it.
+  final _streamWork = <Future<void>>{};
+
+  void _trackStreamWork(Future<void>? work) {
+    if (work == null) return;
+    late final Future<void> tracked;
+    tracked = work
+        .then<void>((_) {}, onError: (_) {})
+        .whenComplete(() => _streamWork.remove(tracked));
+    _streamWork.add(tracked);
+  }
+
+  /// Completes once no stream is being asked for or given back, for another
+  /// player that needs the tuner after a [stop]. Unlike [lastStopReport], a
+  /// later stop that releases nothing doesn't replace it.
+  Future<void> get streamReleases async {
+    while (_streamWork.isNotEmpty) {
+      await Future.wait(_streamWork.toList());
+      // An overtaken start sends its release right after the answer.
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
 
   /// True only the first time it is asked for [resolution], so a session
   /// makes at most one live stream release attempt however many stops it
@@ -4636,7 +4664,7 @@ class PlaybackManager implements AudioOwnable {
     final liveStreamId = resolution.liveStreamId;
     if (liveStreamId == null || liveStreamId.isEmpty) return;
     if (!_claimLiveStreamRelease(resolution)) return;
-    unawaited(_service?.closeLiveStream(liveStreamId));
+    _trackStreamWork(_service?.closeLiveStream(liveStreamId));
   }
 
   void _stopProgressTimer() {
@@ -5786,12 +5814,14 @@ class PlaybackManager implements AudioOwnable {
     } catch (_) {}
 
     if (item != null && resolution != null && replanFrom == null) {
+      final releases = _claimLiveStreamRelease(resolution);
       final stopReport = _service?.onPlaybackStop(
         item,
         resolution,
         currentPos,
-        releaseLiveStream: _claimLiveStreamRelease(resolution),
+        releaseLiveStream: releases,
       );
+      if (releases) _trackStreamWork(stopReport);
       if (resolution.playMethod == StreamPlayMethod.directPlay) {
         // No server-side job to tear down, so don't delay the restart.
         if (stopReport != null) {
@@ -6253,16 +6283,18 @@ class PlaybackManager implements AudioOwnable {
           _issuePlaybackStop(progressGeneration);
         } else {
           try {
+            final releases = _claimLiveStreamRelease(resolution);
             _lastStopReport =
                 _service
                     ?.onPlaybackStop(
                       reportItem,
                       resolution,
                       pos,
-                      releaseLiveStream: _claimLiveStreamRelease(resolution),
+                      releaseLiveStream: releases,
                     )
                     .catchError((_) {}) ??
                 Future<void>.value();
+            if (releases) _trackStreamWork(_lastStopReport);
           } catch (_) {}
         }
         if (releaseServerResources &&
@@ -6308,16 +6340,16 @@ class PlaybackManager implements AudioOwnable {
         _replannedResolutions[resolution] == true) {
       return;
     }
-    unawaited(
-      _service
-          ?.onPlaybackStop(
-            item,
-            resolution,
-            startPosition,
-            releaseLiveStream: _claimLiveStreamRelease(resolution),
-          )
-          .catchError((_) => null),
-    );
+    final releases = _claimLiveStreamRelease(resolution);
+    final report = _service
+        ?.onPlaybackStop(
+          item,
+          resolution,
+          startPosition,
+          releaseLiveStream: releases,
+        )
+        .catchError((_) {});
+    if (releases) _trackStreamWork(report);
   }
 
   void dispose() {

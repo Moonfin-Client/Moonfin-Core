@@ -170,7 +170,7 @@ class _Manager extends PlaybackManager {
   Completer<void>? stopReport;
 
   @override
-  Future<void> get lastStopReport async => stopReport?.future;
+  Future<void> get streamReleases async => stopReport?.future;
 }
 
 // Issue #1189: a live stream that keeps a window, like an internet channel's
@@ -417,6 +417,39 @@ void main() {
     expect(topLocation(router), Destinations.liveTvGuide);
     expect(find.byType(LiveTvMultiviewScreen), findsNothing);
     expect(manager.playedChannelIds, ['ard']);
+  });
+
+  testWidgets('multiview asks the server the channels are from, whatever '
+      'played last', (tester) async {
+    PlatformDetection.setTvMode(false);
+    final servers = <String>[];
+    manager.setResolverConfigurator(
+      (item) async => servers.add((item as AggregatedItem).serverId),
+    );
+    await pumpPlayer(tester);
+    await tester.tap(find.byTooltip(l10n.multiview));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(LiveTvMultiviewScreen), findsOneWidget);
+    expect(servers, ['http://server']);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('the channel list does not open during the handoff to '
+      'multiview', (tester) async {
+    await pumpPlayer(tester);
+    final report = manager.stopReport = Completer<void>();
+    await tester.tap(find.byTooltip(l10n.multiview));
+    await tester.pump();
+    expect(manager.stops, 1);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(ChannelCarousel), findsNothing);
+    report.complete();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
   });
 
   for (final stop in [false, true]) {

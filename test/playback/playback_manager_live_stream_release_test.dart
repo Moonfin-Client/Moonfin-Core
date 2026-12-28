@@ -86,6 +86,9 @@ class _TestBackend extends Fake implements PlayerBackend {
 
 class _TestResolver extends MediaStreamResolver {
   int calls = 0;
+
+  /// Holds the server's answer until completed.
+  Completer<void>? hold;
   StreamPlayMethod playMethod = StreamPlayMethod.directStream;
   List<Map<String, dynamic>> mediaStreams = const [];
 
@@ -110,6 +113,7 @@ class _TestResolver extends MediaStreamResolver {
     if (failOnCalls.contains(calls)) {
       throw StateError('server unreachable');
     }
+    await hold?.future;
     // The server gives a reopened channel the same live stream id.
     return StreamResolutionResult(
       streamUrl: 'https://example.test/session-$calls',
@@ -128,6 +132,9 @@ class _TestService implements PlayerService {
   final bool holdProgress;
   final List<Completer<void>> progressRequests = <Completer<void>>[];
   final List<String> stops = <String>[];
+
+  /// Holds a stop that gives a stream back until completed.
+  Completer<void>? releaseHold;
 
   /// Every time the server is asked to give a live stream back, with the
   /// session that asked.
@@ -169,6 +176,7 @@ class _TestService implements PlayerService {
     stops.add(resolution.playSessionId!);
     if (releaseLiveStream && resolution.liveStreamId != null) {
       releases.add(resolution.playSessionId!);
+      await releaseHold?.future;
     }
   }
 
@@ -215,6 +223,62 @@ void main() {
       // viewer leaving.
       expect(service.stops, <String>['session-1', 'session-1']);
       expect(service.releases, <String>['session-1']);
+      manager.dispose();
+    },
+  );
+
+  testWidgets(
+    'a stop re-sent after it does not hide a release under way',
+    (tester) async {
+      final service = _TestService(holdProgress: true);
+      final manager = _manager(_TestBackend(), _TestResolver(), service);
+      await manager.playItems(<dynamic>[_channel]);
+      await tester.pump(const Duration(seconds: 5));
+
+      final hold = service.releaseHold = Completer<void>();
+      await manager.stop();
+      service.progressRequests.single.complete();
+      await tester.pump();
+      expect(service.stops, <String>['session-1', 'session-1']);
+
+      var reported = false;
+      var released = false;
+      unawaited(manager.lastStopReport.then((_) => reported = true));
+      unawaited(manager.streamReleases.then((_) => released = true));
+      await tester.pump(Duration.zero);
+      expect(reported, isTrue);
+      expect(released, isFalse);
+      hold.complete();
+      await tester.pump(Duration.zero);
+      expect(released, isTrue);
+      manager.dispose();
+    },
+  );
+
+  testWidgets(
+    'a tune stopped before the server answered counts as a release',
+    (tester) async {
+      final resolver = _TestResolver()..hold = Completer<void>();
+      final service = _TestService()..releaseHold = Completer<void>();
+      final manager = _manager(_TestBackend(), resolver, service);
+      final tune = manager.playItems(<dynamic>[_channel]);
+      await tester.pump();
+      expect(resolver.calls, 1);
+      await manager.stop();
+      var released = false;
+      unawaited(manager.streamReleases.then((_) => released = true));
+      await tester.pump(Duration.zero);
+      expect(service.releases, isEmpty);
+      expect(released, isFalse);
+
+      resolver.hold!.complete();
+      await tune;
+      await tester.pump(Duration.zero);
+      expect(service.releases, <String>['session-1']);
+      expect(released, isFalse);
+      service.releaseHold!.complete();
+      await tester.pump(Duration.zero);
+      expect(released, isTrue);
       manager.dispose();
     },
   );
