@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
@@ -52,7 +53,12 @@ void main() {
   });
 
   test('tries again on the next screen when a read fails', () async {
-    when(() => games.getLibraries()).thenThrow(Exception('offline'));
+    when(() => games.getLibraries()).thenThrow(
+      DioException(
+        requestOptions: RequestOptions(path: '/Moonfin/Games/Libraries'),
+        type: DioExceptionType.connectionError,
+      ),
+    );
     final registry = GameLibraryRegistry();
     await registry.refresh();
     expect(registry.loaded, isFalse);
@@ -63,5 +69,30 @@ void main() {
     await registry.refresh();
 
     expect(registry.loaded, isTrue);
+  });
+
+  // Every screen's top bar asks for the list, and a server without the
+  // plugin's games endpoint answered each of them with a 404.
+  test('a server without the games list is asked once until Home refreshes',
+      () async {
+    final notFound = DioException(
+      requestOptions: RequestOptions(path: '/Moonfin/Games/Libraries'),
+      response: Response(
+        requestOptions: RequestOptions(path: '/Moonfin/Games/Libraries'),
+        statusCode: 404,
+      ),
+      type: DioExceptionType.badResponse,
+    );
+    when(() => games.getLibraries()).thenThrow(notFound);
+    final registry = GameLibraryRegistry();
+
+    await registry.refresh();
+    await registry.refresh();
+    verify(() => games.getLibraries()).called(1);
+    expect(registry.loaded, isFalse);
+
+    registry.invalidate();
+    await registry.refresh();
+    verify(() => games.getLibraries()).called(1);
   });
 }

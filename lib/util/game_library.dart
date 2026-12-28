@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
@@ -23,6 +24,10 @@ class GameLibraryRegistry {
   final Set<String> _ids = <String>{};
   bool _loaded = false;
   bool _stale = false;
+  // The server answered that it has no games list. Every screen's nav chrome
+  // asks, so this keeps the question from going out again until Home
+  // refreshes, while the name fallback keeps routing.
+  bool _absent = false;
   Future<void>? _inFlightRefresh;
 
   bool get loaded => _loaded;
@@ -32,7 +37,7 @@ class GameLibraryRegistry {
   /// nav chrome can ask without a request each. Concurrent callers share a
   /// single request.
   Future<void> refresh() {
-    if (_loaded && !_stale) return Future.value();
+    if ((_loaded || _absent) && !_stale) return Future.value();
     return _inFlightRefresh ??= _refreshNow().whenComplete(
       () => _inFlightRefresh = null,
     );
@@ -62,11 +67,16 @@ class GameLibraryRegistry {
         ..clear()
         ..addAll(libraries.map((l) => l.id));
       _loaded = true;
+      _absent = false;
       _stale = false;
-    } catch (_) {
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        _absent = true;
+        _stale = false;
+      }
       // Keep the previous ids so routing stays stable. The name fallback covers
       // the case where the list never loads.
-    }
+    } catch (_) {}
   }
 }
 
