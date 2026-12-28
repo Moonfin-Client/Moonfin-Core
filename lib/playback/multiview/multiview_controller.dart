@@ -90,9 +90,10 @@ int _sourceBitrate(AggregatedItem item) => item.mediaSources
 /// Counts the streams multiview holds on the server, and keeps new ones back
 /// for a moment after one was released with every tuner in use.
 class MultiviewTuners {
-  /// A tuner needs seconds to free up. Asking for a channel sooner, with all
-  /// the others busy, can make the tuner device end another tile's stream.
-  static const settleTime = Duration(seconds: 3);
+  /// A tuner can need 3 seconds to free up, and the server may let go of it a
+  /// few seconds after it confirms the release. Asking for a channel sooner,
+  /// with all the others busy, can end another tile's stream.
+  static const settleTime = Duration(seconds: 6);
 
   /// How long a tile waits for the server to confirm a release. Past that the
   /// stream still counts as held until the server answers.

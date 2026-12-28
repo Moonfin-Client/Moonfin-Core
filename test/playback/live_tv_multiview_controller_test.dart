@@ -166,7 +166,7 @@ void main() {
       expect(h.server.busy, hasLength(4));
       final before = h.server.log.length;
       h.controller.change(h.controller.tiles[1], channel('5'));
-      async.elapse(const Duration(seconds: 4));
+      async.elapse(MultiviewTuners.settleTime + const Duration(seconds: 1));
       expect(
         h.server.log
             .skip(before)
@@ -185,7 +185,7 @@ void main() {
       h.controller
         ..remove(h.controller.tiles[0])
         ..add(channel('5'));
-      async.elapse(const Duration(seconds: 4));
+      async.elapse(MultiviewTuners.settleTime + const Duration(seconds: 1));
       expect(h.server.log, isNot(contains('refused 5')));
       expect(h.server.openedChannels, ['1', '2', '3', '4', '5']);
       expect(h.controller.tiles.last.channel.id, '5');
@@ -229,12 +229,12 @@ void main() {
       final hold = h.server.holds['5'] = Completer<void>();
       final tile = h.controller.tiles[0];
       h.controller.change(tile, channel('5'));
-      async.elapse(const Duration(seconds: 4));
+      async.elapse(MultiviewTuners.settleTime + const Duration(seconds: 1));
       h.controller
         ..change(tile, channel('6'))
         ..change(tile, channel('7'));
       hold.complete();
-      async.elapse(const Duration(seconds: 4));
+      async.elapse(MultiviewTuners.settleTime + const Duration(seconds: 1));
       expect(h.server.openedChannels, ['1', '2', '3', '4', '5', '7']);
       expect(h.server.busy, hasLength(4));
       expect(h.server.log, isNot(contains('start 5#5')));
@@ -298,7 +298,7 @@ void main() {
           }
         }),
       );
-      async.elapse(const Duration(seconds: 4));
+      async.elapse(MultiviewTuners.settleTime + const Duration(seconds: 1));
       expect(
         again.controller.tiles.map((tile) => tile.status),
         everyElement(MultiviewTileStatus.playing),
@@ -433,14 +433,18 @@ void main() {
       expect(h.server.openedChannels, isEmpty);
       release.complete();
       // Its tuner needs the same time to free up as one of multiview's.
-      async.elapse(const Duration(seconds: 2));
+      async.elapse(MultiviewTuners.settleTime - const Duration(seconds: 1));
       expect(h.server.openedChannels, isEmpty);
       async.elapse(const Duration(seconds: 2));
       expect(h.server.openedChannels, ['1']);
 
       unawaited(h.server.tunerUse.waitFor(Completer<void>().future));
       h.controller.add(channel('2'));
-      async.elapse(const Duration(seconds: 17));
+      // The wait for the release is given up after 15 seconds.
+      for (var i = 0; i < MultiviewTuners.settleTime.inSeconds + 14; i++) {
+        h.playerOf(0).emit(MultiviewPlayerEvent.progress);
+        async.elapse(const Duration(seconds: 1));
+      }
       expect(h.server.openedChannels, ['1']);
       async.elapse(const Duration(seconds: 2));
       expect(h.server.openedChannels, ['1', '2']);
@@ -458,7 +462,7 @@ void main() {
       }
       // Three tiles and that stream take every tuner, so a change waits.
       h.controller.change(h.controller.tiles[1], channel('5'));
-      async.elapse(const Duration(seconds: 2));
+      async.elapse(MultiviewTuners.settleTime - const Duration(seconds: 1));
       expect(h.server.openedChannels, ['1', '2', '3']);
       async.elapse(const Duration(seconds: 2));
       expect(h.server.openedChannels, ['1', '2', '3', '5']);
@@ -740,7 +744,8 @@ void main() {
     multiview('one unavailable channel leaves the others playing', (async, h) {
       h.server.failing.add('5');
       h.controller.change(h.controller.tiles[1], channel('5'));
-      async.elapse(const Duration(seconds: 14));
+      // The tuner's wait, and then as long as a busy one is asked for again.
+      async.elapse(MultiviewTuners.settleTime + const Duration(seconds: 11));
       expect(h.controller.tiles.map((tile) => tile.status), [
         MultiviewTileStatus.playing,
         MultiviewTileStatus.failed,
@@ -855,7 +860,7 @@ void main() {
     expect(h.audible, isEmpty);
 
     h.controller.resume();
-    async.elapse(const Duration(seconds: 4));
+    async.elapse(MultiviewTuners.settleTime + const Duration(seconds: 1));
     expect(h.server.busy, hasLength(4));
     expect(h.audible, [h.playerOf(0)]);
     expect(h.server.openedChannels.skip(4), ['1', '2', '3', '4']);

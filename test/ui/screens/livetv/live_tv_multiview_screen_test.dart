@@ -302,7 +302,7 @@ void main() {
           expect(popped, isTrue);
           expect(result, isNull);
         } else {
-          await tester.pump(const Duration(seconds: 3));
+          await tester.pump(MultiviewTuners.settleTime);
           await settle(tester);
           expect(popped, isTrue);
           expect(result?.id, '1');
@@ -341,7 +341,27 @@ void main() {
       await tester.tap(find.byTooltip('Fullscreen'));
       await tester.pump(const Duration(seconds: 10));
       expect(popped, isFalse);
-      await tester.pump(const Duration(seconds: 11));
+      await tester.pump(const Duration(seconds: 16));
+      await settle(tester);
+      expect(popped, isTrue);
+      expect(result?.id, '1');
+      hold.complete();
+      await close(tester);
+    });
+
+    testWidgets('a stop the server never confirms still leaves the tuner its '
+        'wait before the channel is handed over', (tester) async {
+      await open(tester, count: 4);
+      final hold = h.server.stopHold = Completer<void>();
+      await tester.tap(find.byTooltip('Fullscreen'));
+      await tester.pump();
+      // The release is given up after 15 seconds.
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump(
+        MultiviewTuners.settleTime - const Duration(milliseconds: 500),
+      );
+      await tester.pump();
+      expect(popped, isFalse);
       await settle(tester);
       expect(popped, isTrue);
       expect(result?.id, '1');
