@@ -186,6 +186,10 @@ class _ServerSession {
 
   static const _reportTimeout = Duration(seconds: 5);
 
+  /// How long a stop waits for an earlier report. An app on its way out has
+  /// little more than this to send every stop.
+  static const _pendingReportWait = Duration(seconds: 1);
+
   final MultiviewTuners _tuners;
   final PlayerService _service;
   final AggregatedItem _item;
@@ -195,6 +199,7 @@ class _ServerSession {
   Future<void>? _start;
   Future<void>? _progress;
   Future<void>? _release;
+  final _releasing = Completer<void>();
   Duration? _stoppedAt;
 
   bool get started => _start != null;
@@ -202,19 +207,24 @@ class _ServerSession {
   void start() => _start ??= _reportStart();
 
   Future<void> _reportStart() async {
-    await _quietly(
-      _reported(
-        _service.onPlaybackStart(
-          _item,
-          resolution,
-          positionTicks: 0,
-          subtitleStreamIndex: -1,
-        ),
+    final report = _reported(
+      _service.onPlaybackStart(
+        _item,
+        resolution,
+        positionTicks: 0,
+        subtitleStreamIndex: -1,
       ),
     );
+    await _settled(_quietly(report));
     // The player reads the channel's own URL, so the server's copy would only
     // keep a second tuner or connection busy.
     if (_isDirect) await _tuners._release(_closeLiveStream, spare: true);
+  }
+
+  /// Waits for a [report], but not for long once the stream is on its way out.
+  Future<void> _settled(Future<void> report) async {
+    await Future.any([report, _releasing.future]);
+    await _pause(_pendingReportWait, orUntil: report);
   }
 
   /// A report that lands after the stop would list the stream as playing
@@ -253,9 +263,10 @@ class _ServerSession {
       await _closeLiveStream();
       return;
     }
+    _releasing.complete();
     await Future.wait([
       _start!,
-      if (_progress case final progress?) _quietly(progress),
+      if (_progress case final progress?) _settled(progress),
     ]);
     final stoppedAt = position.isNegative ? Duration.zero : position;
     _stoppedAt = stoppedAt;

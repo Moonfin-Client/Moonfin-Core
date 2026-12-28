@@ -28,10 +28,12 @@ class AppExit {
   static Future<void> prepareForExit() => _teardown ??= _tearDown();
 
   static Future<void> _tearDown() async {
-    // Ahead of the players, so the server gets each tile's tuner back.
+    // Ahead of the players, so the server gets each tile's tuner back. A
+    // desktop window waits five seconds for all of this, of which the players
+    // can take two, and the database has to be closed in the rest.
     try {
       await LiveTvMultiviewController.active?.closeAll().timeout(
-        const Duration(seconds: 3),
+        const Duration(seconds: 2),
       );
     } catch (_) {}
     await Future.wait([
