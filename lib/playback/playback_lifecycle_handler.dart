@@ -352,8 +352,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
         await _manager.startQueuedPlayback(
           startPosition: staleClaim.position,
           freshResolution: true,
-          // Apple's player reports playing too late for the pause below.
-          autoPlay: !isAppleTv || staleClaim.wasPlaying,
+          // A player can report playing too late for the pause below.
+          autoPlay: staleClaim.wasPlaying,
         );
         // Next Up can have moved on while this one was reopening.
         if (!staleClaim.wasPlaying &&

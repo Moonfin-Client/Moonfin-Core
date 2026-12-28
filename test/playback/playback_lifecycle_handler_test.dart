@@ -129,6 +129,33 @@ void main() {
     });
   });
 
+  for (final playing in <bool>[true, false]) {
+    testWidgets('a ${playing ? 'playing' : 'paused'} video reopens that way on '
+        'Android TV', (tester) async {
+      await asAndroidTv(() async {
+        playerState
+          ..setPlaying(playing)
+          ..setPosition(const Duration(seconds: 90));
+        queue.setQueue(<dynamic>[item('Movie')]);
+
+        handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+        await tester.pump(const Duration(seconds: 3));
+        // The stop leaves the player idle, and it stays so while reopening.
+        playerState.setPlaying(false);
+        handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await tester.pump();
+
+        verify(
+          () => manager.startQueuedPlayback(
+            startPosition: const Duration(seconds: 90),
+            freshResolution: true,
+            autoPlay: playing,
+          ),
+        ).called(1);
+      });
+    });
+  }
+
   testWidgets('resume cancels the stop and retains resume restoration', (
     tester,
   ) async {
@@ -270,6 +297,7 @@ void main() {
         () => manager.startQueuedPlayback(
           startPosition: any(named: 'startPosition'),
           freshResolution: any(named: 'freshResolution'),
+          autoPlay: any(named: 'autoPlay'),
         ),
       ).thenAnswer((_) async {
         queue.next();
