@@ -39,6 +39,26 @@ object MediaCodecCapabilities {
     // sees as a black screen rather than a transcode.
     private fun overstatesAvcHigh10(info: MediaCodecInfo): Boolean = isMediaTek(info)
 
+    // Some Qualcomm OMX HEVC decoders (observed on SDM660 / Redmi Note 5 Pro
+    // "bouquet", OMX.qcom.video.decoder.hevc) advertise Main10/Main10HDR10 profile
+    // levels but expose no 10-bit output color format (no P010), so direct play
+    // dies at the decoder. Don't take a Qualcomm OMX HEVC Main10 claim at its
+    // word unless the decoder also advertises a P010 10-bit output format.
+    private fun overstatesHevcMain10(info: MediaCodecInfo): Boolean {
+        val name = info.name
+        if (!name.startsWith("OMX.qcom.", ignoreCase = true) ||
+            !name.contains("hevc", ignoreCase = true)
+        ) {
+            return false
+        }
+        val capabilities = runCatching {
+            info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_HEVC)
+        }.getOrNull() ?: return false
+        return !capabilities.colorFormats.contains(
+            MediaCodecInfo.CodecCapabilities.COLOR_FormatYUVP010,
+        )
+    }
+
     private fun isMediaTek(info: MediaCodecInfo): Boolean {
         val name = info.name
         return name.startsWith("OMX.MTK.", ignoreCase = true) ||
@@ -196,14 +216,21 @@ object MediaCodecCapabilities {
         val avcHigh10Level = getAvcLevel(CodecProfileLevel.AVCProfileHigh10, avcHigh10Infos)
 
         val supportsHevc = hasCodecForMime(MediaFormat.MIMETYPE_VIDEO_HEVC, codecInfos)
+        // Some Qualcomm OMX HEVC decoders advertise Main10/HDR10 profile levels without
+        // a 10-bit output format (no P010), so taking them at their word sends 10-bit
+        // HEVC to a decoder that can't play it. Filter them out of 10-bit claims.
+        val hevcMain10Infos = codecInfos.filter { info ->
+            (includeSoftwareDecoders || !isSoftwareDecoder(info)) &&
+                !overstatesHevcMain10(info)
+        }.toTypedArray()
         val supportsHevcMain10 = hasDecoder(
             MediaFormat.MIMETYPE_VIDEO_HEVC,
             CodecProfileLevel.HEVCProfileMain10,
             CodecProfileLevel.HEVCMainTierLevel4,
-            codecInfos,
+            hevcMain10Infos,
         )
         val hevcMainLevel = getHevcLevel(CodecProfileLevel.HEVCProfileMain, codecInfos)
-        val hevcMain10Level = getHevcLevel(CodecProfileLevel.HEVCProfileMain10, codecInfos)
+        val hevcMain10Level = getHevcLevel(CodecProfileLevel.HEVCProfileMain10, hevcMain10Infos)
 
         val supportsHevcDolbyVision =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
@@ -223,7 +250,7 @@ object MediaCodecCapabilities {
                     MediaFormat.MIMETYPE_VIDEO_HEVC,
                     CodecProfileLevel.HEVCProfileMain10HDR10,
                     CodecProfileLevel.HEVCMainTierLevel4,
-                    codecInfos,
+                    hevcMain10Infos,
                 )
         val supportsHevcHdr10Plus =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
@@ -231,7 +258,7 @@ object MediaCodecCapabilities {
                     MediaFormat.MIMETYPE_VIDEO_HEVC,
                     CodecProfileLevel.HEVCProfileMain10HDR10Plus,
                     CodecProfileLevel.HEVCMainTierLevel4,
-                    codecInfos,
+                    hevcMain10Infos,
                 )
 
         val supportsAv1 = hasCodecForMime(MIME_VIDEO_AV1, codecInfos)
