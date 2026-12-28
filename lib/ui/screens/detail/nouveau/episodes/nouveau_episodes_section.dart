@@ -620,7 +620,8 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     });
   }
 
-  /// The season picked, else that of the episode the rail opens on.
+  /// The season picked, else that of the episode the rail opened on, which a
+  /// next up that arrives later doesn't move.
   int _effectiveSelectedSeason(List<AggregatedItem> episodes) {
     final selected = _selectedSeasonNumber;
 
@@ -629,7 +630,13 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
       return selected;
     }
 
-    return _vm.seasonOf(_resolveNextUpEpisode(episodes)!);
+    final opened = HubFocusMemory.peek(_episodeHubKey);
+
+    return _vm.seasonOf(
+      opened != null && opened < episodes.length
+          ? episodes[opened]
+          : _resolveNextUpEpisode(episodes)!,
+    );
   }
 
   _EpisodeLayout _episodeLayoutFor(
@@ -1130,14 +1137,20 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     );
   }
 
-  /// The first unwatched episode, else the first, leaving out Specials when
-  /// there is a regular season.
+  /// The show's next up, else the first unwatched episode, else the first. On
+  /// a show, the last two leave out Specials when there is a regular season.
   AggregatedItem? _resolveNextUpEpisode(List<AggregatedItem> episodes) {
     if (episodes.isEmpty) return null;
 
-    final from = ItemDetailViewModel.firstRegularSeason(
-      _vm.seasonsOf(episodes),
-    );
+    final nextUpId = _vm.nextUp?.id;
+
+    for (final episode in episodes) {
+      if (episode.id == nextUpId) return episode;
+    }
+
+    final from = _isSeries
+        ? ItemDetailViewModel.firstRegularSeason(_vm.seasonsOf(episodes))
+        : 0;
     final candidates = episodes.where((e) => _vm.seasonOf(e) >= from);
 
     return candidates.firstWhere(

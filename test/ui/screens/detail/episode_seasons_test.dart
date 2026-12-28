@@ -395,30 +395,68 @@ void main() {
       expect(find.text('Season Unknown'), findsOneWidget);
     });
 
+    int tab(WidgetTester tester) => tester
+        .widget<NouveauSeasonSelector>(find.byType(NouveauSeasonSelector))
+        .selectedSeasonNumber;
+
+    int start(WidgetTester tester) => HubFocusMemory.peek(
+      tester
+          .widget<LockedFocusRow<AggregatedItem>>(
+            find.byType(LockedFocusRow<AggregatedItem>),
+          )
+          .hubKey,
+    )!;
+
+    testWidgets('Nouveau opens on a special that is up next', (tester) async {
+      when(() => vm.nextUp).thenReturn(special);
+      await pumpAt(tester, nouveau());
+      expect(tab(tester), 0);
+      expect(railIds(tester)[start(tester)], 'special');
+    });
+
+    testWidgets("Nouveau opens a season's page on an unwatched special in it", (
+      tester,
+    ) async {
+      when(() => vm.item).thenReturn(one);
+      when(() => vm.episodes).thenReturn([numbered, special]);
+      await pumpAt(tester, nouveau());
+      expect(railIds(tester)[start(tester)], 'special');
+    });
+
+    testWidgets('Nouveau keeps its tab on the rail when next up comes late', (
+      tester,
+    ) async {
+      late StateSetter rebuild;
+      await pumpAt(
+        tester,
+        StatefulBuilder(
+          builder: (_, setState) {
+            rebuild = setState;
+            return nouveau();
+          },
+        ),
+      );
+      when(() => vm.nextUp).thenReturn(special);
+      rebuild(() {});
+      await tester.pumpAndSettle();
+      expect(railIds(tester)[start(tester)], 'numbered');
+      expect(tab(tester), 1);
+    });
+
     testWidgets('Nouveau opens past unwatched Specials, tab and rail', (
       tester,
     ) async {
       await pumpAt(tester, nouveau());
-      int tab() => tester
-          .widget<NouveauSeasonSelector>(find.byType(NouveauSeasonSelector))
-          .selectedSeasonNumber;
-      int start() => HubFocusMemory.peek(
-        tester
-            .widget<LockedFocusRow<AggregatedItem>>(
-              find.byType(LockedFocusRow<AggregatedItem>),
-            )
-            .hubKey,
-      )!;
-      expect(tab(), 1);
-      expect(railIds(tester)[start()], 'numbered');
+      expect(tab(tester), 1);
+      expect(railIds(tester)[start(tester)], 'numbered');
 
       // Nothing but Specials still opens on them.
       await tester.pumpWidget(const SizedBox.shrink());
       HubFocusMemory.clearAll();
       when(() => vm.seriesEpisodes).thenReturn([looseSpecial, special]);
       await pumpAt(tester, nouveau());
-      expect(tab(), 0);
-      expect(start(), 0);
+      expect(tab(tester), 0);
+      expect(start(tester), 0);
     });
 
     testWidgets('Nouveau shows a show with no season numbers at all', (
