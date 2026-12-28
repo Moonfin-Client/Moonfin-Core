@@ -137,6 +137,27 @@ void main() {
       expect(takenOver, isTrue);
       expect(h.server.busy, isEmpty);
     });
+
+    multiview('a tile the server never answers does not hold up the main '
+        'player', (async, h) {
+      final hold = h.server.holds['2'] = Completer<void>();
+      h.controller.add(channel('2'));
+      async.elapse(const Duration(seconds: 1));
+      var acquired = false;
+      unawaited(
+        h.arbiter
+            .acquire(AudioProducer.mainPlayback)
+            .then((_) => acquired = true),
+      );
+      async.elapse(const Duration(seconds: 6));
+      expect(acquired, isTrue);
+      expect(h.audible, isEmpty);
+      expect(h.server.busy, {'2#2'});
+      // The late answer is still given back.
+      hold.complete();
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.busy, isEmpty);
+    }, count: 1);
   });
 
   group('server streams', () {
@@ -393,16 +414,43 @@ void main() {
       async.elapse(const Duration(seconds: 6));
       expect(h.server.openedChannels, isEmpty);
       release.complete();
-      async.elapse(const Duration(seconds: 1));
+      // Its tuner needs the same time to free up as one of multiview's.
+      async.elapse(const Duration(seconds: 2));
+      expect(h.server.openedChannels, isEmpty);
+      async.elapse(const Duration(seconds: 2));
       expect(h.server.openedChannels, ['1']);
 
       unawaited(h.server.tunerUse.waitFor(Completer<void>().future));
       h.controller.add(channel('2'));
-      async.elapse(const Duration(seconds: 14));
+      async.elapse(const Duration(seconds: 17));
       expect(h.server.openedChannels, ['1']);
       async.elapse(const Duration(seconds: 2));
       expect(h.server.openedChannels, ['1', '2']);
     }, count: 0);
+
+    multiview("another player's stream counts as held until the server "
+        'answers', (async, h) {
+      final release = Completer<void>();
+      unawaited(h.server.tunerUse.waitFor(release.future));
+      for (var i = 0; i < 20; i++) {
+        for (final player in h.players) {
+          player.emit(MultiviewPlayerEvent.progress);
+        }
+        async.elapse(const Duration(seconds: 1));
+      }
+      // Three tiles and that stream take every tuner, so a change waits.
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      async.elapse(const Duration(seconds: 2));
+      expect(h.server.openedChannels, ['1', '2', '3']);
+      async.elapse(const Duration(seconds: 2));
+      expect(h.server.openedChannels, ['1', '2', '3', '5']);
+
+      release.complete();
+      async.elapse(const Duration(seconds: 1));
+      h.controller.change(h.controller.tiles[1], channel('6'));
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.openedChannels.last, '6');
+    }, count: 3);
   });
 
   group('with every tuner in use', () {
@@ -703,6 +751,23 @@ void main() {
       expect(h.server.releases['2#2'], 1);
       h.playerOf(1).emit(MultiviewPlayerEvent.progress);
       expect(h.controller.tiles[1].status, MultiviewTileStatus.playing);
+    }, count: 1);
+
+    multiview('a server that has no transcode to offer is asked only once', (
+      async,
+      h,
+    ) {
+      h.autoStart = false;
+      h.server.transcodes = false;
+      h.controller.add(channel('2'));
+      for (var i = 0; i < 4; i++) {
+        async.elapse(const Duration(seconds: 1));
+        h.playerOf(1).emit(MultiviewPlayerEvent.failed);
+      }
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.directPlayAsked['2'], [true, false]);
+      expect(h.controller.tiles[1].status, MultiviewTileStatus.failed);
+      expect(h.server.busy, {'1#1'});
     }, count: 1);
 
     multiview('a channel that never shows a picture ends as failed', (
