@@ -327,40 +327,49 @@ class _MobileTileLabel extends StatelessWidget {
   Widget build(BuildContext context) => FittedBox(
     fit: BoxFit.scaleDown,
     child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: math.max(_kMobileActionTileWidth, _twoLineWidth(context)),
-      ),
+      constraints: BoxConstraints(maxWidth: _twoLineWidth(context)),
       child: Text(label, style: style, textAlign: TextAlign.center),
     ),
   );
 
-  /// The least width that holds [label] in two lines, so it shrinks as little
-  /// as possible.
+  /// The tile's width, or the least that holds [label] in two lines when the
+  /// tile can't, so it shrinks as little as possible. The text engine picks the
+  /// line breaks, as not every language puts spaces between words.
   double _twoLineWidth(BuildContext context) {
+    var textStyle = DefaultTextStyle.of(context).style.merge(style);
+    if (MediaQuery.boldTextOf(context)) {
+      textStyle = textStyle.copyWith(fontWeight: FontWeight.bold);
+    }
     final painter = TextPainter(
+      text: TextSpan(text: label, style: textStyle),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
-    );
-    double widthOf(Iterable<String> words) {
-      painter
-        ..text = TextSpan(
-          text: words.join(' '),
-          style: DefaultTextStyle.of(context).style.merge(style),
-        )
-        ..layout();
-      return painter.width;
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    bool fits(double width) {
+      painter.layout(maxWidth: width);
+      return painter.computeLineMetrics().length <= 2;
     }
 
-    final words = label.split(' ');
-    var narrowest = widthOf(words);
-    for (var i = 1; i < words.length; i++) {
-      narrowest = math.min(
-        narrowest,
-        math.max(widthOf(words.take(i)), widthOf(words.skip(i))),
-      );
+    // Never narrower than the longest word, which would split it.
+    var tooNarrow = math.max(
+      _kMobileActionTileWidth,
+      painter.minIntrinsicWidth.ceilToDouble(),
+    );
+    var enough = painter.maxIntrinsicWidth.ceilToDouble();
+    if (enough <= tooNarrow || fits(tooNarrow)) {
+      enough = tooNarrow;
+    }
+    while (enough - tooNarrow > 1) {
+      final middle = (tooNarrow + enough) / 2;
+      if (fits(middle)) {
+        enough = middle;
+      } else {
+        tooNarrow = middle;
+      }
     }
     painter.dispose();
-    return narrowest;
+    return enough;
   }
 }
 

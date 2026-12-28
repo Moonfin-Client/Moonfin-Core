@@ -36,19 +36,23 @@ class _Queue extends Mock implements QueueService {}
 
 // A label as long as many translations have it.
 class _LongLabels extends AppLocalizationsEn {
+  _LongLabels([this.favorite = 'Add this to the list of favorites']);
+
   @override
-  String get favorite => 'Add this to the list of favorites';
+  final String favorite;
 }
 
 class _LongLabelsDelegate extends LocalizationsDelegate<AppLocalizations> {
-  const _LongLabelsDelegate();
+  const _LongLabelsDelegate(this.labels);
+
+  final _LongLabels labels;
 
   @override
   bool isSupported(Locale locale) => true;
 
   @override
   Future<AppLocalizations> load(Locale locale) =>
-      SynchronousFuture(_LongLabels());
+      SynchronousFuture(labels);
 
   @override
   bool shouldReload(_LongLabelsDelegate old) => false;
@@ -96,11 +100,11 @@ void main() {
     bool labelsUnderCircles, {
     bool fullWidthPrimary = false,
     int? maxVisible,
-    bool longLabels = false,
+    _LongLabels? longLabels,
   }) => MaterialApp(
     // The first delegate of a type wins.
     localizationsDelegates: [
-      if (longLabels) const _LongLabelsDelegate(),
+      if (longLabels != null) _LongLabelsDelegate(longLabels),
       ...AppLocalizations.localizationsDelegates,
     ],
     supportedLocales: const [Locale('en')],
@@ -125,17 +129,21 @@ void main() {
     bool fullWidthPrimary = false,
     bool actionsSettled = true,
     int? maxVisible,
-    bool longLabels = false,
+    _LongLabels? longLabels,
+    String type = 'Movie',
   }) async {
     final vm = _ViewModel();
     when(() => vm.item).thenReturn(
       AggregatedItem(
         id: 'movie-1',
         serverId: 'server-1',
-        rawData: const {'Id': 'movie-1', 'Type': 'Movie'},
+        rawData: {'Id': 'movie-1', 'Type': type},
       ),
     );
     when(() => vm.isSeerrOnly).thenReturn(false);
+    when(() => vm.supportsPersonFavorites).thenReturn(true);
+    when(() => vm.canOpenSeerrPersonPage).thenReturn(false);
+    when(() => vm.personAccounts).thenReturn(null);
     when(() => vm.supportsPersonalRating).thenReturn(false);
     when(() => vm.actionsSettled).thenReturn(actionsSettled);
     when(() => vm.searchesYouTubeForTrailer).thenReturn(false);
@@ -328,6 +336,13 @@ void main() {
       .toSet()
       .length;
 
+  // How much smaller than its font size the text is painted.
+  double shrink(WidgetTester tester, Finder text) =>
+      tester.getRect(text).height / tester.getSize(text).height;
+
+  double oneLineShrink(RenderParagraph text) =>
+      66 / text.getMaxIntrinsicWidth(double.infinity);
+
   // Many translations are twice as long as the English, and shrunk to one line
   // they can't be read.
   testWidgets('a long label takes a second line and the circles stay level', (
@@ -341,7 +356,7 @@ void main() {
       tester,
       fullWidthPrimary: true,
       maxVisible: 2,
-      longLabels: true,
+      longLabels: _LongLabels(),
     );
     await tester.tap(find.byIcon(Icons.expand_more));
     await tester.pumpAndSettle();
@@ -349,11 +364,7 @@ void main() {
     final label = find.text(_LongLabels().favorite);
     final text = paragraph(tester, label);
     expect(lineCount(text), 2);
-    // Two lines need little more than half the width, so it shrinks far less.
-    expect(
-      text.size.width,
-      lessThan(text.getMaxIntrinsicWidth(double.infinity) * 0.65),
-    );
+    expect(shrink(tester, label), greaterThan(oneLineShrink(text) * 1.5));
 
     // The tile is taller, but its circle is level with one on the same line.
     final tile = find.ancestor(
@@ -382,7 +393,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
-    await pumpButtons(tester, maxVisible: 20, longLabels: true);
+    await pumpButtons(tester, maxVisible: 20, longLabels: _LongLabels());
 
     expect(find.byIcon(Icons.expand_more), findsNothing);
     final label = find.text(_LongLabels().favorite);
@@ -395,6 +406,36 @@ void main() {
         )
         .map((w) => tester.getRect(find.byWidget(w)));
     expect(tiles.length, greaterThan(2));
+    expect(tiles.map((r) => r.top).toSet().length, 1);
+    expect(tiles.map((r) => r.height).toSet().length, greaterThan(1));
+  });
+
+  testWidgets('a long label with no spaces takes a second line too', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    // "Add to Playlist" in Japanese.
+    final labels = _LongLabels('プレイリストに追加');
+    await pumpButtons(tester, maxVisible: 20, longLabels: labels);
+
+    final label = find.text(labels.favorite);
+    final text = paragraph(tester, label);
+    expect(lineCount(text), 2);
+    expect(shrink(tester, label), greaterThan(oneLineShrink(text) * 1.5));
+  });
+
+  testWidgets("a person's circles stay level", (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await pumpButtons(tester, longLabels: _LongLabels(), type: 'Person');
+
+    final tiles = tester
+        .widgetList(
+          find.byWidgetPredicate(
+            (w) => w is SizedBox && w.width == 66 && w.child != null,
+          ),
+        )
+        .map((w) => tester.getRect(find.byWidget(w)));
+    expect(tiles.length, greaterThan(1));
     expect(tiles.map((r) => r.top).toSet().length, 1);
     expect(tiles.map((r) => r.height).toSet().length, greaterThan(1));
   });

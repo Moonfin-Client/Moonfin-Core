@@ -1284,6 +1284,14 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return stackedRowLayout(width, scale: _desktopUiScale());
   }
 
+  /// Whether the buttons are phone tiles with their label underneath. One with
+  /// its label on two lines is taller, so they line up by their circles.
+  bool _hasLabeledTiles(BuildContext context) =>
+      widget.modernStyle &&
+      _isCompact(context) &&
+      !widget.frosted &&
+      !widget.marqueeStyle;
+
   int _calculateMaxVisibleButtons(BuildContext context, int? fit) {
     final prefs = GetIt.instance<UserPreferences>();
     final prefLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
@@ -1783,7 +1791,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             Wrap(
               spacing: widget.modernStyle ? 12.0 : 8.0,
               runSpacing: 12.0,
-              crossAxisAlignment: widget.modernStyle
+              crossAxisAlignment:
+                  widget.modernStyle && !_hasLabeledTiles(context)
                   ? WrapCrossAlignment.center
                   : WrapCrossAlignment.start,
               alignment: alignStart
@@ -2605,9 +2614,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final bool isTvSeries = item.type == 'Series';
     final bool isTvSeason = item.type == 'Season';
     final bool isModernMobile = widget.modernStyle && _isCompact(context);
-    // Phone tiles have their label underneath, and one on two lines is taller.
-    final labeledTiles =
-        isModernMobile && !widget.frosted && !widget.marqueeStyle;
+    final labeledTiles = _hasLabeledTiles(context);
     final storedLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
     final prefLimit = widget.capsAll && storedLimit == -1 ? 0 : storedLimit;
     final bool isTwoColumnLayout = usesTwoColumnLayout(
