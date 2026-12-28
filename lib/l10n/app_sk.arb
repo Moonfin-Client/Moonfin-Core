@@ -1054,7 +1054,7 @@
     "@startOver": {
         "description": "Action button label to restart reading a book"
     },
-    "restart": "Reštartujte",
+    "restart": "Od začiatku",
     "@restart": {
         "description": "Action button label to restart playing media"
     },
