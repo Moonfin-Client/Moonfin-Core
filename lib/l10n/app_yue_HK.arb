@@ -1058,7 +1058,7 @@
     "@playOffline": {
         "description": "Action button label to play offline"
     },
-    "audio": "聲音的",
+    "audio": "音訊",
     "@audio": {
         "description": "Action button label for audio track selection"
     },
@@ -1162,7 +1162,7 @@
     "@deleteDownloadedAlbum": {
         "description": "Dialog title for deleting downloaded album tracks"
     },
-    "deleteDownloadedTracksMessage": "Delete downloaded tracks for \"{title}\"?",
+    "deleteDownloadedTracksMessage": "刪除 \"{title}\" 已下載的音軌嗎？",
     "@deleteDownloadedTracksMessage": {
         "description": "Confirmation message for deleting downloaded album tracks",
         "placeholders": {
@@ -1183,7 +1183,7 @@
     "@noTracksLoaded": {
         "description": "Message when no tracks are available"
     },
-    "noItemsLoaded": "No {itemLabel} loaded",
+    "noItemsLoaded": "未載入任何 {itemLabel}",
     "@noItemsLoaded": {
         "description": "Message when no items are loaded for download",
         "placeholders": {
@@ -1204,7 +1204,7 @@
             }
         }
     },
-    "deleteConfirmMessage": "Are you sure you want to delete \"{name}\" from the server? This action cannot be undone.",
+    "deleteConfirmMessage": "確定要從伺服器刪除 \"{name}\" 嗎？此操作無法復原。",
     "@deleteConfirmMessage": {
         "description": "Confirmation message for permanently deleting an item",
         "placeholders": {
@@ -1221,7 +1221,7 @@
     "@noPlayableTrailerFound": {
         "description": "Error message when no trailer can be played"
     },
-    "unsupportedBookFormat": "Unsupported book format: .{extension}",
+    "unsupportedBookFormat": "不支援的書籍格式：.{extension}",
     "@unsupportedBookFormat": {
         "description": "Error message for unsupported book file format",
         "placeholders": {
@@ -1258,7 +1258,7 @@
     "@selectedSubtitleInvalid": {
         "description": "Error message when a selected subtitle is invalid"
     },
-    "subtitleDownloadedSelected": "Subtitle downloaded and selected: {name}",
+    "subtitleDownloadedSelected": "已下載並選用字幕：{name}",
     "@subtitleDownloadedSelected": {
         "description": "Success message after downloading and selecting a subtitle",
         "placeholders": {
@@ -1271,7 +1271,7 @@
     "@subtitleDownloadedPending": {
         "description": "Message when subtitle was downloaded but not yet visible"
     },
-    "noRemoteSubtitlesFound": "No remote subtitles found for {language}.",
+    "noRemoteSubtitlesFound": "找不到 {language} 的遠端字幕。",
     "@noRemoteSubtitlesFound": {
         "description": "Message when no remote subtitles were found",
         "placeholders": {
@@ -1371,7 +1371,7 @@
             }
         }
     },
-    "totalEpisodes": "{count} Episodes",
+    "totalEpisodes": "{count} 集",
     "@totalEpisodes": {
         "description": "Season progress label showing total episodes",
         "placeholders": {
@@ -1392,7 +1392,7 @@
             }
         }
     },
-    "episodeLabel": "Episode {number}",
+    "episodeLabel": "第 {number} 集",
     "@episodeLabel": {
         "description": "Label for an episode number",
         "placeholders": {
@@ -1401,7 +1401,7 @@
             }
         }
     },
-    "chapterNumber": "Chapter {number}",
+    "chapterNumber": "第 {number} 章",
     "@chapterNumber": {
         "description": "Default name for a chapter",
         "placeholders": {
@@ -1410,7 +1410,7 @@
             }
         }
     },
-    "trackCount": "{count, plural, =1{1 track} other{{count} tracks}}",
+    "trackCount": "{count, plural, =1{1 首} other{{count} 首}}",
     "@trackCount": {
         "description": "Label showing number of tracks in an album",
         "placeholders": {
@@ -1419,7 +1419,7 @@
             }
         }
     },
-    "chapterCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+    "chapterCount": "{count, plural, =1{1 章} other{{count} 章}}",
     "@chapterCount": {
         "description": "Label showing number of chapters in an audiobook",
         "placeholders": {
@@ -1548,7 +1548,7 @@
             }
         }
     },
-    "deleteSeriesFiles": "all downloaded episodes for \"{name}\"",
+    "deleteSeriesFiles": "\"{name}\" 的所有已下載劇集",
     "@deleteSeriesFiles": {
         "description": "Type label for series file deletion",
         "placeholders": {
@@ -1593,7 +1593,7 @@
     "@castingUnavailableOffline": {
         "description": "Snackbar message when casting is unavailable offline"
     },
-    "castActionFailed": "{label} action failed: {error}",
+    "castActionFailed": "無法執行 {label} 操作：{error}",
     "@castActionFailed": {
         "description": "Error when a cast action fails",
         "placeholders": {
@@ -1605,7 +1605,7 @@
             }
         }
     },
-    "failedToSetCastVolume": "Failed to set cast volume: {error}",
+    "failedToSetCastVolume": "無法設定投放音量：{error}",
     "@failedToSetCastVolume": {
         "description": "Error when setting cast volume fails",
         "placeholders": {
@@ -1614,7 +1614,7 @@
             }
         }
     },
-    "castControlsTitle": "{label} Controls",
+    "castControlsTitle": "{label} 控制",
     "@castControlsTitle": {
         "description": "Title for cast controls dialog",
         "placeholders": {
@@ -1652,7 +1652,7 @@
     "@queueIsEmpty": {
         "description": "Empty state text for playback queue"
     },
-    "trackNumber": "Track {number}",
+    "trackNumber": "第 {number} 首",
     "@trackNumber": {
         "description": "Fallback track name in queue",
         "placeholders": {
@@ -2253,7 +2253,7 @@
     "@searchEllipsis": {
         "description": "Search hint placeholder"
     },
-    "noResultsForQuery": "No results for \"{query}\"",
+    "noResultsForQuery": "找不到與 \"{query}\" 相關的結果",
     "@noResultsForQuery": {
         "description": "Shown when search returns no results",
         "placeholders": {
@@ -2316,7 +2316,7 @@
             }
         }
     },
-    "tracksCount": "{count} tracks",
+    "tracksCount": "{count} 首",
     "@tracksCount": {
         "description": "Number of tracks in an album",
         "placeholders": {
@@ -2342,7 +2342,7 @@
             }
         }
     },
-    "noDownloadedTracksForAlbum": "No downloaded tracks found for {name}.",
+    "noDownloadedTracksForAlbum": "找不到 {name} 已下載的音軌。",
     "@noDownloadedTracksForAlbum": {
         "description": "Shown when an album has no downloaded tracks",
         "placeholders": {
@@ -3056,7 +3056,7 @@
     "@fifteenSeconds": {
         "description": "Duration: 15 seconds"
     },
-    "thirtySeconds": "30秒",
+    "thirtySeconds": "30 秒",
     "@thirtySeconds": {
         "description": "Duration: 30 seconds"
     },
@@ -3724,7 +3724,7 @@
     "@requirePinToAccess": {
         "description": "Description for enable PIN code"
     },
-    "changePin": "更改密碼",
+    "changePin": "變更 PIN 碼",
     "@changePin": {
         "description": "Setting for changing PIN"
     },
@@ -4155,7 +4155,7 @@
     "@noResults": {
         "description": "Shown when a search or browse returns no items"
     },
-    "seerrAvailableStatus": "可用的",
+    "seerrAvailableStatus": "可用",
     "@seerrAvailableStatus": {
         "description": "Seerr media status when item is available"
     },
@@ -4222,7 +4222,7 @@
             }
         }
     },
-    "cancelCountRequestsForTitle": "Cancel {count} requests for \"{title}\"?",
+    "cancelCountRequestsForTitle": "確定取消 \"{title}\" 的 {count} 項請求嗎？",
     "@cancelCountRequestsForTitle": {
         "description": "Confirmation message for multiple request cancellation",
         "placeholders": {
@@ -4317,7 +4317,7 @@
     "@showMore": {
         "description": "Button to expand truncated content"
     },
-    "appearances": "出場次數",
+    "appearances": "參演作品",
     "@appearances": {
         "description": "Section title for cast appearances"
     },
@@ -4612,7 +4612,7 @@
     "adminNoLibraries": "沒有配置庫",
     "adminScanAllLibraries": "掃描所有圖書館",
     "adminAddLibrary": "新增庫",
-    "adminScanFailed": "Failed to start scan: {error}",
+    "adminScanFailed": "無法開始掃描：{error}",
     "@adminScanFailed": {
         "placeholders": {
             "error": {
@@ -4622,7 +4622,7 @@
     },
     "adminRenameLibrary": "重新命名庫",
     "adminNewName": "新名稱",
-    "adminLibraryRenamed": "Library renamed to \"{name}\"",
+    "adminLibraryRenamed": "已將媒體庫重新命名為 \"{name}\"",
     "@adminLibraryRenamed": {
         "placeholders": {
             "name": {
@@ -4630,7 +4630,7 @@
             }
         }
     },
-    "adminRenameFailed": "Failed to rename: {error}",
+    "adminRenameFailed": "無法重新命名：{error}",
     "@adminRenameFailed": {
         "placeholders": {
             "error": {
@@ -4639,7 +4639,7 @@
         }
     },
     "adminDeleteLibrary": "刪除庫",
-    "adminLibraryDeleted": "Library \"{name}\" deleted",
+    "adminLibraryDeleted": "已刪除媒體庫 \"{name}\"",
     "@adminLibraryDeleted": {
         "placeholders": {
             "name": {
@@ -4647,7 +4647,7 @@
             }
         }
     },
-    "adminLibraryDeleteFailed": "Failed to delete library: {error}",
+    "adminLibraryDeleteFailed": "無法刪除媒體庫：{error}",
     "@adminLibraryDeleteFailed": {
         "placeholders": {
             "error": {
@@ -4655,7 +4655,7 @@
             }
         }
     },
-    "adminAddPathFailed": "Failed to add path: {error}",
+    "adminAddPathFailed": "無法新增路徑：{error}",
     "@adminAddPathFailed": {
         "placeholders": {
             "error": {
@@ -4664,7 +4664,7 @@
         }
     },
     "adminRemovePath": "刪除路徑",
-    "adminRemovePathConfirm": "Remove \"{path}\" from this library?",
+    "adminRemovePathConfirm": "要從此媒體庫移除 \"{path}\" 嗎？",
     "@adminRemovePathConfirm": {
         "placeholders": {
             "path": {
@@ -4672,7 +4672,7 @@
             }
         }
     },
-    "adminRemovePathFailed": "Failed to remove path: {error}",
+    "adminRemovePathFailed": "無法移除路徑：{error}",
     "@adminRemovePathFailed": {
         "placeholders": {
             "error": {
@@ -4699,7 +4699,7 @@
     "adminMetadataCountryCode": "元數據國家代碼",
     "adminMetadataCountryHint": "例如美國、德國、法國",
     "adminLibraryNameRequired": "庫名稱為必填項",
-    "adminLibraryCreateFailed": "Failed to create library: {error}",
+    "adminLibraryCreateFailed": "無法建立媒體庫：{error}",
     "@adminLibraryCreateFailed": {
         "placeholders": {
             "error": {
@@ -4714,7 +4714,7 @@
     "paths": "路徑：",
     "adminDisableUser": "停用用戶",
     "adminEnableUser": "啟用用戶",
-    "adminDisableUserConfirm": "Disable {name}? They will not be able to sign in.",
+    "adminDisableUserConfirm": "停用 {name} 嗎？對方將無法登入。",
     "@adminDisableUserConfirm": {
         "placeholders": {
             "name": {
@@ -4722,7 +4722,7 @@
             }
         }
     },
-    "adminEnableUserConfirm": "Enable {name}? They will be able to sign in again.",
+    "adminEnableUserConfirm": "啟用 {name} 嗎？對方將可重新登入。",
     "@adminEnableUserConfirm": {
         "placeholders": {
             "name": {
@@ -4730,7 +4730,7 @@
             }
         }
     },
-    "adminUserDisabled": "User \"{name}\" disabled",
+    "adminUserDisabled": "已停用使用者 \"{name}\"",
     "@adminUserDisabled": {
         "placeholders": {
             "name": {
@@ -4738,7 +4738,7 @@
             }
         }
     },
-    "adminUserEnabled": "User \"{name}\" enabled",
+    "adminUserEnabled": "已啟用使用者 \"{name}\"",
     "@adminUserEnabled": {
         "placeholders": {
             "name": {
@@ -4746,7 +4746,7 @@
             }
         }
     },
-    "adminUserPolicyUpdateFailed": "Failed to update user policy: {error}",
+    "adminUserPolicyUpdateFailed": "無法更新使用者權限：{error}",
     "@adminUserPolicyUpdateFailed": {
         "placeholders": {
             "error": {
@@ -4758,7 +4758,7 @@
     "adminSearchUsers": "搜尋用戶",
     "adminEditUser": "編輯使用者",
     "adminAddUser": "新增用戶",
-    "adminUserCreateFailed": "Failed to create user: {error}",
+    "adminUserCreateFailed": "無法建立使用者：{error}",
     "@adminUserCreateFailed": {
         "placeholders": {
             "error": {
@@ -4771,7 +4771,7 @@
     "adminUsernameRequired": "使用者名稱不能為空",
     "adminNoProfileChanges": "沒有要儲存的設定檔更改",
     "adminProfileSaved": "個人資料已儲存",
-    "adminSaveFailed": "Failed to save: {error}",
+    "adminSaveFailed": "無法儲存：{error}",
     "@adminSaveFailed": {
         "placeholders": {
             "error": {
@@ -4781,7 +4781,7 @@
     },
     "adminPermissionsSaved": "權限已儲存",
     "adminPasswordsMismatch": "密碼不匹配",
-    "adminFailed": "Failed: {error}",
+    "adminFailed": "操作失敗：{error}",
     "@adminFailed": {
         "placeholders": {
             "error": {
@@ -4832,7 +4832,7 @@
     "adminEnableAllDevices": "啟用對所有裝置的訪問",
     "adminEnableAllChannels": "允許存取所有頻道",
     "adminResetPasswordWarning": "這將刪除密碼。用戶無需密碼即可登入。",
-    "adminServerReturnedHttp": "Server returned HTTP {status}",
+    "adminServerReturnedHttp": "伺服器傳回 HTTP {status}",
     "@adminServerReturnedHttp": {
         "placeholders": {
             "status": {
@@ -4840,7 +4840,7 @@
             }
         }
     },
-    "adminDeleteUserConfirm": "Are you sure you want to delete {name}?",
+    "adminDeleteUserConfirm": "確定要刪除 {name} 嗎？",
     "@adminDeleteUserConfirm": {
         "placeholders": {
             "name": {
@@ -4848,7 +4848,7 @@
             }
         }
     },
-    "adminUserDeleted": "User \"{name}\" deleted",
+    "adminUserDeleted": "已刪除使用者 \"{name}\"",
     "@adminUserDeleted": {
         "placeholders": {
             "name": {
@@ -4856,7 +4856,7 @@
             }
         }
     },
-    "adminUserDeleteFailed": "Failed to delete user: {error}",
+    "adminUserDeleteFailed": "無法刪除使用者：{error}",
     "@adminUserDeleteFailed": {
         "placeholders": {
             "error": {
@@ -4869,7 +4869,7 @@
     "adminApiKeyCreated": "API 金鑰已建立",
     "adminApiKeyCreatedNoToken": "密鑰創建成功。伺服器沒有回傳令牌。檢查伺服器 API 金鑰。",
     "adminKeyCopied": "密鑰已複製到剪貼簿",
-    "adminApiKeyCreateFailed": "Failed to create key: {error}",
+    "adminApiKeyCreateFailed": "無法建立金鑰：{error}",
     "@adminApiKeyCreateFailed": {
         "placeholders": {
             "error": {
@@ -4879,7 +4879,7 @@
     },
     "adminKeyTokenMissing": "伺服器回應中缺少密鑰令牌",
     "adminRevokeApiKey": "撤銷 API 金鑰",
-    "adminRevokeKeyConfirm": "Revoke key for {name}?",
+    "adminRevokeKeyConfirm": "撤銷 {name} 的金鑰嗎？",
     "@adminRevokeKeyConfirm": {
         "placeholders": {
             "name": {
@@ -4888,7 +4888,7 @@
         }
     },
     "adminApiKeyRevoked": "API 金鑰已撤銷",
-    "adminApiKeyRevokeFailed": "Failed to revoke key: {error}",
+    "adminApiKeyRevokeFailed": "無法撤銷金鑰：{error}",
     "@adminApiKeyRevokeFailed": {
         "placeholders": {
             "error": {
@@ -4901,7 +4901,7 @@
     "adminCreateKey": "建立密鑰",
     "adminNoApiKeys": "未找到 API 金鑰",
     "adminUnknownApp": "未知應用程式",
-    "adminApiKeyTokenCreated": "Token: {token}\\nCreated: {created}",
+    "adminApiKeyTokenCreated": "權杖：{token}\\n建立時間：{created}",
     "@adminApiKeyTokenCreated": {
         "placeholders": {
             "token": {
@@ -4914,7 +4914,7 @@
     },
     "adminCreatingBackup": "正在建立備份...",
     "adminBackupCreated": "備份建立成功",
-    "adminBackupCreateFailed": "Failed to create backup: {error}",
+    "adminBackupCreateFailed": "無法建立備份：{error}",
     "@adminBackupCreateFailed": {
         "placeholders": {
             "error": {
@@ -4923,7 +4923,7 @@
         }
     },
     "adminBackupPathMissing": "伺服器回應中缺少備份路徑",
-    "adminBackupManifest": "Manifest: {name}",
+    "adminBackupManifest": "清單：{name}",
     "@adminBackupManifest": {
         "placeholders": {
             "name": {
@@ -4931,7 +4931,7 @@
             }
         }
     },
-    "adminManifestLoadFailed": "Failed to load manifest: {error}",
+    "adminManifestLoadFailed": "無法載入清單：{error}",
     "@adminManifestLoadFailed": {
         "placeholders": {
             "error": {
@@ -4941,7 +4941,7 @@
     },
     "adminConfirmRestore": "確認恢復",
     "adminRestoringBackup": "正在恢復備份...",
-    "adminRestoreFailed": "Failed to restore backup: {error}",
+    "adminRestoreFailed": "無法還原備份：{error}",
     "@adminRestoreFailed": {
         "placeholders": {
             "error": {
@@ -4958,7 +4958,7 @@
     "adminNoLogFiles": "未找到日誌文件",
     "adminLogCopied": "日誌已複製到剪貼簿",
     "adminSaveLogFile": "保存日誌文件",
-    "adminSavedTo": "Saved to {path}",
+    "adminSavedTo": "已儲存至 {path}",
     "@adminSavedTo": {
         "placeholders": {
             "path": {
@@ -4966,7 +4966,7 @@
             }
         }
     },
-    "adminFileSaveFailed": "Failed to save file: {error}",
+    "adminFileSaveFailed": "無法儲存檔案：{error}",
     "@adminFileSaveFailed": {
         "placeholders": {
             "error": {
@@ -4974,7 +4974,7 @@
             }
         }
     },
-    "adminLogFileLoadFailed": "Failed to load {fileName}",
+    "adminLogFileLoadFailed": "無法載入 {fileName}",
     "@adminLogFileLoadFailed": {
         "placeholders": {
             "fileName": {
@@ -4984,7 +4984,7 @@
     },
     "adminSearchInLog": "在日誌中搜尋",
     "adminNoMatchingLines": "沒有相符的行",
-    "adminTasksLoadFailed": "Failed to load tasks: {error}",
+    "adminTasksLoadFailed": "無法載入工作：{error}",
     "@adminTasksLoadFailed": {
         "placeholders": {
             "error": {
@@ -6158,7 +6158,7 @@
     "castGoogleCast": "Google Cast",
     "castAirPlay": "AirPlay",
     "castDlna": "DLNA",
-    "castRemotePlayback": "遠端回放",
+    "castRemotePlayback": "遠端播放",
     "castControlFailed": "投放控制失敗：{error}",
     "@castControlFailed": {
         "placeholders": {
@@ -6640,7 +6640,7 @@
     "@record": {
         "description": "Button label to schedule a live TV recording"
     },
-    "cancelRecordingAction": "Cancel Recording",
+    "cancelRecordingAction": "取消錄影",
     "@cancelRecordingAction": {
         "description": "Button label to cancel a scheduled live TV recording"
     },
@@ -6668,19 +6668,19 @@
     "@settingsAudioFallbackCodec": {
         "description": "Setting for fallback audio codec"
     },
-    "settingsAudioPassthroughAdvanced": "Passthrough (Advanced)",
+    "settingsAudioPassthroughAdvanced": "直通（進階）",
     "@settingsAudioPassthroughAdvanced": {
         "description": "Section title for advanced passthrough controls"
     },
-    "settingsAudioCodecPassthrough": "Codec Passthrough",
+    "settingsAudioCodecPassthrough": "編碼直通",
     "@settingsAudioCodecPassthrough": {
         "description": "Title for codec passthrough settings group"
     },
-    "settingsAudioCodecPassthroughDescription": "Enable only formats your AVR or HDMI sink supports.",
+    "settingsAudioCodecPassthroughDescription": "只啟用你的 AVR 或 HDMI 輸出裝置支援的格式。",
     "@settingsAudioCodecPassthroughDescription": {
         "description": "Description for codec passthrough settings group"
     },
-    "settingsAudioEac3Passthrough": "EAC3 Passthrough",
+    "settingsAudioEac3Passthrough": "EAC3 直通",
     "@settingsAudioEac3Passthrough": {
         "description": "Setting for EAC3 passthrough"
     },
@@ -6764,7 +6764,7 @@
     "@settingsAudioRouteSpeaker": {
         "description": "Audio route type speaker"
     },
-    "settingsAudioPcmChannels": "{count}ch PCM",
+    "settingsAudioPcmChannels": "{count} 聲道 PCM",
     "@settingsAudioPcmChannels": {
         "description": "Audio route subtitle showing max PCM channels",
         "placeholders": {
@@ -6815,11 +6815,11 @@
     },
     "settingsPlaybackEngineMedia3Legacy": "Media3 (legacy)",
     "settingsPlaybackEngineMpvRecommended": "mpv (recommended)",
-    "autoplayNextEpisode": "Autoplay Next Episode",
+    "autoplayNextEpisode": "自動播放下一集",
     "@autoplayNextEpisode": {
         "description": "Setting title: automatically start the next episode"
     },
-    "autoplayNextEpisodeSubtitle": "若有下一集，系統將自動播放。",
+    "autoplayNextEpisodeSubtitle": "有下一集時自動播放。",
     "@autoplayNextEpisodeSubtitle": {
         "description": "Setting subtitle for autoplay next episode"
     },
@@ -6937,13 +6937,13 @@
     "displayCollectionsRows": "Display Collections Rows",
     "displayCollectionsRowsSubtitle": "Show Collections rows in Home Sections.",
     "collectionsRowSorting": "Collections Row Sorting",
-    "collectionsRowSortingDescription": "Sort Collections rows by date added, release date, alphabetically, and more.",
-    "displayGenresRows": "Display Genres Rows",
-    "displayGenresRowsSubtitle": "Show Genres rows in Home Sections.",
-    "genresRowSorting": "Genres Row Sorting",
-    "genresRowSortingDescription": "Sort Genres rows by date added, release date, alphabetically, and more.",
-    "genresRowItems": "Genres Row Items",
-    "genresRowItemsDescription": "Show Movies, Series, or both in Genres rows.",
+    "collectionsRowSortingDescription": "依加入日期、發行日期、字母順序等方式排序合集列。",
+    "displayGenresRows": "顯示類型橫列",
+    "displayGenresRowsSubtitle": "在首頁區塊顯示類型列。",
+    "genresRowSorting": "類型橫列排序",
+    "genresRowSortingDescription": "依加入日期、發行日期、字母順序等方式排序類型橫列。",
+    "genresRowItems": "類型橫列項目",
+    "genresRowItemsDescription": "在類型橫列中顯示電影、劇集，或兩者皆顯示。",
     "appearance": "外觀",
     "cardSize": "Card Size",
     "externalPlayerApp": "外部播放器應用程式",
@@ -6952,24 +6952,24 @@
     "connection": "連線",
     "audioTranscodeTarget": "Audio Transcode Target",
     "passthrough": "直通",
-    "supportedOnThisDevice": "Supported on this device",
-    "notSupportedOnThisDevice": "Not Supported on this device",
+    "supportedOnThisDevice": "此裝置支援",
+    "notSupportedOnThisDevice": "此裝置不支援",
     "settingsAudioDtsXPassthrough": "DTS:X (DTS UHD) Passthrough",
     "settingsAudioBitstreamDtsXToExternalDecoder": "Bitstream DTS:X (DTS UHD) to external decoder.",
     "settingsAudioTrueHdJocPassthrough": "TrueHD with Atmos (JOC) Passthrough",
-    "mediaPlayerBehavior": "Media Player Behavior",
-    "playbackEnhancements": "Playback Enhancements",
-    "alwaysOn": "Always on.",
-    "replaceSkipOutroWithNextUpDisplay": "Replace Skip Outro with Next Up Display",
-    "replaceSkipOutroWithNextUpDisplaySubtitle": "Show the Next Up overlay instead of the Skip Outro button.",
-    "playerRouting": "Player Routing",
-    "preferSoftwareDecoders": "Prefer software decoders",
-    "preferSoftwareDecodersSubtitle": "Use FFmpeg (audio) and libgav1 (AV1) before hardware decoders. Disable if HDMI audio passthrough breaks.",
+    "mediaPlayerBehavior": "媒體播放器行為",
+    "playbackEnhancements": "播放增強功能",
+    "alwaysOn": "一律開啟。",
+    "replaceSkipOutroWithNextUpDisplay": "以「即將播放」畫面取代「略過片尾」",
+    "replaceSkipOutroWithNextUpDisplaySubtitle": "顯示「即將播放」疊加層，以取代「略過片尾」按鈕。",
+    "playerRouting": "播放器路由",
+    "preferSoftwareDecoders": "優先使用軟件解碼器",
+    "preferSoftwareDecodersSubtitle": "先於硬體解碼器使用 FFmpeg（音訊）及 libgav1（AV1）。如 HDMI 音訊直通失效，請停用此項。",
     "useExternalPlayer": "Use external player",
     "useExternalPlayerSubtitle": "Open video playback in your selected external app on Android TV.",
-    "automaticQueuing": "Automatic Queuing",
-    "preferSdhSubtitles": "Prefer SDH subtitles",
-    "preferSdhSubtitlesSubtitle": "Prioritize SDH/CC subtitle tracks when auto-selecting.",
+    "automaticQueuing": "自動加入待播清單",
+    "preferSdhSubtitles": "優先使用 SDH 字幕",
+    "preferSdhSubtitlesSubtitle": "自動選擇字幕時，優先選用 SDH / CC 字幕軌。",
     "webDiagnostics": "Web diagnostics",
     "webDiagnosticsTitle": "Moonfin Web Diagnostics",
     "webDiagnosticsIntro": "Use this page to diagnose browser connectivity issues (CORS, mixed content, and discovery settings).",
@@ -7031,7 +7031,7 @@
     "openIosRoutePicker": "Open iOS route picker",
     "airPlayRoutePickerUnavailable": "AirPlay route picker is unavailable on this device.",
     "videos": "Videos",
-    "trailers": "Trailers",
+    "trailers": "預告片",
     "programs": "節目",
     "songs": "Songs",
     "photoAlbums": "Photo Albums",
@@ -7236,9 +7236,9 @@
     "adminUnratedLiveTvChannel": "電視直播",
     "adminUnratedMovie": "電影",
     "adminUnratedMusic": "音樂",
-    "adminUnratedTrailer": "Trailers",
+    "adminUnratedTrailer": "預告片",
     "adminBackupSubtitles": "字幕",
-    "adminPlaybackAudioSection": "聲音的",
+    "adminPlaybackAudioSection": "音訊",
     "adminPlaybackAutoOption": "自動",
     "adminGeneralSectionServer": "伺服器",
     "bookHeroRead": "讀",
@@ -7253,7 +7253,7 @@
     "@issueTypeVideo": {
         "description": "Issue type option"
     },
-    "issueTypeAudio": "聲音的",
+    "issueTypeAudio": "音訊",
     "@issueTypeAudio": {
         "description": "Issue type option"
     },
@@ -7286,7 +7286,7 @@
     "@mediaBarModeBanner": {
         "description": "Media bar style option: Banner"
     },
-    "filterTrailers": "Trailers",
+    "filterTrailers": "預告片",
     "@filterTrailers": {
         "description": "Library filter for items that have a trailer."
     },
@@ -7413,7 +7413,7 @@
     "@guideRepeatBadge": {
         "description": "Short badge label shown on a rerun in the guide hero band"
     },
-    "bottomNavbarTabsAvailable": "可用的",
+    "bottomNavbarTabsAvailable": "可用",
     "@bottomNavbarTabsAvailable": {
         "description": "Section header for tabs that can be pinned to the bottom bar"
     },
@@ -7469,7 +7469,7 @@
     "@detailSectionSeerrRecommendations": {
         "description": "Details screen Seerr section: recommended titles"
     },
-    "detailSectionSeerrPersonAppearances": "出場次數",
+    "detailSectionSeerrPersonAppearances": "參演作品",
     "@detailSectionSeerrPersonAppearances": {
         "description": "Details screen Seerr section: a person's appearances"
     },
@@ -8095,7 +8095,7 @@
             }
         }
     },
-    "spotlightChaptersCount": "{count, plural, other{{count} 個章節}}",
+    "spotlightChaptersCount": "{count, plural, =1{1 章} other{{count} 章}}",
     "@spotlightChaptersCount": {
         "description": "Count fragment on spotlight summary cards: chapters",
         "placeholders": {
@@ -8149,7 +8149,7 @@
             }
         }
     },
-    "spotlightTracksCount": "{count, plural, other{{count} 條音軌}}",
+    "spotlightTracksCount": "{count, plural, =1{1 首} other{{count} 首}}",
     "@spotlightTracksCount": {
         "description": "Count fragment on spotlight summary cards: audio tracks",
         "placeholders": {
@@ -12080,7 +12080,7 @@
     "@reportIssue": {
         "description": "Button on the seerr detail screen to report a media issue"
     },
-    "issueTypeMetadata": "資料或圖片",
+    "issueTypeMetadata": "詳情或封面圖",
     "@issueTypeMetadata": {
         "description": "Issue type option on Silo: wrong title details or artwork"
     },
@@ -12240,10 +12240,10 @@
     "@submitReport": {
         "description": "Button to submit an issue report"
     },
-    "trickplay": "Trickplay",
+    "trickplay": "縮圖預覽",
     "adminDrawerMetadata": "元數據",
     "adminDrawerNfo": "NFO 設定",
-    "adminDrawerTrickplay": "Trickplay",
+    "adminDrawerTrickplay": "縮圖預覽",
     "adminPremiereNoteLiveTv": "電視直播需要 Emby Premiere。否則伺服器將不會匯入頻道或進行任何錄影。",
     "adminPremiereNoteBackups": "試用期結束後，備份及還原功能需要 Emby Premiere。",
     "adminGeneralRunAtStartup": "啟動時執行伺服器",
@@ -13979,7 +13979,7 @@
     "collectionsRowShowEpisodes": "顯示個別單集",
     "collectionsRowShowEpisodesSubtitle": "展開劇集以獨立顯示每一集。",
     "genresRowSortOrderDescription": "以遞增或遞減順序排序類型橫列。",
-    "displayStudiosRows": "顯示製作公司列",
+    "displayStudiosRows": "顯示製作公司橫列",
     "displayStudiosRowsSubtitle": "在主頁區塊顯示製作公司列。",
     "sinceYouWatched": "因為你觀看了",
     "@sinceYouWatched": {
