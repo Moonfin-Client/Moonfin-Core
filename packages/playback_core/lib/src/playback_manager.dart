@@ -2312,16 +2312,23 @@ class PlaybackManager implements AudioOwnable {
 
   /// Records [resolution]'s video codec as one this device can't decode, so
   /// the recovery and every later resolve of the item get it re-encoded.
-  /// Only for a session the server can replan. H.264 stays, since it's what
-  /// the server transcodes to.
-  void _vetoSourceVideoCodec(StreamResolutionResult resolution) {
-    if (_replannerFor(resolution) == null) return;
+  /// Returns whether that added a codec the profile can now leave out.
+  ///
+  /// Not limited to replan-capable resolvers: Jellyfin and Emby recover by
+  /// resolving afresh, and the rebuilt profile strips the vetoed codecs there
+  /// too (see [stripVetoedVideoCodecs]). H.264 stays, since it's what the
+  /// server transcodes to.
+  bool _vetoSourceVideoCodec(StreamResolutionResult resolution) {
+    if (resolution.isLocalMedia || _isOfflinePlayback) return false;
     final codec =
         _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
-    if (codec == null || codec == 'h264') return;
+    if (codec == null || codec == 'h264') return false;
     // The profile names HEVC under both of its labels.
     const hevc = {'hevc', 'h265'};
-    _vetoedVideoCodecs.addAll(hevc.contains(codec) ? hevc : {codec});
+    final wanted = hevc.contains(codec) ? hevc : {codec};
+    final before = _vetoedVideoCodecs.length;
+    _vetoedVideoCodecs.addAll(wanted);
+    return _vetoedVideoCodecs.length > before;
   }
 
   /// The resolver as a [StreamCredentialRefresher] for [current]'s stream,
@@ -2962,15 +2969,30 @@ class PlaybackManager implements AudioOwnable {
       if (_currentItemIsLive) {
         _abandonLiveRecovery('typed video decoder failure is terminal');
       }
-      final canForceTranscode =
-          queueItem != null &&
-          resolution != null &&
-          (resolution.playMethod == StreamPlayMethod.directPlay ||
-              resolution.playMethod == StreamPlayMethod.directStream) &&
+      final resolutionNow = resolution;
+      final canRecover = queueItem != null &&
+          resolutionNow != null &&
           !_isOfflinePlayback &&
-          !resolution.isLocalMedia &&
+          !resolutionNow.isLocalMedia &&
           !_streamRecoveryInFlight &&
           !identical(queueItem, _videoDecoderRecoveryAttemptedQueueItem);
+      // Veto the codec this device just failed to decode. A stream that is
+      // already transcoding can still be carrying the source codec (copied
+      // into HLS, or encoded to the codec the profile listed first), so give
+      // it one retry too, but only when the veto ruled out a codec the server
+      // could otherwise keep choosing. H.264 stays, so a failing H.264
+      // transcode still stops at once.
+      var vetoChanged = false;
+      if (canRecover) {
+        vetoChanged = _vetoSourceVideoCodec(resolutionNow);
+      }
+      final isDirectRoute = resolutionNow != null &&
+          (resolutionNow.playMethod == StreamPlayMethod.directPlay ||
+              resolutionNow.playMethod == StreamPlayMethod.directStream);
+      final isTranscode =
+          resolutionNow?.playMethod == StreamPlayMethod.transcode;
+      final canForceTranscode =
+          canRecover && (isDirectRoute || (isTranscode && vetoChanged));
       if (!canForceTranscode) {
         await _stopForVideoDecoderFailure(
           event['message']?.toString() ?? 'Playback failed.',
@@ -2984,7 +3006,6 @@ class PlaybackManager implements AudioOwnable {
       // Unlike the ladder's final step, direct play also goes straight to a
       // transcode: a remux keeps the codec the device just failed to decode.
       _videoDecoderRecoveryAttemptedQueueItem = queueItem;
-      _vetoSourceVideoCodec(resolution);
       final recoveryIntent = _viewerIntentGeneration;
       await recoverViaTranscode(
         reason: 'video-decoder-recovery',
@@ -3028,6 +3049,11 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
       _suppressNextGenericBackendError = true;
+      // No renderer took the video track, so this codec joins the ones the
+      // server must not copy into, or encode as, the next transcode.
+      if (kind == 'unsupported_video' && resolution != null) {
+        _vetoSourceVideoCodec(resolution);
+      }
       await recoverViaTranscode();
       return;
     }

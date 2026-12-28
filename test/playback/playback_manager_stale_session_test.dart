@@ -87,6 +87,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   void emitError(Map<String, dynamic> event) => _errors.add(event);
 
   @override
+  bool get decodesHevcOnlyFromOriginalFile => false;
+
+  @override
   bool get supportsRuntimeTrackSelection => false;
 
   @override
@@ -98,10 +101,13 @@ class _TestBackend extends Fake implements PlayerBackend {
   @override
   bool get nativelyHandlesStartPosition => true;
 
+  Map<String, dynamic> Function()? profileBuilder;
+
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) => <String, dynamic>{};
+  }) =>
+      profileBuilder?.call() ?? <String, dynamic>{};
 
   @override
   Future<void> play(
@@ -167,6 +173,8 @@ class _TestResolver extends MediaStreamResolver {
   final List<int?> requestedStartTicks = <int?>[];
   final List<bool> requestedDirectPlay = <bool>[];
   final List<bool> requestedDirectStream = <bool>[];
+  final List<Map<String, dynamic>?> requestedDeviceProfiles =
+      <Map<String, dynamic>?>[];
   StreamPlayMethod playMethod = StreamPlayMethod.directStream;
   bool isLocalMedia = false;
   List<Map<String, dynamic>> mediaStreams = const [];
@@ -195,6 +203,7 @@ class _TestResolver extends MediaStreamResolver {
     requestedStartTicks.add(startTimeTicks);
     requestedDirectPlay.add(enableDirectPlay);
     requestedDirectStream.add(enableDirectStream);
+    requestedDeviceProfiles.add(deviceProfile);
     final type = (mediaItem as Map<String, dynamic>)['Type'];
     final isLive = type == 'TvChannel' || type == 'LiveTvChannel';
     return StreamResolutionResult(
@@ -1871,6 +1880,157 @@ void main() {
     }
   });
 
+  test('decoder failure vetoes the source codec on a fresh re-resolve',
+      () async {
+    // Jellyfin and Emby resolvers are not StreamReplanner: recovery goes
+    // through a fresh resolve, which must still see the vetoed codec removed
+    // from the rebuilt profile so the server does not encode HEVC again.
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.directPlay
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'hevc-direct', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'direct-hevc',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      expect(resolver.requestedDirectPlay, <bool>[true, false]);
+      expect(resolver.requestedDirectStream, <bool>[true, false]);
+      final retryProfile = resolver.requestedDeviceProfiles[1]!;
+      final transcoding = retryProfile['TranscodingProfiles'] as List;
+      final videoCodecs = (transcoding.single as Map)['VideoCodec'] as String;
+      expect(videoCodecs, 'h264');
+      final directPlay = retryProfile['DirectPlayProfiles'] as List;
+      expect((directPlay.single as Map)['VideoCodec'], 'h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('an already-transcoded video codec failure retries once without it',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'hevc-transcode', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'transcoded-hevc',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      expect(resolver.requestedDirectPlay, <bool>[true, false]);
+      expect(resolver.requestedDirectStream, <bool>[true, false]);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect(
+        (retryTranscoding.single as Map)['VideoCodec'],
+        'h264',
+      );
+
+      // The same item failing again must stop rather than loop, even though
+      // the profile now asks for H.264.
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'transcoded-hevc-again',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('a failing H.264 transcode is not retried', () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'h264', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'h264-transcode', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'transcoded-h264',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('unsupported video vetoes the source codec before transcoding',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.directPlay
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'no-renderer', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'unsupported_video',
+        'message': 'No renderer took the video track',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect((retryTranscoding.single as Map)['VideoCodec'], 'h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
   test(
     'already-transcoded audio is retried after vetoing its selected codec',
     () async {
@@ -1905,6 +2065,28 @@ void main() {
     },
   );
 }
+
+Map<String, dynamic> _videoProfileWithHevcFirst() => <String, dynamic>{
+      'DirectPlayProfiles': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'Type': 'Video',
+          'Container': 'mkv',
+          'VideoCodec': 'hevc,h264',
+          'AudioCodec': 'aac',
+        },
+      ],
+      'TranscodingProfiles': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'Type': 'Video',
+          'Container': 'ts',
+          'VideoCodec': 'hevc,h264',
+          'AudioCodec': 'aac',
+        },
+      ],
+      'CodecProfiles': <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc'},
+      ],
+    };
 
 extension<T> on Iterable<T> {
   Iterable<T> takeLast(int count) => skip(length - count);
