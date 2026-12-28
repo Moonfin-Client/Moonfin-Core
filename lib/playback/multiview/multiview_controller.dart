@@ -276,8 +276,12 @@ class _ServerSession {
   Future<void> _doRelease(Duration position) async {
     if (!started) {
       // The server was never told this played, so no stop report would
-      // release it.
-      await _quietly(_service.stopTranscoding(resolution));
+      // release it. A slow encoder must not keep an app on its way out from
+      // giving the stream back.
+      await _pause(
+        _pendingReportWait,
+        orUntil: _quietly(_service.stopTranscoding(resolution)),
+      );
       await _closeLiveStream();
       return;
     }
@@ -382,7 +386,8 @@ class MultiviewTile extends ChangeNotifier {
 
   /// The generation the player was last opened for.
   int? _openedFor;
-  bool _closed = false;
+  final _closing = Completer<void>();
+  bool get _closed => _closing.isCompleted;
   bool _forcedTranscode = false;
   int _recoveries = 0;
   Timer? _firstFrameTimer;
@@ -558,7 +563,7 @@ class MultiviewTile extends ChangeNotifier {
   }
 
   Future<void> _close() {
-    _closed = true;
+    if (!_closed) _closing.complete();
     _overtake();
     _stopWatching();
     unawaited(_events.cancel());
@@ -571,11 +576,12 @@ class MultiviewTile extends ChangeNotifier {
     if (session == null) return;
     _session = null;
     final position = player.position;
-    try {
-      await player.stop().timeout(
-        _closed ? _closedPlayerStopTimeout : _playerStopTimeout,
-      );
-    } catch (_) {}
+    final stopped = Future.sync(player.stop).catchError((_) {});
+    await _pause(
+      _playerStopTimeout - _closedPlayerStopTimeout,
+      orUntil: Future.any([stopped, _closing.future]),
+    );
+    await _pause(_closedPlayerStopTimeout, orUntil: stopped);
     await session.release(position);
   }
 

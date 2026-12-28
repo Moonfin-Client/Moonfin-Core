@@ -44,6 +44,7 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   Completer<void>? progressHold;
   Completer<void>? stopHold;
   Completer<void>? closeHold;
+  Completer<void>? encoderHold;
   bool stopFails = false;
   var _opened = 0;
 
@@ -148,8 +149,10 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   }
 
   @override
-  Future<void> stopTranscoding(StreamResolutionResult resolution) async =>
-      log.add('encoder ${resolution.liveStreamId}');
+  Future<void> stopTranscoding(StreamResolutionResult resolution) async {
+    log.add('encoder ${resolution.liveStreamId}');
+    await encoderHold?.future;
+  }
 }
 
 class FakeMultiviewPlayer implements MultiviewPlayer {

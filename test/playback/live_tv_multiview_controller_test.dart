@@ -880,6 +880,42 @@ void main() {
     expect(h.server.openedChannels.skip(2), ['1', '5']);
   }, count: 2);
 
+  // An app on its way out waits two seconds for all of this.
+  group('closing gives the stream back within two seconds', () {
+    multiview('when a change is already waiting for a player that hangs', (
+      async,
+      h,
+    ) {
+      h.playerOf(0).stopHold = Completer<void>();
+      h.controller.change(h.controller.tiles[0], channel('5'));
+      async.elapse(const Duration(milliseconds: 200));
+      expect(h.server.log, isNot(contains('stop 1#1')));
+
+      unawaited(h.controller.closeAll());
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.log, contains('stop 1#1'));
+      h.playerOf(0).stopHold!.complete();
+    }, count: 1);
+
+    multiview('when a channel has no picture yet and its encoder hangs', (
+      async,
+      h,
+    ) {
+      h.playerOf(0).autoStart = false;
+      h.controller.change(h.controller.tiles[0], channel('5'));
+      async.elapse(const Duration(seconds: 1));
+      expect(h.server.busy, {'5#2'});
+      h.server.encoderHold = Completer<void>();
+      h.playerOf(0).stopHold = Completer<void>();
+
+      unawaited(h.controller.closeAll());
+      async.elapse(const Duration(milliseconds: 1900));
+      expect(h.server.busy, isEmpty);
+      h.server.encoderHold!.complete();
+      h.playerOf(0).stopHold!.complete();
+    }, count: 1);
+  });
+
   group('bitrate', () {
     Future<int?> asked({
       bool directPlay = false,
