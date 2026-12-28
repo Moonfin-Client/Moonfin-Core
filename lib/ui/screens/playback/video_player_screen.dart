@@ -1332,6 +1332,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (!_isStopping && !_manager.playbackDeferredToExternalPlayer) {
       _manager.stop(userInitiated: false);
     }
+    // The timer was set for what played here, so it doesn't carry on into
+    // whatever is opened next. Minimized, the video is still playing.
+    if (!_isMinimizing && !_manager.playbackDeferredToExternalPlayer) {
+      _sleep.cancel();
+    }
     unawaited(_restoreSystemUiForExit());
     super.dispose();
   }

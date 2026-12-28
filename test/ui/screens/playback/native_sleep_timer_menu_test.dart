@@ -6,13 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/livetv/live_tv_guide_screen.dart';
 import 'package:moonfin/ui/screens/playback/appletv_livetv_player_host_screen.dart';
 import 'package:moonfin/ui/screens/playback/appletv_player_host_screen.dart';
+import 'package:moonfin/ui/widgets/playback/native_player_picture.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
@@ -38,8 +41,12 @@ void main() {
   late StreamController<PlaybackBringupState> bringup;
   final calls = <MethodCall>[];
 
+  /// Holds back the player's answer to stepping aside.
+  Completer<void>? suspending;
+
   setUp(() async {
     calls.clear();
+    suspending = null;
     manager = _MockPlaybackManager();
     queue = QueueService();
     state = PlayerState();
@@ -86,6 +93,7 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_control, (call) async {
       calls.add(call);
+      if (call.method == 'suspend') await suspending?.future;
       return null;
     });
     messenger.setMockMethodCallHandler(_events, (_) async => null);
@@ -314,9 +322,45 @@ void main() {
     await closePlayer(tester);
   });
 
-  testWidgets('Live TV offers lengths only and lets go of the channel', (
+  testWidgets('closing the player turns the timer off', (tester) async {
+    await openPlayer(tester);
+    await pick(tester, {'kind': 'minutes', 'minutes': 30});
+
+    sessionEnded.add(null);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(AppleTvPlayerHostScreen), findsNothing);
+    expect(timer.isActive, isFalse);
+    await closePlayer(tester);
+  });
+
+  testWidgets('a timer running out as the cast menu opens leaves it closed', (
     tester,
   ) async {
+    await openPlayer(tester);
+    queue.setQueue([
+      const AggregatedItem(id: 'ep0', serverId: 's', rawData: {}),
+    ]);
+    await tester.pump();
+    timer.startDuration(const Duration(seconds: 1));
+    suspending = Completer<void>();
+    await send(tester, {'event': 'openCast'});
+    expect(calls.map((c) => c.method), contains('suspend'));
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(calls.map((c) => c.method), contains('dismiss'));
+    suspending!.complete();
+    await tester.pump();
+    expect(find.byType(NativePlayerPicture), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('details'), findsOneWidget);
+    await closePlayer(tester);
+  });
+
+  Future<void> openLiveTv(WidgetTester tester) async {
     final client = _Client();
     when(() => client.baseUrl).thenReturn('http://server');
     GetIt.instance.registerSingleton<MediaServerClient>(client);
@@ -332,6 +376,45 @@ void main() {
     );
     bringup.add(const PlaybackBringupState(phase: PlaybackBringupPhase.ready));
     await tester.pump();
+  }
+
+  testWidgets('leaving a channel turns the timer off', (tester) async {
+    await openLiveTv(tester);
+    await pick(tester, {'kind': 'minutes', 'minutes': 30});
+
+    await send(tester, {'event': 'userExited'});
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(AppleTvLiveTvPlayerHostScreen), findsNothing);
+    expect(timer.isActive, isFalse);
+    await closePlayer(tester);
+  });
+
+  testWidgets('a timer running out as the guide opens leaves it closed', (
+    tester,
+  ) async {
+    await openLiveTv(tester);
+    timer.startDuration(const Duration(seconds: 1));
+    suspending = Completer<void>();
+    await send(tester, {'event': 'openGuide'});
+    expect(calls.map((c) => c.method), contains('suspend'));
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(calls.map((c) => c.method), contains('dismiss'));
+    suspending!.complete();
+    await tester.pump();
+    expect(find.byType(LiveTvGuideScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('details'), findsOneWidget);
+    await closePlayer(tester);
+  });
+
+  testWidgets('Live TV offers lengths only and lets go of the channel', (
+    tester,
+  ) async {
+    await openLiveTv(tester);
 
     expect(kinds(), ['minutes', 'minutes', 'custom']);
     await pick(tester, {'kind': 'minutes', 'minutes': 30});

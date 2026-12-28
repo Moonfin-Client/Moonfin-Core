@@ -191,7 +191,13 @@ Future<void> showPlayerSleepTimerMenu(
       onSet: (value) => Navigator.pop(dialogContext, value),
     ),
   );
-  if (minutes != null) controller.startDuration(Duration(minutes: minutes));
+  if (minutes == null) return;
+  applySleepTimerChoice(
+    controller,
+    SleepTimerChoice(SleepTimerChoiceKind.minutes, minutes),
+    positionMs: positionMs(),
+    durationMs: durationMs(),
+  );
 }
 
 /// A length picked in steps, laid out like the subtitle delay footer so it

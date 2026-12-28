@@ -415,6 +415,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     if (!_isStopping) {
       _manager.stop(userInitiated: false);
     }
+    // The timer was set for the channel, so it doesn't carry on into whatever
+    // is opened next.
+    _sleep.cancel();
     unawaited(_releasePlayerDisplayMode());
     if (PlatformDetection.isDesktop) windowManager.removeListener(this);
     // Done here and not in _releasePlayerDisplayMode, since the guide calls
@@ -1779,8 +1782,8 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   /// Rebuilds only when the timer starts, stops, or is no longer offered,
-  /// which is all the button shows. The countdown ticks every second and the remaining time is read
-  /// when the menu opens.
+  /// which is all the button shows. The countdown ticks every second and the
+  /// remaining time is read when the menu opens.
   void _onSleepTimerChanged() {
     if (!mounted) return;
     if (_sleep.isActive == _sleepActive &&

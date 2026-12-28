@@ -2065,7 +2065,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     }
     if (backend.isPlayerSuspended) return;
     final texture = await backend.suspendPlayer();
-    if (!mounted) return;
+    // The sleep timer can close the player while it steps aside.
+    if (!mounted || _exiting) return;
     setState(() => _castTexture = texture);
     try {
       await showRemotePlayToSessionDialog(
@@ -2555,6 +2556,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       final manager = GetIt.instance<PlaybackManager>();
       manager.autoAdvanceEnabled = true;
       if (!manager.playbackDeferredToExternalPlayer) {
+        // The timer was set for what played here, so it doesn't carry on into
+        // whatever is opened next.
+        _sleepTimer?.cancelTimer();
         if (_finishedExitItem != null &&
             identical(manager.queueService.currentItem, _finishedExitItem)) {
           manager.stopAsFinished();

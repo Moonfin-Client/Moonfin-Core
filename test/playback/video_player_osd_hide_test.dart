@@ -37,6 +37,7 @@ import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/marquee_text.dart';
 import 'package:moonfin/ui/widgets/playback/next_up_overlay.dart';
 import 'package:moonfin/ui/widgets/playback/skip_segment_overlay.dart';
+import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 
@@ -729,6 +730,43 @@ void main() {
     manager.setTransportInterceptor(null);
     await tester.pump();
     expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('closing the player turns the sleep timer off', (tester) async {
+    await pushPlayer(tester);
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VideoPlayerScreen), findsNothing);
+    expect(sleep.isActive, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('minimizing the player keeps the sleep timer', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    manager.bringup = const PlaybackBringupState(
+      phase: PlaybackBringupPhase.ready,
+    );
+    await pushPlayer(tester);
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.picture_in_picture_alt_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VideoPlayerScreen), findsNothing);
+    expect(sleep.isActive, isTrue);
+    VideoMiniPlayerController.instance.clear();
+    expect(sleep.isActive, isFalse);
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 

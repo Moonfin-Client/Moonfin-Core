@@ -471,6 +471,19 @@ void main() {
     expect(find.byTooltip(l10n.audiobookSleepTimer), findsNothing);
   });
 
+  testWidgets('closing the player turns the sleep timer off', (tester) async {
+    final router = await pumpRoutedPlayer(tester, Destinations.home);
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+
+    await pressUnmapped(tester, LogicalKeyboardKey.mediaStop);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+
+    expect(topLocation(router), Destinations.home);
+    expect(sleep.isActive, isFalse);
+  });
+
   testWidgets('a sleep timer running out closes the player', (tester) async {
     final router = await pumpRoutedPlayer(tester, Destinations.home);
     GetIt.instance<SleepTimerController>().startDuration(

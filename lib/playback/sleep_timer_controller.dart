@@ -21,7 +21,8 @@ enum SleepTimerMode {
 /// and the final pause.
 ///
 /// Lives as a singleton via GetIt so the same timer survives navigation in and
-/// out of a player, and keeps counting through next-episode autoplay.
+/// out of the audiobook player and the mini player, and keeps counting through
+/// next-episode autoplay. Closing a video or Live TV player cancels it.
 class SleepTimerController extends ChangeNotifier {
   /// How far before the end an end-of-item timer pauses. Pausing on the last
   /// frame races the player's own completion, which autoplays the next

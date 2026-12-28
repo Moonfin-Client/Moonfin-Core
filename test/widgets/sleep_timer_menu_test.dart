@@ -1,7 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/sleep_timer_controller.dart';
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/playback/sleep_timer_menu.dart';
 import 'package:playback_core/playback_core.dart';
+
+import '../util/media_segment_fakes.dart';
 
 List<SleepTimerChoiceKind> _kinds(List<SleepTimerChoice> choices) =>
     choices.map((c) => c.kind).toList();
@@ -106,5 +112,47 @@ void main() {
     expect(clampSleepTimerCustomMinutes(0), sleepTimerCustomStepMinutes);
     expect(clampSleepTimerCustomMinutes(23), 25);
     expect(clampSleepTimerCustomMinutes(9999), sleepTimerCustomMaxMinutes);
+  });
+
+  testWidgets('a custom length set after joining a group does nothing', (
+    tester,
+  ) async {
+    GetIt.instance.registerSingleton<UserPreferences>(await testPrefs());
+    addTearDown(GetIt.instance.reset);
+    final manager = PlaybackManager();
+    final sleep = SleepTimerController(manager);
+    addTearDown(sleep.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                showPlayerSleepTimerMenu(context, controller: sleep),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    Future<void> openCustom() async {
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Custom'));
+      await tester.pumpAndSettle();
+    }
+
+    await openCustom();
+    manager.setTransportInterceptor((_, {position}) async => true);
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    expect(sleep.isActive, isFalse);
+
+    manager.setTransportInterceptor(null);
+    await openCustom();
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    expect(sleep.totalRequested, const Duration(minutes: 30));
+    sleep.cancel();
   });
 }

@@ -155,6 +155,25 @@ void main() {
   );
 
   testWidgets(
+    'ending the minimized session turns the sleep timer off, and opening the '
+    'player again keeps it',
+    (tester) async {
+      final sleep = GetIt.instance<SleepTimerController>()
+        ..startDuration(const Duration(minutes: 30));
+      final controller = await minimized(tester);
+      controller.playerScreenOpened(Object());
+      await tester.pump();
+      expect(sleep.isActive, isTrue);
+
+      await minimized(tester);
+      controller.clear();
+      await tester.pump();
+      expect(sleep.isActive, isFalse);
+    },
+    variant: linux,
+  );
+
+  testWidgets(
     'the video player takes the session over',
     (tester) async {
       final controller = await minimized(tester);

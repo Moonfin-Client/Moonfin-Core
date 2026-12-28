@@ -277,6 +277,9 @@ class _AppleTvLiveTvPlayerHostScreenState
     if (PlatformDetection.isIOS) {
       unawaited(SystemChrome.setPreferredOrientations([]));
     }
+    // The timer was set for the channel, so it doesn't carry on into whatever
+    // is opened next.
+    _sleepTimer?.cancelTimer();
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     try {
       GetIt.instance<PlaybackManager>().stop(userInitiated: true);
@@ -430,11 +433,13 @@ class _AppleTvLiveTvPlayerHostScreenState
     final backend = _backend;
     if (backend == null || _inGuide || _switching || _exiting) return;
     _inGuide = true;
-    _guideTexture.value = await backend.suspendPlayer();
-    if (!mounted) {
+    final texture = await backend.suspendPlayer();
+    // The sleep timer can close the player while it steps aside.
+    if (!mounted || _exiting) {
       _inGuide = false;
       return;
     }
+    _guideTexture.value = texture;
 
     String? selectedId;
     try {
@@ -476,10 +481,10 @@ class _AppleTvLiveTvPlayerHostScreenState
     final texture = await backend.suspendPlayer();
     String? message;
     try {
-      if (!mounted) return;
+      if (!mounted || _exiting) return;
       setState(() => _recordingTexture = texture);
       final timers = await _client.liveTvApi.getTimers();
-      if (!mounted) return;
+      if (!mounted || _exiting) return;
       message = await runLiveTvRecordingFlow(
         context: context,
         liveTvApi: _client.liveTvApi,

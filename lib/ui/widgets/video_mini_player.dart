@@ -143,6 +143,11 @@ class VideoMiniPlayerController {
   }
 
   void clear() {
+    // The timer was set for the video that ends here, so it doesn't carry on
+    // into whatever is opened next.
+    if (_minimized && GetIt.instance.isRegistered<SleepTimerController>()) {
+      GetIt.instance<SleepTimerController>().cancel();
+    }
     _minimized = false;
     _sync();
   }
