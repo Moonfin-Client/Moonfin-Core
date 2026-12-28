@@ -4994,7 +4994,7 @@
     },
     "adminNoScheduledTasks": "找不到排程任務",
     "adminNoTasksMatchFilter": "沒有符合目前篩選條件的任務",
-    "adminTaskStartFailed": "Failed to start task: {error}",
+    "adminTaskStartFailed": "無法啟動工作：{error}",
     "@adminTaskStartFailed": {
         "placeholders": {
             "error": {
@@ -5002,7 +5002,7 @@
             }
         }
     },
-    "adminTaskStopFailed": "Failed to stop task: {error}",
+    "adminTaskStopFailed": "無法停止工作：{error}",
     "@adminTaskStopFailed": {
         "placeholders": {
             "error": {
