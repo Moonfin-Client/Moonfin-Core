@@ -198,4 +198,13 @@ class Media3SlotPolicyTest {
         assertFalse(Media3SlotPolicy.shouldTick(true, Player.STATE_IDLE))
         assertFalse(Media3SlotPolicy.shouldTick(true, Player.STATE_ENDED))
     }
+
+    @Test
+    fun `only the main view keeps the screen on, and only while it plays`() {
+        assertTrue(Media3SlotPolicy.shouldKeepScreenOn(true, true, Player.STATE_READY))
+        assertTrue(Media3SlotPolicy.shouldKeepScreenOn(true, true, Player.STATE_BUFFERING))
+        assertFalse(Media3SlotPolicy.shouldKeepScreenOn(true, false, Player.STATE_READY))
+        assertFalse(Media3SlotPolicy.shouldKeepScreenOn(true, true, Player.STATE_ENDED))
+        assertFalse(Media3SlotPolicy.shouldKeepScreenOn(false, true, Player.STATE_READY))
+    }
 }
