@@ -3380,6 +3380,14 @@ class UserPreferences extends ChangeNotifier {
     values: PlayerTransportPosition.values,
   );
 
+  /// Leaves play, skip and seek off the TV player's bottom row, since the
+  /// remote already does all of them. Belongs to the TV rather than the
+  /// account, so it isn't synced.
+  static final hideTvPlayButtons = Preference(
+    key: 'pref_hide_tv_play_buttons',
+    defaultValue: false,
+  );
+
   static final dolbyVisionFallbackBehavior = EnumPreference(
     key: 'dolby_vision_fallback_behavior',
     defaultValue: DolbyVisionFallbackBehavior.ask,

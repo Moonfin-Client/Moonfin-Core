@@ -3120,6 +3120,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   bool get _kidsMode => _prefs.get(UserPreferences.kidsModeEnabled);
 
+  /// Play, skip and seek left off the TV's bottom row, for the remote to do.
+  /// The kid controls keep theirs, since they have no seek bar to fall back on.
+  bool get _tvPlayButtonsHidden =>
+      PlatformDetection.isTV &&
+      !_kidsMode &&
+      _prefs.get(UserPreferences.hideTvPlayButtons);
+
   // The paused description covers the picture where the controls sit, so
   // with one to show the controls still hide while paused and it shows once
   // they do. A video that's only buffering isn't paused, but one the viewer
@@ -3139,7 +3146,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (!PlatformDetection.isTV) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controlsVisible) return;
-      _primaryPlayFocus.requestFocus();
+      if (_tvPlayButtonsHidden) {
+        _tvSeekbarFocus.requestFocus();
+      } else {
+        _primaryPlayFocus.requestFocus();
+      }
     });
   }
 
@@ -3994,7 +4005,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               ModalRoute.of(context)?.isCurrent != true) {
             return;
           }
-          _primaryPlayFocus.requestFocus();
+          if (_tvPlayButtonsHidden) {
+            _tvSeekbarFocus.requestFocus();
+          } else {
+            _primaryPlayFocus.requestFocus();
+          }
         });
         return KeyEventResult.handled;
       }
@@ -4058,8 +4073,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           }
           return KeyEventResult.handled;
         }
+        // With the transport hidden, a lone extra button starts the row too.
+        final loneSecondary =
+            _tvPlayButtonsHidden &&
+            primaryFocus == _tvSecondaryLastFocus &&
+            _tvSecondaryFocus.context == null;
         if (primaryFocus == _tvTransportFirstFocus ||
-            primaryFocus == _tvSecondaryFocus) {
+            primaryFocus == _tvSecondaryFocus ||
+            loneSecondary) {
           _showControls();
           return KeyEventResult.handled;
         }
@@ -5750,8 +5771,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                   _focusTvSkipSegment();
                                   return KeyEventResult.handled;
                                 case LogicalKeyboardKey.arrowDown:
-                                  if (_primaryPlayFocus.context != null) {
-                                    _primaryPlayFocus.requestFocus();
+                                  // Without the transport, the extra
+                                  // buttons are the row under the bar.
+                                  final below = !_tvPlayButtonsHidden
+                                      ? _primaryPlayFocus
+                                      : _tvSecondaryFocus.context != null
+                                      ? _tvSecondaryFocus
+                                      : _tvSecondaryLastFocus;
+                                  if (below.context != null) {
+                                    below.requestFocus();
                                   }
                                   return KeyEventResult.handled;
                                 case LogicalKeyboardKey.select:
@@ -6249,8 +6277,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildDockedTransportRow(),
-          const SizedBox(width: AppSpacing.spaceXs),
+          if (!_tvPlayButtonsHidden) ...[
+            _buildDockedTransportRow(),
+            const SizedBox(width: AppSpacing.spaceXs),
+          ],
           Expanded(child: _buildSecondaryControlsRow()),
         ],
       ),

@@ -129,6 +129,13 @@ bool? nativeTransportDocked(UserPreferences prefs) =>
     : prefs.get(UserPreferences.playerTransportPosition) ==
           PlayerTransportPosition.docked;
 
+/// What the native player is told about hiding its transport buttons. Only
+/// the television offers that, so it's null everywhere else.
+bool? nativeTransportHidden(UserPreferences prefs) =>
+    PlatformDetection.isAppleTV
+    ? prefs.get(UserPreferences.hideTvPlayButtons)
+    : null;
+
 /// Called when a player route leaves the navigator.
 void releaseApplePlayerRoute(Object? routeKey) {
   if (!offersApplePlayerChoice) return;

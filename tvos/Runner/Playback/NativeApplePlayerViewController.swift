@@ -171,6 +171,14 @@ final class NativeApplePlayerViewController: UIViewController {
     private enum Zone { case scrubber, buttons, dock }
     private typealias ControlId = PlayerControlId
     private var focusedZone: Zone = .buttons
+    /// Set from Dart on the television. On, play, skip and seek leave the row
+    /// for the remote to do, and the timeline takes the transport's place.
+    /// Live TV keeps its transport, since Jump to Live and the channel
+    /// controls live there.
+    private var transportHidden = false
+    /// Where focus comes to rest when the controls come up: on the play
+    /// button, or on the timeline when the transport is hidden.
+    private var restingZone: Zone { transportHidden && !isLive ? .scrubber : .buttons }
     private var focusedControlIndex = 0
     private var focusedDockIndex = 0
     /// The transport capsule's buttons.
@@ -1289,7 +1297,7 @@ final class NativeApplePlayerViewController: UIViewController {
             transport == controls && dock == dockControls && more == moreControls
             && centered == builtCenterControls
         #else
-        let transport = buttons
+        let transport = transportHidden && !isLive ? [] : buttons
         let sameButtons = transport == controls && dock == dockControls && more == moreControls
         #endif
         // Metadata arrives often, so the same buttons keep their views and only
@@ -1339,6 +1347,9 @@ final class NativeApplePlayerViewController: UIViewController {
         }
         if !dockControls.indices.contains(focusedDockIndex) { focusedDockIndex = 0 }
         if focusedZone == .dock && dockControls.isEmpty { focusedZone = .buttons }
+        if focusedZone == .buttons && controls.isEmpty && transportHidden && !isLive {
+            focusedZone = .scrubber
+        }
         updateFocusHighlight()
     }
 
@@ -1421,6 +1432,10 @@ final class NativeApplePlayerViewController: UIViewController {
         lockButtonGlass.isHidden = !controlsLockAllowed
         keepClearOfIsland = (args["keepClearOfIsland"] as? Bool) ?? false
         splitAtFold = (args["splitAtFold"] as? Bool) ?? false
+        #else
+        if let hidden = args["transportHidden"] as? Bool {
+            transportHidden = hidden
+        }
         #endif
         syncPlay = SyncPlayGroup(args["syncPlay"])
         castPeople = PlayerPerson.parse(args["castPeople"])
@@ -1663,7 +1678,7 @@ final class NativeApplePlayerViewController: UIViewController {
         layoutSafeAreaMargins()
         #endif
         player.notifySurfaceReady()
-        focusedZone = .buttons
+        focusedZone = restingZone
         focusedControlIndex = controls.firstIndex(of: .playPause) ?? 0
         updateFocusHighlight()
         if !partyHolding { showOsd() }
@@ -1980,7 +1995,7 @@ final class NativeApplePlayerViewController: UIViewController {
             if !isOsdOnScreen {
                 focusedZone = .scrubber
             } else {
-                focusedZone = .buttons
+                focusedZone = restingZone
                 focusedControlIndex = controls.firstIndex(of: .playPause) ?? 0
             }
             updateFocusHighlight()

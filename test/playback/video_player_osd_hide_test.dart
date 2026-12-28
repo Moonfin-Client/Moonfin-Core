@@ -835,6 +835,40 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
 
+      testWidgets('with the play buttons hidden, the remote keeps them', (
+        tester,
+      ) async {
+        String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+        await GetIt.instance<UserPreferences>().set(
+          UserPreferences.hideTvPlayButtons,
+          true,
+        );
+        await playOnTv(tester);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await advance(tester, 600);
+        expect(find.byIcon(Icons.skip_previous_rounded), findsNothing);
+        expect(find.byIcon(Icons.skip_next_rounded), findsNothing);
+        expect(find.byIcon(Icons.pause_rounded), findsNothing);
+        expect(focused(), 'video_player_tv_seekbar');
+
+        // Down lands on the extra buttons rather than a missing play button.
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await advance(tester, 100);
+        expect(focused(), startsWith('video_player_tv_secondary'));
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await advance(tester, 100);
+        expect(focused(), 'video_player_tv_seekbar');
+
+        // Select on the seek bar still plays and pauses.
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+        await advance(tester, 100);
+        expect(manager.transport, ['pause']);
+
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpWidget(const SizedBox());
+      });
+
       testWidgets('right to left, the seek bar and the buttons stay left to '
           'right', (tester) async {
         double focusedLeft() => FocusManager.instance.primaryFocus!.rect.left;

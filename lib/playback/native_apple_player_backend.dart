@@ -750,6 +750,7 @@ class NativeApplePlayerBackend
     bool canBrowseEpisodes = false,
     bool canBrowseQueue = false,
     bool? transportDocked,
+    bool? transportHidden,
     bool canCast = false,
     bool canMinimize = false,
     double controlsDimming = 0,
@@ -801,6 +802,8 @@ class NativeApplePlayerBackend
       'canBrowseQueue': canBrowseQueue,
       // The television always docks the transport.
       'transportDocked': ?transportDocked,
+      // Only the television can leave the transport to the remote.
+      'transportHidden': ?transportHidden,
       'canCast': canCast,
       'canMinimize': canMinimize,
       'controlsDimming': controlsDimming,

@@ -1454,6 +1454,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       canBrowseEpisodes: _canBrowseEpisodes(item),
       canBrowseQueue: _canBrowseQueue(),
       transportDocked: _transportDocked(),
+      transportHidden: _transportHidden(),
       canCast: !PlatformDetection.isAppleTV && item is AggregatedItem,
       canMinimize: VideoMiniPlayerController.isSupported && !_isCinemaPreroll,
       controlsDimming: _controlsDimming(manager),
@@ -1497,6 +1498,14 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool? _transportDocked() {
     try {
       return nativeTransportDocked(GetIt.instance<UserPreferences>());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool? _transportHidden() {
+    try {
+      return nativeTransportHidden(GetIt.instance<UserPreferences>());
     } catch (_) {
       return null;
     }
