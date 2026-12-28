@@ -193,7 +193,7 @@ void main() {
     final sorted = [...vm.seriesEpisodes]..sort(vm.compareInSeasons);
     expect(
       sorted.map((e) => e.id),
-      ['loose-special', 'special', 'numbered', 'stray', 'stray-2'],
+      ['special', 'loose-special', 'numbered', 'stray', 'stray-2'],
     );
   });
 
@@ -366,7 +366,7 @@ void main() {
 
       await tester.tap(find.text('Specials'));
       await tester.pumpAndSettle();
-      expect(railIds(tester), ['loose-special', 'special']);
+      expect(railIds(tester), ['special', 'loose-special']);
 
       await tester.tap(find.text('Season Unknown'));
       await tester.pumpAndSettle();
@@ -381,7 +381,7 @@ void main() {
       when(() => vm.seriesEpisodes).thenReturn(const []);
       when(() => vm.episodes).thenReturn([special, looseSpecial]);
       await pumpAt(tester, minimalist());
-      expect(railIds(tester), ['loose-special', 'special']);
+      expect(railIds(tester), ['special', 'loose-special']);
       expect(find.text('Specials'), findsNothing);
     });
 
@@ -391,7 +391,7 @@ void main() {
       await pumpAt(tester, nouveau());
       expect(
         railIds(tester),
-        ['loose-special', 'special', 'numbered', 'stray', 'stray-2'],
+        ['special', 'loose-special', 'numbered', 'stray', 'stray-2'],
       );
       expect(find.text('Season Unknown'), findsOneWidget);
     });

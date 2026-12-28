@@ -35,16 +35,17 @@ extension EpisodeSeasons on ItemDetailViewModel {
   List<int> seasonsOf(Iterable<AggregatedItem> episodes) =>
       episodes.map(seasonOf).toSet().toList()..sort();
 
-  /// By season as [seasonOf] has it, then as
-  /// [ItemDetailViewModel.compareEpisodes].
+  /// By season as [seasonOf] has it, then as [compareInSeason].
   int compareInSeasons(AggregatedItem a, AggregatedItem b) {
     final season = seasonOf(a).compareTo(seasonOf(b));
     return season != 0 ? season : compareInSeason(a, b);
   }
 
-  /// Two episodes of the same season, by number, then name.
+  /// Two episodes of the same season, by number, then name. Those with no
+  /// number come last, where the server puts them and playback gets to them.
   int compareInSeason(AggregatedItem a, AggregatedItem b) {
-    final number = (a.indexNumber ?? 0).compareTo(b.indexNumber ?? 0);
+    const last = ItemDetailViewModel.unknownSeason;
+    final number = (a.indexNumber ?? last).compareTo(b.indexNumber ?? last);
     return number != 0
         ? number
         : a.name.toLowerCase().compareTo(b.name.toLowerCase());
