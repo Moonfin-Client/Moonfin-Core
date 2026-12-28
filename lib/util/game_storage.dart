@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -18,6 +19,72 @@ class GameStorage {
   /// Written next to a cached ROM so the storage screen can name the game
   /// without asking the server, which matters when the TV is offline.
   static const _metaFile = '.game';
+
+  /// Starts the name of a download still in progress. Short and fixed, so a
+  /// long game name never pushes it past the file-name limit, and hidden, so
+  /// it can't be mistaken for a ROM or BIOS file.
+  static const _partialPrefix = '.moonfin-download-';
+
+  /// Partial downloads this run of the app is still writing.
+  static final _activeDownloads = <String>{};
+
+  static final _random = Random.secure();
+
+  /// Downloads [target] into a partial file of its own in the same folder and
+  /// moves it into place only once [download] completes. A download that is
+  /// cut short, by a dropped connection or the app being closed, leaves
+  /// [target] missing, so the next start fetches it again instead of loading
+  /// part of a game. Because every call writes its own file, a second start
+  /// while an earlier download is still running can never move the other's
+  /// unfinished bytes into place.
+  static Future<void> downloadInto(
+    File target,
+    Future<void> Function(String path) download,
+  ) async {
+    final folder = target.parent;
+    await _clearLeftoverDownloads(folder);
+    final name = '$_partialPrefix${_randomToken()}';
+    final partial = File(p.join(folder.path, name));
+    _activeDownloads.add(name);
+    try {
+      await download(partial.path);
+      await partial.rename(target.path);
+    } finally {
+      _activeDownloads.remove(name);
+      try {
+        if (await partial.exists()) await partial.delete();
+      } on FileSystemException {
+        // The next download into this folder clears it.
+      }
+    }
+  }
+
+  static bool _isPartial(String path) =>
+      p.basename(path).startsWith(_partialPrefix);
+
+  static String _randomToken() => List.generate(
+    8,
+    (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
+
+  /// Deletes partial downloads in [folder] that no running download owns,
+  /// left behind when an earlier run of the app was closed mid-download.
+  static Future<void> _clearLeftoverDownloads(Directory folder) async {
+    if (!await folder.exists()) return;
+    try {
+      await for (final entry in folder.list(followLinks: false)) {
+        if (entry is! File || !_isPartial(entry.path)) continue;
+        if (_activeDownloads.contains(p.basename(entry.path))) continue;
+        try {
+          await entry.delete();
+        } on FileSystemException {
+          // Tried again on the next download into this folder.
+        }
+      }
+    } on FileSystemException {
+      // Leftovers only cost space; never block a download over them.
+    }
+  }
 
   static Future<Directory> _dir(Directory parent, String name) async {
     final dir = Directory('${parent.path}/$name');
@@ -84,7 +151,8 @@ class GameStorage {
     }
   }
 
-  /// Every cached game, largest first.
+  /// Every cached game, largest first. Partial downloads don't count, and a
+  /// folder holding nothing else isn't a downloaded game.
   static Future<List<CachedGame>> list() async {
     final root = await romsRoot();
     final games = <CachedGame>[];
@@ -92,11 +160,14 @@ class GameStorage {
       if (library is! Directory) continue;
       await for (final game in library.list()) {
         if (game is! Directory) continue;
+        await _clearLeftoverDownloads(game);
+        final bytes = await _sizeOf(game);
+        if (bytes == null) continue;
         final gameId = p.basename(game.path);
         final meta = await _readMeta(game);
         games.add(CachedGame(
           directory: game,
-          bytes: await _sizeOf(game),
+          bytes: bytes,
           title: meta?.title ?? gameId,
           system: meta?.system,
         ));
@@ -138,16 +209,21 @@ class GameStorage {
     return text.isEmpty ? null : text;
   }
 
-  static Future<int> _sizeOf(Directory dir) async {
+  /// The folder's size, or null when it holds no game files: only the name
+  /// file and downloads still in progress.
+  static Future<int?> _sizeOf(Directory dir) async {
     var total = 0;
+    var hasGameFiles = false;
     try {
       await for (final entry in dir.list(recursive: true, followLinks: false)) {
-        if (entry is File) total += await entry.length();
+        if (entry is! File || _isPartial(entry.path)) continue;
+        total += await entry.length();
+        if (p.basename(entry.path) != _metaFile) hasGameFiles = true;
       }
     } on FileSystemException {
       // Report what was counted before the walk gave up.
     }
-    return total;
+    return hasGameFiles ? total : null;
   }
 }
 

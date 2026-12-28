@@ -150,6 +150,7 @@ class _FakeGamesApi extends GamesApi {
     String destPath, {
     void Function(int received, int total)? onProgress,
   }) async {
+    romDestPaths.add(destPath);
     if (romDownloadsToCut > 0) {
       romDownloadsToCut--;
       // Half the file reaches the disk, then the connection drops.
@@ -164,6 +165,9 @@ class _FakeGamesApi extends GamesApi {
   /// How many ROM downloads still to cut off partway, to stand in for the
   /// app being killed or the network dropping mid-download.
   int romDownloadsToCut = 0;
+
+  /// Where each ROM download was asked to write.
+  final romDestPaths = <String>[];
 
   @override
   Future<void> downloadBios(
@@ -997,7 +1001,13 @@ void main() {
       final names = await tester.runAsync(
         () => romDir!.list().map((e) => p.basename(e.path)).toList(),
       );
-      expect(names, isNot(contains('Crash Bandicoot (USA).chd')));
+      // The download never wrote to the game's own path, and nothing it
+      // wrote is left behind.
+      expect(
+        p.basename(gamesApi.romDestPaths.single),
+        isNot('Crash Bandicoot (USA).chd'),
+      );
+      expect(names!.where((name) => name != '.game'), isEmpty);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await open();

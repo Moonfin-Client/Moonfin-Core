@@ -1096,7 +1096,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       }
       final romFile = File(p.join(cacheDir.path, romFileName));
       if (!await romFile.exists()) {
-        await _downloadInto(
+        await GameStorage.downloadInto(
           romFile,
           (path) => games.downloadRom(
             widget.libraryId,
@@ -1123,7 +1123,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         }
         final biosFile = File(p.join(systemDir.path, biosFileName));
         if (!await biosFile.exists()) {
-          await _downloadInto(
+          await GameStorage.downloadInto(
             biosFile,
             (path) => games.downloadBios(widget.libraryId, bios.id, path),
           );
@@ -1430,19 +1430,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     } finally {
       await input.close();
     }
-  }
-
-  /// Downloads to `<target>.part` and renames it into place once complete. A
-  /// download cut short (the app killed, the device losing power) then never
-  /// leaves a truncated file that every later start would reuse and fail on.
-  static Future<void> _downloadInto(
-    File target,
-    Future<void> Function(String path) download,
-  ) async {
-    final part = File('${target.path}.part');
-    if (await part.exists()) await part.delete();
-    await download(part.path);
-    await part.rename(target.path);
   }
 
   static Future<List<int>> _readSignature(File file) async {

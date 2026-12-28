@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -47,5 +48,114 @@ void main() {
     expect(p.basename(p.dirname(directory.path)), libraryId);
     expect(p.basename(directory.path), hasLength(64));
     expect(directory.path, isNot(contains(gameId)));
+  });
+
+  group('downloadInto', () {
+    final full = List<int>.generate(4096, (i) => i % 251);
+
+    // Streams into [path] through one open handle, the way a real download
+    // does: half the bytes, then waits for [resume], then the rest.
+    Future<void> streamInHalves(String path, Future<void> resume) async {
+      final handle = await File(path).open(mode: FileMode.write);
+      try {
+        await handle.writeFrom(full.sublist(0, full.length ~/ 2));
+        await resume;
+        await handle.writeFrom(full.sublist(full.length ~/ 2));
+      } finally {
+        await handle.close();
+      }
+    }
+
+    Future<List<String>> namesIn(Directory dir) =>
+        dir.list().map((e) => p.basename(e.path)).toList();
+
+    test('a download cut short leaves no file at the target and no '
+        'partial file behind', () async {
+      final dir = await GameStorage.romDir('lib1', 'game1');
+      final target = File(p.join(dir.path, 'game.z64'));
+      String? written;
+
+      await expectLater(
+        GameStorage.downloadInto(target, (path) async {
+          written = path;
+          await File(path).writeAsBytes(full.sublist(0, 100));
+          throw const SocketException('Connection reset by peer');
+        }),
+        throwsA(isA<SocketException>()),
+      );
+
+      expect(written, isNot(target.path));
+      expect(p.dirname(written!), dir.path);
+      expect(await target.exists(), isFalse);
+      expect(await namesIn(dir), isEmpty);
+    });
+
+    test('a second download started while the first is still running '
+        "never publishes the other's unfinished file", () async {
+      final dir = await GameStorage.romDir('lib1', 'game1');
+      final target = File(p.join(dir.path, 'game.z64'));
+      final resumeFirst = Completer<void>();
+      final resumeSecond = Completer<void>();
+      final secondStarted = Completer<void>();
+      final paths = <String>[];
+
+      // The player screen was left mid-download, which doesn't stop the
+      // transfer, and the game was started again.
+      final first = GameStorage.downloadInto(target, (path) {
+        paths.add(path);
+        return streamInHalves(path, resumeFirst.future);
+      });
+      await Future<void>.delayed(Duration.zero);
+      final second = GameStorage.downloadInto(target, (path) {
+        paths.add(path);
+        secondStarted.complete();
+        return streamInHalves(path, resumeSecond.future);
+      });
+      await secondStarted.future;
+
+      resumeFirst.complete();
+      await first;
+      expect(await target.readAsBytes(), full);
+
+      resumeSecond.complete();
+      await second;
+      expect(await target.readAsBytes(), full);
+      expect(paths.toSet(), hasLength(2));
+      expect(await namesIn(dir), ['game.z64']);
+    });
+
+    test('a very long file name still downloads', () async {
+      final dir = await GameStorage.romDir('lib1', 'game1');
+      final name = '${'x' * 250}.z64';
+      final target = File(p.join(dir.path, name));
+
+      await GameStorage.downloadInto(
+        target,
+        (path) => File(path).writeAsBytes(full),
+      );
+
+      expect(await target.readAsBytes(), full);
+    });
+
+    test('a partial download left by an earlier run is cleared and never '
+        'listed as a game', () async {
+      final dir = await GameStorage.romDir('lib1', 'game1');
+      await GameStorage.writeMeta(dir, 'Resident Evil 2', 'N64');
+      final leftover = File(
+        p.join(dir.path, '.moonfin-download-0123456789abcdef'),
+      );
+      await leftover.writeAsBytes(full.sublist(0, 100));
+
+      expect(await GameStorage.list(), isEmpty);
+      expect(await leftover.exists(), isFalse);
+
+      await GameStorage.downloadInto(
+        File(p.join(dir.path, 'game.z64')),
+        (path) => File(path).writeAsBytes(full),
+      );
+      final games = await GameStorage.list();
+      expect(games.single.title, 'Resident Evil 2');
+      expect(games.single.bytes, greaterThanOrEqualTo(full.length));
+    });
   });
 }
