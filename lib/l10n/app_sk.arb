@@ -761,7 +761,7 @@
     "@readStatus": {
         "description": "Filter label for read/watched items in book libraries"
     },
-    "watched": "Pozreté",
+    "watched": "Označ ako Pozreté",
     "@watched": {
         "description": "Filter label for watched items"
     },
@@ -769,7 +769,7 @@
     "@unread": {
         "description": "Status label for an unread book"
     },
-    "unwatched": "Nepozreté",
+    "unwatched": "Označ ako Nepozreté",
     "@unwatched": {
         "description": "Filter label for unwatched items"
     },
@@ -1054,7 +1054,7 @@
     "@startOver": {
         "description": "Action button label to restart reading a book"
     },
-    "restart": "Od začiatku",
+    "restart": "Prehrať od začiatku",
     "@restart": {
         "description": "Action button label to restart playing media"
     },
