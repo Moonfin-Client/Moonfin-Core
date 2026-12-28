@@ -3369,6 +3369,9 @@ class RowDataSource {
 
       final candidatesMap = <String, Map<String, dynamic>>{};
       final futures = <Future<void>>[];
+      final fallbackCacheKey =
+          '$serverId:$scope:fallback:${types.join(",")}:${genres.join(",")}';
+      const genreSearchLimit = 40;
 
       // Fetch candidates matching genres in parallel
       if (genres.isNotEmpty) {
@@ -3390,7 +3393,7 @@ class RowDataSource {
                 includeItemTypes: types,
                 genres: genres,
                 recursive: true,
-                limit: 40,
+                limit: genreSearchLimit,
                 fields: 'Genres,Tags,People,UserData,OfficialRating,ProductionYear,CommunityRating,Studios',
                 enableTotalRecordCount: false,
               ),
@@ -3399,6 +3402,18 @@ class RowDataSource {
               for (final response in responses) ..._rawItems(response),
             ];
             _cacheRecommendations(cacheKey, items);
+            // The filler searches these same genres, so when every library
+            // answered with less than the limit, this pool already holds all
+            // it could find and its answer is kept as this pool.
+            final everyLibraryAnswered =
+                responses.length == (parentIds?.length ?? 1);
+            if (everyLibraryAnswered &&
+                responses.every(
+                  (response) =>
+                      _rawItems(response).length < genreSearchLimit,
+                )) {
+              _cacheRecommendations(fallbackCacheKey, items);
+            }
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3534,8 +3549,6 @@ class RowDataSource {
       // build that can't change the result.
       if (scoredCandidates.length < limit.clamp(0, _fillerCandidateCeiling)) {
         try {
-          final fallbackCacheKey =
-              '$serverId:$scope:fallback:${types.join(",")}:${genres.join(",")}';
           final List<Map<String, dynamic>> items;
           if (_recommendationCache.containsKey(fallbackCacheKey)) {
             items = _recommendationCache[fallbackCacheKey]!;

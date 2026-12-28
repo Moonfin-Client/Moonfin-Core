@@ -79,6 +79,32 @@ void main() {
   });
 
   test('a thin pool still gets topped up', () async {
+    // The genre search came back full, so there may be more to find, but
+    // every candidate it found is watched and filtered out.
+    api.pool = [
+      for (final item in _pool(40))
+        {
+          ...item,
+          'UserData': {'Played': true},
+        },
+    ];
+
+    await dataSource.getRecommendations(
+      serverId: 'srv',
+      baseItem: _seed,
+      isLocal: true,
+      limit: 20,
+      includeWatched: false,
+    );
+
+    expect(api.fetchedFiller, isTrue);
+  });
+
+  // The filler searches the same genres again, so after a genre search that
+  // came back short it can only find films already in the pool, and the item
+  // page's similar row waited one more round trip for it.
+  test('a genre search that found every match is not searched again',
+      () async {
     api.pool = _pool(5);
 
     await dataSource.getRecommendations(
@@ -89,6 +115,6 @@ void main() {
       includeWatched: true,
     );
 
-    expect(api.fetchedFiller, isTrue);
+    expect(api.fetchedFiller, isFalse);
   });
 }
