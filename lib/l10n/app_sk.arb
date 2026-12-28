@@ -1070,7 +1070,7 @@
     "@audio": {
         "description": "Action button label for audio track selection"
     },
-    "subtitles": "titulky",
+    "subtitles": "Titulky",
     "@subtitles": {
         "description": "Action button label for subtitle selection"
     },
@@ -6261,7 +6261,7 @@
         }
     },
     "audioLabel": "Zvuk",
-    "subtitlesLabel": "titulky",
+    "subtitlesLabel": "Titulky",
     "pinConfirmTitle": "Potvrďte PIN",
     "pinSetTitle": "Nastavte PIN",
     "pinEnterTitle": "Zadajte PIN",
