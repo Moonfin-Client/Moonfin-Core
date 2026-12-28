@@ -1638,16 +1638,22 @@ class _DetailContentState extends State<_DetailContent> {
         const SizedBox(height: 32),
         _SectionHeader(title: l10n.episodes),
         const SizedBox(height: 12),
-        ...viewModel.episodes.map(
-          (ep) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: DetailEpisodeCard(
-              episode: ep,
-              imageApi: viewModel.imageApi,
-              onChanged: () => viewModel.load(),
-              isActive: viewModel.nextUp?.id == ep.id,
-              contextSeasonId: item.id,
-            ),
+        FocusPager(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final ep in viewModel.episodes)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: DetailEpisodeCard(
+                    episode: ep,
+                    imageApi: viewModel.imageApi,
+                    onChanged: () => viewModel.load(),
+                    isActive: viewModel.nextUp?.id == ep.id,
+                    contextSeasonId: item.id,
+                  ),
+                ),
+            ],
           ),
         ),
       ],

@@ -345,32 +345,40 @@ class _EpisodesRow extends StatelessWidget {
           labelLine +
           6 +
           (described ? 2 * labelLine + 6 : 0),
-      child: ListView.separated(
-        controller: scrollController,
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        padding: const EdgeInsets.only(top: _kDetailRowTopInset),
-        itemCount: episodes.length,
-        separatorBuilder: (_, _) =>
-            SizedBox(width: gap(isMobile: isMobile)),
-        itemBuilder: (context, index) {
-          final ep = episodes[index];
-          final isCurrent = ep.id == currentEpisodeId;
-          return _EpisodeListCard(
-            episode: ep,
-            isCurrent: isCurrent,
-            imageApi: imageApi,
-            isMobile: isMobile,
-            focusNode: index == focusIndex.clamp(0, episodes.length - 1)
-                ? firstItemFocusNode
-                : null,
-            onKeyEvent: onItemKeyEvent == null
-                ? null
-                : (event) => onItemKeyEvent!(index, event),
-            onChanged: onChanged,
-            contextSeasonId: contextSeasonId,
-          );
-        },
+      child: FocusPager(
+        axis: Axis.horizontal,
+        child: ListView.separated(
+          // Paging moves to a card that's already built, and never further than
+          // half a screen past the last one showing.
+          scrollCacheExtent: ScrollCacheExtent.pixels(
+            MediaQuery.sizeOf(context).width / 2,
+          ),
+          controller: scrollController,
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.only(top: _kDetailRowTopInset),
+          itemCount: episodes.length,
+          separatorBuilder: (_, _) =>
+              SizedBox(width: gap(isMobile: isMobile)),
+          itemBuilder: (context, index) {
+            final ep = episodes[index];
+            final isCurrent = ep.id == currentEpisodeId;
+            return _EpisodeListCard(
+              episode: ep,
+              isCurrent: isCurrent,
+              imageApi: imageApi,
+              isMobile: isMobile,
+              focusNode: index == focusIndex.clamp(0, episodes.length - 1)
+                  ? firstItemFocusNode
+                  : null,
+              onKeyEvent: onItemKeyEvent == null
+                  ? null
+                  : (event) => onItemKeyEvent!(index, event),
+              onChanged: onChanged,
+              contextSeasonId: contextSeasonId,
+            );
+          },
+        ),
       ),
     );
   }

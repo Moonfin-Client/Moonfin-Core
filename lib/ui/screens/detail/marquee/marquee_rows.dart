@@ -282,6 +282,9 @@ class MarqueeCardRow extends StatefulWidget {
   /// Right after the title, on its line.
   final Widget? titleAfter;
 
+  /// See [LockedFocusRow.pageKeys].
+  final bool pageKeys;
+
   /// The cards' width, when not the layout's own for their shape.
   final double? cardWidth;
 
@@ -302,6 +305,7 @@ class MarqueeCardRow extends StatefulWidget {
     this.trailing,
     this.titleAfter,
     this.cardWidth,
+    this.pageKeys = false,
   }) : super(key: key ?? ValueKey(hubKey));
 
   @override
@@ -352,6 +356,10 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
         key == LogicalKeyboardKey.arrowLeft) {
       final step = key == LogicalKeyboardKey.arrowRight ? 1 : -1;
       _rowKey.currentState?.requestFocusAt((_clicked + step).clamp(0, last));
+      return KeyEventResult.handled;
+    }
+    if (widget.pageKeys && key.pageDirection != 0) {
+      _rowKey.currentState?.page(key.pageDirection, from: _clicked);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowUp ||
@@ -444,6 +452,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
               items: cards,
               controller: _scroll,
               hubKey: hubKey,
+              pageKeys: widget.pageKeys,
               focusNode: node,
               height: cardHeight + 2 * detailRowRingRoom,
               itemExtent: width,

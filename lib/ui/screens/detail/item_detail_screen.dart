@@ -16,6 +16,7 @@ import 'detail_admin_actions.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -142,6 +143,7 @@ import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/shared_recording_warning.dart';
 import '../../../data/services/recording_owners_service.dart';
 import '../../widgets/focus/dpad_list_tile.dart';
+import '../../widgets/focus/focus_pager.dart';
 import '../../widgets/focus/focusable_button.dart';
 import '../../widgets/focus/menu_action_row.dart';
 import '../../widgets/focus/request_initial_focus.dart';

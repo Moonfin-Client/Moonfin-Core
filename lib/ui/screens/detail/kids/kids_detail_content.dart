@@ -819,6 +819,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
         items: episodes,
         itemKey: (episode, _) => episode.id,
         hubKey: _hubKey(season),
+        pageKeys: true,
         itemExtent: 238 * k,
         itemSpacing: 20 * k,
         height: 190 * k,

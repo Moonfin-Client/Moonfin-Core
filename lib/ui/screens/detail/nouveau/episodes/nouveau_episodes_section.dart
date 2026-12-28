@@ -1086,6 +1086,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
               items: episodes,
               itemKey: (item, _) => '${item.serverId}|${item.id}',
               hubKey: _episodeHubKey,
+              pageKeys: true,
               controller: scrollController,
               height: layout.railHeight,
               itemExtent: layout.itemExtent,

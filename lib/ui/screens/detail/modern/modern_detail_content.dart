@@ -50,6 +50,7 @@ import '../../../widgets/rating_display.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/focus/context_action.dart';
 import '../../../widgets/focus/context_menu_sheet.dart';
+import '../../../widgets/focus/focus_pager.dart';
 import '../../../widgets/focus/focusable_wrapper.dart';
 import '../../../widgets/focus/focusable_toolbar_button.dart';
 import '../../../widgets/navigation_layout.dart';
@@ -1489,37 +1490,39 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           widget.onToggleNavbar?.call(true);
         }
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < _vm.episodes.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: DetailEpisodeCard(
-                episode: _vm.episodes[i],
-                imageApi: _vm.imageApi,
-                onChanged: () => _vm.load(),
-                isActive: _vm.episodes[i].id == activeId,
-                isOnScreen: _vm.episodes[i].id == item.id,
-                contextSeasonId: _vm.effectiveSeasonId,
-                replacePage: item.type == 'Episode',
-                focusNode: i == 0
-                    ? _episodesFirstFocusNode
-                    : _vm.episodes[i].id == item.id
-                        ? _episodesCurrentFocusNode
-                        : null,
-                onKeyEvent: i == 0
-                    ? (node, event) {
-                        if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.arrowUp) {
-                          _focusSelectedTab();
-                          return KeyEventResult.handled;
+      child: FocusPager(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < _vm.episodes.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: DetailEpisodeCard(
+                  episode: _vm.episodes[i],
+                  imageApi: _vm.imageApi,
+                  onChanged: () => _vm.load(),
+                  isActive: _vm.episodes[i].id == activeId,
+                  isOnScreen: _vm.episodes[i].id == item.id,
+                  contextSeasonId: _vm.effectiveSeasonId,
+                  replacePage: item.type == 'Episode',
+                  focusNode: i == 0
+                      ? _episodesFirstFocusNode
+                      : _vm.episodes[i].id == item.id
+                          ? _episodesCurrentFocusNode
+                          : null,
+                  onKeyEvent: i == 0
+                      ? (node, event) {
+                          if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                            _focusSelectedTab();
+                            return KeyEventResult.handled;
+                          }
+                          return KeyEventResult.ignored;
                         }
-                        return KeyEventResult.ignored;
-                      }
-                    : null,
+                      : null,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1599,83 +1602,86 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final isExpanded = _expandedSeasons.contains(season);
       final isFirst = children.isEmpty;
 
-      children.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: FocusableWrapper(
-            onNavigateUp: isFirst ? _focusSelectedTab : null,
-            focusNode: isFirst ? _episodesFirstFocusNode : null,
-            onSelect: () {
-              setState(() {
-                if (_expandedSeasons.contains(season)) {
-                  _expandedSeasons.remove(season);
-                } else {
-                  _expandedSeasons.add(season);
-                }
-              });
-            },
-            borderRadius: 8,
-            suppressFocusGlow: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  Icon(
-                    isExpanded ? Icons.expand_more : Icons.chevron_right,
-                    color: Colors.white70,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.seasonNumber(season),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    '(${eps.length})',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white38,
-                        ),
-                  ),
-                ],
-              ),
+      final heading = Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: FocusableWrapper(
+          onNavigateUp: isFirst ? _focusSelectedTab : null,
+          focusNode: isFirst ? _episodesFirstFocusNode : null,
+          onSelect: () {
+            setState(() {
+              if (_expandedSeasons.contains(season)) {
+                _expandedSeasons.remove(season);
+              } else {
+                _expandedSeasons.add(season);
+              }
+            });
+          },
+          borderRadius: 8,
+          suppressFocusGlow: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Icon(
+                  isExpanded ? Icons.expand_more : Icons.chevron_right,
+                  color: Colors.white70,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.seasonNumber(season),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '(${eps.length})',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white38,
+                      ),
+                ),
+              ],
             ),
           ),
         ),
       );
 
-      if (isExpanded) {
-        children.add(
-          Padding(
-            padding: const EdgeInsets.only(left: 12, bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: eps.map((episode) {
-                final isNextUp = episode.id == _vm.nextUp?.id;
-                // A list holding an episode twice gets one key.
-                final keyed = isNextUp && !nextUpKeyed;
-                if (keyed) {
-                  nextUpKeyed = true;
-                  _scrollToNextUpEpisode();
-                }
-                return Padding(
-                  key: keyed ? _nextUpEpisodeKey : null,
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: DetailEpisodeCard(
-                    episode: episode,
-                    imageApi: _vm.imageApi,
-                    onChanged: () => _vm.load(),
-                    isActive: isNextUp,
+      // The heading stays in the same place in the tree, or opening the season
+      // would drop its focus.
+      children.add(
+        FocusPager(
+          heading: heading,
+          child: !isExpanded
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(left: 12, bottom: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: eps.map((episode) {
+                      final isNextUp = episode.id == _vm.nextUp?.id;
+                      // A list holding an episode twice gets one key.
+                      final keyed = isNextUp && !nextUpKeyed;
+                      if (keyed) {
+                        nextUpKeyed = true;
+                        _scrollToNextUpEpisode();
+                      }
+                      return Padding(
+                        key: keyed ? _nextUpEpisodeKey : null,
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: DetailEpisodeCard(
+                          episode: episode,
+                          imageApi: _vm.imageApi,
+                          onChanged: () => _vm.load(),
+                          isActive: isNextUp,
+                        ),
+                      );
+                    }).toList(),
                   ),
-                );
-              }).toList(),
-            ),
-          ),
-        );
-      }
+                ),
+        ),
+      );
     }
     // Next up isn't in an open season: the page isn't moved later on, when
     // the viewer opens it or next up changes.

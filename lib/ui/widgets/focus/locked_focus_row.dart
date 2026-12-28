@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -65,6 +66,10 @@ class LockedFocusRow<T> extends StatefulWidget {
   final bool autofocus;
   final Clip clipBehavior;
 
+  /// Whether fast forward and rewind (or Page Up and Down) move a screenful of
+  /// cards.
+  final bool pageKeys;
+
   /// When set, the row scrolls by following this glide rather than animating
   /// to each card, and the caller sizes its cards from it.
   final RowGlide? glide;
@@ -94,6 +99,7 @@ class LockedFocusRow<T> extends StatefulWidget {
     this.itemKey,
     this.glide,
     this.itemExtentOf,
+    this.pageKeys = false,
   });
 
   @override
@@ -241,6 +247,17 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     _scrollToIndex(clamped);
   }
 
+  /// Moves focus a screenful of cards on or back, counting from [from] when
+  /// the row's own card isn't the current one. Takes focus back from a control
+  /// inside a card, which would otherwise stay on the card left behind.
+  void page(int direction, {int? from}) {
+    if (widget.items.isEmpty) return;
+    final to = (from ?? _focusedIndex) + direction * _cardsPerScreen();
+    _setFocusedIndex(to.clamp(0, widget.items.length - 1));
+    _focusNode.requestFocus();
+    _scrollToIndex(_focusedIndex);
+  }
+
   /// Takes up and shows the card the row's memory holds without taking focus,
   /// since focus only scrolls the row once it arrives. A row with focus keeps
   /// its own place.
@@ -334,6 +351,14 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
       return reveal.offset - leading - _offsetOf(i);
     }
     return 0;
+  }
+
+  /// How many whole cards show at once, by [LockedFocusRow.itemExtent].
+  int _cardsPerScreen() {
+    final stride = widget.itemExtent + widget.itemSpacing;
+    if (!_scrollController.hasClients || stride <= 0) return 1;
+    final shown = _scrollController.position.viewportDimension;
+    return math.max(1, (shown + widget.itemSpacing) ~/ stride);
   }
 
   double _offsetOf(int index) {
@@ -443,6 +468,10 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     }
     if (!event.isActionable) return KeyEventResult.ignored;
     final key = event.logicalKey;
+    if (widget.pageKeys && key.pageDirection != 0) {
+      page(key.pageDirection);
+      return KeyEventResult.handled;
+    }
     if (key.isLeftKey || key.isRightKey) {
       final isRtl = Directionality.of(context) == TextDirection.rtl;
       final movesToNextIndex = key.isRightKey != isRtl;
