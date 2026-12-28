@@ -63,10 +63,15 @@ class LiveTvPlayerScreen extends StatefulWidget {
   final List<GuideChannel> channels;
   final int startIndex;
 
+  /// Stands in for multiview's own controller in tests.
+  @visibleForTesting
+  final LiveTvMultiviewController Function()? createMultiview;
+
   const LiveTvPlayerScreen({
     super.key,
     required this.channels,
     required this.startIndex,
+    this.createMultiview,
   });
 
   @override
@@ -108,6 +113,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   bool _infoVisible = true;
   Timer? _hideTimer;
   bool _isStopping = false;
+
+  /// Stop was pressed while the channel was being handed to multiview.
+  bool _exitAsked = false;
   bool _isSwitching = false;
   bool _isGuidePickerOpen = false;
   final _guideBackController = LiveTvGuideBackController();
@@ -1048,7 +1056,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   Future<void> _switchChannel(int newIndex) async {
-    if (_isSwitching) return;
+    if (_isSwitching || _isStopping) return;
     _isSwitching = true;
     try {
       setState(() {
@@ -1872,7 +1880,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   Future<void> _exitPlayback() async {
-    if (_isStopping) return;
+    if (_isStopping) {
+      _exitAsked = true;
+      return;
+    }
     _isStopping = true;
     await _manager.stop(userInitiated: false);
     await _releasePlayerDisplayMode();
@@ -1922,6 +1933,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Future<void> _openMultiview() async {
     if (_isStopping || _isSwitching) return;
     _isStopping = true;
+    _exitAsked = false;
     _hideTimer?.cancel();
     _channelIsUp = false;
     _clearChannelFailedCard();
@@ -1933,6 +1945,16 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       await _manager.lastStopReport.timeout(const Duration(seconds: 5));
     } catch (_) {}
     if (!mounted) return;
+    if (_exitAsked) {
+      await _releasePlayerDisplayMode();
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    // Multiview has a layout for portrait too.
+    if (PlatformDetection.isMobile) {
+      unawaited(SystemChrome.setPreferredOrientations([]));
+    }
+    final multiview = widget.createMultiview?.call();
     final chosen = await Navigator.of(context).push<GuideChannel>(
       PageRouteBuilder(
         transitionDuration: Duration.zero,
@@ -1941,6 +1963,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
           client: _client,
           channels: _syncedChannels,
           initialChannel: _currentChannel,
+          controller: multiview,
         ),
       ),
     );
@@ -2659,9 +2682,14 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     final l10n = AppLocalizations.of(context);
     final hasAudioChoices = _streamsOfType('Audio').length > 1;
     final hasSubtitles = _hasSubtitleChoices;
+    // A phone held upright has no room for every button.
+    final scrolls = PlatformDetection.isMobile && !PlatformDetection.useDesktopUi;
+    Widget fit(Widget row) => scrolls
+        ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row)
+        : row;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.spaceSm),
-      child: Row(
+      child: fit(Row(
         children: [
           if (_canRewind) ...[
             _buildOverlayControlButton(
@@ -2870,7 +2898,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                 ],
               ),
             )
-          else
+          else if (!scrolls)
             const Spacer(),
           if (PlatformDetection.useDesktopUi) ...[
             const SizedBox(width: AppSpacing.spaceSm),
@@ -2885,7 +2913,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 
