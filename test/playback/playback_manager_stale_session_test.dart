@@ -2101,6 +2101,111 @@ void main() {
     }
   });
 
+  test('an ambiguous transcode URL uses the failing track MIME to veto HEVC',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'hevc,h264'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'h264', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'h264-source-ambiguous-output', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'ambiguous-hevc-delivered',
+        'videoMimeType': 'video/hevc',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect((retryTranscoding.single as Map)['VideoCodec'], 'h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('an ambiguous transcode URL uses the failing track MIME to stop H.264',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'hevc,h264'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'hevc-source-ambiguous-output', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'ambiguous-h264-delivered',
+        'videoMimeType': 'video/avc',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('an ambiguous transcode URL without a track MIME does not guess',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'hevc,h264'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'ambiguous-no-mime', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'ambiguous-no-mime-failure',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+
+      // The source codec was not silently substituted, so the next playback
+      // still offers the original profile instead of vetoing a guess.
+      await manager.startQueuedPlayback();
+      expect(resolver.calls, 2);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect((retryTranscoding.single as Map)['VideoCodec'], 'hevc,h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
   test('unsupported video on an existing transcode records the veto', () async {
     final backend = _TestBackend()
       ..profileBuilder = _videoProfileWithHevcFirst;

@@ -1540,6 +1540,9 @@ class Media3VideoView(
                     )
                     val message = error.localizedMessage ?: ""
                     val cause = describeCauseChain(error)
+                    val videoMimeType = (error as? ExoPlaybackException)
+                        ?.rendererFormat
+                        ?.sampleMimeType
                     Media3Bridge.emitEvent(
                         VideoDecoderStartupFailure.terminalEvent(
                             decoderFailureEventId = eventId,
@@ -1547,6 +1550,7 @@ class Media3VideoView(
                             errorCodeName = error.errorCodeName,
                             message = message,
                             cause = cause,
+                            videoMimeType = videoMimeType,
                         ),
                     )
                     // Keep the paired generic event for the shared handler's

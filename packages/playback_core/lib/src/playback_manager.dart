@@ -2324,9 +2324,12 @@ class PlaybackManager implements AudioOwnable {
   /// resolving afresh, and the rebuilt profile strips the vetoed codecs there
   /// too (see [stripVetoedVideoCodecs]). H.264 stays, since it's what the
   /// server transcodes to.
-  bool _vetoFailedVideoCodec(StreamResolutionResult resolution) {
+  bool _vetoFailedVideoCodec(
+    StreamResolutionResult resolution, {
+    String? videoMimeType,
+  }) {
     if (resolution.isLocalMedia || _isOfflinePlayback) return false;
-    final codec = _failedVideoCodec(resolution);
+    final codec = _failedVideoCodec(resolution, videoMimeType: videoMimeType);
     if (codec == null || codec == 'h264') return false;
     // The profile names HEVC under both of its labels.
     const hevc = {'hevc', 'h265'};
@@ -2336,21 +2339,43 @@ class PlaybackManager implements AudioOwnable {
     return _vetoedVideoCodecs.length > before;
   }
 
-  /// The codec whose decoder failed. A transcode's delivered codec can differ
-  /// from the source (a HEVC file encoded to H.264, or the reverse), so prefer
-  /// the target named in the stream URL and fall back to the source metadata
-  /// only when the URL does not state a concrete codec.
-  static String? _failedVideoCodec(StreamResolutionResult resolution) {
+  /// The codec whose decoder failed.
+  ///
+  /// A transcode's delivered codec can differ from the source (a HEVC file
+  /// encoded to H.264, or the reverse). The player's actual track MIME is the
+  /// most direct evidence. Otherwise use the target named in the stream URL
+  /// when it is a single concrete codec; a URL list is only what the profile
+  /// offered, so it cannot tell which codec the server chose. Fall back to the
+  /// source metadata only when the URL is missing or explicitly copying it.
+  static String? _failedVideoCodec(
+    StreamResolutionResult resolution, {
+    String? videoMimeType,
+  }) {
+    final reported = _codecFromVideoMimeType(videoMimeType);
+    if (reported != null) return reported;
     if (resolution.playMethod == StreamPlayMethod.transcode) {
       final delivered = resolution.deliveredFormat?.videoCodec?.toLowerCase();
-      if (delivered != null &&
-          delivered.isNotEmpty &&
-          delivered != 'copy' &&
-          !delivered.contains(',')) {
-        return delivered;
+      if (delivered != null && delivered.isNotEmpty) {
+        if (delivered.contains(',')) return null;
+        if (delivered != 'copy') return delivered;
       }
     }
     return _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
+  }
+
+  /// Maps Media3's sample MIME to the codec names used in device profiles.
+  static String? _codecFromVideoMimeType(String? mimeType) {
+    final mime = mimeType?.trim().toLowerCase().split(';').first;
+    return switch (mime) {
+      'video/avc' || 'video/h264' => 'h264',
+      'video/hevc' || 'video/h265' => 'hevc',
+      'video/av01' || 'video/av1' => 'av1',
+      'video/x-vnd.on2.vp9' || 'video/vp9' => 'vp9',
+      'video/x-vnd.on2.vp8' || 'video/vp8' => 'vp8',
+      'video/mp4v-es' || 'video/mpeg4' => 'mpeg4',
+      'video/mpeg2' => 'mpeg2video',
+      _ => null,
+    };
   }
 
   /// The resolver as a [StreamCredentialRefresher] for [current]'s stream,
@@ -3021,7 +3046,10 @@ class PlaybackManager implements AudioOwnable {
       // transcode still stops at once.
       var vetoChanged = false;
       if (canRecover) {
-        vetoChanged = _vetoFailedVideoCodec(resolutionNow);
+        vetoChanged = _vetoFailedVideoCodec(
+          resolutionNow,
+          videoMimeType: event['videoMimeType']?.toString(),
+        );
       }
       final isDirectRoute = resolutionNow != null &&
           (resolutionNow.playMethod == StreamPlayMethod.directPlay ||
@@ -3085,7 +3113,10 @@ class PlaybackManager implements AudioOwnable {
       // can be carrying the codec, and a later start of the item must not
       // choose it again.
       if (kind == 'unsupported_video' && resolution != null) {
-        _vetoFailedVideoCodec(resolution);
+        _vetoFailedVideoCodec(
+          resolution,
+          videoMimeType: event['videoMimeType']?.toString(),
+        );
       }
       if (!canReResolve()) {
         if (kind == 'unsupported_video' && !_streamRecoveryInFlight) {

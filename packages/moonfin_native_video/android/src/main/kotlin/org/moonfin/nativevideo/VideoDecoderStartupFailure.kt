@@ -62,6 +62,7 @@ internal class VideoDecoderStartupFailure {
             errorCodeName: String,
             message: String,
             cause: String,
+            videoMimeType: String?,
         ): Map<String, Any?> = mapOf(
             "event" to "playerError",
             "decoderFailureEventId" to decoderFailureEventId,
@@ -71,6 +72,7 @@ internal class VideoDecoderStartupFailure {
             "errorCodeName" to errorCodeName,
             "message" to message,
             "cause" to cause,
+            "videoMimeType" to videoMimeType,
         )
 
         fun pairedGenericErrorEvent(

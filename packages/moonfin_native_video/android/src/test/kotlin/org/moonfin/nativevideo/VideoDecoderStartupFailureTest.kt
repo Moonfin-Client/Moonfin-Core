@@ -151,6 +151,7 @@ class VideoDecoderStartupFailureTest {
                 "errorCodeName" to "ERROR_CODE_DECODING_FAILED",
                 "message" to "renderer failed",
                 "cause" to "CodecException: init failed",
+                "videoMimeType" to "video/avc",
             ),
             VideoDecoderStartupFailure.terminalEvent(
                 eventId,
@@ -158,6 +159,7 @@ class VideoDecoderStartupFailureTest {
                 "ERROR_CODE_DECODING_FAILED",
                 "renderer failed",
                 "CodecException: init failed",
+                "video/avc",
             ),
         )
         assertEquals(
