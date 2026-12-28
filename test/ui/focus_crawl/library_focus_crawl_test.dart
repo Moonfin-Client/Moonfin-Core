@@ -12,7 +12,12 @@ import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart'
-    show BookLibraryStyle, LibraryStyle, MusicLibraryStyle, NavbarPosition;
+    show
+        BookLibraryStyle,
+        LibraryGroupBy,
+        LibraryStyle,
+        MusicLibraryStyle,
+        NavbarPosition;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/browse/book_library_screen.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
@@ -300,6 +305,23 @@ void main() {
           );
         });
       }
+    }
+
+    // Docked has nothing above the grid but the group chips, so it has to hand
+    // focus to them itself.
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name} grouped by decade', (tester) async {
+        await prefs.set(UserPreferences.libraryStyle, style);
+        await prefs.set(
+          UserPreferences.libraryGroupBy('lib-1'),
+          LibraryGroupBy.decade,
+        );
+        await _crawlAndLeave(
+          tester,
+          ThemeRegistry.builtInIds.first,
+          const LibraryBrowseScreen(libraryId: 'lib-1'),
+        );
+      });
     }
   });
 }

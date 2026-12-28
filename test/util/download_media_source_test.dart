@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/download_quality.dart';
+import 'package:moonfin/data/models/series_track_preference.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/util/download_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -192,6 +193,50 @@ void main() {
       await prefs.set(UserPreferences.defaultAudioLanguage, 'jpn');
 
       expect(transcodeAudioStreamIndex(audioTest, null, prefs), 2);
+    });
+
+    test("follows the server's pick only when left to it", () async {
+      final item = _movie('server', [
+        {
+          'Id': 'server',
+          'DefaultAudioStreamIndex': 2,
+          'MediaStreams': audioTracks(),
+        },
+      ]);
+      expect(transcodeAudioStreamIndex(item, null, prefs), 2);
+      expect(transcodeAudioStreamIndex(item, 1, prefs), 1);
+
+      await prefs.set(UserPreferences.defaultAudioLanguage, 'fre');
+      expect(transcodeAudioStreamIndex(item, null, prefs), 1);
+    });
+
+    test("keeps the series' remembered track over the server's", () async {
+      await prefs.setSeriesAudioPreference(
+        'series-1',
+        const SeriesTrackPreference(language: 'jpn'),
+      );
+      final item = AggregatedItem(
+        id: 'episode',
+        serverId: 's1',
+        rawData: {
+          'Type': 'Episode',
+          'SeriesId': 'series-1',
+          'MediaSources': [
+            {
+              'Id': 'episode',
+              'DefaultAudioStreamIndex': 1,
+              'MediaStreams': [
+                // Subtitles in the remembered language are no audio match.
+                {'Type': 'Subtitle', 'Index': 3, 'Language': 'jpn'},
+                ...audioTracks(),
+              ],
+            },
+          ],
+        },
+      );
+
+      expect(transcodeAudioStreamIndex(item, null, prefs), 2);
+      expect(transcodeAudioStreamIndex(item, 1, prefs), 1);
     });
 
     test('takes the flagged default over the first track', () {

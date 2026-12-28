@@ -79,11 +79,15 @@ Future<void> settleFocus(WidgetTester tester) async {
 /// no remote could, so when [repump] is given, a press that lost focus or
 /// focused something off screen is tried again on a fresh screen, from the
 /// start with arrows only, and dropped when it doesn't happen there.
+///
+/// With [arrowsFollowScreen], a Left that lands wholly to the right of where
+/// it started, or a Right wholly to the left, goes wrong too.
 Future<List<String>> crawlFocus(
   WidgetTester tester, {
   required Finder screen,
   bool Function(FocusNode node)? isTarget,
   Future<void> Function()? repump,
+  bool arrowsFollowScreen = false,
 }) async {
   final problems = <String>[];
   // Each press that went wrong, with what it said at the time.
@@ -199,6 +203,18 @@ Future<List<String>> crawlFocus(
           '${_describeFocusNode(now)} is focused off screen after '
               '${_describeKeys(steps)}',
         ));
+      }
+      if (arrowsFollowScreen && now != here && _mounted(here)) {
+        final wrongWay = key == LogicalKeyboardKey.arrowLeft
+            ? now.rect.left >= here.rect.right - 1
+            : key == LogicalKeyboardKey.arrowRight &&
+                  now.rect.right <= here.rect.left + 1;
+        if (wrongWay) {
+          problems.add(
+            '${_describeKeys(steps)} moves the wrong way, from '
+            '${_describeFocusNode(here)} to ${_describeFocusNode(now)}',
+          );
+        }
       }
       if (!reached.containsKey(now)) {
         reached[now] = steps;

@@ -203,19 +203,24 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
 
   double get _trackWidth => _widths.fold<double>(0, (sum, w) => sum + w);
 
+  bool get _isRtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// The segments are laid out from the reading direction's start, so right
+  /// to left the first one is at the right end of the track.
   double _leftOf(int index) {
-    var left = 0.0;
-    for (var i = 0; i < index && i < _widths.length; i++) {
-      left += _widths[i];
+    var before = 0.0;
+    for (var i = 0; i < index; i++) {
+      before += _widths[i];
     }
-    return left;
+    return _isRtl ? _trackWidth - before - _widths[index] : before;
   }
 
   int _indexAt(double x) {
-    var right = 0.0;
+    final fromStart = _isRtl ? _trackWidth - x : x;
+    var end = 0.0;
     for (var i = 0; i < _widths.length; i++) {
-      right += _widths[i];
-      if (x < right) return i;
+      end += _widths[i];
+      if (fromStart < end) return i;
     }
     return _widths.length - 1;
   }
@@ -244,9 +249,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       target = _indexAt(projected);
       // A flick always moves at least one segment in its direction.
       final last = _widths.length - 1;
-      if (velocity > 0 && target <= current) {
+      final towardsNext = (velocity > 0) != _isRtl;
+      if (towardsNext && target <= current) {
         target = (current + 1).clamp(0, last);
-      } else if (velocity < 0 && target >= current) {
+      } else if (!towardsNext && target >= current) {
         target = (current - 1).clamp(0, last);
       }
     }
@@ -280,7 +286,7 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       return KeyEventResult.handled;
     }
     if (key.isLeftKey || key.isRightKey) {
-      final isRtl = Directionality.of(context) == TextDirection.rtl;
+      final isRtl = _isRtl;
       final movesToNextIndex = key.isRightKey != isRtl;
       if (movesToNextIndex) {
         if (index < widget.labels.length - 1) {

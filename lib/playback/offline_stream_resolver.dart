@@ -16,12 +16,16 @@ class OfflineStreamResult {
   /// [mediaStreams] describe the original server file, not this one.
   final bool isTranscoded;
 
+  /// The track the server would start on, saved with the download.
+  final int? defaultAudioStreamIndex;
+
   const OfflineStreamResult({
     required this.url,
     required this.mediaStreams,
     this.externalSubtitles = const [],
     required this.mediaSourceId,
     this.isTranscoded = false,
+    this.defaultAudioStreamIndex,
   });
 }
 
@@ -96,9 +100,13 @@ class OfflineStreamResolver {
     }
 
     final mediaSources = (metadata['MediaSources'] as List?) ?? const [];
-    final mediaSourceId = mediaSources.isNotEmpty && mediaSources.first is Map
-        ? ((mediaSources.first as Map)['Id']?.toString() ?? itemId)
+    final source = mediaSources.firstOrNull;
+    final mediaSourceId = source is Map
+        ? (source['Id']?.toString() ?? itemId)
         : itemId;
+    final defaultAudio = source is Map
+        ? source['DefaultAudioStreamIndex']
+        : null;
 
     return OfflineStreamResult(
       url: file.path,
@@ -106,6 +114,7 @@ class OfflineStreamResolver {
       externalSubtitles: externalSubs,
       mediaSourceId: mediaSourceId,
       isTranscoded: item.qualityPreset != 'original',
+      defaultAudioStreamIndex: defaultAudio is int ? defaultAudio : null,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_it/get_it.dart';
 
 import '../../auth/repositories/auth_repository.dart';
@@ -21,7 +22,10 @@ final _getIt = GetIt.instance;
 void registerAuthModule() {
   _getIt.registerLazySingleton(() => createCredentialStore());
   _getIt.registerLazySingleton(() => createClientCertificateStore());
-  _getIt.registerLazySingleton(() => AuthenticationStore());
+  // The web has no secure storage, so its tokens stay with the rest.
+  _getIt.registerLazySingleton(
+    () => AuthenticationStore(kIsWeb ? null : _getIt<CredentialStore>()),
+  );
   _getIt.registerLazySingleton(() => AuthenticationPreferences(_getIt()));
   _getIt.registerLazySingleton(() => EmbyConnectService(deviceInfo: _getIt()));
   _getIt.registerLazySingleton(() => PlexTvService(deviceInfo: _getIt()));

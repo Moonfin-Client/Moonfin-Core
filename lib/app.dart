@@ -26,6 +26,7 @@ import 'data/services/remove_watched_service.dart';
 import 'data/services/download_service.dart';
 import 'data/services/seerr_notification_service.dart';
 import 'data/services/plugin_sync_service.dart';
+import 'data/services/access_schedule_service.dart';
 import 'data/services/server_messages_service.dart';
 import 'data/services/retro_artwork/retro_artwork_data_source.dart';
 import 'data/services/theme_music_service.dart';
@@ -1245,6 +1246,8 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
   bool? _wasOnline;
   bool? _wasServerReachable;
   bool _wasHidden = false;
+  bool _serverMessagesCheckScheduled = false;
+  bool _serverMessagesPopupOpen = false;
   StreamSubscription<SyncPlayUiEvent>? _syncPlayEventsSub;
   StreamSubscription<String>? _downloadErrorSub;
   StreamSubscription<ChatThread>? _chatMessageSub;
@@ -1284,6 +1287,15 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
       GetIt.instance<ServerMessagesService>().addListener(
         _handleServerMessagesChanged,
       );
+      // Messages that arrive before home is showing wait for it.
+      appRouter.routerDelegate.addListener(_handleServerMessagesChanged);
+      // And those that arrive while the time's up screen covers the app wait
+      // for access to come back.
+      if (GetIt.instance.isRegistered<AccessScheduleService>()) {
+        GetIt.instance<AccessScheduleService>().addListener(
+          _handleServerMessagesChanged,
+        );
+      }
     }
     if (GetIt.instance.isRegistered<DownloadService>()) {
       _downloadErrorSub = GetIt.instance<DownloadService>().errors.listen(
@@ -1312,6 +1324,12 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
       GetIt.instance<ServerMessagesService>().removeListener(
         _handleServerMessagesChanged,
       );
+      appRouter.routerDelegate.removeListener(_handleServerMessagesChanged);
+      if (GetIt.instance.isRegistered<AccessScheduleService>()) {
+        GetIt.instance<AccessScheduleService>().removeListener(
+          _handleServerMessagesChanged,
+        );
+      }
     }
     super.dispose();
   }
@@ -1544,15 +1562,67 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
 
   /// Opens the messages window for messages the admin marked as "open the
   /// window". Nothing else opens on its own.
+  ///
+  /// Runs when the messages change, when the route changes and when access
+  /// comes back after the time's up screen. The messages count as read only
+  /// once the user closes the window. When the page under it is replaced
+  /// instead, as on the way home from sign-in or when a link opens another
+  /// page, the window goes with it unread and opens again on the new page.
+  ///
+  /// It also waits while the startup, login or setup screen is up, since those
+  /// are replaced on the way home anyway, and it doesn't open over playback or
+  /// under the time's up screen, where nobody would see it.
   void _handleServerMessagesChanged() {
+    if (_serverMessagesCheckScheduled) return;
+    _serverMessagesCheckScheduled = true;
+    // After the next frame, so a route change has finished building first.
+    // Opened in the middle of one, the window would sit on the outgoing page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _serverMessagesCheckScheduled = false;
+      _openPendingServerMessages();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _openPendingServerMessages() {
+    if (_serverMessagesPopupOpen || !mounted) return;
     final service = GetIt.instance<ServerMessagesService>();
     if (service.pendingPopups.isEmpty) return;
+
+    // The match list, not the uri, which stays on the page underneath while
+    // the player is pushed over it.
+    final matches = appRouter.routerDelegate.currentConfiguration.matches;
+    final path = matches.isEmpty ? '' : matches.last.matchedLocation;
+    if (path.isEmpty ||
+        Destinations.isSignedOutRoute(path) ||
+        path == Destinations.setup ||
+        path == Destinations.embyConnect ||
+        path == Destinations.plexSignIn ||
+        path == Destinations.webDiagnostics ||
+        Destinations.isPlayerRoute(path) ||
+        TimesUpGate.isShowing()) {
+      return;
+    }
+
+    // Opened from the messages button, the window already lists them.
+    if (isServerMessagesDialogOpen) {
+      service.markPopupsRead();
+      return;
+    }
 
     final navContext = _navigatorContext();
     if (navContext == null) return;
 
-    service.markPopupsRead();
-    showServerMessagesDialog(navContext);
+    _serverMessagesPopupOpen = true;
+    showServerMessagesDialog(
+      navContext,
+      onClosed: service.markPopupsRead,
+    ).whenComplete(() {
+      _serverMessagesPopupOpen = false;
+      // Closed by the user, nothing is left to open. Gone with its page, the
+      // messages are still unread and open again over the page now showing.
+      if (mounted) _handleServerMessagesChanged();
+    });
   }
 
   /// Fires whenever server reachability flips (either way) so home swaps

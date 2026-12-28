@@ -13,6 +13,7 @@ import 'cast_transport_controls.dart';
 import 'native_airplay_channel.dart';
 import 'native_cast_channel.dart';
 import 'native_dlna_channel.dart';
+import 'playback_selection.dart';
 
 class CastService {
   final List<CastProvider> _providers;
@@ -278,34 +279,16 @@ class CastService {
   }
 
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
+    final item = selection.item;
     final provider = _providers.firstWhere(
       (p) => p.supportedKinds.contains(target.kind),
       orElse: () => throw StateError('No cast provider found for target'),
     );
-    castDiag(
-      'playToTarget ${target.kind.name} "${target.title}" item=${item.id} '
-      'audio=$audioStreamIndex subtitle=$subtitleStreamIndex '
-      'source=$mediaSourceId',
-    );
-    await provider.playToTarget(
-      target,
-      item: item,
-      queueItems: queueItems,
-      startPositionTicks: startPositionTicks,
-      mediaSourceId: mediaSourceId,
-      pinMediaSource: pinMediaSource,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
-    );
+    castDiag('playToTarget ${target.kind.name} "${target.title}" $selection');
+    await provider.playToTarget(target, selection);
 
     _castSessionId++;
     _appliedPollSeq = 0;
@@ -313,7 +296,7 @@ class CastService {
     castItemNotifier.value = item;
     activeKindNotifier.value = target.kind;
     remoteStateNotifier.value = null;
-    remotePositionNotifier.value = startPositionTicks ?? 0;
+    remotePositionNotifier.value = selection.startPositionTicks ?? 0;
     remoteVolumeNotifier.value = null;
     remoteErrorNotifier.value = null;
     _startRemotePolling(target.kind);
@@ -332,6 +315,7 @@ class CastService {
           currentResolution: playback.currentResolution,
           replacing: playback.replacing,
           positionsOnMediaTimeline: playback.positionsOnMediaTimeline,
+          startPosition: selection.startPosition,
         ),
       );
     }
@@ -362,6 +346,7 @@ class CastService {
     final provider = _controlProviderForKind(kind);
     await provider.seek(kind, positionTicks: positionTicks);
     if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
+      sessionReporter.seeked();
       _appliedPollSeq = _nextPollSeq;
       remotePositionNotifier.value = positionTicks;
     }
