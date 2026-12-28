@@ -76,6 +76,9 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
   int? _selectedSeasonNumber;
   int? _pendingSeasonEpisodeIndex;
+
+  /// The episode in view at the rail's initial scroll offset.
+  int _openedEpisodeIndex = 0;
   int? _lastScrollSyncedEpisodeIndex;
 
   bool _programmaticSeasonScroll = false;
@@ -232,6 +235,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     }
 
     final clampedIndex = initialIndex.clamp(0, episodes.length - 1);
+    _openedEpisodeIndex = clampedIndex;
 
     final contentWidth =
         episodes.length * layout.cardWidth +
@@ -491,10 +495,10 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
     if (controller != null && controller.hasClients) {
       // Near the end, the rail can't scroll far enough to put the episode it
-      // opened on first, so until it's scrolled that one is remembered.
+      // opened on first, so while it's there that one is remembered.
       final opened =
           (controller.offset - controller.initialScrollOffset).abs() < 1
-          ? HubFocusMemory.peek(_episodeHubKey)
+          ? _openedEpisodeIndex
           : null;
 
       firstVisibleIndex =

@@ -447,17 +447,25 @@ void main() {
       section.currentState!.focusTop();
       await tester.pumpAndSettle();
       final rail = find.byType(LockedFocusRow<AggregatedItem>);
-      tester
+      final scroll = tester
           .widget<LockedFocusRow<AggregatedItem>>(rail)
-          .controller!
-          .jumpTo(0);
+          .controller!;
+      Future<int> downFrom(double offset) async {
+        scroll.jumpTo(offset);
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        return tester
+            .state<LockedFocusRowState<AggregatedItem>>(rail)
+            .focusedIndex;
+      }
+
+      expect(await downFrom(0), 0);
+
+      // Scrolled back by mouse, it's the one it opened on again.
+      section.currentState!.focusTop();
       await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-      expect(
-        tester.state<LockedFocusRowState<AggregatedItem>>(rail).focusedIndex,
-        0,
-      );
+      expect(await downFrom(scroll.initialScrollOffset), 10);
     });
 
     testWidgets('Nouveau moves past a next up that was just watched', (
