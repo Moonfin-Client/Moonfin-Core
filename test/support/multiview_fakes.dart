@@ -19,6 +19,9 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   FakeTvServer({this.tuners = 4});
 
   final int tuners;
+
+  /// Shared by every multiview on this server, as the app's own is.
+  final tunerUse = MultiviewTuners();
   final log = <String>[];
   final busy = <String>{};
 
@@ -185,6 +188,7 @@ class MultiviewHarness {
       },
       arbiter: this.arbiter,
       log: messages.add,
+      tuners: server.tunerUse,
     );
   }
 

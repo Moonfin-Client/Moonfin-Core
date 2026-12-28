@@ -144,14 +144,13 @@ void main() {
       expect(h.server.busy, hasLength(4));
       final before = h.server.log.length;
       h.controller.change(h.controller.tiles[1], channel('5'));
-      async.elapse(const Duration(seconds: 1));
-      expect(h.server.log.skip(before), [
-        'stop 2#2',
-        'release 2#2',
-        'encoder 2#2',
-        'open 5#5',
-        'start 5#5',
-      ]);
+      async.elapse(const Duration(seconds: 4));
+      expect(
+        h.server.log
+            .skip(before)
+            .where((line) => line.contains('#2') || line.contains('#5')),
+        ['stop 2#2', 'release 2#2', 'encoder 2#2', 'open 5#5', 'start 5#5'],
+      );
       expect(h.controller.tiles[1].status, MultiviewTileStatus.playing);
       expect(h.players.map((player) => player.opens), [1, 2, 1, 1]);
     });
@@ -163,7 +162,7 @@ void main() {
       h.controller
         ..remove(h.controller.tiles[0])
         ..add(channel('5'));
-      async.elapse(const Duration(seconds: 1));
+      async.elapse(const Duration(seconds: 4));
       expect(h.server.log, isNot(contains('refused 5')));
       expect(h.controller.tiles.last.status, MultiviewTileStatus.playing);
     });
@@ -175,12 +174,12 @@ void main() {
       final hold = h.server.holds['5'] = Completer<void>();
       final tile = h.controller.tiles[0];
       h.controller.change(tile, channel('5'));
-      async.elapse(const Duration(seconds: 1));
+      async.elapse(const Duration(seconds: 4));
       h.controller
         ..change(tile, channel('6'))
         ..change(tile, channel('7'));
       hold.complete();
-      async.elapse(const Duration(seconds: 1));
+      async.elapse(const Duration(seconds: 4));
       expect(h.server.openedChannels, ['1', '2', '3', '4', '5', '7']);
       expect(h.server.busy, hasLength(4));
       expect(h.server.log, isNot(contains('start 5#5')));
@@ -244,7 +243,7 @@ void main() {
           }
         }),
       );
-      async.elapse(const Duration(seconds: 1));
+      async.elapse(const Duration(seconds: 4));
       expect(
         again.controller.tiles.map((tile) => tile.status),
         everyElement(MultiviewTileStatus.playing),
@@ -255,13 +254,15 @@ void main() {
       async.elapse(const Duration(seconds: 1));
     });
 
-    multiview('a directly played channel lets go of the server copy once', (
-      async,
-      h,
-    ) {
-      expect(h.server.busy, isEmpty);
-      expect(h.server.releases.values, [1, 1]);
-    }, count: 2, method: StreamPlayMethod.directPlay);
+    multiview(
+      'a directly played channel lets go of the server copy once',
+      (async, h) {
+        expect(h.server.busy, isEmpty);
+        expect(h.server.releases.values, [1, 1]);
+      },
+      count: 2,
+      method: StreamPlayMethod.directPlay,
+    );
 
     multiview('progress is reported for each tile while it plays', (async, h) {
       async.elapse(const Duration(seconds: 5));
@@ -269,11 +270,257 @@ void main() {
     }, count: 2);
   });
 
+  group('with every tuner in use', () {
+    // The fake server takes this long to give a playing stream back.
+    const release = Duration(milliseconds: 100);
+    const moment = Duration(milliseconds: 1);
+
+    /// Checks that [channels] are asked for [wait] from now and not before.
+    void expectOpensAfter(
+      FakeAsync async,
+      MultiviewHarness h,
+      Duration wait,
+      List<String> channels,
+    ) {
+      final before = h.server.openedChannels.length;
+      async.elapse(wait - moment);
+      expect(h.server.openedChannels.skip(before), isEmpty);
+      async.elapse(moment * 2);
+      expect(h.server.openedChannels.skip(before), channels);
+      expect(h.server.log.where((line) => line.startsWith('refused')), isEmpty);
+    }
+
+    multiview('a change waits for the tuner and leaves the others alone', (
+      async,
+      h,
+    ) {
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      async.elapse(const Duration(seconds: 1));
+      expect(h.controller.tiles.map((tile) => tile.status), [
+        MultiviewTileStatus.playing,
+        MultiviewTileStatus.loading,
+        MultiviewTileStatus.playing,
+        MultiviewTileStatus.playing,
+      ]);
+      expectOpensAfter(
+        async,
+        h,
+        release + MultiviewTuners.settleTime - const Duration(seconds: 1),
+        ['5'],
+      );
+      expect(h.controller.tiles[1].status, MultiviewTileStatus.playing);
+      expect(h.players.map((player) => player.opens), [1, 2, 1, 1]);
+    });
+
+    multiview('a tile added after a removal waits', (async, h) {
+      h.controller
+        ..remove(h.controller.tiles[0])
+        ..add(channel('5'));
+      expectOpensAfter(async, h, release + MultiviewTuners.settleTime, ['5']);
+    });
+
+    multiview('recovery waits each time, and so does a retry', (async, h) {
+      for (var i = 0; i < 2; i++) {
+        h.playerOf(1).emit(MultiviewPlayerEvent.failed);
+        expectOpensAfter(async, h, release + MultiviewTuners.settleTime, ['2']);
+      }
+      h.playerOf(1).emit(MultiviewPlayerEvent.failed);
+      async.elapse(release);
+      expect(h.controller.tiles[1].status, MultiviewTileStatus.failed);
+      h.controller.retry(h.controller.tiles[1]);
+      expect(h.controller.tiles[1].status, MultiviewTileStatus.loading);
+      expectOpensAfter(async, h, MultiviewTuners.settleTime, ['2']);
+    });
+
+    multiview('the fallback to a transcode waits', (async, h) {
+      h.autoStart = false;
+      h.controller.add(channel('4'));
+      async.elapse(const Duration(seconds: 1));
+      h.playerOf(3).emit(MultiviewPlayerEvent.failed);
+      // A stream that never played is given back without a delay.
+      expectOpensAfter(async, h, MultiviewTuners.settleTime, ['4']);
+      expect(h.server.directPlayAsked['4'], [true, false]);
+    }, count: 3);
+
+    multiview('coming back from the background waits', (async, h) {
+      unawaited(h.controller.suspend());
+      h.controller.resume();
+      expectOpensAfter(async, h, release + MultiviewTuners.settleTime, [
+        '1',
+        '2',
+        '3',
+        '4',
+      ]);
+    });
+
+    for (final finished in [true, false]) {
+      multiview('a new multiview waits, with the old one '
+          '${finished ? 'closed' : 'still closing'}', (async, h) {
+        unawaited(h.controller.closeAll());
+        if (finished) async.elapse(release);
+        final again = MultiviewHarness(server: h.server);
+        again.controller
+          ..add(channel('5'))
+          ..add(channel('6'));
+        expectOpensAfter(
+          async,
+          h,
+          (finished ? Duration.zero : release) + MultiviewTuners.settleTime,
+          ['5', '6'],
+        );
+        again.controller.dispose();
+        async.elapse(const Duration(seconds: 1));
+      });
+    }
+
+    multiview('a new multiview waits for a tune the old one left in flight', (
+      async,
+      h,
+    ) {
+      final hold = h.server.holds['4'] = Completer<void>();
+      h.controller.add(channel('4'));
+      async.elapse(const Duration(seconds: 1));
+      unawaited(h.controller.closeAll());
+      final again = MultiviewHarness(server: h.server);
+      again.controller.add(channel('5'));
+      async.elapse(const Duration(seconds: 2));
+      expect(h.server.openedChannels, ['1', '2', '3', '4']);
+      hold.complete();
+      expectOpensAfter(async, h, MultiviewTuners.settleTime, ['5']);
+      again.controller.dispose();
+      async.elapse(const Duration(seconds: 1));
+    }, count: 3);
+
+    multiview('the wait runs from the last of several releases', (async, h) {
+      h.controller
+        ..remove(h.controller.tiles[0])
+        ..add(channel('5'));
+      async.elapse(const Duration(seconds: 2));
+      h.controller.remove(h.controller.tiles[0]);
+      expectOpensAfter(async, h, release + MultiviewTuners.settleTime, ['5']);
+    });
+
+    multiview('two tiles changed at once both open after one wait', (async, h) {
+      h.controller
+        ..change(h.controller.tiles[0], channel('5'))
+        ..change(h.controller.tiles[1], channel('6'));
+      expectOpensAfter(async, h, release + MultiviewTuners.settleTime, [
+        '5',
+        '6',
+      ]);
+    });
+
+    multiview('picks made during the wait do not lengthen it, and only the '
+        'last one opens', (async, h) {
+      final tile = h.controller.tiles[1];
+      h.controller.change(tile, channel('5'));
+      async.elapse(const Duration(seconds: 1));
+      h.controller.change(tile, channel('6'));
+      async.elapse(const Duration(seconds: 1));
+      h.controller.change(tile, channel('7'));
+      expectOpensAfter(
+        async,
+        h,
+        release + MultiviewTuners.settleTime - const Duration(seconds: 2),
+        ['7'],
+      );
+      async.elapse(const Duration(seconds: 10));
+      expect(h.server.openedChannels, ['1', '2', '3', '4', '7']);
+    });
+
+    multiview('a tune still in flight counts as a tuner in use', (async, h) {
+      h.server.holds['4'] = Completer<void>();
+      h.controller.add(channel('4'));
+      async.elapse(const Duration(seconds: 1));
+      h.controller.change(h.controller.tiles[0], channel('5'));
+      expectOpensAfter(async, h, release + MultiviewTuners.settleTime, ['5']);
+    }, count: 3);
+
+    multiview('a tile removed during the wait is gone at once', (async, h) {
+      final player = h.playerOf(1);
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      async.elapse(const Duration(seconds: 1));
+      h.controller.remove(h.controller.tiles[1]);
+      async.flushMicrotasks();
+      expect(player.disposals, 1);
+      async.elapse(const Duration(seconds: 10));
+      expect(h.server.openedChannels, ['1', '2', '3', '4']);
+    });
+
+    multiview('going to the background during the wait is not held up', (
+      async,
+      h,
+    ) {
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      async.elapse(const Duration(seconds: 1));
+      var suspended = false;
+      unawaited(h.controller.suspend().then((_) => suspended = true));
+      async.elapse(release);
+      expect(suspended, isTrue);
+      expect(h.server.busy, isEmpty);
+      async.elapse(const Duration(seconds: 10));
+      expect(h.server.openedChannels, ['1', '2', '3', '4']);
+    });
+
+    multiview('leaving during the wait is not held up', (async, h) {
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      async.elapse(const Duration(seconds: 1));
+      var closed = false;
+      // What an app exit waits for as well.
+      unawaited(
+        LiveTvMultiviewController.active!.closeAll().then((_) => closed = true),
+      );
+      async.elapse(release);
+      expect(closed, isTrue);
+      expect(async.pendingTimers, isEmpty);
+      async.elapse(const Duration(seconds: 10));
+      expect(h.server.openedChannels, ['1', '2', '3', '4']);
+    });
+  });
+
+  group('with a tuner to spare there is no wait', () {
+    void expectOpensAtOnce(FakeAsync async, MultiviewHarness h, String id) {
+      async.elapse(const Duration(milliseconds: 101));
+      expect(h.server.openedChannels.last, id);
+    }
+
+    multiview('for a change among three', (async, h) {
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      expectOpensAtOnce(async, h, '5');
+    }, count: 3);
+
+    multiview('for a tile added after a removal', (async, h) {
+      h.controller
+        ..remove(h.controller.tiles[0])
+        ..add(channel('5'));
+      expectOpensAtOnce(async, h, '5');
+    }, count: 3);
+
+    multiview('for a new multiview', (async, h) {
+      unawaited(h.controller.closeAll());
+      async.elapse(const Duration(milliseconds: 100));
+      final again = MultiviewHarness(server: h.server);
+      again.controller.add(channel('5'));
+      expectOpensAtOnce(async, h, '5');
+      again.controller.dispose();
+      async.elapse(const Duration(seconds: 1));
+    }, count: 3);
+
+    multiview('when the fourth tile failed and holds no stream', (async, h) {
+      h.server.failing.add('4');
+      h.controller.add(channel('4'));
+      async.elapse(const Duration(seconds: 5));
+      expect(h.controller.tiles[3].status, MultiviewTileStatus.failed);
+      h.controller.change(h.controller.tiles[0], channel('5'));
+      expectOpensAtOnce(async, h, '5');
+    }, count: 3);
+  });
+
   group('failures', () {
     multiview('one unavailable channel leaves the others playing', (async, h) {
       h.server.failing.add('5');
       h.controller.change(h.controller.tiles[1], channel('5'));
-      async.elapse(const Duration(seconds: 5));
+      async.elapse(const Duration(seconds: 6));
       expect(h.controller.tiles.map((tile) => tile.status), [
         MultiviewTileStatus.playing,
         MultiviewTileStatus.failed,
@@ -334,9 +581,14 @@ void main() {
       expect(h.messages.single, isNot(contains('http')));
     }, count: 1);
 
-    multiview('direct play turned off is not asked for', (async, h) {
-      expect(h.server.directPlayAsked['1'], [false]);
-    }, count: 1, directPlay: false);
+    multiview(
+      'direct play turned off is not asked for',
+      (async, h) {
+        expect(h.server.directPlayAsked['1'], [false]);
+      },
+      count: 1,
+      directPlay: false,
+    );
   });
 
   multiview('in the background every tuner is free, and coming back tunes '
@@ -347,7 +599,7 @@ void main() {
     expect(h.audible, isEmpty);
 
     h.controller.resume();
-    async.elapse(const Duration(seconds: 1));
+    async.elapse(const Duration(seconds: 4));
     expect(h.server.busy, hasLength(4));
     expect(h.audible, [h.playerOf(0)]);
     expect(h.server.openedChannels.skip(4), ['1', '2', '3', '4']);
