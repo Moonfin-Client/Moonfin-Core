@@ -3760,19 +3760,19 @@
     "@libraryArt": {
         "description": "Screensaver mode: library art"
     },
-    "logo": "標識",
+    "logo": "標誌",
     "@logo": {
         "description": "Screensaver mode: logo"
     },
-    "clock": "鐘",
+    "clock": "時鐘",
     "@clock": {
         "description": "Screensaver mode: clock"
     },
-    "timeout": "暫停",
+    "timeout": "逾時",
     "@timeout": {
         "description": "Setting for timeout"
     },
-    "minutesShort": "{minutes} min",
+    "minutesShort": "{minutes} 分鐘",
     "@minutesShort": {
         "description": "Minutes duration short format",
         "placeholders": {
@@ -5631,7 +5631,7 @@
     "adminMetadataRole": "角色",
     "adminMetadataImagePrimary": "基本的",
     "adminMetadataImageBackdrop": "背景圖",
-    "adminMetadataImageLogo": "標識",
+    "adminMetadataImageLogo": "標誌",
     "adminMetadataImageBanner": "橫幅",
     "adminMetadataImageThumb": "大拇指",
     "adminMetadataRecursive": "遞迴",
@@ -6052,9 +6052,9 @@
     "syncPlayDisabledMessage": "在「設定」中啟用 SyncPlay 以使用同步播放。",
     "syncPlayServerUnsupportedTitle": "伺服器不受支援",
     "syncPlayServerUnsupportedMessage": "SyncPlay 需要 Jellyfin 伺服器。目前的伺服器不支援。",
-    "syncPlayGroupFallbackName": "SyncPlay 組",
-    "syncPlayGroupTooltip": "SyncPlay 組",
-    "syncPlayParticipantCount": "{count, plural, one {# participant} other {# participants}}",
+    "syncPlayGroupFallbackName": "SyncPlay 群組",
+    "syncPlayGroupTooltip": "SyncPlay 群組",
+    "syncPlayParticipantCount": "{count, plural, one {{# 位參與者} participant} other {{count} 位參與者}}",
     "@syncPlayParticipantCount": {
         "description": "Participant count label shown in SyncPlay UI",
         "placeholders": {
@@ -7193,7 +7193,7 @@
     "themeStoreSave": "儲存",
     "posterCategory": "海報",
     "bannerCategory": "橫幅",
-    "logoCategory": "標識",
+    "logoCategory": "標誌",
     "thumbnailCategory": "縮圖",
     "resolutionAll": "全部",
     "subtitleModeAlways": "總是",
@@ -7433,7 +7433,7 @@
     "@detailSectionGroupOther": {
         "description": "Group heading for Details screen sections that fit no other group"
     },
-    "detailSectionLogo": "標識",
+    "detailSectionLogo": "標誌",
     "@detailSectionLogo": {
         "description": "Details screen section: the title logo artwork"
     },
@@ -12241,7 +12241,7 @@
         "description": "Button to submit an issue report"
     },
     "trickplay": "Trickplay",
-    "adminDrawerMetadata": "Metadata",
+    "adminDrawerMetadata": "元數據",
     "adminDrawerNfo": "NFO 設定",
     "adminDrawerTrickplay": "Trickplay",
     "adminPremiereNoteLiveTv": "電視直播需要 Emby Premiere。否則伺服器將不會匯入頻道或進行任何錄影。",
@@ -12839,7 +12839,7 @@
         }
     },
     "adminLibNoDownloaders": "此伺服器未提供適用於此媒體庫類型的下載器。",
-    "adminLibrarySectionMetadata": "Metadata",
+    "adminLibrarySectionMetadata": "元數據",
     "adminLibrarySectionEmbedded": "內嵌資訊",
     "adminLibrarySectionImages": "圖片",
     "adminLibRealtimeMonitor": "啟用即時監控",
@@ -12935,7 +12935,7 @@
     "adminBackupOptionsTitle": "建立備份",
     "adminBackupDatabase": "資料庫",
     "adminBackupDatabaseAlways": "一律包含",
-    "adminBackupMetadata": "Metadata",
+    "adminBackupMetadata": "元數據",
     "adminBackupTrickplay": "Trickplay 圖片",
     "adminTrickplayLoadFailed": "無法載入快轉預覽縮圖設定",
     "adminBaseUrlHint": "例如 /jellyfin",
@@ -13094,7 +13094,7 @@
     "adminPlaybackEnableSubtitleExtraction": "允許即時擷取字幕",
     "adminGeneralEnableSlowResponse": "啟用回應過慢警告",
     "adminGeneralQuickConnect": "啟用快速連線",
-    "adminGeneralSectionMetadata": "Metadata",
+    "adminGeneralSectionMetadata": "元數據",
     "adminGeneralSectionPaths": "路徑",
     "adminGeneralSectionPerformance": "效能",
     "adminGeneralDisplayLanguage": "偏好顯示語言",
