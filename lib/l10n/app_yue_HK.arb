@@ -6054,7 +6054,7 @@
     "syncPlayServerUnsupportedMessage": "SyncPlay 需要 Jellyfin 伺服器。目前的伺服器不支援。",
     "syncPlayGroupFallbackName": "SyncPlay 群組",
     "syncPlayGroupTooltip": "SyncPlay 群組",
-    "syncPlayParticipantCount": "{count, plural, one {{# 位參與者} participant} other {{count} 位參與者}}",
+    "syncPlayParticipantCount": "{count, plural, one {{count} 位參與者} other {{count} 位參與者}}",
     "@syncPlayParticipantCount": {
         "description": "Participant count label shown in SyncPlay UI",
         "placeholders": {
@@ -6070,8 +6070,8 @@
     "syncPlayRepeatOne": "一",
     "syncPlayShuffleModeShuffled": "洗牌",
     "syncPlayShuffleModeSorted": "已排序",
-    "syncPlaySyncCurrentQueue": "同步目前播放隊列",
-    "syncPlaySyncCurrentQueueSubtitle": "將群組隊列替換為本機正在播放的內容",
+    "syncPlaySyncCurrentQueue": "同步目前待播清單",
+    "syncPlaySyncCurrentQueueSubtitle": "將群組待播清單替換為本機正在播放的內容",
     "syncPlayLeaveGroup": "離開群組",
     "syncPlayGroupQueue": "群組佇列",
     "syncPlayQueueItemFallback": "Item {index}",
@@ -6097,7 +6097,7 @@
     "syncPlayStateWaiting": "等待",
     "syncPlayStatePaused": "已暫停",
     "syncPlayStatePlaying": "演奏",
-    "syncPlayUserJoinedGroup": "{userName} joined SyncPlay group",
+    "syncPlayUserJoinedGroup": "{userName} 已加入 SyncPlay 群組",
     "@syncPlayUserJoinedGroup": {
         "description": "Snackbar message when a user joins a SyncPlay group",
         "placeholders": {
@@ -6106,7 +6106,7 @@
             }
         }
     },
-    "syncPlayUserLeftGroup": "{userName} left SyncPlay group",
+    "syncPlayUserLeftGroup": "{userName} 已離開 SyncPlay 群組",
     "@syncPlayUserLeftGroup": {
         "description": "Snackbar message when a user leaves a SyncPlay group",
         "placeholders": {
@@ -6116,8 +6116,8 @@
         }
     },
     "syncPlayAccessDeniedTitle": "SyncPlay 存取被拒絕",
-    "syncPlayAccessDeniedMessage": "您無權存取此 SyncPlay 群組中的一項或多項。請群組擁有者驗證庫權限或選擇其他佇列。",
-    "syncPlaySyncingPlaybackToGroup": "Syncing playback to {groupName}",
+    "syncPlayAccessDeniedMessage": "您無權存取此 SyncPlay 群組中的一項或多項。請群組擁有者確認媒體庫權限，或選擇其他待播清單。",
+    "syncPlaySyncingPlaybackToGroup": "正在將播放同步至 {groupName}",
     "@syncPlaySyncingPlaybackToGroup": {
         "description": "Snackbar message shown when starting playback in a SyncPlay group",
         "placeholders": {
@@ -6131,9 +6131,9 @@
     "dolbyVisionDirectPlayFailedMessage": "無法啟動此 Dolby Vision 流的直接播放。使用伺服器轉碼重試？",
     "retryWithTranscode": "改用轉碼重試",
     "dolbyVisionNotSupportedTitle": "Dolby Vision 不支持",
-    "dolbyVisionNotSupportedMessage": "本設備無法直接解碼 Dolby Vision 內容。使用 HDR10 後備或請求伺服器轉碼。",
+    "dolbyVisionNotSupportedMessage": "本裝置無法直接解碼 Dolby Vision 內容。請改用 HDR10 或請求伺服器轉碼。",
     "rememberMyChoice": "記住我的選擇",
-    "playHdr10Fallback": "播放 HDR10 後備",
+    "playHdr10Fallback": "以 HDR10 後備模式播放",
     "requestTranscode": "請求轉碼",
     "integrationRowsDiscoveredCount": "{count, plural, one {已找到 # 列} other {已找到 # 列}}",
     "@integrationRowsDiscoveredCount": {
@@ -6144,8 +6144,8 @@
             }
         }
     },
-    "seeAll": "看全部",
-    "noItems": "沒有商品",
+    "seeAll": "查看全部",
+    "noItems": "沒有項目",
     "switchUser": "切換用戶",
     "remoteControl": "遙控",
     "mediaBarLoading": "正在加載媒體欄...",
