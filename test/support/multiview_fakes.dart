@@ -31,6 +31,7 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
   final directPlayAsked = <String, List<bool>>{};
   final bitrateAsked = <String, int?>{};
   StreamPlayMethod method = StreamPlayMethod.directStream;
+  bool transcodes = true;
 
   /// Holds a channel's tune until completed, for closing a tile meanwhile.
   final holds = <String, Completer<void>>{};
@@ -91,7 +92,9 @@ class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
       mediaSourceId: channelId,
       liveStreamId: id,
       playSessionId: 'session-$id',
-      playMethod: enableDirectStream ? method : StreamPlayMethod.transcode,
+      playMethod: enableDirectStream || !transcodes
+          ? method
+          : StreamPlayMethod.transcode,
     );
   }
 

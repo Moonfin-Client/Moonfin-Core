@@ -159,12 +159,15 @@ class MultiviewTuners {
   }
 
   /// Has the tiles wait for a [release] of a stream that isn't multiview's.
+  /// As with their own, it counts as held until the server answers.
   Future<void> waitFor(Future<void> release) async {
     final done = Completer<void>();
     _crowdedReleases.add(done.future);
+    _held++;
     try {
-      await release.timeout(_releaseTimeout);
+      await release.whenComplete(() => _held--).timeout(_releaseTimeout);
     } catch (_) {}
+    _sinceRelease = clock.stopwatch()..start();
     _crowdedReleases.remove(done.future);
     done.complete();
   }
@@ -522,7 +525,11 @@ class MultiviewTile extends ChangeNotifier {
       '${method == null ? '' : ' (${method.name})'}: $reason',
     );
     if (session != null) {
-      if (!session.started && method != StreamPlayMethod.transcode) {
+      // The server can answer with a direct route even when asked for a
+      // transcode, so that is tried only once.
+      if (!session.started &&
+          !_forcedTranscode &&
+          method != StreamPlayMethod.transcode) {
         unawaited(_restart(forceTranscode: true));
         return;
       }
@@ -615,7 +622,11 @@ class LiveTvMultiviewController extends ChangeNotifier implements AudioOwnable {
   final void Function(String message)? _log;
   late final Future<void> _audioClaim;
 
-  /// Called once something else took the sound and every tile was closed.
+  /// How long whatever takes the sound waits for the tiles to close. One that
+  /// is still being tuned can take minutes on a server that doesn't answer.
+  static const _takeoverTimeout = Duration(seconds: 5);
+
+  /// Called once something else took the sound and the tiles were closed.
   VoidCallback? onTakenOver;
 
   final _tiles = <MultiviewTile>[];
@@ -778,7 +789,7 @@ class LiveTvMultiviewController extends ChangeNotifier implements AudioOwnable {
   Future<void> onAudioRevoked(RevokeReason reason) async {
     // The screen follows the app lifecycle itself.
     if (reason == RevokeReason.background) return;
-    await closeAll();
+    await closeAll().timeout(_takeoverTimeout, onTimeout: () {});
     onTakenOver?.call();
   }
 
