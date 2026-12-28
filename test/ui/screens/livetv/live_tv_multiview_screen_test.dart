@@ -25,8 +25,10 @@ import '../../../support/multiview_fakes.dart';
 class _Client extends Mock implements MediaServerClient {}
 
 class _Screensaver extends Fake implements ScreensaverController {
+  bool multiviewActive = false;
+
   @override
-  void setMultiviewActive(bool active) {}
+  void setMultiviewActive(bool active) => multiviewActive = active;
 }
 
 void main() {
@@ -70,6 +72,7 @@ void main() {
 
   group('screen', () {
     late MultiviewHarness h;
+    late _Screensaver screensaver;
     GuideChannel? result;
     var popped = false;
 
@@ -79,7 +82,9 @@ void main() {
       await store.init();
       GetIt.instance
         ..registerSingleton<UserPreferences>(UserPreferences(store))
-        ..registerSingleton<ScreensaverController>(_Screensaver());
+        ..registerSingleton<ScreensaverController>(
+          screensaver = _Screensaver(),
+        );
       result = null;
       popped = false;
     });
@@ -391,31 +396,42 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('a page opened while leaving stays, and Back works after it', (
-      tester,
-    ) async {
-      await open(tester);
-      final hold = h.server.stopHold = Completer<void>();
-      await tester.binding.handlePopRoute();
-      await tester.pump();
-      final navigator = Navigator.of(
-        tester.element(find.byType(LiveTvMultiviewScreen)),
-      );
-      unawaited(
-        navigator.push(
-          MaterialPageRoute<void>(builder: (_) => const Text('Watch party')),
-        ),
-      );
-      await settle(tester);
-      hold.complete();
-      await settle(tester);
-      expect(find.text('Watch party'), findsOneWidget);
-      expect(popped, isFalse);
+    testWidgets('a page opened while leaving stays, and leaving goes on after '
+        'it', (tester) async {
+      for (final fullscreen in [false, true]) {
+        popped = false;
+        result = null;
+        await open(tester);
+        expect(screensaver.multiviewActive, isTrue);
+        final hold = h.server.stopHold = Completer<void>();
+        if (fullscreen) {
+          await tester.tap(find.byTooltip('Fullscreen'));
+        } else {
+          await tester.binding.handlePopRoute();
+        }
+        await tester.pump();
+        final navigator = Navigator.of(
+          tester.element(find.byType(LiveTvMultiviewScreen)),
+        );
+        unawaited(
+          navigator.push(
+            MaterialPageRoute<void>(builder: (_) => const Text('Watch party')),
+          ),
+        );
+        await settle(tester);
+        expect(screensaver.multiviewActive, isTrue);
+        hold.complete();
+        await settle(tester);
+        expect(find.text('Watch party'), findsOneWidget);
+        expect(popped, isFalse);
+        expect(screensaver.multiviewActive, isFalse);
 
-      navigator.pop();
-      await settle(tester);
-      expect(popped, isFalse);
-      await close(tester);
+        navigator.pop();
+        await settle(tester);
+        expect(popped, isTrue);
+        expect(result?.id, fullscreen ? '1' : null);
+        await close(tester);
+      }
     });
 
     testWidgets('leaves when other playback takes the sound, but keeps a page '
@@ -443,8 +459,10 @@ void main() {
         expect(popped, !covered);
         if (covered) {
           expect(find.text('Player'), findsOneWidget);
+          expect(screensaver.multiviewActive, isFalse);
           navigator.pop();
           await settle(tester);
+          expect(popped, isTrue);
         }
         await close(tester);
       }

@@ -100,6 +100,9 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   bool _leaving = false;
   final _gaveUpChannel = Completer<void>();
 
+  /// Completes when a route may have opened or closed above this one.
+  var _routeChanged = Completer<void>();
+
   LiveTvMultiviewController _createController() {
     final getIt = GetIt.instance;
     final prefs = getIt<UserPreferences>();
@@ -151,7 +154,15 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeChanged.complete();
+    _routeChanged = Completer<void>();
+  }
+
+  @override
   void dispose() {
+    _routeChanged.complete();
     WidgetsBinding.instance.removeObserver(this);
     InlineBackInterceptor.remove(_leaveFromBack);
     _hideTimer?.cancel();
@@ -222,12 +233,8 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
 
   void _onTakenOver() {
     if (!mounted || _leaving) return;
-    final navigator = Navigator.of(context)
-      ..popUntil((route) => route is PageRoute);
-    // Whatever took over may already have its own page on top.
-    if (ModalRoute.of(context)?.isCurrent != true) return;
     _leaving = true;
-    navigator.pop();
+    unawaited(_pop());
   }
 
   /// With a [channel], the normal player opens it next, so its tuner has to be
@@ -254,16 +261,21 @@ class _LiveTvMultiviewScreenState extends State<LiveTvMultiviewScreen>
         await _controller.closeAll().timeout(_exitTimeout);
       } catch (_) {}
     }
-    if (!mounted) return;
-    // A dialog can have opened during the wait.
+    if (mounted) await _pop(channel);
+  }
+
+  /// Closes this screen once its streams are, with any dialog over it. Another
+  /// page on top stays, and this one goes when the viewer returns to it.
+  Future<void> _pop([GuideChannel? channel]) async {
     final navigator = Navigator.of(context)
       ..popUntil((route) => route is PageRoute);
-    if (_isOnTop) {
-      navigator.pop(channel);
-    } else {
-      // Another page did, so Back has to work once the viewer returns.
-      setState(() => _leaving = false);
+    // Nothing plays here any more, however long the other page stays.
+    if (!_isOnTop) _screensaver.setMultiviewActive(false);
+    while (!_isOnTop) {
+      await _routeChanged.future;
+      if (!mounted) return;
     }
+    navigator.pop(channel);
   }
 
   bool get _isOnTop => mounted && ModalRoute.of(context)?.isCurrent == true;
