@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -9,6 +11,7 @@ import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
@@ -30,6 +33,26 @@ class _Offline extends Mock implements OfflineRepository {}
 class _Playback extends Mock implements PlaybackManager {}
 
 class _Queue extends Mock implements QueueService {}
+
+// A label as long as many translations have it.
+class _LongLabels extends AppLocalizationsEn {
+  @override
+  String get favorite => 'Add this to the list of favorites';
+}
+
+class _LongLabelsDelegate extends LocalizationsDelegate<AppLocalizations> {
+  const _LongLabelsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<AppLocalizations> load(Locale locale) =>
+      SynchronousFuture(_LongLabels());
+
+  @override
+  bool shouldReload(_LongLabelsDelegate old) => false;
+}
 
 // A phone held sideways shows Play as a circle beside the others, and touch
 // never focuses it, so its label has to sit underneath like theirs.
@@ -73,8 +96,13 @@ void main() {
     bool labelsUnderCircles, {
     bool fullWidthPrimary = false,
     int? maxVisible,
+    bool longLabels = false,
   }) => MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    // The first delegate of a type wins.
+    localizationsDelegates: [
+      if (longLabels) const _LongLabelsDelegate(),
+      ...AppLocalizations.localizationsDelegates,
+    ],
     supportedLocales: const [Locale('en')],
     home: Scaffold(
       body: SingleChildScrollView(
@@ -97,6 +125,7 @@ void main() {
     bool fullWidthPrimary = false,
     bool actionsSettled = true,
     int? maxVisible,
+    bool longLabels = false,
   }) async {
     final vm = _ViewModel();
     when(() => vm.item).thenReturn(
@@ -118,6 +147,7 @@ void main() {
         labelsUnderCircles,
         fullWidthPrimary: fullWidthPrimary,
         maxVisible: maxVisible,
+        longLabels: longLabels,
       ),
     );
     return vm;
@@ -250,8 +280,8 @@ void main() {
         .toList();
     final rows = <double, List<double>>{};
     for (final r in tiles) {
-      // Tiles on one line share a centre; shorter ones start lower.
-      rows.putIfAbsent(r.center.dy.roundToDouble(), () => []).add(r.center.dx);
+      // Tiles on one line share their top; a longer label ends lower.
+      rows.putIfAbsent(r.top.roundToDouble(), () => []).add(r.center.dx);
     }
     final lines = (rows.keys.toList()..sort()).map((k) => rows[k]!).toList();
     final columns = lines.first..sort();
@@ -280,6 +310,116 @@ void main() {
     tester,
   ) async {
     await expectRevealedColumns(tester, 2);
+  });
+
+  RenderParagraph paragraph(WidgetTester tester, Finder text) =>
+      tester.renderObject(
+        find.descendant(of: text, matching: find.byType(RichText)),
+      );
+
+  int lineCount(RenderParagraph text) => text
+      .getBoxesForSelection(
+        TextSelection(
+          baseOffset: 0,
+          extentOffset: text.text.toPlainText().length,
+        ),
+      )
+      .map((box) => box.top)
+      .toSet()
+      .length;
+
+  // Many translations are twice as long as the English, and shrunk to one line
+  // they can't be read.
+  testWidgets('a long label takes a second line and the circles stay level', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393 * 3, 852 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await pumpButtons(
+      tester,
+      fullWidthPrimary: true,
+      maxVisible: 2,
+      longLabels: true,
+    );
+    await tester.tap(find.byIcon(Icons.expand_more));
+    await tester.pumpAndSettle();
+
+    final label = find.text(_LongLabels().favorite);
+    final text = paragraph(tester, label);
+    expect(lineCount(text), 2);
+    // Two lines need little more than half the width, so it shrinks far less.
+    expect(
+      text.size.width,
+      lessThan(text.getMaxIntrinsicWidth(double.infinity) * 0.65),
+    );
+
+    // The tile is taller, but its circle is level with one on the same line.
+    final tile = find.ancestor(
+      of: label,
+      matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == 66),
+    );
+    final top = tester.getRect(tile).top;
+    final level = tester
+        .widgetList(
+          find.byWidgetPredicate(
+            (w) => w is SizedBox && w.width == 66 && w.child != null,
+          ),
+        )
+        .map((w) => tester.getRect(find.byWidget(w)))
+        .where((r) => r.overlaps(Rect.fromLTRB(0, top, 393, top + 48)));
+    expect(level.length, greaterThan(1));
+    expect(level.map((r) => r.top).toSet(), {top});
+    expect(level.map((r) => r.height).toSet().length, greaterThan(1));
+  });
+
+  // Sideways the tiles share their line with Play, and none are folded away.
+  testWidgets('the circles stay level on a phone in landscape', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(852 * 3, 393 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await pumpButtons(tester, maxVisible: 20, longLabels: true);
+
+    expect(find.byIcon(Icons.expand_more), findsNothing);
+    final label = find.text(_LongLabels().favorite);
+    expect(lineCount(paragraph(tester, label)), 2);
+    final tiles = tester
+        .widgetList(
+          find.byWidgetPredicate(
+            (w) => w is SizedBox && w.width == 66 && w.child != null,
+          ),
+        )
+        .map((w) => tester.getRect(find.byWidget(w)));
+    expect(tiles.length, greaterThan(2));
+    expect(tiles.map((r) => r.top).toSet().length, 1);
+    expect(tiles.map((r) => r.height).toSet().length, greaterThan(1));
+  });
+
+  testWidgets('a one-word label is never split', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await pumpButtons(tester, fullWidthPrimary: true, maxVisible: 3);
+    await tester.tap(find.byIcon(Icons.expand_more));
+    await tester.pumpAndSettle();
+
+    for (final text in tester.widgetList<Text>(
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is SizedBox && w.width == 66),
+        matching: find.byType(Text),
+      ),
+    )) {
+      if (text.data!.contains(' ')) continue;
+      expect(
+        lineCount(paragraph(tester, find.byWidget(text))),
+        1,
+        reason: text.data,
+      );
+    }
   });
 
   // OK on a remote mustn't press an invisible Play, and Play still gets the

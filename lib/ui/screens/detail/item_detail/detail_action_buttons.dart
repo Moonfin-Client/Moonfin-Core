@@ -2605,6 +2605,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final bool isTvSeries = item.type == 'Series';
     final bool isTvSeason = item.type == 'Season';
     final bool isModernMobile = widget.modernStyle && _isCompact(context);
+    // Phone tiles have their label underneath, and one on two lines is taller.
+    final labeledTiles =
+        isModernMobile && !widget.frosted && !widget.marqueeStyle;
     final storedLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
     final prefLimit = widget.capsAll && storedLimit == -1 ? 0 : storedLimit;
     final bool isTwoColumnLayout = usesTwoColumnLayout(
@@ -2789,14 +2792,15 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       final rowAlignment = startsRow
           ? AlignmentDirectional.centerStart
           : Alignment.center;
-      // A classic tile grows a line when its label wraps, so the tiles line
-      // up by their icons. Modern buttons share a height and stay centered.
+      // A classic or phone tile grows a line when its label wraps, so the tiles
+      // line up by their icons. Other modern buttons share a height and stay
+      // centered.
       rowContent = prefLimit == -1
           ? _HorizontalActionRow(
               spacing: buttonSpacing,
               buttonWidth: compact ? 80.0 : 108.0 * desktopScale,
               alignment: rowAlignment,
-              crossAxisAlignment: widget.modernStyle
+              crossAxisAlignment: widget.modernStyle && !labeledTiles
                   ? CrossAxisAlignment.center
                   : CrossAxisAlignment.start,
               children: normalizedButtons,
@@ -2806,7 +2810,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               child: Wrap(
                 spacing: circleSpacing(allButtons.length - 1),
                 runSpacing: buttonRunSpacing,
-                crossAxisAlignment: widget.modernStyle
+                crossAxisAlignment: widget.modernStyle && !labeledTiles
                     ? WrapCrossAlignment.center
                     : WrapCrossAlignment.start,
                 alignment: startsRow
@@ -3021,7 +3025,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 Wrap(
                   spacing: circleSpacing(rowCircles),
                   runSpacing: buttonRunSpacing,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment: labeledTiles
+                      ? WrapCrossAlignment.start
+                      : WrapCrossAlignment.center,
                   // On mobile the collapsed row is full (overflow is active), so
                   // justify the tiles edge to edge with the full-width Play pill
                   // above instead of piling leftover space on the right.
@@ -3068,6 +3074,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           for (
                                             var i = start;
@@ -3090,7 +3098,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                         : Wrap(
                             spacing: circleSpacing(extraButtons.length),
                             runSpacing: buttonRunSpacing,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                            crossAxisAlignment: labeledTiles
+                                ? WrapCrossAlignment.start
+                                : WrapCrossAlignment.center,
                             // Match the collapsed row: justify the revealed
                             // tiles edge to edge on mobile instead of piling
                             // space on the right.

@@ -314,6 +314,56 @@ class _FrostedButtonFaceState extends State<_FrostedButtonFace> {
 /// Width of a phone action tile: its circle plus the label underneath.
 const double _kMobileActionTileWidth = 66;
 
+/// The label under a phone action tile. One too long for the tile, as many
+/// translations are, takes a second line. Words are never split, so what still
+/// doesn't fit (e.g. "Unwatched") shrinks instead of wrapping a lone letter.
+class _MobileTileLabel extends StatelessWidget {
+  final String label;
+  final TextStyle? style;
+
+  const _MobileTileLabel(this.label, {required this.style});
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: math.max(_kMobileActionTileWidth, _twoLineWidth(context)),
+      ),
+      child: Text(label, style: style, textAlign: TextAlign.center),
+    ),
+  );
+
+  /// The least width that holds [label] in two lines, so it shrinks as little
+  /// as possible.
+  double _twoLineWidth(BuildContext context) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    double widthOf(Iterable<String> words) {
+      painter
+        ..text = TextSpan(
+          text: words.join(' '),
+          style: DefaultTextStyle.of(context).style.merge(style),
+        )
+        ..layout();
+      return painter.width;
+    }
+
+    final words = label.split(' ');
+    var narrowest = widthOf(words);
+    for (var i = 1; i < words.length; i++) {
+      narrowest = math.min(
+        narrowest,
+        math.max(widthOf(words.take(i)), widthOf(words.skip(i))),
+      );
+    }
+    painter.dispose();
+    return narrowest;
+  }
+}
+
 class _DetailActionButton extends StatefulWidget {
   final String label;
   final IconData? icon;
@@ -548,20 +598,12 @@ class _DetailActionButtonState extends State<_DetailActionButton>
               child: Center(child: iconWidget),
             ),
             const SizedBox(height: 6),
-            // Shrink long labels (e.g. "Unwatched") to fit the tile on one line
-            // instead of wrapping a lone letter into the row below.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                widget.label,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: labelColor,
-                  fontWeight: FontWeight.w600,
-                  height: 1.1,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                softWrap: false,
+            _MobileTileLabel(
+              widget.label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: labelColor,
+                fontWeight: FontWeight.w600,
+                height: 1.1,
               ),
             ),
           ],
