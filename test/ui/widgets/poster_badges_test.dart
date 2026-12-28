@@ -140,6 +140,34 @@ void main() {
     await pump(const SizedBox.shrink());
     expect(tester.getRect(find.byType(PosterBadgePill)), alone);
 
+    // A card with no room to spare: labels alone keep their size, and stay
+    // readable above an owner picture.
+    Future<double> shortCard(Widget bottomRight) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 150,
+              height: 84,
+              child: PosterBadgeCorners(
+                itemId: 'ep',
+                top: 40,
+                bottom: 44,
+                bottomRight: bottomRight,
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(find.byType(PosterBadgePill)).height;
+    }
+
+    expect(await shortCard(const SizedBox.shrink()), alone.height);
+    expect(
+      await shortCard(const SizedBox(width: 40, height: 40)),
+      greaterThanOrEqualTo(alone.height / 2),
+    );
+
     // A media card stacks its own badge the same way.
     await tester.pumpWidget(
       const MaterialApp(

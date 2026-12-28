@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
@@ -188,7 +190,8 @@ class PosterBadgeCorners extends StatelessWidget {
   final double bottom;
 
   /// Sits in the bottom-right corner, with that corner's labels above it. The
-  /// two shrink together when they would reach above [top].
+  /// two shrink together when they would reach above [top]. When it draws
+  /// nothing the labels keep their size.
   final Widget? bottomRight;
 
   const PosterBadgeCorners({
@@ -234,35 +237,62 @@ class PosterBadgeCorners extends StatelessWidget {
                   bottom: bottom,
                   left: 6,
                   right: 6,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.bottomRight,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: constraints.maxWidth,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          verticalDirection: VerticalDirection.up,
-                          children: [
-                            bottomRight,
-                            PosterBadges(
-                              itemId: itemId,
-                              scale: scale,
-                              corner: PosterBadgeCorner.bottomRight,
-                            ),
-                          ],
-                        ),
+                  child: Flow.unwrapped(
+                    delegate: const _BottomRightStack(),
+                    clipBehavior: Clip.none,
+                    children: [
+                      bottomRight,
+                      PosterBadges(
+                        itemId: itemId,
+                        scale: scale,
+                        corner: PosterBadgeCorner.bottomRight,
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ],
             ),
     );
   }
+}
+
+/// Stacks the labels on what a card puts in its bottom-right corner, shrinking
+/// both to fit. Only layout knows whether that widget draws anything.
+class _BottomRightStack extends FlowDelegate {
+  const _BottomRightStack();
+
+  /// Keeps the stack readable on a card too short to fit it.
+  static const _minScale = 0.5;
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: constraints.maxWidth);
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final sizes = [
+      for (var i = 0; i < context.childCount; i++) context.getChildSize(i)!,
+    ];
+    final total = sizes.fold(0.0, (sum, size) => sum + size.height);
+    final fit = sizes.first.isEmpty || total <= context.size.height
+        ? 1.0
+        : math.max(_minScale, context.size.height / total);
+    var bottom = context.size.height;
+    for (final (i, size) in sizes.indexed) {
+      bottom -= size.height * fit;
+      context.paintChild(
+        i,
+        transform: Matrix4.translationValues(
+          context.size.width - size.width * fit,
+          bottom,
+          0,
+        )..scaleByDouble(fit, fit, 1, 1),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BottomRightStack oldDelegate) => false;
 }
 
 /// Labels drawn without asking the server, for the settings preview.
