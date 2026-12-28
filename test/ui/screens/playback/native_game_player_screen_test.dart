@@ -995,6 +995,9 @@ void main() {
 
       await open();
       expect(find.textContaining('Could not start'), findsOneWidget);
+      // Nothing was loaded, so a failed download must not stop the host,
+      // which could be running another game.
+      expect(player.stopCount, 0);
       final romDir = await tester.runAsync(
         () => GameStorage.romDir('lib1', 'game1'),
       );

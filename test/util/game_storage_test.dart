@@ -92,6 +92,7 @@ void main() {
       // Staged beside the app's own folders, never inside the game's.
       final games = (await GameStorage.romsRoot()).parent;
       expect(p.dirname(written!), p.join(games.path, 'partial'));
+      expect(await File(written!).exists(), isFalse);
       expect(await target.exists(), isFalse);
       expect(await filesIn(dir), isEmpty);
     });
