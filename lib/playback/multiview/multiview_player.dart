@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:playback_core/playback_core.dart';
@@ -41,10 +41,13 @@ abstract class MultiviewPlayer {
 }
 
 class MpvMultiviewPlayer implements MultiviewPlayer {
-  MpvMultiviewPlayer(UserPreferences prefs)
-    : _player = MpvPlayerRegistry.instance.create(
-        configuration: const PlayerConfiguration(libass: false),
-      ) {
+  /// Tests pass their own [player], since a real one needs libmpv.
+  MpvMultiviewPlayer(UserPreferences prefs, {@visibleForTesting Player? player})
+    : _player =
+          player ??
+          MpvPlayerRegistry.instance.create(
+            configuration: const PlayerConfiguration(libass: false),
+          ) {
     _controller = VideoController(
       _player,
       configuration: VideoControllerConfiguration(
@@ -193,7 +196,7 @@ class MpvMultiviewPlayer implements MultiviewPlayer {
     wakelock: false,
     controls: NoVideoControls,
     fit: BoxFit.contain,
-    fill: Colors.black,
+    fill: const Color(0xFF000000),
     pauseUponEnteringBackgroundMode: false,
     subtitleViewConfiguration: const SubtitleViewConfiguration(visible: false),
   );

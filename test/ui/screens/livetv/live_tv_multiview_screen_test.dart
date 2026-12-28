@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:moonfin/ui/screens/livetv/live_tv_multiview_screen.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/overlay_sheet.dart';
 import 'package:moonfin_design/moonfin_design.dart';
+import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -313,6 +315,137 @@ void main() {
       await settle(tester);
       expect(find.text('Shortcuts'), findsNothing);
       expect(popped, isTrue);
+      await close(tester);
+    });
+
+    testWidgets('a page opened while leaving stays, and Back works after it', (
+      tester,
+    ) async {
+      await open(tester);
+      final hold = h.server.stopHold = Completer<void>();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      final navigator = Navigator.of(
+        tester.element(find.byType(LiveTvMultiviewScreen)),
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const Text('Watch party')),
+        ),
+      );
+      await settle(tester);
+      hold.complete();
+      await settle(tester);
+      expect(find.text('Watch party'), findsOneWidget);
+      expect(popped, isFalse);
+
+      navigator.pop();
+      await settle(tester);
+      expect(popped, isFalse);
+      await close(tester);
+    });
+
+    testWidgets('leaves when other playback takes the sound, but keeps a page '
+        'that is on top', (tester) async {
+      for (final covered in [false, true]) {
+        popped = false;
+        await open(tester);
+        final navigator = Navigator.of(
+          tester.element(find.byType(LiveTvMultiviewScreen)),
+        );
+        if (covered) {
+          unawaited(
+            navigator.push(
+              MaterialPageRoute<void>(builder: (_) => const Text('Player')),
+            ),
+          );
+        } else {
+          // The tile's actions, which have to close too.
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        }
+        await settle(tester);
+        unawaited(h.arbiter.acquire(AudioProducer.mainPlayback));
+        await settle(tester);
+        expect(h.server.busy, isEmpty);
+        expect(popped, !covered);
+        if (covered) {
+          expect(find.text('Player'), findsOneWidget);
+          navigator.pop();
+          await settle(tester);
+        }
+        await close(tester);
+      }
+    });
+
+    testWidgets('Change channel offers only channels that are not shown', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Change channel'));
+      await settle(tester);
+      // Only the name on its own tile.
+      expect(find.textContaining('Channel 2'), findsOneWidget);
+      await tester.tap(find.text('Channel 3'));
+      await settle(tester);
+      expect(h.controller.tiles.map((tile) => tile.channel.id), ['3', '2']);
+      expect(h.server.busy, hasLength(2));
+      await close(tester);
+    });
+
+    testWidgets('a remote retries a failed tile from its actions', (
+      tester,
+    ) async {
+      await open(tester);
+      h.server.failing.add('5');
+      h.controller.change(h.controller.tiles[0], channel('5'));
+      // As long as a busy tuner is asked for again.
+      for (var i = 0; i < 11; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await settle(tester);
+      expect(h.controller.tiles[0].status, MultiviewTileStatus.failed);
+
+      h.server.failing.clear();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+      await tester.tap(find.text('Retry').last);
+      await settle(tester);
+      expect(h.controller.tiles[0].status, MultiviewTileStatus.playing);
+      await close(tester);
+    });
+
+    testWidgets('removing the last tile, or Stop on a remote, leaves', (
+      tester,
+    ) async {
+      for (final stop in [false, true]) {
+        popped = false;
+        result = null;
+        await open(tester);
+        if (stop) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.mediaStop);
+        } else {
+          await tester.tap(find.byTooltip('Remove'));
+          await settle(tester);
+          expect(popped, isFalse);
+          await tester.tap(find.byTooltip('Remove'));
+        }
+        await settle(tester);
+        expect(popped, isTrue);
+        expect(result, isNull);
+        await close(tester);
+      }
+    });
+
+    testWidgets('moving the mouse brings the buttons back', (tester) async {
+      await open(tester);
+      await tester.pump(const Duration(seconds: 6));
+      expect(find.byTooltip('Fullscreen'), findsNothing);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(100, 100));
+      await mouse.moveTo(const Offset(200, 200));
+      await tester.pump();
+      expect(find.byTooltip('Fullscreen'), findsOneWidget);
+      await mouse.removePointer();
       await close(tester);
     });
 
