@@ -424,7 +424,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     if (selector != null &&
         selector.mounted &&
         selector.canFocusSelectedSeason) {
-      selector.requestFocusAtSeason(_effectiveSelectedSeason(seasonNumbers));
+      selector.requestFocusAtSeason(_effectiveSelectedSeason(episodes));
 
       return true;
     }
@@ -620,14 +620,16 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     });
   }
 
-  int _effectiveSelectedSeason(List<int> seasonNumbers) {
+  /// The season picked, else that of the episode the rail opens on.
+  int _effectiveSelectedSeason(List<AggregatedItem> episodes) {
     final selected = _selectedSeasonNumber;
 
-    if (selected != null && seasonNumbers.contains(selected)) {
+    if (selected != null &&
+        episodes.any((episode) => _vm.seasonOf(episode) == selected)) {
       return selected;
     }
 
-    return seasonNumbers.first;
+    return _vm.seasonOf(_resolveNextUpEpisode(episodes)!);
   }
 
   _EpisodeLayout _episodeLayoutFor(
@@ -906,7 +908,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
         int? selectedSeasonNumber;
 
         if (showSeasonSelector) {
-          selectedSeasonNumber = _effectiveSelectedSeason(seasonNumbers);
+          selectedSeasonNumber = _effectiveSelectedSeason(episodes);
 
           _scheduleInitialBackdropSync(selectedSeasonNumber);
           _vm.pickSeason(selectedSeasonNumber);
@@ -1128,14 +1130,20 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     );
   }
 
+  /// The first unwatched episode, else the first, leaving out Specials when
+  /// there is a regular season.
   AggregatedItem? _resolveNextUpEpisode(List<AggregatedItem> episodes) {
-    for (final episode in episodes) {
-      if (!episode.isPlayed) {
-        return episode;
-      }
-    }
+    if (episodes.isEmpty) return null;
 
-    return episodes.isNotEmpty ? episodes.first : null;
+    final from = ItemDetailViewModel.firstRegularSeason(
+      _vm.seasonsOf(episodes),
+    );
+    final candidates = episodes.where((e) => _vm.seasonOf(e) >= from);
+
+    return candidates.firstWhere(
+      (episode) => !episode.isPlayed,
+      orElse: () => candidates.first,
+    );
   }
 
   String _seasonName(BuildContext context, int seasonNumber) {

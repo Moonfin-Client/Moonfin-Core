@@ -1838,11 +1838,15 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (season != null) next = seasonNumberIn(_seasons, season);
     }
     if (numbers.contains(next)) return next;
-    return numbers.firstWhere(
-      (n) => n > 0 && n < unknownSeason,
-      orElse: () => numbers.first,
-    );
+    return firstRegularSeason(numbers);
   }
+
+  /// The first of the sorted [numbers] that isn't Specials or unnumbered,
+  /// else just the first.
+  static int firstRegularSeason(List<int> numbers) => numbers.firstWhere(
+    (n) => n > 0 && n < unknownSeason,
+    orElse: () => numbers.first,
+  );
 
   AggregatedItem? _numberedSeason(int? number) =>
       _seasons.where((s) => seasonNumberIn(_seasons, s) == number).firstOrNull;

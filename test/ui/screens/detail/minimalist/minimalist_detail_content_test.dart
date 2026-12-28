@@ -616,6 +616,8 @@ void main() {
 
     await pumpContent(tester, vm);
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Specials'));
+    await tester.pump(const Duration(milliseconds: 500));
 
     final rail = tester.widget<LockedFocusRow<AggregatedItem>>(
       find.byType(LockedFocusRow<AggregatedItem>),

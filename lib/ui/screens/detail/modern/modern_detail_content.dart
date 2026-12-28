@@ -1589,7 +1589,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       if (nextUpSeason != null && seasonGroups.containsKey(nextUpSeason)) {
         _expandedSeasons.add(nextUpSeason);
       } else {
-        _expandedSeasons.add(seasonGroups.keys.first);
+        _expandedSeasons.add(
+          ItemDetailViewModel.firstRegularSeason(seasonGroups.keys.toList()),
+        );
       }
     }
 

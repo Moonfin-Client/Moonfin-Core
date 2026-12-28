@@ -15,6 +15,7 @@ import 'package:moonfin/ui/screens/detail/episode_seasons.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/minimalist/widgets/minimalist_episodes_section.dart';
 import 'package:moonfin/ui/screens/detail/nouveau/episodes/nouveau_episodes_section.dart';
+import 'package:moonfin/ui/screens/detail/nouveau/episodes/nouveau_season_selector.dart';
 import 'package:moonfin/ui/screens/detail/open_season_page.dart';
 import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
 import 'package:moonfin/ui/widgets/focus/locked_focus_row.dart';
@@ -340,8 +341,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pumpAndSettle();
       expect(railIds(tester), ['stray', 'stray-2']);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -359,8 +358,13 @@ void main() {
       );
     });
 
-    testWidgets('Minimalist gives every episode a tab', (tester) async {
+    testWidgets('Minimalist opens past Specials, with a tab for every '
+        'episode', (tester) async {
       await pumpAt(tester, minimalist());
+      expect(railIds(tester), ['numbered']);
+
+      await tester.tap(find.text('Specials'));
+      await tester.pumpAndSettle();
       expect(railIds(tester), ['loose-special', 'special']);
 
       await tester.tap(find.text('Season Unknown'));
@@ -389,6 +393,32 @@ void main() {
         ['loose-special', 'special', 'numbered', 'stray', 'stray-2'],
       );
       expect(find.text('Season Unknown'), findsOneWidget);
+    });
+
+    testWidgets('Nouveau opens past unwatched Specials, tab and rail', (
+      tester,
+    ) async {
+      await pumpAt(tester, nouveau());
+      int tab() => tester
+          .widget<NouveauSeasonSelector>(find.byType(NouveauSeasonSelector))
+          .selectedSeasonNumber;
+      int start() => HubFocusMemory.peek(
+        tester
+            .widget<LockedFocusRow<AggregatedItem>>(
+              find.byType(LockedFocusRow<AggregatedItem>),
+            )
+            .hubKey,
+      )!;
+      expect(tab(), 1);
+      expect(railIds(tester)[start()], 'numbered');
+
+      // Nothing but Specials still opens on them.
+      await tester.pumpWidget(const SizedBox.shrink());
+      HubFocusMemory.clearAll();
+      when(() => vm.seriesEpisodes).thenReturn([looseSpecial, special]);
+      await pumpAt(tester, nouveau());
+      expect(tab(), 0);
+      expect(start(), 0);
     });
 
     testWidgets('Nouveau shows a show with no season numbers at all', (

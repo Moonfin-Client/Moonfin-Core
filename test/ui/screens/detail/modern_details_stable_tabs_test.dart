@@ -460,25 +460,33 @@ void main() {
           },
         );
     when(() => vm.item).thenReturn(seriesItem());
-    when(() => vm.seriesEpisodes).thenReturn([episode('stray', null), episode('numbered', 1)]);
+    when(() => vm.seriesEpisodes).thenReturn([
+      episode('stray', null),
+      episode('special', 0),
+      episode('numbered', 1),
+    ]);
     when(() => vm.seriesEpisodesLoaded).thenReturn(true);
     await tester.pumpWidget(buildTestWidget());
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Episodes').first);
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Season 0'), findsNothing);
+    // Specials come first, but the first real season is the one left open.
+    Finder cardOf(String id) =>
+        find.byWidgetPredicate((w) => w is DetailEpisodeCard && w.episode.id == id);
+    expect(find.text('Season 0'), findsOneWidget);
+    expect(cardOf('special'), findsNothing);
+    expect(cardOf('numbered'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Season 1')).dy,
       lessThan(tester.getTopLeft(find.text('Other')).dy),
     );
     // Each episode sits under its own group's heading.
+    await tester.ensureVisible(find.text('Other'));
     await tester.tap(find.text('Other'));
     await tester.pump(const Duration(milliseconds: 500));
     double top(Finder finder) => tester.getTopLeft(finder).dy;
-    double card(String id) => top(
-      find.byWidgetPredicate((w) => w is DetailEpisodeCard && w.episode.id == id),
-    );
+    double card(String id) => top(cardOf(id));
     final other = top(find.text('Other'));
     expect(card('numbered'), inExclusiveRange(top(find.text('Season 1')), other));
     expect(card('stray'), greaterThan(other));

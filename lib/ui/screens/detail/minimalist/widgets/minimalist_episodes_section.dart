@@ -430,7 +430,9 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     final arrivedIn = _openedIn ?? (start == null ? null : _vm.seasonOf(start));
     final fallback = arrivedIn != null && seasons.contains(arrivedIn)
         ? arrivedIn
-        : (seasons.isEmpty ? null : seasons.first);
+        : (seasons.isEmpty
+              ? null
+              : ItemDetailViewModel.firstRegularSeason(seasons));
     final selected = _selectedSeason != null && seasons.contains(_selectedSeason)
         ? _selectedSeason!
         : fallback;
