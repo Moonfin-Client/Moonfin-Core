@@ -329,7 +329,7 @@
     "@noLibrariesFound": {
         "description": "Empty state when no libraries are available"
     },
-    "library": "圖書館",
+    "library": "媒體庫",
     "@library": {
         "description": "Library label used in navigation and fallback subtitle"
     },
@@ -3756,7 +3756,7 @@
     "@mode": {
         "description": "Setting for mode"
     },
-    "libraryArt": "圖書館藝術",
+    "libraryArt": "媒體庫封面",
     "@libraryArt": {
         "description": "Screensaver mode: library art"
     },
@@ -4462,7 +4462,7 @@
     "adminDrawerSettings": "設定",
     "adminDrawerBranding": "品牌推廣",
     "adminDrawerUsers": "使用者",
-    "adminDrawerLibraries": "圖書館",
+    "adminDrawerLibraries": "媒體庫",
     "adminDrawerTranscoding": "轉碼",
     "adminDrawerResume": "恢復",
     "adminDrawerStreaming": "串流",
@@ -4471,7 +4471,7 @@
     "adminDrawerNetworking": "聯網",
     "adminDrawerApiKeys": "API 金鑰",
     "adminDrawerBackups": "備份",
-    "adminDrawerLogs": "紀錄",
+    "adminDrawerLogs": "日誌",
     "adminDrawerScheduledTasks": "計劃任務",
     "adminDrawerPlugins": "外掛",
     "adminDrawerRepositories": "儲存庫",
@@ -6046,7 +6046,7 @@
         }
     },
     "folders": "資料夾",
-    "libraries": "圖書館",
+    "libraries": "媒體庫",
     "syncPlay": "SyncPlay",
     "syncPlayDisabledTitle": "SyncPlay 已停用",
     "syncPlayDisabledMessage": "在「設定」中啟用 SyncPlay 以使用同步播放。",
@@ -6272,7 +6272,7 @@
     "shuffleBy": "隨機播放",
     "shuffleSelectLibrary": "選擇庫",
     "shuffleSelectGenre": "選擇類型",
-    "shuffleLibrary": "圖書館",
+    "shuffleLibrary": "媒體庫",
     "shuffleGenre": "類型",
     "shuffleNoLibraries": "沒有可用的相容庫。",
     "shuffleNoGenres": "沒有找到適合此隨機播放模式的流派。",
@@ -7081,8 +7081,8 @@
     "adminServerPathData": "Data",
     "adminServerPathImageCache": "Image Cache",
     "adminServerPathCache": "Cache",
-    "adminServerPathLogs": "Logs",
-    "adminServerPathMetadata": "Metadata",
+    "adminServerPathLogs": "日誌",
+    "adminServerPathMetadata": "元數據",
     "adminServerPathTranscode": "Transcode",
     "adminServerPathWeb": "Web",
     "adminNoServerPathsReturned": "No server paths returned by this server.",
@@ -7511,7 +7511,7 @@
     "adminLiveTvTabRecordings": "錄音",
     "adminLogLevelNone": "沒有任何",
     "adminLogWatch": "手錶",
-    "adminGroupLibrary": "圖書館",
+    "adminGroupLibrary": "媒體庫",
     "adminGroupPlayback": "回放",
     "adminGroupPeople": "People",
     "librarySortAlbum": "專輯",
@@ -7726,7 +7726,7 @@
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
     },
-    "notificationsLibrarySection": "圖書館",
+    "notificationsLibrarySection": "媒體庫",
     "@notificationsLibrarySection": {
         "description": "Section header for new media and recording notifications"
     },
