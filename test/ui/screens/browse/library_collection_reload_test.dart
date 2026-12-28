@@ -181,6 +181,29 @@ void main() {
     expect(after.intersection(before), isNotEmpty);
   });
 
+  for (final layout in [Layout.desktop, Layout.tv]) {
+    testWidgets('on a ${layout.name} the focus stays outside the grid when it '
+        'went there from a card', (tester) async {
+      await open(tester, layout);
+      await focusCard(tester);
+      final control = layout == Layout.tv
+          ? Focus.of(tester.element(find.byIcon(Icons.checklist)))
+          : tester
+                .widget<EditableText>(find.byType(EditableText).first)
+                .focusNode;
+      control.requestFocus();
+      await settle(tester);
+      expect(control.hasFocus, isTrue);
+
+      changeOnTop(add: 'm1');
+      await settle(tester);
+      await settle(tester);
+      expect(server.itemsApi.pages, [0]);
+      expect(card('Title 1'), findsNothing);
+      expect(control.hasFocus, isTrue);
+    });
+  }
+
   group('on a TV', () {
     for (final direction in LibraryScrollDirection.values) {
       testWidgets('the remote stays on its card when titles before it go, '

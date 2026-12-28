@@ -23,6 +23,9 @@ class _SlicingItemsApi implements ItemsApi {
   final int itemCount;
   final List<_Request> requests = <_Request>[];
 
+  /// Runs as a page is asked for.
+  void Function(int start)? onRequest;
+
   @override
   Future<Map<String, dynamic>> getItems({
     bool? serverWide,
@@ -73,6 +76,7 @@ class _SlicingItemsApi implements ItemsApi {
   }) async {
     final start = startIndex ?? 0;
     requests.add(_Request(start, limit, enableTotalRecordCount));
+    onRequest?.call(start);
     final end = limit == null ? itemCount : (start + limit).clamp(0, itemCount);
     final page = [
       for (var i = start; i < end; i++)
@@ -185,6 +189,20 @@ void main() {
 
     await vm.load();
     expect(vm.keepsPlace, isFalse);
+  });
+
+  test('reading it again stops once the page is left', () async {
+    final api = _SlicingItemsApi(2400);
+    final vm = await _viewModel(api, groupCollections: true);
+    await vm.load();
+    await vm.ensureAllItemsLoaded();
+
+    ItemMembershipService.instance.notifyItemAddedToCollection('', 'c', ['1']);
+    api.requests.clear();
+    api.onRequest = (_) => vm.dispose();
+    await vm.refreshIfCollectionsChanged();
+
+    expect(api.requests.map((r) => r.startIndex), <int>[0]);
   });
 
   test('a changed collection means nothing to an ungrouped list', () async {

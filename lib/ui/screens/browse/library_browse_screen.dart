@@ -257,6 +257,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// one is on screen.
   static bool _isShown(FocusNode? node) => node?.context?.mounted ?? false;
 
+  /// Whether a control outside the grid has the focus, such as the search
+  /// field, rather than nothing after a card or a button went.
+  bool get _focusedElsewhere {
+    final focused = FocusManager.instance.primaryFocus;
+    return focused != null &&
+        focused is! FocusScopeNode &&
+        _isShown(focused) &&
+        !_gridAreaFocusNode.hasFocus;
+  }
+
   /// The bar goes away when a sort without letters replaces the one it opened
   /// with.
   bool get _alphabetBarShown => _isShown(_allLetterFocusNode);
@@ -376,7 +386,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_onTop) return;
       lastFocusedGridContentVersion = gridContentVersion;
-      if (wasShown && !_focusGrid()) _focusAboveSelectionBar();
+      if (!wasShown || _focusedElsewhere) return;
+      if (!_focusGrid()) _focusAboveSelectionBar();
     });
     final geometry = _gridGeometry;
     if (!wasShown || geometry == null || !_scrollController.hasClients) return;

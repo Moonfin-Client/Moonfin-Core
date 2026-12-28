@@ -799,7 +799,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         generation: generation,
         pageSizeOverride: reach > 0 ? min(reach, _maxPageSize) : null,
       );
-      while (generation == _listGeneration &&
+      while (!_disposed &&
+          generation == _listGeneration &&
           _fetchedCount < reach &&
           hasMore) {
         final fetchedBefore = _fetchedCount;
