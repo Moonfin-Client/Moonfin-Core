@@ -1321,6 +1321,8 @@ class DeviceProfileBuilder {
               condition: 'LessThanEqual',
               property: 'RefFrames',
               value: '12',
+              // Jellyfin 12 gives no count for a .strm.
+              isRequired: false,
             ),
           ],
           applyConditions: <Map<String, dynamic>>[
@@ -1342,6 +1344,7 @@ class DeviceProfileBuilder {
               condition: 'LessThanEqual',
               property: 'RefFrames',
               value: '4',
+              isRequired: false,
             ),
           ],
           applyConditions: <Map<String, dynamic>>[
