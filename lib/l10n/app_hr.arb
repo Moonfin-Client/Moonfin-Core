@@ -21558,5 +21558,75 @@
     "audioRedetectSubtitle": "Ponovno pokrenite otkrivanje zvuka i vratite preporučene postavke.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "oledMode": "OLED način",
+    "@oledMode": {
+        "description": "Label for the setting that deepens blacks and enriches artwork on OLED displays"
+    },
+    "oledModeSubtle": "Suptilno",
+    "@oledModeSubtle": {
+        "description": "OLED Mode level that darkens surfaces gently and lightly enriches artwork"
+    },
+    "scrollDirectionVertical": "Okomito",
+    "@scrollDirectionVertical": {
+        "description": "Library scroll direction option: vertical grid (default)"
+    },
+    "scrollDirectionHorizontal": "Vodoravno",
+    "@scrollDirectionHorizontal": {
+        "description": "Library scroll direction option: horizontal grid for ultrawide displays"
+    },
+    "ascending": "Uzlazno",
+    "descending": "Silazno",
+    "starring": "GLUME",
+    "@starring": {
+        "description": "Metadata label for the leading cast"
+    },
+    "recordSeries": "Snimite seriju",
+    "@recordSeries": {
+        "description": "Button label to record every showing of a live TV series"
+    },
+    "seriesSetToRecord": "Snimanje serije je zakazano",
+    "@seriesSetToRecord": {
+        "description": "Snackbar confirmation after scheduling a live TV series recording"
+    },
+    "queuedDownload": "U redu čekanja",
+    "@queuedDownload": {
+        "description": "Status label for a download waiting in the queue for a free download slot"
+    },
+    "downloadingSubtitle": "Preuzimanje titla…",
+    "@downloadingSubtitle": {
+        "description": "Shown while a chosen subtitle is downloaded and the server is picking it up"
+    },
+    "aiTranslated": "AI prijevod",
+    "@aiTranslated": {
+        "description": "Label for a remote subtitle the provider marked as AI translated"
+    },
+    "machineTranslated": "Strojno prevedeno",
+    "@machineTranslated": {
+        "description": "Label for a remote subtitle the provider marked as machine translated"
+    },
+    "hearingImpaired": "SDH",
+    "@hearingImpaired": {
+        "description": "Label for a remote subtitle marked as hearing impaired"
+    },
+    "seerrStatusReturning": "Vraća se",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Planirano",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "U produkciji",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Otkazano",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Pilot",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
     }
 }
