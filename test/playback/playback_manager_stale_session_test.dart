@@ -2206,11 +2206,79 @@ void main() {
     }
   });
 
+  test('copied Dolby Vision HEVC uses its codecs string to veto HEVC',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'hevc,h264'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'dolby-vision-hevc', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'dolby-vision-hevc-failure',
+        'videoMimeType': 'video/dolby-vision',
+        'videoCodecs': 'dvh1.05.06',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 2);
+      final retryTranscoding =
+          resolver.requestedDeviceProfiles[1]!['TranscodingProfiles'] as List;
+      expect((retryTranscoding.single as Map)['VideoCodec'], 'h264');
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('Dolby Vision MIME alone is not treated as HEVC', () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'hevc,h264'
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'dolby-vision-unknown-base', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'dolby-vision-unknown-base-failure',
+        'videoMimeType': 'video/dolby-vision',
+        'videoCodecs': 'unknown.base',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    } finally {
+      manager.dispose();
+    }
+  });
+
   test('unsupported video on an existing transcode records the veto', () async {
     final backend = _TestBackend()
       ..profileBuilder = _videoProfileWithHevcFirst;
     final resolver = _TestResolver()
       ..playMethod = StreamPlayMethod.transcode
+      ..deliveredVideoCodec = 'hevc,h264'
       ..mediaStreams = <Map<String, dynamic>>[
         <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
       ];
@@ -2233,7 +2301,8 @@ void main() {
       expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
       expect(manager.bringupState.error, unsupportedVideoError);
 
-      // But the codec stays vetoed for a later playback of the same item.
+      // The ambiguous URL list does not hide the failing candidate: it stays
+      // vetoed for a later playback of the same item.
       await manager.startQueuedPlayback();
       expect(resolver.calls, 2);
       final retryTranscoding =

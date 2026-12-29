@@ -1540,9 +1540,7 @@ class Media3VideoView(
                     )
                     val message = error.localizedMessage ?: ""
                     val cause = describeCauseChain(error)
-                    val videoMimeType = (error as? ExoPlaybackException)
-                        ?.rendererFormat
-                        ?.sampleMimeType
+                    val rendererFormat = (error as? ExoPlaybackException)?.rendererFormat
                     Media3Bridge.emitEvent(
                         VideoDecoderStartupFailure.terminalEvent(
                             decoderFailureEventId = eventId,
@@ -1550,7 +1548,8 @@ class Media3VideoView(
                             errorCodeName = error.errorCodeName,
                             message = message,
                             cause = cause,
-                            videoMimeType = videoMimeType,
+                            videoMimeType = rendererFormat?.sampleMimeType,
+                            videoCodecs = rendererFormat?.codecs,
                         ),
                     )
                     // Keep the paired generic event for the shared handler's
@@ -7272,6 +7271,9 @@ class Media3VideoView(
         }
 
         unsupportedVideoReported = true
+        val videoFormat = tracks.groups
+            .firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.length > 0 }
+            ?.getTrackFormat(0)
         Media3Bridge.emitEvent(
             mapOf(
                 "event" to "playerError",
@@ -7282,6 +7284,8 @@ class Media3VideoView(
                 } else {
                     "The stream has no video track the player can read"
                 },
+                "videoMimeType" to videoFormat?.sampleMimeType,
+                "videoCodecs" to videoFormat?.codecs,
             ),
         )
     }

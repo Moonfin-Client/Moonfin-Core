@@ -2327,45 +2327,84 @@ class PlaybackManager implements AudioOwnable {
   bool _vetoFailedVideoCodec(
     StreamResolutionResult resolution, {
     String? videoMimeType,
+    String? videoCodecs,
+    bool includeAmbiguousTargets = false,
   }) {
     if (resolution.isLocalMedia || _isOfflinePlayback) return false;
-    final codec = _failedVideoCodec(resolution, videoMimeType: videoMimeType);
-    if (codec == null || codec == 'h264') return false;
+    final codecs = _failedVideoCodecs(
+      resolution,
+      videoMimeType: videoMimeType,
+      videoCodecs: videoCodecs,
+      includeAmbiguousTargets: includeAmbiguousTargets,
+    );
+    if (codecs.isEmpty) return false;
     // The profile names HEVC under both of its labels.
     const hevc = {'hevc', 'h265'};
-    final wanted = hevc.contains(codec) ? hevc : {codec};
     final before = _vetoedVideoCodecs.length;
-    _vetoedVideoCodecs.addAll(wanted);
+    for (final codec in codecs) {
+      if (codec == 'h264') continue;
+      _vetoedVideoCodecs.addAll(hevc.contains(codec) ? hevc : {codec});
+    }
     return _vetoedVideoCodecs.length > before;
   }
 
-  /// The codec whose decoder failed.
+  /// The codecs whose decoder failed.
   ///
   /// A transcode's delivered codec can differ from the source (a HEVC file
-  /// encoded to H.264, or the reverse). The player's actual track MIME is the
-  /// most direct evidence. Otherwise use the target named in the stream URL
-  /// when it is a single concrete codec; a URL list is only what the profile
-  /// offered, so it cannot tell which codec the server chose. Fall back to the
-  /// source metadata only when the URL is missing or explicitly copying it.
-  static String? _failedVideoCodec(
+  /// encoded to H.264, or the reverse). The player's actual track MIME and
+  /// codecs string are the most direct evidence. Otherwise use the target
+  /// named in the stream URL when it is a single concrete codec; a URL list is
+  /// only what the profile offered, so it cannot tell which codec the server
+  /// chose. Fall back to the source metadata only when the URL is missing or
+  /// explicitly copying it.
+  ///
+  /// An ambiguous URL list yields every listed non-copy candidate when
+  /// [includeAmbiguousTargets] is true. Only a failure that stops instead of
+  /// retrying may ask for that, since it cannot cause a retry loop.
+  static Set<String> _failedVideoCodecs(
     StreamResolutionResult resolution, {
     String? videoMimeType,
+    String? videoCodecs,
+    bool includeAmbiguousTargets = false,
   }) {
-    final reported = _codecFromVideoMimeType(videoMimeType);
-    if (reported != null) return reported;
+    final reported = _codecFromVideoTrack(videoMimeType, videoCodecs);
+    if (reported != null) return {reported};
     if (resolution.playMethod == StreamPlayMethod.transcode) {
       final delivered = resolution.deliveredFormat?.videoCodec?.toLowerCase();
       if (delivered != null && delivered.isNotEmpty) {
-        if (delivered.contains(',')) return null;
-        if (delivered != 'copy') return delivered;
+        if (delivered.contains(',')) {
+          if (!includeAmbiguousTargets) return const {};
+          return {
+            for (final codec in delivered.split(','))
+              if (codec.trim().isNotEmpty && codec.trim() != 'copy')
+                codec.trim(),
+          };
+        }
+        if (delivered != 'copy') return {delivered};
       }
     }
-    return _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
+    final source =
+        _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
+    return source == null ? const {} : {source};
   }
 
-  /// Maps Media3's sample MIME to the codec names used in device profiles.
-  static String? _codecFromVideoMimeType(String? mimeType) {
+  /// Maps a track's sample MIME and codec string to the codec names used in
+  /// device profiles.
+  static String? _codecFromVideoTrack(String? mimeType, String? codecs) {
     final mime = mimeType?.trim().toLowerCase().split(';').first;
+    if (mime == 'video/dolby-vision') {
+      // Dolby Vision's MIME alone doesn't name the base codec; dolby-vision
+      // profiles can wrap HEVC, AVC, or AV1. The codecs prefix does.
+      for (final codec in (codecs ?? '').split(',')) {
+        final normalized = codec.trim().toLowerCase();
+        if (normalized.startsWith('dvh1') || normalized.startsWith('dvhe')) {
+          return 'hevc';
+        }
+        if (normalized.startsWith('dvav')) return 'h264';
+        if (normalized.startsWith('dav1')) return 'av1';
+      }
+      return null;
+    }
     return switch (mime) {
       'video/avc' || 'video/h264' => 'h264',
       'video/hevc' || 'video/h265' => 'hevc',
@@ -3049,6 +3088,7 @@ class PlaybackManager implements AudioOwnable {
         vetoChanged = _vetoFailedVideoCodec(
           resolutionNow,
           videoMimeType: event['videoMimeType']?.toString(),
+          videoCodecs: event['videoCodecs']?.toString(),
         );
       }
       final isDirectRoute = resolutionNow != null &&
@@ -3116,6 +3156,8 @@ class PlaybackManager implements AudioOwnable {
         _vetoFailedVideoCodec(
           resolution,
           videoMimeType: event['videoMimeType']?.toString(),
+          videoCodecs: event['videoCodecs']?.toString(),
+          includeAmbiguousTargets: true,
         );
       }
       if (!canReResolve()) {
