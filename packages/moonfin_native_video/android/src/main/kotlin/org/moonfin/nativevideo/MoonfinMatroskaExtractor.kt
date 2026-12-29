@@ -313,8 +313,8 @@ fun ExtractorsFactory.withMoonfinMkvSupport(
 }
 
 /**
- * Treats a file that runs out after its Segment as finished. The stock reader
- * takes stray bytes there for another element and fails when the file ends.
+ * Treats a file with only stray bytes left after its Segment as finished. The
+ * stock reader takes them for another element and fails.
  */
 @UnstableApi
 private class TrailingDataTolerantExtractor(
@@ -322,8 +322,11 @@ private class TrailingDataTolerantExtractor(
 ) : ForwardingExtractor(delegate) {
     override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int = try {
         super.read(input, seekPosition)
-    } catch (e: EOFException) {
-        if (input.position < delegate.segmentEndPosition) throw e
+    } catch (e: Exception) {
+        // The reader throws an IllegalStateException at a zero byte. Any other
+        // error can mean there's more to play, like a second MKV joined on.
+        val strayBytes = e is EOFException || e is IllegalStateException
+        if (!strayBytes || input.position < delegate.segmentEndPosition) throw e
         Extractor.RESULT_END_OF_INPUT
     }
 }

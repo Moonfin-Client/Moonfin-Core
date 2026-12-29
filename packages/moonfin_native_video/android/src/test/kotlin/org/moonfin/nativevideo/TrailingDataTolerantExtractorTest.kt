@@ -1,5 +1,6 @@
 package org.moonfin.nativevideo
 
+import androidx.media3.common.ParserException
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.text.DefaultSubtitleParserFactory
@@ -48,8 +49,8 @@ class TrailingDataTolerantExtractorTest {
     fun `bytes after the Segment end the file like a clean end`() {
         val expected = samplesOf(clean)
         assertTrue(expected.isNotEmpty())
-        // The second one starts like an element, the first one doesn't.
-        for (extra in listOf(trailing, trailing.copyOfRange(2, 5))) {
+        // Only the second one starts like an element.
+        for (extra in listOf(trailing, trailing.copyOfRange(2, 5), ByteArray(5))) {
             assertEquals(expected, samplesOf(clean + extra))
         }
     }
@@ -71,6 +72,11 @@ class TrailingDataTolerantExtractorTest {
     @Test
     fun `a file cut short inside its Segment still fails`() {
         assertThrows(EOFException::class.java) { samplesOf(clean.copyOf(clean.size - 5)) }
+    }
+
+    @Test
+    fun `a second MKV joined onto the first still fails`() {
+        assertThrows(ParserException::class.java) { samplesOf(clean + clean) }
     }
 
     @Test
