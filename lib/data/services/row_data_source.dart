@@ -807,10 +807,9 @@ class RowDataSource {
       serverId: serverId,
       rowType: HomeRowType.genres,
     );
-    final totalCount = row.items.length < _defaultLimit
-        ? row.items.length
-        : _maxItems;
-    return row.copyWith(totalCount: totalCount);
+    return row.copyWith(
+      totalCount: _totalAfter(response, _defaultLimit, row.items),
+    );
   }
 
   Future<HomeRow> loadStudios(
@@ -950,14 +949,6 @@ class RowDataSource {
         )
         .toList(growable: false);
 
-    if (genres.isEmpty) {
-      return {
-        ...response,
-        'Items': const <Map<String, dynamic>>[],
-        'TotalRecordCount': 0,
-      };
-    }
-
     final resolved = await mapBounded(
       genres,
       _genreArtworkConcurrency,
@@ -966,12 +957,10 @@ class RowDataSource {
         includeItemTypes: includeItemTypes,
       ),
     );
-    final enriched = resolved.whereType<Map<String, dynamic>>().toList();
 
     return {
       ...response,
-      'Items': enriched,
-      'TotalRecordCount': enriched.length,
+      'Items': resolved.whereType<Map<String, dynamic>>().toList(),
     };
   }
 
@@ -1854,11 +1843,11 @@ class RowDataSource {
             response,
             includeItemTypes: browseItemTypes,
           );
-          final newItems = _parseItems(enrichedResponse, serverId);
-          final totalCount =
-              enrichedResponse['TotalRecordCount'] as int? ??
-              (row.items.length + newItems.length);
-          return (_withPage(row, newItems), totalCount);
+          final items = _withPage(row, _parseItems(enrichedResponse, serverId));
+          return (
+            items,
+            _totalAfter(response, startIndex + _defaultLimit, items),
+          );
         } else {
           final genreId =
               (parsed != null &&
