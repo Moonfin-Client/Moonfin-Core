@@ -331,9 +331,6 @@ class PlaybackManager implements AudioOwnable {
   // decoder failure that requested recovery. This survives _playCurrentItem's
   // reset of the ordinary recovery latch without swallowing later errors.
   String? _suppressedDecoderFailureEventId;
-  // The last typed decoder failure already acted on. A backend that
-  // redelivers it after recovery must not stop the replacement session.
-  String? _handledDecoderFailureEventId;
   dynamic _videoDecoderRecoveryAttemptedQueueItem;
   // True only while a re-resolve stops the old player, before the
   // replacement starts, so the old player's typed failures stay dropped.
@@ -709,7 +706,6 @@ class PlaybackManager implements AudioOwnable {
 
   void _beginNewPlaybackSource(String reason) {
     _abandonLiveRecovery(reason);
-    _handledDecoderFailureEventId = null;
     _videoDecoderRecoveryAttemptedQueueItem = null;
     _vetoedVideoCodecs.clear();
     // A pause belongs to the item it was made on.
@@ -1408,7 +1404,6 @@ class PlaybackManager implements AudioOwnable {
     _streamRecoveryInFlight = false;
     _suppressNextGenericBackendError = false;
     _suppressedDecoderFailureEventId = null;
-    _handledDecoderFailureEventId = null;
     _endLiveStallWatch();
     _disposeStreamSubs();
     _backend = backend;
@@ -2315,107 +2310,16 @@ class PlaybackManager implements AudioOwnable {
     return added;
   }
 
-  /// Records the video codec the decoder just failed on as one this device
-  /// can't decode, so the recovery and every later resolve of the item get it
-  /// re-encoded. Returns whether that added a codec the profile can now leave
-  /// out.
-  ///
-  /// Not limited to replan-capable resolvers: Jellyfin and Emby recover by
-  /// resolving afresh, and the rebuilt profile strips the vetoed codecs there
-  /// too (see [stripVetoedVideoCodecs]). H.264 stays, since it's what the
-  /// server transcodes to.
-  bool _vetoFailedVideoCodec(
-    StreamResolutionResult resolution, {
-    String? videoMimeType,
-    String? videoCodecs,
-    bool includeAmbiguousTargets = false,
-  }) {
-    if (resolution.isLocalMedia || _isOfflinePlayback) return false;
-    final codecs = _failedVideoCodecs(
-      resolution,
-      videoMimeType: videoMimeType,
-      videoCodecs: videoCodecs,
-      includeAmbiguousTargets: includeAmbiguousTargets,
-    );
-    if (codecs.isEmpty) return false;
+  /// Records [resolution]'s video codec as one this device can't decode, so
+  /// the recovery and every later resolve of the item get it re-encoded.
+  /// H.264 stays, since it's what the server transcodes to.
+  void _vetoSourceVideoCodec(StreamResolutionResult resolution) {
+    final codec =
+        _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
+    if (codec == null || codec == 'h264') return;
     // The profile names HEVC under both of its labels.
     const hevc = {'hevc', 'h265'};
-    final before = _vetoedVideoCodecs.length;
-    for (final codec in codecs) {
-      if (codec == 'h264') continue;
-      _vetoedVideoCodecs.addAll(hevc.contains(codec) ? hevc : {codec});
-    }
-    return _vetoedVideoCodecs.length > before;
-  }
-
-  /// The codecs whose decoder failed.
-  ///
-  /// A transcode's delivered codec can differ from the source (a HEVC file
-  /// encoded to H.264, or the reverse). The player's actual track MIME and
-  /// codecs string are the most direct evidence. Otherwise use the target
-  /// named in the stream URL when it is a single concrete codec; a URL list is
-  /// only what the profile offered, so it cannot tell which codec the server
-  /// chose. Fall back to the source metadata only when the URL is missing or
-  /// explicitly copying it.
-  ///
-  /// An ambiguous URL list yields every listed non-copy candidate when
-  /// [includeAmbiguousTargets] is true. Only a failure that stops instead of
-  /// retrying may ask for that, since it cannot cause a retry loop.
-  static Set<String> _failedVideoCodecs(
-    StreamResolutionResult resolution, {
-    String? videoMimeType,
-    String? videoCodecs,
-    bool includeAmbiguousTargets = false,
-  }) {
-    final reported = _codecFromVideoTrack(videoMimeType, videoCodecs);
-    if (reported != null) return {reported};
-    if (resolution.playMethod == StreamPlayMethod.transcode) {
-      final delivered =
-          _normalizedVideoCodec(resolution.deliveredFormat?.videoCodec);
-      if (delivered != null) {
-        if (delivered.contains(',')) {
-          if (!includeAmbiguousTargets) return const {};
-          return {
-            for (final codec in delivered.split(','))
-              if (codec.trim().isNotEmpty && codec.trim() != 'copy')
-                codec.trim(),
-          };
-        }
-        if (delivered != 'copy') return {delivered};
-      }
-    }
-    final source = _sourceVideoCodec(resolution) ??
-        _normalizedVideoCodec(resolution.videoCodec);
-    return source == null ? const {} : {source};
-  }
-
-  /// Maps a track's sample MIME and codec string to the codec names used in
-  /// device profiles.
-  static String? _codecFromVideoTrack(String? mimeType, String? codecs) {
-    final mime = mimeType?.trim().toLowerCase().split(';').first;
-    if (mime == 'video/dolby-vision') {
-      // Dolby Vision's MIME alone doesn't name the base codec; dolby-vision
-      // profiles can wrap HEVC, AVC, or AV1. The codecs prefix does.
-      for (final codec in (codecs ?? '').split(',')) {
-        final normalized = codec.trim().toLowerCase();
-        if (normalized.startsWith('dvh1') || normalized.startsWith('dvhe')) {
-          return 'hevc';
-        }
-        if (normalized.startsWith('dvav')) return 'h264';
-        if (normalized.startsWith('dav1')) return 'av1';
-      }
-      return null;
-    }
-    return switch (mime) {
-      'video/avc' || 'video/h264' => 'h264',
-      'video/hevc' || 'video/h265' => 'hevc',
-      'video/av01' || 'video/av1' => 'av1',
-      'video/x-vnd.on2.vp9' || 'video/vp9' => 'vp9',
-      'video/x-vnd.on2.vp8' || 'video/vp8' => 'vp8',
-      'video/mp4v-es' || 'video/mpeg4' => 'mpeg4',
-      'video/mpeg2' => 'mpeg2video',
-      _ => null,
-    };
+    _vetoedVideoCodecs.addAll(hevc.contains(codec) ? hevc : {codec});
   }
 
   /// The resolver as a [StreamCredentialRefresher] for [current]'s stream,
@@ -2959,20 +2863,6 @@ class PlaybackManager implements AudioOwnable {
     if (eventType != 'playerError') {
       return;
     }
-    // A typed decoder failure redelivered while recovery is in flight or after
-    // it was already handled belongs to the old player or a duplicate. Drop it
-    // before recording its kind, so it cannot make a later generic error look
-    // like a named fault and skip reconnect.
-    if (kind == 'video_decoder_failure') {
-      final decoderFailureEventId =
-          event['decoderFailureEventId']?.toString();
-      if (_streamRecoveryInFlight ||
-          (decoderFailureEventId != null &&
-              decoderFailureEventId == _handledDecoderFailureEventId)) {
-        _suppressedDecoderFailureEventId = decoderFailureEventId;
-        return;
-      }
-    }
     _lastPlayerErrorKind = kind;
 
     // A lost connection, lapsed credentials or a stream gone after a suspend:
@@ -3064,45 +2954,21 @@ class PlaybackManager implements AudioOwnable {
     if (kind == 'video_decoder_failure') {
       // The ordinary recovery latch is reset during _playCurrentItem, so keep
       // the paired event ID separately. A backend that emits only the typed
-      // event needs no generic-error suppression. Stale events were already
-      // dropped above, before they could become the last player error kind.
-      final decoderFailureEventId =
+      // event needs no generic-error suppression.
+      _suppressedDecoderFailureEventId =
           event['decoderFailureEventId']?.toString();
-      _suppressedDecoderFailureEventId = decoderFailureEventId;
-      if (decoderFailureEventId != null) {
-        _handledDecoderFailureEventId = decoderFailureEventId;
-      }
       if (_currentItemIsLive) {
         _abandonLiveRecovery('typed video decoder failure is terminal');
       }
-      final resolutionNow = resolution;
-      final canRecover = queueItem != null &&
-          resolutionNow != null &&
+      final canForceTranscode =
+          queueItem != null &&
+          resolution != null &&
+          (resolution.playMethod == StreamPlayMethod.directPlay ||
+              resolution.playMethod == StreamPlayMethod.directStream) &&
           !_isOfflinePlayback &&
-          !resolutionNow.isLocalMedia &&
+          !resolution.isLocalMedia &&
           !_streamRecoveryInFlight &&
           !identical(queueItem, _videoDecoderRecoveryAttemptedQueueItem);
-      // Veto the codec this device just failed to decode. A stream that is
-      // already transcoding can still be carrying the source codec (copied
-      // into HLS, or encoded to the codec the profile listed first), so give
-      // it one retry too, but only when the veto ruled out a codec the server
-      // could otherwise keep choosing. H.264 stays, so a failing H.264
-      // transcode still stops at once.
-      var vetoChanged = false;
-      if (canRecover) {
-        vetoChanged = _vetoFailedVideoCodec(
-          resolutionNow,
-          videoMimeType: event['videoMimeType']?.toString(),
-          videoCodecs: event['videoCodecs']?.toString(),
-        );
-      }
-      final isDirectRoute = resolutionNow != null &&
-          (resolutionNow.playMethod == StreamPlayMethod.directPlay ||
-              resolutionNow.playMethod == StreamPlayMethod.directStream);
-      final isTranscode =
-          resolutionNow?.playMethod == StreamPlayMethod.transcode;
-      final canForceTranscode =
-          canRecover && (isDirectRoute || (isTranscode && vetoChanged));
       if (!canForceTranscode) {
         await _stopForVideoDecoderFailure(
           event['message']?.toString() ?? 'Playback failed.',
@@ -3116,6 +2982,7 @@ class PlaybackManager implements AudioOwnable {
       // Unlike the ladder's final step, direct play also goes straight to a
       // transcode: a remux keeps the codec the device just failed to decode.
       _videoDecoderRecoveryAttemptedQueueItem = queueItem;
+      _vetoSourceVideoCodec(resolution);
       final recoveryIntent = _viewerIntentGeneration;
       await recoverViaTranscode(
         reason: 'video-decoder-recovery',
@@ -3152,19 +3019,6 @@ class PlaybackManager implements AudioOwnable {
     // and recover when we can actually re-resolve, otherwise let the failure
     // surface.
     if (kind == 'unsupported_container' || kind == 'unsupported_video') {
-      // No renderer took the video track, so this codec joins the ones the
-      // server must not copy into, or encode as, the next transcode. Record
-      // it even when the guard below stops playback: an existing transcode
-      // can be carrying the codec, and a later start of the item must not
-      // choose it again.
-      if (kind == 'unsupported_video' && resolution != null) {
-        _vetoFailedVideoCodec(
-          resolution,
-          videoMimeType: event['videoMimeType']?.toString(),
-          videoCodecs: event['videoCodecs']?.toString(),
-          includeAmbiguousTargets: true,
-        );
-      }
       if (!canReResolve()) {
         if (kind == 'unsupported_video' && !_streamRecoveryInFlight) {
           await _stopForUnsupportedVideo();
@@ -5196,13 +5050,7 @@ class PlaybackManager implements AudioOwnable {
     final codec = resolution.mediaStreams
         .where((s) => s['Type'] == 'Video')
         .firstOrNull?['Codec'];
-    return _normalizedVideoCodec(codec);
-  }
-
-  static String? _normalizedVideoCodec(Object? raw) {
-    if (raw is! String) return null;
-    final normalized = raw.trim().toLowerCase();
-    return normalized.isEmpty ? null : normalized;
+    return codec is String ? codec.toLowerCase() : null;
   }
 
   static bool _reencodesVideo(String reason) {

@@ -140,13 +140,8 @@ abstract class PlayerBackend {
   /// `kind: video_decoder_failure` after its bounded local startup recovery
   /// attempts are exhausted. If the backend also emits a generic error for
   /// that same failure, both events carry the same `decoderFailureEventId`.
-  /// When the backend knows the failing track's actual MIME type and codecs
-  /// string, the typed event may carry them as `videoMimeType` (e.g.
-  /// `video/hevc` or `video/dolby-vision`) and `videoCodecs` (e.g.
-  /// `dvh1.05.06`), so recovery can identify the delivered codec even when a
-  /// transcode URL only lists the targets the client offered. This kind
-  /// remains backend-neutral; consumers must not infer renderer, device, or
-  /// retry details beyond those fields.
+  /// This kind is backend-neutral; consumers must not infer backend-specific
+  /// renderer, codec, device, or retry details from it.
   Stream<Map<String, dynamic>>? get errorStream => null;
 
   /// Whether the player has been told to play. Null on engines that don't

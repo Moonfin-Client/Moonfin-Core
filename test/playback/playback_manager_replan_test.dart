@@ -605,7 +605,7 @@ void main() {
   });
 
   test('a decoder failure on a session the resolver can\'t replan drops the '
-      'codec from the fresh resolve profile', () async {
+      'codec from the recovery', () async {
     resolver.replans = false;
     await start();
     failDecoder();
