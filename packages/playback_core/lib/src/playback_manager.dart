@@ -321,6 +321,11 @@ class PlaybackManager implements AudioOwnable {
   bool _forceExternalPlayerOnce = false;
   bool _forceExternalChooserOnce = false;
   bool _streamRecoveryInFlight = false;
+
+  /// Whether the current stream is what the server gave when both direct
+  /// routes were refused. Asking again would only bring back the same stream,
+  /// unless the resolver can replan, which leaves out what already failed.
+  bool _directRoutesRefused = false;
   final Set<String> _vetoedAudioCodecs = <String>{};
 
   /// Video codecs this device failed to decode, kept off every later resolve
@@ -2910,11 +2915,12 @@ class PlaybackManager implements AudioOwnable {
     bool canReResolve() =>
         resolution != null &&
         resolution.playMethod != StreamPlayMethod.transcode &&
+        (!_directRoutesRefused || _replannerFor(resolution) != null) &&
         !_isOfflinePlayback &&
         !_streamRecoveryInFlight;
 
     Future<void> recoverViaTranscode({
-      String reason = 'unsupported-audio-recovery',
+      String? reason,
       bool Function()? shouldProceed,
       bool Function()? autoPlayIntent,
       bool forceTranscode = true,
@@ -2937,7 +2943,7 @@ class PlaybackManager implements AudioOwnable {
           forceTranscode: forceTranscode,
           disableDirectPlay: disableDirectPlay,
           isErrorRecovery: true,
-          reason: reason,
+          reason: reason ?? '${kind?.replaceAll('_', '-')}-recovery',
           shouldProceed: shouldProceed,
           autoPlayIntent: autoPlayIntent,
           allowStartupRecovery: allowStartupRecovery,
@@ -3026,6 +3032,8 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
       _suppressNextGenericBackendError = true;
+      // A transcode can still copy the video, so the codec has to go too.
+      if (kind == 'unsupported_video') _vetoSourceVideoCodec(resolution!);
       await recoverViaTranscode();
       return;
     }
@@ -3058,7 +3066,11 @@ class PlaybackManager implements AudioOwnable {
         !_waitingForMedia &&
         !_streamRecoveryInFlight) {
       await recoverViaTranscode();
+      return;
     }
+
+    // Nothing is left to try, so the plain error that follows has to show.
+    _suppressNextGenericBackendError = false;
   }
 
   Future<void> _autoNext() async {
@@ -3908,6 +3920,7 @@ class PlaybackManager implements AudioOwnable {
     }
 
     _currentResolution = resolution;
+    _directRoutesRefused = forceTranscode;
     _ownedPlaySessionId = resolution.playSessionId;
     _streamsOutdatedItemId = null;
     _lastPlaybackItem = item;

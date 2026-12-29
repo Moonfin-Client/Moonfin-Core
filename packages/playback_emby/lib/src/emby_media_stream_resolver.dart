@@ -121,6 +121,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       itemId,
       source,
       enableDirectPlay: enableDirectPlay,
+      enableDirectStream: enableDirectStream,
     );
 
     if (playMethod == StreamPlayMethod.transcode || playMethod == StreamPlayMethod.directStream) {
@@ -245,7 +246,8 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
   (String, StreamPlayMethod) _resolveStreamUrl(
     String itemId,
     PlaybackMediaSource source, {
-    bool enableDirectPlay = true,
+    required bool enableDirectPlay,
+    required bool enableDirectStream,
   }) {
     final remotePath = source.path;
     final isManagedLiveStream =
@@ -277,19 +279,25 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       }
     }
 
-    if (source.supportsDirectPlay) {
+    if (enableDirectPlay && source.supportsDirectPlay) {
       return (
         _client.playbackApi.getStreamUrl(itemId, mediaSourceId: source.id),
         StreamPlayMethod.directPlay,
       );
     }
-    if (source.supportsDirectStream && source.directStreamUrl != null) {
+    // With no transcode to give, a refused direct stream is still the best
+    // answer, and the only one that names a channel's live stream.
+    final canTranscode =
+        source.supportsTranscoding && source.transcodingUrl != null;
+    if ((enableDirectStream || !canTranscode) &&
+        source.supportsDirectStream &&
+        source.directStreamUrl != null) {
       return (
         '${_client.baseUrl}${source.directStreamUrl}',
         StreamPlayMethod.directStream,
       );
     }
-    if (source.supportsTranscoding && source.transcodingUrl != null) {
+    if (canTranscode) {
       return (
         '${_client.baseUrl}${source.transcodingUrl}',
         StreamPlayMethod.transcode,
