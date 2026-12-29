@@ -97,7 +97,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
   StreamSubscription<dynamic>? _finishedItemStopSub;
-  final _playedItems = PlayedItemReporter();
+  final _playedItems =
+      VideoMiniPlayerController.instance.playedItems ?? PlayedItemReporter();
   StreamSubscription<PlaybackBringupState>? _bringupSub;
   StreamSubscription<bool>? _reconnectingSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
@@ -2068,7 +2069,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     }
     _exiting = true;
     _isMinimizing = true;
-    VideoMiniPlayerController.instance.minimize(screen: this);
+    VideoMiniPlayerController.instance.minimize(
+      screen: this,
+      reporter: _playedItems,
+    );
     // A pending card would keep the manager from advancing on its own.
     _manager?.suppressAutoNext = false;
     unawaited(backend.hideNextUp());

@@ -346,6 +346,65 @@ void main() {
       });
     }
 
+    for (final (seconds, listed) in [(3, 4), (20, 24), (3, 90)]) {
+      for (final auto in [true, false]) {
+        test('player EOF at ${seconds}s of ${listed}s (auto: $auto)', () async {
+          manager = managerWith()..autoAdvanceEnabled = auto;
+          var now = DateTime.utc(2026);
+          manager.clock = () => now;
+          final runtime = Duration(seconds: listed);
+          final clip = AggregatedItem(
+            id: 'clip',
+            serverId: 'server',
+            rawData: {
+              'Type': 'Episode',
+              'RunTimeTicks': runtime.inMicroseconds * 10,
+            },
+          );
+          final events = <dynamic>[];
+          final sub = manager.finishedItemStopStream.listen(events.add);
+          addTearDown(sub.cancel);
+          var ended = false;
+          final endSub = manager.sessionEndedStream.listen((_) => ended = true);
+          addTearDown(endSub.cancel);
+          await manager.playItems([clip, second]);
+          backend.currentDuration = Duration(seconds: seconds);
+          now = now.add(backend.currentDuration);
+          backend.emitPosition(backend.currentDuration);
+          backend.completions.add(true);
+          await Future<void>.delayed(Duration.zero);
+
+          // A badly truncated stream must not mark the whole episode played.
+          final truncated = listed == 90;
+          expect(ended, !auto);
+          if (truncated) {
+            expect(manager.queueService.currentItem, same(clip));
+            expect(events, isEmpty);
+            expect(service.stops, [if (!auto) backend.currentDuration]);
+          } else {
+            expect(manager.queueService.currentItem, same(auto ? second : clip));
+            expect(events, [clip]);
+            expect(service.stops, [runtime]);
+          }
+        });
+      }
+    }
+
+    test('an early EOF after startup progress stops without autoplay', () async {
+      await start(auto: false);
+      await manager.playItems([second]);
+      service.stops.clear();
+      var ended = false;
+      final sub = manager.sessionEndedStream.listen((_) => ended = true);
+      addTearDown(sub.cancel);
+      backend.emitPosition(const Duration(seconds: 2));
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(ended, isTrue);
+      expect(finished, isEmpty);
+      expect(service.stops, [const Duration(seconds: 2)]);
+    });
+
     test('resuming at the end ignores stale EOF but accepts real EOF', () async {
       await start();
       final resume = end - const Duration(seconds: 2);

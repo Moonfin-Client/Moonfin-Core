@@ -1802,22 +1802,32 @@ class PlaybackManager implements AudioOwnable {
     final effectiveDuration = _itemKnownDuration > Duration.zero
         ? _itemKnownDuration
         : (backendDuration > Duration.zero ? backendDuration : state.duration);
-    // Never let the five-second tolerance cover a whole short clip. During
-    // startup require progress beyond the resume point and a real end sample.
-    final remaining = effectiveDuration - pos;
+    // The library can round a short clip up by several seconds. Judge
+    // progress against the actual stream, but keep the library's five-second
+    // limit so a truncated stream can't finish a much longer episode.
+    final mediaDuration = backendDuration > Duration.zero
+        ? backendDuration
+        : effectiveDuration;
+    final remaining = mediaDuration - pos;
+    final starting = clock().difference(started).inSeconds < 5;
     final nearEnd =
-        effectiveDuration > Duration.zero &&
+        mediaDuration > Duration.zero &&
+        remaining <= mediaDuration ~/ 10 &&
         remaining <= const Duration(seconds: 5) &&
-        remaining <= effectiveDuration ~/ 10;
-    if (clock().difference(started).inSeconds < 5 &&
-        (!nearEnd ||
-            pos <= _lastStartPosition ||
-            remaining > const Duration(milliseconds: 250))) {
+        effectiveDuration - pos <= const Duration(seconds: 5) &&
+        (!starting || remaining <= const Duration(milliseconds: 250));
+
+    final item = _isOfflinePlayback ? currentOfflineMetadata : completedItem;
+    final preroll = _isPreroll(item);
+    final stopAfterItem = !autoAdvanceEnabled && !preroll;
+    // A stale startup EOF has no progress. A real early EOF with autoplay
+    // off still needs to close the player and save the resume point.
+    if (starting &&
+        (pos <= _lastStartPosition || (!nearEnd && !stopAfterItem))) {
       _logCompletion('too-soon');
       return;
     }
 
-    final item = _isOfflinePlayback ? currentOfflineMetadata : completedItem;
     final itemId = switch (item) {
       null => null,
       Map map => (map['Id'] ?? map['id'])?.toString(),
@@ -1827,12 +1837,11 @@ class PlaybackManager implements AudioOwnable {
       onSubtitleTrackChanged?.call(itemId, null);
       onAudioTrackChanged?.call(itemId, null);
     }
-    final preroll = _isPreroll(item);
     final finished = nearEnd && !preroll && !_isAudioLikeItem(completedItem);
     // A delayed group decision for the previous source must not unlock a
     // newer advance while it is still awaiting its own decision.
     final attempt = ++_completionAttempt;
-    if (!autoAdvanceEnabled && !preroll) {
+    if (stopAfterItem) {
       _logCompletion('stop', effectiveDuration: effectiveDuration);
       final intent = _viewerIntentGeneration;
       _isAutoNexting = true;

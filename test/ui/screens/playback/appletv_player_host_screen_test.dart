@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
+import 'package:moonfin/playback/played_item_reporter.dart';
+import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -513,6 +515,45 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
+
+  testWidgets(
+    'the Apple host keeps the played reporter through a mini-player round trip',
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(_control, (_) async => null);
+      messenger.setMockMethodCallHandler(_events, (_) async => null);
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(_control, null);
+        messenger.setMockMethodCallHandler(_events, null);
+      });
+      final backend = NativeApplePlayerBackend(await testPrefs());
+      addTearDown(backend.dispose);
+      GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
+      when(() => manager.bringupState).thenReturn(
+        const PlaybackBringupState(phase: PlaybackBringupPhase.ready),
+      );
+      when(() => manager.isOfflinePlayback).thenReturn(false);
+      when(() => manager.isTranscodeForced).thenReturn(false);
+      final controller = VideoMiniPlayerController.instance;
+      final reporter = PlayedItemReporter();
+      controller.minimize(reporter: reporter);
+      await openPlayer(tester);
+      expect(controller.isMinimized, isFalse);
+
+      await messenger.handlePlatformMessage(
+        _events.name,
+        const StandardMethodCodec().encodeSuccessEnvelope({'event': 'minimize'}),
+        (_) {},
+      );
+      await tester.pump();
+      expect(controller.isMinimized, isTrue);
+      expect(controller.playedItems, same(reporter));
+      controller.clear();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
   testWidgets('closes a paused player left in the background on iOS', (
     tester,
