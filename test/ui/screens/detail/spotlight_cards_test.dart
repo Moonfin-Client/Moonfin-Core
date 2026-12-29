@@ -192,19 +192,22 @@ void main() {
     String? mainBackdropKey,
     bool seerrAvailable = false,
     String? selectedMediaSourceId,
-  }) => spotlightCardsFor(
-    vm: vm,
-    item: item,
-    prefs: prefs,
-    l10n: _l10n,
-    tmdbStudios: const [],
-    actions: _actions(),
-    seerrAppearances: seerrAppearances,
-    seerrCrewCredits: seerrCrewCredits,
-    mainBackdropKey: mainBackdropKey,
-    seerrAvailable: seerrAvailable,
-    selectedMediaSourceId: selectedMediaSourceId,
-  );
+  }) {
+    when(() => vm.item).thenReturn(item);
+    return spotlightCardsFor(
+      vm: vm,
+      item: item,
+      prefs: prefs,
+      l10n: _l10n,
+      tmdbStudios: const [],
+      actions: _actions(),
+      seerrAppearances: seerrAppearances,
+      seerrCrewCredits: seerrCrewCredits,
+      mainBackdropKey: mainBackdropKey,
+      seerrAvailable: seerrAvailable,
+      selectedMediaSourceId: selectedMediaSourceId,
+    );
+  }
 
   SpotlightCardSpec? cardFor(String id, AggregatedItem item) =>
       spotlightCardFor(

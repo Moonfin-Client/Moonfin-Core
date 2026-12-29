@@ -223,6 +223,14 @@ void main() {
         (f) => f.collectionsNeedPermission,
         [true, false, false, false],
       ),
+      'removesCollectionItemsTogether': (
+        (f) => f.removesCollectionItemsTogether,
+        [true, true, false, false],
+      ),
+      'supportsNestedCollections': (
+        (f) => f.supportsNestedCollections,
+        [true, true, false, true],
+      ),
       'supportsAchievements': (
         (f) => f.supportsAchievements,
         [true, false, false, false],

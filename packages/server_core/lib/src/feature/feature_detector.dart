@@ -180,6 +180,14 @@ class FeatureDetector {
   /// collection permission (or admin). Only Jellyfin gates it.
   bool get collectionsNeedPermission => _isJellyfin;
 
+  /// Whether one request takes several titles out of a collection. Plex and
+  /// Silo want one for each.
+  bool get removesCollectionItemsTogether => !_isPlex && !_isSilo;
+
+  /// Whether a collection can hold another collection. On Plex the titles in
+  /// it are added instead.
+  bool get supportsNestedCollections => !_isPlex;
+
   /// The achievements plugin, which is Jellyfin-only.
   bool get supportsAchievements => _isJellyfin;
 

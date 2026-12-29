@@ -1495,6 +1495,296 @@ void main() {
     });
   });
 
+  group('watched collections', () {
+    // Answers the way Plex does: a collection carries no watched state, and a
+    // library lists the tags of those that still hold something unwatched.
+    Map<String, dynamic> collection(
+      int id, {
+      String? subtype = 'movie',
+      Object? childCount = '3',
+      int? section,
+      bool smart = false,
+      bool tagged = true,
+    }) => {
+      'ratingKey': '$id',
+      'type': 'collection',
+      'title': 'Collection $id',
+      'subtype': ?subtype,
+      'childCount': ?childCount,
+      if (tagged) 'index': 9000 + id,
+      if (smart) 'smart': '1',
+      'librarySectionID': ?section,
+    };
+    Map<String, dynamic> tags(List<int> ids) => {
+      'size': ids.length,
+      // Plex leaves an empty list out.
+      if (ids.isNotEmpty)
+        'Directory': [
+          for (final id in ids) {'key': '${9000 + id}', 'title': 'Tag $id'},
+        ],
+    };
+    (PlexItemsApi, List<RequestOptions>) server(
+      Map<String, Map<String, dynamic>?> answers,
+    ) {
+      final requests = <RequestOptions>[];
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, handler) {
+            requests.add(options);
+            final type = options.queryParameters['type'];
+            final answer =
+                answers['${options.path}?type=$type'] ?? answers[options.path];
+            if (answer == null) {
+              handler.reject(
+                DioException.badResponse(
+                  statusCode: 500,
+                  requestOptions: options,
+                  response: Response(
+                    requestOptions: options,
+                    statusCode: 500,
+                  ),
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {'MediaContainer': answer},
+              ),
+            );
+          }),
+        );
+      return (PlexItemsApi(dio), requests);
+    }
+
+    Map<String, Object?> played(Map<String, dynamic> result) => {
+      for (final item in result['Items'] as List)
+        item['Id'] as String: item['UserData']['Played'],
+    };
+    List<RequestOptions> lookups(List<RequestOptions> requests) => [
+      for (final request in requests)
+        if (request.path.endsWith('/collection')) request,
+    ];
+    Future<Map<String, dynamic>> list(PlexItemsApi api) => api.getItems(
+      parentId: 'section-1',
+      includeItemTypes: ['Movie', 'BoxSet'],
+      recursive: true,
+    );
+
+    test('a library asks once which of them still hold something', () async {
+      final (api, requests) = server({
+        '/library/sections/1/all': {
+          'Metadata': [
+            collection(1),
+            collection(2),
+            {'ratingKey': '3', 'type': 'movie', 'viewCount': 1},
+            collection(4, childCount: 2),
+          ],
+        },
+        '/library/sections/1/collection': tags([2, 7]),
+      });
+
+      final result = await list(api);
+
+      expect(played(result), {'1': true, '2': false, '3': true, '4': true});
+      expect(requests, hasLength(2));
+      expect(requests.last.path, '/library/sections/1/collection');
+      expect(requests.last.queryParameters, {'type': 1, 'unwatched': '1'});
+      for (final item in result['Items'] as List) {
+        expect(item['UserData'], isNot(contains('UnplayedItemCount')));
+      }
+    });
+
+    test('a library with everything watched ticks them all', () async {
+      final (api, _) = server({
+        '/library/sections/1/all': {
+          'Metadata': [collection(1), collection(2)],
+        },
+        '/library/sections/1/collection': tags([]),
+      });
+
+      expect(played(await list(api)), {'1': true, '2': true});
+    });
+
+    test('each library and kind is asked on its own', () async {
+      final (api, requests) = server({
+        '/library/all': {
+          'Metadata': [
+            collection(1, section: 1),
+            collection(2, section: 5),
+            collection(3, section: 2, subtype: 'show'),
+            collection(4, section: 2, subtype: 'show'),
+          ],
+        },
+        '/library/sections/1/collection': tags([]),
+        '/library/sections/5/collection': tags([1, 2]),
+        '/library/sections/2/collection': tags([4]),
+      });
+
+      final result = await api.getItems(includeItemTypes: ['BoxSet']);
+
+      expect(played(result), {'1': true, '2': false, '3': true, '4': false});
+      expect(
+        {for (final r in lookups(requests)) r.path: r.queryParameters},
+        {
+          '/library/sections/1/collection': {'type': 1, 'unwatched': '1'},
+          '/library/sections/5/collection': {'type': 1, 'unwatched': '1'},
+          '/library/sections/2/collection': {
+            'type': 2,
+            'unwatchedLeaves': '1',
+          },
+        },
+      );
+      expect(requests, hasLength(4));
+    });
+
+    test('reads by id, the detail page and search agree', () async {
+      final watched = collection(1, section: 1);
+      final partly = collection(2, section: 1);
+      final (api, requests) = server({
+        '/library/metadata/1,2': {
+          'Metadata': [watched, partly],
+        },
+        '/library/metadata/1': {
+          'Metadata': [watched],
+        },
+        '/library/metadata/2': {
+          'Metadata': [partly],
+        },
+        '/hubs/search': {
+          'Hub': [
+            {
+              'Metadata': [watched, partly],
+            },
+          ],
+        },
+        '/library/sections/1/collection': tags([2]),
+      });
+
+      expect(played(await api.getItems(ids: ['1', '2'])), {
+        '1': true,
+        '2': false,
+      });
+      expect((await api.getItem('1'))['UserData']['Played'], isTrue);
+      expect((await api.getItem('2'))['UserData']['Played'], isFalse);
+      expect(played(await api.getItems(searchTerm: 'collection')), {
+        '1': true,
+        '2': false,
+      });
+      // Every read asks again, since what's watched changes in between.
+      expect(lookups(requests), hasLength(4));
+
+      requests.clear();
+      final movies = await api.getItems(
+        searchTerm: 'collection',
+        includeItemTypes: ['Movie'],
+      );
+      expect(movies['Items'], isEmpty);
+      expect(lookups(requests), isEmpty);
+    });
+
+    test('one Plex never lists there keeps its state', () async {
+      final unlisted = [
+        collection(1, smart: true),
+        collection(2, childCount: null),
+        collection(3, childCount: 0),
+        collection(4, childCount: '0'),
+        collection(5, tagged: false),
+        collection(6, subtype: 'artist'),
+        collection(7, subtype: null),
+      ];
+      final (api, requests) = server({
+        '/library/sections/1/all': {
+          'Metadata': [collection(10), ...unlisted],
+        },
+        '/library/sections/2/all': {'Metadata': unlisted},
+        '/library/metadata/10': {
+          'Metadata': [collection(10)],
+        },
+        '/library/sections/1/collection': tags([]),
+      });
+
+      expect(played(await list(api)), {
+        '10': true,
+        for (var id = 1; id <= 7; id++) '$id': false,
+      });
+
+      // Without one that can be looked up, or its library, nothing is asked.
+      requests.clear();
+      await api.getItems(parentId: 'section-2', includeItemTypes: ['BoxSet']);
+      expect((await api.getItem('10'))['UserData']['Played'], isFalse);
+      expect(requests.map((r) => r.path), [
+        '/library/sections/2/all',
+        '/library/metadata/10',
+      ]);
+    });
+
+    test('a list without collections asks nothing more', () async {
+      final (api, requests) = server({
+        '/library/sections/1/all': {
+          'Metadata': [
+            {'ratingKey': '3', 'type': 'movie'},
+          ],
+        },
+      });
+
+      expect(played(await list(api)), {'3': false});
+      expect(requests, hasLength(1));
+    });
+
+    test('a failed or broken answer leaves them as they were', () async {
+      for (final answer in <Map<String, dynamic>?>[
+        null,
+        const {},
+        const {'size': 3},
+        const {'size': 1, 'Directory': 'broken'},
+        const {
+          'size': 1,
+          'Directory': [
+            {'title': 'No key'},
+          ],
+        },
+        const {
+          'size': 1,
+          'totalSize': 2,
+          'Directory': [
+            {'key': '9002'},
+          ],
+        },
+      ]) {
+        final (api, requests) = server({
+          '/library/sections/1/all': {
+            'totalSize': 1,
+            'Metadata': [collection(1)],
+          },
+          '/library/sections/1/collection': answer,
+        });
+
+        final result = await list(api);
+
+        expect(played(result), {'1': false}, reason: '$answer');
+        expect(result['TotalRecordCount'], 1);
+        expect(lookups(requests), hasLength(1));
+      }
+    });
+
+    test('one failing library leaves the others their ticks', () async {
+      final (api, _) = server({
+        '/library/all': {
+          'Metadata': [
+            collection(1, section: 1),
+            collection(2, section: 5),
+          ],
+        },
+        '/library/sections/5/collection': tags([]),
+      });
+
+      final result = await api.getItems(includeItemTypes: ['BoxSet']);
+      expect(played(result), {'1': false, '2': true});
+    });
+  });
+
   group('playlists and collections', () {
     (PlexItemsApi, List<RequestOptions>) server() {
       final requests = <RequestOptions>[];
@@ -1534,7 +1824,7 @@ void main() {
                           },
                       ],
                     },
-                    '/library/metadata/23010' => item('23010', 'track'),
+                    '/library/metadata/23010,23011' => item('23010', 'track'),
                     '/library/metadata/863' => item('863', 'movie', {
                       'librarySectionID': 1,
                     }),
@@ -1642,6 +1932,271 @@ void main() {
         '/library/collections/23062',
         '/library/metadata/863',
       ]);
+    });
+  });
+
+  group('adding a selection', () {
+    const library = 'server://abc/com.plexapp.plugins.library/library';
+
+    /// Films under 1000, tracks under 2000 and [collections] by what they
+    /// hold. Adding goes as it was measured on a real server: a collection
+    /// among other ids is skipped, one on its own is refused, and only its
+    /// own children address adds what's in it.
+    (PlexItemsApi, Map<String, List<String>>, List<RequestOptions>) server({
+      Map<String, List<String>> collections = const {},
+      String? subtype = 'movie',
+      int? failAt,
+    }) {
+      final requests = <RequestOptions>[];
+      final lists = <String, List<String>>{'/library/collections/77': []};
+      var made = 0;
+      var adds = 0;
+
+      Map<String, dynamic> describe(String id) => collections.containsKey(id)
+          ? {
+              'ratingKey': id,
+              'type': 'collection',
+              'subtype': ?subtype,
+              'librarySectionID': 4,
+            }
+          : {
+              'ratingKey': id,
+              'type': int.parse(id) < 1000 ? 'movie' : 'track',
+              'librarySectionID': 1,
+            };
+
+      /// The ids [uri] adds, or null for one Plex refuses.
+      List<String>? named(String uri) {
+        final path = uri.replaceFirst('$library/', '');
+        final children = RegExp(r'^collections/(\d+)/children$');
+        if (children.firstMatch(path) case final match?) {
+          return collections[match[1]];
+        }
+        final ids = RegExp(r'^metadata/([\d,]+)$').firstMatch(path)?[1];
+        if (ids == null) return null;
+        final titles = [
+          for (final id in ids.split(','))
+            if (!collections.containsKey(id)) id,
+        ];
+        return titles.isEmpty ? null : titles;
+      }
+
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, handler) {
+            requests.add(options);
+            void answer(Map<String, dynamic> container) => handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {'MediaContainer': container},
+              ),
+            );
+            void refuse(int status) => handler.reject(
+              DioException.badResponse(
+                statusCode: status,
+                requestOptions: options,
+                response: Response(
+                  requestOptions: options,
+                  statusCode: status,
+                ),
+              ),
+            );
+            final path = options.path;
+            if (options.method == 'GET') {
+              final children = RegExp(
+                r'^/library/collections/(\d+)/children$',
+              ).firstMatch(path);
+              if (path == '/identity') {
+                answer({'machineIdentifier': 'abc'});
+              } else if (children != null) {
+                answer({
+                  'Metadata': [
+                    for (final id in collections[children[1]]!) describe(id),
+                  ],
+                });
+              } else {
+                answer({
+                  'Metadata': [
+                    for (final id in path.split('/').last.split(','))
+                      describe(id),
+                  ],
+                });
+              }
+              return;
+            }
+            if (++adds == failAt) return refuse(500);
+            final uri = options.queryParameters['uri'] as String?;
+            final titles = uri == null ? const <String>[] : named(uri);
+            if (titles == null) return refuse(400);
+            if (options.method == 'POST') {
+              final id = '${9000 + ++made}';
+              lists['$path/$id'] = [...titles];
+              answer({
+                'Metadata': [
+                  {'ratingKey': id, 'type': 'collection'},
+                ],
+              });
+            } else {
+              lists[path.replaceFirst('/items', '')]!.addAll(titles);
+              answer(const {});
+            }
+          }),
+        );
+      return (PlexItemsApi(dio), lists, requests);
+    }
+
+    Iterable<RequestOptions> writes(List<RequestOptions> requests) =>
+        requests.where((r) => r.method != 'GET');
+
+    const target = '/library/collections/77';
+
+    test('films go in with one request', () async {
+      final (api, lists, requests) = server();
+
+      await api.addToCollection('77', ['1', '2', '3']);
+
+      expect(lists[target], ['1', '2', '3']);
+      expect(writes(requests).single.queryParameters, {
+        'uri': '$library/metadata/1,2,3',
+      });
+      expect(requests.map((r) => r.path), [
+        '/library/metadata/1,2,3',
+        '/identity',
+        '$target/items',
+      ]);
+    });
+
+    test('a collection stands for its titles, in the order picked', () async {
+      final (api, lists, requests) = server(
+        collections: {
+          '50': ['11', '12'],
+          '51': ['13'],
+        },
+      );
+
+      await api.addToCollection('77', ['1', '50', '2', '3', '51']);
+
+      expect(lists[target], ['1', '11', '12', '2', '3', '13']);
+      expect(writes(requests), hasLength(4));
+    });
+
+    test('nothing but collections goes in too, also to a playlist', () async {
+      final (api, lists, _) = server(
+        collections: {
+          '50': ['11', '12'],
+          '51': ['13'],
+        },
+      );
+      lists['/playlists/8'] = [];
+
+      await api.addToCollection('77', ['50']);
+      await api.addToPlaylist('8', ['51', '50']);
+
+      expect(lists[target], ['11', '12']);
+      expect(lists['/playlists/8'], ['13', '11', '12']);
+    });
+
+    test('over 100 ids are split, around a collection too', () async {
+      final (api, lists, requests) = server(
+        collections: {
+          '900': ['901'],
+        },
+      );
+      final films = [for (var i = 1; i <= 230; i++) '$i'];
+
+      await api.addToCollection('77', [
+        ...films.take(120),
+        '900',
+        ...films.skip(120),
+      ]);
+
+      expect(lists[target], [...films.take(120), '901', ...films.skip(120)]);
+      final named = [
+        for (final r in requests)
+          if (r.path.startsWith('/library/metadata/'))
+            r.path.split('/').last.split(',').length,
+        for (final r in writes(requests))
+          (r.queryParameters['uri'] as String).split(',').length,
+      ];
+      expect(named, [100, 100, 31, 100, 20, 1, 100, 10]);
+    });
+
+    test('a new playlist is made once and gets the rest after', () async {
+      final (api, lists, requests) = server(
+        collections: {
+          '50': ['11', '12'],
+        },
+      );
+
+      final created = await api.createPlaylist(
+        name: 'Mix',
+        itemIds: ['50', '1', '2'],
+      );
+
+      expect(created['Id'], '9001');
+      expect(lists['/playlists/9001'], ['11', '12', '1', '2']);
+      final made = writes(requests).where((r) => r.method == 'POST').single;
+      expect(made.queryParameters, {
+        'type': 'video',
+        'title': 'Mix',
+        'smart': 0,
+        'uri': '$library/collections/50/children',
+      });
+    });
+
+    test('a new playlist of a music collection holds audio', () async {
+      final (api, _, requests) = server(
+        subtype: null,
+        collections: {
+          '50': ['1001'],
+        },
+      );
+
+      await api.createPlaylist(name: 'Songs', itemIds: ['50']);
+
+      expect(writes(requests).single.queryParameters['type'], 'audio');
+    });
+
+    for (final (subtype, type) in [('movie', 1), ('show', 2), (null, 1)]) {
+      test('a new collection that starts with one of subtype $subtype is '
+          'filed under type $type', () async {
+        final (api, lists, requests) = server(
+          subtype: subtype,
+          collections: {
+            '50': ['11', '12'],
+          },
+        );
+
+        final pending = await api.createCollection(name: 'Mix');
+        await api.addToCollection(pending['Id'] as String, ['50', '1']);
+
+        expect(lists['/library/collections/9001'], ['11', '12', '1']);
+        final made = writes(requests).where((r) => r.method == 'POST').single;
+        expect(made.queryParameters, {
+          'type': type,
+          'title': 'Mix',
+          'smart': 0,
+          'sectionId': 4,
+          'uri': '$library/collections/50/children',
+        });
+      });
+    }
+
+    test('a failure halfway is told and makes nothing twice', () async {
+      final (api, lists, requests) = server(
+        failAt: 2,
+        collections: {
+          '50': ['11'],
+        },
+      );
+
+      await expectLater(
+        api.createCollection(name: 'Mix', itemIds: ['1', '50', '2']),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(lists['/library/collections/9001'], ['1']);
+      expect(writes(requests).map((r) => r.method), ['POST', 'PUT']);
     });
   });
 

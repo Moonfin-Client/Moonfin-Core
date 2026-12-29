@@ -522,11 +522,23 @@ class EmbyItemsApi implements ItemsApi {
     required String name,
     List<String>? itemIds,
   }) async {
+    final chunks = idChunks(itemIds ?? const []).toList();
     final response = await _dio.post(
       '/Playlists',
-      queryParameters: {'Name': name, 'Ids': ?itemIds?.join(',')},
+      queryParameters: {
+        'Name': name,
+        'Ids': ?(chunks.firstOrNull ?? itemIds)?.join(','),
+      },
     );
-    return response.data as Map<String, dynamic>;
+    final created = response.data as Map<String, dynamic>;
+    if (chunks.length > 1) {
+      final id = created['Id']?.toString();
+      if (id == null) throw StateError('The new playlist came without an id');
+      for (final chunk in chunks.skip(1)) {
+        await addToPlaylist(id, chunk);
+      }
+    }
+    return created;
   }
 
   @override
@@ -577,6 +589,12 @@ class EmbyItemsApi implements ItemsApi {
 
   @override
   Future<void> addToPlaylist(String playlistId, List<String> itemIds) async {
+    if (itemIds.length > maxIdsPerRequest) {
+      for (final chunk in idChunks(itemIds)) {
+        await addToPlaylist(playlistId, chunk);
+      }
+      return;
+    }
     await _dio.post(
       '/Playlists/$playlistId/Items',
       queryParameters: {'Ids': itemIds.join(',')},
@@ -585,6 +603,12 @@ class EmbyItemsApi implements ItemsApi {
 
   @override
   Future<void> addToCollection(String collectionId, List<String> itemIds) async {
+    if (itemIds.length > maxIdsPerRequest) {
+      for (final chunk in idChunks(itemIds)) {
+        await addToCollection(collectionId, chunk);
+      }
+      return;
+    }
     final ids = itemIds.join(',');
     final path = '/Collections/$collectionId/Items';
 

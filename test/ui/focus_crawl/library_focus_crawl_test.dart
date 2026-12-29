@@ -21,6 +21,7 @@ import 'package:moonfin/preference/preference_constants.dart'
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/browse/book_library_screen.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
+import 'package:moonfin/ui/screens/browse/library_selection_bar.dart';
 import 'package:moonfin/ui/screens/browse/music_library_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/left_sidebar.dart';
@@ -164,12 +165,19 @@ Future<void> _pumpLibrary(
 }
 
 /// Crawls [screen] under [themeId], then checks Back from a fresh copy.
+/// [prepare] gets each copy into the state to crawl.
 Future<void> _crawlAndLeave(
   WidgetTester tester,
   String themeId,
-  Widget screen,
-) async {
-  Future<void> pump() => _pumpLibrary(tester, themeId, screen);
+  Widget screen, {
+  Future<void> Function()? prepare,
+}) async {
+  Future<void> pump() async {
+    // A page left in another state would carry it over.
+    if (prepare != null) await tester.pumpWidget(const SizedBox());
+    await _pumpLibrary(tester, themeId, screen);
+    await prepare?.call();
+  }
 
   await pump();
   final found = find.byWidget(screen);
@@ -302,6 +310,28 @@ void main() {
             tester,
             themeId,
             const LibraryBrowseScreen(libraryId: 'lib-1'),
+          );
+        });
+      }
+    }
+
+    for (final groupBy in [LibraryGroupBy.none, LibraryGroupBy.decade]) {
+      for (final style in LibraryStyle.values) {
+        testWidgets('${style.name} in selection mode grouped by '
+            '${groupBy.name}', (tester) async {
+          await prefs.set(UserPreferences.libraryStyle, style);
+          await prefs.set(UserPreferences.libraryGroupBy('lib-1'), groupBy);
+          await _crawlAndLeave(
+            tester,
+            ThemeRegistry.builtInIds.first,
+            const LibraryBrowseScreen(libraryId: 'lib-1'),
+            prepare: () async {
+              final button = find.byIcon(Icons.checklist);
+              await tester.ensureVisible(button);
+              await tester.tap(button);
+              await settleFocus(tester);
+              expect(find.byType(LibrarySelectionBar), findsOneWidget);
+            },
           );
         });
       }

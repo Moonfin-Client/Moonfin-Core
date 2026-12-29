@@ -72,6 +72,11 @@ class DetailActionButtons extends StatefulWidget {
   /// Adds a Collections button to the row when set.
   final VoidCallback? onCollectionsPressed;
 
+  /// Adds Select items to the row when set, which turns selecting among the
+  /// page's own titles on and off.
+  final VoidCallback? onSelectItems;
+  final bool selectingItems;
+
   /// Names that button for what it opens, when that isn't Collections.
   final String? collectionsLabel;
 
@@ -128,6 +133,8 @@ class DetailActionButtons extends StatefulWidget {
     this.playlistTracksOverride,
     this.onExtrasPressed,
     this.onCollectionsPressed,
+    this.onSelectItems,
+    this.selectingItems = false,
     this.collectionsLabel,
     this.omitTrackButtons = false,
     this.omitDownloads = false,
@@ -762,6 +769,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   void _focusSidebar() {
     final leftAtStart = widget.onArrowLeftAtStart;
     if (leftAtStart != null) return leftAtStart();
+    // It's out of sight then, and would open there.
+    if (widget.selectingItems) return;
     _tryFocusSidebar();
   }
 
@@ -2390,11 +2399,21 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             onPressed: widget.onCollectionsPressed!,
           )
         : null;
+    final selectButton = widget.onSelectItems != null
+        ? _DetailActionButton(
+            label: l10n.savedMediaSelectItems,
+            icon: Icons.checklist,
+            onPressed: widget.onSelectItems!,
+            isActive: widget.selectingItems,
+            activeColor: AppColorScheme.accent,
+          )
+        : null;
 
     var allButtons = <Widget>[
       ?primaryAction,
       ?extrasButton,
       ?collectionsButton,
+      ?selectButton,
       for (final button in _orderedButtons(prefs)) ...[
         ?byButton[button],
         ?cancelByButton[button],
@@ -2406,6 +2425,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       if (primaryAction != null) 'primary',
       if (extrasButton != null) 'extras',
       if (collectionsButton != null) 'collections',
+      if (selectButton != null) 'select',
       for (final button in _orderedButtons(prefs)) ...[
         if (byButton[button] != null) button,
         if (cancelByButton[button] != null) ('cancel', button),
@@ -2446,6 +2466,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
     if (widget.nouveauStyle) {
       final orderedSecondary = <(Object, _DetailActionButton)>[
+        if (selectButton != null) ('select', selectButton),
         for (final detailButton in _orderedButtons(prefs)) ...[
           if (byButton[detailButton] case final btn?)
             if (_actionForOverflow(context, btn) case final action?)
@@ -3199,7 +3220,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       onFocusChange: (focused) {
         if (focused == _rowHasFocus) return;
         _rowHasFocus = focused;
-        if (!focused) return;
+        // While titles are selected the focus comes back here from the bar's
+        // own questions, with the page scrolled to the cards.
+        if (!focused || widget.selectingItems) return;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           final scrollable = Scrollable.maybeOf(context);

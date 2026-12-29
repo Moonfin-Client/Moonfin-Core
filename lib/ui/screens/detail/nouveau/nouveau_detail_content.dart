@@ -17,6 +17,7 @@ import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/quick_return_wrapper.dart';
 import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
+import '../detail_selection.dart';
 import '../item_detail_screen.dart';
 import 'chapters/nouveau_chapters_section.dart';
 import 'collection/nouveau_collection_section.dart';
@@ -68,7 +69,8 @@ class NouveauDetailContent extends StatefulWidget {
   State<NouveauDetailContent> createState() => NouveauDetailContentState();
 }
 
-class NouveauDetailContentState extends State<NouveauDetailContent> {
+class NouveauDetailContentState extends State<NouveauDetailContent>
+    with CollectionPage<NouveauDetailContent> {
   late final ScrollController _scrollController = WheelScrollController();
 
   final GlobalKey<DetailActionButtonsState> _actionButtonsKey =
@@ -122,6 +124,31 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   );
 
   ItemDetailViewModel get _vm => widget.viewModel;
+
+  @override
+  ItemDetailViewModel get pageViewModel => _vm;
+
+  @override
+  ScrollController get pageScroll => _scrollController;
+
+  /// The collection's row has the focus itself, and knows the card.
+  @override
+  bool focusLastCard() {
+    final section = _collectionSectionKey.currentState;
+
+    if (section == null || !section.focusCollection()) {
+      return false;
+    }
+
+    final rail = section.topRevealKey;
+    final railContext = rail?.currentContext;
+
+    if (railContext != null && offScreen(railContext) != 0) {
+      _scheduleOuterReveal(rail!);
+    }
+
+    return true;
+  }
 
   bool _usePortraitLayout(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -391,6 +418,12 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   }
 
   bool _moveUp(GlobalKey current) {
+    // The selection bar comes right after the cards, as in [cardKeyToBar].
+    if (current == _collectionSectionKey &&
+        (pageSelection?.focusBar() ?? false)) {
+      return true;
+    }
+
     final sections = _focusableVerticalSections();
 
     final index = sections.indexOf(current);
@@ -889,6 +922,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
     scrollController: _scrollController,
     topFocusNode: widget.initialFocusNode,
     hideNavbar: true,
+    takesBack: !selecting,
     onToggleNavbar: widget.onToggleNavbar,
     child: _buildLayout(context),
   );
@@ -946,6 +980,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
               actionsExpanded: widget.actionsExpanded,
               onActionsExpandedChanged: widget.onActionsExpandedChanged,
               onNavigateDown: () => _moveDown(_heroKey),
+              upTarget: selecting ? barEntryNode : null,
               prefs: widget.prefs,
               visibility: _visibility,
             ),
@@ -956,9 +991,14 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
         : _buildMediaSections(context, item, sectionInsets);
 
     if (usePortraitLayout) {
-      final heroMinHeight = nouveauHeroMinHeight(size);
+      // Its content sits at the bottom, so the bar takes from the space over
+      // that too.
+      final heroMinHeight =
+          nouveauHeroMinHeight(size) -
+          (pageSelection?.barBottom(context) ?? 0);
 
       return NouveauPortraitLayout(
+        underBar: underSelectionBar,
         backdrop: backdrop,
         hero: hero,
         sections: sections,
@@ -980,6 +1020,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
     final heroLayoutScale = nouveauHeroScale(size);
 
     return NouveauLandscapeLayout(
+      underBar: underSelectionBar,
       backdrop: backdrop,
       hero: hero,
       sections: sections,
@@ -1315,15 +1356,22 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   }
 
   Widget _buildCollectionSection() {
-    return NouveauCollectionSection(
-      key: _collectionSectionKey,
-      viewModel: _vm,
-      prefs: widget.prefs,
-      visibility: _visibility,
-      actionButtonsKey: _actionButtonsKey,
-      onNavigateUp: () => _moveUp(_collectionSectionKey),
-      onNavigateDown: () => _moveDown(_collectionSectionKey),
-      onRevealRequested: _scheduleOuterReveal,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        barEntry,
+        NouveauCollectionSection(
+          key: _collectionSectionKey,
+          viewModel: _vm,
+          prefs: widget.prefs,
+          visibility: _visibility,
+          actionButtonsKey: _actionButtonsKey,
+          onNavigateUp: () => _moveUp(_collectionSectionKey),
+          onNavigateDown: () => _moveDown(_collectionSectionKey),
+          onRevealRequested: _scheduleOuterReveal,
+        ),
+      ],
     );
   }
 

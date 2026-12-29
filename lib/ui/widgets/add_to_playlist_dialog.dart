@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -10,8 +12,8 @@ import '../../l10n/app_localizations.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/focus/dpad_keys.dart';
 import '../../util/platform_detection.dart';
-import 'focusable_dialog_row.dart';
 import 'overlay_sheet.dart';
+import 'pick_list_dialog.dart';
 
 class AddToPlaylistDialog extends StatefulWidget {
   final List<String> itemIds;
@@ -36,7 +38,7 @@ class AddToPlaylistDialog extends StatefulWidget {
 
 class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
   late final MediaServerClient _client;
-  List<_PlaylistEntry>? _playlists;
+  List<PickListEntry>? _playlists;
   final _nameController = TextEditingController();
 
   // A remote has no way out of a plain text field, so on TV the name field
@@ -71,7 +73,7 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
       if (mounted) {
         setState(() {
           _playlists = items.cast<Map<String, dynamic>>().map((raw) {
-            return _PlaylistEntry(
+            return (
               id: raw['Id']?.toString() ?? '',
               name: raw['Name'] as String? ?? '',
             );
@@ -79,7 +81,7 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _playlists = []);
+      if (mounted) setState(() => _playlists ??= []);
     }
   }
 
@@ -93,6 +95,7 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
+      _tellMayHaveChanged(playlistId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -102,6 +105,11 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
       }
     }
   }
+
+  /// A long list goes out in several requests, and the ones before the one
+  /// that failed did add theirs.
+  void _tellMayHaveChanged(String playlistId) => ItemMembershipService.instance
+      .notifyItemAddedToPlaylist(widget.serverId ?? '', playlistId, const []);
 
   Future<void> _createAndAdd() async {
     final name = _nameController.text.trim();
@@ -121,7 +129,10 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
       }
       if (mounted) Navigator.pop(context, result.isNotEmpty);
     } catch (_) {
+      _tellMayHaveChanged('');
       if (mounted) {
+        // The playlist itself can be there, so it's offered to add to.
+        unawaited(_loadPlaylists());
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).playlistCreateFailed),
@@ -277,103 +288,14 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        constraints: const BoxConstraints(minWidth: 340, maxWidth: 440),
-        decoration: BoxDecoration(
-          color: AppColorScheme.surface.withValues(alpha: 0.9),
-          borderRadius: AppRadius.circular(20),
-          border: Border.fromBorderSide(
-            ThemeRegistry.active.borders.chipBorder,
-          ),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.addToPlaylist,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppColorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
-            Container(
-              height: 1,
-              color: AppColorScheme.onSurface.withValues(alpha: 0.08),
-            ),
-            const SizedBox(height: 8),
-            FocusableDialogRow(
-              icon: Icons.add,
-              label: l10n.playlistCreateNew,
-              onTap: _showCreateNew,
-              autofocus: true,
-            ),
-            if (_playlists == null)
-              Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppColorScheme.accent,
-                    strokeWidth: 2,
-                  ),
-                ),
-              )
-            else if (_playlists!.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.playlistNoneFound,
-                  style: TextStyle(
-                    color: AppColorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-              )
-            else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 400),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: _playlists!.length,
-                  itemBuilder: (_, i) {
-                    final pl = _playlists![i];
-                    return FocusableDialogRow(
-                      icon: Icons.queue_music,
-                      label: pl.name,
-                      onTap: () => _addToPlaylist(pl.id),
-                    );
-                  },
-                ),
-              ),
-            const SizedBox(height: 4),
-            Container(
-              height: 1,
-              color: AppColorScheme.onSurface.withValues(alpha: 0.08),
-            ),
-            const SizedBox(height: 4),
-            FocusableDialogRow(
-              label: l10n.cancel,
-              onTap: () => Navigator.pop(context),
-              dimmed: true,
-            ),
-          ],
-        ),
-      ),
+    return PickListDialog(
+      title: l10n.addToPlaylist,
+      createLabel: l10n.playlistCreateNew,
+      onCreate: _showCreateNew,
+      entries: _playlists,
+      entryIcon: Icons.queue_music,
+      emptyLabel: l10n.playlistNoneFound,
+      onPick: _addToPlaylist,
     );
   }
-}
-
-class _PlaylistEntry {
-  final String id;
-  final String name;
-  const _PlaylistEntry({required this.id, required this.name});
 }

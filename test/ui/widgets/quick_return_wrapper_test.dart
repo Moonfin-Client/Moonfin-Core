@@ -287,6 +287,39 @@ void main() {
     expect(reports, [false, true]);
   });
 
+  testWidgets('is back at its start once what it shows got shorter', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final reports = <bool>[];
+    double buttonOpacity() =>
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+    Future<void> show(double height) => tester.pumpWidget(
+      _app(
+        QuickReturnWrapper(
+          scrollController: controller,
+          onToggleNavbar: reports.add,
+          child: SingleChildScrollView(
+            controller: controller,
+            child: SizedBox(height: height),
+          ),
+        ),
+      ),
+    );
+    await show(5000);
+    await tester.pump();
+    controller.jumpTo(500);
+    await tester.pump();
+    expect(buttonOpacity(), 1);
+
+    await show(100);
+    await tester.pump();
+    expect(controller.offset, 0);
+    expect(reports, [false, true]);
+    expect(buttonOpacity(), 0);
+  });
+
   test('a handler with nothing to do passes Back to the one below it', () {
     var below = 0;
     bool closeBelow() {

@@ -33,6 +33,7 @@ class QuickReturnWrapper extends StatefulWidget {
     this.isAtStart,
     this.onReturn,
     this.hideNavbar = false,
+    this.takesBack = true,
     this.onToggleNavbar,
   }) : assert(
          scrollController != null || isAtStart != null,
@@ -43,6 +44,10 @@ class QuickReturnWrapper extends StatefulWidget {
   final ScrollController? scrollController;
   final Axis scrollDirection;
   final bool hideNavbar;
+
+  /// Off leaves the remote's Back alone while the screen has something of its
+  /// own to close first.
+  final bool takesBack;
 
   /// Focused after the scroll finishes, so a remote carries on from the first
   /// card rather than from wherever the old focus scrolled away to.
@@ -104,6 +109,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
       widget.scrollController?.addListener(_updateScrollState);
       _updateScrollState();
     }
+    if (oldWidget.takesBack != widget.takesBack) _syncInterceptor();
     if (oldWidget.isAtStart != widget.isAtStart) {
       oldWidget.isAtStart?.removeListener(_updateScrollState);
       widget.isAtStart?.addListener(_updateScrollState);
@@ -137,7 +143,11 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   }
 
   void _syncInterceptor() {
-    final wanted = PlatformDetection.isTV && _isScrolledAway && _routeIsOnTop;
+    final wanted =
+        PlatformDetection.isTV &&
+        _isScrolledAway &&
+        _routeIsOnTop &&
+        widget.takesBack;
     if (wanted && !_interceptorRegistered) {
       InlineBackInterceptor.push(
         _returnFromBack,
@@ -207,7 +217,15 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
 
   @override
   Widget build(BuildContext context) {
-    if (PlatformDetection.isTV) return widget.child;
+    // What gets shorter can be back at its start without a scroll.
+    final child = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        _updateScrollState();
+        return false;
+      },
+      child: widget.child,
+    );
+    if (PlatformDetection.isTV) return child;
 
     // Only screens that really show the bottom navbar have the scope, and its
     // height already counts the system inset.
@@ -217,7 +235,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
     return Stack(
       fit: StackFit.expand,
       children: [
-        widget.child,
+        child,
         Positioned(
           right: 24,
           bottom: barInset != null ? barInset + 12 : 24,

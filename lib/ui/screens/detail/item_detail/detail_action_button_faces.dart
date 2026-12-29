@@ -746,6 +746,8 @@ class _DetailActionButtonState extends State<_DetailActionButton>
   /// below the first screen, and there the page scrolls only far enough to
   /// show this one.
   void _scrollToTopOnFocus() {
+    // As for the whole row, in DetailActionButtonsState.build.
+    if (DetailSelectionScope.maybeOf(context)?.active ?? false) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ScrollableState? verticalScrollable;

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import 'shared/nouveau_spacing.dart';
 import '../detail_hold.dart';
+import '../detail_selection.dart';
 
 class NouveauLandscapeLayout extends StatelessWidget {
+  final UnderSelectionBar underBar;
   final Widget backdrop;
   final Widget hero;
   final List<Widget> sections;
@@ -20,6 +22,7 @@ class NouveauLandscapeLayout extends StatelessWidget {
 
   const NouveauLandscapeLayout({
     super.key,
+    this.underBar = noSelectionBar,
     required this.backdrop,
     required this.hero,
     required this.sections,
@@ -46,12 +49,6 @@ class NouveauLandscapeLayout extends StatelessWidget {
 
     final resolvedHeroPadding = heroPadding.resolve(Directionality.of(context));
 
-    final nonCompactHeroPadding = EdgeInsets.only(
-      top: resolvedHeroPadding.top,
-      left: resolvedHeroPadding.left,
-      right: resolvedHeroPadding.right,
-    );
-
     final compactHeroFrameHeight =
         compactHeroHeight + resolvedHeroPadding.vertical;
 
@@ -61,78 +58,88 @@ class NouveauLandscapeLayout extends StatelessWidget {
         Positioned.fill(child: backdrop),
 
         DetailHold(
-          child: CustomScrollView(
-            controller: scrollController,
-            physics: const ClampingScrollPhysics(),
-            slivers: [
-              if (compactFirstFold) ...[
-                SliverToBoxAdapter(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: size.height),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          height: compactHeroFrameHeight,
-                          child: Padding(padding: heroPadding, child: hero),
-                        ),
-
-                        if (compactHeroToSectionSpacing > 0)
-                          SizedBox(height: compactHeroToSectionSpacing),
-
-                        Padding(
-                          padding: firstSectionPadding,
-                          child: firstSection,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                if (remainingSections.isNotEmpty)
+          child: underBar(
+            topInset: resolvedHeroPadding.top,
+            page: (topInset) => CustomScrollView(
+              controller: scrollController,
+              physics: const ClampingScrollPhysics(),
+              slivers: [
+                if (compactFirstFold) ...[
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: remainingSectionsPadding,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: size.height),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: remainingSections,
+                        children: [
+                          SizedBox(
+                            height: compactHeroFrameHeight,
+                            child: Padding(padding: heroPadding, child: hero),
+                          ),
+
+                          if (compactHeroToSectionSpacing > 0)
+                            SizedBox(height: compactHeroToSectionSpacing),
+
+                          Padding(
+                            padding: firstSectionPadding,
+                            child: firstSection,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-              ] else ...[
-                SliverToBoxAdapter(
-                  child: Padding(padding: nonCompactHeroPadding, child: hero),
-                ),
 
-                if (sections.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: NouveauSpacing.heroToSection),
-
-                        Padding(
-                          padding: firstSectionPadding,
-                          child: firstSection,
+                  if (remainingSections.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: remainingSectionsPadding,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: remainingSections,
                         ),
-
-                        if (remainingSections.isNotEmpty)
-                          Padding(
-                            padding: remainingSectionsPadding,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: remainingSections,
-                            ),
-                          ),
-                      ],
+                      ),
+                    ),
+                ] else ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: topInset,
+                        left: resolvedHeroPadding.left,
+                        right: resolvedHeroPadding.right,
+                      ),
+                      child: hero,
                     ),
                   ),
+
+                  if (sections.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: NouveauSpacing.heroToSection),
+
+                          Padding(
+                            padding: firstSectionPadding,
+                            child: firstSection,
+                          ),
+
+                          if (remainingSections.isNotEmpty)
+                            Padding(
+                              padding: remainingSectionsPadding,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: remainingSections,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+                SliverToBoxAdapter(
+                  child: SizedBox(height: bottomContentInset(context)),
+                ),
               ],
-              SliverToBoxAdapter(
-                child: SizedBox(height: bottomContentInset(context)),
-              ),
-            ],
+            ),
           ),
         ),
       ],

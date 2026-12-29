@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +14,8 @@ import '../../l10n/app_localizations.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/focus/dpad_keys.dart';
 import '../../util/platform_detection.dart';
-import 'focusable_dialog_row.dart';
 import 'overlay_sheet.dart';
+import 'pick_list_dialog.dart';
 
 class AddToCollectionDialog extends StatefulWidget {
   final List<String> itemIds;
@@ -71,7 +73,7 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
   final _createCreateFocus = FocusNode(debugLabel: 'createCollectionConfirm');
   final _createCancelFocus = FocusNode(debugLabel: 'createCollectionCancel');
   final _tvFieldKey = GlobalKey<CustomTVTextFieldState>();
-  List<_CollectionEntry>? _collections;
+  List<PickListEntry>? _collections;
 
   @override
   void initState() {
@@ -118,7 +120,7 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
             .cast<Map<String, dynamic>>()
             .where((raw) => raw['IsSmart'] != true)
             .map((raw) {
-              return _CollectionEntry(
+              return (
                 id: raw['Id']?.toString() ?? '',
                 name: raw['Name'] as String? ?? '',
               );
@@ -127,7 +129,7 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _collections = []);
+        setState(() => _collections ??= []);
       }
     }
   }
@@ -198,12 +200,22 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
+      _tellMayHaveChanged(collectionId);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(_errorMessage(error))));
     }
   }
+
+  /// A long list goes out in several requests, and the ones before the one
+  /// that failed did add theirs.
+  void _tellMayHaveChanged(String collectionId) =>
+      ItemMembershipService.instance.notifyItemAddedToCollection(
+        widget.serverId ?? '',
+        collectionId,
+        const [],
+      );
 
   Future<void> _createAndAdd() async {
     final name = _nameController.text.trim();
@@ -230,7 +242,10 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (error) {
+      _tellMayHaveChanged('');
       if (!mounted) return;
+      // The collection itself can be there, so it's offered to add to.
+      unawaited(_loadCollections());
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(_errorMessage(error))));
@@ -426,104 +441,14 @@ class _AddToCollectionDialogState extends State<AddToCollectionDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        constraints: const BoxConstraints(minWidth: 340, maxWidth: 440),
-        decoration: BoxDecoration(
-          color: AppColorScheme.surface.withValues(alpha: 0.9),
-          borderRadius: AppRadius.circular(20),
-          border: Border.fromBorderSide(
-            ThemeRegistry.active.borders.chipBorder,
-          ),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '${l10n.add} ${l10n.collections}',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppColorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
-            Container(
-              height: 1,
-              color: AppColorScheme.onSurface.withValues(alpha: 0.08),
-            ),
-            const SizedBox(height: 8),
-            FocusableDialogRow(
-              icon: Icons.add,
-              label: '${l10n.create} ${l10n.collections}',
-              onTap: _showCreateNew,
-              autofocus: true,
-            ),
-            if (_collections == null)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppColorScheme.accent,
-                    strokeWidth: 2,
-                  ),
-                ),
-              )
-            else if (_collections!.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.noneFound,
-                  style: TextStyle(
-                    color: AppColorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-              )
-            else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 400),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: _collections!.length,
-                  itemBuilder: (_, i) {
-                    final collection = _collections![i];
-                    return FocusableDialogRow(
-                      icon: Icons.collections_bookmark,
-                      label: collection.name,
-                      onTap: () => _addToCollection(collection.id),
-                    );
-                  },
-                ),
-              ),
-            const SizedBox(height: 4),
-            Container(
-              height: 1,
-              color: AppColorScheme.onSurface.withValues(alpha: 0.08),
-            ),
-            const SizedBox(height: 4),
-            FocusableDialogRow(
-              label: l10n.cancel,
-              onTap: () => Navigator.pop(context),
-              dimmed: true,
-            ),
-          ],
-        ),
-      ),
+    return PickListDialog(
+      title: '${l10n.add} ${l10n.collections}',
+      createLabel: '${l10n.create} ${l10n.collections}',
+      onCreate: _showCreateNew,
+      entries: _collections,
+      entryIcon: Icons.collections_bookmark,
+      emptyLabel: l10n.noneFound,
+      onPick: _addToCollection,
     );
   }
-}
-
-class _CollectionEntry {
-  final String id;
-  final String name;
-
-  const _CollectionEntry({required this.id, required this.name});
 }

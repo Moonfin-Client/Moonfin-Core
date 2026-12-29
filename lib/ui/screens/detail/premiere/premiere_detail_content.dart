@@ -25,6 +25,7 @@ import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_logo.dart';
 import '../detail_page.dart';
+import '../detail_selection.dart';
 import '../item_detail_screen.dart';
 import '../../../../util/original_title.dart';
 import '../../../../util/overview_text.dart';
@@ -69,7 +70,9 @@ class PremiereDetailContent extends StatefulWidget {
 }
 
 class _PremiereDetailContentState extends State<PremiereDetailContent>
-    with DetailPage<PremiereDetailContent> {
+    with
+        CollectionPage<PremiereDetailContent>,
+        DetailPage<PremiereDetailContent> {
   // The sections' stops down the page. Rebuilt with the page, since which
   // sections exist depends on what loaded.
   List<FocusNode> _stops = const [];
@@ -131,10 +134,12 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
   }
 
   /// Up from the buttons goes to the toolbar when it runs along the top, and
-  /// stays put beside a sidebar, which Left already opens.
+  /// stays put beside a sidebar, which Left already opens. The selection bar
+  /// sits above them either way.
   void _onUpProxyFocus(bool focused) {
     if (!focused) return;
-    if (navbarIsTop && NavigationLayout.focusNavbarNotifier.value != null) {
+    if (selecting ||
+        navbarIsTop && NavigationLayout.focusNavbarNotifier.value != null) {
       toNavbar();
     } else {
       final last = lastActionFocus;
@@ -202,11 +207,14 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       centered: true,
     );
     final moreBelow = landscape && parts.isNotEmpty;
+    // The hero gives its top to the selection bar, so what's under that stays
+    // where it was.
+    final cut = pageSelection?.barBottom(context) ?? 0;
 
     final foreground = Padding(
       padding: landscape
           ? side
-          : EdgeInsets.fromLTRB(20, heroHeight * 0.42, 20, 0),
+          : EdgeInsets.fromLTRB(20, heroHeight * 0.42 - cut, 20, 0),
       child: landscape
           ? SizedBox(
               height: heroHeight,
@@ -223,7 +231,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: GestureDetector(
-                        onTap: () => _scrollPast(heroHeight),
+                        onTap: () => _scrollPast(heroHeight - cut),
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
                           child: Icon(
@@ -255,38 +263,53 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
     final hero = Stack(
       children: [
         Positioned(
-          top: 0,
+          top: -cut,
           left: 0,
           right: 0,
           height: heroHeight,
           child: _buildBackdrop(item),
         ),
-        if (landscape) DetailHold(child: foreground) else foreground,
+        if (landscape)
+          SizedBox(
+            height: heroHeight - cut,
+            child: OverflowBox(
+              minHeight: heroHeight,
+              maxHeight: heroHeight,
+              alignment: Alignment.bottomCenter,
+              child: DetailHold(child: foreground),
+            ),
+          )
+        else
+          foreground,
       ],
     );
 
     final body = ColoredBox(
       color: AppColorScheme.background,
-      child: SingleChildScrollView(
-        controller: pageScroll,
-        padding: EdgeInsets.only(
-          bottom: bottomNavContentPadding(context, landscape ? 64 : 32),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            hero,
-            for (final s in parts)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  side.left,
-                  detailRowGap(landscape: landscape),
-                  side.right,
-                  0,
+      child: underSelectionBar(
+        topInset: cut,
+        topPicture: SizedBox(height: heroHeight, child: _buildBackdrop(item)),
+        page: (_) => SingleChildScrollView(
+          controller: pageScroll,
+          padding: EdgeInsets.only(
+            bottom: bottomNavContentPadding(context, landscape ? 64 : 32),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              hero,
+              for (final s in parts)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    side.left,
+                    detailRowGap(landscape: landscape),
+                    side.right,
+                    0,
+                  ),
+                  child: s.child,
                 ),
-                child: s.child,
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -295,6 +318,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       scrollController: pageScroll,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      takesBack: !selecting,
       child: body,
     );
   }
@@ -557,6 +581,8 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       key: actionsKey,
       viewModel: _vm,
       itemId: _vm.item?.id,
+      onSelectItems: pageSelection?.onSelectItems,
+      selectingItems: selecting,
       selectedMediaSourceId: widget.selectedMediaSourceId,
       onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
       tvPlayFocusNode: widget.initialFocusNode,

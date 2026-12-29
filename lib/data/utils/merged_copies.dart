@@ -88,6 +88,25 @@ List<AggregatedItem> copiesOf(AggregatedItem item) => [
 int serverCountOf(AggregatedItem item) =>
     copiesOf(item).map((copy) => copy.serverId).toSet().length;
 
+/// The first server that holds every one of [items], with the id each has
+/// there, or null when none does. Servers [allows] turns down don't count.
+({String serverId, List<String> ids})? serverHoldingAll(
+  List<AggregatedItem> items, {
+  required bool Function(String serverId) allows,
+}) {
+  if (items.isEmpty) return null;
+  final copies = [for (final item in items) copiesOf(item)];
+  for (final serverId in {for (final copy in copies.first) copy.serverId}) {
+    if (!allows(serverId)) continue;
+    final ids = [
+      for (final held in copies)
+        ?held.where((copy) => copy.serverId == serverId).firstOrNull?.id,
+    ];
+    if (ids.length == items.length) return (serverId: serverId, ids: ids);
+  }
+  return null;
+}
+
 const _openedTitlesKept = 50;
 
 /// The copies of each title opened from a merged card, under every copy's

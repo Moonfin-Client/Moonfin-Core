@@ -7,6 +7,7 @@ import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/services/item_membership_service.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -120,6 +121,23 @@ void main() {
     await vm.removeFromCollection(alpha);
 
     verify(() => itemsApi.removeFromCollection('boxset-1', ['a'])).called(1);
+  });
+
+  test('pages that group by collection hear of a removal that worked', () async {
+    final vm = await loadedVm();
+    final changes = ItemMembershipService.instance.collectionChanges;
+    final before = changes.value;
+    final alpha = vm.collectionItems.firstWhere((i) => i.id == 'a');
+
+    when(() => itemsApi.removeFromCollection(any(), any()))
+        .thenThrow(DioException(requestOptions: RequestOptions(path: '/x')));
+    await expectLater(vm.removeFromCollection(alpha), throwsA(anything));
+    expect(changes.value, before);
+
+    when(() => itemsApi.removeFromCollection(any(), any()))
+        .thenAnswer((_) async {});
+    await vm.removeFromCollection(alpha);
+    expect(changes.value, before + 1);
   });
 
   test('any collection page offers removal on a server without a rule',

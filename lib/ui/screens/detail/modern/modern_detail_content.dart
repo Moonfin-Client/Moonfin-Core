@@ -7,7 +7,7 @@ import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/anime_marker_badge.dart';
 import '../../../widgets/separated_wrap.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' hide mergeSort;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -48,13 +48,13 @@ import '../../../widgets/marquee_text.dart';
 import '../../../widgets/media_card.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
-import '../../../widgets/focus/context_action.dart';
-import '../../../widgets/focus/context_menu_sheet.dart';
 import '../../../widgets/focus/focusable_wrapper.dart';
 import '../../../widgets/focus/focusable_toolbar_button.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/quick_return_wrapper.dart';
 import '../../../widgets/top_toolbar.dart';
+import '../../browse/library_selection.dart';
+import '../../browse/library_selection_cards.dart';
 import '../../../widgets/skeleton/skeleton_home_row.dart';
 import '../../../../data/repositories/tmdb_repository.dart';
 import '../../../../data/services/seerr/seerr_api_models.dart';
@@ -65,6 +65,7 @@ import '../detail_backdrop.dart';
 import '../detail_extras.dart';
 import '../detail_logo.dart';
 import '../detail_layout_metrics.dart';
+import '../detail_selection.dart';
 import '../playlist_sort_filter_bar.dart';
 import '../spotlight/spotlight_images.dart';
 import '../detail_metadata_parts.dart';
@@ -163,6 +164,66 @@ String? studioLogoUrlFor(String studioName, StudioLogoIndex index) {
   return best;
 }
 
+/// Where each title of a collection first comes up in its playlist, by its id.
+/// A show comes up with its first episode.
+Map<String, int> _playlistPlaces(ItemDetailViewModel vm) {
+  final places = <String, int>{};
+  for (final (place, entry) in vm.playlistItems.indexed) {
+    places.putIfAbsent(entry.id, () => place);
+    if (entry.seriesId case final show?) {
+      places.putIfAbsent(show, () => place);
+    }
+  }
+  return places;
+}
+
+/// [titles] in the order of the playlist. What isn't in it yet goes last, as
+/// the collection has it.
+List<AggregatedItem> _inPlaylistOrder(
+  Iterable<AggregatedItem> titles,
+  Map<String, int> places,
+) {
+  int placeOf(AggregatedItem item) => places[item.id] ?? places.length;
+  final sorted = titles.toList();
+  mergeSort(sorted, compare: (a, b) => placeOf(a).compareTo(placeOf(b)));
+  return sorted;
+}
+
+/// A collection's titles as Modern shows them, in the groups of its tabs and
+/// each in the order of the playlist.
+List<(String, String, List<AggregatedItem>)> playlistOrderGroups(
+  ItemDetailViewModel vm,
+  UserPreferences prefs,
+  AppLocalizations l10n,
+) {
+  // Worked out once, as this runs on every tap while selecting.
+  final places = _playlistPlaces(vm);
+  final showMissing = vm.showsMissingCollectionItems(prefs);
+  List<AggregatedItem> group(String type) {
+    final library = _inPlaylistOrder(
+      vm.collectionItems.where((i) => i.type == type),
+      places,
+    );
+    return showMissing
+        ? mergeMissingByReleaseOrder(
+            library,
+            vm.missingCollectionItems.where((i) => i.type == type).toList(),
+          )
+        : library;
+  }
+
+  final movies = group('Movie');
+  final series = group('Series');
+  final other = vm.collectionItems
+      .where((i) => i.type != 'Movie' && i.type != 'Series')
+      .toList();
+  return [
+    if (movies.isNotEmpty) ('movies', l10n.movies, movies),
+    if (series.isNotEmpty) ('series', l10n.series, series),
+    if (other.isNotEmpty) ('other', l10n.other, other),
+  ];
+}
+
 /// "Modern" detail-screen style: one responsive screen that chooses a landscape
 /// (TV / desktop / any landscape device) or portrait (phone / tablet portrait)
 /// layout. Selected globally via [UserPreferences.detailScreenStyle].
@@ -206,7 +267,8 @@ class ModernDetailContent extends StatefulWidget {
   State<ModernDetailContent> createState() => _ModernDetailContentState();
 }
 
-class _ModernDetailContentState extends State<ModernDetailContent> {
+class _ModernDetailContentState extends State<ModernDetailContent>
+    with CollectionPage<ModernDetailContent> {
   int _selectedTab = 0;
 
   /// Set when the episodes tab opens, so the page is brought to the episode
@@ -215,6 +277,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   bool _showNextUpEpisode = false;
   final _nextUpEpisodeKey = GlobalKey();
   String? _selectedTabId;
+
+  /// The tab the selection was last told about.
+  String? _shownTabId;
   String? _lastItemId;
   bool _tabPickedByUser = false;
   bool _landscape = true;
@@ -444,11 +509,84 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   ItemDetailViewModel get _vm => widget.viewModel;
 
   @override
+  ItemDetailViewModel get pageViewModel => _vm;
+
+  @override
+  ScrollController get pageScroll => _scrollController;
+
+  @override
+  String get openGroup => _selectedTabId ?? '';
+
+  /// From a tab without titles, or none, it goes to the first that has some to
+  /// select. That one stays open whatever tabs come in front of it.
+  @override
+  void openTitles() {
+    final l10n = AppLocalizations.of(context);
+    final selectable = [
+      for (final (id, _, titles)
+          in playlistOrderGroups(_vm, widget.prefs, l10n))
+        if (titles.any(isSelectableItem)) id,
+    ];
+    if (!selectable.contains(openGroup)) {
+      _selectTab(
+        _tabsFor(_vm.item!, l10n).indexWhere((t) => t.id == selectable.first),
+      );
+    }
+    _tabPickedByUser = true;
+  }
+
+  /// Not once the page has scrolled them out of sight.
+  @override
+  bool focusTabs() {
+    final tab = _entryTabNode.context;
+    return tab != null &&
+        tab.mounted &&
+        offScreen(tab) == 0 &&
+        _focusSelectedTab();
+  }
+
+  /// A tab without titles has no card, but another one may.
+  @override
+  bool focusLastCard() {
+    if (super.focusLastCard()) return true;
+    if (_vm.collectionItems.isEmpty) return false;
+    _focusSelectedTab();
+    return true;
+  }
+
+  @override
+  void onPageResized() {
+    if (_vm.item?.type != 'BoxSet' || !_scrollController.hasClients) return;
+    // Titles taken out bring the end of the page closer, and reaching it has
+    // to load more again.
+    if (_scrollController.position.maxScrollExtent <
+        _boxSetLastTriggerMaxExtent) {
+      _boxSetLastTriggerMaxExtent = -1;
+    }
+    _loadWhileShort();
+    _toggleNavbar();
+  }
+
+  /// A page that fits its window can't be scrolled to ask for more titles.
+  void _loadWhileShort() {
+    if (!mounted ||
+        !_vm.collectionPagesPending ||
+        !const {'movies', 'series', 'other'}.contains(openGroup) ||
+        !_scrollController.hasClients ||
+        _scrollController.position.maxScrollExtent > 0) {
+      return;
+    }
+    unawaited(_vm.loadMoreCollectionItems());
+  }
+
+  @override
   void initState() {
     super.initState();
     
     KeyEventResult leftToSidebarHandler(FocusNode node, KeyEvent event) {
-      if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      if (event is KeyDownEvent &&
+          event.logicalKey == LogicalKeyboardKey.arrowLeft &&
+          !selecting) {
         final navbarPosition = widget.prefs.get(UserPreferences.navbarPosition);
         if (navbarPosition == NavbarPosition.left) {
           final focusNavbar = NavigationLayout.focusNavbarNotifier.value;
@@ -584,6 +722,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       }
     }
 
+    _toggleNavbar();
+  }
+
+  void _toggleNavbar() {
     if (PlatformDetection.isTV) return;
     final scrolledDown = _scrollController.offset > 50.0;
     if (scrolledDown && _showNavbarState) {
@@ -604,6 +746,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         _boxSetLastTriggerMaxExtent = -1;
       }
       setState(() {});
+      if (_vm.item?.type == 'BoxSet') {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _loadWhileShort());
+      }
       _loadStudioLogos();
       Future<void>.microtask(() {
         if (mounted) _selectRandomBackdrop();
@@ -733,10 +878,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   /// The picked tab, or the first one while none is picked.
   FocusNode get _entryTabNode => _tabNode(max(_selectedTab, 0));
 
-  void _focusSelectedTab() {
+  bool _focusSelectedTab() {
     // With every tab hidden there's no tab bar to land on.
     final node = _entryTabNode;
-    if (node.context?.mounted == true) node.requestFocus();
+    if (node.context?.mounted != true) return false;
+    node.requestFocus();
+    return true;
   }
 
   /// Where Down from the action buttons goes. Null when every tab is hidden or
@@ -766,6 +913,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     _tabPickedByUser = true;
     if (_selectedTab != tabIndex) {
       _selectTab(tabIndex);
+    } else if (selecting && super.focusLastCard()) {
+      return;
     }
     Future.delayed(const Duration(milliseconds: 50), () {
       if (!mounted) return;
@@ -1089,46 +1238,23 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             _ModernTab('appearances', l10n.appearances, (_, _) => _itemGrid(_sortJellyfinItems(everything))),
         ];
       case 'BoxSet':
-        final showMissing = _vm.showsMissingCollectionItems(widget.prefs);
-        final libraryMovies = _vm.collectionItems.where((i) => i.type == 'Movie').toList();
-        libraryMovies.sort((a, b) {
-          final aIndex = _vm.playlistItems.indexWhere((p) => p.id == a.id);
-          final bIndex = _vm.playlistItems.indexWhere((p) => p.id == b.id);
-          if (aIndex == -1 && bIndex == -1) return 0;
-          if (aIndex == -1) return 1;
-          if (bIndex == -1) return -1;
-          return aIndex.compareTo(bIndex);
-        });
-        final missingMovies = _vm.missingCollectionItems.where((i) => i.type == 'Movie').toList();
-        final moviesList = showMissing
-            ? mergeMissingByReleaseOrder(libraryMovies, missingMovies)
-            : libraryMovies;
-
-        final librarySeries = _vm.collectionItems.where((i) => i.type == 'Series').toList();
-        librarySeries.sort((a, b) {
-          final aIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == a.id || p.id == a.id);
-          final bIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == b.id || p.id == b.id);
-          if (aIndex == -1 && bIndex == -1) return 0;
-          if (aIndex == -1) return 1;
-          if (bIndex == -1) return -1;
-          return aIndex.compareTo(bIndex);
-        });
-        final missingSeries = _vm.missingCollectionItems.where((i) => i.type == 'Series').toList();
-        final seriesList = showMissing
-            ? mergeMissingByReleaseOrder(librarySeries, missingSeries)
-            : librarySeries;
-
-        final otherItems = _vm.collectionItems
-            .where((i) => i.type != 'Movie' && i.type != 'Series')
-            .toList();
-
         return [
-          if (moviesList.isNotEmpty)
-            _ModernTab('movies', l10n.movies, (context, item) => _mediaGrid(context, moviesList, firstFocusNode: _moviesFirstFocusNode, onItemLongPress: _showCollectionItemMenu)),
-          if (seriesList.isNotEmpty)
-            _ModernTab('series', l10n.series, (context, item) => _mediaGrid(context, seriesList, firstFocusNode: _seriesFirstFocusNode, onItemLongPress: _showCollectionItemMenu)),
-          if (otherItems.isNotEmpty)
-            _ModernTab('other', l10n.other, (context, item) => _mediaGrid(context, otherItems, firstFocusNode: _otherFirstFocusNode, onItemLongPress: _showCollectionItemMenu)),
+          for (final (id, title, titles)
+              in playlistOrderGroups(_vm, widget.prefs, l10n))
+            _ModernTab(
+              id,
+              title,
+              (context, item) => _mediaGrid(
+                context,
+                titles,
+                firstFocusNode: switch (id) {
+                  'movies' => _moviesFirstFocusNode,
+                  'series' => _seriesFirstFocusNode,
+                  _ => _otherFirstFocusNode,
+                },
+                collectionGroup: id,
+              ),
+            ),
           if (hasCast) _ModernTab('cast', l10n.castMembers, _boxSetCastTab),
           if (hasCrew) _ModernTab('crew', l10n.crewSection, _boxSetCrewTab),
           if (hasStudios) studios,
@@ -1838,17 +1964,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   List<(AggregatedItem, List<Map<String, dynamic>>)> _boxSetPeopleRows(
     List<Map<String, dynamic>>? Function(AggregatedItem) peopleFor,
   ) {
-    final sortedItems = [..._vm.collectionItems];
-    sortedItems.sort((a, b) {
-      final aIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == a.id || p.id == a.id);
-      final bIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == b.id || p.id == b.id);
-      if (aIndex == -1 && bIndex == -1) return 0;
-      if (aIndex == -1) return 1;
-      if (bIndex == -1) return -1;
-      return aIndex.compareTo(bIndex);
-    });
     return [
-      for (final childItem in sortedItems)
+      for (final childItem
+          in _inPlaylistOrder(_vm.collectionItems, _playlistPlaces(_vm)))
         if (peopleFor(childItem) case final people?) (childItem, people),
     ];
   }
@@ -3599,37 +3717,24 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     onTopRowUp: _focusSelectedTab,
   );
 
-  /// The shared menu for a card in a collection's own grid, plus the entry
-  /// that pulls the card out of this collection.
-  void _showCollectionItemMenu(AggregatedItem entry) {
-    unawaited(
-      showContextMenu(
-        context,
-        entry,
-        collectionRemoval: _vm.canRemoveFromCollection
-            ? CollectionRemovalContext(
-                collectionName: _vm.item?.name ?? '',
-                remove: _vm.removeFromCollection,
-              )
-            : null,
-        onChanged: () {
-          if (mounted) setState(() {});
-        },
-      ),
-    );
-  }
-
   /// Responsive poster grid shared by the Similar tab and the collection
   /// Movies/Shows/Other tabs. Columns scale to width, d-pad uses default geometric
   /// traversal, the top row escapes up to the tab bar, and cards scroll into
   /// view on focus so rows below the fold stay reachable.
+  ///
+  /// [collectionGroup] is which of the open collection's own groups the cards
+  /// are, null for any other grid.
   Widget _mediaGrid(
     BuildContext context,
     List<AggregatedItem> items, {
     FocusNode? firstFocusNode,
-    void Function(AggregatedItem item)? onItemLongPress,
+    String? collectionGroup,
   }) {
     if (items.isEmpty) return const SizedBox.shrink();
+    final selection = collectionGroup == null ? null : pageSelection?.selection;
+    final nodeFor = collectionGroup == null || firstFocusNode == null
+        ? null
+        : cardNodesFor(collectionGroup, row: 0, entry: firstFocusNode);
     const cardRatio = 2 / 3;
     final focusColor =
         Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
@@ -3659,8 +3764,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 Builder(
                   builder: (cellContext) {
                     final entry = items[i];
-                    final isSeerrItem =
-                        entry.id.startsWith('tmdb:') || entry.serverId == 'seerr';
+                    final isSeerrItem = entry.isSeerrOnly;
                     final topRow = i < columns;
                     return MediaCard(
                       posterBadgeItemId: isSeerrItem ? null : entry.id,
@@ -3672,7 +3776,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                       isPlayed: isSeerrItem ? false : entry.isPlayed,
                       isFavorite: isSeerrItem ? false : entry.isFavorite,
                       itemType: entry.type,
-                      focusNode: i == 0 ? firstFocusNode : null,
+                      focusNode:
+                          nodeFor?.call(i) ?? (i == 0 ? firstFocusNode : null),
                       focusColor: focusColor,
                       cardFocusExpansion: detailCardFocusExpansion,
                       watchedBehavior: isSeerrItem
@@ -3685,28 +3790,41 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                             right: 4,
                             child: SeerrBadge(size: 18),
                           ),
+                        ?selection?.cardMark(entry),
                       ],
-                      onLongPress: isSeerrItem || onItemLongPress == null
+                      onLongPress: isSeerrItem || collectionGroup == null
                           ? null
-                          : () => onItemLongPress(entry),
+                          : () => onCollectionCardMenu(entry),
+                      onTouchLongPress: selection?.onCardTouchLongPress(entry),
                       onFocus: () => Scrollable.ensureVisible(
                         cellContext,
                         alignment: 0.5,
                         duration: const Duration(milliseconds: 200),
                         curve: Curves.easeOut,
                       ),
-                      onKeyEvent: topRow
-                          ? (node, event) {
-                              if (event is KeyDownEvent &&
-                                  event.logicalKey ==
-                                      LogicalKeyboardKey.arrowUp) {
-                                _focusSelectedTab();
-                                return KeyEventResult.handled;
-                              }
-                              return KeyEventResult.ignored;
-                            }
-                          : null,
+                      onKeyEvent: (node, event) {
+                        if (leavesRow(
+                          event,
+                          first: i % columns == 0,
+                          last:
+                              i % columns == columns - 1 ||
+                              i == items.length - 1,
+                        )) {
+                          return KeyEventResult.handled;
+                        }
+                        if (!topRow) return KeyEventResult.ignored;
+                        if (cardKeyToBar(event, row: 0)) {
+                          return KeyEventResult.handled;
+                        }
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                          _focusSelectedTab();
+                          return KeyEventResult.handled;
+                        }
+                        return KeyEventResult.ignored;
+                      },
                       onTap: () {
+                        if (selection?.tapSelects(entry) ?? false) return;
                         if (entry.serverId == 'seerr') {
                           final mediaType = entry.seerrMediaType ??
                               (entry.type == 'Series' ? 'tv' : 'movie');
@@ -4066,11 +4184,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           widget.initialFocusNode?.requestFocus();
         },
         onArrowUp: () {
+          if (pageSelection?.focusBar() ?? false) return;
           NavigationLayout.focusNavbarNotifier.value?.call();
         },
         onArrowLeft: () {
           final navbarPosition = widget.prefs.get(UserPreferences.navbarPosition);
-          if (navbarPosition == NavbarPosition.left) {
+          if (navbarPosition == NavbarPosition.left && !selecting) {
             NavigationLayout.focusNavbarNotifier.value?.call();
           }
         },
@@ -4705,11 +4824,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           ),
         ],
         SizedBox(height: techRow != null ? 12 : 24),
+        barEntry,
         Focus(
           canRequestFocus: false,
           skipTraversal: true,
           onFocusChange: (focused) {
-            if (focused) {
+            // As in DetailActionButtonsState.build.
+            if (focused && !selecting) {
               widget.onToggleNavbar?.call(true);
               if (_scrollController.hasClients) {
                 _scrollController.animateTo(
@@ -4723,13 +4844,15 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           child: DetailActionButtons(
             viewModel: _vm,
             itemId: item.id,
+            onSelectItems: pageSelection?.onSelectItems,
+            selectingItems: selecting,
             playlistTracksOverride:
                 item.type == 'Playlist' ? _displayedPlaylistTracks : null,
             selectedMediaSourceId: widget.selectedMediaSourceId,
             onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
             tvPlayFocusNode: widget.initialFocusNode,
             downTarget: _tabBarDownTarget(tabs),
-            upTarget: _overviewFocusNode,
+            upTarget: selecting ? barEntryNode : _overviewFocusNode,
             autoPlay: widget.autoPlay,
             modernStyle: true,
             fullWidthPrimary: !_landscape,
@@ -5125,8 +5248,14 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         } else {
           // The selected tab is gone, hidden or emptied. Its old index now
           // belongs to whichever tab slid into the gap, so start over rather
-          // than open that one under the old id.
-          _selectedTab = (_expandedTabs || item.type == 'Season') ? 0 : -1;
+          // than open that one under the old id. A collection's titles come
+          // first, so what is left of them takes over from a group that went.
+          final lostTitles =
+              item.type == 'BoxSet' &&
+              _vm.collectionItems.isNotEmpty &&
+              const {'movies', 'series', 'other'}.contains(_selectedTabId);
+          _selectedTab =
+              (_expandedTabs || item.type == 'Season' || lostTitles) ? 0 : -1;
           _selectedTabId = _selectedTab >= 0 ? tabs[_selectedTab].id : null;
         }
       } else if (_selectedTab >= 0 && _selectedTab < tabs.length) {
@@ -5136,6 +5265,16 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         _selectedTabId = tabs[0].id;
       } else {
         _selectedTab = -1;
+      }
+    }
+
+    if (_shownTabId != _selectedTabId) {
+      _shownTabId = _selectedTabId;
+      forgetLastCard();
+      if (selecting) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) pageSelection?.selection.listChanged();
+        });
       }
     }
 
@@ -5170,7 +5309,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           return;
         }
         final navbarPosition = widget.prefs.get(UserPreferences.navbarPosition);
-        if (navbarPosition == NavbarPosition.left) {
+        if (navbarPosition == NavbarPosition.left && !selecting) {
           final focusNavbar = NavigationLayout.focusNavbarNotifier.value;
           if (focusNavbar != null) {
             focusNavbar();
@@ -5180,7 +5319,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         // Default: focus Play/Resume button
         widget.initialFocusNode?.requestFocus();
       },
-      onExitUp: () => widget.initialFocusNode?.requestFocus(),
+      onExitUp: () {
+        if (pageSelection?.focusBar() ?? false) return;
+        widget.initialFocusNode?.requestFocus();
+      },
       onNavigateDown: _onTabBarNavigateDown,
     );
 
@@ -5229,7 +5371,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 24),
               if (_seasonLogoHeading(item, textTheme, logoScaleFactor)
                   case final seasonHeading?) ...[
                 seasonHeading,
@@ -5294,8 +5435,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           )
         : null;
 
+    final barBottom = pageSelection?.barBottom(context) ?? 0;
     final layout = _landscape
         ? ModernLandscapeLayout(
+            underBar: underSelectionBar,
+            barBottom: barBottom,
+            barReach: pageSelection?.barReach(context) ?? 0,
             backdrop: backdrop,
             hero: hero,
             upNext: upNext,
@@ -5307,6 +5452,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             isBoxSet: item.type == 'BoxSet',
           )
         : ModernPortraitLayout(
+            underBar: underSelectionBar,
+            barBottom: barBottom,
             backdrop: backdrop,
             hero: hero,
             upNext: upNext,
@@ -5320,6 +5467,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       scrollController: _scrollController,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      takesBack: !selecting,
       child: layout,
     );
   }

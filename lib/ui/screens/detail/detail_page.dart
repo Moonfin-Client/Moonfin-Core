@@ -19,8 +19,6 @@ import '../../../util/original_title.dart';
 import '../../../util/overview_text.dart';
 import '../../../util/playback_time_label.dart';
 import '../../../util/wheel_scroll_controller.dart';
-import '../../widgets/focus/context_action.dart';
-import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/horizontal_scroll_section.dart';
 import '../../widgets/logo_view.dart';
 import '../../widgets/navigation_layout.dart';
@@ -35,6 +33,7 @@ import '../../layout_tree/layout_scrim.dart';
 import 'detail_backdrop.dart';
 import 'detail_layout_metrics.dart';
 import 'detail_logo.dart';
+import 'detail_selection.dart';
 import 'item_detail_screen.dart';
 import 'minimalist/widgets/minimalist_episodes_section.dart';
 import 'stage/stage_track_chips.dart';
@@ -89,8 +88,7 @@ class DetailPageSection {
 /// The scrolling page, its button row and the rows of other titles that
 /// Stage and Premiere share. Each one lays them out its own way and decides
 /// where Up and Down go.
-mixin DetailPage<T extends StatefulWidget> on State<T> {
-  ItemDetailViewModel get pageViewModel;
+mixin DetailPage<T extends StatefulWidget> on State<T>, CollectionPage<T> {
   UserPreferences get pagePrefs;
 
   /// Hides the toolbar once the page scrolls past the top, so it never sits
@@ -107,6 +105,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
   String sectionTitle(String title) => title;
   TextStyle? get sectionTitleStyle => null;
 
+  @override
   final pageScroll = WheelScrollController();
   final _nodes = <String, FocusNode>{};
   bool _navbarShown = true;
@@ -124,27 +123,6 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
 
   FocusNode pageNode(String id) =>
       _nodes.putIfAbsent(id, () => FocusNode(debugLabel: 'detail-$id'));
-
-  // The card each row was last left from, by the row's entry node, so coming
-  // back lands where the row is still scrolled to. A row scrolled far enough
-  // no longer builds its first card.
-  final _rowLeftFrom = <FocusNode, FocusNode>{};
-
-  /// Where focus goes on entering the section that [node] stands for: the
-  /// card its row was left from while that's still built, else [node].
-  FocusNode entryFor(FocusNode node) {
-    final card = _rowLeftFrom[node];
-    if (card == null) return node;
-    if (card.context?.mounted == true) return card;
-    _rowLeftFrom.remove(node);
-    return node;
-  }
-
-  /// Remembers the focused card, so coming back into [node]'s row lands on it.
-  void rememberRowCard(FocusNode node) {
-    final card = FocusManager.instance.primaryFocus;
-    if (card != null) _rowLeftFrom[node] = card;
-  }
 
   @override
   void initState() {
@@ -166,6 +144,11 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
 
   bool get navbarIsTop =>
       pagePrefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
+
+  @override
+  void onPageResized() {
+    if (pageScroll.hasClients) _onScroll();
+  }
 
   void _onScroll() {
     final shown = pageScroll.offset < 24;
@@ -191,7 +174,9 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     return inside;
   }
 
+  /// The selection bar takes the navbar's place while it's up.
   void toNavbar() {
+    if (pageSelection?.focusBar() ?? false) return;
     final hidden = !_navbarShown;
     if (pageScroll.hasClients) pageScroll.jumpTo(0);
     _focusNavbar(hidden);
@@ -199,6 +184,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
 
   /// Hands focus to a side navbar without moving the page.
   void toSidebar() {
+    if (selecting) return;
     final hidden = !_navbarShown;
     if (hidden) {
       _navbarShown = true;
@@ -489,23 +475,6 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     );
   }
 
-  /// Which way [target] runs out of the page: -1 above it, 1 below it, and
-  /// 0 when it's wholly on screen, in which case scrolling to it would only
-  /// fight whatever it scrolls itself.
-  int offScreen(BuildContext target) {
-    if (!pageScroll.hasClients) return 0;
-    final page = pageScroll.position.context.storageContext.findRenderObject();
-    final box = target.findRenderObject();
-    if (page is! RenderBox || box is! RenderBox) return 0;
-    if (!page.attached || !box.attached) return 0;
-    // In the page's own units. The app draws at its own scale inside the
-    // window, so screen positions don't compare with the page's height.
-    final y = box.localToGlobal(Offset.zero, ancestor: page).dy;
-    if (y < 0) return -1;
-    if (y + box.size.height > page.size.height) return 1;
-    return 0;
-  }
-
   /// Brings the whole of a section into view, scrolling only as far as it
   /// takes, so the titles under a row aren't left below the screen.
   void reveal(BuildContext section) {
@@ -544,7 +513,9 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     if (key == LogicalKeyboardKey.arrowRight && index == length - 1) {
       return rowEndRight(node);
     }
-    return KeyEventResult.ignored;
+    return leavesRow(event, first: index == 0)
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   };
 
   /// Right off the last card of the row [node] enters. It stays put unless
@@ -688,31 +659,12 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     );
   }
 
-  /// The card menu, plus the entry that pulls a title out of this collection.
-  void _showCollectionItemMenu(AggregatedItem entry) {
-    final vm = pageViewModel;
-    unawaited(
-      showContextMenu(
-        context,
-        entry,
-        collectionRemoval: vm.canRemoveFromCollection
-            ? CollectionRemovalContext(
-                collectionName: vm.item?.name ?? '',
-                remove: vm.removeFromCollection,
-              )
-            : null,
-        onChanged: () {
-          if (mounted) setState(() {});
-        },
-      ),
-    );
-  }
-
   List<DetailPageSection> collectionRows(AppLocalizations l10n) {
     final vm = pageViewModel;
     final out = <DetailPageSection>[];
     for (final (id, title, items) in collectionGroups(vm, pagePrefs, l10n)) {
       final node = pageNode('collection-items-$id');
+      final row = out.length;
       final keys = rowKeys(node, items.length);
       out.add(
         DetailPageSection(
@@ -727,8 +679,13 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
               prefs: pagePrefs,
               scrollController: controller,
               firstItemFocusNode: node,
-              onItemLongPress: _showCollectionItemMenu,
+              selection: pageSelection?.selection,
+              focusNodeFor: cardNodesFor(id, row: row, entry: node),
+              onItemLongPress: onCollectionCardMenu,
               onItemKeyEvent: (index, event) {
+                if (cardKeyToBar(event, row: row)) {
+                  return KeyEventResult.handled;
+                }
                 // shortcut: only key presses load the next page, so touch
                 // scrolling stops at the first 50 titles. Add a scroll
                 // listener if that turns out to matter.

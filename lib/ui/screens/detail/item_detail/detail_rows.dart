@@ -255,6 +255,13 @@ class DetailSimilarRow extends StatelessWidget {
   final FocusNode? firstItemFocusNode;
   final KeyEventResult Function(int index, KeyEvent event)? onItemKeyEvent;
   final ValueChanged<AggregatedItem>? onItemLongPress;
+
+  /// Lets the cards be selected, on a page that supports it.
+  final LibrarySelection? selection;
+
+  /// Each card's own node, for a page that has to find a card again. It takes
+  /// the place of [firstItemFocusNode].
+  final FocusNode Function(int index)? focusNodeFor;
   final double? customCardWidth;
   final double? customHeight;
 
@@ -266,6 +273,8 @@ class DetailSimilarRow extends StatelessWidget {
     this.firstItemFocusNode,
     this.onItemKeyEvent,
     this.onItemLongPress,
+    this.selection,
+    this.focusNodeFor,
     this.customCardWidth,
     this.customHeight,
   });
@@ -303,8 +312,7 @@ class DetailSimilarRow extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = items[index];
           final ar = MediaCard.aspectRatioForType(item.type);
-          final isSeerrItem =
-              item.id.startsWith('tmdb:') || item.serverId == 'seerr';
+          final isSeerrItem = item.isSeerrOnly;
           return MediaCard(
             posterBadgeItemId: isSeerrItem ? null : item.id,
             title: item.name,
@@ -337,15 +345,20 @@ class DetailSimilarRow extends StatelessWidget {
                   right: 4,
                   child: SeerrBadge(size: 18),
                 ),
+              ?selection?.cardMark(item),
             ],
-            focusNode: index == 0 ? firstItemFocusNode : null,
+            focusNode:
+                focusNodeFor?.call(index) ??
+                (index == 0 ? firstItemFocusNode : null),
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),
             onLongPress: isSeerrItem || onItemLongPress == null
                 ? null
                 : () => onItemLongPress!(item),
+            onTouchLongPress: selection?.onCardTouchLongPress(item),
             onTap: () {
+              if (selection?.tapSelects(item) ?? false) return;
               if (item.serverId == 'seerr') {
                 final mediaType =
                     item.seerrMediaType ??

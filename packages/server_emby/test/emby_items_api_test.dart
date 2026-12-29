@@ -311,4 +311,73 @@ void main() {
     expect(request()?.path, '/Items/pl-1');
     expect(request()?.data, {'Id': 'pl-1', 'Name': 'New', 'Type': 'Playlist'});
   });
+
+  group('long id lists', () {
+    late List<RequestOptions> sent;
+    late EmbyItemsApi api;
+
+    List<String> ids(int count) => [for (var i = 0; i < count; i++) 'i$i'];
+    List<String> idsOf(RequestOptions request) =>
+        (request.queryParameters['Ids'] as String).split(',');
+
+    setUp(() {
+      sent = [];
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, handler) {
+            sent.add(options);
+            handler.resolve(
+              Response(requestOptions: options, data: const {'Id': 'new-1'}),
+            );
+          }),
+        );
+      api = EmbyItemsApi(dio, () => 'user-1');
+    });
+
+    test('a hundred go to a playlist or collection in one request', () async {
+      await api.addToPlaylist('p1', ids(100));
+      await api.addToCollection('c1', ids(100));
+
+      expect(sent.map((r) => r.path), [
+        '/Playlists/p1/Items',
+        '/Collections/c1/Items',
+      ]);
+      expect(sent.map(idsOf), everyElement(ids(100)));
+    });
+
+    test('more go to a playlist a hundred at a time and in order', () async {
+      await api.addToPlaylist('p1', ids(201));
+
+      expect(sent.map((r) => r.path).toSet(), {'/Playlists/p1/Items'});
+      expect(sent.map((r) => idsOf(r).length), [100, 100, 1]);
+      expect(sent.expand(idsOf), ids(201));
+    });
+
+    test('more go to the same collection a hundred at a time', () async {
+      await api.addToCollection('c1', ids(150));
+
+      expect(sent.map((r) => r.path).toSet(), {'/Collections/c1/Items'});
+      expect(sent.map((r) => idsOf(r).length), [100, 50]);
+      expect(sent.expand(idsOf), ids(150));
+    });
+
+    test('a new playlist is made once and the rest added to it', () async {
+      final created = await api.createPlaylist(name: 'Mix', itemIds: ids(230));
+
+      expect(created['Id'], 'new-1');
+      expect(sent.map((r) => r.path), [
+        '/Playlists',
+        '/Playlists/new-1/Items',
+        '/Playlists/new-1/Items',
+      ]);
+      expect(sent.map((r) => idsOf(r).length), [100, 100, 30]);
+      expect(sent.expand(idsOf), ids(230));
+    });
+
+    test('a new playlist without items still sends no ids', () async {
+      await api.createPlaylist(name: 'Mix');
+
+      expect(sent.single.queryParameters, {'Name': 'Mix'});
+    });
+  });
 }

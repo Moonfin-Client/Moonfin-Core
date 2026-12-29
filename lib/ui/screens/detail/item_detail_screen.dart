@@ -16,6 +16,7 @@ import 'detail_admin_actions.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -58,6 +59,7 @@ import '../../../preference/detail_section_layout.dart';
 import 'detail_episode_images.dart';
 import 'kids/kids_detail_content.dart';
 import 'minimalist/minimalist_detail_content.dart';
+import 'nouveau/collection/nouveau_collection_section.dart';
 import 'nouveau/nouveau_detail_content.dart';
 import 'nouveau/hero/nouveau_action_buttons.dart';
 import 'modern/modern_detail_content.dart';
@@ -72,6 +74,7 @@ import 'detail_extras.dart';
 import 'detail_logo.dart';
 import 'detail_metadata_parts.dart';
 import 'detail_screen_picker.dart';
+import 'marquee/marquee_collection.dart';
 import 'marquee/marquee_detail_content.dart';
 import 'marquee/marquee_ticket.dart';
 import 'premiere/premiere_detail_content.dart';
@@ -140,6 +143,10 @@ import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/shared_recording_warning.dart';
+import '../browse/library_selection.dart';
+import '../browse/library_selection_bar.dart';
+import '../browse/library_selection_cards.dart';
+import '../../../data/services/item_membership_service.dart';
 import '../../../data/services/recording_owners_service.dart';
 import '../../widgets/focus/dpad_list_tile.dart';
 import '../../widgets/focus/focusable_button.dart';
@@ -176,6 +183,8 @@ import '../../../util/signed_in_server_features.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import 'detail_hold.dart';
 import 'detail_layout_metrics.dart';
+import 'detail_page.dart';
+import 'detail_selection.dart';
 import 'play_item_on_screen.dart';
 
 part 'item_detail/classic_detail_content.dart';
@@ -408,6 +417,31 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   FocusNode? _initialContentFocusNode;
   late DetailSectionVisibility _sectionVisibility;
 
+  late final _detailSelection = DetailSelection(
+    CollectionSelectionSource(_viewModel, _collectionGroups),
+    inPanel: widget.quickLook,
+  );
+  LibrarySelection get _selection => _detailSelection.selection;
+
+  /// Every style can select among a collection's titles, but a theme's own
+  /// layout can't.
+  bool get _canSelect =>
+      _screen != DetailScreen.detailsTree &&
+      _viewModel.item?.type == 'BoxSet' &&
+      !_viewModel.isCardCopy;
+
+  /// The titles in the order the style shows them.
+  List<(String, String, List<AggregatedItem>)> _collectionGroups() {
+    final groups = switch (_screen) {
+      DetailScreen.classic => _releaseOrderGroups,
+      DetailScreen.modern => playlistOrderGroups,
+      DetailScreen.nouveau => nouveauCollectionGroup,
+      DetailScreen.marquee => marqueeCollectionGroup,
+      _ => collectionGroups,
+    };
+    return groups(_viewModel, _prefs, AppLocalizations.of(context));
+  }
+
   FocusNode _ensureInitialFocusNode() => _initialContentFocusNode ??= FocusNode(
     debugLabel: 'detailInitialContent',
   );
@@ -435,6 +469,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     );
     _viewModel.seerrOnlyTitle = widget.seerrTitle;
     _viewModel.addListener(_onChanged);
+    _selection.addListener(_onSelectionChanged);
+    _collectionChanges.addListener(_syncCollection);
     _sectionVisibility = DetailSectionVisibility.of(_prefs);
     _prefs.addListener(_onPrefsChanged);
     GetIt.instance<PluginSyncService>().addListener(_onPrefsChanged);
@@ -453,11 +489,81 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     });
   }
 
+  final _collectionChanges = ItemMembershipService.instance.collectionChanges;
+
+  /// Picks up a title added to or taken out of the collection, wherever that
+  /// was done. Another page on top closes first.
+  void _syncCollection() => scheduleMicrotask(() {
+    if (mounted && _onTop) unawaited(_viewModel.syncCollectionIfChanged());
+  });
+
+  int _collectionCount = 0;
+
+  /// The card with the focus can be one that left the collection. The focus
+  /// would then go back to wherever it was before.
+  void _recoverCardFocus() {
+    final before = _collectionCount;
+    _collectionCount = _viewModel.collectionItems.length;
+    if (_collectionCount >= before || PlatformDetection.useMobileUi) return;
+    final focused = FocusManager.instance.primaryFocus;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          _canSelect &&
+          _onTop &&
+          focused?.context?.mounted != true) {
+        _focusCards();
+      }
+    });
+  }
+
+  /// Whether nothing covers the page, or the window with its titles. Asked from
+  /// its body, as asking from here could rebuild the whole page whenever that
+  /// changes.
+  bool get _onTop {
+    final page = _detailSelection.inWindow
+        ? _detailSelection.source.page?.context
+        : _bodyKey.currentContext;
+    return page != null && canClaimInitialFocus(page);
+  }
+
+  final _bodyKey = GlobalKey();
+
+  bool _wasSelecting = false;
+
+  /// The page the selection was started on.
+  DetailScreen? _selectingOn;
+
+  void _onSelectionChanged() {
+    if (!mounted) return;
+    if (_selection.active && !_wasSelecting) _selectingOn = _screen;
+    final ended = _wasSelecting && !_selection.active;
+    _wasSelecting = _selection.active;
+    // The bar goes away with the focus in it, and a remote goes on from the
+    // card it was on. What was just taken out leaves the page first. Kids Mode
+    // ends it from settings on top, which keep the focus until they close.
+    if (ended &&
+        selectionAllowed &&
+        (_detailSelection.barKey.currentState?.hasFocus ?? false)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusCards();
+      });
+    }
+    setState(() {});
+  }
+
+  void _focusCards() {
+    // A window without titles closes, and says itself where the focus goes.
+    if (!_detailSelection.focusCards() && !_detailSelection.inWindow) {
+      _initialContentFocusNode?.requestFocus();
+    }
+  }
+
   @override
   void didPopNext() {
     super.didPopNext();
 
     unawaited(_viewModel.syncUserDataIfStale());
+    _syncCollection();
 
     // Every style needs this cleared, not just Nouveau. The card focused on the
     // way out never got its backdrop applied, and _onBackdropItemFocused turns
@@ -530,6 +636,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       _backgroundService.clearBackgrounds();
     }
     _backdropUrl.dispose();
+    _collectionChanges.removeListener(_syncCollection);
+    _selection.dispose();
     _viewModel.removeListener(_onChanged);
     _prefs.removeListener(_onPrefsChanged);
     try {
@@ -547,6 +655,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   void _onChanged() {
     if (!mounted) return;
+    _selection.listChanged();
+    _recoverCardFocus();
     final resolvedLibraryId = _viewModel.seerrResolvedLibraryId;
     if (resolvedLibraryId != null && !_seerrRedirectDone) {
       _seerrRedirectDone = true;
@@ -738,6 +848,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     final sections = DetailSectionVisibility.of(_prefs);
     final sectionsChanged = sections != _sectionVisibility;
     _sectionVisibility = sections;
+    // A theme's own layout can't select, and another style, synced from
+    // another device, shows the titles its own way.
+    if (!_canSelect || _screen != _selectingOn) _selection.stop();
     setState(() {});
     _maybeLoadParentCollections();
     if (sectionsChanged) _recoverFocusAfterSectionChange();
@@ -810,9 +923,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     // hero owns the top area. On mobile they need the back arrow like every
     // other screen.
     final isAlbumOrPlaylist = type == 'MusicAlbum' || type == 'Playlist';
+    // The selection bar takes their place while it's up.
     final showNavigationChrome =
         _viewModel.state == ItemDetailState.ready &&
         _showNavbar &&
+        !_detailSelection.activeOnPage &&
         (!isAlbumOrPlaylist || _isCompact(context));
     // A Kids Mode page has its own Home pill in place of the back arrow.
     final kidsPage =
@@ -822,14 +937,32 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     // switch the chrome off at every scroll position on TV and desktop, so
     // gating on it leaves those pages with no way back at all.
     final showBackButton =
-        !kidsPage && (_viewModel.state != ItemDetailState.ready || _showNavbar);
+        !kidsPage &&
+        !_detailSelection.activeOnPage &&
+        (_viewModel.state != ItemDetailState.ready || _showNavbar);
 
     if (widget.quickLook) {
       return RouteListener(
         listener: this,
         child: RequestInitialFocus(
           targetNode: node,
-          child: QuickLookFrame(child: _buildBody(context)),
+          // Of its own, as the page underneath would show its messages behind
+          // the drawer.
+          child: _selectingScope(
+            Scaffold(
+              backgroundColor: Colors.transparent,
+              resizeToAvoidBottomInset: false,
+              body: QuickLookFrame(
+                barHeight: _selection.active
+                    ? LibrarySelectionBar.heightFor(
+                        compact: _isCompact(context),
+                      )
+                    : 0,
+                // Measured from inside the panel.
+                child: Builder(builder: _buildBody),
+              ),
+            ),
+          ),
         ),
       );
     }
@@ -852,7 +985,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           return Stack(
             children: [
               Positioned.fill(child: child!),
-              if (!_showNavbar) ...[
+              if (!_showNavbar && !_detailSelection.activeOnPage) ...[
                 Positioned(
                   top: 0,
                   left: 0,
@@ -881,12 +1014,66 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       listener: this,
       child: RequestInitialFocus(
         targetNode: node,
-        child: Scaffold(backgroundColor: Colors.black, body: body),
+        child: _selectingScope(
+          Scaffold(backgroundColor: Colors.black, body: body),
+        ),
       ),
     );
   }
 
+  /// A window with the titles has a scope of its own on top of this one, which
+  /// then gets Back and Ctrl+A first.
+  Widget _selectingScope(Widget page) => LibrarySelectionScope(
+    selection: _selection,
+    onSelectAll: () =>
+        unawaited(changeWholeList(_bodyContext, _selection.selectAll)),
+    child: page,
+  );
+
+  /// Under the page's own Scaffold, which shows its messages.
+  BuildContext get _bodyContext => _bodyKey.currentContext ?? context;
+
+  /// The page with the selection bar over its top. A style that can select
+  /// keeps clear of it with [DetailSelection.barBottom].
   Widget _buildBody(BuildContext context) {
+    final compact = _isCompact(context);
+    return Stack(
+      key: _bodyKey,
+      fit: StackFit.expand,
+      children: [
+        DetailSelectionScope(
+          selection: _canSelect ? _detailSelection : null,
+          child: _buildContent(context),
+        ),
+        if (_detailSelection.activeOnPage)
+          Positioned(
+            top: _detailSelection.barTop(context),
+            left: 0,
+            right: 0,
+            child: LibrarySelectionBar(
+              key: _detailSelection.barKey,
+              selection: _selection,
+              compact: compact,
+              gutter: compact
+                  ? 8
+                  : widget.quickLook
+                  ? 14
+                  : 48,
+              namesOnTv: !widget.quickLook,
+              onLeaveUp: () => _detailSelection.source.page?.leaveBarUp(),
+              onLeaveDown: () {
+                final page = _detailSelection.source.page;
+                if (!(page?.focusTabs() ?? false)) _focusCards();
+              },
+              onLeaveLeft: null,
+              onItemChanged: () => setState(() {}),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     return switch (_viewModel.state) {
       ItemDetailState.loading => DetailScreenSkeleton(
         style: _screen.skeletonStyle,
