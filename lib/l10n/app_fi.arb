@@ -144,7 +144,7 @@
     "@serverAddress": {
         "description": "Label for the server URL input field"
     },
-    "serverAddressHint": "https://palvelimesi.esimerkki.com",
+    "serverAddressHint": "https://your-server.example.com",
     "@serverAddressHint": {
         "description": "Hint text for the server URL input field"
     },
@@ -152,7 +152,7 @@
     "@connect": {
         "description": "Button to initiate connection to a server"
     },
-    "secureStorageUnavailable": "Turvallinen Tallennustila Ei Ole Saatavilla",
+    "secureStorageUnavailable": "Turvallinen Tallennustila Ei Saatavilla",
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
@@ -7283,11 +7283,11 @@
     "@empty": {
         "description": "Label indicating a section or category is empty"
     },
-    "detailScreenStyle": "Tietonäkymän Tyyli",
+    "detailScreenStyle": "Yksityiskohtanäytön Tyyli",
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Miltä elokuva tai ohjelma näyttää, kun avaat sen.",
+    "detailScreenStyleSubtitle": "Miltä elokuva tai ohjelma näyttää kun avaat sen.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7311,7 +7311,7 @@
     "@showTechnicalDetails": {
         "description": "Label for the detail screen setting to show stream/codec technical details"
     },
-    "showTechnicalDetailsSubtitle": "Näytä kodekki , tarkkuus ja streamin tiedot bannerissa yhteenvetona",
+    "showTechnicalDetailsSubtitle": "Näytä koodekki, resoluutio ja suoratoistotiedot banneriyhteenvedossa",
     "@showTechnicalDetailsSubtitle": {
         "description": "Explanation under the show technical details setting"
     },
@@ -16568,7 +16568,7 @@
     "@quickLookOpenFullPage": {
         "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
     },
-    "quickLookBackToClose": "Takaisin sulkemaan",
+    "quickLookBackToClose": "Takaisin suljettaessa",
     "@quickLookBackToClose": {
         "description": "Hint on the Quick Look drawer telling a TV viewer that the Back button closes it"
     },
@@ -21512,7 +21512,7 @@
     "@avatarPickerUpdated": {
         "description": "Confirmation in the avatar picker after the new profile picture was saved"
     },
-    "avatarPickerUploadPhoto": "Lataa valokuva",
+    "avatarPickerUploadPhoto": "Lataa kuva",
     "@avatarPickerUploadPhoto": {
         "description": "Button in the avatar picker that opens a file picker to use a photo instead"
     },
