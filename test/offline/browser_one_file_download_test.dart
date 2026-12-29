@@ -17,6 +17,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 // button shows it being prepared, can cancel it, and a refusal still saves
 // the usual download.
 
+const _check = Duration(milliseconds: 500);
+
 /// Moonbase making one file per download, each released by the test.
 class _Moonbase implements BrowserDownloadsApi {
   final asked = <String>[];
@@ -40,7 +42,9 @@ class _Moonbase implements BrowserDownloadsApi {
       onPreparing?.call(
         reports[request.itemId] ?? const ServerDownloadPreparation(progress: 0),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 5));
+      // Checks on the file like Moonbase's client, which hears of a cancel
+      // only at its next check.
+      await Future.any([gate.future, Future<void>.delayed(_check)]);
       if (isCancelled?.call() ?? false) throw const ServerDownloadCancelled();
     }
     return link(request.itemId);
