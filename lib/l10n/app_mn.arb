@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Дахин үзэх мөрийг Нүүр хэсгүүдэд харуулах",
+    "displayRewatchRowSubtitle": "Нүүр хэсэгт Дахин үзэх мөрийг харуулна.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
