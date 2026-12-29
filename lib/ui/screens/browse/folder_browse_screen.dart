@@ -9,6 +9,7 @@ import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/viewmodels/folder_browse_view_model.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../preference/preference_constants.dart';
+import '../../../util/artwork_request_size.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
@@ -44,7 +45,7 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
   String? _lastTappedItemId;
 
   List<AggregatedItem>? _metricsSource;
-  double _minAspectRatio = 16 / 9;
+  double? _gridAspectRatio;
   bool _anySubtitles = false;
 
   @override
@@ -96,72 +97,19 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
 
   String? _imageUrl(AggregatedItem item, {int? maxWidth}) {
     final api = _vm.imageApi;
-    final isFolder = _vm.isNavigableFolder(item);
-
-    final imageTags = item.rawData['ImageTags'];
-    if (imageTags is Map) {
-      if (isFolder) {
-        final thumbTag = imageTags['Thumb'] as String?;
-        if (thumbTag != null) {
-          return api.getThumbImageUrl(
-            item.id,
-            maxWidth: maxWidth,
-            tag: thumbTag,
-          );
-        }
-
-        final primaryTag = imageTags['Primary'] as String?;
-        if (primaryTag != null) {
-          return api.getPrimaryImageUrl(
-            item.id,
-            maxWidth: maxWidth,
-            tag: primaryTag,
-          );
-        }
-
-        final backdropTag = imageTags['Backdrop'] as String?;
-        if (backdropTag != null) {
-          return api.getBackdropImageUrl(
-            item.id,
-            maxWidth: maxWidth,
-            tag: backdropTag,
-          );
-        }
-      } else {
-        final primaryTag = imageTags['Primary'] as String?;
-        if (primaryTag != null) {
-          return api.getPrimaryImageUrl(
-            item.id,
-            maxWidth: maxWidth,
-            tag: primaryTag,
-          );
-        }
-
-        final thumbTag = imageTags['Thumb'] as String?;
-        if (thumbTag != null) {
-          return api.getThumbImageUrl(
-            item.id,
-            maxWidth: maxWidth,
-            tag: thumbTag,
-          );
-        }
-
-        final backdropTag = imageTags['Backdrop'] as String?;
-        if (backdropTag != null) {
-          return api.getBackdropImageUrl(
-            item.id,
-            maxWidth: maxWidth,
-            tag: backdropTag,
-          );
-        }
-      }
-    }
-
     if (item.primaryImageTag != null) {
       return api.getPrimaryImageUrl(
         item.id,
         maxWidth: maxWidth,
         tag: item.primaryImageTag,
+      );
+    }
+
+    if (item.thumbImageTag != null) {
+      return api.getThumbImageUrl(
+        item.id,
+        maxWidth: maxWidth,
+        tag: item.thumbImageTag,
       );
     }
 
@@ -336,23 +284,45 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
     }
   }
 
-  /// Rows are one height, so they are cut for the tallest card in the folder
-  /// and shorter ones leave a gap. Walking every item to find it is only worth
-  /// doing when the list itself changes, not on each rebuild.
+  /// The shape of the art [_imageUrl] picks for [item]. Without any it's the
+  /// usual shape for the type, or null for a folder, which can take any.
+  double? _artAspectRatio(AggregatedItem item) {
+    final typeAspectRatio = MediaCard.aspectRatioForType(item.type);
+    if (item.primaryImageTag != null) {
+      return switch (item.primaryImageAspectRatio) {
+        null => typeAspectRatio,
+        > 1.2 => 16 / 9,
+        > 0.85 => 1,
+        _ => 2 / 3,
+      };
+    }
+    if (item.thumbImageTag == null &&
+        item.seriesId != null &&
+        item.seriesPrimaryImageTag != null) {
+      return 2 / 3;
+    }
+    if (_imageUrl(item) != null) return 16 / 9;
+    return _vm.isNavigableFolder(item) ? null : typeAspectRatio;
+  }
+
+  /// Every card takes the shape most of the art has, so no row is taller than
+  /// its cards. The first page settles it, since a later one would move the
+  /// cards under the viewer.
   void _ensureGridMetrics() {
     if (identical(_metricsSource, _vm.items)) return;
     _metricsSource = _vm.items;
 
-    var minAspectRatio = 16 / 9;
-    var anySubtitles = false;
-    for (final item in _vm.items) {
-      final isFolder = _vm.isNavigableFolder(item);
-      final ratio = isFolder ? 16 / 9 : MediaCard.aspectRatioForType(item.type);
-      if (ratio < minAspectRatio) minAspectRatio = ratio;
-      anySubtitles = anySubtitles || _subtitleText(item, isFolder) != null;
+    _anySubtitles = _vm.items.any(
+      (item) => _subtitleText(item, _vm.isNavigableFolder(item)) != null,
+    );
+    if (_gridAspectRatio != null) return;
+    final counts = <double, int>{};
+    for (final ratio in _vm.items.map(_artAspectRatio).nonNulls) {
+      counts[ratio] = (counts[ratio] ?? 0) + 1;
     }
-    _minAspectRatio = minAspectRatio;
-    _anySubtitles = anySubtitles;
+    _gridAspectRatio = counts.isEmpty
+        ? 16 / 9
+        : counts.entries.reduce((a, b) => b.value > a.value ? b : a).key;
   }
 
   Widget _buildGrid() {
@@ -361,28 +331,31 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
         const horizontalPadding = 24.0;
         const spacing = 12.0;
         final prefs = GetIt.instance<UserPreferences>();
-        // Folder art is 16:9, so cards size like the library's Thumb view.
+        _ensureGridMetrics();
+        final aspectRatio = _gridAspectRatio!;
+        final posterSize = prefs.resolveLibraryPosterSize();
         final targetCardWidth =
-            prefs.resolveLibraryPosterSize().landscapeHeight *
-            (16 / 9) *
+            (aspectRatio > 1
+                ? posterSize.landscapeHeight
+                : posterSize.portraitHeight) *
+            aspectRatio *
             prefs.get(UserPreferences.desktopUiScale).scaleFactor;
 
         final crossAxisCount =
             ((constraints.maxWidth - horizontalPadding * 2 + spacing) /
                     (targetCardWidth + spacing))
                 .floor()
-                .clamp(2, 10);
+                .clamp(2, 20);
 
         final cardWidth =
             (constraints.maxWidth -
                 horizontalPadding * 2 -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
-        _ensureGridMetrics();
         final textScale = MediaQuery.textScalerOf(context).scale(1.0);
         final textHeight = (_anySubtitles ? 46.0 : 26.0) * textScale;
-        final childAspectRatio =
-            cardWidth / (cardWidth / _minAspectRatio + textHeight);
+        final imageHeight = cardWidth / aspectRatio;
+        final childAspectRatio = cardWidth / (imageHeight + textHeight);
 
         final totalCount = _vm.items.length + (_vm.hasMore ? 1 : 0);
 
@@ -396,19 +369,28 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
         final cardFocusExpansion = prefs.get(
           UserPreferences.cardFocusExpansion,
         );
+        final headroom = MediaCard.focusHeadroom(
+          imageHeight,
+          expansion: cardFocusExpansion,
+        );
+        final imageWidth = artworkRequestWidth(
+          cardWidth,
+          MediaQuery.devicePixelRatioOf(context),
+          ArtworkShape.forAspectRatio(aspectRatio),
+        );
 
         return GridView.builder(
           controller: _scrollController,
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
-            16,
+            16 + headroom,
             horizontalPadding,
             bottomNavContentPadding(context, 32),
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: spacing,
-            mainAxisSpacing: 16,
+            mainAxisSpacing: 16 + headroom,
             childAspectRatio: childAspectRatio,
           ),
           itemCount: totalCount,
@@ -423,9 +405,6 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
             }
             final item = _vm.items[index];
             final isFolder = _vm.isNavigableFolder(item);
-            final itemAr = isFolder
-                ? 16 / 9
-                : MediaCard.aspectRatioForType(item.type);
 
             return MediaCard(
               // A series or season can carry its age rating.
@@ -435,9 +414,10 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
                   : item.id,
               title: _vm.getItemDisplayName(item),
               subtitle: _subtitleText(item, isFolder),
-              imageUrl: _imageUrl(item, maxWidth: cardWidth.toInt()),
+              imageUrl: _imageUrl(item, maxWidth: imageWidth),
               width: double.infinity,
-              aspectRatio: itemAr,
+              aspectRatio: aspectRatio,
+              fitImage: _artAspectRatio(item) != aspectRatio,
               itemType: isFolder ? 'Folder' : item.type,
               focusColor: focusColor,
               focusNode: _getGridItemFocusNode(index),
