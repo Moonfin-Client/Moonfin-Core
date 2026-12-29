@@ -21827,7 +21827,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Näytä Katso uudelleen rivi Etusivun osioissa",
+    "displayRewatchRowSubtitle": "Näytä Uudelleenkatselurivi Kotiosioissa.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
