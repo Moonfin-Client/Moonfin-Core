@@ -21676,7 +21676,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "הצגת שורת צפייה חוזרת במקטעי מסך הבית",
+    "displayRewatchRowSubtitle": "הצג את שורת הצפייה החוזרת במקטעי מסך הבית.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
