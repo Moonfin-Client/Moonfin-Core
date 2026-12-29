@@ -176,11 +176,27 @@ void main() {
       .widgetList<PlayerMediaRow>(find.byType(PlayerMediaRow))
       .map((row) => row.imageUrl);
 
-  testWidgets('uses episode stills by default', (tester) async {
+  const seriesThumbnails = [
+    'https://example.test/series/thumb/landscape/360',
+    'https://example.test/series/primary/poster/360',
+    null,
+  ];
+
+  testWidgets('updates stills when preferences sync with the list open', (
+    tester,
+  ) async {
     await pump(tester);
-    expect(images(tester), [
+    final stills = [
       for (var n = 1; n <= 3; n++) 'https://example.test/s2-e$n/primary/still-$n/360',
-    ]);
+    ];
+    expect(images(tester), stills);
+
+    await prefs.set(UserPreferences.detailUseSeriesThumbnails, true);
+    await tester.pump();
+    expect(images(tester), seriesThumbnails);
+    await prefs.set(UserPreferences.detailUseSeriesThumbnails, false);
+    await tester.pump();
+    expect(images(tester), stills);
   });
 
   testWidgets('series thumbnails never fall back to an episode still', (
@@ -188,11 +204,7 @@ void main() {
   ) async {
     await prefs.set(UserPreferences.detailUseSeriesThumbnails, true);
     await pump(tester);
-    expect(images(tester), [
-      'https://example.test/series/thumb/landscape/360',
-      'https://example.test/series/primary/poster/360',
-      null,
-    ]);
+    expect(images(tester), seriesThumbnails);
   });
 
   testWidgets('leaves the descriptions out when spoilers are hidden', (

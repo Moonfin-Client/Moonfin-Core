@@ -132,6 +132,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   (SubtitleStyle, double, double, int)? _lastSubtitleStyle;
   String _lastTrickplayPrefs = '';
   String _lastTimeSlots = '';
+  bool _useSeriesThumbnails = false;
   TrickplayInfo? _trickplayInfo;
   String? _trickplayKey;
   int _trickplayLoadGeneration = 0;
@@ -348,6 +349,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       _prefsListened = prefs;
       _lastTrickplayPrefs = _trickplayPrefsSnapshot(prefs);
       _lastTimeSlots = _timeSlotsSnapshot(prefs);
+      _useSeriesThumbnails = prefs.effectiveDetailUseSeriesThumbnails;
       prefs.addListener(_onPrefsChanged);
     } catch (_) {}
     _configureCinemaSkip();
@@ -749,6 +751,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     if (prefs == null) return;
     _configureCinemaSkip();
     _syncCinemaSkipButton();
+    if (_useSeriesThumbnails != prefs.effectiveDetailUseSeriesThumbnails) {
+      _useSeriesThumbnails = prefs.effectiveDetailUseSeriesThumbnails;
+      _onEpisodeBrowserChanged();
+    }
     final previousSubtitleAppearance = _lastSubtitleStyle;
     _pushSubtitleStyle();
     final slots = _timeSlotsSnapshot(prefs);
@@ -1593,7 +1599,6 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final playing = browser.playing;
     final episodes = browser.episodes;
     final hideOverview = _hideOverviews;
-    final seriesArt = _prefsListened?.effectiveDetailUseSeriesThumbnails ?? false;
     final String message;
     if (browser.failed) {
       message = l10n.errorLoadingEpisodes;
@@ -1630,7 +1635,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
                   imageApi,
                   episode,
                   maxWidth: 480,
-                  useSeriesThumbnails: seriesArt,
+                  useSeriesThumbnails: _useSeriesThumbnails,
                 ) ??
                 '',
             'progress': episodeProgress(episode),
