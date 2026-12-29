@@ -599,7 +599,9 @@ class _HomeShellState extends State<_HomeShell>
         } catch (_) {}
       }
       if (!mounted) return;
-      await _viewModel.refreshResumeAndNextUp();
+      await (homeRefreshBus.consumePending()
+          ? _viewModel.refresh()
+          : _viewModel.refreshResumeAndNextUp());
       if (!mounted) return;
       _contentRowsKey.currentState?.ensureFocusAfterReturnRefresh(
         retireAnchor: returnRefresh == _returnRefreshes,
