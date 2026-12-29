@@ -5538,6 +5538,8 @@ class Media3VideoView(
             shadowColor,
             shadowOffset,
             shadowBlur,
+            textColor,
+            bgColor,
         )
 
         subtitleView.setStyle(

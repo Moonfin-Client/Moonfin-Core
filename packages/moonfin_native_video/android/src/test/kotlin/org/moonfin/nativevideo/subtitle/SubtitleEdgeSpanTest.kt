@@ -18,6 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
@@ -32,6 +33,8 @@ class SubtitleEdgeSpanTest {
         outlined: Boolean = true,
         backgroundColor: Int = Color.TRANSPARENT,
         asPair: Boolean = true,
+        textColor: Int = Color.WHITE,
+        video: Int = Color.TRANSPARENT,
     ): Bitmap {
         val view = SubtitleView(RuntimeEnvironment.getApplication())
         // Off, as with "use embedded styles" off, so the spans have to survive it.
@@ -39,7 +42,7 @@ class SubtitleEdgeSpanTest {
         view.setApplyEmbeddedStyles(cue.windowColorSet)
         view.setStyle(
             CaptionStyleCompat(
-                Color.WHITE,
+                textColor,
                 backgroundColor,
                 Color.TRANSPARENT,
                 if (outlined) CaptionStyleCompat.EDGE_TYPE_OUTLINE else CaptionStyleCompat.EDGE_TYPE_NONE,
@@ -50,6 +53,7 @@ class SubtitleEdgeSpanTest {
         val cues = listOf(cue.withEdges(span))
         if (asPair) view.setEdgedCues(cues) else view.setCues(cues)
         val bitmap = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(video)
         view.measure(
             View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY),
@@ -124,6 +128,72 @@ class SubtitleEdgeSpanTest {
                 )
             }
         }
+    }
+
+    private fun assertClose(message: String, expected: Int, actual: Int) {
+        val channels = listOf<(Int) -> Int>(Color::alpha, Color::red, Color::green, Color::blue)
+        assertTrue(
+            "$message: expected ${Integer.toHexString(expected)}, got ${Integer.toHexString(actual)}",
+            channels.all { abs(it(expected) - it(actual)) <= 3 },
+        )
+    }
+
+    // A screen this size lets the view draw in its layer without a GPU.
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp-mdpi")
+    fun seeThroughLettersShowTheVideoAndNotTheOutline() {
+        val seeThroughWhite = Color.argb(0x80, 0xFF, 0xFF, 0xFF)
+        for (text in listOf("Subtitle", "\u0645\u0631\u062D\u0628\u0627 hello")) {
+            val cue = Cue.Builder().setText(text).build()
+            val letters = render(cue, null, outlined = false, textColor = seeThroughWhite)
+            val inside = (0 until 720).flatMap { y -> (0 until 1280).map { x -> x to y } }
+                .filter { (x, y) -> Color.alpha(letters.getPixel(x, y)) == 0x80 }
+            assertTrue(text, inside.size > 200)
+            for (scale in listOf(1f, 2f)) for (shadow in listOf(0, Color.BLACK)) {
+                for (box in listOf(Color.TRANSPARENT, seeThroughRed)) {
+                    val name = "$text scale=$scale shadow=${shadow != 0} box=${box != 0}"
+                    val expected = render(
+                        cue, null, outlined = false, backgroundColor = box,
+                        textColor = seeThroughWhite, video = Color.BLUE,
+                    )
+                    fun outlined(spanTextColor: Int) = render(
+                        cue,
+                        SubtitleEdgeSpan.of(scale, true, shadow, 0.05f, 0.05f, spanTextColor, box),
+                        backgroundColor = box,
+                        textColor = seeThroughWhite,
+                        video = Color.BLUE,
+                    )
+                    val cut = outlined(seeThroughWhite)
+                    for ((x, y) in inside) {
+                        assertClose("$name at $x,$y", expected.getPixel(x, y), cut.getPixel(x, y))
+                    }
+                    // The same look without the cut, to show the check can fail.
+                    val (x, y) = inside[inside.size / 2]
+                    val uncut = Color.blue(outlined(Color.WHITE).getPixel(x, y))
+                    assertTrue(name, abs(uncut - Color.blue(expected.getPixel(x, y))) > 30)
+                    // Redder than the box and without the white of the letters.
+                    val outline = (0 until 720).sumOf { row ->
+                        (0 until 1280).count {
+                            val pixel = cut.getPixel(it, row)
+                            Color.red(pixel) > 150 && Color.green(pixel) < 60
+                        }
+                    }
+                    assertTrue("$name keeps its outline, $outline pixels", outline > 200)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun onlyACutOutNeedsALayer() {
+        val view = SubtitleView(RuntimeEnvironment.getApplication())
+        val cue = Cue.Builder().setText("Subtitle").build()
+        fun layerFor(textColor: Int): Int {
+            view.setEdgedCues(listOf(cue.withEdges(SubtitleEdgeSpan.of(1f, true, 0, 0f, 0f, textColor))))
+            return view.getChildAt(0).layerType
+        }
+        assertEquals(View.LAYER_TYPE_HARDWARE, layerFor(seeThroughRed))
+        assertEquals(View.LAYER_TYPE_NONE, layerFor(Color.RED))
     }
 
     @Test

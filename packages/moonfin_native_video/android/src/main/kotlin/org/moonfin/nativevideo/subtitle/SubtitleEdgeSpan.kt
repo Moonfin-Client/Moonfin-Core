@@ -2,11 +2,15 @@ package org.moonfin.nativevideo.subtitle
 
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextPaint
 import android.text.style.CharacterStyle
 import android.text.style.UpdateAppearance
+import android.view.View
+import androidx.core.graphics.ColorUtils
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.LanguageFeatureSpan
 import androidx.media3.ui.SubtitleView
@@ -23,6 +27,11 @@ private const val OUTLINE_PER_TEXT_SIZE = 0.111f
  * the outline pass when there is one, so it falls behind the whole outlined
  * letter rather than across the outline. A language feature span, so it stays
  * when embedded styles are off.
+ *
+ * The outline pass fills the letters too, which only solid text covers up. With
+ * [cutsOut] the letters replace what is under them instead of blending with it,
+ * so see-through text shows the video and not the outline. [boxColor] is the
+ * background box they replace along with it.
  */
 class SubtitleEdgeSpan(
     private val strokeScale: Float,
@@ -30,6 +39,8 @@ class SubtitleEdgeSpan(
     private val shadowColor: Int,
     private val shadowOffset: Float,
     private val shadowBlur: Float,
+    val cutsOut: Boolean = false,
+    private val boxColor: Int = Color.TRANSPARENT,
 ) : CharacterStyle(), UpdateAppearance, LanguageFeatureSpan {
 
     val castsShadow: Boolean get() = shadowColor != 0
@@ -52,6 +63,13 @@ class SubtitleEdgeSpan(
                 shadowColor,
             )
         }
+        if (cutsOut && !outlinePass) {
+            // The outline pass has drawn the box already, a cue's own one too.
+            val box = if (Color.alpha(paint.bgColor) > 0) paint.bgColor else boxColor
+            paint.color = ColorUtils.compositeColors(paint.color, box)
+            paint.bgColor = Color.TRANSPARENT
+            paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC)
+        }
     }
 
     companion object {
@@ -62,12 +80,24 @@ class SubtitleEdgeSpan(
             shadowColor: Int,
             shadowOffset: Float,
             shadowBlur: Float,
-        ): SubtitleEdgeSpan? =
-            if ((outlined && strokeScale > 1f) || shadowColor != 0) {
-                SubtitleEdgeSpan(strokeScale, outlined, shadowColor, shadowOffset, shadowBlur)
+            textColor: Int = Color.WHITE,
+            boxColor: Int = Color.TRANSPARENT,
+        ): SubtitleEdgeSpan? {
+            val cutsOut = outlined && Color.alpha(textColor) < 255
+            return if ((outlined && strokeScale > 1f) || shadowColor != 0 || cutsOut) {
+                SubtitleEdgeSpan(
+                    strokeScale,
+                    outlined,
+                    shadowColor,
+                    shadowOffset,
+                    shadowBlur,
+                    cutsOut,
+                    boxColor,
+                )
             } else {
                 null
             }
+        }
     }
 }
 
@@ -76,6 +106,7 @@ private object BoxOnlySpan : CharacterStyle(), UpdateAppearance, LanguageFeature
     override fun updateDrawState(paint: TextPaint) {
         paint.color = Color.TRANSPARENT
         paint.clearShadowLayer()
+        paint.xfermode = null
     }
 }
 
@@ -87,6 +118,9 @@ private object LettersOnlySpan : CharacterStyle(), UpdateAppearance, LanguageFea
 }
 
 internal fun Cue.withEdges(span: SubtitleEdgeSpan?): Cue = if (span == null) this else withSpan(span)
+
+private fun Cue.edgeSpans(): List<SubtitleEdgeSpan> =
+    (text as? Spanned)?.let { it.getSpans(0, it.length, SubtitleEdgeSpan::class.java).toList() }.orEmpty()
 
 private fun Cue.withSpan(span: CharacterStyle): Cue {
     val text = text ?: return this
@@ -103,13 +137,18 @@ private fun Cue.withSpan(span: CharacterStyle): Cue {
  * anything placing cues would count the pair as two.
  */
 internal fun SubtitleView.setEdgedCues(cues: List<Cue>) {
+    // Letters that cut out the outline must not cut into anything behind the
+    // subtitles, so those are drawn in a layer of their own. Only on the view
+    // Media3 draws in, as an ASS overlay can sit next to it.
+    val cutsOut = cues.any { cue -> cue.edgeSpans().any { it.cutsOut } }
+    getChildAt(0)?.setLayerType(if (cutsOut) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE, null)
     setCues(
         cues.flatMap { cue ->
             val text = cue.text
             // Media3 moves spans when it wraps right to left text and can leave
             // the end of a line out of both cues, so that text stays one cue.
             val asPair = text is Spanned &&
-                text.getSpans(0, text.length, SubtitleEdgeSpan::class.java).any { it.castsShadow } &&
+                cue.edgeSpans().any { it.castsShadow } &&
                 !Bidi.requiresBidi(text.toString().toCharArray(), 0, text.length)
             if (asPair) {
                 listOf(
