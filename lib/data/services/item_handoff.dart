@@ -26,56 +26,106 @@ class ItemHandoff {
   final UserDataSync? _sync;
   final Map<String, _Copy> _copies = {};
 
+  /// Orders requests, so an older one that answers last never replaces a
+  /// newer copy.
+  int _requests = 0;
+
+  /// Bumped whenever a page opens or the copies are dropped. A request that
+  /// started before then keeps nothing, since what it answers may predate a
+  /// change the page made or saw.
+  int _epoch = 0;
+
   UserDataSync get _userData => _sync ?? userDataSync;
 
-  /// Fetches [itemId] the way the item page does and keeps the answer for it.
+  /// Fetches [itemId] through [client] the way the item page does and keeps
+  /// the answer for it.
   Future<Map<String, dynamic>> fetch(
     MediaServerClient client, {
     required String serverId,
     required String itemId,
   }) async {
-    // Read before the request, so a watched state that changes while it is in
-    // flight leaves the copy unused.
+    // Read before the request, so a change that lands while it is in flight
+    // leaves the copy unused.
+    final api = client.itemsApi;
+    final startedAt = _now();
+    final request = ++_requests;
+    final epoch = _epoch;
     final revision = _userData.revisionFor(itemId);
+    final seenRevision = _userData.revision;
     final session = _userData.session;
-    final raw = await client.itemsApi.getItem(itemId);
+    final raw = await api.getItem(itemId);
     final key = _key(serverId, itemId);
-    _copies.remove(key);
-    _copies[key] = _Copy(raw, _now(), revision, session);
-    while (_copies.length > _maxEntries) {
-      _copies.remove(_copies.keys.first);
+    final held = _copies[key];
+    if (epoch == _epoch && (held == null || held.request < request)) {
+      _copies.remove(key);
+      _copies[key] = _Copy(
+        raw,
+        api: api,
+        startedAt: startedAt,
+        request: request,
+        revision: revision,
+        seenRevision: seenRevision,
+        session: session,
+      );
+      while (_copies.length > _maxEntries) {
+        _copies.remove(_copies.keys.first);
+      }
     }
     return raw;
   }
 
-  /// The copy fetched for [itemId], or null when there is none still good.
-  Map<String, dynamic>? take({
+  /// The copy fetched for [itemId], or null when there is none still good to
+  /// read through [api]. Any request still in flight keeps nothing after this.
+  Map<String, dynamic>? take(
+    ItemsApi api, {
     required String serverId,
     required String itemId,
   }) {
+    _epoch++;
     final copy = _copies.remove(_key(serverId, itemId));
     if (copy == null) return null;
-    if (_now().difference(copy.fetchedAt) > maxAge) return null;
+    // Offline the client reads through the downloads instead, and a fallback
+    // client is another server's: neither may get this server's copy.
+    if (!identical(copy.api, api)) return null;
+    if (_now().difference(copy.startedAt) > maxAge) return null;
     // The watched state or resume position changed since, or another user
     // signed in, and the copy still carries the old one.
     if (_userData.session != copy.session ||
-        _userData.revisionFor(itemId) != copy.revision) {
+        _userData.revisionFor(itemId) != copy.revision ||
+        // A change made since was forgotten, so the revision can't tell.
+        _userData.forgottenThrough > copy.seenRevision) {
       return null;
     }
     return copy.raw;
   }
 
-  void clear() => _copies.clear();
+  /// Drops every copy, for when the server's items changed in a way the
+  /// watched state doesn't track, such as new artwork or edited details.
+  void clear() {
+    _epoch++;
+    _copies.clear();
+  }
 
   static String _key(String serverId, String itemId) => '$serverId\n$itemId';
 }
 
 class _Copy {
-  _Copy(this.raw, this.fetchedAt, this.revision, this.session);
+  _Copy(
+    this.raw, {
+    required this.api,
+    required this.startedAt,
+    required this.request,
+    required this.revision,
+    required this.seenRevision,
+    required this.session,
+  });
 
   final Map<String, dynamic> raw;
-  final DateTime fetchedAt;
+  final ItemsApi api;
+  final DateTime startedAt;
+  final int request;
   final int revision;
+  final int seenRevision;
   final int session;
 }
 

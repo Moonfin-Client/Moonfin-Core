@@ -121,6 +121,25 @@ void main() {
     );
   });
 
+  // Reloading follows something the page did, such as downloading a
+  // subtitle, which a copy fetched before can't hold.
+  test('a reload asks the server even when Home has a copy again', () async {
+    serverAnswers(noExtras);
+    final vm = await openMovie();
+    when(() => itemsApi.getItem('movie-1')).thenAnswer((_) async => noExtras);
+    await itemHandoff.fetch(client, serverId: 'server-1', itemId: 'movie-1');
+    clearInteractions(itemsApi);
+
+    await vm.load();
+
+    verify(
+      () => itemsApi.getItem(
+        'movie-1',
+        mediaSourceId: any(named: 'mediaSourceId'),
+      ),
+    ).called(1);
+  });
+
   test('a film the server counts no extras for never asks for them', () async {
     serverAnswers(noExtras);
 
@@ -136,6 +155,8 @@ void main() {
 
     final vm = await openMovie();
 
+    verify(() => itemsApi.getSpecialFeatures('movie-1')).called(1);
+    expect(extras.isCompleted, isFalse);
     expect(vm.actionsSettled, isTrue);
   });
 

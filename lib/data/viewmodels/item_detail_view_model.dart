@@ -359,6 +359,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// The copy of this item the card that opened the page already held. It
   /// lets the page go up at once while the full item loads behind it.
   AggregatedItem? _cardItem;
+  bool _askedForHandoff = false;
 
   String? _resolvedEpisodesSeasonId;
 
@@ -1485,12 +1486,16 @@ class ItemDetailViewModel extends ChangeNotifier {
         // Starts the series lookup an unrated episode needs alongside the item
         // rather than after it. The check below then answers from its cache.
         if (card != null && gate != null) unawaited(gate.isBlocked(card));
-        final handedOver = mediaSourceId == null
+        // Only opening the page uses Home's copy. A reload follows something
+        // the page did, such as a new subtitle, that the copy can't hold.
+        final handedOver = mediaSourceId == null && !_askedForHandoff
             ? itemHandoff.take(
+                _client.itemsApi,
                 serverId: _serverId ?? _client.baseUrl,
                 itemId: itemId,
               )
             : null;
+        _askedForHandoff = true;
         final data = handedOver ??
             await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
         await _loadProgressVersion(data);

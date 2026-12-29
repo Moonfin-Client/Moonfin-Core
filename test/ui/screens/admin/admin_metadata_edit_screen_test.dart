@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/services/item_handoff.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/screens/admin/admin_draft.dart';
 import 'package:moonfin/ui/screens/admin/admin_nav.dart';
@@ -220,6 +221,28 @@ void main() {
     expect(body['ProviderIds']['PluginX'], 'abc');
     expect(body['PremiereDate'], '1979-05-25T04:00:00.0000000Z');
     expect(body['People'], items.item['People']);
+  });
+
+  // Home hands the item page the copy it fetched for the focused card, which
+  // still holds the details from before this edit.
+  testWidgets('a saved edit drops the copy Home holds of the item', (
+    tester,
+  ) async {
+    addTearDown(itemHandoff.clear);
+    await pump(tester);
+    final client = GetIt.instance<MediaServerClient>();
+    await tester.runAsync(
+      () => itemHandoff.fetch(client, serverId: 'server-1', itemId: 'm1'),
+    );
+
+    await tester.enterText(field(l10n.adminMetadataFieldTitle), 'Alien!');
+    await tester.pump();
+    await AdminDraft.active.value!.save();
+
+    expect(
+      itemHandoff.take(client.itemsApi, serverId: 'server-1', itemId: 'm1'),
+      isNull,
+    );
   });
 
   testWidgets('the sort title field edits the forced sort name only', (
