@@ -881,6 +881,30 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
 
+      testWidgets('with the play buttons hidden, a channel keeps them', (
+        tester,
+      ) async {
+        await GetIt.instance<UserPreferences>().set(
+          UserPreferences.hideTvPlayButtons,
+          true,
+        );
+        manager.queueService.setQueue([
+          const AggregatedItem(
+            id: 'channel',
+            serverId: 'server',
+            rawData: {'Id': 'channel', 'Name': 'News', 'Type': 'TvChannel'},
+          ),
+        ]);
+        await playOnTv(tester);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await advance(tester, 600);
+        expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpWidget(const SizedBox());
+      });
+
       testWidgets('with the play buttons hidden, Left on a lone button stays '
           'on it', (tester) async {
         String? focused() => FocusManager.instance.primaryFocus?.debugLabel;

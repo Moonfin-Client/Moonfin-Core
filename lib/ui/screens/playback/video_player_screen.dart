@@ -3132,7 +3132,17 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool get _tvPlayButtonsHidden =>
       PlatformDetection.isTV &&
       !_kidsMode &&
+      !_isCurrentLiveTv &&
       _prefs.get(UserPreferences.hideTvPlayButtons);
+
+  /// A channel can land here too, when a remote session sends one, and Live
+  /// TV keeps its transport.
+  bool get _isCurrentLiveTv {
+    final item = _queue.currentItem;
+    if (item is! AggregatedItem) return false;
+    return Destinations.isLiveTvChannelType(item.type) ||
+        (Destinations.isLiveTvProgramType(item.type) && item.channelId != null);
+  }
 
   // The paused description covers the picture where the controls sit, so
   // with one to show the controls still hide while paused and it shows once
