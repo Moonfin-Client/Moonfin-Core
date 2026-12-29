@@ -45,6 +45,9 @@ class FocusableWrapper extends StatefulWidget {
   /// Draws the focus border while a mouse is over it too.
   final bool highlightOnHover;
 
+  /// Draws the focus border around the child instead of over its edge.
+  final bool borderOutside;
+
   const FocusableWrapper({
     super.key,
     required this.child,
@@ -74,6 +77,7 @@ class FocusableWrapper extends StatefulWidget {
     this.semanticLabel,
     this.suppressFocusGlow = false,
     this.highlightOnHover = false,
+    this.borderOutside = false,
   });
 
   /// Whether the [FocusableWrapper] with [useBackgroundFocus] above [context]
@@ -303,6 +307,9 @@ class _FocusableWrapperState extends State<FocusableWrapper>
                     borders.focusBorder.copyWith(
                       color: color,
                       width: borderWidth,
+                      strokeAlign: widget.borderOutside
+                          ? BorderSide.strokeAlignOutside
+                          : null,
                     ),
                   ),
                 ),

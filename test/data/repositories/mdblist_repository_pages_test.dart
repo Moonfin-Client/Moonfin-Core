@@ -23,8 +23,6 @@ AggregatedItem _item(String type) => AggregatedItem(
   },
 );
 
-/// The plugin sends MDBList's own page for a rating next to its score. The
-/// details page reads them once it has the ratings.
 void main() {
   late HttpServer server;
   late MdbListRepository repository;
@@ -45,7 +43,7 @@ void main() {
               {'source': 'metacritic', 'value': 87, 'url': '/jaws'},
               {'source': 'trakt', 'value': 80, 'url': null},
               {'source': 'tomatoes', 'value': 97, 'url': '/m/jaws'},
-              // One the viewer never sees, for want of a score.
+              // A page can come without a score.
               {'source': 'popcorn', 'value': null, 'url': '/m/jaws'},
             ],
           }),
@@ -93,7 +91,7 @@ void main() {
       'tomatoes': '/m/jaws',
       'tomatoes_audience': '/m/jaws',
     });
-    // The same number is another title among the shows, and none elsewhere.
+    // The same TMDB number is another title among the shows.
     expect(repository.ratingPagesFor(_item('Series')), isEmpty);
     expect(repository.ratingPagesFor(_item('BoxSet')), isEmpty);
   });

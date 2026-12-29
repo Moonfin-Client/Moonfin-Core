@@ -547,8 +547,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   Map<String, double> _ratings = const {};
   Map<String, double> get ratings => _ratings;
 
-  /// The page each of [ratings] comes from, by source: only the end of its
-  /// address, like "/m/jaws". Always set together with them.
+  /// The end of the address each of [ratings] came with, by source.
   Map<String, String> _ratingPages = const {};
   Map<String, String> get ratingPages => _ratingPages;
 

@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/util/rating_links.dart';
 
-// Issue #2409: a rating on a title's page opens the page it comes from.
-
 AggregatedItem _title(
   String type, {
   Map<String, String> ids = const {'Imdb': 'tt0073195', 'Tmdb': '578'},
@@ -25,7 +23,6 @@ void main() {
   });
 
   test('MDBList gives the pages of the other sites', () {
-    // As it answers for Jaws, down to the number it has for IMDb.
     final links = ratingLinksFor(_title('Movie'), const {
       'imdb': '99',
       'metacritic': '/jaws',
@@ -42,7 +39,7 @@ void main() {
       links['rogerebert'],
       'https://www.rogerebert.com/reviews/great-movie-jaws-1975',
     );
-    // It leaves these two empty, and both sites show them on the same page.
+    // Critics and users share a page on both sites.
     expect(links['metacriticuser'], links['metacritic']);
     expect(links['tomatoes_audience'], links['tomatoes']);
   });
@@ -100,13 +97,12 @@ void main() {
   });
 
   test('an episode opens its own pages', () {
-    // Its own TMDB id is an episode's, which TMDB has no address for.
+    // TMDB has no page for an episode's own id.
     const ids = {'Tmdb': '62085'};
     const fromServer = 'https://www.themoviedb.org/tv/1396/season/1/episode/1';
     const pages = {'tmdb_episode': '/tv/1396/season/1/episode/2'};
     const fromRating = 'https://www.themoviedb.org/tv/1396/season/1/episode/2';
 
-    // TMDB's score opens the page it was read from, whatever the server says.
     var links = ratingLinksFor(
       _title(
         'Episode',
@@ -120,7 +116,7 @@ void main() {
     expect(links['tmdb_episode'], fromRating);
     expect(links['stars'], fromServer);
 
-    // Plex and Silo send no links.
+    // Some servers send no links.
     links = ratingLinksFor(_title('Episode', ids: ids), pages);
     expect(links['tmdb_episode'], fromRating);
     expect(links['stars'], fromRating);
@@ -129,7 +125,6 @@ void main() {
       _title('Episode', ids: {...ids, 'Imdb': 'tt0959621'}),
     );
     expect(links['stars'], 'https://www.imdb.com/title/tt0959621/');
-    // Trakt goes by the show, and no source rates an episode there.
     expect(links['trakt'], isNull);
   });
 

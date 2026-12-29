@@ -374,8 +374,7 @@ void main() {
     }
   }
 
-  // The arrows follow each style's own path, which goes past the ratings, so
-  // Tab is the keyboard's way to their links.
+  // The arrow keys skip the ratings, so Tab is the only way to their links.
   for (final style in DetailScreenStyle.values) {
     testWidgets('Shift+Tab goes from Play to the ratings of ${style.name} '
         'details on a desktop', (tester) async {

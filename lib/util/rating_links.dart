@@ -3,11 +3,8 @@ import '../data/models/aggregated_item.dart';
 final _imdbTitle = RegExp(r'^tt\d+$');
 final _digits = RegExp(r'^\d+$');
 
-/// The page behind each of [item]'s ratings, by source. A source without one
-/// to open is left out.
-///
-/// IMDb, TMDB and Trakt open from the server's ids. The others need [pages],
-/// the end of each address as it came with the ratings.
+/// The page behind each of [item]'s ratings, by source. [pages] holds the end
+/// of each address that came with the ratings.
 Map<String, String> ratingLinksFor(
   AggregatedItem item, [
   Map<String, String> pages = const {},
@@ -20,8 +17,7 @@ Map<String, String> ratingLinksFor(
   final hasImdb = imdbId != null && _imdbTitle.hasMatch(imdbId);
   final imdb = hasImdb ? 'https://www.imdb.com/title/$imdbId/' : null;
 
-  // Collections, seasons and episodes carry TMDB ids of their own kind, so
-  // they open from the server's own link.
+  // Collections, seasons and episodes have TMDB ids of another kind.
   final tmdbId = isTitle ? item.tmdbId : null;
   final tmdb = tmdbId != null && _digits.hasMatch(tmdbId)
       ? 'https://www.themoviedb.org/$kind/$tmdbId'
@@ -60,7 +56,7 @@ Map<String, String> ratingLinksFor(
 }
 
 /// [path] on [host], inside [folder] when MDBList left that part out. The host
-/// is always ours, so nothing in [path] can lead to another site.
+/// is fixed, so a bad [path] can't lead to another site.
 String? _page(String host, String? path, {String folder = ''}) {
   // Some sources come with a number here instead of a path.
   if (path == null || path.contains(':') || _digits.hasMatch(path)) return null;
@@ -72,8 +68,7 @@ String? _page(String host, String? path, {String folder = ''}) {
   ).toString();
 }
 
-/// The link to [host] among those the server gives for [item], the ones its
-/// own web client shows.
+/// The server's own link to [host] for [item].
 String? _serverLink(AggregatedItem item, String host) {
   final links = item.rawData['ExternalUrls'];
   if (links is! List) return null;

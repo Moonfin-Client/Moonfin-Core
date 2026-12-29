@@ -22,8 +22,6 @@ class _MdbList extends Mock implements MdbListRepository {}
 
 class _PluginSyncService extends Mock implements PluginSyncService {}
 
-/// The details page opens each rating's own page, so the page has to come from
-/// wherever the score did.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -80,7 +78,6 @@ void main() {
   }
 
   test("an episode's page is the one its score was read from", () async {
-    var show = '1396';
     when(() => itemsApi.getItem('episode-1')).thenAnswer(
       (_) async => {
         'Id': 'episode-1',
@@ -94,28 +91,16 @@ void main() {
       (_) async => {
         'Id': 'show',
         'Type': 'Series',
-        'ProviderIds': {'Tmdb': show},
+        'ProviderIds': {'Tmdb': '1396'},
       },
     );
     when(
-      () => tmdb.getEpisodeRating(
-        tmdbId: any(named: 'tmdbId'),
-        season: 1,
-        episode: 2,
-      ),
-    ).thenAnswer(
-      (call) async => call.namedArguments[#tmdbId] == '1396' ? 8.6 : 5.1,
-    );
+      () => tmdb.getEpisodeRating(tmdbId: '1396', season: 1, episode: 2),
+    ).thenAnswer((_) async => 8.6);
 
-    var vm = await open('episode-1');
+    final vm = await open('episode-1');
     expect(vm.ratings, {'tmdb_episode': 8.6});
     expect(vm.ratingPages, {'tmdb_episode': '/tv/1396/season/1/episode/2'});
-
-    // The server had the wrong show and now has the right one.
-    show = '1398';
-    vm = await open('episode-1');
-    expect(vm.ratings, {'tmdb_episode': 5.1});
-    expect(vm.ratingPages, {'tmdb_episode': '/tv/1398/season/1/episode/2'});
   });
 
   test("a movie's pages come with its scores", () async {

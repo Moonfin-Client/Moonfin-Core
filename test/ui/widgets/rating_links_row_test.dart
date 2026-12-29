@@ -5,11 +5,10 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/widgets/focus/focusable_wrapper.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-// Issue #2409: a rating on a title's page opens the page it comes from.
 
 final _jaws = AggregatedItem(
   id: 'item-1',
@@ -86,10 +85,10 @@ void main() {
   testWidgets('a rating with no page to open stays as it was', (tester) async {
     await show(tester);
 
-    // The critics' score comes from the server, which has no address for it.
+    // The server sends no page for the critics' score.
     await tester.tap(find.text('97%'));
     expect(opened, isEmpty);
-    expect(find.byType(InkWell), findsOneWidget);
+    expect(find.byType(FocusableWrapper), findsOneWidget);
   });
 
   for (final columns in [false, true]) {
@@ -126,9 +125,10 @@ void main() {
   ) async {
     Finder framed() => find.byWidgetPredicate(
       (widget) =>
-          widget is DecoratedBox &&
-          widget.position == DecorationPosition.foreground &&
-          (widget.decoration as BoxDecoration).border != null,
+          widget is Container &&
+          widget.child == null &&
+          (widget.decoration as BoxDecoration?)?.border?.top.strokeAlign ==
+              BorderSide.strokeAlignOutside,
     );
     await show(tester);
     final before = tester.getRect(find.text('7.7'));
@@ -137,8 +137,13 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     expect(
-      find.descendant(of: framed(), matching: find.text('7.7')),
-      findsOneWidget,
+      tester.getRect(framed()),
+      tester.getRect(
+        find.ancestor(
+          of: find.text('7.7'),
+          matching: find.byType(FocusableWrapper),
+        ),
+      ),
     );
     expect(tester.getRect(find.text('7.7')), before);
 
@@ -156,7 +161,7 @@ void main() {
       await show(tester);
 
       expect(find.text('7.7'), findsOneWidget);
-      expect(find.byType(InkWell), findsNothing);
+      expect(find.byType(FocusableWrapper), findsNothing);
       expect(find.byType(Tooltip), findsNothing);
     });
   });

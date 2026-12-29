@@ -10,7 +10,7 @@ import '../../util/personal_rating_intervals.dart';
 import '../../util/platform_detection.dart';
 import '../../util/rating_links.dart';
 import '../../util/tv_ui_scale.dart';
-import 'focus/focus_theme.dart';
+import 'focus/focusable_wrapper.dart';
 import 'settings/settings_preview_scope.dart';
 
 final _textShadows = [
@@ -89,8 +89,7 @@ class RatingsRow extends StatelessWidget {
   /// Centers each line of a wrapping row under a centered title.
   final bool centered;
 
-  /// The page a tap on each source's rating opens. One that isn't here does
-  /// nothing.
+  /// The page each source's rating opens. One without a page does nothing.
   final Map<String, String> links;
 
   const RatingsRow({
@@ -115,8 +114,7 @@ class RatingsRow extends StatelessWidget {
   ///
   /// Drops scores outside their scale and draws nothing at all in Kids Mode. A
   /// screen with no room for the sources' names passes [labels] false. Each
-  /// rating opens its own page, which [ratingPages] helps to find, except on a
-  /// TV, which has no browser for it.
+  /// rating links to its own page, except on a TV, which has no browser.
   static Widget? forDetailScreen({
     required AggregatedItem item,
     required Map<String, double> extraRatings,
@@ -352,56 +350,29 @@ Widget _ratingCell(bool share, String? url, Widget child) {
 }
 
 /// A rating that opens the page it comes from, or just [child] without one.
-class _RatingLink extends StatefulWidget {
+class _RatingLink extends StatelessWidget {
   final String? url;
   final Widget child;
 
   const _RatingLink({required this.url, required this.child});
 
   @override
-  State<_RatingLink> createState() => _RatingLinkState();
-}
-
-class _RatingLinkState extends State<_RatingLink> {
-  bool _focused = false;
-
-  @override
   Widget build(BuildContext context) {
-    final url = widget.url;
-    if (url == null) return widget.child;
-    final radius = AppRadius.circular(4);
+    final url = this.url;
+    if (url == null) return child;
     return Tooltip(
-      // The site rather than the source, since the server's own rating has
-      // none of its own.
+      // The star has no site of its own, so this names the one it opens.
       message: Uri.parse(url).host.replaceFirst('www.', ''),
       excludeFromSemantics: true,
       child: Semantics(
         link: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: radius,
-            // InkWell keeps the arrow on desktop; a link shows the hand.
-            mouseCursor: SystemMouseCursors.click,
-            onTap: () => launchTrailerExternally(url),
-            onFocusChange: (value) => setState(() => _focused = value),
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              // Drawn around the rating, so nothing moves when focus lands.
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                border: _focused
-                    ? Border.fromBorderSide(
-                        ThemeRegistry.active.borders.focusBorder.copyWith(
-                          color: FocusTheme.resolveColor(context, null),
-                          strokeAlign: BorderSide.strokeAlignOutside,
-                        ),
-                      )
-                    : null,
-              ),
-              child: widget.child,
-            ),
-          ),
+        child: FocusableWrapper(
+          onSelect: () => launchTrailerExternally(url),
+          borderRadius: 4,
+          disableScale: true,
+          highlightOnHover: true,
+          borderOutside: true,
+          child: child,
         ),
       ),
     );
