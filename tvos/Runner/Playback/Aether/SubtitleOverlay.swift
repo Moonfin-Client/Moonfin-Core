@@ -25,16 +25,17 @@ import QuartzCore
 
 /// The label the outline copy is drawn in. See-through text would show the part
 /// of the outline that lies inside the letters, so for that the letters are cut
-/// out of the outline. The background box is drawn on its own to stay whole.
+/// out of the outline and drawn into the gap here. The background box is drawn on
+/// its own to stay whole.
 private final class OutlineLabel: PlatformLabel {
-    private var cutout: (box: PlatformLabel, outline: PlatformLabel, letters: PlatformLabel)?
+    typealias Parts<T> = (box: T, outline: T, letters: T, fill: T)
+
+    private var cutout: Parts<PlatformLabel>?
 
     /// Nil draws the label's own text, uncut.
-    func setCutout(
-        _ parts: (box: NSAttributedString, outline: NSAttributedString, letters: NSAttributedString)?
-    ) {
+    func setCutout(_ parts: Parts<NSAttributedString>?) {
         cutout = parts.map {
-            (Self.part($0.box), Self.part($0.outline), Self.part($0.letters))
+            (Self.part($0.box), Self.part($0.outline), Self.part($0.letters), Self.part($0.fill))
         }
         #if canImport(UIKit)
         setNeedsDisplay()
@@ -65,6 +66,12 @@ private final class OutlineLabel: PlatformLabel {
         // Its own layer, so the blend mode applies to the finished letters.
         context.beginTransparencyLayer(auxiliaryInfo: nil)
         draw(cutout.letters)
+        context.endTransparencyLayer()
+        // Added rather than blended, so on the smoothed edge the letters take up
+        // exactly what they were cut out of. Blending leaves a seam there.
+        context.setBlendMode(.plusLighter)
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        draw(cutout.fill)
         context.endTransparencyLayer()
         context.endTransparencyLayer()
         context.restoreGState()
@@ -495,14 +502,21 @@ final class SubtitleOverlay: PlatformView {
         textLabel.attributedStringValue = fill ?? NSAttributedString()
         outlineLabel.attributedStringValue = outline ?? NSAttributedString()
         #endif
-        outlineLabel.setCutout(outlineCutout(fill: fill, outline: outline))
+        let cutout = outlineCutout(fill: fill, outline: outline)
+        outlineLabel.setCutout(cutout)
+        // The outline label draws the letters then, this one is still measured.
+        #if canImport(UIKit)
+        textLabel.alpha = cutout == nil ? 1 : 0
+        #else
+        textLabel.alphaValue = cutout == nil ? 1 : 0
+        #endif
     }
 
     /// The outline copy taken apart for see-through text, or nil when solid text
     /// hides the inner half of the outline anyway.
     private func outlineCutout(
         fill: NSAttributedString?, outline: NSAttributedString?
-    ) -> (box: NSAttributedString, outline: NSAttributedString, letters: NSAttributedString)? {
+    ) -> OutlineLabel.Parts<NSAttributedString>? {
         guard let fill, let outline, subtitleStrokeWidth > 0,
               subtitleTextColor.cgColor.alpha < 1 else { return nil }
         let range = NSRange(location: 0, length: outline.length)
@@ -515,7 +529,7 @@ final class SubtitleOverlay: PlatformView {
         line.removeAttribute(.backgroundColor, range: range)
         let letters = NSMutableAttributedString(attributedString: fill)
         letters.addAttribute(.foregroundColor, value: PlatformColor.black, range: range)
-        return (box, line, letters)
+        return (box, line, letters, fill)
     }
 
     private static func platformImage(_ image: CGImage) -> PlatformImage {

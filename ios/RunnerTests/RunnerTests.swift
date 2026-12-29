@@ -473,9 +473,27 @@ final class RunnerTests: XCTestCase {
 
             restyle(text: 0x66FFFF00)
             let outline = opacities(overlay.outline)
-            let box = background >> 24
-            XCTAssertTrue(inside.allSatisfy { abs(Int(outline[$0]) - box) <= 2 })
+            // The letters over the box, and nothing of the outline, which would add
+            // 60 or more. The box itself is drawn a little unevenly.
+            let expected = 0x66 + (background >> 24) * (255 - 0x66) / 255
+            XCTAssertTrue(inside.allSatisfy { abs(Int(outline[$0]) - expected) <= 30 })
             XCTAssertTrue(letters.indices.contains { letters[$0] == 0 && outline[$0] == 255 })
+            // Drawn there once, so not a second time by the caption.
+            XCTAssertEqual(overlay.caption.alpha, 0)
+
+            // On the smoothed edge of a letter the outline takes up the rest. A seam
+            // would take away up to 25.
+            if background == 0, shadow == 0 {
+                let edges = letters.indices.filter {
+                    letters[$0] > 0 && letters[$0] < 255 && uncut[$0] == 255
+                }
+                XCTAssertFalse(edges.isEmpty)
+                XCTAssertTrue(edges.allSatisfy {
+                    abs(Int(outline[$0]) - (255 - Int(letters[$0]) * (255 - 0x66) / 255)) <= 8
+                })
+            }
+            restyle(text: 0xFFFFFF00)
+            XCTAssertEqual(overlay.caption.alpha, 1)
         }
     }
 
