@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -94,5 +96,37 @@ void main() {
     registry.invalidate();
     await registry.refresh();
     verify(() => games.getLibraries()).called(1);
+  });
+
+  // Home invalidates the list while an earlier read is still in flight. That
+  // read's 404 must not cancel the reload Home asked for.
+  test('a 404 that lands after an invalidation still leaves the reload to run',
+      () async {
+    final notFound = DioException(
+      requestOptions: RequestOptions(path: '/Moonfin/Games/Libraries'),
+      response: Response(
+        requestOptions: RequestOptions(path: '/Moonfin/Games/Libraries'),
+        statusCode: 404,
+      ),
+      type: DioExceptionType.badResponse,
+    );
+    final earlierRead = Completer<List<GameLibrary>>();
+    var calls = 0;
+    when(() => games.getLibraries()).thenAnswer((_) {
+      calls++;
+      return calls == 1
+          ? earlierRead.future
+          : Future.value(const [GameLibrary(id: 'roms', name: 'ROMs')]);
+    });
+    final registry = GameLibraryRegistry();
+
+    final firstRefresh = registry.refresh();
+    registry.invalidate();
+    earlierRead.completeError(notFound);
+    await firstRefresh;
+    await registry.refresh();
+
+    verify(() => games.getLibraries()).called(2);
+    expect(registry.contains('roms'), isTrue);
   });
 }

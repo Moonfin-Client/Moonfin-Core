@@ -24,6 +24,9 @@ class GameLibraryRegistry {
   final Set<String> _ids = <String>{};
   bool _loaded = false;
   bool _stale = false;
+  // Counts invalidate() calls, so a read that started before one does not
+  // clear the flag it set.
+  int _invalidations = 0;
   // The server answered that it has no games list. Every screen's nav chrome
   // asks, so this keeps the question from going out again until Home
   // refreshes, while the name fallback keeps routing.
@@ -38,14 +41,23 @@ class GameLibraryRegistry {
   /// single request.
   Future<void> refresh() {
     if ((_loaded || _absent) && !_stale) return Future.value();
-    return _inFlightRefresh ??= _refreshNow().whenComplete(
+    final inFlight = _inFlightRefresh;
+    if (inFlight != null) {
+      // A read already in flight may answer with the list from before the
+      // invalidation, so a stale caller asks again once it finishes.
+      return _stale ? inFlight.then((_) => refresh()) : inFlight;
+    }
+    return _inFlightRefresh = _refreshNow().whenComplete(
       () => _inFlightRefresh = null,
     );
   }
 
   /// Has the next [refresh] read the list again. The current ids keep routing
   /// until it does.
-  void invalidate() => _stale = true;
+  void invalidate() {
+    _stale = true;
+    _invalidations++;
+  }
 
   /// Populates the registry directly. Tests have no [MediaServerClient] to
   /// refresh from, and both `_ids` and `_loaded` are private.
@@ -61,6 +73,7 @@ class GameLibraryRegistry {
     if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
     final gamesApi = GetIt.instance<MediaServerClient>().gamesApi;
     if (gamesApi == null) return;
+    final askedAfter = _invalidations;
     try {
       final libraries = await gamesApi.getLibraries();
       _ids
@@ -68,11 +81,11 @@ class GameLibraryRegistry {
         ..addAll(libraries.map((l) => l.id));
       _loaded = true;
       _absent = false;
-      _stale = false;
+      if (askedAfter == _invalidations) _stale = false;
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         _absent = true;
-        _stale = false;
+        if (askedAfter == _invalidations) _stale = false;
       }
       // Keep the previous ids so routing stays stable. The name fallback covers
       // the case where the list never loads.
