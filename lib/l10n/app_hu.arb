@@ -21621,7 +21621,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Az Újranézés sor megjelenítése a főoldali szakaszok között",
+    "displayRewatchRowSubtitle": "Az Újranézés sor megjelenítése a Főoldal szakaszaiban.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
