@@ -21617,7 +21617,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Toon de rij Opnieuw bekijken in Home-secties",
+    "displayRewatchRowSubtitle": "Rij 'Opnieuw bekijken' tonen in Home-secties.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
