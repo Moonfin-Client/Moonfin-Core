@@ -185,6 +185,42 @@ void main() {
     });
   });
 
+  test('the open page keeps three turns in four from an overdue backlog', () {
+    run(slots: 2, (async, s) {
+      want(s, 'in-flight-1');
+      want(s, 'in-flight-2');
+      final old = [for (var i = 0; i < 40; i++) 'old-$i'];
+      for (final url in old) {
+        want(s, url);
+      }
+      async.elapse(ArtworkRequestScheduler.defaultMaxWait);
+      final page = [for (var i = 0; i < 8; i++) 'page-$i'];
+      for (final url in page) {
+        want(s, url);
+      }
+
+      // A second each, so the page is overdue itself before it's done.
+      void finish(int count) {
+        for (var i = 0; i < count; i++) {
+          async.elapse(const Duration(seconds: 1));
+          s.release();
+          async.flushMicrotasks();
+          expect(s.running, 2);
+        }
+      }
+
+      finish(11);
+      expect(order.skip(2), [
+        'old-0', 'page-0', 'page-1', 'page-2', //
+        'old-1', 'page-3', 'page-4', 'page-5', //
+        'old-2', 'page-6', 'page-7',
+      ]);
+
+      finish(37);
+      expect(order.skip(2), unorderedEquals([...old, ...page]));
+    });
+  });
+
   test('the wait ceiling does not disturb a settling screen', () {
     run((async, s) {
       want(s, 'in-flight');

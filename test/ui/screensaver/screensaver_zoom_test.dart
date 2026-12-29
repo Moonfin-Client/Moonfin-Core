@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/screensaver/screensaver_view.dart';
+import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 
 import '../../support/artwork_fixture.dart';
 
@@ -34,5 +35,21 @@ void main() {
     expect(zoom.scale.value, closeTo(1.05, 0.02));
     // The one at the root scales to the screen's pixels.
     expect(tester.layers.whereType<TransformLayer>(), hasLength(1));
+  });
+
+  testWidgets('a slide loads ahead of what the app behind it asks for', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: ScreensaverSlide(url: ''),
+      ),
+    );
+
+    final image = tester.widget<OfflineAwareImage>(
+      find.byType(OfflineAwareImage),
+    );
+    expect(image.priority, ImageFetchPriority.high);
   });
 }
