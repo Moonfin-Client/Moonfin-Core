@@ -3369,9 +3369,11 @@ class RowDataSource {
 
       final candidatesMap = <String, Map<String, dynamic>>{};
       final futures = <Future<void>>[];
-      final fallbackCacheKey =
-          '$serverId:$scope:fallback:${types.join(",")}:${genres.join(",")}';
       const genreSearchLimit = 40;
+      // Set when this build's genre search found every match. The filler
+      // searches the same genres again, so it could then only return films
+      // already in the pool.
+      List<Map<String, dynamic>>? completeGenrePool;
 
       // Fetch candidates matching genres in parallel
       if (genres.isNotEmpty) {
@@ -3402,17 +3404,21 @@ class RowDataSource {
               for (final response in responses) ..._rawItems(response),
             ];
             _cacheRecommendations(cacheKey, items);
-            // The filler searches these same genres, so when every library
-            // answered with less than the limit, this pool already holds all
-            // it could find and its answer is kept as this pool.
+            // A short page alone proves nothing: the Silo adapter drops
+            // entries it can't map and keeps the server's total, so the total
+            // has to fit too. Not asked to count, a server's total need not be
+            // the real count (Jellyfin sends the page's length), so the page
+            // has to be short as well.
             final everyLibraryAnswered =
                 responses.length == (parentIds?.length ?? 1);
             if (everyLibraryAnswered &&
-                responses.every(
-                  (response) =>
-                      _rawItems(response).length < genreSearchLimit,
-                )) {
-              _cacheRecommendations(fallbackCacheKey, items);
+                responses.every((response) {
+                  final total = response['TotalRecordCount'];
+                  return _rawItems(response).length < genreSearchLimit &&
+                      total is num &&
+                      total < genreSearchLimit;
+                })) {
+              completeGenrePool = items;
             }
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
@@ -3549,9 +3555,17 @@ class RowDataSource {
       // build that can't change the result.
       if (scoredCandidates.length < limit.clamp(0, _fillerCandidateCeiling)) {
         try {
+          final fallbackCacheKey =
+              '$serverId:$scope:fallback:${types.join(",")}:${genres.join(",")}';
+          final completePool = completeGenrePool;
           final List<Map<String, dynamic>> items;
           if (_recommendationCache.containsKey(fallbackCacheKey)) {
             items = _recommendationCache[fallbackCacheKey]!;
+          } else if (completePool != null) {
+            // Kept as the filler's answer, since a later build reading the
+            // genre pool from the cache can't tell that it was complete.
+            items = completePool;
+            _cacheRecommendations(fallbackCacheKey, items);
           } else {
             final responses = await _searchLibraries(
               parentIds,

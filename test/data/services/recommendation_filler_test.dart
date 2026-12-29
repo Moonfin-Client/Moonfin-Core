@@ -15,12 +15,21 @@ class _MockClient extends Mock implements MediaServerClient {}
 class _RecordingItemsApi extends Fake implements ItemsApi {
   final List<Map<Symbol, dynamic>> calls = [];
   List<Map<String, dynamic>> pool = const [];
+  // The server's count of matches. Unset, it is the page's length, which is
+  // what Jellyfin sends for a search that isn't asked to count.
+  int? total;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
     calls.add(invocation.namedArguments);
-    return Future.value(<String, dynamic>{'Items': pool});
+    return Future.value(<String, dynamic>{
+      'Items': pool,
+      'TotalRecordCount': total ?? pool.length,
+    });
   }
+
+  bool get searchedGenres =>
+      calls.any((c) => c[#genres] != null && c[#sortBy] == null);
 
   bool get fetchedFiller =>
       calls.any((c) => c[#sortBy] == 'ProductionYear,SortName');
@@ -107,7 +116,7 @@ void main() {
       () async {
     api.pool = _pool(5);
 
-    await dataSource.getRecommendations(
+    final row = await dataSource.getRecommendations(
       serverId: 'srv',
       baseItem: _seed,
       isLocal: true,
@@ -115,6 +124,80 @@ void main() {
       includeWatched: true,
     );
 
+    expect(api.searchedGenres, isTrue);
+    expect(
+      row.map((item) => item.id),
+      unorderedEquals(['cand0', 'cand1', 'cand2', 'cand3', 'cand4']),
+    );
     expect(api.fetchedFiller, isFalse);
+  });
+
+  // The genre pool comes from the cache on the next visit, which can't tell
+  // that it was complete, so the filler's answer has to be kept for it.
+  test('opening the same page again does not search again either', () async {
+    api.pool = _pool(5);
+
+    for (var visit = 0; visit < 2; visit++) {
+      await dataSource.getRecommendations(
+        serverId: 'srv',
+        baseItem: _seed,
+        isLocal: true,
+        limit: 20,
+        includeWatched: true,
+      );
+    }
+
+    expect(api.fetchedFiller, isFalse);
+  });
+
+  // The recommendation cache holds 64 entries, so a complete genre search is
+  // kept as the filler's answer only when the filler was needed, as the
+  // filler's own answer was before.
+  test('a build that needed no filler keeps no filler answer', () async {
+    api.pool = _pool(25);
+
+    await dataSource.getRecommendations(
+      serverId: 'srv',
+      baseItem: _seed,
+      isLocal: true,
+      limit: 20,
+      includeWatched: true,
+    );
+    // A row asking for more than the cached pool holds needs the filler, and
+    // nothing tells it the cached pool was complete.
+    await dataSource.getRecommendations(
+      serverId: 'srv',
+      baseItem: _seed,
+      isLocal: true,
+      limit: 30,
+      includeWatched: true,
+    );
+
+    expect(api.fetchedFiller, isTrue);
+  });
+
+  // The Silo adapter drops entries it can't map from a page and keeps the
+  // server's total, so a short page there can leave matches the filler would
+  // still find.
+  test('a short page whose total says more match is still topped up',
+      () async {
+    api.pool = [
+      for (final (i, item) in _pool(39).indexed)
+        {
+          ...item,
+          'UserData': {'Played': i >= 4},
+        },
+    ];
+    api.total = 120;
+
+    await dataSource.getRecommendations(
+      serverId: 'srv',
+      baseItem: _seed,
+      isLocal: true,
+      limit: 20,
+      includeWatched: false,
+    );
+
+    expect(api.fetchedFiller, isTrue);
   });
 }
