@@ -15,6 +15,7 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/socket_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/syncplay/syncplay_manager.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
@@ -201,12 +202,24 @@ class _RecordingManager extends PlaybackManager {
   Future<void> stop({bool userInitiated = true}) async => stops++;
 }
 
+class _RecordingSyncPlay extends Fake implements SyncPlayManager {
+  /// Whether each session change told the server.
+  final List<bool> leaves = [];
+
+  @override
+  void leaveForSessionChange({bool notifyServer = true}) =>
+      leaves.add(notifyServer);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
     'a rejected stored token costs one probe and no logout request',
     () async {
+      final syncPlay = _RecordingSyncPlay();
+      GetIt.instance.registerSingleton<SyncPlayManager>(syncPlay);
+      addTearDown(GetIt.instance.reset);
       final server = Server(
         id: 'server-1',
         name: 'Test',
@@ -253,6 +266,8 @@ void main() {
       expect(credentialStore.deletedTokens, 1);
       expect(authStore.removedUsers, 1);
       expect(clientFactory.removedClients, 1);
+      // Once for the account being left, then once for the rejected one.
+      expect(syncPlay.leaves, [true, false]);
     },
   );
 
@@ -360,9 +375,11 @@ void main() {
 
   // Music left playing in the background belongs to the user signing out, and
   // the sign-in screen has nothing to stop it.
-  test('signing out stops music left playing', () async {
+  test('signing out stops music and leaves the SyncPlay group', () async {
     final manager = _RecordingManager();
+    final syncPlay = _RecordingSyncPlay();
     GetIt.instance.registerSingleton<PlaybackManager>(manager);
+    GetIt.instance.registerSingleton<SyncPlayManager>(syncPlay);
     addTearDown(() async {
       manager.dispose();
       await GetIt.instance.reset();
@@ -396,5 +413,6 @@ void main() {
     await repo.destroyCurrentSession();
 
     expect(manager.stops, 1);
+    expect(syncPlay.leaves, [true]);
   });
 }
