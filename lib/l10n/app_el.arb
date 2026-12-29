@@ -21612,7 +21612,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Εμφάνιση της γραμμής «Δείτε ξανά» στις ενότητες της Αρχικής",
+    "displayRewatchRowSubtitle": "Εμφάνιση της γραμμής «Ξαναδείτε» στις ενότητες της Αρχικής.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
