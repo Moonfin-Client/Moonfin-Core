@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Басты бет бөлімдерінде «Қайта қарау» қатарын көрсету",
+    "displayRewatchRowSubtitle": "Басты бет бөлімдерінде «Қайта қарау» қатарын көрсету.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
