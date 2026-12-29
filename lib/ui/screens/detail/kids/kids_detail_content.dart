@@ -97,7 +97,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
   List<AggregatedItem> _episodesOf(List<AggregatedItem> all, int? season) =>
       season == null
       ? all
-      : all.where((e) => e.parentIndexNumber == season).toList();
+      : all.where((e) => _vm.seasonOf(e) == season).toList();
 
   /// The episode Keep watching plays: the server's next up, or with nothing
   /// part way through, the first one not watched yet, else the very first.
@@ -112,7 +112,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
   /// time that moves on, unless the child is in the row right then.
   void _followUpNext(List<AggregatedItem> all, AggregatedItem? upNext) {
     if (upNext == null || upNext.id == _upNextShown) return;
-    final season = upNext.parentIndexNumber;
+    final season = _vm.seasonOf(upNext);
     final at = _episodesOf(all, season).indexWhere((e) => e.id == upNext.id);
     if (at < 0) return;
     _upNextShown = upNext.id;
@@ -185,15 +185,13 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
     final l10n = AppLocalizations.of(context);
     final all = movie
         ? <AggregatedItem>[]
-        : ([..._vm.seriesEpisodes]..sort(ItemDetailViewModel.compareEpisodes));
+        : ([..._vm.seriesEpisodes]..sort(_vm.compareEpisodes));
     final upNext = movie ? null : _upNext(all);
     _followUpNext(all, upNext);
-    final seasons =
-        all.map((e) => e.parentIndexNumber).whereType<int>().toSet().toList()
-          ..sort();
-    final season = seasons.contains(_season)
+    final seasons = _vm.seasonsOf(all);
+    final season = seasons.isEmpty || seasons.contains(_season)
         ? _season
-        : seasons.where((n) => n > 0).firstOrNull ?? seasons.firstOrNull;
+        : ItemDetailViewModel.firstRegularSeason(seasons);
     final episodes = _episodesOf(all, season);
     final pills = seasons.length > 1;
     Color colorOf(int? n) =>
@@ -240,7 +238,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
                   final keep = _keepWatchingTile(
                     item,
                     upNext,
-                    colorOf(upNext?.parentIndexNumber),
+                    colorOf(upNext == null ? null : _vm.seasonOf(upNext)),
                     label,
                     k,
                     wide ? toEpisodes : null,
@@ -653,9 +651,8 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
       final on = n == selected;
       final color = colorOf(n);
       final fg = on ? KidsColors.onAccent : KidsColors.text;
-      final art = _vm.seasons
-          .where((s) => s.indexNumber == n && s.primaryImageTag != null)
-          .firstOrNull;
+      final season = _vm.seasonItem(n);
+      final art = season?.primaryImageTag == null ? series : season!;
       return Semantics(
         selected: on,
         child: FocusableWrapper(
@@ -668,7 +665,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
           disableScale: true,
           focusColor: Colors.white,
           autoScroll: true,
-          semanticLabel: n == 0 ? l10n.specials : l10n.seasonNumber(n),
+          semanticLabel: _vm.seasonLabel(l10n, n),
           child: Container(
             padding: EdgeInsets.only(left: 8 * k, right: 30 * k),
             decoration: BoxDecoration(
@@ -681,9 +678,9 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
               children: [
                 kidsRoundPicture(
                   _vm.imageApi.getPrimaryImageUrl(
-                    art?.id ?? series.id,
+                    art.id,
                     maxHeight: 128,
-                    tag: art?.primaryImageTag ?? series.primaryImageTag,
+                    tag: art.primaryImageTag,
                   ),
                   56 * k,
                   on ? KidsColors.background : color,
@@ -691,6 +688,8 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
                 ),
                 if (n == 0)
                   Icon(Icons.star_rounded, size: 40 * k, color: fg)
+                else if (n >= ItemDetailViewModel.unnumberedSeason)
+                  Icon(Icons.more_horiz_rounded, size: 40 * k, color: fg)
                 else
                   Text('$n', style: kidsBold(38 * k, fg)),
               ],

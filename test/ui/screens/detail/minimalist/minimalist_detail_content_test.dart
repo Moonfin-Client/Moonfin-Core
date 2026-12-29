@@ -627,6 +627,51 @@ void main() {
     );
   });
 
+  for (final kids in [false, true]) {
+    testWidgets('an episode with no season number has a season to pick in '
+        '${kids ? 'Kids Mode' : 'Minimalist'}', (tester) async {
+      final vm = viewModel('Series');
+      when(
+        () => itemsApi.getEpisodes(
+          any(),
+          seasonId: any(named: 'seasonId'),
+          fields: any(named: 'fields'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'Items': [
+            for (final (id, season) in [('stray', null), ('numbered', 1)])
+              {
+                'Id': id,
+                'Name': id,
+                'Type': 'Episode',
+                'ParentIndexNumber': season,
+                'SeasonId': 'season-$season',
+                'SeasonName': 'Season Unknown',
+              },
+          ],
+        },
+      );
+      await pumpContent(tester, vm, kids: kids, size: const Size(1280, 720));
+      await tester.pump(const Duration(milliseconds: 500));
+      Iterable<String> shown() => tester
+          .widget<LockedFocusRow<AggregatedItem>>(
+            find.byType(LockedFocusRow<AggregatedItem>),
+          )
+          .items
+          .map((e) => e.id);
+      expect(shown(), ['numbered']);
+
+      await tester.tap(
+        kids
+            ? find.byIcon(Icons.more_horiz_rounded)
+            : find.text('Season Unknown'),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(shown(), ['stray']);
+    });
+  }
+
   testWidgets('one season keeps its tab and still shows the episodes', (
     tester,
   ) async {
