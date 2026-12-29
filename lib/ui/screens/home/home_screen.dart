@@ -108,6 +108,7 @@ import '../../../util/game_library.dart';
 import '../../../util/overview_text.dart';
 import '../../../util/tmdb_thumb.dart';
 import 'home_backdrop.dart';
+import 'home_preview_audio.dart';
 import 'home_row_card_image.dart';
 import 'home_row_look.dart';
 import 'home_row_prefetch.dart';
@@ -878,6 +879,7 @@ class HomeRowListState extends State<HomeRowList>
   Timer? _previewDelayTimer;
   Timer? _previewStopTimer;
   StreamSubscription<bool>? _mainPlaybackSub;
+  final _previewAudio = HomePreviewAudio();
   Player? _previewPlayer;
   VideoController? _previewController;
   AppleTvPreviewPlayer? _appleTvPreviewPlayer;
@@ -1093,6 +1095,7 @@ class HomeRowListState extends State<HomeRowList>
 
   void _markUserGesture() {
     if (!kIsWeb) return;
+    _previewAudio.markUserGesture();
     if (!widget.prefs.get(UserPreferences.previewAudioEnabled)) return;
     final player = _previewPlayer;
     if (player == null || _activePreviewKey == null) return;
@@ -1103,10 +1106,7 @@ class HomeRowListState extends State<HomeRowList>
   double get _safeTop =>
       MediaQuery.paddingOf(context).top + widget.topBarExtent;
 
-  double get _previewAudioLevel =>
-      widget.prefs.get(UserPreferences.previewAudioEnabled)
-      ? widget.prefs.get(UserPreferences.previewVolume).toDouble()
-      : 0.0;
+  double get _previewAudioLevel => _previewAudio.level(widget.prefs);
 
   /// Rebuilds every row. [super.setState] keeps the ones nothing has changed
   /// for, which is enough to show or hide the media bar or the info band.
@@ -1341,7 +1341,7 @@ class HomeRowListState extends State<HomeRowList>
       return;
     }
 
-    final previewVolume = kIsWeb ? 0.0 : _previewAudioLevel;
+    final previewVolume = _previewAudioLevel;
 
     if (_previewUsingMedia3) {
       unawaited(_media3PreviewBackend!.setPreviewVolume(previewVolume));
@@ -2073,7 +2073,7 @@ class HomeRowListState extends State<HomeRowList>
         return;
       }
 
-      final previewVolume = kIsWeb ? 0.0 : _previewAudioLevel;
+      final previewVolume = _previewAudioLevel;
 
       // Mount the preview only after acquiring audio.
       _previewReady = false;
@@ -2144,13 +2144,11 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
 
-        // On web only a user gesture may unmute a preview.
-        if (!kIsWeb) {
-          await player.setVolume(_previewAudioLevel);
-          if (!_isPreviewRequestActive(requestId, previewKey)) {
-            await player.stop();
-            return;
-          }
+        // A gesture or preference change can arrive while the media opens.
+        await player.setVolume(_previewAudioLevel);
+        if (!_isPreviewRequestActive(requestId, previewKey)) {
+          await player.stop();
+          return;
         }
 
         // A trailer plays once to its end, a clip loops until its time is up.
