@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "ഹോം വിഭാഗങ്ങളിൽ 'വീണ്ടും കാണുക' നിര കാണിക്കുക",
+    "displayRewatchRowSubtitle": "ഹോം വിഭാഗങ്ങളിൽ വീണ്ടും കാണുക നിര കാണിക്കുക.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
