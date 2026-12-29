@@ -10,6 +10,7 @@ import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
+import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -180,7 +181,17 @@ void main() {
       () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
     ).thenAnswer(
       (_) async => {
-        'Items': [episode('season-1', 1).rawData, episode('', 2).rawData],
+        'Items': [
+          for (final (id, number, name) in [
+            ('season-1', null, 'Season 1'),
+            ('season-1', 1, 'Season 1'),
+            ('', 2, 'Season 2'),
+            ('web', null, null),
+            ('web', null, 'Shorts'),
+            ('pilots', null, 'Pilots'),
+          ])
+            {...episode(id, number).rawData, 'SeasonName': name},
+        ],
       },
     );
     const unnumbered = ItemDetailViewModel.unnumberedSeason;
@@ -189,11 +200,23 @@ void main() {
     expect(vm.seasonOf(episode('season-1')), 1);
     expect(vm.seasonOf(episode('lost')), unnumbered);
     expect(vm.seasonOf(episode('')), unnumbered);
+    final web = vm.seasonOf(episode('web'));
+    final pilots = vm.seasonOf(episode('pilots'));
+    final l10n = AppLocalizationsEn();
+    expect(vm.seasonLabel(l10n, web), 'Shorts');
+    expect(vm.seasonLabel(l10n, pilots), 'Pilots');
+    expect(vm.seasonLabel(l10n, unnumbered), 'Other');
 
     seasons.complete({
       'Items': [
         {'Id': 'lost', 'Type': 'Season'},
-        {'Id': 'web', 'Type': 'Season', 'SpecialFeatureCount': 1},
+        {
+          'Id': 'web',
+          'Name': 'Web Shorts',
+          'Type': 'Season',
+          'SpecialFeatureCount': 1,
+        },
+        {'Id': 'pilots', 'Type': 'Season'},
         {'Id': 'specials', 'Type': 'Season', 'IndexNumber': 0},
       ],
     });
@@ -204,13 +227,21 @@ void main() {
     );
     await settle();
     final lost = vm.seasonOf(episode('lost'));
-    final web = vm.seasonOf(episode('web'));
+    expect(vm.seasonOf(episode('web')), web);
+    expect(vm.seasonLabel(l10n, web), 'Web Shorts');
     expect(
       vm.seasonsOf([
-        for (final id in ['web', 'lost', null, 'specials', 'season-1'])
+        for (final id in [
+          'lost',
+          'pilots',
+          'web',
+          null,
+          'specials',
+          'season-1',
+        ])
           episode(id),
       ]),
-      [0, 1, unnumbered, lost, web],
+      [0, 1, unnumbered, web, pilots, lost],
     );
     expect(vm.seasonItem(web)?.id, 'web');
     vm.pickSeason(web);

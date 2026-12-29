@@ -521,6 +521,13 @@ class ItemDetailViewModel extends ChangeNotifier {
   Map<String, int> get seasonNumbers => _seasonNumbers;
   final _seasonNumbers = <String, int>{};
 
+  /// Season [id]'s number, or a stand-in it keeps, so a page stays on that
+  /// season whether the seasons or the episodes arrive first.
+  int _numberFor(String id) => _seasonNumbers.putIfAbsent(
+    id,
+    () => unnumberedSeason + 1 + _seasonNumbers.length,
+  );
+
   /// Compares two items by [AggregatedItem.indexNumber], and finally
   /// [AggregatedItem.name] as a tie-breaker.
   static int compareByNumber(AggregatedItem a, AggregatedItem b) {
@@ -1785,9 +1792,8 @@ class ItemDetailViewModel extends ChangeNotifier {
       );
       final items = (data['Items'] as List?) ?? [];
       _seasons = _mapItems(items, fallbackRating: _item?.officialRating);
-      for (final (i, season) in _seasons.indexed) {
-        _seasonNumbers[season.id] =
-            season.indexNumber ?? unnumberedSeason + 1 + i;
+      for (final season in _seasons) {
+        _seasonNumbers[season.id] = season.indexNumber ?? _numberFor(season.id);
       }
     } catch (_) {
     } finally {
@@ -1921,11 +1927,17 @@ class ItemDetailViewModel extends ChangeNotifier {
         fallbackRating: _item?.officialRating,
       );
       // An episode's page never loads the seasons, so learn the numbers here.
-      for (final episode in _seriesEpisodes) {
-        if ((episode.seasonId, episode.parentIndexNumber)
-            case (final id?, final number?) when id.isNotEmpty) {
-          _seasonNumbers.putIfAbsent(id, () => number);
+      // Stand-ins wait until every episode that has a number has been read.
+      final filed = _seriesEpisodes.where(
+        (e) => e.seasonId?.isNotEmpty ?? false,
+      );
+      for (final episode in filed) {
+        if (episode.parentIndexNumber case final number?) {
+          _seasonNumbers.putIfAbsent(episode.seasonId!, () => number);
         }
+      }
+      for (final episode in filed) {
+        _numberFor(episode.seasonId!);
       }
       _seriesEpisodesLoaded = true;
       notifyListeners();
@@ -3768,14 +3780,15 @@ extension EpisodeSeasons on ItemDetailViewModel {
     if (number < ItemDetailViewModel.unnumberedSeason) {
       return l10n.seasonNumber(number);
     }
-    final names = {
+    final names = [
+      seasonItem(number)?.name,
       for (final e in seriesEpisodes.isEmpty ? episodes : seriesEpisodes)
         if (seasonOf(e) == number) e.rawData['SeasonName'],
-    };
-    if (names.toList() case [final String name] when name.isNotEmpty) {
-      return name;
-    }
-    return l10n.other;
+    ].whereType<String>().where((name) => name.isNotEmpty).toSet();
+    // Episodes filed in no season at all can carry different names.
+    final mixed =
+        number == ItemDetailViewModel.unnumberedSeason && names.length > 1;
+    return names.isEmpty || mixed ? l10n.other : names.first;
   }
 
   /// Compares two episodes by season ([seasonOf]), then by
