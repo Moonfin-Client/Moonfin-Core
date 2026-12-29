@@ -21576,7 +21576,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "होम सेक्शन में 'फिर से देखें' पंक्ति दिखाएँ",
+    "displayRewatchRowSubtitle": "होम सेक्शन में 'फिर से देखें' पंक्ति दिखाएँ।",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
