@@ -12,7 +12,8 @@ import 'image_fetch_priority.dart';
 /// wait behind them. A fetch can't be cancelled, so nothing drains that queue
 /// but time. This admits [slots] requests at once and orders the rest by lane,
 /// then newest batch first, then first come first served inside a batch, so a
-/// freshly built grid still fills from its top left corner.
+/// freshly built grid still fills from its top left corner. One turn in
+/// [overdueShare] goes to the oldest request instead once it's overdue.
 ///
 /// A request holds no connection and no timer while it waits here. The header
 /// timeout starts at admission, so the rule that nothing sits in a queue
@@ -41,19 +42,25 @@ class ArtworkRequestScheduler {
   final Duration batchGap;
   static const defaultBatchGap = Duration(milliseconds: 8);
 
-  /// How long a queued request may wait before it goes next whatever has
-  /// arrived since.
+  /// How long a queued request may wait before it's overdue and gets one turn
+  /// in [overdueShare] whatever has arrived since.
   ///
   /// Newest batch first suits a screen that is settling, which takes a second
   /// or two. Left unbounded it also lets a screen that keeps asking for
   /// images hold an older request back for as long as it runs, which is what
   /// left screensaver slides black. Five seconds is past any settle and well
   /// inside what a viewer waits for a picture.
+  ///
+  /// Not every turn, because a long scroll queues more than the line can send
+  /// in five seconds, and the page the viewer stopped on would wait for all of
+  /// it.
   final Duration maxWait;
   static const defaultMaxWait = Duration(seconds: 5);
+  static const overdueShare = 4;
 
   int _running = 0;
   int _batch = 0;
+  int _overdueTurns = 0;
   DateTime? _lastEnqueue;
 
   /// Batches keyed by id, each a first-in first-out queue. The last key is
@@ -151,23 +158,27 @@ class ArtworkRequestScheduler {
   void _admit() {
     final now = clock.now();
     while (_running < slots) {
-      final next = _next(now);
+      final next = _takeNext(now);
       if (next == null) return;
-      _dequeue(next);
       _running++;
       next.admit();
     }
   }
 
-  _Waiter? _next(DateTime now) {
+  _Waiter? _takeNext(DateTime now) {
     for (final lane in ImageFetchPriority.values) {
       final batches = _lanes[lane]!;
       if (batches.isEmpty) continue;
       // Batch ids climb with time, so the first key is the oldest request in
       // this lane and the last the newest.
       final oldest = batches[batches.firstKey()]!.first;
-      if (now.difference(oldest.enqueuedAt) >= maxWait) return oldest;
-      return batches[batches.lastKey()]!.first;
+      final newest = batches[batches.lastKey()]!.first;
+      final overdue = now.difference(oldest.enqueuedAt) >= maxWait;
+      final next = overdue && _overdueTurns++ % overdueShare == 0
+          ? oldest
+          : newest;
+      _dequeue(next);
+      return next;
     }
     return null;
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -47,5 +48,47 @@ void main() {
     expect(p.basename(p.dirname(directory.path)), libraryId);
     expect(p.basename(directory.path), hasLength(64));
     expect(directory.path, isNot(contains(gameId)));
+  });
+
+  test('a download cut short is fetched again on the next start', () async {
+    final dir = await GameStorage.romDir('lib1', 'game1');
+    final target = File(p.join(dir.path, 'game.z64'));
+
+    await expectLater(
+      GameStorage.download(target, (path) async {
+        await File(path).writeAsBytes([1, 2]);
+        throw const SocketException('Connection reset by peer');
+      }),
+      throwsA(isA<SocketException>()),
+    );
+    expect(await target.exists(), isFalse);
+
+    await GameStorage.download(
+      target,
+      (path) => File(path).writeAsBytes([1, 2, 3, 4]),
+    );
+    expect(await target.readAsBytes(), [1, 2, 3, 4]);
+    expect(await dir.list().length, 1);
+
+    await GameStorage.download(target, (_) => fail('It is already here.'));
+  });
+
+  test('a second start waits for a download that is still running', () async {
+    final dir = await GameStorage.romDir('lib1', 'game1');
+    final target = File(p.join(dir.path, 'game.z64'));
+    final finish = Completer<void>();
+    var fetches = 0;
+    Future<void> start() => GameStorage.download(target, (path) async {
+      fetches++;
+      await finish.future;
+      await File(path).writeAsBytes([1, 2, 3, 4]);
+    });
+
+    final starts = Future.wait([start(), start()]);
+    finish.complete();
+    await starts;
+
+    expect(fetches, 1);
+    expect(await target.readAsBytes(), [1, 2, 3, 4]);
   });
 }

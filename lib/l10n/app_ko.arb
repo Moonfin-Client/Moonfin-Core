@@ -21516,5 +21516,254 @@
     "rewatchSortRandom": "무작위",
     "@rewatchSortRandom": {
         "description": "Settings: Rewatch row sort option, random order"
+    },
+    "detailScreenStyleTreeDescription": "{themeName} 레이아웃이 켜져 있을 때 음악, 도서, 재생목록에 적용됩니다",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadAllItems": "모든 항목",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "모든 미시청 항목",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "unknownSize": "알 수 없는 크기",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "unknownCodec": "알 수 없는 코덱",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "playerLoadingStream": "스트림 불러오는 중...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "playerStoppingPrevious": "이전 재생을 중지하는 중...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "재생 위치를 복원하는 중...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "playlistSortPill": "정렬: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "필터: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "외부 플레이어에서 열기",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "트랜스코딩 스트림: 고화질 (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "트랜스코딩 스트림: 중화질 (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "트랜스코딩 스트림: 저화질 (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
+    },
+    "favoriteMoviesRow": "즐겨찾기 영화",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "즐겨찾기 시리즈",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "즐겨찾기 에피소드",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "즐겨찾기 인물",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "즐겨찾기 아티스트",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "즐겨찾기 뮤직비디오",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "즐겨찾기 앨범",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "즐겨찾기 곡",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "imdbListsTitle": "IMDb 목록",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "IMDb 차트 행을 정렬합니다.",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "TMDB 목록",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "TMDB 차트 행을 정렬합니다.",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "tmdbListsNeedsKey": "이 기능을 사용하려면 Moonbase 설정에서 TMDB API 키를 구성해야 합니다.",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "seerrRowsTitle": "Seerr 행",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "seerrRowsSubtitle": "Seerr 탐색 행을 구성합니다.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "사용자 지정 행",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "customRowsSubtitle": "고급: 다양한 소스의 맞춤 홈 행을 구성합니다.",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "mediaTypeBadgesTitle": "미디어 유형 배지",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "mediaTypeBadgesSubtitle": "홈 화면 외부 행 카드에 영화 / 시리즈 라벨을 표시합니다",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "refreshCustomRowsTitle": "맞춤 행 새로고침",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "refreshCustomRowsSubtitle": "맞춤 행 캐시를 강제로 전체 업데이트합니다.",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "맞춤 행 새로고침 중",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsProgressBody": "맞춤 행을 새로고침하고 캐시를 업데이트하는 중...",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "맞춤 행을 새로고침했습니다.",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsFailed": "맞춤 행 새로고침 실패: {detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "displayRewatchRow": "다시 보기 행 표시",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "홈 섹션에 다시 보기 행 표시",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "시청 완료 항목의 정렬 방식을 선택합니다",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchIncludeMovies": "영화 포함",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "다시 보기 행에 시청 완료한 영화 표시",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "시리즈 포함",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "다시 보기 행에 시청 완료한 TV 시리즈 표시",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "컬렉션 포함",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "다시 보기 행에 시청 완료한 컬렉션 표시",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "컬렉션 행",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "{server}의 컬렉션 행",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "장르 행",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "재생목록 행",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "homeRowKindAudio": "오디오 행",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "stillWatchingPromptDescription": "연속으로 X편 시청한 후 이어 보기 확인 창을 표시합니다.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "audioRedetectTitle": "다시 감지 및 권장 설정 적용",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "오디오 감지를 다시 실행하고 권장 설정으로 초기화합니다.",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }

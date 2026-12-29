@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/downloads/downloads_home.dart';
 import 'package:moonfin/ui/screens/downloads/widgets/saved_media_row.dart';
+import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -64,19 +67,22 @@ void main() {
 
   Future<void> pumpHome(
     WidgetTester tester, {
-    required List<DownloadedItem> items,
+    List<DownloadedItem> items = const [],
     Map<String, String> containerArtwork = const {},
+    Stream<DownloadCatalog>? catalog,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           downloadedCatalogProvider.overrideWith(
-            (_) => Stream.value(
-              DownloadCatalog(
-                items: items,
-                containerArtwork: containerArtwork,
-              ),
-            ),
+            (_) =>
+                catalog ??
+                Stream.value(
+                  DownloadCatalog(
+                    items: items,
+                    containerArtwork: containerArtwork,
+                  ),
+                ),
           ),
           storageUsedProvider.overrideWith((_) => Stream.value(4000)),
           // The header's sync dot would otherwise reach for the whole sync
@@ -265,5 +271,122 @@ void main() {
 
     expect(find.text(l10n.music), findsOneWidget);
     expect(find.text(l10n.movies), findsNothing);
+  });
+
+  group('when the saved items change', () {
+    final movie = _saved('m1', name: 'Children of Men');
+    final episode = _saved(
+      'e1',
+      type: 'Episode',
+      name: 'Pilot',
+      seriesId: 'bb',
+      seriesName: 'Breaking Bad',
+      season: 1,
+      episode: 1,
+    );
+
+    late StreamController<DownloadCatalog> catalog;
+
+    Future<void Function(List<DownloadedItem>)> openTab(
+      WidgetTester tester,
+      String label,
+      List<DownloadedItem> items,
+    ) async {
+      catalog = StreamController<DownloadCatalog>();
+      addTearDown(catalog.close);
+      void save(List<DownloadedItem> items) => catalog.add(
+        DownloadCatalog(items: items, containerArtwork: const {}),
+      );
+      save(items);
+      await pumpHome(tester, catalog: catalog.stream);
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      return save;
+    }
+
+    String openLabel(WidgetTester tester) {
+      final tabs = tester.widget<SlidingPillTabs>(find.byType(SlidingPillTabs));
+      return tabs.labels[tabs.selectedIndex];
+    }
+
+    testWidgets('Active Downloads stays open as new tabs appear', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final save = await openTab(tester, l10n.activeDownloads, const []);
+
+      save([episode]);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.tvShows), findsOneWidget);
+      expect(openLabel(tester), l10n.activeDownloads);
+
+      save([episode, movie]);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.movies), findsOneWidget);
+      expect(openLabel(tester), l10n.activeDownloads);
+    });
+
+    testWidgets('the open tab stays when an earlier one goes away', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final save = await openTab(tester, l10n.episodes, [movie, episode]);
+
+      save([episode]);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.movies), findsNothing);
+      expect(openLabel(tester), l10n.episodes);
+    });
+
+    testWidgets('All opens, and stays open, when the open tab goes away', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final save = await openTab(tester, l10n.movies, [movie, episode]);
+
+      save([episode]);
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.all);
+
+      save([movie, episode]);
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.all);
+    });
+
+    testWidgets('a failed read keeps the open tab and its rows', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final save = await openTab(tester, l10n.movies, [movie, episode]);
+
+      catalog.addError(StateError('read failed'));
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.movies);
+      expect(find.text('Children of Men'), findsOneWidget);
+
+      save([movie, episode]);
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.movies);
+    });
+
+    testWidgets('a selection is dropped when the open tab goes away', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final save = await openTab(tester, l10n.movies, [movie, episode]);
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.savedMediaSelectItems));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Children of Men'));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.deleteSelectedCount(1)), findsOneWidget);
+
+      save([episode]);
+      await tester.pumpAndSettle();
+      expect(openLabel(tester), l10n.all);
+      expect(find.text(l10n.deleteSelectedCount(1)), findsNothing);
+    });
   });
 }

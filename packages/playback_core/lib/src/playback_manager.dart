@@ -2312,10 +2312,8 @@ class PlaybackManager implements AudioOwnable {
 
   /// Records [resolution]'s video codec as one this device can't decode, so
   /// the recovery and every later resolve of the item get it re-encoded.
-  /// Only for a session the server can replan. H.264 stays, since it's what
-  /// the server transcodes to.
+  /// H.264 stays, since it's what the server transcodes to.
   void _vetoSourceVideoCodec(StreamResolutionResult resolution) {
-    if (_replannerFor(resolution) == null) return;
     final codec =
         _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
     if (codec == null || codec == 'h264') return;

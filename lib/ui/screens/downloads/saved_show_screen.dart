@@ -17,11 +17,15 @@ import 'widgets/saved_media_menu.dart';
 import 'widgets/saved_media_row.dart';
 
 class _SavedSeason {
-  const _SavedSeason(this.label, this.seasonId, this.episodes);
+  const _SavedSeason(this.number, this.label, this.seasonId, this.episodes);
 
+  /// The season number, or [unnumbered] so those episodes sort last.
+  final int number;
   final String label;
   final String? seasonId;
   final List<DownloadedItem> episodes;
+
+  static const unnumbered = 1 << 30;
 
   int get totalBytes =>
       episodes.fold(0, (sum, item) => sum + item.fileSizeBytes);
@@ -46,6 +50,7 @@ class SavedShowScreen extends ConsumerStatefulWidget {
 }
 
 class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
+  /// The open season's [_SavedSeason.number].
   int _season = 0;
   final _backFocusNode = FocusNode(debugLabel: 'SavedShowBack');
   final _rowNodes = IndexedFocusNodes('SavedShowRow');
@@ -70,10 +75,15 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
       bySeason.putIfAbsent(episode.parentIndexNumber, () => []).add(episode);
     }
     final keys = bySeason.keys.toList()
-      ..sort((a, b) => (a ?? 1 << 30).compareTo(b ?? 1 << 30));
+      ..sort(
+        (a, b) => (a ?? _SavedSeason.unnumbered).compareTo(
+          b ?? _SavedSeason.unnumbered,
+        ),
+      );
     return [
       for (final key in keys)
         _SavedSeason(
+          key ?? _SavedSeason.unnumbered,
           _seasonLabel(l10n, key, bySeason[key]!.first.seasonName),
           bySeason[key]!.first.seasonId,
           bySeason[key]!,
@@ -109,8 +119,11 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
       return const Scaffold(backgroundColor: Colors.transparent);
     }
 
-    final seasonIndex = _season.clamp(0, seasons.length - 1);
+    // Open the next season when the open one is gone, or the last one left.
+    final next = seasons.indexWhere((season) => season.number >= _season);
+    final seasonIndex = next == -1 ? seasons.length - 1 : next;
     final current = seasons[seasonIndex];
+    _season = current.number;
     final totalBytes = episodes.fold<int>(
       0,
       (sum, item) => sum + item.fileSizeBytes,
@@ -129,7 +142,8 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
                   labels: [for (final season in seasons) season.label],
                   alignment: Alignment.center,
                   selectedIndex: seasonIndex,
-                  onChanged: (index) => setState(() => _season = index),
+                  onChanged: (index) =>
+                      setState(() => _season = seasons[index].number),
                   focusNode: _seasonTabsFocusNode,
                   onVerticalNavigation: (isUp) {
                     isUp
