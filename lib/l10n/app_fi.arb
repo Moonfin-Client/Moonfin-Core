@@ -265,7 +265,7 @@
     "@noHomeRowsLoaded": {
         "description": "Heading when home screen has no rows to display"
     },
-    "noHomeRowsHint": "Yritä päivittää sivu tai vähentää aktiivisia kotinäkymän osioita.",
+    "noHomeRowsHint": "Yritä päivittää tai vähentää aktiivisia kotisivun osioita.",
     "@noHomeRowsHint": {
         "description": "Hint text below the no-home-rows heading"
     },
@@ -313,7 +313,7 @@
     "@browseByLetter": {
         "description": "Title for alphabetical browse screen"
     },
-    "alphabeticalBrowsePlaceholder": "Aakkosselain näkyy täällä",
+    "alphabeticalBrowsePlaceholder": "Aakkosselaus ilmestyy tähän",
     "@alphabeticalBrowsePlaceholder": {
         "description": "Placeholder text for alphabetical browse screen"
     },
@@ -440,7 +440,7 @@
     "@large": {
         "description": "Poster size option"
     },
-    "extraLarge": "Erittäin suuri",
+    "extraLarge": "Erittäin Suuri",
     "@extraLarge": {
         "description": "Size option: extra large"
     },
@@ -7335,7 +7335,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Suosittelee suosituksia kohdemedian ikärajan mukaan",
+    "recommendationsApplyParentalRatingCapSubtitle": "Rajaa Moonfin Recommends ehdotuksia kohdemedian ikärajoituksen mukaan",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7363,7 +7363,7 @@
     "@glassQuality": {
         "description": "Label for the glass rendering quality setting"
     },
-    "glassQualitySubtitle": "Valitsee tälle laitteelle parhaan lasitehosteen. Täysi pakottaa aidon sumennuksen; Vähennetty käyttää kevyttä lasia, joka säästää grafiikkasuorittimen tehoa.",
+    "glassQualitySubtitle": "Automaattisesti valitsee parhaan lasitehosteen tälle laitteelle. Täysi pakottaa aidon sumennuksen; Vähennetty käyttää kevyttä lasia, joka säästää GPU tehoa.",
     "@glassQualitySubtitle": {
         "description": "Explanation under the glass quality setting"
     },
@@ -7439,7 +7439,7 @@
     "@gameHoldToOpenMenu": {
         "description": "Hint shown while holding the gamepad combo to open the in-game menu"
     },
-    "gamePlaybackUnsupported": "Pelien toistoa ei tueta tällä laitteella vielä.",
+    "gamePlaybackUnsupported": "Pelin toistoa ei tueta tällä laitteella vielä.",
     "@gamePlaybackUnsupported": {
         "description": "Shown when the device cannot run the retro-game emulator"
     },
@@ -10061,7 +10061,7 @@
     "@gamepadNavigation": {
         "description": "Settings label for the switch that lets a game controller move focus and select items"
     },
-    "gamepadNavigationDescription": "Anna yhdistetyn peliohjaimen siirtää kohdistusta ja valita kohteita",
+    "gamepadNavigationDescription": "Anna liitetyn peliohjaimen siirtää kohdistusta ja valita kohteita",
     "@gamepadNavigationDescription": {
         "description": "Settings subtitle for the gamepad navigation switch"
     },
@@ -11066,7 +11066,7 @@
     "@detailScreenStyleNouveau": {
         "description": "Detail screen style option: nouveau full-screen layout with integrated sections"
     },
-    "recommendationSystemJellyfin": "Palvelin suosittelee",
+    "recommendationSystemJellyfin": "Palvelin Suosittelee",
     "@recommendationSystemJellyfin": {
         "description": "Recommendation system option: Jellyfin Recommends"
     },
@@ -12558,7 +12558,7 @@
     "@navYou": {
         "description": "Bottom bar tab that opens the user's own menu with their profile, extra destinations and settings"
     },
-    "uiScaleGreatGrandparents": "Isoisovanhemmat",
+    "uiScaleGreatGrandparents": "Isoisoisovanhemmat",
     "@uiScaleGreatGrandparents": {
         "description": "UI scaling option above Grandparents"
     },
@@ -21027,7 +21027,7 @@
     "@appIconAurora": {
         "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
     },
-    "appIcon": "Sovelluksen kuvake",
+    "appIcon": "Sovelluskuvake",
     "@appIcon": {
         "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
     },
