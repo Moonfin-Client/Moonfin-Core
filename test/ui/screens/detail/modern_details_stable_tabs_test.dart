@@ -448,50 +448,6 @@ void main() {
     expect(find.text('BBC Two'), findsOneWidget);
   });
 
-  testWidgets('episodes with no season number get their own group, last', (tester) async {
-    AggregatedItem episode(String id, int? season) => AggregatedItem(
-          id: id,
-          serverId: 'server-1',
-          rawData: {
-            'Id': id,
-            'Name': id,
-            'Type': 'Episode',
-            'ParentIndexNumber': season,
-          },
-        );
-    when(() => vm.item).thenReturn(seriesItem());
-    when(() => vm.seriesEpisodes).thenReturn([
-      episode('stray', null),
-      episode('special', 0),
-      episode('numbered', 1),
-    ]);
-    when(() => vm.seriesEpisodesLoaded).thenReturn(true);
-    await tester.pumpWidget(buildTestWidget());
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Episodes').first);
-    await tester.pump(const Duration(milliseconds: 500));
-
-    // Specials come first, but the first real season is the one left open.
-    Finder cardOf(String id) =>
-        find.byWidgetPredicate((w) => w is DetailEpisodeCard && w.episode.id == id);
-    expect(find.text('Season 0'), findsOneWidget);
-    expect(cardOf('special'), findsNothing);
-    expect(cardOf('numbered'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Season 1')).dy,
-      lessThan(tester.getTopLeft(find.text('Other')).dy),
-    );
-    // Each episode sits under its own group's heading.
-    await tester.ensureVisible(find.text('Other'));
-    await tester.tap(find.text('Other'));
-    await tester.pump(const Duration(milliseconds: 500));
-    double top(Finder finder) => tester.getTopLeft(finder).dy;
-    double card(String id) => top(cardOf(id));
-    final other = top(find.text('Other'));
-    expect(card('numbered'), inExclusiveRange(top(find.text('Season 1')), other));
-    expect(card('stray'), greaterThan(other));
-  });
-
   testWidgets('a Series with no seasons says so once the fetch is done', (tester) async {
     when(() => vm.item).thenReturn(seriesItem());
     when(() => vm.seasons).thenReturn([]);
@@ -601,6 +557,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'episodesCurrent');
+  });
+
+  testWidgets('episodes with no season number get their own group, last', (tester) async {
+    when(() => vm.item).thenReturn(seriesItem());
+    when(() => vm.seasonNumbers).thenReturn({});
+    when(() => vm.seriesEpisodesLoaded).thenReturn(true);
+    when(() => vm.seriesEpisodes).thenReturn([
+      for (final season in [null, 0, 1])
+        AggregatedItem(
+          id: 'in-$season',
+          serverId: 'server-1',
+          rawData: {'Id': 'in-$season', 'Type': 'Episode', 'ParentIndexNumber': season},
+        ),
+    ]);
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Episodes').first);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final card = tester.widget<DetailEpisodeCard>(find.byType(DetailEpisodeCard));
+    expect(card.episode.id, 'in-0');
+    double top(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(top('Season 0'), lessThan(top('Season 1')));
+    expect(top('Season 1'), lessThan(top('Other')));
   });
 
   Future<void> hideSections(String ids) =>

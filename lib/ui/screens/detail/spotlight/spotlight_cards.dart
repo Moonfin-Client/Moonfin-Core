@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -28,7 +26,6 @@ import '../../../widgets/seerr/seerr_stats_card.dart';
 import '../../../widgets/seerr/seerr_tags_dialog.dart' show SeerrTagsContent;
 import '../collection_sort_dialog.dart';
 import '../detail_extras.dart';
-import '../episode_seasons.dart';
 import '../item_detail_screen.dart'
     show DetailTrackList, selectedMediaSourceForItem;
 import '../modern/modern_detail_content.dart' show studioLogoIndex;
@@ -845,35 +842,36 @@ class _SpotlightCardsBuilder {
     final episodes = allEpisodes.isNotEmpty ? allEpisodes : vm.episodes;
     if (episodes.isEmpty) return null;
 
-    // The list can know this episode's season when the page's own item doesn't.
-    final currentSeasonNumber = [
-      item,
-      ...episodes.where((e) => e.id == item.id),
-    ].map(vm.seasonOf).reduce(math.min);
-    // Until the whole show is in, these came from one season's list, so one
-    // that names no season at all belongs with this episode.
+    // Until the whole show is in, these came from this episode's season.
     int seasonOf(AggregatedItem ep) =>
-        allEpisodes.isEmpty &&
-            ep.parentIndexNumber == null &&
-            (ep.seasonId ?? '').isEmpty
-        ? currentSeasonNumber
-        : vm.seasonOf(ep);
-    final sorted = [...episodes]
-      ..sort((a, b) {
-        final season = seasonOf(a).compareTo(seasonOf(b));
-        return season != 0 ? season : vm.compareInSeason(a, b);
-      });
+        ep.parentIndexNumber ??
+        (allEpisodes.isEmpty ? item.parentIndexNumber : null) ??
+        vm.seasonOf(ep);
+    final sorted = [...episodes]..sort((a, b) {
+      final bySeason = seasonOf(a).compareTo(seasonOf(b));
+      return bySeason != 0
+          ? bySeason
+          : ItemDetailViewModel.compareByNumber(a, b);
+    });
 
     final Map<int, List<AggregatedItem>> seasonGroups = {};
     for (final ep in sorted) {
-      seasonGroups.putIfAbsent(seasonOf(ep), () => []).add(ep);
+      final s = seasonOf(ep);
+      seasonGroups.putIfAbsent(s, () => []).add(ep);
     }
 
+    final currentSeasonNumber = item.parentIndexNumber;
     final sections = <SpotlightModalSection>[];
     for (final entry in seasonGroups.entries) {
       final seasonNum = entry.key;
       final seasonEpisodes = entry.value;
-      final isCurrent = seasonNum == currentSeasonNumber;
+      final isCurrent = currentSeasonNumber != null
+          ? seasonNum == currentSeasonNumber
+          : seasonEpisodes.any(
+              (e) =>
+                  e.id == item.id ||
+                  (item.seasonId != null && e.seasonId == item.seasonId),
+            );
       final seasonTitle = vm.seasonLabel(l10n, seasonNum);
       sections.add(
         SpotlightModalSection(

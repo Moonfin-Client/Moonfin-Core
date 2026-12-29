@@ -34,6 +34,7 @@ import 'package:moonfin/ui/screens/detail/nouveau/person/nouveau_person_content.
 import 'package:moonfin/ui/screens/detail/nouveau/reviews/nouveau_reviews_section.dart';
 import 'package:moonfin/ui/screens/detail/nouveau/shared/nouveau_segmented_selector.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/focus/locked_focus_row.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_item_chips.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_stats_card.dart';
@@ -364,6 +365,34 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox.shrink());
     }
+  });
+
+  testWidgets('a show with no season numbers still lists its episodes', (
+    tester,
+  ) async {
+    final vm = viewModel('Series');
+    when(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          {'Id': 'stray', 'Type': 'Episode', 'SeasonName': 'Season Unknown'},
+        ],
+      },
+    );
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Season Unknown'), findsOneWidget);
+    expect(
+      tester
+          .widget<LockedFocusRow<AggregatedItem>>(
+            find.byType(LockedFocusRow<AggregatedItem>),
+          )
+          .items
+          .map((e) => e.id),
+      ['stray'],
+    );
   });
 
   // Movie and Episode are the types that actually carry chapters, and every

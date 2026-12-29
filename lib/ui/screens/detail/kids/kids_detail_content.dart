@@ -22,7 +22,6 @@ import '../../../widgets/kids/kids_pieces.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/scroll_edge_arrows.dart';
-import '../episode_seasons.dart';
 import '../item_detail_screen.dart';
 import '../minimalist/widgets/minimalist_episodes_section.dart'
     show minimalistEpisodeImageUrl;
@@ -105,7 +104,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
   AggregatedItem? _upNext(List<AggregatedItem> all) {
     final next = _vm.nextUp;
     if (next != null) return next;
-    final regular = all.where((e) => _vm.seasonOf(e) > 0);
+    final regular = all.where((e) => (e.parentIndexNumber ?? 0) > 0);
     return regular.where((e) => !e.isPlayed).firstOrNull ?? regular.firstOrNull;
   }
 
@@ -186,13 +185,13 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
     final l10n = AppLocalizations.of(context);
     final all = movie
         ? <AggregatedItem>[]
-        : ([..._vm.seriesEpisodes]..sort(_vm.compareInSeasons));
+        : ([..._vm.seriesEpisodes]..sort(_vm.compareEpisodes));
     final upNext = movie ? null : _upNext(all);
     _followUpNext(all, upNext);
     final seasons = _vm.seasonsOf(all);
-    final season = seasons.contains(_season)
+    final season = seasons.isEmpty || seasons.contains(_season)
         ? _season
-        : seasons.where((n) => n > 0).firstOrNull ?? seasons.firstOrNull;
+        : ItemDetailViewModel.firstRegularSeason(seasons);
     final episodes = _episodesOf(all, season);
     final pills = seasons.length > 1;
     Color colorOf(int? n) =>
@@ -653,7 +652,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
       final color = colorOf(n);
       final fg = on ? KidsColors.onAccent : KidsColors.text;
       final season = _vm.seasonItem(n);
-      final art = season?.primaryImageTag == null ? null : season;
+      final art = season?.primaryImageTag == null ? series : season!;
       return Semantics(
         selected: on,
         child: FocusableWrapper(
@@ -679,9 +678,9 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
               children: [
                 kidsRoundPicture(
                   _vm.imageApi.getPrimaryImageUrl(
-                    art?.id ?? series.id,
+                    art.id,
                     maxHeight: 128,
-                    tag: art?.primaryImageTag ?? series.primaryImageTag,
+                    tag: art.primaryImageTag,
                   ),
                   56 * k,
                   on ? KidsColors.background : color,
@@ -689,7 +688,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
                 ),
                 if (n == 0)
                   Icon(Icons.star_rounded, size: 40 * k, color: fg)
-                else if (n >= ItemDetailViewModel.unknownSeason)
+                else if (n >= ItemDetailViewModel.unnumberedSeason)
                   Icon(Icons.more_horiz_rounded, size: 40 * k, color: fg)
                 else
                   Text('$n', style: kidsBold(38 * k, fg)),

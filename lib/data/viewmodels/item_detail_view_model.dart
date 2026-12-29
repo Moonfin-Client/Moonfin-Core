@@ -513,22 +513,17 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// season/episode order. Empty until [loadAllSeriesEpisodes] completes.
   List<AggregatedItem> get seriesEpisodes => _seriesEpisodes;
 
-  /// Compares two episodes by season ([AggregatedItem.parentIndexNumber]),
-  /// episode number ([AggregatedItem.indexNumber]), and finally [AggregatedItem.name]
-  /// as a tie-breaker.
-  static int compareEpisodes(AggregatedItem a, AggregatedItem b) {
-    final sa = a.parentIndexNumber ?? 0;
-    final sb = b.parentIndexNumber ?? 0;
-    if (sa != sb) return sa.compareTo(sb);
-    final ea = a.indexNumber ?? 0;
-    final eb = b.indexNumber ?? 0;
-    if (ea != eb) return ea.compareTo(eb);
-    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-  }
+  /// From here up, a season number stands in for one the server didn't give,
+  /// so that season sorts last.
+  static const unnumberedSeason = 1 << 30;
 
-  /// Compares two special features by index number ([AggregatedItem.indexNumber]),
-  /// and finally [AggregatedItem.name] as a tie-breaker.
-  static int compareFeatures(AggregatedItem a, AggregatedItem b) {
+  /// Season numbers by season id, for episodes that come without their own.
+  Map<String, int> get seasonNumbers => _seasonNumbers;
+  final _seasonNumbers = <String, int>{};
+
+  /// Compares two items by [AggregatedItem.indexNumber], and finally
+  /// [AggregatedItem.name] as a tie-breaker.
+  static int compareByNumber(AggregatedItem a, AggregatedItem b) {
     final ea = a.indexNumber ?? 0;
     final eb = b.indexNumber ?? 0;
     if (ea != eb) return ea.compareTo(eb);
@@ -677,28 +672,6 @@ class ItemDetailViewModel extends ChangeNotifier {
   List<AggregatedItem> get extras => _pickedSeasonExtras.isEmpty
       ? _features
       : [..._features, ..._pickedSeasonExtras];
-
-  /// Stands in for the number of a season that has none, where the server files
-  /// episodes it can't place. Past every real season, so it sorts last.
-  static const unknownSeason = 1 << 30;
-
-  /// For an episode that no season holds at all. Past every [unknownSeason].
-  static const noSeason = unknownSeason + (1 << 20);
-
-  /// The number [season] goes by among [seasons]: its own, else one counted up
-  /// from [unknownSeason], so that two without a number stay apart.
-  static int seasonNumberIn(
-    List<AggregatedItem> seasons,
-    AggregatedItem season,
-  ) {
-    final number = season.indexNumber;
-    if (number != null) return number;
-    final at = seasons
-        .where((s) => s.indexNumber == null)
-        .toList()
-        .indexWhere((s) => s.id == season.id);
-    return unknownSeason + (at < 0 ? 0 : at);
-  }
 
   int? _pickedSeason;
   List<AggregatedItem> _pickedSeasonExtras = const [];
@@ -1737,7 +1710,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       unawaited(_loadReviews());
       unawaited(_syncSeriesTrackChoices());
       futures.add(forActions(_loadRatings()));
-      futures.add(forActions(_seasonsLoad = _loadSeasons()));
+      futures.add(forActions(_loadSeasons()));
       futures.add(forActions(_loadNextUp()));
       futures.add(_loadSimilar());
       futures.add(forActions(_loadFeatures()));
@@ -1804,8 +1777,6 @@ class ItemDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void>? _seasonsLoad;
-
   Future<void> _loadSeasons() async {
     try {
       final data = await _client.itemsApi.getSeasons(
@@ -1814,6 +1785,10 @@ class ItemDetailViewModel extends ChangeNotifier {
       );
       final items = (data['Items'] as List?) ?? [];
       _seasons = _mapItems(items, fallbackRating: _item?.officialRating);
+      for (final (i, season) in _seasons.indexed) {
+        _seasonNumbers[season.id] =
+            season.indexNumber ?? unnumberedSeason + 1 + i;
+      }
     } catch (_) {
     } finally {
       _seasonsLoaded = true;
@@ -1826,39 +1801,27 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// The season a show's page with no season picker goes by: the one up
   /// next, else the first that isn't Specials.
   int? get nextUpSeason {
-    final numbers = [for (final s in _seasons) seasonNumberIn(_seasons, s)]
-      ..sort();
+    final numbers = [for (final s in _seasons) ?s.indexNumber]..sort();
     if (numbers.isEmpty) return null;
-    final nextUp = _nextUp;
-    var next = nextUp?.parentIndexNumber;
-    if (nextUp != null && next == null) {
-      final season = _seasons
-          .where((s) => s.id == nextUp.seasonId)
-          .firstOrNull;
-      if (season != null) next = seasonNumberIn(_seasons, season);
-    }
+    final next = _nextUp?.parentIndexNumber;
     if (numbers.contains(next)) return next;
     return firstRegularSeason(numbers);
   }
 
-  /// The first of the sorted [numbers] that isn't Specials or unnumbered,
+  /// The first of the sorted [numbers] that isn't Specials or a stand-in,
   /// else just the first.
   static int firstRegularSeason(List<int> numbers) => numbers.firstWhere(
-    (n) => n > 0 && n < unknownSeason,
+    (n) => n > 0 && n < unnumberedSeason,
     orElse: () => numbers.first,
   );
 
-  AggregatedItem? _numberedSeason(int? number) =>
-      _seasons.where((s) => seasonNumberIn(_seasons, s) == number).firstOrNull;
-
-  /// The season a show's page has picked, by [seasonNumberIn], or null for
-  /// none. Safe to call while
+  /// The season a show's page has picked, by number. Safe to call while
   /// building, since the lookup waits until the frame is done.
   void pickSeason(int? number) {
     if (_item?.type != 'Series' || number == _pickedSeason) return;
     _pickedSeason = number;
     // The last season's extras go now rather than when this one's land.
-    final season = _numberedSeason(number);
+    final season = seasonItem(number);
     final shown = _pickedSeasonExtras;
     _pickedSeasonExtras = _seasonExtras[season?.id] ?? const [];
     if (!identical(shown, _pickedSeasonExtras)) {
@@ -1870,7 +1833,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// Asks only for a season the server says has extras, and each one once.
   Future<void> _loadPickedSeasonExtras() async {
     final number = _pickedSeason;
-    final season = _numberedSeason(number);
+    final season = seasonItem(number);
     var extras = const <AggregatedItem>[];
     if (season != null &&
         ((season.rawData['SpecialFeatureCount'] as num?) ?? 0) > 0) {
@@ -1878,7 +1841,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (!_seasonExtras.containsKey(season.id)) {
         try {
           final items = await _client.itemsApi.getSpecialFeatures(season.id);
-          extras = _mapItems(items)..sort(compareFeatures);
+          extras = _mapItems(items)..sort(compareByNumber);
           _seasonExtras[season.id] = extras;
         } catch (_) {}
       }
@@ -1947,36 +1910,26 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_seriesEpisodesRequested) return;
     _seriesEpisodesRequested = true;
     _seriesEpisodesFailed = false;
-    final generation = ++_seriesEpisodesGeneration;
     try {
       final data = await _client.itemsApi.getEpisodes(
         seriesId,
         fields: _episodeOverviewFields,
       );
-      if (generation != _seriesEpisodesGeneration) return;
       final items = (data['Items'] as List?) ?? [];
-      var episodes = _mapItems(
+      _seriesEpisodes = _mapItems(
         items,
         fallbackRating: _item?.officialRating,
       );
-      // Only the seasons say which number the season an episode names has, and
-      // placing it later would move it under the viewer.
-      if (item.type == 'Series' &&
-          !_seasonsLoaded &&
-          episodes.any(
-            (e) =>
-                e.parentIndexNumber == null && (e.seasonId ?? '').isNotEmpty,
-          )) {
-        await (_seasonsLoad ??= _loadSeasons());
-        if (_isDisposed || generation != _seriesEpisodesGeneration) return;
-        // Picks up a watched mark made during the wait.
-        episodes = userDataSync.applyAll(episodes);
+      // An episode's page never loads the seasons, so learn the numbers here.
+      for (final episode in _seriesEpisodes) {
+        if ((episode.seasonId, episode.parentIndexNumber)
+            case (final id?, final number?) when id.isNotEmpty) {
+          _seasonNumbers.putIfAbsent(id, () => number);
+        }
       }
-      _seriesEpisodes = episodes;
       _seriesEpisodesLoaded = true;
       notifyListeners();
     } catch (_) {
-      if (generation != _seriesEpisodesGeneration) return;
       // Left unloaded and silent on purpose. The Modern layout calls this from
       // build, so the next rebuild gets another go, and notifying here would
       // turn that into a loop against a server that is down.
@@ -1984,9 +1937,6 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seriesEpisodesFailed = true;
     }
   }
-
-  /// Goes up with every request, so an older answer can't replace a newer one.
-  int _seriesEpisodesGeneration = 0;
 
   Future<void> refreshSeriesEpisodes() {
     _seriesEpisodesRequested = false;
@@ -3232,7 +3182,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     try {
       final items = await _client.itemsApi.getSpecialFeatures(itemId);
       final mapped = _mapItems(items).where((item) => item.id != itemId).toList()
-        ..sort(compareFeatures);
+        ..sort(compareByNumber);
       _features = [
         ...await parts,
         ...mapped,
@@ -3789,5 +3739,51 @@ class ItemDetailViewModel extends ChangeNotifier {
     _seerr?.dispose();
     _seerr = null;
     super.dispose();
+  }
+}
+
+/// Which season an episode is listed under. Picking episodes by their own
+/// season number alone loses those the server left it off.
+extension EpisodeSeasons on ItemDetailViewModel {
+  /// [episode]'s season number, else that of the season it's filed in, else
+  /// [ItemDetailViewModel.unnumberedSeason].
+  int seasonOf(AggregatedItem episode) =>
+      episode.parentIndexNumber ??
+      (item?.type == 'Season'
+          ? item?.indexNumber
+          : seasonNumbers[episode.seasonId]) ??
+      ItemDetailViewModel.unnumberedSeason;
+
+  List<int> seasonsOf(Iterable<AggregatedItem> episodes) =>
+      episodes.map(seasonOf).toSet().toList()..sort();
+
+  /// The show's own item for season [number], when its seasons are loaded.
+  AggregatedItem? seasonItem(int? number) => seasons
+      .where((s) => (s.indexNumber ?? seasonNumbers[s.id]) == number)
+      .firstOrNull;
+
+  /// A season with no number goes by the server's name for it.
+  String seasonLabel(AppLocalizations l10n, int number) {
+    if (number == 0) return l10n.specials;
+    if (number < ItemDetailViewModel.unnumberedSeason) {
+      return l10n.seasonNumber(number);
+    }
+    final names = {
+      for (final e in seriesEpisodes.isEmpty ? episodes : seriesEpisodes)
+        if (seasonOf(e) == number) e.rawData['SeasonName'],
+    };
+    if (names.toList() case [final String name] when name.isNotEmpty) {
+      return name;
+    }
+    return l10n.other;
+  }
+
+  /// Compares two episodes by season ([seasonOf]), then by
+  /// [ItemDetailViewModel.compareByNumber].
+  int compareEpisodes(AggregatedItem a, AggregatedItem b) {
+    final bySeason = seasonOf(a).compareTo(seasonOf(b));
+    return bySeason != 0
+        ? bySeason
+        : ItemDetailViewModel.compareByNumber(a, b);
   }
 }

@@ -24,7 +24,6 @@ import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/sliding_pill_tabs.dart';
 import '../../detail_episode_images.dart';
 import '../../detail_layout_metrics.dart';
-import '../../episode_seasons.dart';
 import '../../open_season_page.dart';
 import '../../play_item_on_screen.dart';
 import 'minimalist_episode_card.dart';
@@ -430,9 +429,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     final arrivedIn = _openedIn ?? (start == null ? null : _vm.seasonOf(start));
     final fallback = arrivedIn != null && seasons.contains(arrivedIn)
         ? arrivedIn
-        : (seasons.isEmpty
-              ? null
-              : ItemDetailViewModel.firstRegularSeason(seasons));
+        : (seasons.isEmpty ? null : seasons.first);
     final selected = _selectedSeason != null && seasons.contains(_selectedSeason)
         ? _selectedSeason!
         : fallback;
@@ -443,7 +440,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     final episodes = selected == null
         ? all
         : (all.where((e) => _vm.seasonOf(e) == selected).toList()
-            ..sort(_vm.compareInSeasons));
+            ..sort(_vm.compareEpisodes));
     final hubKey = _hubKey(selected);
 
     // OK on a show's tab opens that season's page, so a show with one season

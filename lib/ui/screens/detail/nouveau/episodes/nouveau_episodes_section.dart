@@ -23,7 +23,6 @@ import '../../../../widgets/seerr/seerr_item_status.dart';
 import '../../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../detail_layout_metrics.dart';
-import '../../episode_seasons.dart';
 import '../../item_detail_screen.dart';
 import '../../open_season_page.dart';
 import '../discovery/nouveau_discovery_rail.dart';
@@ -76,9 +75,6 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
   int? _selectedSeasonNumber;
   int? _pendingSeasonEpisodeIndex;
-
-  /// The episode in view at the rail's initial scroll offset.
-  int _openedEpisodeIndex = 0;
   int? _lastScrollSyncedEpisodeIndex;
 
   bool _programmaticSeasonScroll = false;
@@ -125,7 +121,15 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
   }
 
   List<AggregatedItem> get _sortedEpisodes {
-    return [..._sourceEpisodes]..sort(_vm.compareInSeasons);
+    return [..._sourceEpisodes]..sort((a, b) {
+      final seasonCompare = _vm.seasonOf(a).compareTo(_vm.seasonOf(b));
+
+      if (seasonCompare != 0) {
+        return seasonCompare;
+      }
+
+      return (a.indexNumber ?? 0).compareTo(b.indexNumber ?? 0);
+    });
   }
 
   @override
@@ -235,7 +239,6 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     }
 
     final clampedIndex = initialIndex.clamp(0, episodes.length - 1);
-    _openedEpisodeIndex = clampedIndex;
 
     final contentWidth =
         episodes.length * layout.cardWidth +
@@ -410,25 +413,12 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
     final seasonNumbers = _vm.seasonsOf(episodes);
 
-    if (seasonNumbers.isEmpty) {
-      final rememberedIndex = HubFocusMemory.peek(_episodeHubKey);
-
-      final index = (rememberedIndex ?? row.focusedIndex).clamp(
-        0,
-        episodes.length - 1,
-      );
-
-      row.requestFocusAt(index);
-
-      return true;
-    }
-
     final selector = _seasonSelectorKey.currentState;
 
     if (selector != null &&
         selector.mounted &&
         selector.canFocusSelectedSeason) {
-      selector.requestFocusAtSeason(_effectiveSelectedSeason(episodes));
+      selector.requestFocusAtSeason(_effectiveSelectedSeason(seasonNumbers));
 
       return true;
     }
@@ -494,18 +484,10 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     final controller = _episodesScrollController;
 
     if (controller != null && controller.hasClients) {
-      // Near the end, the rail can't scroll far enough to put the episode it
-      // opened on first, so while it's there that one is remembered.
-      final opened =
-          (controller.offset - controller.initialScrollOffset).abs() < 1
-          ? _openedEpisodeIndex
-          : null;
-
-      firstVisibleIndex =
-          (opened ?? (controller.offset / layout.itemExtent).floor()).clamp(
-            0,
-            episodes.length - 1,
-          );
+      firstVisibleIndex = (controller.offset / layout.itemExtent).floor().clamp(
+        0,
+        episodes.length - 1,
+      );
     }
 
     _episodeRowKey.currentState?.requestFocusAt(firstVisibleIndex);
@@ -533,12 +515,6 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
     if (isUp) {
       if (!_isSeries) {
-        return widget.onNavigateUp?.call() ?? false;
-      }
-
-      final seasonNumbers = _vm.seasonsOf(episodes);
-
-      if (seasonNumbers.isEmpty) {
         return widget.onNavigateUp?.call() ?? false;
       }
 
@@ -632,23 +608,14 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     });
   }
 
-  /// The season picked, else that of the episode the rail opened on, which a
-  /// next up that arrives later doesn't move.
-  int _effectiveSelectedSeason(List<AggregatedItem> episodes) {
+  int _effectiveSelectedSeason(List<int> seasonNumbers) {
     final selected = _selectedSeasonNumber;
 
-    if (selected != null &&
-        episodes.any((episode) => _vm.seasonOf(episode) == selected)) {
+    if (selected != null && seasonNumbers.contains(selected)) {
       return selected;
     }
 
-    final opened = HubFocusMemory.peek(_episodeHubKey);
-
-    return _vm.seasonOf(
-      opened != null && opened < episodes.length
-          ? episodes[opened]
-          : _resolveNextUpEpisode(episodes)!,
-    );
+    return seasonNumbers.first;
   }
 
   _EpisodeLayout _episodeLayoutFor(
@@ -881,10 +848,6 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
     final seasonNumbers = _vm.seasonsOf(episodes);
 
-    if (_isSeries && seasonNumbers.isEmpty && !reservingInitialLoad) {
-      return const SizedBox.shrink();
-    }
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableWidth = constraints.maxWidth.isFinite
@@ -927,7 +890,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
         int? selectedSeasonNumber;
 
         if (showSeasonSelector) {
-          selectedSeasonNumber = _effectiveSelectedSeason(episodes);
+          selectedSeasonNumber = _effectiveSelectedSeason(seasonNumbers);
 
           _scheduleInitialBackdropSync(selectedSeasonNumber);
           _vm.pickSeason(selectedSeasonNumber);
@@ -1149,41 +1112,34 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     );
   }
 
-  /// The show's next up unless just watched, else the first unwatched episode,
-  /// else the first. On a show, the last two leave out Specials when there is a
-  /// regular season.
   AggregatedItem? _resolveNextUpEpisode(List<AggregatedItem> episodes) {
-    if (episodes.isEmpty) return null;
-
-    final nextUpId = _vm.nextUp?.id;
-
     for (final episode in episodes) {
-      if (episode.id == nextUpId && !episode.isPlayed) return episode;
+      if (!episode.isPlayed) {
+        return episode;
+      }
     }
 
-    var candidates = episodes;
-
-    if (_isSeries) {
-      final from = ItemDetailViewModel.firstRegularSeason(
-        _vm.seasonsOf(episodes),
-      );
-      candidates = episodes.where((e) => _vm.seasonOf(e) >= from).toList();
-    }
-
-    return candidates.firstWhere(
-      (episode) => !episode.isPlayed,
-      orElse: () => candidates.first,
-    );
+    return episodes.isNotEmpty ? episodes.first : null;
   }
 
   String _seasonName(BuildContext context, int seasonNumber) {
-    final name = _vm.seasonItem(seasonNumber)?.name.trim() ?? '';
+    for (final season in _vm.seasons) {
+      if (season.indexNumber != seasonNumber) {
+        continue;
+      }
 
-    if (name.isNotEmpty) {
-      return name;
+      final name = season.name.trim();
+
+      if (name.isNotEmpty) {
+        return name;
+      }
     }
 
-    return _vm.seasonLabel(AppLocalizations.of(context), seasonNumber);
+    final l10n = AppLocalizations.of(context);
+
+    return seasonNumber == 0
+        ? l10n.seasonNumber(seasonNumber)
+        : _vm.seasonLabel(l10n, seasonNumber);
   }
 
   String? _imageUrl(AggregatedItem item) {

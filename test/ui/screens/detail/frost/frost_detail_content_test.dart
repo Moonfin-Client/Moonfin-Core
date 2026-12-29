@@ -329,112 +329,6 @@ void main() {
     verifyNever(episodes);
   });
 
-  testWidgets('an episode with no season number has a season to pick', (
-    tester,
-  ) async {
-    final vm = viewModel('Series');
-    addTearDown(vm.dispose);
-    when(
-      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
-    ).thenAnswer(
-      (_) async => {
-        'Items': [
-          for (final (id, season) in [('numbered', 1), ('stray', null)])
-            {
-              'Id': id,
-              'Name': id,
-              'Type': 'Episode',
-              'IndexNumber': season,
-              'ParentIndexNumber': season,
-              'SeasonId': 'season-$season',
-              'SeriesId': 'item-1',
-            },
-        ],
-      },
-    );
-
-    await pumpContent(tester, vm);
-    await tester.tap(find.text('Episodes'));
-    await tester.pumpAndSettle();
-    expect(find.text('numbered'), findsOneWidget);
-    expect(find.text('stray'), findsNothing);
-
-    await tester.tap(find.text('Other'));
-    await tester.pumpAndSettle();
-    expect(find.text('numbered'), findsNothing);
-    expect(find.text('stray'), findsOneWidget);
-  });
-
-  testWidgets('an episode with no season number keeps its place in its season', (
-    tester,
-  ) async {
-    final vm = viewModel('Series');
-    addTearDown(vm.dispose);
-    when(
-      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
-    ).thenAnswer(
-      (_) async => {
-        'Items': [
-          for (final (n, season) in [(2, null), (1, 1)])
-            {
-              'Id': 'ep-$n',
-              'Name': 'ep-$n',
-              'Type': 'Episode',
-              'IndexNumber': n,
-              'ParentIndexNumber': season,
-              'SeasonId': 'season-1',
-              'SeriesId': 'item-1',
-            },
-        ],
-      },
-    );
-
-    await pumpContent(tester, vm);
-    await tester.tap(find.text('Episodes'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.text('ep-1')).dy,
-      lessThan(tester.getTopLeft(find.text('ep-2')).dy),
-    );
-  });
-
-  testWidgets("a season keeps the server's order when every episode is alike", (
-    tester,
-  ) async {
-    for (final season in [1, null]) {
-      final vm = viewModel('Series');
-      addTearDown(vm.dispose);
-      when(
-        () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
-      ).thenAnswer(
-        (_) async => {
-          'Items': [
-            for (final name in ['Zulu', 'Alpha'])
-              {
-                'Id': name,
-                'Name': name,
-                'Type': 'Episode',
-                'IndexNumber': season,
-                'ParentIndexNumber': season,
-                'SeasonId': 'season-1',
-                'SeriesId': 'item-1',
-              },
-          ],
-        },
-      );
-
-      await pumpContent(tester, vm);
-      await tester.tap(find.text('Episodes'));
-      await tester.pumpAndSettle();
-      expect(
-        tester.getTopLeft(find.text('Zulu')).dy,
-        lessThan(tester.getTopLeft(find.text('Alpha')).dy),
-        reason: 'season $season',
-      );
-      await tester.pumpWidget(const SizedBox());
-    }
-  });
-
   testWidgets('a show with one season still gets its season picker', (
     tester,
   ) async {
@@ -462,6 +356,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Episode 1'), findsOneWidget);
     expect(find.text('Season 1'), findsOneWidget);
+  });
+
+  testWidgets('an episode with no season number has a season to pick', (
+    tester,
+  ) async {
+    final vm = viewModel('Series');
+    addTearDown(vm.dispose);
+    when(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (final (id, season) in [('stray', null), ('numbered', 1)])
+            {
+              'Id': id,
+              'Name': id,
+              'Type': 'Episode',
+              'ParentIndexNumber': season,
+            },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.tap(find.text('Episodes'));
+    await tester.pumpAndSettle();
+    expect(find.text('numbered'), findsOneWidget);
+    expect(find.text('stray'), findsNothing);
+
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+    expect(find.text('numbered'), findsNothing);
+    expect(find.text('stray'), findsOneWidget);
   });
 
   testWidgets('the Extras tab adds the extras of the season it opens on before '

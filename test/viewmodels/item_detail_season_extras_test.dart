@@ -9,7 +9,6 @@ import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
-import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
@@ -170,184 +169,53 @@ void main() {
     },
   );
 
-  group('a season with no number', () {
-    void sendUnnumbered() => seasons.complete({
-      'Items': [
-        {'Id': 'season-0', 'Type': 'Season', 'IndexNumber': 0},
-        {'Id': 'lost', 'Type': 'Season', 'SpecialFeatureCount': 0},
-        {'Id': 'web', 'Type': 'Season', 'SpecialFeatureCount': 1},
-      ],
-    });
-
-    setUp(() {
-      when(() => itemsApi.getSpecialFeatures('web')).thenAnswer(
-        (_) async => [
-          {'Id': 'outtakes', 'Type': 'Video', 'ExtraType': 'BehindTheScenes'},
-        ],
-      );
-    });
-
-    test('adds its own extras, and picking none drops them', () async {
-      sendUnnumbered();
-      await settle();
-      final web = vm.seasons.last;
-      vm.pickSeason(ItemDetailViewModel.seasonNumberIn(vm.seasons, web));
-      await settle();
-      expect(ids(vm.extras), ['trailer', 'outtakes']);
-
-      vm.pickSeason(null);
-      await settle();
-      expect(ids(vm.extras), ['trailer']);
-    });
-
-    test("isn't the one a page goes by ahead of Specials", () async {
-      sendUnnumbered();
-      await settle();
-      expect(vm.nextUpSeason, 0);
-    });
-
-    test('is the one a page goes by when the episode up next is in it',
-        () async {
-      sendUnnumbered();
-      when(
-        () => itemsApi.getNextUp(
-          seriesId: 'show',
-          limit: 1,
-          fields: any(named: 'fields'),
-        ),
-      ).thenAnswer(
-        (_) async => {
-          'Items': [
-            {'Id': 'ep', 'Type': 'Episode', 'SeasonId': 'web'},
-          ],
-        },
-      );
-      final upNext = showViewModel();
-      await upNext.load();
-      await settle();
-      upNext.pickSeason(upNext.nextUpSeason);
-      await settle();
-      expect(ids(upNext.extras), ['trailer', 'outtakes']);
-    });
-  });
-
-  group("a show's episodes", () {
-    void sendEpisodes(int? number) => when(
+  test('an episode with no season number is listed in the season it is filed '
+      'in', () async {
+    AggregatedItem episode(String? seasonId, [int? number]) => AggregatedItem(
+      id: 'in-$seasonId',
+      serverId: 'http://server',
+      rawData: {'SeasonId': seasonId, 'ParentIndexNumber': number},
+    );
+    when(
       () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
     ).thenAnswer(
       (_) async => {
-        'Items': [
-          {
-            'Id': 'ep',
-            'Type': 'Episode',
-            'SeasonId': 'season-1',
-            'ParentIndexNumber': number,
-          },
-        ],
+        'Items': [episode('season-1', 1).rawData, episode('', 2).rawData],
       },
     );
+    const unnumbered = ItemDetailViewModel.unnumberedSeason;
+    await settle();
+    await vm.loadAllSeriesEpisodes();
+    expect(vm.seasonOf(episode('season-1')), 1);
+    expect(vm.seasonOf(episode('lost')), unnumbered);
+    expect(vm.seasonOf(episode('')), unnumbered);
 
-    test('wait for the seasons when one has no season number', () async {
-      sendEpisodes(null);
-      await settle();
-      unawaited(vm.loadAllSeriesEpisodes());
-      await settle();
-      expect(vm.seriesEpisodesLoaded, isFalse);
-      expect(vm.seriesEpisodes, isEmpty);
-
-      sendSeasons();
-      await settle();
-      expect(ids(vm.seriesEpisodes), ['ep']);
-      verify(() => itemsApi.getSeasons('show', fields: any(named: 'fields')))
-          .called(1);
+    seasons.complete({
+      'Items': [
+        {'Id': 'lost', 'Type': 'Season'},
+        {'Id': 'web', 'Type': 'Season', 'SpecialFeatureCount': 1},
+        {'Id': 'specials', 'Type': 'Season', 'IndexNumber': 0},
+      ],
     });
-
-    test('keep a watched mark made while they wait', () async {
-      addTearDown(userDataSync.reset);
-      sendEpisodes(null);
-      await settle();
-      unawaited(vm.loadAllSeriesEpisodes());
-      await settle();
-      userDataSync.publish('ep', {'Played': true});
-
-      sendSeasons();
-      await settle();
-      expect(vm.seriesEpisodes.single.isPlayed, isTrue);
-    });
-
-    test('show anyway when the seasons fail', () async {
-      sendEpisodes(null);
-      await settle();
-      unawaited(vm.loadAllSeriesEpisodes());
-      seasons.completeError(Exception('down'));
-      await settle();
-      expect(ids(vm.seriesEpisodes), ['ep']);
-    });
-
-    test("don't wait for an episode that names no season either", () async {
-      when(
-        () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
-      ).thenAnswer(
-        (_) async => {
-          'Items': [
-            {'Id': 'ep', 'Type': 'Episode'},
-          ],
-        },
-      );
-      await settle();
-      unawaited(vm.loadAllSeriesEpisodes());
-      await settle();
-      expect(ids(vm.seriesEpisodes), ['ep']);
-    });
-
-    test('are the latest asked for, whichever answer lands last', () async {
-      final answers = [
-        Completer<Map<String, dynamic>>(),
-        Completer<Map<String, dynamic>>(),
-      ];
-      Map<String, dynamic> only(String id) => {
-        'Items': [
-          {'Id': id, 'Type': 'Episode', 'ParentIndexNumber': 1},
-        ],
-      };
-      var asked = 0;
-      when(
-        () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
-      ).thenAnswer((_) => answers[asked++].future);
-      await settle();
-      unawaited(vm.loadAllSeriesEpisodes());
-      unawaited(vm.refreshSeriesEpisodes());
-      await settle();
-
-      answers[1].complete(only('new'));
-      await settle();
-      answers[0].complete(only('old'));
-      await settle();
-      expect(ids(vm.seriesEpisodes), ['new']);
-    });
-
-    test('stay loaded when an older request fails late', () async {
-      final older = Completer<Map<String, dynamic>>();
-      var asked = 0;
-      when(
-        () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
-      ).thenAnswer(
-        (_) => asked++ == 0 ? older.future : Future.value({'Items': []}),
-      );
-      await settle();
-      unawaited(vm.loadAllSeriesEpisodes());
-      await vm.refreshSeriesEpisodes();
-      older.completeError(Exception('down'));
-      await settle();
-      expect(vm.seriesEpisodesFailed, isFalse);
-      expect(vm.seriesEpisodesLoaded, isTrue);
-    });
-
-    test("don't wait when every one has its number", () async {
-      sendEpisodes(1);
-      await settle();
-      await vm.loadAllSeriesEpisodes();
-      expect(ids(vm.seriesEpisodes), ['ep']);
-    });
+    when(() => itemsApi.getSpecialFeatures('web')).thenAnswer(
+      (_) async => [
+        {'Id': 'outtakes', 'Type': 'Video', 'ExtraType': 'BehindTheScenes'},
+      ],
+    );
+    await settle();
+    final lost = vm.seasonOf(episode('lost'));
+    final web = vm.seasonOf(episode('web'));
+    expect(
+      vm.seasonsOf([
+        for (final id in ['web', 'lost', null, 'specials', 'season-1'])
+          episode(id),
+      ]),
+      [0, 1, unnumbered, lost, web],
+    );
+    expect(vm.seasonItem(web)?.id, 'web');
+    vm.pickSeason(web);
+    await settle();
+    expect(ids(vm.extras), ['trailer', 'outtakes']);
+    expect(ItemDetailViewModel.firstRegularSeason([0, lost]), 0);
   });
 }

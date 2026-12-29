@@ -65,7 +65,6 @@ import '../detail_backdrop.dart';
 import '../detail_extras.dart';
 import '../detail_logo.dart';
 import '../detail_layout_metrics.dart';
-import '../episode_seasons.dart';
 import '../playlist_sort_filter_bar.dart';
 import '../spotlight/spotlight_images.dart';
 import '../detail_metadata_parts.dart';
@@ -1573,7 +1572,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         heightRatio: 9 / 16,
       );
     }
-    final sorted = [...episodes]..sort(_vm.compareInSeasons);
+    final sorted = [...episodes]..sort(_vm.compareEpisodes);
 
     // Group by season
     final Map<int, List<AggregatedItem>> seasonGroups = {};
@@ -1589,9 +1588,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       if (nextUpSeason != null && seasonGroups.containsKey(nextUpSeason)) {
         _expandedSeasons.add(nextUpSeason);
       } else {
-        _expandedSeasons.add(
-          ItemDetailViewModel.firstRegularSeason(seasonGroups.keys.toList()),
-        );
+        _expandedSeasons.add(seasonGroups.keys.first);
       }
     }
 
@@ -1631,9 +1628,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    season >= ItemDetailViewModel.unknownSeason
-                        ? _vm.seasonLabel(l10n, season)
-                        : l10n.seasonNumber(season),
+                    season == 0
+                        ? l10n.seasonNumber(season)
+                        : _vm.seasonLabel(l10n, season),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: Colors.white,

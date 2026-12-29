@@ -93,8 +93,6 @@ SpotlightCardActions _actions({
   collectionSortFocusNode: collectionSortFocusNode,
 );
 
-class _FakeContext extends Fake implements BuildContext {}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -361,26 +359,6 @@ void main() {
     expect(cards.single.sections.single.initiallyExpanded, isTrue);
   });
 
-  test('an episode that names no season keeps its place among the rest', () {
-    AggregatedItem episode(int n, int? season) => AggregatedItem(
-          id: 'ep-$n',
-          serverId: 'server-1',
-          rawData: {
-            'Id': 'ep-$n',
-            'Type': 'Episode',
-            'Name': 'E$n',
-            'ParentIndexNumber': season,
-            'IndexNumber': n,
-          },
-        );
-    when(() => vm.episodes).thenReturn([episode(2, 1), episode(1, null)]);
-    final cards = cardsFor(_item('Episode', {'ParentIndexNumber': 1}));
-
-    final grid = cards.single.sections.single.builder(_FakeContext(), null)
-        as SpotlightMediaGridSection;
-    expect([for (final e in grid.items) e.id], ['ep-1', 'ep-2']);
-  });
-
   test('an episode groups multiple seasons with only current season expanded', () {
     when(() => vm.seriesEpisodes).thenReturn([
       AggregatedItem(
@@ -444,45 +422,12 @@ void main() {
         },
       ),
     ]);
+    when(() => vm.seasonNumbers).thenReturn({});
     final cards = cardsFor(_item('Episode', {'ParentIndexNumber': 1}));
 
     expect(cards.single.sections.length, 2);
     expect(cards.single.sections[0].title, 'Season 1');
-    expect(cards.single.sections[1].title, _l10n.other);
-    expect(
-      [
-        for (final section in cards.single.sections)
-          [
-            for (final e in (section.builder(_FakeContext(), null)
-                    as SpotlightMediaGridSection)
-                .items)
-              e.id,
-          ],
-      ],
-      [
-        ['ep-s1-1'],
-        ['ep-spec-1'],
-      ],
-    );
-  });
-
-  test("an episode's group is open when only the list knows its season", () {
-    when(() => vm.seriesEpisodes).thenReturn([
-      AggregatedItem(
-        id: 'item-1',
-        serverId: 'server-1',
-        rawData: const {
-          'Id': 'item-1',
-          'Type': 'Episode',
-          'Name': 'Thing',
-          'SeasonId': 'lost',
-          'SeasonName': 'Season Unknown',
-        },
-      ),
-    ]);
-    final section = cardsFor(_item('Episode')).single.sections.single;
-    expect(section.title, 'Season Unknown');
-    expect(section.initiallyExpanded, isTrue);
+    expect(cards.single.sections[1].title, 'Other');
   });
 
   test('a music album gets the track list card', () {

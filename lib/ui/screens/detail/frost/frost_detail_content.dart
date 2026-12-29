@@ -44,7 +44,6 @@ import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../minimalist/widgets/minimalist_episodes_section.dart'
     show minimalistEpisodeImageUrl;
-import '../episode_seasons.dart';
 import '../item_detail_screen.dart';
 import '../open_season_page.dart';
 import '../play_item_on_screen.dart';
@@ -500,38 +499,22 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   int? get _shownSeason {
     var numbers = _seasonNumbers;
     if (numbers.isEmpty) {
-      numbers = [
-        for (final season in _vm.seasons)
-          ItemDetailViewModel.seasonNumberIn(_vm.seasons, season),
-      ]..sort();
+      numbers = _vm.seasons.map((s) => s.indexNumber).whereType<int>().toList()
+        ..sort();
     }
     if (numbers.isEmpty) return null;
-    final item = _vm.item;
-    final nextUp = _vm.nextUp;
-    final current =
-        _season ??
-        (item != null && item.type == 'Episode' ? _vm.seasonOf(item) : null) ??
-        (nextUp == null ? null : _vm.seasonOf(nextUp));
+    final start = _vm.item?.type == 'Episode' ? _vm.item : _vm.nextUp;
+    final current = _season ?? (start == null ? null : _vm.seasonOf(start));
     if (numbers.contains(current)) return current;
-    return numbers.firstWhere(
-      (number) => number > 0,
-      orElse: () => numbers.first,
-    );
+    return ItemDetailViewModel.firstRegularSeason(numbers);
   }
 
   List<AggregatedItem> get _episodes {
     final season = _shownSeason;
-    final episodes = [
+    return [
       for (final episode in _allEpisodes)
         if (_vm.seasonOf(episode) == season) episode,
     ];
-    // The server sorts by season number, so its order only breaks where some
-    // of a season's episodes have none.
-    final numbered = episodes.where((e) => e.parentIndexNumber != null).length;
-    if (numbered > 0 && numbered < episodes.length) {
-      episodes.sort(_vm.compareInSeason);
-    }
-    return episodes;
   }
 
   /// The episode the viewer would carry on with, or this page's own.
@@ -1925,10 +1908,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final l10n = AppLocalizations.of(context);
     return _segmentPicker(
       tab: _Tab.episodes,
-      labels: [
-        for (final number in numbers)
-          _vm.seasonLabel(l10n, number),
-      ],
+      labels: [for (final number in numbers) _vm.seasonLabel(l10n, number)],
       selected: numbers.indexOf(_shownSeason!),
       onPick: (index) {
         final number = numbers[index];
