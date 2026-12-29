@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "முகப்புப் பிரிவுகளில் மீண்டும் பார்க்கும் வரிசையைக் காட்டவும்",
+    "displayRewatchRowSubtitle": "முகப்புப் பிரிவுகளில் மீண்டும் பார்க்கும் வரிசையைக் காட்டும்.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
