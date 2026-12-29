@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Prikaži vrstico za ponovni ogled v razdelkih domačega zaslona",
+    "displayRewatchRowSubtitle": "Prikaže vrstico Ponovni ogled v razdelkih strani Domov.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
