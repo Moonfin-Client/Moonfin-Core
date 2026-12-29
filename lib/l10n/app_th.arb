@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "แสดงแถวดูซ้ำในส่วนหน้าแรก",
+    "displayRewatchRowSubtitle": "แสดงแถวดูซ้ำในส่วนหน้าแรก.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
