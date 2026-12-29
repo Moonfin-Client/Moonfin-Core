@@ -7348,6 +7348,7 @@ class Media3VideoView(
             // A correction's pause still means to play, so it shows as buffering.
             "playWhenReady" to ((player.playWhenReady || (rateSession.correctionHolding && rateSession.desiredPlayWhenReady)) &&
                 player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE),
+            "preview" to currentIsPreview,
             "playbackSpeed" to player.playbackParameters.speed.toDouble(),
             "videoWidth" to videoSize.width,
             "videoHeight" to videoSize.height,

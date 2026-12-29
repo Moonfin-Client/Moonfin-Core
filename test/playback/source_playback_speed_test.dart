@@ -180,6 +180,35 @@ void main() {
     },
   );
 
+  test(
+    'an accepted Media3 preview cannot change the next movie speed',
+    () async {
+      final calls = <MethodCall>[];
+      final backend = await media3Backend(calls);
+      await backend.setPlaybackSpeed(1.5);
+      expect(
+        await backend.playPreview('https://server/trailer', volume: 0),
+        isTrue,
+      );
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            'moonfin/media3_video_events',
+            const StandardMethodCodec().encodeSuccessEnvelope({
+              'event': 'state',
+              'positionMs': 0,
+              'playbackSpeed': 1.0,
+              'preview': true,
+            }),
+            (_) {},
+          );
+      await pumpEventQueue();
+      await backend.release(previewOnly: true);
+      await backend.play('https://server/next');
+      final source = calls.lastWhere((call) => call.method == 'setSource');
+      expect(source.arguments, containsPair('speed', 1.5));
+    },
+  );
+
   test('Media3 honors a mute while the preview is opening', () async {
     final calls = <MethodCall>[];
     final entered = Completer<void>();

@@ -365,7 +365,9 @@ class Media3PlayerBackend extends PlayerBackend
         // two. Reading it back keeps the UI and the position estimate honest
         // instead of reporting a speed that is not happening.
         final reportedSpeed = (map['playbackSpeed'] as num?)?.toDouble();
-        if (reportedSpeed != null && reportedSpeed > 0) {
+        if (reportedSpeed != null &&
+            reportedSpeed > 0 &&
+            !_toBool(map['preview'])) {
           _playbackSpeed = reportedSpeed;
         }
         final liveEdgeMs = (map['liveEdgeMs'] as num?)?.toInt();
