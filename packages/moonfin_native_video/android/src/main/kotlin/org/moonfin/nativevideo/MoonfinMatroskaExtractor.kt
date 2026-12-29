@@ -1,6 +1,5 @@
 package org.moonfin.nativevideo
 
-import android.util.SparseArray
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -67,30 +66,11 @@ class MoonfinMatroskaExtractor(
     private var currentAttachmentName: String? = null
     private var currentAttachmentMime: String? = null
 
-    /**
-     * Where the Segment's content ends, or [C.INDEX_UNSET] while unknown. A
-     * Segment of unknown size never gets one. The extractor survives seeks,
-     * so this stays known after the reader's element stack is reset.
-     */
-    internal var segmentEndPosition = C.INDEX_UNSET.toLong()
+    /** Where the Segment ends, or [Long.MAX_VALUE] while that isn't known. */
+    internal var segmentEndPosition = Long.MAX_VALUE
         private set
 
     internal val subtitleSample = subtitleSampleField.get(this) as ParsableByteArray
-
-    /**
-     * Does what [MatroskaExtractor.read] does when the input ends cleanly.
-     * A TrueHD track holds its samples back in groups of 16, and the last
-     * group only goes out here.
-     */
-    internal fun outputPendingSampleMetadata() {
-        @Suppress("UNCHECKED_CAST")
-        val tracks = tracksField.get(this) as SparseArray<Track>
-        for (i in 0 until tracks.size()) {
-            val track = tracks.valueAt(i)
-            checkNotNull(track.output)
-            track.outputPendingSampleMetadata()
-        }
-    }
 
     override fun handleBlockAdditionalData(
         track: Track,
@@ -162,12 +142,7 @@ class MoonfinMatroskaExtractor(
             }
             ID_SEGMENT -> {
                 super.startMasterElement(id, contentPosition, contentSize)
-                segmentEndPosition =
-                    if (contentSize > 0 && !isUnknownEbmlSize(contentSize)) {
-                        contentPosition + contentSize
-                    } else {
-                        C.INDEX_UNSET.toLong()
-                    }
+                if (!isUnknownSize(contentSize)) segmentEndPosition = contentPosition + contentSize
             }
             ID_ATTACHED_FILE -> clearAttachment()
             else -> super.startMasterElement(id, contentPosition, contentSize)
@@ -244,10 +219,10 @@ class MoonfinMatroskaExtractor(
         const val ID_FILE_MIME_TYPE = 0x4660
         const val ID_FILE_DATA = 0x465C
 
-        // An EBML size with every value bit set, at any of its 8 widths, means
-        // the size is unknown, as in a live or still-recording file.
-        fun isUnknownEbmlSize(size: Long): Boolean =
-            (1..8).any { width -> size == (1L shl (7 * width)) - 1 }
+        // A live or unfinished file can have a size of 0, or one with every bit
+        // set. A size takes up 1 to 8 bytes and uses 7 bits of each.
+        private fun isUnknownSize(size: Long): Boolean =
+            (0..8).any { width -> size == (1L shl (7 * width)) - 1 }
 
         val fontMimeTypes = listOf(
             "font/ttf",
@@ -268,10 +243,6 @@ class MoonfinMatroskaExtractor(
             }
         val subtitleSampleField =
             MatroskaExtractor::class.java.getDeclaredField("subtitleSample").apply {
-                isAccessible = true
-            }
-        val tracksField =
-            MatroskaExtractor::class.java.getDeclaredField("tracks").apply {
                 isAccessible = true
             }
     }
@@ -342,31 +313,18 @@ fun ExtractorsFactory.withMoonfinMkvSupport(
 }
 
 /**
- * Ends the file where its Segment ends, the way ffmpeg does.
- *
- * Some MKVs carry a few stray bytes after the Segment, like a line break left
- * by a tool that appended to the file. The stock reader keeps parsing past the
- * Segment, takes those bytes for the start of another element and runs off
- * the end of the file. That EOFException is an I/O error, so the loader
- * retries the same spot until playback fails, close to the end of the video.
- *
- * Running out of file once the Segment is over loses nothing, so it is
- * reported as a normal end of input. An EOFException inside the Segment, from
- * a file that really is cut short, is still thrown.
+ * Treats a file that runs out after its Segment as finished. The stock reader
+ * takes stray bytes there for another element and fails when the file ends.
  */
 @UnstableApi
-internal class TrailingDataTolerantExtractor(
+private class TrailingDataTolerantExtractor(
     private val delegate: MoonfinMatroskaExtractor,
 ) : ForwardingExtractor(delegate) {
-    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {
-        return try {
-            super.read(input, seekPosition)
-        } catch (e: EOFException) {
-            val segmentEnd = delegate.segmentEndPosition
-            if (segmentEnd == C.INDEX_UNSET.toLong() || input.position < segmentEnd) throw e
-            delegate.outputPendingSampleMetadata()
-            Extractor.RESULT_END_OF_INPUT
-        }
+    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int = try {
+        super.read(input, seekPosition)
+    } catch (e: EOFException) {
+        if (input.position < delegate.segmentEndPosition) throw e
+        Extractor.RESULT_END_OF_INPUT
     }
 }
 
