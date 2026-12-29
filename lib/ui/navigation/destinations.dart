@@ -73,6 +73,10 @@ class Destinations {
   /// The Watch Parties screen, `?code=` joining a room as it opens. Party
   /// pushes and invite links land here.
   static const watchParty = '/watch-party';
+
+  /// Asks whether to sign in the device showing `?code=`. The QR code of a
+  /// Quick Connect screen lands here.
+  static const quickConnect = '/quick-connect';
   static const search = '/search';
 
   /// Voice search, for when My Shows stands in for search in Kids Mode.

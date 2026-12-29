@@ -25,6 +25,25 @@ void main() {
       );
     });
 
+    test('a Quick Connect link opens the screen that asks first', () {
+      expect(
+        DeepLinkService.routeForDeepLink(
+          Uri.parse(
+            'moonfin://quickconnect?server=s9&code=123456'
+            '&address=https%3A%2F%2Fjf.example',
+          ),
+        ),
+        '/quick-connect?code=123456&serverId=s9'
+        '&address=https%3A%2F%2Fjf.example',
+      );
+      expect(
+        DeepLinkService.routeForDeepLink(
+          Uri.parse('moonfin://quickconnect?server=s9'),
+        ),
+        isNull,
+      );
+    });
+
     test('returns null for non-moonfin schemes', () {
       expect(
         DeepLinkService.routeForDeepLink(

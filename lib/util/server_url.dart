@@ -148,6 +148,15 @@ String? quickConnectApprovalUrl(String baseUrl, String code) {
   return '$base/web/#/quickconnect?code=${Uri.encodeQueryComponent(digits)}';
 }
 
+/// Moonbase's page for a Quick Connect [code], which opens it in the Moonfin
+/// app or the web app, or null when there is no server address or code.
+String? quickConnectMoonbaseUrl(String baseUrl, String code) {
+  final base = normalizeServerBaseUrl(baseUrl);
+  final digits = code.replaceAll(RegExp(r'\s'), '');
+  if (base.isEmpty || digits.isEmpty) return null;
+  return '$base/Moonfin/QuickConnect/${Uri.encodeComponent(digits)}';
+}
+
 final _tokenParam = RegExp(
   r'[?&]((?:api_?key|x-emby-token|x-plex-token|token)=[^&#]*)',
   caseSensitive: false,

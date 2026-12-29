@@ -261,6 +261,20 @@ void main() {
     });
   });
 
+  group('quickConnectMoonbaseUrl', () {
+    test('keeps a base path and drops the spaces in the code', () {
+      expect(
+        quickConnectMoonbaseUrl('https://example.com/jellyfin/', '123 456'),
+        'https://example.com/jellyfin/Moonfin/QuickConnect/123456',
+      );
+    });
+
+    test('is null without an address or a code', () {
+      expect(quickConnectMoonbaseUrl('', '123456'), isNull);
+      expect(quickConnectMoonbaseUrl('https://media.example.com', ' '), isNull);
+    });
+  });
+
   group('withoutTokenParam', () {
     test('takes the token out wherever it sits in the query', () {
       expect(withoutTokenParam('http://s/a.jpg?api_key=k'), 'http://s/a.jpg');

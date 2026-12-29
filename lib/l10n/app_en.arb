@@ -12069,6 +12069,28 @@
             }
         }
     },
+    "quickConnectLinkQuestion": "Sign in another device as {user}?",
+    "@quickConnectLinkQuestion": {
+        "description": "Asked after scanning the Quick Connect QR code another device shows",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "quickConnectLinkWarning": "Only authorize a code you can see on a screen in front of you.",
+    "@quickConnectLinkWarning": {
+        "description": "Under the Quick Connect code, before authorizing it"
+    },
+    "quickConnectAddServerQuestion": "This code is for a server you have not added yet, {address}. Add it, sign in, then scan the code again.",
+    "@quickConnectAddServerQuestion": {
+        "description": "Shown when a Quick Connect QR code is for a server the app does not have",
+        "placeholders": {
+            "address": {
+                "type": "String"
+            }
+        }
+    },
     "quickConnectEnterCode": "Enter code",
     "quickConnectAuthorize": "Authorize",
     "remoteCommandFailed": "Command failed: {error}",
