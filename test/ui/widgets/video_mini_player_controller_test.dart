@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/playback/hdr_output_controller.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
+import 'package:moonfin/playback/played_item_reporter.dart';
 import 'package:moonfin/ui/navigation/app_router.dart';
 import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -34,6 +35,13 @@ class _TestBackend extends Fake implements PlayerBackend {
 
   @override
   Future<void> pause() async => pauseCalls++;
+}
+
+class _Reporter extends PlayedItemReporter {
+  final items = <dynamic>[];
+
+  @override
+  void mark(dynamic item, {String? itemId}) => items.add(item);
 }
 
 class _NativeWindowBackend extends Fake implements MediaKitPlayerBackend {
@@ -84,6 +92,24 @@ void main() {
     VideoMiniPlayerController.instance.clear();
     await tester.pump();
   }
+
+  testWidgets(
+    'the bar handles finished items only while it owns playback',
+    (tester) async {
+      final controller = VideoMiniPlayerController.instance;
+      final reporter = _Reporter();
+      final item = {'Id': 'episode'};
+      controller.minimize(reporter: reporter);
+      await tester.pump();
+      manager.notifyFinishedItemStop(item);
+      expect(reporter.items, [item]);
+      controller.playerScreenOpened(Object());
+      manager.notifyFinishedItemStop(item);
+      expect(reporter.items, [item]);
+      await reset(tester);
+    },
+    variant: linux,
+  );
 
   testWidgets(
     'a trailer pauses the minimized video and the bar comes back after it',

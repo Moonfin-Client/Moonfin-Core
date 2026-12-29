@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -61,7 +62,15 @@ class _UserLibrary implements UserLibraryApi {
   final markedPlayed = <String>[];
 
   @override
-  Future<void> markPlayed(String itemId) async => markedPlayed.add(itemId);
+  Future<void> markPlayed(String itemId) async {
+    markedPlayed.add(itemId);
+    if (failure case final error?) {
+      failure = null;
+      throw error;
+    }
+  }
+
+  Object? failure;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -1084,6 +1093,43 @@ void main() {
     expect((first['UserData'] as Map)['Played'], isTrue);
     expect((first['UserData'] as Map)['PlaybackPositionTicks'], 0);
     expect(second['UserData'], isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a failed played write leaves the episode retryable', (
+    tester,
+  ) async {
+    final item = <String, dynamic>{'Id': 'ep1', 'Type': 'Episode'};
+    manager.queueService.setQueue([item]);
+    await mountPlayer(tester);
+    client.userLibrary.failure = StateError('rejected');
+    manager.notifyFinishedItemStop(item);
+    await tester.pump();
+    expect(item['UserData'], isNull);
+    manager.notifyFinishedItemStop(item);
+    await tester.pump();
+    expect(client.userLibrary.markedPlayed, ['ep1', 'ep1']);
+    expect((item['UserData'] as Map)['Played'], isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a connection timeout retries once and coalesces EOF', (
+    tester,
+  ) async {
+    final item = <String, dynamic>{'Id': 'ep1', 'Type': 'Episode'};
+    manager.queueService.setQueue([item]);
+    await mountPlayer(tester);
+    client.userLibrary.failure = DioException(
+      requestOptions: RequestOptions(path: '/played'),
+      type: DioExceptionType.connectionTimeout,
+    );
+    manager.notifyFinishedItemStop(item);
+    await tester.pump();
+    manager.notifyFinishedItemStop(item);
+    expect(client.userLibrary.markedPlayed, ['ep1']);
+    await tester.pump(const Duration(seconds: 1));
+    expect(client.userLibrary.markedPlayed, ['ep1', 'ep1']);
+    expect((item['UserData'] as Map)['Played'], isTrue);
     await tester.pumpWidget(const SizedBox());
   });
 

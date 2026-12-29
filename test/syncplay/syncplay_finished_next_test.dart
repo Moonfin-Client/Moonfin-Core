@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestBackend extends Fake implements PlayerBackend {
   final positions = StreamController<Duration>.broadcast(sync: true);
+  final completions = StreamController<bool>.broadcast(sync: true);
   final playingController = StreamController<bool>.broadcast(sync: true);
   final bufferingController = StreamController<bool>.broadcast(sync: true);
   bool playing = false;
@@ -71,7 +72,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get bufferingStream => bufferingController.stream;
 
   @override
-  Stream<bool> get completedStream => const Stream<bool>.empty();
+  Stream<bool> get completedStream => completions.stream;
 
   @override
   Stream<Map<String, dynamic>>? get errorStream => null;
@@ -123,6 +124,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   @override
   void dispose() {
     positions.close();
+    completions.close();
     playingController.close();
     bufferingController.close();
   }
@@ -417,6 +419,24 @@ void main() {
       expect(service.stops, [end]);
     },
   );
+
+  test('a rejected SyncPlay Next still reports natural EOF once', () async {
+    syncPlayApi.nextError = StateError('next rejected');
+    final outgoing = playbackManager.queueService.currentItem;
+    final finished = <dynamic>[];
+    final sub = playbackManager.finishedItemStopStream.listen(finished.add);
+    addTearDown(sub.cancel);
+    now = now.add(end);
+    backend.emitPosition(end);
+    backend.completions.add(true);
+    await Future<void>.delayed(Duration.zero);
+    backend.completions.add(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(syncPlayApi.nextItemCalls, ['pl1']);
+    expect(finished, [outgoing]);
+    expect(service.stops, isEmpty);
+    expect(playbackManager.queueService.currentItem, same(outgoing));
+  });
 
   test(
     'ignored SyncPlay next request does not mark a subsequent unrelated playItems as finished',
