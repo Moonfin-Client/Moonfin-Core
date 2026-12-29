@@ -398,7 +398,7 @@ void main() {
     expect(cards.single.sections[1].initiallyExpanded, isTrue);
   });
 
-  test('an episode in seriesEpisodes with null season groups under Specials', () {
+  test('an episode in seriesEpisodes with no season gets its own group, last', () {
     when(() => vm.seriesEpisodes).thenReturn([
       AggregatedItem(
         id: 'ep-s1-1',
@@ -422,11 +422,12 @@ void main() {
         },
       ),
     ]);
+    when(() => vm.seasonNumbers).thenReturn({});
     final cards = cardsFor(_item('Episode', {'ParentIndexNumber': 1}));
 
     expect(cards.single.sections.length, 2);
-    expect(cards.single.sections[0].title, 'Specials');
-    expect(cards.single.sections[1].title, 'Season 1');
+    expect(cards.single.sections[0].title, 'Season 1');
+    expect(cards.single.sections[1].title, 'Other');
   });
 
   test('a music album gets the track list card', () {

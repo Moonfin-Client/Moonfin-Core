@@ -21818,5 +21818,25 @@
     "audioRedetectSubtitle": "Torna a executar la detecció d'àudio i restableix la configuració recomanada.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "En emissió",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Planificat",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "En producció",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Cancel·lat",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Episodi pilot",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
     }
 }

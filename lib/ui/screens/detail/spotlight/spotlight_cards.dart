@@ -842,21 +842,21 @@ class _SpotlightCardsBuilder {
     final episodes = allEpisodes.isNotEmpty ? allEpisodes : vm.episodes;
     if (episodes.isEmpty) return null;
 
-    final defaultSeason =
-        allEpisodes.isNotEmpty ? 0 : (item.parentIndexNumber ?? 1);
+    // Until the whole show is in, these came from this episode's season.
+    int seasonOf(AggregatedItem ep) =>
+        ep.parentIndexNumber ??
+        (allEpisodes.isEmpty ? item.parentIndexNumber : null) ??
+        vm.seasonOf(ep);
     final sorted = [...episodes]..sort((a, b) {
-      final sa = a.parentIndexNumber ?? defaultSeason;
-      final sb = b.parentIndexNumber ?? defaultSeason;
-      if (sa != sb) return sa.compareTo(sb);
-      final ea = a.indexNumber ?? 0;
-      final eb = b.indexNumber ?? 0;
-      if (ea != eb) return ea.compareTo(eb);
-      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      final bySeason = seasonOf(a).compareTo(seasonOf(b));
+      return bySeason != 0
+          ? bySeason
+          : ItemDetailViewModel.compareByNumber(a, b);
     });
 
     final Map<int, List<AggregatedItem>> seasonGroups = {};
     for (final ep in sorted) {
-      final s = ep.parentIndexNumber ?? defaultSeason;
+      final s = seasonOf(ep);
       seasonGroups.putIfAbsent(s, () => []).add(ep);
     }
 
@@ -872,9 +872,7 @@ class _SpotlightCardsBuilder {
                   e.id == item.id ||
                   (item.seasonId != null && e.seasonId == item.seasonId),
             );
-      final seasonTitle = seasonNum == 0
-          ? l10n.specials
-          : l10n.seasonNumber(seasonNum);
+      final seasonTitle = vm.seasonLabel(l10n, seasonNum);
       sections.add(
         SpotlightModalSection(
           id: 'season_$seasonNum',

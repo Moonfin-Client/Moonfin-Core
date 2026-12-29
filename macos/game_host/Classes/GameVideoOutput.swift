@@ -17,6 +17,9 @@ final class GameVideoOutput: NSObject, FlutterTexture {
   private var pool: CVPixelBufferPool?
   private var poolWidth = 0
   private var poolHeight = 0
+  // The macOS engine lets go of a frame before the GPU has drawn it, which can
+  // show a black picture, so the last few are kept here.
+  private var recentFrames: [CVPixelBuffer] = []
   private var alive = true
   private let lock = NSLock()
 
@@ -66,6 +69,8 @@ final class GameVideoOutput: NSObject, FlutterTexture {
       }
     }
     CVPixelBufferUnlockBaseAddress(pb, [])
+    recentFrames.append(pb)
+    if recentFrames.count > 3 { recentFrames.removeFirst() }
     return Unmanaged.passRetained(pb)
   }
 

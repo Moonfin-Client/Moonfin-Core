@@ -27,6 +27,7 @@ abs_files = Dir.glob(File.join(project_dir, 'Runner/Playback/**/*'))
 shared_dir = File.expand_path(
   File.join(project_dir, '..', 'tvos', 'Runner', 'Playback', 'Aether'))
 abs_files += Dir.glob(File.join(shared_dir, '*.swift')).sort
+  .reject { |path| File.basename(path) == 'AetherVideoPlatformView.swift' }
 # The preview and theme music channels live beside the tvOS runner and serve
 # every Apple platform, so macOS plays trailers and theme music through
 # AVFoundation rather than a second media stack.
@@ -59,12 +60,11 @@ abs_files.each do |abs|
 end
 
 # --- AetherEngine ---
-# Pinned to a revision of the fork, which carries client certificate support,
-# a frame timing fix and the Dolby Vision FEL curve fold that upstream doesn't
-# ship. An engine bump is a deliberate change rather than
-# something a resolve should pick up on its own.
+# Pinned to a revision of the fork, which carries client certificate support
+# and turns on the Dolby Vision FEL curve fold. An engine bump is a deliberate
+# change rather than something a resolve should pick up on its own.
 aether_remote_url = 'https://github.com/RadicalMuffinMan/AetherEngine'
-aether_revision = '22179bb90bb688c704a1a4c72c2eadb893779785'
+aether_revision = '59b77d1dc5d307fb3cb6a03cb0f6c182a1b773db'
 aether_local_path = File.expand_path(File.join(project_dir, '..', '..', 'AetherEngine'))
 use_local_aether = ENV['AETHER_LOCAL'] == '1'
 
@@ -159,13 +159,13 @@ unless target.package_product_dependencies.any? { |d| d.product_name == 'libass'
   puts 'linked libass product'
 end
 
-# AetherEngine declares macOS 15 as its floor and SPM enforces it.
+# AetherEngine declares macOS 14.4 as its floor and SPM enforces it.
 target.build_configurations.each do |config|
-  config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '15.0'
+  config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '14.4'
 end
 
 project.build_configurations.each do |config|
-  config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '15.0'
+  config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '14.4'
 end
 
 project.save

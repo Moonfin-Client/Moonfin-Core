@@ -17,6 +17,7 @@
 		1A2B3C4D5E6F708190A1B2D1 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2D0 /* SceneDelegate.swift */; };
 		1A2B3C4D5E6F708190A1B2D3 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2D2 /* CarPlaySceneDelegate.swift */; };
 		1A2B3C4D5E6F708190A1B2D5 /* CarPlayBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2D4 /* CarPlayBridge.swift */; };
+		1A2B3C4D5E6F708190A1B2D7 /* SystemVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2D6 /* SystemVolume.swift */; };
 		22F0F86C3207BE1934C93A95 /* ContinueWatchingSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1032E39F79360CD779E97D50 /* ContinueWatchingSnapshot.swift */; };
 		2576835342648110517F60BC /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1223DA507FF924808DC58D5B /* Pods_RunnerTests.framework */; };
 		2E6AB7752708819423338EF7 /* PlayerTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C29D58DA6734570B1DA04C /* PlayerTypes.swift */; };
@@ -116,6 +117,7 @@
 		1A2B3C4D5E6F708190A1B2D0 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708190A1B2D2 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708190A1B2D4 /* CarPlayBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CarPlayBridge.swift; sourceTree = "<group>"; };
+		1A2B3C4D5E6F708190A1B2D6 /* SystemVolume.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SystemVolume.swift; sourceTree = "<group>"; };
 		1FE099D9D41EF0452CF42166 /* ClientIdentityStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ClientIdentityStore.swift; path = ../../../tvos/Runner/Playback/Aether/ClientIdentityStore.swift; sourceTree = "<group>"; };
 		2B8CCD60FB16E1A40EDBB0CF /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		2E01A5E732B33B3D3E33D016 /* Widgets.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Widgets.xcconfig; path = Flutter/Widgets.xcconfig; sourceTree = "<group>"; };
@@ -318,6 +320,7 @@
 				1A2B3C4D5E6F708190A1B2D0 /* SceneDelegate.swift */,
 				1A2B3C4D5E6F708190A1B2D2 /* CarPlaySceneDelegate.swift */,
 				1A2B3C4D5E6F708190A1B2D4 /* CarPlayBridge.swift */,
+				1A2B3C4D5E6F708190A1B2D6 /* SystemVolume.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				6DC43164854A34186EA1EF73 /* Playback */,
 			);
@@ -621,6 +624,7 @@
 				1A2B3C4D5E6F708190A1B2D1 /* SceneDelegate.swift in Sources */,
 				1A2B3C4D5E6F708190A1B2D3 /* CarPlaySceneDelegate.swift in Sources */,
 				1A2B3C4D5E6F708190A1B2D5 /* CarPlayBridge.swift in Sources */,
+				1A2B3C4D5E6F708190A1B2D7 /* SystemVolume.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				0EB79A104F4D67A9CF2D8675 /* AetherVideoPlatformView.swift in Sources */,
 				071F2D50843908BC954EA00C /* IosNativePlayerHostController.swift in Sources */,
@@ -732,7 +736,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -753,7 +757,7 @@
 				DEVELOPMENT_TEAM = "$(MOONFIN_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -826,7 +830,7 @@
 				DEVELOPMENT_TEAM = "$(MOONFIN_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MoonfinWidgets/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MOONFIN_BUNDLE_IDENTIFIER).widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -846,7 +850,7 @@
 				DEVELOPMENT_TEAM = "$(MOONFIN_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MoonfinWidgets/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MOONFIN_BUNDLE_IDENTIFIER).widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -866,7 +870,7 @@
 				DEVELOPMENT_TEAM = "$(MOONFIN_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MoonfinWidgets/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MOONFIN_BUNDLE_IDENTIFIER).widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -925,7 +929,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -976,7 +980,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -999,7 +1003,7 @@
 				DEVELOPMENT_TEAM = "$(MOONFIN_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1025,7 +1029,7 @@
 				DEVELOPMENT_TEAM = "$(MOONFIN_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1104,7 +1108,7 @@
 			repositoryURL = "https://github.com/RadicalMuffinMan/AetherEngine";
 			requirement = {
 				kind = revision;
-				revision = 22179bb90bb688c704a1a4c72c2eadb893779785;
+				revision = 59b77d1dc5d307fb3cb6a03cb0f6c182a1b773db;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

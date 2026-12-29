@@ -559,6 +559,30 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'episodesCurrent');
   });
 
+  testWidgets('episodes with no season number get their own group, last', (tester) async {
+    when(() => vm.item).thenReturn(seriesItem());
+    when(() => vm.seasonNumbers).thenReturn({});
+    when(() => vm.seriesEpisodesLoaded).thenReturn(true);
+    when(() => vm.seriesEpisodes).thenReturn([
+      for (final season in [null, 0, 1])
+        AggregatedItem(
+          id: 'in-$season',
+          serverId: 'server-1',
+          rawData: {'Id': 'in-$season', 'Type': 'Episode', 'ParentIndexNumber': season},
+        ),
+    ]);
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Episodes').first);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final card = tester.widget<DetailEpisodeCard>(find.byType(DetailEpisodeCard));
+    expect(card.episode.id, 'in-0');
+    double top(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(top('Season 0'), lessThan(top('Season 1')));
+    expect(top('Season 1'), lessThan(top('Other')));
+  });
+
   Future<void> hideSections(String ids) =>
       prefs.set(detailSectionLayout.hiddenPreference, ids);
 

@@ -77,7 +77,7 @@ internal object StartupPrefetch {
         else -> Plan.EXTEND
     }
 
-    fun prefetch(context: Context, url: String, bitrate: Long, indexOnly: Boolean = false) {
+    fun prefetch(context: Context, url: String, userAgent: String?, bitrate: Long, indexOnly: Boolean = false) {
         val uri = Uri.parse(url)
         val key = keyFor(uri) ?: return
         // A page only being looked at shouldn't spend a metered connection.
@@ -98,6 +98,7 @@ internal object StartupPrefetch {
             runGeneration = ++generation
         }
         val upstream = DefaultHttpDataSource.Factory()
+            .setUserAgent(userAgent)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(TIMEOUT_MS)
             .setReadTimeoutMs(TIMEOUT_MS)
