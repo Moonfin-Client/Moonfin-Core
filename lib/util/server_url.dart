@@ -32,7 +32,9 @@ String normalizeServerBaseUrl(String input) {
   }
 
   final normalizedPath = _normalizeServerPath(uri.pathSegments);
-  final normalizedHost = _normalizeServerHost(uri.host);
+  final host = _normalizeServerHost(uri.host);
+  // Uri.host drops the brackets an IPv6 address needs in a URL.
+  final normalizedHost = host.contains(':') ? '[$host]' : host;
 
   if (hasScheme) {
     var result = '${uri.scheme}://$normalizedHost';

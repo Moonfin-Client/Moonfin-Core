@@ -49,7 +49,8 @@ for core in "${cores[@]}"; do
   else
     cp "$arm" "$fw/Versions/A/$name"
   fi
-  install_name_tool -id "@rpath/${name}.framework/Versions/A/${name}" "$fw/Versions/A/$name"
+  # The install name stays as built. A longer one doesn't always fit, and the
+  # app opens cores by path.
 
   # CFBundleIdentifier forbids underscores, so map them to hyphens.
   bundle_id="io.moonfin.cores.$(echo "$core" | tr '_' '-')"

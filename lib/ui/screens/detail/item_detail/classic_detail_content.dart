@@ -24,6 +24,7 @@ class _DetailContent extends StatefulWidget {
   final ValueChanged<AggregatedItem>? onBackdropItemFocused;
   final FocusNode? initialFocusNode;
   final bool autoPlay;
+  final ValueChanged<bool>? onToggleNavbar;
 
   const _DetailContent({
     required this.viewModel,
@@ -34,6 +35,7 @@ class _DetailContent extends StatefulWidget {
     this.onBackdropItemFocused,
     this.initialFocusNode,
     this.autoPlay = false,
+    this.onToggleNavbar,
   });
 
   @override
@@ -660,6 +662,7 @@ class _DetailContentState extends State<_DetailContent> {
       scrollController: _scrollController,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      onToggleNavbar: widget.onToggleNavbar,
       child: Focus(
         focusNode: _contentFocusNode,
         child: Stack(

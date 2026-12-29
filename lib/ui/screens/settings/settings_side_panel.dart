@@ -53,6 +53,7 @@ import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../widgets/pin_entry_dialog.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/kids_ask_dialog.dart';
 import '../../widgets/app_update_dialog.dart';
 
@@ -1034,6 +1035,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     final twoPane =
         PlatformDetection.hasTabletSizedScreen(size) &&
         size.width > size.height;
+    // Where a side inset sits beside the list, the list's own margin joins
+    // the scroll gutter so a drag there reaches the list.
+    final listOnLeft = Directionality.of(context) == TextDirection.ltr;
+    final safe = MediaQuery.paddingOf(context);
+    final listGutter = (listOnLeft ? safe.left : safe.right) > 0 ? 16.0 : 0.0;
     final head = [
       Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: search),
       if (_categories.length > 1)
@@ -1053,7 +1059,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       ),
       // An opened folding phone keeps the clock in a screen corner, over the
       // end of the search field.
-      body: SafeArea(
+      body: ScrollGutterSafeArea(
         top: false,
         bottom: false,
         // Half open like a laptop, the preview stands on the upper half and
@@ -1081,11 +1087,22 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                   if (twoPane)
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          16 - listGutter,
+                          12,
+                          16,
+                          16,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(child: list),
+                            Expanded(
+                              child: ScrollGutter(
+                                left: listOnLeft ? listGutter : 0,
+                                right: listOnLeft ? 0 : listGutter,
+                                child: list,
+                              ),
+                            ),
                             const SizedBox(width: 16),
                             Expanded(child: _buildPreviewPane(context)),
                           ],

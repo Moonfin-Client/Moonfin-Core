@@ -985,6 +985,7 @@ class _MpvVideoSurface extends StatelessWidget {
             unawaited(hdr.window.claim(controller, rect));
           },
           onDetached: () => unawaited(hdr.window.release(controller)),
+          onZoomMode: (mode) => unawaited(backend.setNativeWindowZoom(mode)),
         );
       },
     );
@@ -1014,8 +1015,13 @@ class _MpvVideoSurface extends StatelessWidget {
 class _HdrHole extends StatefulWidget {
   final void Function(Rect rect) onGeometry;
   final VoidCallback onDetached;
+  final void Function(ZoomMode mode) onZoomMode;
 
-  const _HdrHole({required this.onGeometry, required this.onDetached});
+  const _HdrHole({
+    required this.onGeometry,
+    required this.onDetached,
+    required this.onZoomMode,
+  });
 
   @override
   State<_HdrHole> createState() => _HdrHoleState();
@@ -1061,6 +1067,8 @@ class _HdrHoleState extends State<_HdrHole> {
     return HdrVideoGeometry(
       onGeometry: widget.onGeometry,
       onDetached: widget.onDetached,
+      zoomMode: ZoomMode.fit,
+      onZoomMode: widget.onZoomMode,
       followsPosition: true,
     );
   }

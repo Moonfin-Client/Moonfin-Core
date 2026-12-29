@@ -377,6 +377,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final effectiveAudio = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        serverAudioIndex: mediaSource?['DefaultAudioStreamIndex'],
         originalLanguage: item.originalLanguage,
         selectedIndex: _vm.selectedAudioIndex,
         activePlaybackIndex: isPlayingThisItem ? manager.audioStreamIndex : null,
@@ -1571,18 +1572,19 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         heightRatio: 9 / 16,
       );
     }
-    final sorted = [...episodes]..sort(ItemDetailViewModel.compareEpisodes);
+    final sorted = [...episodes]..sort(_vm.compareEpisodes);
 
     // Group by season
     final Map<int, List<AggregatedItem>> seasonGroups = {};
     for (final episode in sorted) {
-      final s = episode.parentIndexNumber ?? 0;
+      final s = _vm.seasonOf(episode);
       seasonGroups.putIfAbsent(s, () => []).add(episode);
     }
 
     if (!_initializedExpandedSeasons && seasonGroups.isNotEmpty) {
       _initializedExpandedSeasons = true;
-      final nextUpSeason = _vm.nextUp?.parentIndexNumber;
+      final nextUp = _vm.nextUp;
+      final nextUpSeason = nextUp == null ? null : _vm.seasonOf(nextUp);
       if (nextUpSeason != null && seasonGroups.containsKey(nextUpSeason)) {
         _expandedSeasons.add(nextUpSeason);
       } else {
@@ -1626,7 +1628,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    l10n.seasonNumber(season),
+                    season == 0
+                        ? l10n.seasonNumber(season)
+                        : _vm.seasonLabel(l10n, season),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -3090,6 +3094,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final activeAudioIndex = highlightedAudioIndex(
       audioStreams: audioStreams,
       seriesId: item.seriesId,
+      serverAudioIndex: mediaSource['DefaultAudioStreamIndex'],
       originalLanguage: item.originalLanguage,
       selectedIndex: _vm.selectedAudioIndex,
       activePlaybackIndex: isPlayingThisItem ? manager.audioStreamIndex : null,

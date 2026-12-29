@@ -29,6 +29,7 @@ import '../../../util/game_library.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../../util/tv_image_cache_stub.dart'
     if (dart.library.io) '../../../util/tv_image_cache_io.dart';
 import '../../navigation/destinations.dart';
@@ -659,11 +660,14 @@ class _GameSystemScreenState extends State<GameSystemScreen>
     final inlineSearch = !compact && availableWidth >= 700 * desktopScale;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        topPadding,
-        horizontalPadding,
-        2,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          horizontalPadding,
+          topPadding,
+          horizontalPadding,
+          2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1063,7 +1067,11 @@ class _GameSystemScreenState extends State<GameSystemScreen>
 
         final cellAspect = _gridCellAspect;
         final cell = RetroArtworkShape.cellFor(cellAspect);
-        final availableWidth = constraints.maxWidth - horizontalPadding * 2;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: horizontalPadding),
+        );
+        final availableWidth = constraints.maxWidth - sides.horizontal;
         final portraitCardWidth =
             _prefs.resolveLibraryPosterSize().portraitHeight *
             (2 / 3) *
@@ -1133,12 +1141,7 @@ class _GameSystemScreenState extends State<GameSystemScreen>
               // on every platform. This restores smooth reverse scrolling and
               // lets the focused row begin its own image request immediately.
               scrollCacheExtent: const ScrollCacheExtent.viewport(1),
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                topPadding,
-                horizontalPadding,
-                32,
-              ),
+              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 32),
               clipBehavior: Clip.none,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columnCount,

@@ -11,9 +11,9 @@
 ///
 /// **Evidence tier.** A profile is a declaration, not a probe of the
 /// device's decoders, so both tiers are `declared`: Silo then
-/// matches the flat codec lists and never walks `video_decode[]`, which is
-/// left out rather than invented. A backend that enumerates its decoders
-/// (Media3's `MediaCodecList`) could claim `exact`.
+/// matches the flat codec lists, and `video_decode[]` only narrows MPEG-4
+/// Part 2 to the profiles it's limited to. A backend that enumerates its
+/// decoders (Media3's `MediaCodecList`) could claim `exact`.
 library;
 
 import 'dart:math';
@@ -335,6 +335,7 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
       hdr['hdr10_plus'] == true ||
       (hdr['dolby_vision_profiles'] as List).isNotEmpty;
   final maxResolution = _maxResolution(codecProfiles);
+  final mpeg4Profiles = _mpeg4Profiles(codecProfiles);
   final ceilings = _channelCeilings(codecProfiles);
   // A server without per-codec ceilings, or a map past Silo's 32 entries,
   // gets the lowest limit for every codec.
@@ -346,7 +347,10 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
   final maxChannelsByCodec = byCodec
       ? Map<String, int>.unmodifiable(ceilings.byCodec)
       : null;
-  final dolbyVision7 = traits.dolbyVision7Transform;
+  // Dolby Vision profiles 7 and 8 are HEVC, so a player that doesn't decode
+  // HEVC neither converts the one nor shows the other's base layer.
+  final decodesHevc = videoCodecs.contains('hevc');
+  final dolbyVision7 = decodesHevc ? traits.dolbyVision7Transform : null;
 
   Map<String, dynamic> delivery({
     required bool supported,
@@ -401,6 +405,15 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
       'max_resolution': ?maxResolution,
       'hdr': anyHdr,
       'hdr_details': hdr,
+      if (mpeg4Profiles.isNotEmpty)
+        'video_decode': [
+          {
+            'codec': 'mpeg4',
+            'profiles': mpeg4Profiles,
+            // The schema requires it, but the `declared` tier doesn't read it.
+            'hardware': false,
+          },
+        ],
     },
     deliveries: {
       siloDeliveryOriginal: delivery(
@@ -413,7 +426,8 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
           if (traits.selectsAnyAudioTrack) siloClaimSelectedAudioTrack,
           if (traits.managesDynamicRange && anyHdr)
             siloClaimManagedDynamicRange,
-          if (traits.playsDolbyVision8BaseLayer &&
+          if (decodesHevc &&
+              traits.playsDolbyVision8BaseLayer &&
               _allowsDolbyVision8Hdr10Base(codecProfiles))
             siloClaimDolbyVision8BaseLayer,
         ],
@@ -553,6 +567,18 @@ bool _allowsDolbyVision8Hdr10Base(List<Map<String, dynamic>> codecProfiles) {
   return !ruledOut.contains(_rangeKey('DOVI_WITH_HDR10')) &&
       !ruledOut.contains(_rangeKey('DOVI_WITH_HDR10_PLUS'));
 }
+
+/// The only MPEG-4 Part 2 profiles the codec profiles allow, or none when they
+/// don't limit it.
+List<String> _mpeg4Profiles(List<Map<String, dynamic>> codecProfiles) => [
+  for (final p in codecProfiles)
+    if (p['Type'] == 'Video' &&
+        _csv(p['Codec']).contains('mpeg4') &&
+        _profiles(p['ApplyConditions']).isEmpty)
+      for (final c in _profiles(p['Conditions']))
+        if (c['Property'] == 'VideoProfile' && c['Condition'] == 'EqualsAny')
+          ...'${c['Value']}'.split('|'),
+];
 
 Set<String> _unsupportedRanges(
   List<Map<String, dynamic>> codecProfiles,

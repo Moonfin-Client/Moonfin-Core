@@ -86,18 +86,6 @@ void main() {
       },
     ];
 
-    test('returns explicit index if valid and exists', () {
-      final index = computeEffectiveAudioIndex(
-        audioStreams: testStreams,
-        preferredAudioLanguage: 'spa',
-        fallbackAudioLanguage: 'fre',
-        preferDefaultAudioTrack: false,
-        preferAudioDescription: false,
-        explicitAudioIndex: 2,
-      );
-      expect(index, 2);
-    });
-
     test('returns null when streams are empty', () {
       final index = computeEffectiveAudioIndex(
         audioStreams: [],
@@ -532,6 +520,123 @@ void main() {
         preferAudioDescription: false,
       );
       expect(index, 2);
+    });
+  });
+
+  group("computeEffectiveAudioIndex with the server's pick", () {
+    Map<String, dynamic> audio(
+      int index,
+      String language, {
+      bool isDefault = false,
+      String? title,
+      int channels = 2,
+    }) => {
+      'Type': 'Audio',
+      'Index': index,
+      'Language': language,
+      'IsDefault': isDefault,
+      'Channels': channels,
+      'Title': ?title,
+    };
+
+    int? pick(
+      List<Map<String, dynamic>> streams, {
+      int? server,
+      String preferred = 'auto',
+      String fallback = '',
+      bool preferDefault = false,
+      bool described = false,
+    }) => computeEffectiveAudioIndex(
+      audioStreams: streams,
+      preferredAudioLanguage: preferred,
+      fallbackAudioLanguage: fallback,
+      preferDefaultAudioTrack: preferDefault,
+      preferAudioDescription: described,
+      serverAudioIndex: server,
+    );
+
+    final dual = [
+      audio(1, 'eng', isDefault: true, channels: 6),
+      audio(2, 'jpn'),
+    ];
+
+    test('takes it over English and the flagged default', () {
+      expect(pick(dual, server: 2), 2);
+      expect(pick(dual, server: 1), 1);
+    });
+
+    test('falls back to English without one, or with one not in the file', () {
+      expect(pick(dual), 1);
+      expect(pick(dual, server: 9), 1);
+    });
+
+    test('comes after the viewer\'s languages and default track setting', () {
+      expect(pick(dual, server: 2, preferred: 'eng'), 1);
+      expect(pick(dual, server: 2, fallback: 'eng'), 1);
+      expect(pick(dual, server: 2, preferDefault: true), 1);
+    });
+
+    final withDescribed = [
+      audio(1, 'eng', isDefault: true),
+      audio(2, 'eng', title: 'Audio Description'),
+      audio(3, 'jpn'),
+      audio(4, 'jpn', title: 'Audio Description'),
+    ];
+
+    test('finds described audio in its language when that is preferred', () {
+      expect(pick(withDescribed, server: 3, described: true), 4);
+      expect(pick(withDescribed, server: 1, described: true), 2);
+      expect(pick(dual, server: 2, described: true), 2);
+    });
+
+    test('takes any described audio when its own language is unknown', () {
+      for (final unknown in ['', 'und']) {
+        final streams = [
+          audio(1, unknown),
+          audio(2, 'eng', title: 'Audio Description'),
+        ];
+        expect(pick(streams, server: 1, described: true), 2);
+        expect(pick(streams, server: 1), 1);
+      }
+    });
+
+    test('keeps its language over described audio in another', () {
+      final streams = [
+        audio(1, 'jpn'),
+        audio(2, 'eng', title: 'Audio Description'),
+      ];
+      expect(pick(streams, server: 1, described: true), 1);
+      expect(pick(streams, server: 1, described: true, fallback: 'eng'), 2);
+    });
+
+    test('keeps a pick that is already described', () {
+      final streams = [
+        audio(1, '', title: 'Audio Description'),
+        audio(2, 'fre', title: 'Audio Description', channels: 6),
+      ];
+      expect(pick(streams, server: 1, described: true), 1);
+    });
+
+    test('swaps a described or commentary pick for a plain track', () {
+      expect(pick(withDescribed, server: 4), 3);
+      expect(
+        pick([
+          audio(1, 'eng'),
+          audio(2, 'jpn', title: 'Commentary'),
+          audio(3, 'jpn'),
+        ], server: 2),
+        3,
+      );
+    });
+
+    test('keeps a track without a language', () {
+      expect(
+        pick([
+          audio(1, 'eng'),
+          {'Type': 'Audio', 'Index': 2},
+        ], server: 2),
+        2,
+      );
     });
   });
 }

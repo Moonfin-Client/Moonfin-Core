@@ -57,6 +57,7 @@ class SyncPlayManager extends ChangeNotifier {
   TimeSyncManager? _timeSync;
   Timer? _pingTimer;
   Timer? _scheduledTimer;
+  Timer? _queueApplyTimer;
   Timer? _bufferingTimer;
   Timer? _readyTimer;
   Timer? _driftTimer;
@@ -91,7 +92,7 @@ class SyncPlayManager extends ChangeNotifier {
   bool _usersLoaded = false;
   bool _usersLoading = false;
   DateTime? _usersFailedAt;
-  int _usersGeneration = 0;
+  int _sessionGeneration = 0;
 
   /// How long a failed user-list fetch waits before the next try, so a
   /// server that refuses it isn't asked again on every rebuild.
@@ -108,8 +109,13 @@ class SyncPlayManager extends ChangeNotifier {
   /// surface without requiring direct knowledge of SyncPlay state.
   Stream<SyncPlayUiEvent> get uiEvents => _uiEventsController.stream;
 
-  String? _activeServerId;
-  MediaServerClient? _currentClientRef;
+  /// Goes up whenever the group's state changes, so a group read that comes
+  /// back too late can be dropped.
+  int _groupRevision = 0;
+
+  /// The last measured offset to the server's clock. A restarted clock uses it
+  /// until it has measured its own.
+  int _clockOffsetMs = 0;
   String? _lastCommandKey;
   int _lastSyncPositionMs = 0;
   int _lastSyncTimeMs = 0;
@@ -127,6 +133,9 @@ class SyncPlayManager extends ChangeNotifier {
   /// The queue loaded paused for the group's handshake; a Playing state that
   /// arrives without an Unpause (the server ignoring our wait) starts it.
   bool _startedPausedForHandshake = false;
+
+  /// This player created the group, and the group has no queue yet.
+  bool _createdEmptyGroup = false;
   int _suppressBufferingUntilMs = 0;
   Timer? _suppressedBufferingRecheckTimer;
 
@@ -182,7 +191,6 @@ class SyncPlayManager extends ChangeNotifier {
       _preferences.get(UserPreferences.syncPlayExtraTimeOffset).toInt();
 
   MediaServerClient? get _currentClient {
-    if (_currentClientRef != null) return _currentClientRef;
     // The signed-in session's server. The factory's newest client can be
     // another saved server when a device has several.
     final getIt = GetIt.instance;
@@ -241,11 +249,11 @@ class SyncPlayManager extends ChangeNotifier {
     final client = _currentClient;
     if (client == null) return;
     _usersLoading = true;
-    final generation = _usersGeneration;
+    final generation = _sessionGeneration;
     try {
       final users = await client.adminUsersApi.getUsers();
-      // The server was switched while this was loading; drop the result.
-      if (generation != _usersGeneration) return;
+      // The session changed while this was loading, so drop the result.
+      if (generation != _sessionGeneration) return;
       _usersByName.clear();
       for (final user in users) {
         final name = user.name?.trim().toLowerCase();
@@ -255,12 +263,12 @@ class SyncPlayManager extends ChangeNotifier {
       _usersFailedAt = null;
       notifyListeners();
     } catch (e) {
-      if (generation != _usersGeneration) return;
+      if (generation != _sessionGeneration) return;
       // Names still render with initials until a retry succeeds.
       _usersFailedAt = usersClock();
       _logger.w('SyncPlay user list failed', error: e);
     } finally {
-      if (generation == _usersGeneration) _usersLoading = false;
+      if (generation == _sessionGeneration) _usersLoading = false;
     }
   }
 
@@ -280,19 +288,27 @@ class SyncPlayManager extends ChangeNotifier {
     }
   }
 
-  void setActiveClient(MediaServerClient? client) {
-    final newId = client?.baseUrl;
-    if (_activeServerId == newId) return;
-    _activeServerId = newId;
-    _currentClientRef = client;
+  /// Leaves the group and forgets the server, before a sign-out or an account
+  /// switch replaces the token. [notifyServer] is false when the server has
+  /// already rejected that token. Nothing waits for the Leave, so a server
+  /// that is down can't hold up the switch.
+  void leaveForSessionChange({bool notifyServer = true}) {
     _usersByName.clear();
     _usersLoaded = false;
     _usersLoading = false;
     _usersFailedAt = null;
-    _usersGeneration++;
+    _sessionGeneration++;
+    // A create or join still on its way is dropped when it answers.
+    _isLoading = false;
+    _createdEmptyGroup = false;
     if (_state.enabled) {
-      _resetState();
+      if (notifyServer) {
+        unawaited(leaveGroup());
+      } else {
+        _resetState();
+      }
     }
+    _clockOffsetMs = 0;
   }
 
   void _setLoading(bool value) {
@@ -343,34 +359,28 @@ class SyncPlayManager extends ChangeNotifier {
   Future<void> createGroup(
     String name, {
     bool withCurrentQueueSnapshot = true,
-  }) async {
-    if (!syncPlayEnabled) {
-      _setError('SyncPlay is currently unavailable');
-      return;
-    }
-    final api = _api;
-    if (api == null) return;
-    _setLoading(true);
-    _errorMessage = null;
-    try {
-      await api.createGroup(name);
-      _state.enabled = true;
-      _startTimeSync();
-      _startPingLoop();
-      _attachPlaybackObservers();
-      if (withCurrentQueueSnapshot) {
-        await syncCurrentPlaybackQueueToGroup();
-      }
-    } catch (e) {
-      _errorMessage = 'Failed to create group';
-      _logger.w('SyncPlay createGroup failed', error: e);
-    }
-    _setLoading(false);
-  }
+  }) => _enterGroup(
+    (api) {
+      _createdEmptyGroup = withCurrentQueueSnapshot;
+      return api.createGroup(name);
+    },
+    withCurrentQueueSnapshot: withCurrentQueueSnapshot,
+    failure: 'Failed to create group',
+  );
 
   Future<void> joinGroup(
     String groupId, {
     bool withCurrentQueueSnapshot = false,
+  }) => _enterGroup(
+    (api) => api.joinGroup(groupId),
+    withCurrentQueueSnapshot: withCurrentQueueSnapshot,
+    failure: 'Failed to join group',
+  );
+
+  Future<void> _enterGroup(
+    Future<void> Function(SyncPlayApi api) request, {
+    required bool withCurrentQueueSnapshot,
+    required String failure,
   }) async {
     if (!syncPlayEnabled) {
       _setError('SyncPlay is currently unavailable');
@@ -380,8 +390,10 @@ class SyncPlayManager extends ChangeNotifier {
     if (api == null) return;
     _setLoading(true);
     _errorMessage = null;
+    final generation = _sessionGeneration;
     try {
-      await api.joinGroup(groupId);
+      await request(api);
+      if (generation != _sessionGeneration) return;
       _state.enabled = true;
       _startTimeSync();
       _startPingLoop();
@@ -390,29 +402,34 @@ class SyncPlayManager extends ChangeNotifier {
         await syncCurrentPlaybackQueueToGroup();
       }
     } catch (e) {
-      _errorMessage = 'Failed to join group';
-      _logger.w('SyncPlay joinGroup failed', error: e);
+      if (generation != _sessionGeneration) return;
+      _createdEmptyGroup = false;
+      _errorMessage = failure;
+      _logger.w('SyncPlay: $failure', error: e);
     }
     _setLoading(false);
   }
 
   Future<void> leaveGroup() async {
-    final api = _api;
-    if (api != null) {
-      try {
-        await api.leaveGroup();
-      } catch (_) {}
-    }
     _resetState();
+    try {
+      await _api?.leaveGroup();
+    } catch (_) {}
+  }
+
+  void _onPreferencesChanged() {
+    if (!syncPlayConfigured) unawaited(leaveGroup());
   }
 
   void _resetState() {
     _state = SyncPlayState();
+    _groupRevision++;
+    _createdEmptyGroup = false;
+    _ignoreWaitEnabled = false;
     _stopTimeSync();
     _stopPingLoop();
     _stopPlaybackObservers();
-    _scheduledTimer?.cancel();
-    _scheduledTimer = null;
+    _cancelScheduledAction();
     _driftTimer?.cancel();
     _driftTimer = null;
     _lastCommandKey = null;
@@ -433,13 +450,16 @@ class SyncPlayManager extends ChangeNotifier {
     final api = _api;
     if (api == null) return;
     _stopTimeSync();
-    final tsm = TimeSyncManager(api);
+    final tsm = TimeSyncManager(api, initialOffsetMs: _clockOffsetMs);
     _timeSync = tsm;
     tsm.startSync();
   }
 
   void _stopTimeSync() {
-    _timeSync?.stopSync();
+    final tsm = _timeSync;
+    if (tsm == null) return;
+    _clockOffsetMs = tsm.timeOffset;
+    tsm.stopSync();
     _timeSync = null;
   }
 
@@ -492,37 +512,32 @@ class SyncPlayManager extends ChangeNotifier {
     final groupId = _state.groupId;
     final api = _api;
     if (groupId == null || groupId.isEmpty || api == null) return;
+    final revision = ++_groupRevision;
+    SyncPlayGroupInfo? group;
+    String? error;
     try {
-      final group = await api.getGroup(groupId);
-      _state.groupId = group.groupId;
+      group = await api.getGroup(groupId);
+    } catch (_) {
+      try {
+        final groups = await api.getGroups();
+        group = groups.where((g) => g.groupId == groupId).firstOrNull;
+      } catch (_) {
+        error = 'Failed to recover SyncPlay state';
+      }
+    }
+    if (revision != _groupRevision) return;
+    _errorMessage = error;
+    if (group != null) {
       _state.groupName = group.groupName;
       _state.participants = group.participants;
       _state.lastUpdateAt = group.lastUpdatedAt;
       if (group.state != null) _state.groupState = group.state!;
       _reconcileLocalPlayback();
-      notifyListeners();
-    } catch (_) {
-      try {
-        final groups = await api.getGroups();
-        final match = groups.firstWhere(
-          (g) => g.groupId == groupId,
-          orElse: () => const SyncPlayGroupInfo(groupId: ''),
-        );
-        if (match.groupId.isEmpty) {
-          _resetState();
-          return;
-        }
-        _state.groupName = match.groupName;
-        _state.participants = match.participants;
-        _state.lastUpdateAt = match.lastUpdatedAt;
-        if (match.state != null) _state.groupState = match.state!;
-        _reconcileLocalPlayback();
-        notifyListeners();
-      } catch (_) {
-        _errorMessage = 'Failed to recover SyncPlay state';
-        notifyListeners();
-      }
+    } else if (error == null) {
+      _resetState();
+      return;
     }
+    notifyListeners();
   }
 
   void _reconcileLocalPlayback() {
@@ -565,6 +580,7 @@ class SyncPlayManager extends ChangeNotifier {
     final key = command.dedupeKey;
     if (key == _lastCommandKey) return;
     _lastCommandKey = key;
+    _groupRevision++;
     _trace(
       () => 'command ${command.command.name} to '
       '${SyncPlayUtils.ticksToMs(command.positionTicks)}ms at '
@@ -582,13 +598,20 @@ class SyncPlayManager extends ChangeNotifier {
         _handleSeek(command);
         break;
       case SyncPlayCommandType.stop:
-        _handleStop();
+        // The server stops whoever creates a group, which would throw away a
+        // video that's still loading.
+        if (!_createdEmptyGroup) _handleStop();
         break;
     }
   }
 
   void handleGroupUpdate(SyncPlayGroupUpdate update) {
     if (!syncPlayEnabled) return;
+    // Someone coming or going says nothing about what the group is playing.
+    if (update.type != SyncPlayGroupUpdateType.userJoined &&
+        update.type != SyncPlayGroupUpdateType.userLeft) {
+      _groupRevision++;
+    }
     switch (update.type) {
       case SyncPlayGroupUpdateType.groupJoined:
         final payload = update.payload as SyncPlayGroupJoinedPayload;
@@ -680,6 +703,7 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   void _applyQueueUpdate(SyncPlayPlayQueueUpdate update) {
+    _createdEmptyGroup = false;
     final pendingFinished = _pendingFinishedAdvance;
     final previousPlaylistItemId = _state.currentPlaylistItemId;
     _state.queue = update.playlist;
@@ -694,12 +718,18 @@ class SyncPlayManager extends ChangeNotifier {
     _state.lastUpdateAt = update.lastUpdate;
 
     final reason = update.reason;
+    // The server doesn't announce that a new queue ends the idle state.
+    if (reason == SyncPlayQueueUpdateReason.newPlaylist &&
+        _state.groupState == SyncPlayGroupState.idle) {
+      _state.groupState = SyncPlayGroupState.waiting;
+    }
     final isItemSwitch = reason == SyncPlayQueueUpdateReason.newPlaylist ||
         reason == SyncPlayQueueUpdateReason.setCurrentItem ||
         reason == SyncPlayQueueUpdateReason.nextItem ||
         reason == SyncPlayQueueUpdateReason.previousItem ||
         previousPlaylistItemId != _state.currentPlaylistItemId;
     if (!isItemSwitch) return;
+    _cancelScheduledAction();
 
     // Seek latency and convergence are per-stream, and a give-up must not
     // outlive the item that caused it.
@@ -754,10 +784,12 @@ class SyncPlayManager extends ChangeNotifier {
       return;
     }
 
-    Timer(const Duration(milliseconds: 750), () {
+    _queueApplyTimer = Timer(const Duration(milliseconds: 750), () {
       if (!_state.enabled) return;
       if (_state.currentPlaylistItemId != targetPlaylistItemId) return;
-      if (startMs > 0) _seekPlayer(startMs);
+      if (targetPlaylistItemId != null && _needsSeek(startMs)) {
+        _seekPlayer(startMs);
+      }
       if (!shouldAutoPlay && _playbackManager.state.isPlaying) {
         _applyLocalPause();
       }
@@ -941,6 +973,7 @@ class SyncPlayManager extends ChangeNotifier {
 
   void _handlePause(SyncPlayCommand command) {
     _stopReadyHandshake();
+    _cancelScheduledAction();
     final positionMs =
         _clampedPositionMs(SyncPlayUtils.ticksToMs(command.positionTicks));
     _performPause(positionMs);
@@ -949,7 +982,8 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   void _handleSeek(SyncPlayCommand command) {
-    final serverNow = _timeSync?.getServerTimeNow() ?? 0;
+    _cancelScheduledAction();
+    final serverNow = _timeSync?.getServerTimeNow() ?? command.whenUtcMs;
     final lateness = serverNow - command.whenUtcMs;
     final raw = SyncPlayUtils.ticksToMs(command.positionTicks);
     int adjusted = raw;
@@ -994,8 +1028,7 @@ class SyncPlayManager extends ChangeNotifier {
       _applyingRemoteCommand = false;
     }
     _clearLocalCorrections();
-    _scheduledTimer?.cancel();
-    _scheduledTimer = null;
+    _cancelScheduledAction();
     _driftTimer?.cancel();
     _driftTimer = null;
     _state.groupState = SyncPlayGroupState.idle;
@@ -1180,6 +1213,13 @@ class SyncPlayManager extends ChangeNotifier {
     _scheduledTimer = Timer(Duration(milliseconds: delayMs < 0 ? 0 : delayMs), action);
   }
 
+  void _cancelScheduledAction() {
+    _scheduledTimer?.cancel();
+    _scheduledTimer = null;
+    _queueApplyTimer?.cancel();
+    _queueApplyTimer = null;
+  }
+
   void _scheduleDriftCorrection() {
     if (!syncCorrectionEnabled ||
         _state.groupState != SyncPlayGroupState.playing) {
@@ -1214,8 +1254,12 @@ class SyncPlayManager extends ChangeNotifier {
 
   void _performDriftCorrection() {
     final tsm = _timeSync;
-    if (tsm == null ||
-        _state.groupState != SyncPlayGroupState.playing ||
+    if (tsm == null) {
+      // The clock is stopped in the background, so look again later.
+      _scheduleDriftCorrection();
+      return;
+    }
+    if (_state.groupState != SyncPlayGroupState.playing ||
         _lastSyncTimeMs == 0 ||
         _syncCorrection.hasGivenUp ||
         // Measuring a player we are holding paused would read as far behind.
@@ -1300,6 +1344,7 @@ class SyncPlayManager extends ChangeNotifier {
     _queueChangedSub ??= pm.queueService.queueChangedStream
         .listen((_) => _onLocalQueueChanged());
     pm.setTransportInterceptor(_interceptTransport);
+    _preferences.addListener(_onPreferencesChanged);
   }
 
   void _stopPlaybackObservers() {
@@ -1328,6 +1373,7 @@ class SyncPlayManager extends ChangeNotifier {
     _startedPausedForHandshake = false;
     _pendingFinishedAdvance = null;
     _playbackManager.setTransportInterceptor(null);
+    _preferences.removeListener(_onPreferencesChanged);
   }
 
   Future<bool> _interceptTransport(
@@ -1819,6 +1865,7 @@ class SyncPlayManager extends ChangeNotifier {
     try {
       await _api?.setIgnoreWait(enabled);
     } catch (_) {
+      if (!_state.enabled) return;
       _ignoreWaitEnabled = previous;
       _setError('Failed to update ignore-wait');
     }

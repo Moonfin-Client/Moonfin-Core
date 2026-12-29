@@ -1095,18 +1095,19 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         return;
       }
       final romFile = File(p.join(cacheDir.path, romFileName));
-      if (!await romFile.exists()) {
-        await games.downloadRom(
+      await GameStorage.download(
+        romFile,
+        (path) => games.downloadRom(
           widget.libraryId,
           widget.gameId,
-          romFile.path,
+          path,
           onProgress: (received, total) {
             if (mounted && total > 0) {
               setState(() => _progress = received / total);
             }
           },
-        );
-      }
+        ),
+      );
 
       for (final bios in detail.bios) {
         final String biosFileName;
@@ -1118,10 +1119,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           );
           return;
         }
-        final biosFile = File(p.join(systemDir.path, biosFileName));
-        if (!await biosFile.exists()) {
-          await games.downloadBios(widget.libraryId, bios.id, biosFile.path);
-        }
+        await GameStorage.download(
+          File(p.join(systemDir.path, biosFileName)),
+          (path) => games.downloadBios(widget.libraryId, bios.id, path),
+        );
       }
       if (!mounted) return;
 

@@ -761,7 +761,7 @@
     "@readStatus": {
         "description": "Filter label for read/watched items in book libraries"
     },
-    "watched": "Pozreté",
+    "watched": "Označ ako Pozreté",
     "@watched": {
         "description": "Filter label for watched items"
     },
@@ -769,7 +769,7 @@
     "@unread": {
         "description": "Status label for an unread book"
     },
-    "unwatched": "Nepozreté",
+    "unwatched": "Označ ako Nepozreté",
     "@unwatched": {
         "description": "Filter label for unwatched items"
     },
@@ -1054,7 +1054,7 @@
     "@startOver": {
         "description": "Action button label to restart reading a book"
     },
-    "restart": "Reštartujte",
+    "restart": "Prehrať od začiatku",
     "@restart": {
         "description": "Action button label to restart playing media"
     },
@@ -1070,7 +1070,7 @@
     "@audio": {
         "description": "Action button label for audio track selection"
     },
-    "subtitles": "titulky",
+    "subtitles": "Titulky",
     "@subtitles": {
         "description": "Action button label for subtitle selection"
     },
@@ -2596,7 +2596,7 @@
     "@versionLicenses": {
         "description": "About settings description"
     },
-    "account": "účtu",
+    "account": "Účet",
     "@account": {
         "description": "Account section title"
     },
@@ -2624,7 +2624,7 @@
     "@videoAndSubtitles": {
         "description": "Playback section description variant"
     },
-    "integrations": "integrácií",
+    "integrations": "Integrácie",
     "@integrations": {
         "description": "Integrations section title"
     },
@@ -3279,7 +3279,7 @@
     "@onlyDownloadOnWifi": {
         "description": "Description for wifi-only downloads"
     },
-    "storage": "Skladovanie",
+    "storage": "Úložisko",
     "@storage": {
         "description": "Section title for storage settings"
     },
@@ -4063,7 +4063,7 @@
     "@hidden": {
         "description": "Status: hidden"
     },
-    "aboutTitle": "O",
+    "aboutTitle": "Info",
     "@aboutTitle": {
         "description": "About screen title"
     },
@@ -6261,7 +6261,7 @@
         }
     },
     "audioLabel": "Zvuk",
-    "subtitlesLabel": "titulky",
+    "subtitlesLabel": "Titulky",
     "pinConfirmTitle": "Potvrďte PIN",
     "pinSetTitle": "Nastavte PIN",
     "pinEnterTitle": "Zadajte PIN",
@@ -6385,7 +6385,7 @@
         }
     },
     "liveTv": "Živá televízia",
-    "continueWatchingAndNextUp": "Pokračovať v sledovaní a ďalej",
+    "continueWatchingAndNextUp": "Pokračovať v sledovaní a nasledujúce epizódy",
     "downloadingBatchProgress": "Sťahuje sa {current}/{total} — {fileName}",
     "@downloadingBatchProgress": {
         "placeholders": {
@@ -16901,7 +16901,7 @@
     "@hideHomeUnwatchedCountSubtitle": {
         "description": "Description for setting to hide the unwatched episode count badge on home screen and library posters"
     },
-    "continueWatchingAndNextUpHeader": "Pokračovať v sledovaní a Nasledujúce",
+    "continueWatchingAndNextUpHeader": "Pokračovať v sledovaní a nasledujúce epizódy",
     "@continueWatchingAndNextUpHeader": {
         "description": "Header for settings section containing Continue Watching and Next Up options"
     },
@@ -21486,5 +21486,183 @@
     "favoriteSongsRow": "Obľúbené skladby",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "playerLoadingStream": "Načítava sa stream...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "imdbListsTitle": "Zoznamy IMDb",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "Zoraďte riadky rebríčkov IMDb.",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "Zoznamy TMDB",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "Zoraďte riadky rebríčkov TMDB.",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "seerrRowsSubtitle": "Nakonfigurujte riadky objavovania Seerr.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Vlastné riadky",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "mediaTypeBadgesSubtitle": "Zobraziť štítky FILM / SERIÁL na kartách externých riadkov domovskej obrazovky",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "rewatchRowTitle": "Opätovné pozretie",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Zobraziť riadok Pozrieť znova",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "rewatchSortDescription": "Vyberte spôsob radenia dokončených položiek",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Nedávno sledované",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Náhodne",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Zahrnúť filmy",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Zobraziť pozreté filmy v riadku Pozrieť znova",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Zahrnúť seriály",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Zobraziť pozreté seriály v riadku Pozrieť znova",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Zahrnúť kolekcie",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Zobraziť pozreté kolekcie v riadku Pozrieť znova",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "Riadok kolekcií",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "Riadok kolekcií zo servera {server}",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "Riadok žánrov",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "Riadok playlistov",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "stillWatchingPromptDescription": "Zobraziť výzvu na pokračovanie v pozeraní po X po sebe idúcich epizódach.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "downloadAllItems": "Všetky položky",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "Všetky nepozreté položky",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "playerStoppingPrevious": "Zastavovanie predchádzajúceho prehrávania...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "Obnovovanie pozície...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "tmdbListsNeedsKey": "Na používanie tejto funkcie je potrebné nastaviť kľúč TMDB API v nastaveniach Moonbase.",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "seerrRowsTitle": "Riadky Seerr",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "customRowsSubtitle": "POKROČILÉ: Nastavte si vlastné riadky domovskej obrazovky z rôznych zdrojov.",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "mediaTypeBadgesTitle": "Štítky typu médií",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "refreshCustomRowsTitle": "Obnoviť vlastné riadky",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "refreshCustomRowsSubtitle": "Vynútiť úplnú aktualizáciu vyrovnávacej pamäte vlastných riadkov.",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "Obnovovanie vlastných riadkov",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsProgressBody": "Obnovujú sa vlastné riadky a aktualizuje sa ich vyrovnávacia pamäť...",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "Vlastné riadky boli obnovené.",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsFailed": "Nepodarilo sa obnoviť vlastné riadky: {detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "displayRewatchRowSubtitle": "Zobraziť riadok Pozrieť znova v sekciách domovskej obrazovky",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "homeRowKindAudio": "Zvukový riadok",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "audioRedetectTitle": "Znova rozpoznať a použiť odporúčané",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "Znova spustiť rozpoznávanie zvuku a obnoviť odporúčané nastavenia.",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }

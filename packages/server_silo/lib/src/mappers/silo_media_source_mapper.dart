@@ -336,7 +336,8 @@ Map<String, dynamic>? siloVersionToMediaSource(
 /// It carries enough for the quality badges on episode cards: a video stream
 /// at the resolution's nominal 16:9 size and an audio stream with its channel
 /// count. Its track map is empty, so playback loads the full version before
-/// choosing tracks.
+/// choosing tracks. The audio stream has no index, or Play would ask Silo for
+/// it and override the track Silo picks.
 Map<String, dynamic>? siloFileToMediaSource(
   Map<String, dynamic> file, {
   required String itemId,
@@ -379,7 +380,6 @@ Map<String, dynamic>? siloFileToMediaSource(
       if (channels is num)
         {
           'Type': 'Audio',
-          'Index': 1,
           'Channels': channels.toInt(),
           'IsDefault': true,
         },
