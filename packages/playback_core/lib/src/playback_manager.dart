@@ -3501,24 +3501,26 @@ class PlaybackManager implements AudioOwnable {
     // The backstop for everything the queue filter couldn't answer without a
     // lookup. Prerolls carry no rating of their own and are skipped.
     final refusal = _playContentRefusal;
-    // The lookup can take a while, and a stop or another start made during
-    // it (each takes the next session token) supersedes this one: a reopen
-    // must not bring back a stream the app has since stopped, for the
-    // background or for the next item.
-    final tokenBeforeRefusal = _playbackSessionToken;
-    if (refusal != null && !_isPreroll(item) && await refusal(item)) {
+    // A fresh start supersedes pending advances before the rating lookup
+    // can yield. A reopen keeps the session it is recovering until allowed.
+    final tokenBeforeRefusal = reopening
+        ? _playbackSessionToken
+        : ++_playbackSessionToken;
+    final refused = refusal != null && !_isPreroll(item) && await refusal(item);
+    if (_playbackSessionToken != tokenBeforeRefusal ||
+        !identical(queueService.currentItem, item)) {
+      _diagnosticLogger?.call(
+        'Superseded while checking whether the item may play, not opening it',
+      );
+      return;
+    }
+    if (refused) {
       suppressAutoNext = true;
       queueService.clear();
       state.reset();
       // Closes a player that's already open, rather than leaving it frozen on
       // the last frame.
       _notifySessionEnded();
-      return;
-    }
-    if (_playbackSessionToken != tokenBeforeRefusal) {
-      _diagnosticLogger?.call(
-        'Superseded while checking whether the item may play, not opening it',
-      );
       return;
     }
 
@@ -3537,7 +3539,7 @@ class PlaybackManager implements AudioOwnable {
     // nothing resets it, and the stop report takes the furthest of the two.
     _lastKnownPosition = startPosition;
     state.setPosition(startPosition);
-    final sessionToken = ++_playbackSessionToken;
+    final sessionToken = reopening ? ++_playbackSessionToken : tokenBeforeRefusal;
     final itemId = _traceItemId(item);
     final changedItem = _lastItemId != null && _lastItemId != itemId;
     if (changedItem) {

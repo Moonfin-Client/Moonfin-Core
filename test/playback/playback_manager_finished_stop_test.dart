@@ -465,8 +465,14 @@ void main() {
       expect(service.stops, isEmpty);
     });
 
-    for (final hasNext in [true, false]) {
-      test('replay cancels a season lookup (next: $hasNext)', () async {
+    for (final (hasNext, checking) in [
+      (true, false),
+      (false, false),
+      (true, true),
+      (false, true),
+    ]) {
+      final scenario = 'next: $hasNext, checking: $checking';
+      test('replay cancels a season lookup ($scenario)', () async {
         await start();
         final lookup = Completer<List<dynamic>>();
         manager.setNextSeasonItemsProvider((_, _, _) => lookup.future);
@@ -480,9 +486,16 @@ void main() {
 
         // Restart the same queue row without requesting another prefetch.
         manager.setNextSeasonItemsProvider(null);
-        await manager.startQueuedPlayback();
+        final refusal = Completer<bool>();
+        if (checking) {
+          manager.setContentRefusal(playRefusal: (_) => refusal.future);
+        }
+        final restart = manager.startQueuedPlayback();
+        if (!checking) await restart;
         lookup.complete([if (hasNext) second]);
         await Future<void>.delayed(Duration.zero);
+        refusal.complete(false);
+        await restart;
         expect(manager.queueService.items, [first]);
         expect(manager.queueService.currentItem, same(first));
         expect(ended, isFalse);
@@ -490,6 +503,20 @@ void main() {
         expect(finished, [first]);
       });
     }
+
+    test('a late refusal cannot clear a newer queue', () async {
+      await start();
+      final refusal = Completer<bool>();
+      manager.setContentRefusal(playRefusal: (_) => refusal.future);
+      final restart = manager.startQueuedPlayback();
+      manager.setContentRefusal();
+      await manager.playItems([second]);
+      refusal.complete(true);
+      await restart;
+      expect(manager.queueService.currentItem, same(second));
+      expect(manager.suppressAutoNext, isFalse);
+      expect(backend.playing, isTrue);
+    });
 
     test('a stale season prefetch cannot change a restarted queue', () async {
       await start();
