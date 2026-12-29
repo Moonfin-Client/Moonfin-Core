@@ -183,6 +183,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       mediaSourceId: source.id,
       liveStreamId: source.liveStreamId,
       playSessionId: playbackInfo.playSessionId,
+      requestHeaders: _isServerUrl(url) ? serverStreamHeaders : const {},
       playMethod: playMethod,
       container: source.container,
       videoRangeType: videoRangeType,
@@ -227,12 +228,14 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
             );
   }
 
+  bool _isServerUrl(String url) => url.startsWith(_client.baseUrl);
+
   String _appendAuth(String url) {
     final token = _client.accessToken;
     if (token == null || token.isEmpty) {
       return url;
     }
-    if (!url.startsWith(_client.baseUrl)) {
+    if (!_isServerUrl(url)) {
       return url;
     }
     final lower = url.toLowerCase();
@@ -274,7 +277,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     )) {
       final resolvedPath =
           MediaStreamResolver.rebaseLiveServerPath(remotePath!, _client.baseUrl);
-      if (!resolvedPath.startsWith(_client.baseUrl)) {
+      if (!_isServerUrl(resolvedPath)) {
         return (resolvedPath, StreamPlayMethod.directPlay);
       }
     }
