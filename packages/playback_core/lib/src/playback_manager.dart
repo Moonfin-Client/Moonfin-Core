@@ -740,6 +740,7 @@ class PlaybackManager implements AudioOwnable {
   final _backendChangedController = StreamController<PlayerBackend>.broadcast();
   final _bringupStateController =
       StreamController<PlaybackBringupState>.broadcast();
+  final _subtitleDelayResetController = StreamController<void>.broadcast();
   final _sessionEndedController = StreamController<void>.broadcast();
   final _endedByServerController = StreamController<String>.broadcast();
   /// The queue item whose session the server ended on purpose, so nothing
@@ -950,6 +951,8 @@ class PlaybackManager implements AudioOwnable {
   }
 
   int get subtitleDelaySessionId => _subtitleDelaySessionId;
+  Stream<void> get subtitleDelayResetStream =>
+      _subtitleDelayResetController.stream;
 
   bool get subtitleBurnedIntoVideo =>
       _subtitleIsBurnedIntoVideo(subtitleStreamIndex);
@@ -6151,6 +6154,9 @@ class PlaybackManager implements AudioOwnable {
   void _resetSubtitleDelaySession() {
     _subtitleDelaySessionId++;
     _secondarySubtitleDelaySeconds = 0;
+    if (!_subtitleDelayResetController.isClosed) {
+      _subtitleDelayResetController.add(null);
+    }
   }
 
   void _releaseQueue() {
@@ -6333,6 +6339,7 @@ class PlaybackManager implements AudioOwnable {
     _disposeStreamSubs();
     _backendChangedController.close();
     _bringupStateController.close();
+    _subtitleDelayResetController.close();
     _sessionEndedController.close();
     _endedByServerController.close();
     _finishedItemStopController.close();

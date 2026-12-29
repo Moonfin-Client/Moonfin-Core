@@ -554,6 +554,7 @@ abstract final class TrackPicker {
     final queue = manager.queueService.queueChangedStream.listen(closeIfStale);
     final player = manager.backendChangedStream.listen(closeIfStale);
     final stream = manager.bringupStateStream.listen(closeIfStale);
+    final reset = manager.subtitleDelayResetStream.listen(closeIfStale);
     WidgetsBinding.instance.addPostFrameCallback(closeIfStale);
     try {
       await _whileOpen(
@@ -587,6 +588,7 @@ abstract final class TrackPicker {
       await queue.cancel();
       await player.cancel();
       await stream.cancel();
+      await reset.cancel();
     }
   }
 

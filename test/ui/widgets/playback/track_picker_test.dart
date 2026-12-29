@@ -484,6 +484,23 @@ void main() {
     expect(find.byType(SubtitleDelayPanel), findsNothing);
   });
 
+  testWidgets('ending a session closes timing before the queue changes', (
+    tester,
+  ) async {
+    final manager = _Manager(_Backend(), primaryIndex: 3);
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue(['finale']);
+    await openPicker(tester, manager, audio: false);
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+    expect(find.byType(SubtitleDelayPanel), findsOneWidget);
+
+    await manager.nextInQueue();
+    await tester.pumpAndSettle();
+    expect(manager.queueService.currentItem, 'finale');
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
+  });
+
   testWidgets('a stream change closes timing when subtitles become burned in', (
     tester,
   ) async {
