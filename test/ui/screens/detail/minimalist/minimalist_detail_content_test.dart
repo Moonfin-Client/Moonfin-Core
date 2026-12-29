@@ -31,6 +31,7 @@ import 'package:moonfin/ui/widgets/logo_view.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
 import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
@@ -1000,6 +1001,29 @@ void main() {
       }
     });
   }
+
+  testWidgets('a phone held sideways scrolls to the rail instead of drawing '
+      'the buttons over it', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    const size = Size(844, 390);
+    await pumpContent(tester, seriesWithSeasons(3), size: size);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final actions = find.byKey(const ValueKey('minimalist-actions'));
+    final tabs = find.byType(SlidingPillTabs);
+    expect(
+      tester.getRect(actions).bottom,
+      lessThan(tester.getRect(tabs).top),
+    );
+
+    await tester.drag(actions, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    final rail = find.byKey(const ValueKey('minimalist-episode-rail'));
+    expect(tester.getRect(rail).bottom, lessThan(size.height));
+  });
 
   testWidgets('a small canvas gets more than three cards', (tester) async {
     // A 1080p Android TV hands Flutter 960 points. A card sized for a wider

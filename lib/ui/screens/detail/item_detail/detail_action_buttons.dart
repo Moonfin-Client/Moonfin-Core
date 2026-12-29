@@ -2798,7 +2798,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       final rowAlignment = startsRow
           ? AlignmentDirectional.centerStart
           : Alignment.center;
-      rowContent = prefLimit == -1
+      // A row that scrolls sideways has no width for a full-width Play to fill,
+      // so Play sits above it.
+      final playAbove =
+          prefLimit == -1 && widget.fullWidthPrimary && primaryAction != null;
+      final row = prefLimit == -1
           ? _HorizontalActionRow(
               spacing: buttonSpacing,
               buttonWidth: compact ? 80.0 : 108.0 * desktopScale,
@@ -2806,7 +2810,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               crossAxisAlignment: centersButtons
                   ? CrossAxisAlignment.center
                   : CrossAxisAlignment.start,
-              children: normalizedButtons,
+              children: normalizedButtons.sublist(playAbove ? 1 : 0),
             )
           : Align(
               alignment: rowAlignment,
@@ -2820,6 +2824,18 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 children: normalizedButtons,
               ),
             );
+      rowContent = playAbove
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                normalizedButtons.first,
+                if (normalizedButtons.length > 1) ...[
+                  SizedBox(height: buttonRunSpacing),
+                  row,
+                ],
+              ],
+            )
+          : row;
     } else {
       final normalizedPrimaryButtons = primaryButtons.asMap().entries.map((
         entry,

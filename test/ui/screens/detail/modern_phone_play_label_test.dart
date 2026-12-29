@@ -199,6 +199,12 @@ void main() {
     expect(play.color, AppColorScheme.accent);
   });
 
+  Rect playPill(WidgetTester tester) => tester.getRect(
+    find
+        .ancestor(of: find.text('Play'), matching: find.byType(Container))
+        .first,
+  );
+
   testWidgets('a long Play label stays inside the full-width pill', (
     tester,
   ) async {
@@ -208,10 +214,8 @@ void main() {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
     await pumpButtons(tester, fullWidthPrimary: true);
 
-    final label = find.text('Play');
-    final pill = find.ancestor(of: label, matching: find.byType(Container));
     expect(
-      tester.getRect(pill.first).right - tester.getRect(label).right,
+      playPill(tester).right - tester.getRect(find.text('Play')).right,
       greaterThanOrEqualTo(16),
     );
   });
@@ -293,6 +297,32 @@ void main() {
     tester,
   ) async {
     await expectRevealedColumns(tester, 2);
+  });
+
+  testWidgets('with every button on screen, Play sits above the row that '
+      'scrolls', (tester) async {
+    const width = 240.0;
+    tester.view.physicalSize = const Size(width, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.detailButtonsMaxVisible,
+      -1,
+    );
+    await pumpButtons(tester, fullWidthPrimary: true);
+    await tester.pump();
+
+    final play = playPill(tester);
+    expect(play.width, width);
+    final tiles = tileRects(tester);
+    expect(tiles.map((r) => r.top).toSet().length, 1);
+    expect(tiles.first.top, greaterThan(play.bottom));
+    expect(tiles.last.right, greaterThan(width));
+
+    await tester.drag(find.byIcon(Icons.cast), const Offset(-1000, 0));
+    await tester.pumpAndSettle();
+    expect(tileRects(tester).last.right, lessThan(width));
   });
 
   // The label and how it was laid out, before any shrinking.
