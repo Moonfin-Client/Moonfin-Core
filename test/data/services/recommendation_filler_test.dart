@@ -178,24 +178,18 @@ void main() {
 
   // The Silo adapter drops entries it can't map from a page and keeps the
   // server's total, so a short page there can leave matches the filler would
-  // still find.
+  // still find, even when both numbers are under the search's limit.
   test('a short page whose total says more match is still topped up',
       () async {
-    api.pool = [
-      for (final (i, item) in _pool(39).indexed)
-        {
-          ...item,
-          'UserData': {'Played': i >= 4},
-        },
-    ];
-    api.total = 120;
+    api.pool = _pool(5);
+    api.total = 10;
 
     await dataSource.getRecommendations(
       serverId: 'srv',
       baseItem: _seed,
       isLocal: true,
       limit: 20,
-      includeWatched: false,
+      includeWatched: true,
     );
 
     expect(api.fetchedFiller, isTrue);
