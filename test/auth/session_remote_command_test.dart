@@ -30,6 +30,7 @@ import 'package:moonfin/ui/navigation/app_router.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/util/focus/input_mode_tracker.dart';
+import 'package:moonfin/ui/screens/playback/osd_buttons.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/overlay_sheet.dart';
 
@@ -43,14 +44,20 @@ class _FakeCredentialStore extends Fake implements CredentialStore {}
 
 class _FakeClientFactory extends Fake implements MediaServerClientFactory {}
 
-/// Serves a remote PlayNow's items as plain episodes.
+/// Serves a remote PlayNow's items as episodes, `alien-2` being one of the show
+/// `alien`, and `movie-1` as a movie.
 class _EpisodeItemsApi extends Fake implements ItemsApi {
   @override
   Future<Map<String, dynamic>> getItem(
     String itemId, {
     String? mediaSourceId,
     String? fields,
-  }) async => {'Id': itemId, 'Type': 'Episode', 'MediaType': 'Video'};
+  }) async => {
+    'Id': itemId,
+    'MediaType': 'Video',
+    'Type': itemId.startsWith('movie') ? 'Movie' : 'Episode',
+    'SeriesId': itemId.split('-').first,
+  };
 }
 
 class _EpisodeClient extends Fake implements MediaServerClient {
@@ -179,6 +186,9 @@ class _RecordingManager extends Fake implements PlaybackManager {
   final PlayerState state = PlayerState();
 
   @override
+  final QueueService queueService = QueueService();
+
+  @override
   PlayerBackend? backend;
 
   @override
@@ -233,6 +243,7 @@ class _RecordingManager extends Fake implements PlaybackManager {
   }) async {
     calls.add('play');
     seeks.add(startPosition);
+    queueService.setQueue(items, startIndex: startIndex);
   }
 
   @override
@@ -1181,6 +1192,50 @@ void main() {
       router.dispose();
     });
   });
+
+  for (final (name, ids, visible) in [
+    ('several movies', ['movie-1', 'movie-2'], true),
+    ('episodes of two shows', ['alien-1', 'lost-1'], true),
+    ('one movie', ['movie-1'], false),
+    ('episodes of one show', ['alien-1', 'alien-2'], false),
+  ]) {
+    testWidgets('Play On with $name ${visible ? 'shows' : 'hides'} the queue '
+        'button', (tester) async {
+      final router = GoRouter(
+        initialLocation: Destinations.videoPlayer,
+        routes: [
+          GoRoute(
+            path: Destinations.videoPlayer,
+            builder: (_, _) => const SizedBox(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      final receiver = SessionRepository(
+        _FakeAuthStore(),
+        _FakeAuthPrefs(),
+        _FakeCredentialStore(),
+        _EpisodeClientFactory(),
+        _FakeSocketHandler(),
+        _FakeServerRepository(),
+        _FakeUserRepository(),
+        _FakePluginSyncService(),
+        router: router,
+      )..setActiveSessionForTest('server', 'user');
+      await receiver.handleRemoteCommandForTest(PlayMessage(itemIds: ids));
+      expect(manager.queueService.length, ids.length);
+      expect(
+        isQueueButtonVisible(
+          GetIt.instance<UserPreferences>(),
+          manager.queueService,
+        ),
+        visible,
+      );
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+  }
 
   group('play and pause', () {
     test('PlayPause pauses what is playing', () async {

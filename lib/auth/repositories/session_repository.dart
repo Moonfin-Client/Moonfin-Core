@@ -1594,7 +1594,7 @@ class SessionRepository {
 
     if (!await _ensurePlayerRouteForItem(item, generation)) return;
     await manager.playItems(
-      items,
+      _isPlaylistLike(items) ? items.map(_asRemoteQueueItem).toList() : items,
       startIndex: startIndex,
       startPosition:
           _durationFromTicks(message.startPositionTicks) ?? Duration.zero,
@@ -1606,6 +1606,20 @@ class SessionRepository {
       enableTranscoding: !isLiveTv || !allowDirect,
     );
   }
+
+  /// Several items that aren't just the episodes of one show.
+  bool _isPlaylistLike(List<AggregatedItem> items) =>
+      items.length > 1 &&
+      (items.any((item) => item.type != 'Episode') ||
+          items.map((item) => item.seriesId).toSet().length > 1);
+
+  /// The server sends a playlist as plain item ids, so the queue button needs
+  /// this mark in place of the playlist's own entry ids.
+  AggregatedItem _asRemoteQueueItem(AggregatedItem item) => AggregatedItem(
+    id: item.id,
+    serverId: item.serverId,
+    rawData: {...item.rawData, '__moonfinRemoteQueue': true},
+  );
 
   bool _isLiveTvItem(AggregatedItem item) {
     final type = item.type;
