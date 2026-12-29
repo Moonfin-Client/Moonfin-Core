@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Onyesha safu ya Tazama Tena kwenye Sehemu za Mwanzo",
+    "displayRewatchRowSubtitle": "Onyesha safu ya Tazama Tena katika Sehemu za Mwanzo.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
