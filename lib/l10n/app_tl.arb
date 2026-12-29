@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Ipakita ang hanay na Panoorin Muli sa Mga Seksyon ng Home",
+    "displayRewatchRowSubtitle": "Ipakita ang hanay ng Panoorin Ulit sa mga Seksyon ng Home.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
