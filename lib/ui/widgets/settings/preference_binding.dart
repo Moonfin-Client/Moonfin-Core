@@ -17,6 +17,12 @@ class PreferenceBinding<T> extends ValueNotifier<T> {
     unawaited(GetIt.instance<UserPreferences>().set(_preference, newValue));
   }
 
+  /// Takes over what is stored now, such as after a settings sync, without
+  /// writing it back.
+  void refresh() {
+    super.value = GetIt.instance<UserPreferences>().get(_preference);
+  }
+
   void reset() {
     value = _preference.defaultValue;
   }

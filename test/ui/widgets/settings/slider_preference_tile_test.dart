@@ -139,4 +139,22 @@ void main() {
     await tester.pump();
     expect(changeEnds, 1);
   });
+
+  testWidgets('a value synced while open is shown and stepped from', (
+    tester,
+  ) async {
+    await pumpTiles(tester);
+    Slider slider() => tester.widget<Slider>(find.byType(Slider).first);
+    expect(slider().value, 360);
+
+    await GetIt.instance<UserPreferences>().set(padding, 500);
+    await tester.pump();
+    expect(slider().value, 500);
+    expect(changeEnds, 0);
+
+    await simulateKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await simulateKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(store.get(padding), 480);
+  });
 }

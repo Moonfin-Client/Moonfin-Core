@@ -853,6 +853,7 @@ class SliderPreferenceTile extends StatefulWidget {
 
 class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   late PreferenceBinding<int> _binding;
+  late final UserPreferences _prefs;
   late final FocusNode _outerFocusNode;
   late final FocusNode _sliderInternalNode;
   bool _outerFocused = false;
@@ -868,10 +869,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
     // built, so it's put back into what is stored now.
     _binding.value = writeValue == null
         ? value
-        : writeValue(
-            GetIt.instance<UserPreferences>().get(widget.preference),
-            value,
-          );
+        : writeValue(_prefs.get(widget.preference), value);
   }
 
   int get _step {
@@ -889,6 +887,9 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
       GetIt.instance<PreferenceStore>(),
       widget.preference,
     );
+    // A key press steps from the value shown here, so it has to follow a
+    // settings sync that arrives while the page is open.
+    _prefs = GetIt.instance<UserPreferences>()..addListener(_refresh);
     _outerFocusNode = FocusNode(debugLabel: 'SliderPrefTileOuter');
     _sliderInternalNode = FocusNode(
       debugLabel: 'SliderPrefTileInner',
@@ -911,9 +912,12 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   void dispose() {
     _outerFocusNode.dispose();
     _sliderInternalNode.dispose();
+    _prefs.removeListener(_refresh);
     _binding.dispose();
     super.dispose();
   }
+
+  void _refresh() => _binding.refresh();
 
   void _endPendingChange() {
     if (!_changeEndPending) return;
