@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Прикажете го редот „Повторно гледање“ во секциите на Почетна",
+    "displayRewatchRowSubtitle": "Прикажете ред за повторно гледање во секциите на Почетна.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
