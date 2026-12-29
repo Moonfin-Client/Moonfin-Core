@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Montru la vicon Rerigardo en sekcioj de Hejmo",
+    "displayRewatchRowSubtitle": "Montru vicon por rerigardo en sekcioj de Hejmo.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
