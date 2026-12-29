@@ -21600,7 +21600,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Показывать строку «Пересмотреть» в разделах главной страницы",
+    "displayRewatchRowSubtitle": "Показывать ряд «Пересмотреть» в разделах главной страницы.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
