@@ -41,6 +41,7 @@ import '../../data/services/topshelf_service.dart';
 import '../../data/services/tv_channels_service.dart';
 import '../../data/services/watch_next_service.dart';
 import '../../data/services/media_server_client_factory.dart';
+import '../services/jellyfin_web_login.dart';
 import '../services/silo_household.dart';
 import '../services/silo_token_storage.dart';
 import '../../data/services/achievements_service.dart';
@@ -172,11 +173,15 @@ class SessionRepository {
     this._userRepository,
     this._pluginSyncService, {
     GoRouter? router,
+    this._jellyfinWebLogin,
   }) : _router = router ?? appRouter;
 
   late final _siloTokens = SiloTokenStorage(_authStore);
 
   final GoRouter _router;
+
+  /// Null unless Moonbase serves the page next to Jellyfin Web.
+  final JellyfinWebLogin? _jellyfinWebLogin;
 
   String get _remoteRoutePath =>
       _router.routerDelegate.currentConfiguration.isEmpty
@@ -326,7 +331,7 @@ class SessionRepository {
       _setState(SessionState.ready);
       return false;
     }
-    final user = users[userIndex];
+    var user = users[userIndex];
 
     // A PIN-locked Silo profile without a live proof can't act yet: whoever
     // switches asks for the PIN first. At start-up this sends the
@@ -335,6 +340,18 @@ class SessionRepository {
       _logger.i('Silo profile $userId needs its PIN before it can be used');
       _setState(SessionState.ready);
       return false;
+    }
+
+    final webLogin = _jellyfinWebLogin;
+    if (webLogin != null) {
+      final restored = await webLogin.restore(server, user);
+      if (restored == null) {
+        _logger.i('Signed out of Jellyfin Web, so Moonfin signs out too');
+        await _removeEndedLogin(serverId, userId);
+        _router.go(Destinations.serverSelect);
+        return false;
+      }
+      user = restored;
     }
 
     final token = await _credentialStore.getToken(serverId);
@@ -392,12 +409,7 @@ class SessionRepository {
       } on DioException catch (e) {
         if (e.response?.statusCode == 401) {
           _logger.w('Stored access token was rejected. Logging out.');
-          // Point the teardown at this session so it removes the right
-          // stored credentials.
-          _forgetUnrememberedPinOfActive();
-          _activeServerId = serverId;
-          _activeUserId = userId;
-          await destroyCurrentSession(tokenKnownInvalid: true);
+          await _removeEndedLogin(serverId, userId);
           appRouter.go(
             '${Destinations.login}?serverId=$serverId&username=${Uri.encodeComponent(user.name)}',
           );
@@ -894,6 +906,16 @@ class SessionRepository {
     if (user != null) _siloTokens.forgetUnrememberedPin(user);
   }
 
+  /// Signs out a saved login that has ended before it became the active one.
+  Future<void> _removeEndedLogin(String serverId, String userId) {
+    // Point the teardown at this session so it removes the right stored
+    // credentials.
+    _forgetUnrememberedPinOfActive();
+    _activeServerId = serverId;
+    _activeUserId = userId;
+    return destroyCurrentSession(tokenKnownInvalid: true);
+  }
+
   /// Signs the whole Silo account out on this device: every stored
   /// profile of the active user's account goes, the login is ended on Silo
   /// and its tokens are forgotten. For any other user it is the same as
@@ -990,8 +1012,10 @@ class SessionRepository {
   }
 
   /// The tokens the saved servers other than [serverId] hold: each user's
-  /// access token and each Silo account's refresh token.
+  /// access token and each Silo account's refresh token. Also the ones Jellyfin
+  /// Web still uses in this browser.
   Set<String> _tokensElsewhere(String serverId) => {
+    for (final user in _authStore.getUsers(serverId)) ?user.jellyfinWebToken,
     for (final other in _authStore.getServers())
       if (other.id != serverId) ...[
         for (final user in _authStore.getUsers(other.id)) user.accessToken,
@@ -1000,8 +1024,8 @@ class SessionRepository {
       ],
   }..remove('');
 
-  /// Whether another saved server holds [userId]'s login on [serverId], so
-  /// ending it there would sign that entry out too.
+  /// Whether another saved server or Jellyfin Web holds [userId]'s login on
+  /// [serverId], so ending it there would sign that one out too.
   bool _loginHeldElsewhere(String serverId, String userId) {
     final user = _authStore
         .getUsers(serverId)
@@ -1106,8 +1130,8 @@ class SessionRepository {
     final signedOut = serverId == null
         ? null
         : _clientFactory.getClientIfExists(serverId);
-    // A login another saved server holds stays valid, so that entry stays
-    // signed in. Checked only when a logout would be sent.
+    // A login held elsewhere stays valid, so that place stays signed in.
+    // Checked only when a logout would be sent.
     bool heldElsewhere() =>
         serverId != null &&
         userId != null &&
@@ -1118,6 +1142,9 @@ class SessionRepository {
         // the login may stay valid there.
         await signedOut?.authApi.logout().timeout(logoutTimeout);
       } catch (_) {}
+    }
+    if (!tokenKnownInvalid) {
+      _jellyfinWebLogin?.rememberSignOut(signedOut?.serverType);
     }
 
     _remoteCommandSubscription?.cancel();
