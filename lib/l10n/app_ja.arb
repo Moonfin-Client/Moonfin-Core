@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "ホームセクションに「もう一度観る」行を表示",
+    "displayRewatchRowSubtitle": "ホームセクションに「もう一度視聴」行を表示します。",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
