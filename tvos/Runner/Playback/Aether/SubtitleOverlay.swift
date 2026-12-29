@@ -295,10 +295,14 @@ final class SubtitleOverlay: PlatformView {
 
     private var canvasScale: CGFloat { canvasHeight / Self.referenceHeight }
 
+    /// Lifted for a secondary line sized against the system style, which can start
+    /// out so small that the line would stop shrinking here.
+    private var fontSizeFloor: CGFloat = 24
+
     private var subtitleFontSize: CGFloat {
         let scale = canvasScale
         let points = subtitleUserFontSize / 24.0 * 55.0 * scale
-        return min(max(points, 24 * scale), 120 * scale)
+        return min(max(points, fontSizeFloor * scale), 120 * scale)
     }
 
     private var subtitleStrokeWidth: CGFloat {
@@ -666,6 +670,7 @@ final class SubtitleOverlay: PlatformView {
     func applySecondaryStyle(from primary: SubtitleOverlay, fontSize: Double?, textColor: Int?) {
         subtitleUserFontSize = fontSize.map { CGFloat(min(max($0, 6), 72)) }
             ?? primary.subtitleUserFontSize
+        fontSizeFloor = fontSize != nil && primary.systemFontDescriptor != nil ? 0 : 24
         subtitleTextColor = textColor.map { Self.colorFromARGB($0) } ?? primary.subtitleTextColor
         subtitleFontWeight = primary.subtitleFontWeight
         subtitleBgColor = primary.subtitleBgColor
@@ -742,6 +747,7 @@ final class SubtitleOverlay: PlatformView {
         overlay.subtitleFontPath = subtitleFontPath
         overlay.subtitleBoldFontPath = subtitleBoldFontPath
         overlay.systemFontDescriptor = systemFontDescriptor
+        overlay.fontSizeFloor = fontSizeFloor
         overlay.windowColor = windowColor
         overlay.windowCornerRadius = windowCornerRadius
     }

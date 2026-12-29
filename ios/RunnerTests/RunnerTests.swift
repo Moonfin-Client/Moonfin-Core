@@ -476,6 +476,29 @@ final class RunnerTests: XCTestCase {
     }
 
     @MainActor
+    func testSecondaryShrinksBelowTheUsualFloorInTheSystemStyle() {
+        let canvas = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let (primary, secondary) = (SubtitleOverlay(frame: canvas), SubtitleOverlay(frame: canvas))
+        func size(_ fontSize: Double?) -> CGFloat {
+            secondary.applySecondaryStyle(from: primary, fontSize: fontSize, textColor: nil)
+            secondary.show([cue("Secondary")])
+            return font(secondary.caption).pointSize
+        }
+        XCTAssertEqual(size(9), 24, accuracy: 0.01)
+        primary.applySystemCaptionStyle()
+        // Half of a system size of 75%.
+        XCTAssertEqual(size(9), 9 / 24 * 55, accuracy: 0.01)
+        // Positioned captions are drawn by overlays of their own.
+        secondary.show([cue("Top", alignment: 8), cue("Bottom", alignment: 2)])
+        XCTAssertFalse(secondary.groups.isEmpty)
+        for group in secondary.groups {
+            XCTAssertEqual(font(group.caption).pointSize, 9 / 24 * 55, accuracy: 0.01)
+        }
+        primary.style(fontSize: 24)
+        XCTAssertEqual(size(9), 24, accuracy: 0.01)
+    }
+
+    @MainActor
     func testPrimaryGroupsKeepStyleAndAvoidCollisionsThroughControlsAndGaps() {
         for centered in [false, true] {
             let f = OverlayPair(stacking: false)
