@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Wys die \"Kyk weer\"-ry in Tuisafdelings",
+    "displayRewatchRowSubtitle": "Wys Herkyk-ry in Tuis-afdelings.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
