@@ -287,6 +287,9 @@ class _FakeClientFactory extends Fake implements MediaServerClientFactory {
     }
     return client.baseUrl;
   }
+
+  @override
+  MediaServerClient getActiveClient() => _clients.values.first;
 }
 
 class _FakeUserPreferences extends Fake
@@ -335,7 +338,6 @@ void main() {
       playbackManager,
       _FakeUserPreferences(),
     );
-    syncPlayManager.setActiveClient(client);
 
     await playbackManager.playItems(<dynamic>[
       <String, dynamic>{'Id': 'ep1', 'Type': 'Episode'},
@@ -751,7 +753,6 @@ void main() {
         offlineRepo: repo,
       ),
     );
-    syncPlayManager.setActiveClient(null);
 
     syncPlayManager.handleGroupUpdate(
       const SyncPlayGroupUpdate(

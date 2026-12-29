@@ -39,7 +39,6 @@ class TimeSyncManager {
   int get roundTripTime => _roundTripTime;
   int get offsetJitterMs => _offsetJitterMs;
   int get measurementCount => _measurementCount;
-  bool get hasMeasurement => _measurements.isNotEmpty;
   bool get isGreedyMode => _measurementCount < _greedyPingCount;
 
   void startSync() {

@@ -196,36 +196,19 @@ class _TestPluginSyncService extends Fake implements PluginSyncService {
 }
 
 class _RecordingManager extends PlaybackManager {
-  _RecordingManager([this.events]);
-
-  final List<String>? events;
   int stops = 0;
 
   @override
-  Future<void> stop({bool userInitiated = true}) async {
-    stops++;
-    events?.add('stop');
-  }
+  Future<void> stop({bool userInitiated = true}) async => stops++;
 }
 
 class _RecordingSyncPlay extends Fake implements SyncPlayManager {
-  _RecordingSyncPlay(this.events);
-
-  final List<String> events;
+  /// Whether each session change told the server.
+  final List<bool> leaves = [];
 
   @override
-  Future<void> leaveForSessionChange({
-    bool notifyServer = true,
-    bool waitForServer = true,
-  }) async {
-    events.add(
-      !notifyServer
-          ? 'leave without request'
-          : waitForServer
-          ? 'leave'
-          : 'leave without waiting',
-    );
-  }
+  void leaveForSessionChange({bool notifyServer = true}) =>
+      leaves.add(notifyServer);
 }
 
 void main() {
@@ -234,6 +217,9 @@ void main() {
   test(
     'a rejected stored token costs one probe and no logout request',
     () async {
+      final syncPlay = _RecordingSyncPlay();
+      GetIt.instance.registerSingleton<SyncPlayManager>(syncPlay);
+      addTearDown(GetIt.instance.reset);
       final server = Server(
         id: 'server-1',
         name: 'Test',
@@ -280,6 +266,8 @@ void main() {
       expect(credentialStore.deletedTokens, 1);
       expect(authStore.removedUsers, 1);
       expect(clientFactory.removedClients, 1);
+      // Once for the account being left, then once for the rejected one.
+      expect(syncPlay.leaves, [true, false]);
     },
   );
 
@@ -387,9 +375,11 @@ void main() {
 
   // Music left playing in the background belongs to the user signing out, and
   // the sign-in screen has nothing to stop it.
-  test('signing out stops music left playing', () async {
+  test('signing out stops music and leaves the SyncPlay group', () async {
     final manager = _RecordingManager();
+    final syncPlay = _RecordingSyncPlay();
     GetIt.instance.registerSingleton<PlaybackManager>(manager);
+    GetIt.instance.registerSingleton<SyncPlayManager>(syncPlay);
     addTearDown(() async {
       manager.dispose();
       await GetIt.instance.reset();
@@ -423,68 +413,6 @@ void main() {
     await repo.destroyCurrentSession();
 
     expect(manager.stops, 1);
-  });
-
-  group('SyncPlay on a session change', () {
-    late List<String> events;
-
-    setUp(() {
-      events = [];
-      GetIt.instance.registerSingleton<SyncPlayManager>(
-        _RecordingSyncPlay(events),
-      );
-      GetIt.instance.registerSingleton<PlaybackManager>(
-        _RecordingManager(events),
-      );
-    });
-
-    tearDown(() => GetIt.instance.reset());
-
-    SessionRepository repo(_TestClientFactory clientFactory) =>
-        SessionRepository(
-          _TestAuthStore(
-            PrivateUser(
-              id: 'user-1',
-              name: 'kis',
-              serverId: 'server-1',
-              accessToken: 'token',
-              lastUsed: DateTime.utc(2026, 8, 21),
-            ),
-          ),
-          _TestAuthPrefs(),
-          _TestCredentialStore(),
-          clientFactory,
-          _TestSocketHandler(),
-          _TestServerRepository(
-            Server(
-              id: 'server-1',
-              name: 'Test',
-              address: 'https://server.test',
-              version: '10.11.0',
-              serverType: ServerType.jellyfin,
-              dateAdded: DateTime.utc(2026, 8, 21),
-            ),
-          ),
-          _TestUserRepository(),
-          _TestPluginSyncService(),
-        );
-
-    test('signing out leaves the group before stopping playback', () async {
-      await repo(_TestClientFactory()).destroyCurrentSession();
-
-      expect(events, ['leave without waiting', 'stop']);
-    });
-
-    test('a rejected token leaves the group without a request', () async {
-      final ok = await repo(_TestClientFactory()).switchCurrentSession(
-        serverId: 'server-1',
-        userId: 'user-1',
-        validateToken: true,
-      );
-
-      expect(ok, isFalse);
-      expect(events.last, 'stop');
-      expect(events[events.length - 2], 'leave without request');
-    });
+    expect(syncPlay.leaves, [true]);
   });
 }

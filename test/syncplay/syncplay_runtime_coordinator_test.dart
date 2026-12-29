@@ -25,37 +25,21 @@ class _RecordingSyncPlay extends Fake implements SyncPlayManager {
 }
 
 void main() {
-  late _FakeSocketHandler socket;
-  late _RecordingSyncPlay manager;
-  late SyncPlayRuntimeCoordinator coordinator;
+  test('each socket connect reads the group again', () async {
+    final socket = _FakeSocketHandler();
+    final manager = _RecordingSyncPlay();
+    final coordinator = SyncPlayRuntimeCoordinator(manager, socket)..start();
+    addTearDown(socket.eventsController.close);
+    addTearDown(socket.connectionsController.close);
 
-  setUp(() {
-    socket = _FakeSocketHandler();
-    manager = _RecordingSyncPlay();
-    coordinator = SyncPlayRuntimeCoordinator(manager, socket)..start();
-  });
-
-  tearDown(() {
-    coordinator.stop();
-    socket.eventsController.close();
-    socket.connectionsController.close();
-  });
-
-  Future<void> settle() => Future<void>.delayed(Duration.zero);
-
-  test('each socket connect re-reads the group', () async {
     socket.connectionsController.add(null);
     socket.connectionsController.add(null);
-    await settle();
-
+    await pumpEventQueue();
     expect(manager.realtimeConnected, 2);
-  });
 
-  test('a stopped coordinator ignores connects', () async {
     coordinator.stop();
     socket.connectionsController.add(null);
-    await settle();
-
-    expect(manager.realtimeConnected, 0);
+    await pumpEventQueue();
+    expect(manager.realtimeConnected, 2);
   });
 }

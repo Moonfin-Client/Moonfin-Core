@@ -294,7 +294,6 @@ class SessionRepository {
     required bool validateToken,
   }) async {
     if (serverId != _activeServerId || userId != _activeUserId) {
-      await _leaveSyncPlayForSessionChange();
       await _stopPlaybackForSessionChange();
     }
     _setState(SessionState.switching);
@@ -908,27 +907,25 @@ class SessionRepository {
   }
 
   /// [tokenKnownInvalid] is set when the server has already rejected the
-  /// token. The push unregister and the logout both authenticate with it, so
-  /// sending them would only add 401s to the burst that got us here.
+  /// token. The push unregister, the logout and the SyncPlay Leave all
+  /// authenticate with it, so sending them would only add 401s to the burst
+  /// that got us here.
   // Music left playing in the background belongs to the user being left, and
   // the sign-in screen has no mini player to stop it. Running before the token
-  // changes reports the stop for that user.
-  Future<void> _stopPlaybackForSessionChange() async {
+  // changes reports the stop for that user and takes them out of their
+  // SyncPlay group.
+  Future<void> _stopPlaybackForSessionChange({
+    bool tokenKnownInvalid = false,
+  }) async {
+    if (GetIt.instance.isRegistered<SyncPlayManager>()) {
+      GetIt.instance<SyncPlayManager>().leaveForSessionChange(
+        notifyServer: !tokenKnownInvalid,
+      );
+    }
     if (!GetIt.instance.isRegistered<PlaybackManager>()) return;
     try {
       await GetIt.instance<PlaybackManager>().stop(userInitiated: false);
     } catch (_) {}
-  }
-
-  Future<void> _leaveSyncPlayForSessionChange({
-    bool notifyServer = true,
-    bool waitForServer = true,
-  }) async {
-    if (!GetIt.instance.isRegistered<SyncPlayManager>()) return;
-    await GetIt.instance<SyncPlayManager>().leaveForSessionChange(
-      notifyServer: notifyServer,
-      waitForServer: waitForServer,
-    );
   }
 
   String? _removingServerId;
@@ -1062,11 +1059,7 @@ class SessionRepository {
 
   Future<void> _destroyCurrentSession({required bool tokenKnownInvalid}) async {
     _forgetUnrememberedPinOfActive();
-    await _leaveSyncPlayForSessionChange(
-      notifyServer: !tokenKnownInvalid,
-      waitForServer: false,
-    );
-    await _stopPlaybackForSessionChange();
+    await _stopPlaybackForSessionChange(tokenKnownInvalid: tokenKnownInvalid);
     _remoteVolumeGeneration++;
     _remoteNavigationGeneration++;
     _remoteSearch?.close();
