@@ -6935,7 +6935,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       while (_pendingMobileSystemVolume != null) {
         final next = _pendingMobileSystemVolume!;
         _pendingMobileSystemVolume = null;
-        await VolumeController.instance.setVolume(next);
+        await setSystemVolume(next);
       }
 
       if (syncFromSystem) {

@@ -64,6 +64,7 @@ import '../../playback/audio_handler.dart';
 import '../../playback/headless_session_bootstrap.dart';
 import '../../playback/last_playback_session_store.dart';
 import '../../playback/media_browse_service.dart';
+import '../../playback/system_volume.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../syncplay/syncplay_manager.dart';
@@ -1410,7 +1411,7 @@ class SessionRepository {
     if (backend == null) return;
     if (PlatformDetection.isMobile) {
       // Mobile playback keeps player gain at full and adjusts system volume.
-      await VolumeController.instance.setVolume(clamped / 100);
+      await setSystemVolume(clamped / 100);
       final actual = await VolumeController.instance.getVolume();
       manager.reportVolumeState(
         volume: actual * 100,

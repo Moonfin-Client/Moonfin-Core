@@ -1069,3 +1069,38 @@ final class AirPlayControllerTests: XCTestCase {
         XCTAssertGreaterThan(controller.avPlayer?.rate ?? 0, 0)
     }
 }
+
+/// iOS hides its own volume slider while the helper's view is in a window.
+@MainActor
+final class SystemVolumeTests: XCTestCase {
+    func testTheViewIsOnlyThereWhileTheVolumeChanges() async throws {
+        let volume = SystemVolume.shared
+        XCTAssertNil(volume.volumeView.window)
+
+        // Longer than the wait before removal, the way a slow swipe is.
+        for step in 0..<15 {
+            volume.set(Float(step) / 20)
+            XCTAssertNotNil(volume.volumeView.window)
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        try await Task.sleep(for: .milliseconds(1200))
+        XCTAssertNil(volume.volumeView.window)
+    }
+
+    func testAQuickFlickKeepsItsLastValue() async throws {
+        let volume = SystemVolume.shared
+        // The simulator's volume view has no slider of its own.
+        let slider = UISlider()
+        volume.volumeView.insertSubview(slider, at: 0)
+        defer { slider.removeFromSuperview() }
+
+        for value: Float in [0.2, 0.5, 0.75] { volume.set(value) }
+        XCTAssertEqual(slider.value, 0)
+        await withCheckedContinuation { done in volume.set(0.8) { done.resume() } }
+        XCTAssertEqual(slider.value, 0.8, accuracy: 0.001)
+        volume.set(0.3)
+        XCTAssertEqual(slider.value, 0.3, accuracy: 0.001)
+        try await Task.sleep(for: .milliseconds(1200))
+        XCTAssertNil(volume.volumeView.window)
+    }
+}
