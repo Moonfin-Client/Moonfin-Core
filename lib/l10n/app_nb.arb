@@ -21584,7 +21584,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Vis raden «Se på nytt» i Hjem-seksjoner",
+    "displayRewatchRowSubtitle": "Vis «Se på nytt»-rad i Hjem-seksjoner.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
