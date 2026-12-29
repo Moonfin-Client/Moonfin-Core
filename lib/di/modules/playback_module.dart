@@ -444,8 +444,10 @@ void registerPlaybackModule() {
   } else {
     videoWindow = HdrVideoWindow();
     _getIt.registerSingleton<HdrVideoWindow>(videoWindow);
-    backend = MediaKitPlayerBackend(prefs, videoWindow);
-    _getIt.registerSingleton<MediaKitPlayerBackend>(backend);
+    if (!PlatformDetection.isWeb) {
+      backend = MediaKitPlayerBackend(prefs, videoWindow);
+      _getIt.registerSingleton<MediaKitPlayerBackend>(backend);
+    }
     // The constructor subscribes to moonfin/media3_video_events, which only
     // Android implements, so building this anywhere else raises on its own.
     if (PlatformDetection.isAndroid) {
@@ -456,8 +458,20 @@ void registerPlaybackModule() {
 
   HtmlVideoBackend? htmlBackend;
   if (PlatformDetection.isWeb) {
-    htmlBackend = HtmlVideoBackend(prefs);
-    _getIt.registerSingleton<HtmlVideoBackend>(htmlBackend);
+    final html = htmlBackend = HtmlVideoBackend(prefs);
+    _getIt.registerSingleton<HtmlVideoBackend>(html);
+    // Both load hls.js, which the engine has no use for.
+    void loadBrowserPlayers() {
+      if (PrismaticBackend.pickedIn(prefs)) return;
+      prefs.removeListener(loadBrowserPlayers);
+      html.loadHlsJs();
+      _getIt.registerSingleton<MediaKitPlayerBackend>(
+        MediaKitPlayerBackend(prefs, videoWindow!),
+      );
+    }
+
+    prefs.addListener(loadBrowserPlayers);
+    loadBrowserPlayers();
   }
 
   final onApple = PlatformDetection.isApple || PlatformDetection.isAppleTV;
@@ -466,7 +480,7 @@ void registerPlaybackModule() {
       : (PlatformDetection.isIOS || PlatformDetection.isMacOS)
       ? iosBackend!
       : PlatformDetection.isWeb
-      ? (htmlBackend ?? backend!)
+      ? htmlBackend!
       : (Media3PlayerBackend.plays(prefs) ? media3Backend! : backend!);
   final initialBackend = otherPlayer();
   _getIt.registerSingleton<PlayerBackend>(initialBackend);

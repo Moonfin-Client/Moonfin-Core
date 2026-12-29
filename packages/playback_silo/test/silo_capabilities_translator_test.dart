@@ -561,6 +561,16 @@ void main() {
     _expectFitsContract(caps);
   });
 
+  test('the Prismatic Engine on the web reads the file, without headers', () {
+    const engine = SiloPlayerTraits.prismaticWeb;
+    expect(engine.sendsRequestHeaders, isFalse);
+    expect(engine.selectsAnyAudioTrack, isTrue);
+    expect(engine.rendersEmbeddedSubtitles, isTrue);
+    _expectFitsContract(
+      siloCapabilitiesFromDeviceProfile(_mpvProfile(), traits: engine),
+    );
+  });
+
   test('a cast receiver: the original or HLS only, no headers', () {
     const receiver = SiloPlayerTraits.castReceiver;
     expect(receiver.sendsRequestHeaders, isFalse);

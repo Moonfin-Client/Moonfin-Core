@@ -1182,7 +1182,7 @@ class _MediaBarState extends State<MediaBar>
       return;
     }
 
-    if (webOnly) {
+    if (webOnly && !usesTexturePreviewPlayer(widget.prefs)) {
       // No media_kit/mpv backend in the browser; a local trailer plays through
       // an HTML <video> element (YouTube trailers use the iframe path above).
       if (streamUrl != null) {
@@ -1528,12 +1528,13 @@ class _MediaBarState extends State<MediaBar>
   bool _supportsEmbeddedYouTubePreview() {
     // Prefer the iframe on every WebView platform, Android TV included. When no
     // WebView is available it reports unavailable and the resolved stream plays.
+    // A browser has no other way to play YouTube.
     return _embeddedYouTubeAvailable &&
-        !PrismaticBackend.pickedIn(widget.prefs) &&
         (PlatformDetection.isWeb ||
-            PlatformDetection.isAndroid ||
-            PlatformDetection.isIOS ||
-            PlatformDetection.isMacOS);
+            !PrismaticBackend.pickedIn(widget.prefs) &&
+                (PlatformDetection.isAndroid ||
+                    PlatformDetection.isIOS ||
+                    PlatformDetection.isMacOS));
   }
 
   void _handleEmbeddedYouTubeUnavailable() {
@@ -1653,13 +1654,14 @@ class _MediaBarState extends State<MediaBar>
   }
 
   Map<String, dynamic> _trailerDeviceProfile() {
-    if (PlatformDetection.isWeb) {
+    final onEngine = PrismaticBackend.pickedIn(widget.prefs);
+    if (PlatformDetection.isWeb && !onEngine) {
       return buildHtmlVideoBackendDeviceProfile(widget.prefs);
     }
     // Reuse the real profile from the active backend so the preview advertises
     // the codecs, resolution, and bitrate the device supports instead of a bare
     // profile that makes the server fall back to a tiny transcode.
-    final PlayerBackend backend = PrismaticBackend.pickedIn(widget.prefs)
+    final PlayerBackend backend = onEngine
         ? GetIt.instance<PrismaticBackend>()
         : GetIt.instance<PlayerBackend>();
     return backend.getDeviceProfile();

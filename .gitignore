@@ -42,6 +42,8 @@ linux/flutter/generated_plugin_registrant.cc
 linux/flutter/generated_plugin_registrant.h
 linux/flutter/generated_plugins.cmake
 linux/flutter/ephemeral/
+# web - the Prismatic Engine's files, which its tools/web.sh builds
+/web/prismatic/
 # macos - needs some things tracked but not these
 macos/Flutter/GeneratedPluginRegistrant.swift
 macos/Flutter/ephemeral

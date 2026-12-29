@@ -2071,7 +2071,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.preferAudioDescriptionDescription,
       keywords: ['accessibility'],
     ),
-    if (!PlatformDetection.isWeb) ...[
+    if (!PlatformDetection.isWeb || prismatic) ...[
       if (PlatformDetection.systemDecidesPassthrough)
         audio.leaf(
           'passthrough_system_note',
@@ -2079,7 +2079,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           subtitle: l10n.settingsAudioPassthroughSystemNote,
           keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
         )
-      else
+      else if (!PlatformDetection.isWeb)
         audio.leaf(
           'pref_audio_passthrough_mode',
           l10n.settingsAudioPassthroughMode,
@@ -2139,7 +2139,8 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.transcodeAudioCodecs,
         keywords: ['transcode', 'convert', 'aac', 'opus', 'pcm', 'direct play'],
       ),
-      if (!PlatformDetection.systemDecidesPassthrough) ...[
+      if (!PlatformDetection.systemDecidesPassthrough &&
+          !PlatformDetection.isWeb) ...[
         audio.leaf(
           'pref_passthrough_ac3',
           l10n.ac3Passthrough,

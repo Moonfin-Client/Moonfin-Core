@@ -388,6 +388,7 @@ void main() {
     PrismaticController controller, {
     PrismaticController? airPlayController,
     UserPreferences? prefs,
+    bool inBrowser = false,
     bool? inSurfaceView,
     bool? cropsBars,
     HdrVideoWindow? runnerWindow,
@@ -396,6 +397,7 @@ void main() {
       prefs ?? await testPrefs(),
       controller: controller,
       airPlayController: airPlayController,
+      inBrowser: inBrowser,
       inSurfaceView: inSurfaceView,
       cropsBars: cropsBars,
       runnerWindow: runnerWindow,
@@ -406,6 +408,7 @@ void main() {
   /// taken as loaded, and that view.
   Future<(PrismaticBackend, PrismaticSurfaceView)> surfaceBackend({
     UserPreferences? prefs,
+    bool inBrowser = false,
   }) async {
     const engineLoad = MethodChannel('dev.prismaticengine/window');
     final messenger =
@@ -417,12 +420,29 @@ void main() {
     final backend = await makeBackend(
       controller,
       prefs: prefs,
+      inBrowser: inBrowser,
       inSurfaceView: true,
     );
     addTearDown(backend.dispose);
     final view = backend.buildView(fit: BoxFit.contain) as UnscaledPlatformView;
     return (backend, view.child as PrismaticSurfaceView);
   }
+
+  test('in a browser the picture goes in an element of the page', () async {
+    final (backend, view) = await surfaceBackend(inBrowser: true);
+    final starting = backend.play({'url': 'https://host/x.mkv'});
+    // A page has no second surface for a decoder.
+    view.onReady(() async => (window: 5, decoder: 0));
+    await starting;
+    expect(api.windows.map((w) => w.window), [5]);
+    expect(api.lastTexture, isNull);
+    expect(backend.supportsLetterboxCrop, isTrue);
+    // No browser is there to ask, so the profile only has what every one shows.
+    expect(
+      backend.getDeviceProfile()['DirectPlayProfiles'],
+      contains(containsPair('VideoCodec', 'h264')),
+    );
+  });
 
   test('says whether there is an engine to play with', () async {
     expect((await makeBackend(controller)).loads, isTrue);

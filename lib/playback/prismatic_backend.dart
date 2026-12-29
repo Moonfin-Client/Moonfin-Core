@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
@@ -17,6 +18,7 @@ import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/auto_hdr_switcher.dart';
 import '../util/platform_detection.dart';
+import 'browser_picture_in_picture.dart';
 import 'buffer_ahead.dart';
 import 'display_rate_matcher.dart';
 import 'hdr_composition.dart';
@@ -44,18 +46,20 @@ class PrismaticBackend
         SecondarySubtitleAppearanceBackend,
         SubtitleLoadingBackend,
         Media3LetterboxHost,
-        PlaybackNetworkStatsSource {
+        PlaybackNetworkStatsSource,
+        BrowserPictureInPicture {
   PrismaticBackend(
     this._prefs, {
     PrismaticController? controller,
     PrismaticController? airPlayController,
+    this._inBrowser = kIsWeb,
     bool? inSurfaceView,
     bool? cropsBars,
     this._runnerWindow,
   }) : _injectedController = controller,
        _airPlay = airPlayController,
-       _inSurfaceView = inSurfaceView ?? Platform.isAndroid,
-       _cropsBars = cropsBars ?? Platform.isWindows {
+       _inSurfaceView = inSurfaceView ?? (_inBrowser || Platform.isAndroid),
+       _cropsBars = cropsBars ?? (_inBrowser || Platform.isWindows) {
     _prefs.addListener(_onPreferencesChanged);
   }
 
@@ -71,12 +75,15 @@ class PrismaticBackend
 
   final PrismaticController? _injectedController;
 
-  /// True on Android, where the picture is in surfaces of the engine's own
-  /// that the view from [buildView] holds under the app.
+  /// On the web, where the engine plays in an element of the page.
+  final bool _inBrowser;
+
+  /// True on Android and the web, where the picture is in surfaces of the
+  /// engine's own that the view from [buildView] holds under the app.
   final bool _inSurfaceView;
 
-  /// Windows only for now, where the engine's window crops the picture as it
-  /// draws it.
+  /// Only on Windows and the web for now, where the engine crops the picture
+  /// as it's shown.
   final bool _cropsBars;
 
   /// The engine that has the open item, [_local] or [_airPlay].
@@ -291,7 +298,7 @@ class PrismaticBackend
       // A view replaced while it answered isn't shown on.
       if (windows != null &&
           windows.window != 0 &&
-          windows.decoder != 0 &&
+          (windows.decoder != 0 || _inBrowser) &&
           identical(asked, _surface)) {
         return windows;
       }
@@ -391,7 +398,7 @@ class PrismaticBackend
 
   /// The picture. A texture has no size of its own, and one laid out without
   /// limits throws on every mouse move, which leaves the app deaf to clicks.
-  /// On Android a video only shows once the player shows this.
+  /// On Android and the web a video only shows once the player shows this.
   Widget buildView({required BoxFit fit}) => _inSurfaceView
       ? UnscaledPlatformView(
           child: PrismaticSurfaceView(fit: fit, onReady: _onSurface),
@@ -555,7 +562,7 @@ class PrismaticBackend
         : 1;
     final inView = _inSurfaceView && !soundOnly;
     Future<void>? matched;
-    if (inView) {
+    if (inView && !_inBrowser) {
       _engineLog ??= PrismaticSurfaceView.logs.listen(_log);
       // A display that switches can take the surfaces and the sound output
       // away, so nothing opens on them before it's done, and the last video
@@ -571,9 +578,9 @@ class PrismaticBackend
       await matched;
       if (turn != _turn) return;
     }
-    // On Android the engine reads the start of the file while the player's
-    // view comes up. An open that fails first leaves nothing waiting for the
-    // view, so its timeout isn't reported as uncaught.
+    // The engine reads the start of the file while the player's view comes up.
+    // An open that fails first leaves nothing waiting for the view, so its
+    // timeout isn't reported as uncaught.
     final windowsCame = inView ? (_windows()..ignore()) : null;
     final drawsHere = !soundOnly && !onAirPlay;
     final window = windowsCame == null && drawsHere
@@ -720,7 +727,9 @@ class PrismaticBackend
     final uri = Uri.tryParse(url) ?? Uri();
     final certificate = clientCertificateFor(uri.host);
     final accepted = acceptedCertificateFor(uri);
-    final (plain, sent) = _loginAsHeader(url, headers);
+    // Addresses in a browser carry their token already, and with a header it
+    // asks another server for leave before every request.
+    final (plain, sent) = _loginAsHeader(url, kIsWeb ? const {} : headers);
     return HttpMediaSource(
       plain,
       headers: sent,
@@ -921,6 +930,7 @@ class PrismaticBackend
       if (engine == null || !engine.isOpen) return;
       _position.add(engine.position);
       _buffer.add(engine.buffered);
+      inPictureInPicture.value = engine.inPictureInPicture;
       // A recording that's still being written gets longer as it plays.
       final duration = engine.duration;
       if (duration != _lastDuration) _duration.add(_lastDuration = duration);
@@ -1034,6 +1044,23 @@ class PrismaticBackend
     return engine != null && engine.isOpen && !engine.isPaused;
   }
 
+  @override
+  bool get supportsPictureInPicture =>
+      _inBrowser && (_controller?.canPictureInPicture ?? false);
+
+  @override
+  final ValueNotifier<bool> inPictureInPicture = ValueNotifier(false);
+
+  @override
+  Future<void> enterPictureInPicture() async =>
+      _controller?.setPictureInPicture(true);
+
+  @override
+  Future<void> exitPictureInPicture() async {
+    _controller?.setPictureInPicture(false);
+    if (!isDisposed) inPictureInPicture.value = false;
+  }
+
   /// Whether the open video's first picture is up.
   bool get hasPicture => _firstPresented;
 
@@ -1078,6 +1105,7 @@ class PrismaticBackend
     bool useProgressiveTranscode = false,
   }) {
     if (airPlayTakesVideo) return airPlayDeviceProfile();
+    if (_inBrowser) return prismaticBrowserDeviceProfile(_prefs);
     final mapsDolbyVision = _mapsDolbyVision;
     return PlatformDetection.isWindows || PlatformDetection.isLinux
         ? prismaticDesktopDeviceProfile(
@@ -1261,7 +1289,7 @@ class PrismaticBackend
     if (engine == null || !engine.isOpen) return;
     // Android's own decoder draws on a surface to itself. The subtitles are on
     // another one, and a zoom doesn't cut anything off that.
-    final apart = _inSurfaceView && engine.hardwareDecoding;
+    final apart = _inSurfaceView && !_inBrowser && engine.hardwareDecoding;
     engine.setSubtitleClearance(
       pictureSubtitleClearance(
         _clearance.share,
@@ -1419,15 +1447,23 @@ class PrismaticBackend
       shadowColor: shadowColor ?? 0,
       shadowOffset: shadowOffset ?? 0,
       shadowBlur: shadowBlur ?? 0,
-      // A font that isn't on this device leaves the engine's own.
-      font: files == null ? '' : family,
-      fontsDir: files == null ? '' : File(files.regular).parent.path,
+      // A font that isn't on this device leaves the engine's own. In a browser
+      // the engine fetches what it needs from the web app's own folder.
+      font: files == null && !_inBrowser ? '' : family,
+      fontsDir: _inBrowser
+          ? webFontsDir
+          : files == null
+          ? ''
+          : File(files.regular).parent.path,
       scaleScripts: _prefs.get(UserPreferences.assDirectPlay),
     );
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     _writeSubtitleStyles(engine);
   }
+
+  /// Where the web app has the fonts for subtitles.
+  static const webFontsDir = 'vendor/fonts';
 
   /// The app's subtitle settings as the engine draws them. The engine
   /// measures on a picture 720 lines tall.
@@ -1676,6 +1712,7 @@ class PrismaticBackend
     _leaveUnderlay();
     underlay.dispose();
     underShownBy.dispose();
+    inPictureInPicture.dispose();
     texture.dispose();
     crop.dispose();
     displayRate.release();

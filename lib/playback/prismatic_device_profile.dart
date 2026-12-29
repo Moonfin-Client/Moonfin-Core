@@ -1,9 +1,12 @@
+import 'package:playback_core/playback_core.dart' show deinterlaceCodecProfiles;
+
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'device_profile_builder.dart';
 import 'device_profile_settings.dart';
 import 'known_defects.dart';
 import 'server_transcode_capabilities.dart';
+import 'web_playback_capabilities.dart';
 
 const _containers =
     '${DeviceProfileBuilder.defaultDirectPlayVideoContainers},'
@@ -89,6 +92,63 @@ Map<String, dynamic> prismaticDesktopDeviceProfile(
       extraVideoCodecs: _olderVideoCodecs,
       extraAudioCodecs: _olderAudioCodecs,
     );
+
+/// What the server is told the Prismatic Engine plays in a browser. It reads
+/// the files and decodes the sound as it does elsewhere, but the picture is up
+/// to the [browser], so the server converts what that one doesn't show.
+Map<String, dynamic> prismaticBrowserDeviceProfile(
+  UserPreferences prefs, {
+  WebPlaybackCapabilities? browser,
+}) {
+  final shows = browser ?? detectWebPlaybackCapabilities();
+  final profile = DeviceProfileBuilder.build(
+    settings: DeviceProfileSettings.of(prefs),
+    forBrowserPlayer: false,
+    universalAudioDecode: true,
+    supportsTtmlSubtitles: false,
+    supportsAvc: shows.supportsAvc,
+    supportsAvcHigh10: shows.supportsAvcHigh10,
+    avcMainLevel: shows.avcMainLevel,
+    avcHigh10Level: shows.avcHigh10Level,
+    capsAvcRefFrames: false,
+    supportsHevc: shows.supportsHevc,
+    supportsHevcMain10: shows.supportsHevcMain10,
+    hevcMainProfilesOnly: true,
+    hevcMainLevel: shows.hevcMainLevel,
+    transcodeHevcAllowed: serverAllowsHevcTranscode(),
+    hlsCopyPlaysAsPlainHevc: true,
+    // Firefox before 164 on a Mac can't start most HEVC films in the middle, so
+    // what the server sends instead has to be something else.
+    hevcDirectPlayOnly:
+        shows.isFirefox && shows.isMacOS && shows.browserMajorVersion < 164,
+    // Apart from profile 5, Dolby Vision is shown as the video under it.
+    supportsHevcDolbyVision: shows.supportsHevcHdr10,
+    supportsHevcHdr10: shows.supportsHevcHdr10,
+    supportsHevcHdr10Plus: shows.supportsHevcHdr10Plus,
+    supportsDvProfile5: shows.supportsDvProfile5,
+    supportsAv1: shows.supportsAv1,
+    supportsAv1Main10: shows.supportsAv1Main10,
+    supportsAv1DolbyVision: shows.supportsAv1DolbyVision,
+    supportsAv1Hdr10: shows.supportsAv1Hdr10,
+    supportsAv1Hdr10Plus: shows.supportsAv1Hdr10Plus,
+    rendersAv1DoviViaHdr10BaseLayer: true,
+    directPlayVideoContainers: _containers,
+    directPlayVideoCodecs: [
+      'h264',
+      if (shows.supportsHevc) 'hevc',
+      if (shows.supportsAv1) 'av1',
+      if (shows.supportsVp9) 'vp9',
+      // Safari's seeks in VP8 can hang once a page hands it the video.
+      if (shows.supportsVp8 && !shows.isSafari) 'vp8',
+    ],
+    extraAudioCodecs: _olderAudioCodecs,
+  );
+  // Browsers show interlaced video as it is, with its lines apart.
+  (profile['CodecProfiles'] as List<Map<String, dynamic>>).addAll(
+    deinterlaceCodecProfiles(),
+  );
+  return profile;
+}
 
 /// What the server is told the Prismatic Engine plays on Apple and Android
 /// devices, whose own decoders set the limits for newer codecs. HDR doesn't

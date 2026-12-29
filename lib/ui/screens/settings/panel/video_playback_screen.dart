@@ -53,9 +53,13 @@ class _VideoPlaybackScreen extends StatelessWidget {
                   labelOf: (v) => switch (v) {
                     PlaybackEnginePreference.media3 =>
                       l10n.settingsPlaybackEngineMedia3Recommended,
-                    // On Apple systems this value plays through AetherEngine.
+                    // On Apple systems this value plays through AetherEngine,
+                    // on the web through the browser's own player.
                     PlaybackEnginePreference.mpv =>
-                      PlatformDetection.isApple || PlatformDetection.isAppleTV
+                      PlatformDetection.isWeb
+                          ? 'Browser'
+                          : PlatformDetection.isApple ||
+                                PlatformDetection.isAppleTV
                           ? 'AetherEngine'
                           : l10n.settingsPlaybackEngineMpvLegacy,
                     PlaybackEnginePreference.prismatic =>

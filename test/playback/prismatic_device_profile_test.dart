@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/playback/prismatic_device_profile.dart';
+import 'package:moonfin/playback/web_playback_capabilities.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -26,6 +27,58 @@ List<(String, String)> _conditions(Map<String, dynamic> profile, String codec) =
           for (final condition in _entries(entry, 'Conditions'))
             (condition['Property'] as String, condition['Value'] as String),
     ];
+
+/// Chrome on a Mac that decodes HEVC, Safari, or Firefox when it has a version.
+class _Browser extends Fake implements WebPlaybackCapabilities {
+  _Browser({
+    this.isSafari = false,
+    this.supportsHevc = true,
+    this.browserMajorVersion = 0,
+  });
+
+  @override
+  final bool isSafari;
+  @override
+  final bool supportsHevc;
+  @override
+  final int browserMajorVersion;
+  @override
+  bool get isFirefox => browserMajorVersion > 0;
+  @override
+  bool get isMacOS => true;
+  @override
+  bool get supportsHevcMain10 => supportsHevc;
+  @override
+  bool get supportsHevcHdr10 => supportsHevc;
+  @override
+  bool get supportsHevcHdr10Plus => supportsHevc;
+  @override
+  int get hevcMainLevel => supportsHevc ? 153 : 0;
+  @override
+  bool get supportsDvProfile5 => isSafari;
+  @override
+  bool get supportsAvc => true;
+  @override
+  bool get supportsAvcHigh10 => false;
+  @override
+  int get avcMainLevel => 52;
+  @override
+  int get avcHigh10Level => 0;
+  @override
+  bool get supportsVp8 => true;
+  @override
+  bool get supportsVp9 => true;
+  @override
+  bool get supportsAv1 => true;
+  @override
+  bool get supportsAv1Main10 => true;
+  @override
+  bool get supportsAv1Hdr10 => true;
+  @override
+  bool get supportsAv1Hdr10Plus => true;
+  @override
+  bool get supportsAv1DolbyVision => false;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -99,6 +152,58 @@ void main() {
     final recent = ranges(on(33, hdr10: true)).split('|');
     expect(recent, isNot(contains('HDR10')));
     expect(recent, isNot(contains('DOVI')));
+  });
+
+  test('in a browser every file and sound plays, but only its pictures', () {
+    final chrome = prismaticBrowserDeviceProfile(prefs, browser: _Browser());
+    expect(
+      _video(chrome, 'Container'),
+      containsAll(['mkv', 'mp4', 'avi', 'ts', 'webm']),
+    );
+    expect(
+      _video(chrome, 'AudioCodec'),
+      containsAll(['ac3', 'eac3', 'dts', 'truehd', 'flac', 'wmav2']),
+    );
+    expect(_video(chrome, 'VideoCodec'), ['h264', 'hevc', 'av1', 'vp9', 'vp8']);
+    for (final codec in ['h264', 'hevc', 'av1']) {
+      expect(
+        _conditions(chrome, codec),
+        contains(('IsInterlaced', 'true')),
+        reason: codec,
+      );
+    }
+    expect(
+      _video(
+        prismaticBrowserDeviceProfile(
+          prefs,
+          browser: _Browser(isSafari: true, supportsHevc: false),
+        ),
+        'VideoCodec',
+      ),
+      ['h264', 'av1', 'vp9'],
+    );
+  });
+
+  test('Firefox on a Mac gets no HEVC from the server until it can start it', () {
+    List<String> converted(int version) => [
+      for (final profile in prismaticBrowserDeviceProfile(
+        prefs,
+        browser: _Browser(browserMajorVersion: version),
+      )['TranscodingProfiles'] as List)
+        if (profile['Type'] == 'Video') profile['VideoCodec'] as String,
+    ];
+    expect(converted(162).toSet(), {'h264'});
+    expect(converted(164), everyElement(contains('hevc')));
+  });
+
+  test('a browser shows the video under Dolby Vision, where there is one', () {
+    List<String> refused(_Browser browser) => _conditions(
+      prismaticBrowserDeviceProfile(prefs, browser: browser),
+      'hevc',
+    ).lastWhere((c) => c.$1 == 'VideoRangeType').$2.split('|');
+    expect(refused(_Browser()), contains('DOVI'));
+    expect(refused(_Browser()), isNot(contains('DOVIWithHDR10')));
+    expect(refused(_Browser(isSafari: true)), isNot(contains('DOVI')));
   });
 
   test('no level, size, reference frame or range is held back', () {

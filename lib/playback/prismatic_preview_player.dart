@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 
@@ -26,11 +27,13 @@ TexturePreviewPlayer createTexturePreviewPlayer(
     ? PrismaticPreviewPlayer(prefs, maxHeight: maxHeight)
     : AppleTvPreviewPlayer();
 
-/// Plays previews on the Prismatic Engine, each in a texture of its own.
+/// Plays previews on the Prismatic Engine, each in a texture of its own, or in
+/// an element of the page in a browser.
 class PrismaticPreviewPlayer extends TexturePreviewPlayer {
   PrismaticPreviewPlayer(
     this._prefs, {
     this.maxHeight = 1080,
+    this._inBrowser = kIsWeb,
     PrismaticController? engine,
   }) : _engine = PrismaticBackend.loadEngine(engine) {
     // Phones and TVs leave the engine playing behind other apps.
@@ -56,8 +59,11 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
   /// its own, so they are kept and used again.
   static final _spareTextures = <PrismaticTextureHandle>[];
 
+  static int _browserVideos = 0;
+
   final UserPreferences _prefs;
   final int maxHeight;
+  final bool _inBrowser;
   final PrismaticController _engine;
   PrismaticTextureHandle? _texture;
 
@@ -86,6 +92,22 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     if (_windowTexture == null) return _pictureSize;
     final Size(:width, :height) = _pictureSize;
     return Size(math.max(width, height * 16 / 9), math.max(height, width * 9 / 16));
+  }
+
+  /// A browser has no textures, so there [textureId] only says which video this
+  /// is, and each gets a view of its own.
+  @override
+  Widget buildView({required BoxFit fit}) {
+    final id = textureId;
+    if (!_inBrowser || id == null) return super.buildView(fit: fit);
+    return PrismaticSurfaceView(
+      key: ValueKey(id),
+      fit: fit,
+      onReady: (windows) async {
+        final (:window, decoder: _) = await windows();
+        if (textureId == id && _engine.isOpen) _engine.showOnWindow(window);
+      },
+    );
   }
 
   Duration get position => _engine.position;
@@ -157,7 +179,9 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     if (opening.isCompleted) return;
     final int id;
     int? window;
-    if (PlatformDetection.isAndroid) {
+    if (_inBrowser) {
+      id = ++_browserVideos;
+    } else if (PlatformDetection.isAndroid) {
       var texture = _windowTexture;
       if (texture == null) {
         texture = await PrismaticWindowTexture.create(
@@ -272,6 +296,11 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     if (!_engine.isOpen) return;
     _playing = true;
     _engine.play();
+    // Browsers only let a page start sound after a click, but silence is fine.
+    if (_inBrowser && _engine.isPaused) {
+      _engine.setVolume(0);
+      _engine.play();
+    }
   }
 
   @override

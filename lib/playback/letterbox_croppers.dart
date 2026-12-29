@@ -1,7 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
+import 'prismatic_backend.dart';
 
 /// Hands the user's crop settings to [cropper].
 Future<void> configureLetterboxCropper(
@@ -25,13 +27,15 @@ Future<void> startLetterboxCropper(
 
 /// True where a cropper actually runs: Linux/Windows libmpv, Android Media3
 /// (and libmpv if that engine is selected), and the Prismatic Engine on
-/// Windows.
+/// Windows and the web.
 ///
-/// Hidden on iOS, macOS, web, and tvOS.
+/// Hidden on iOS, macOS, tvOS, and the web's own player.
 bool letterboxCropAvailable() =>
     PlatformDetection.isLinux ||
     PlatformDetection.isWindows ||
-    PlatformDetection.isAndroid;
+    PlatformDetection.isAndroid ||
+    PlatformDetection.isWeb &&
+        PrismaticBackend.pickedIn(GetIt.instance<UserPreferences>());
 
 /// Settings / search-index gate. Same as [letterboxCropAvailable].
 bool letterboxCropSettingVisible() => letterboxCropAvailable();

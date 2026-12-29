@@ -178,6 +178,16 @@ class SiloPlayerTraits {
   /// device profile comes from the browser's `isTypeSupported` answers.
   static const web = SiloPlayerTraits(sendsRequestHeaders: false);
 
+  /// The Prismatic Engine in a browser: it reads the file itself, so it claims
+  /// what [aether] does, and the browser maps HDR to the screen. A header would
+  /// have the browser ask another server for leave before every request.
+  static const prismaticWeb = SiloPlayerTraits(
+    managesDynamicRange: true,
+    selectsAnyAudioTrack: true,
+    rendersEmbeddedSubtitles: true,
+    sendsRequestHeaders: false,
+  );
+
   /// A cast receiver (Chromecast, AirPlay): it loads
   /// the URL itself, so it sends none of the phone's headers, and its own
   /// player seeks by byte ranges, which a chunked remux has none of, so it

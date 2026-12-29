@@ -27,6 +27,18 @@ class _Engine extends PrismaticMockEngine {
   /// What a seek ends in.
   var seeks = EngineEventKind.seekSettled;
 
+  /// Whether it only plays silently, as a browser does before a click.
+  var wantsClick = false;
+  var _volume = 1.0;
+
+  @override
+  void setVolume(int media, double volume) => _volume = volume;
+
+  @override
+  void play(int media) {
+    if (!wantsClick || _volume == 0) super.play(media);
+  }
+
   void showPicture() =>
       queueEvent(lastOpenedMedia, EngineEventKind.barsChecked);
 
@@ -102,6 +114,37 @@ void main() {
     expect(player.pictureSize, const Size(1280, 534));
     expect(engine.isPaused, isTrue);
     await player.resume();
+    expect(engine.isPaused, isFalse);
+  });
+
+  test('in a browser each video gets a view of its own', () async {
+    final before = made;
+    final web = PrismaticPreviewPlayer(
+      await testPrefs(),
+      inBrowser: true,
+      engine: engine,
+    );
+    addTearDown(web.dispose);
+    await show(web, api);
+    final first = web.buildView(fit: BoxFit.cover);
+    await show(web, api);
+    final second = web.buildView(fit: BoxFit.cover);
+    expect(first, isA<PrismaticSurfaceView>());
+    expect(second.key, isNot(first.key));
+    expect(made, before);
+  });
+
+  test('a browser that wants a click for sound plays without it', () async {
+    final web = PrismaticPreviewPlayer(
+      await testPrefs(),
+      inBrowser: true,
+      engine: engine,
+    );
+    addTearDown(web.dispose);
+    await show(web, api);
+    await web.setVolume(60);
+    api.wantsClick = true;
+    await web.resume();
     expect(engine.isPaused, isFalse);
   });
 

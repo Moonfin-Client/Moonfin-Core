@@ -153,7 +153,6 @@
     }
   </style>
 
-  <script defer src="vendor/hls/hls.min.js"></script>
   <script>
     (function () {
       function isHlsPlaylistUrl(url) {
@@ -183,6 +182,17 @@
       }
 
       window.MoonfinHlsBridge = {
+        // Adds hls.js to the page, which only the browser's own player needs.
+        load: function () {
+          if (this.loading) {
+            return;
+          }
+          this.loading = true;
+          var script = document.createElement('script');
+          script.async = false;
+          script.src = 'vendor/hls/hls.min.js';
+          document.head.appendChild(script);
+        },
         // hls.js is preferred whenever MediaSource is available. canPlayType
         // isn't consulted because Chromium reports native HLS support it
         // can't actually deliver (black screen on MPEG-TS segments). Browsers
@@ -245,6 +255,14 @@
           }
         },
       };
+
+      // The app asks for it later when it turns out to need it after all.
+      if (
+        localStorage.getItem('flutter.playback_engine_preference') !==
+        '"prismatic"'
+      ) {
+        window.MoonfinHlsBridge.load();
+      }
 
       window.addEventListener('flutter-first-frame', function () {
         var loader = document.getElementById('moonfin-loader');

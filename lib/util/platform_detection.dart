@@ -71,9 +71,19 @@ class PlatformDetection {
   /// app's passthrough settings don't apply there.
   static bool get systemDecidesPassthrough => isApple || isAppleTV;
 
+  /// A web build that has the Prismatic Engine's files in its `prismatic`
+  /// folder and offers it.
+  static const bool _webHasPrismatic = bool.fromEnvironment(
+    'MOONFIN_PRISMATIC_WEB',
+  );
+
   /// The platforms the app ships the Prismatic Engine on.
   static bool get offersPrismaticEngine =>
-      isLinux || isWindows || isApple || isAppleTV;
+      isLinux ||
+      isWindows ||
+      isApple ||
+      isAppleTV ||
+      (isWeb && _webHasPrismatic);
 
   static bool get isTV {
     if (isAppleTV || isForcedTv) {

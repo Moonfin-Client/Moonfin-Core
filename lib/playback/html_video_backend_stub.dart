@@ -4,10 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../preference/user_preferences.dart';
+import 'browser_picture_in_picture.dart';
 import 'html_video_backend_profile.dart';
 import 'letterbox_croppers.dart';
 
-class HtmlVideoBackend extends PlayerBackend {
+class HtmlVideoBackend extends PlayerBackend
+    implements BrowserPictureInPicture {
   HtmlVideoBackend(this._prefs);
 
   final UserPreferences _prefs;
@@ -162,12 +164,18 @@ class HtmlVideoBackend extends PlayerBackend {
     return const SizedBox.shrink();
   }
 
+  void loadHlsJs() {}
+
+  @override
   bool get supportsPictureInPicture => false;
 
+  @override
   final ValueNotifier<bool> inPictureInPicture = ValueNotifier<bool>(false);
 
+  @override
   Future<void> enterPictureInPicture() async {}
 
+  @override
   Future<void> exitPictureInPicture() async {}
 
   @override

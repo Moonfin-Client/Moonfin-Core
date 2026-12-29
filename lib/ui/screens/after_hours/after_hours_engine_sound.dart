@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
@@ -9,8 +9,10 @@ import 'package:prismatic_engine/prismatic_engine.dart';
 import '../../../playback/prismatic_backend.dart';
 
 /// Copies [asset] to a file, since the engine can't read one that Android keeps
-/// inside the app's package. Null when that fails.
+/// inside the app's package. Null when that fails. The web serves each asset as
+/// a file already.
 Future<MediaSource?> arcadeSource(String asset) async {
+  if (kIsWeb) return HttpMediaSource('assets/$asset');
   try {
     final data = await rootBundle.load(asset);
     final cache = await getApplicationCacheDirectory();

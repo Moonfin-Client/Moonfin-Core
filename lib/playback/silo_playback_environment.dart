@@ -83,7 +83,12 @@ Map<String, dynamic>? siloDisplayHdr({
 /// TV loads the video.
 SiloPlayerTraits _traits() {
   // Web goes first, since a browser on a phone also reports its platform.
-  if (PlatformDetection.isWeb) return SiloPlayerTraits.web;
+  if (PlatformDetection.isWeb) {
+    final prefs = _prefs();
+    return prefs != null && PrismaticBackend.pickedIn(prefs)
+        ? SiloPlayerTraits.prismaticWeb
+        : SiloPlayerTraits.web;
+  }
   if (PlatformDetection.isAppleTV ||
       PlatformDetection.isMacOS ||
       PlatformDetection.isIOS) {

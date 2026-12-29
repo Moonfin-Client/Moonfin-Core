@@ -309,7 +309,8 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
             ],
           ),
 
-          if (!PlatformDetection.isWeb) ...[
+          if (!PlatformDetection.isWeb ||
+              PrismaticBackend.pickedIn(_prefs)) ...[
             _SectionHeader(l10n.settingsAudioOutputSection),
             adaptiveListSection(
               children: [
@@ -319,7 +320,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     title: Text(l10n.passthrough),
                     subtitle: Text(l10n.settingsAudioPassthroughSystemNote),
                   )
-                else
+                else if (!PlatformDetection.isWeb)
                   EnumPreferenceTile<AudioPassthroughMode>(
                     preference: UserPreferences.audioPassthroughMode,
                     values: _availableModes,

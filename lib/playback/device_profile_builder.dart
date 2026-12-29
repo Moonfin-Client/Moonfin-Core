@@ -155,6 +155,18 @@ class DeviceProfileBuilder {
   static const String defaultDirectPlayVideoContainers =
       'asf,dash,hls,m4v,mkv,mov,mp4,mpegts,ogm,ogv,ts,vob,webm,wmv,xvid';
 
+  static const _directPlayVideoCodecs = [
+    'av1',
+    'h264',
+    'hevc',
+    'mpeg',
+    'mpeg2video',
+    'mpeg4',
+    'vc1',
+    'vp8',
+    'vp9',
+  ];
+
   static Map<String, dynamic> build({
     DeviceProfileSettings settings = const DeviceProfileSettings(),
     // The player decodes every advertised audio codec in software (FFmpeg),
@@ -250,6 +262,9 @@ class DeviceProfileBuilder {
     // matches what the mpv backends demux. Players with a narrower demuxer
     // pass their own list so unreadable containers route to a server remux.
     String directPlayVideoContainers = defaultDirectPlayVideoContainers,
+    // The shared video codecs a player direct plays. One that the codec
+    // profiles below have no condition for can only be left out here.
+    List<String> directPlayVideoCodecs = _directPlayVideoCodecs,
     // Codecs a player direct plays beyond the shared lists.
     List<String> extraVideoCodecs = const [],
     List<String> extraAudioCodecs = const [],
@@ -259,6 +274,9 @@ class DeviceProfileBuilder {
     // otherwise direct-playable stream to a transcode the external handoff
     // then rejects.
     bool applyKnownDeviceDefects = true,
+    // On the web the profile describes the browser's own player, whatever the
+    // caller says. False is for a player there that reads the files itself.
+    bool forBrowserPlayer = true,
   }) {
     final DeviceProfileSettings(
       :maxBitrateMbps,
@@ -275,7 +293,7 @@ class DeviceProfileBuilder {
       :pgsDirectPlay,
       :assDirectPlay,
     ) = settings;
-    final webCapabilities = PlatformDetection.isWeb
+    final webCapabilities = PlatformDetection.isWeb && forBrowserPlayer
         ? detectWebPlaybackCapabilities()
         : null;
 
@@ -462,7 +480,7 @@ class DeviceProfileBuilder {
                 'Type': 'Video',
                 'Container': directPlayVideoContainers,
                 'VideoCodec': [
-                  'av1,h264,hevc,mpeg,mpeg2video,mpeg4,vc1,vp8,vp9',
+                  ...directPlayVideoCodecs,
                   ...extraVideoCodecs,
                 ].join(','),
                 'AudioCodec': videoAudioCodecs.join(','),
@@ -958,25 +976,23 @@ class DeviceProfileBuilder {
     required AudioCapabilityProfile? requestedProfile,
     required WebPlaybackCapabilities? webCapabilities,
   }) {
-    if (!PlatformDetection.isWeb) {
+    if (webCapabilities == null) {
       return requestedProfile ?? const AudioCapabilityProfile.optimistic();
     }
 
-    final capabilities =
-        webCapabilities ?? WebPlaybackCapabilities.conservative;
     return AudioCapabilityProfile(
-      canDecodeAc3: capabilities.canDecodeAc3,
-      canDecodeEac3: capabilities.canDecodeEac3,
-      canDecodeDts: capabilities.canDecodeDts,
-      canDecodeDtsHd: capabilities.canDecodeDtsHd,
-      canDecodeTrueHd: capabilities.canDecodeTrueHd,
-      canDecodeFlac: capabilities.canDecodeFlac,
+      canDecodeAc3: webCapabilities.canDecodeAc3,
+      canDecodeEac3: webCapabilities.canDecodeEac3,
+      canDecodeDts: webCapabilities.canDecodeDts,
+      canDecodeDtsHd: webCapabilities.canDecodeDtsHd,
+      canDecodeTrueHd: webCapabilities.canDecodeTrueHd,
+      canDecodeFlac: webCapabilities.canDecodeFlac,
       canPassthroughAc3: false,
       canPassthroughEac3: false,
       canPassthroughDts: false,
       canPassthroughDtsHd: false,
       canPassthroughTrueHd: false,
-      maxPcmChannels: capabilities.maxPcmChannels,
+      maxPcmChannels: webCapabilities.maxPcmChannels,
       activeRouteType: AudioRouteType.other,
       routeSupportsHdAudio: false,
     );

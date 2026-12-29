@@ -8,6 +8,7 @@ import 'package:playback_core/playback_core.dart';
 import 'package:web/web.dart' as web;
 
 import '../preference/user_preferences.dart';
+import 'browser_picture_in_picture.dart';
 import 'html_video_backend_profile.dart';
 import 'letterbox_croppers.dart';
 import 'secondary_subtitle_position.dart';
@@ -18,6 +19,8 @@ import 'web_subtitle_position.dart';
 import 'web_subtitle_text.dart';
 
 extension type _MoonfinHlsBridge._(JSObject _) implements JSObject {
+  external void load();
+
   external JSBoolean canUseHlsJs(
     web.HTMLVideoElement video,
     JSString url,
@@ -38,7 +41,7 @@ extension type _MoonfinHlsBridge._(JSObject _) implements JSObject {
 
 class HtmlVideoBackend extends PlayerBackend
     with SubtitleDelayState
-    implements SecondarySubtitleBackend {
+    implements SecondarySubtitleBackend, BrowserPictureInPicture {
   HtmlVideoBackend(this._prefs)
     : _viewType = 'moonfin-html-video-${_nextViewId++}' {
     _videoElement = _createVideoElement();
@@ -401,6 +404,9 @@ class HtmlVideoBackend extends PlayerBackend
     final bridgeAny = web.window.getProperty('MoonfinHlsBridge'.toJS);
     return _MoonfinHlsBridge._(bridgeAny as JSObject);
   }
+
+  /// Adds hls.js to a page that started without it.
+  void loadHlsJs() => _resolveHlsBridge()?.load();
 
   bool _isLikelyHlsContainer(String? container) {
     if (container == null || container.isEmpty) {
@@ -1781,12 +1787,13 @@ class HtmlVideoBackend extends PlayerBackend
 
   /// Whether the browser can float this video in a window of its own. Firefox
   /// has no API for it, so the property is missing there.
+  @override
   bool get supportsPictureInPicture =>
       web.document.has('pictureInPictureEnabled') &&
       web.document.pictureInPictureEnabled &&
       !_videoElement.disablePictureInPicture;
 
-  /// True while the video plays in the browser's floating window.
+  @override
   final ValueNotifier<bool> inPictureInPicture = ValueNotifier<bool>(false);
 
   // An exit asked for while a request is still open, such as leaving the
@@ -1794,7 +1801,7 @@ class HtmlVideoBackend extends PlayerBackend
   bool _pictureInPicturePending = false;
   bool _pictureInPictureExitWanted = false;
 
-  /// Needs a recent click, so call it straight from the button's handler.
+  @override
   Future<void> enterPictureInPicture() async {
     // A second press while the first request is open changes nothing.
     if (_disposed || _pictureInPicturePending || !supportsPictureInPicture) {
@@ -1819,6 +1826,7 @@ class HtmlVideoBackend extends PlayerBackend
     }
   }
 
+  @override
   Future<void> exitPictureInPicture() async {
     if (_disposed) return;
     if (_pictureInPicturePending) {

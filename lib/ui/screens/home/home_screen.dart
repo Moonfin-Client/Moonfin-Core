@@ -1095,9 +1095,9 @@ class HomeRowListState extends State<HomeRowList>
   void _markUserGesture() {
     if (!kIsWeb) return;
     if (!widget.prefs.get(UserPreferences.previewAudioEnabled)) return;
-    final player = _previewPlayer;
-    if (player == null || _activePreviewKey == null) return;
-    unawaited(player.setVolume(_previewAudioLevel));
+    if (_activePreviewKey == null) return;
+    unawaited(_previewPlayer?.setVolume(_previewAudioLevel));
+    unawaited(_texturePreviewPlayer?.setVolume(_previewAudioLevel));
   }
 
   /// The top safe area, plus the host's top bar.
@@ -2538,7 +2538,8 @@ class HomeRowListState extends State<HomeRowList>
     // AVFoundation reads natively, so the Apple preview player asks for the
     // segmented version of the same request, and so does the Prismatic Engine.
     final usesHlsPreview = usesTexturePreviewPlayer(widget.prefs);
-    final streamPath = kIsWeb
+    final forBrowserPlayer = kIsWeb && !usesHlsPreview;
+    final streamPath = forBrowserPlayer
         ? 'stream.mp4'
         : usesHlsPreview
         ? 'master.m3u8'
@@ -2559,8 +2560,8 @@ class HomeRowListState extends State<HomeRowList>
       'audioChannels': '2',
       // No subtitle index is asked for, so leaving Drop off burns nothing in.
       if (client.serverType.supportsSubtitleDrop) 'subtitleMethod': 'Drop',
-      if (kIsWeb) 'container': 'mp4',
-      if (kIsWeb) 'TranscodingContainer': 'mp4',
+      if (forBrowserPlayer) 'container': 'mp4',
+      if (forBrowserPlayer) 'TranscodingContainer': 'mp4',
       // The server copies this into the segment urls it writes and then refuses
       // its own segment for carrying it, so every segment fails. The player
       // seeks to the same offset after it opens instead.

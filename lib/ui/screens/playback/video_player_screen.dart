@@ -40,6 +40,7 @@ import '../../widgets/playback/track_picker.dart';
 import '../../widgets/playback/trickplay.dart';
 import '../../widgets/playback/trickplay_tile_image.dart';
 
+import '../../../playback/browser_picture_in_picture.dart';
 import '../../../playback/html_video_backend.dart';
 import '../../../playback/aether_backend.dart';
 import '../../../playback/native_apple_player_backend.dart';
@@ -336,11 +337,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         ])
       : null;
 
-  /// The web backend lasts as long as the app, so this is only null off web.
-  HtmlVideoBackend? get _webVideoBackend =>
-      PlatformDetection.isWeb && GetIt.instance.isRegistered<HtmlVideoBackend>()
-      ? GetIt.instance<HtmlVideoBackend>()
-      : null;
+  /// The player for the web, which lasts as long as the app. Null off web.
+  late final BrowserPictureInPicture? _webVideoBackend =
+      !PlatformDetection.isWeb
+      ? null
+      : PrismaticBackend.pickedIn(_prefs)
+      ? GetIt.instance<PrismaticBackend>()
+      : GetIt.instance<HtmlVideoBackend>();
+
+  BrowserPictureInPicture? get _activeWebVideoBackend {
+    final backend = _activeBackend;
+    return backend is BrowserPictureInPicture
+        ? backend as BrowserPictureInPicture
+        : null;
+  }
 
   /// The video is in the browser's floating window, apart from [_isInPiP],
   /// which is the system PiP on phones.
@@ -353,7 +363,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _toggleBrowserPiP() {
-    final backend = _activeHtmlVideoBackend;
+    final backend = _activeWebVideoBackend;
     if (backend == null) return;
     if (_isInBrowserPiP) {
       unawaited(backend.exitPictureInPicture());
@@ -4812,6 +4822,30 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return fold == null ? 0 : fold + DeviceHinge.creaseGap / 2;
   }
 
+  /// The element has to stay mounted under the label: taking it out of the
+  /// page closes the browser's floating window.
+  Widget _buildWebVideo(Widget video) => Positioned.fill(
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        video,
+        if (_isInBrowserPiP)
+          ColoredBox(
+            color: Colors.black,
+            // Above the transport in the middle, so the two don't overlap.
+            child: Align(
+              alignment: const Alignment(0, -0.4),
+              child: Text(
+                AppLocalizations.of(context).playerPlayingInPictureInPicture,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70, fontSize: 28),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
   Widget _buildVideoSurface() {
     if (_activePrismaticBackend == null &&
         (PlatformDetection.isApple || PlatformDetection.isAppleTV)) {
@@ -4837,43 +4871,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     final htmlBackend = _activeHtmlVideoBackend;
     if (htmlBackend != null) {
-      // The element has to stay mounted under the label: taking it out of
-      // the page closes the browser's floating window.
-      return Positioned.fill(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            htmlBackend.buildView(fit: _zoomToFit(_effectiveZoomMode)),
-            if (_isInBrowserPiP)
-              ColoredBox(
-                color: Colors.black,
-                // Above the transport in the middle, so the two don't overlap.
-                child: Align(
-                  alignment: const Alignment(0, -0.4),
-                  child: Text(
-                    AppLocalizations.of(
-                      context,
-                    ).playerPlayingInPictureInPicture,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 28),
-                  ),
-                ),
-              ),
-          ],
-        ),
+      return _buildWebVideo(
+        htmlBackend.buildView(fit: _zoomToFit(_effectiveZoomMode)),
       );
     }
 
     final prismaticBackend = _activePrismaticBackend;
     if (prismaticBackend != null) {
-      return Positioned.fill(
-        child: PrismaticVideoView(
-          prismaticBackend,
-          key: _videoSurfaceKey,
-          owner: this,
-          fit: _zoomToFit(_effectiveZoomMode),
-        ),
+      final video = PrismaticVideoView(
+        prismaticBackend,
+        key: _videoSurfaceKey,
+        owner: this,
+        fit: _zoomToFit(_effectiveZoomMode),
       );
+      return PlatformDetection.isWeb
+          ? _buildWebVideo(video)
+          : Positioned.fill(child: video);
     }
 
     final mediaKitBackend = _activeMediaKitBackend;
@@ -6592,7 +6605,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             ),
           if (shows(OsdButton.pictureInPicture) &&
               !_castOwnsTransport &&
-              (_activeHtmlVideoBackend?.supportsPictureInPicture ?? false))
+              (_activeWebVideoBackend?.supportsPictureInPicture ?? false))
             OsdButton.pictureInPicture: _controlButton(
               _isInBrowserPiP
                   ? Icons.picture_in_picture_rounded
@@ -8800,7 +8813,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _manager.setTransportInterceptor(_castTransport);
     setState(() => _castOwnsTransport = true);
     // The copy here is paused under the casting cover, so it can't float.
-    unawaited(_activeHtmlVideoBackend?.exitPictureInPicture());
+    unawaited(_activeWebVideoBackend?.exitPictureInPicture());
   }
 
   void _onCastChanged() {
