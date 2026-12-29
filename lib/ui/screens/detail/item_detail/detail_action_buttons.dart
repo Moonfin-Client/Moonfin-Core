@@ -4764,7 +4764,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             final allEpisodes = knownNextUp != null
                 ? <AggregatedItem>[]
                 : _mapRawItemsForServer(
-                    (await client.itemsApi.getEpisodes(
+                    (await fetchEpisodesOrOfflineFallback(
+                      client,
                       item.id,
                       fields: episodeQueueFields,
                     ))['Items'],

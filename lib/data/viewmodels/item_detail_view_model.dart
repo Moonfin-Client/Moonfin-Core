@@ -18,7 +18,9 @@ import '../models/aggregated_item.dart';
 import '../models/lyrics.dart';
 import '../models/tmdb_item_ref.dart';
 import '../offline/connectivity_aware_media_server_client.dart';
+import '../offline/offline_catalog.dart';
 import '../services/blocked_content_gate.dart';
+import '../services/connectivity_service.dart';
 import '../services/media_server_client_factory.dart';
 import '../services/row_data_source.dart';
 import '../services/series_track_sync.dart';
@@ -31,6 +33,7 @@ import '../utils/episode_cast_utils.dart';
 import '../utils/playlist_utils.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../util/episode_playability.dart';
+import '../../util/network_errors.dart';
 import '../../util/seerr_credits.dart';
 import '../../util/trace.dart';
 import '../services/plugin_sync_service.dart';
@@ -1480,7 +1483,10 @@ class ItemDetailViewModel extends ChangeNotifier {
         // Starts the series lookup an unrated episode needs alongside the item
         // rather than after it. The check below then answers from its cache.
         if (card != null && gate != null) unawaited(gate.isBlocked(card));
-        final data = await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
+        final data = await _fetchItemOrOfflineFallback(
+          itemId,
+          mediaSourceId: mediaSourceId,
+        );
         await _loadProgressVersion(data);
         final candidate = _withVersionProgress(
           AggregatedItem(
@@ -1521,6 +1527,31 @@ class ItemDetailViewModel extends ChangeNotifier {
       _isCardCopy = false;
       _state = ItemDetailState.error;
       notifyListeners();
+    }
+  }
+
+  /// Fetches [id] from the active client, falling back to the local downloads
+  /// catalog when the server cannot be reached. A stale reachable verdict
+  /// (such as airplane Wi-Fi with no route to the server, a dropped VPN, or
+  /// waking from sleep) otherwise strands downloaded media behind "Unable to
+  /// connect to server".
+  Future<Map<String, dynamic>> _fetchItemOrOfflineFallback(
+    String id, {
+    String? mediaSourceId,
+  }) async {
+    try {
+      return await _client.itemsApi.getItem(id, mediaSourceId: mediaSourceId);
+    } catch (e) {
+      if (!isServerUnreachableError(e)) rethrow;
+      final getIt = GetIt.instance;
+      if (getIt.isRegistered<ConnectivityService>()) {
+        getIt<ConnectivityService>().reportServerUnanswered();
+      }
+      if (getIt.isRegistered<OfflineCatalog>()) {
+        final entry = getIt<OfflineCatalog>().byId(id);
+        if (entry != null) return entry.metadata;
+      }
+      rethrow;
     }
   }
 

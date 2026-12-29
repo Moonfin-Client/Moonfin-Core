@@ -1,5 +1,31 @@
 part of '../item_detail_screen.dart';
 
+/// Fetches a series' episodes, flipping connectivity offline and retrying
+/// against the offline catalog if the active server cannot be reached.
+@visibleForTesting
+Future<Map<String, dynamic>> fetchEpisodesOrOfflineFallback(
+  MediaServerClient client,
+  String seriesId, {
+  String? fields,
+}) async {
+  try {
+    return await client.itemsApi.getEpisodes(seriesId, fields: fields);
+  } catch (e) {
+    if (!isServerUnreachableError(e)) rethrow;
+    final getIt = GetIt.instance;
+    if (getIt.isRegistered<ConnectivityService>()) {
+      final connectivity = getIt<ConnectivityService>();
+      if (connectivity.canReachServer) {
+        connectivity.reportServerUnanswered();
+        if (!connectivity.canReachServer) {
+          return client.itemsApi.getEpisodes(seriesId, fields: fields);
+        }
+      }
+    }
+    rethrow;
+  }
+}
+
 /// One picker from [DetailActionButtonsState.trackChoices]: which it is, and
 /// the track or version it's set to.
 @immutable

@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/util/network_errors.dart';
 
-DioException _dio(DioExceptionType type, {int? status}) {
+DioException _dio(DioExceptionType type, {int? status, Object? error}) {
   final request = RequestOptions(path: '/Items');
   return DioException(
     requestOptions: request,
     type: type,
+    error: error,
     response: status == null
         ? null
         : Response(requestOptions: request, statusCode: status),
@@ -41,5 +44,44 @@ void main() {
     expect(worth(503), isFalse);
     expect(worth(404), isFalse);
     expect(worthLighterRetry(_dio(DioExceptionType.connectionError)), isFalse);
+  });
+
+  test('isServerUnreachableError matches timeouts, TLS, and socket causes', () {
+    expect(isServerUnreachableError(TimeoutException('timed out')), isTrue);
+    expect(
+      isServerUnreachableError(_dio(DioExceptionType.connectionTimeout)),
+      isTrue,
+    );
+    expect(
+      isServerUnreachableError(_dio(DioExceptionType.connectionError)),
+      isTrue,
+    );
+    expect(
+      isServerUnreachableError(_dio(DioExceptionType.badCertificate)),
+      isTrue,
+    );
+    expect(
+      isServerUnreachableError(
+        _dio(
+          DioExceptionType.unknown,
+          error: Exception('SocketException: Failed host lookup'),
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      isServerUnreachableError(
+        _dio(DioExceptionType.badResponse, status: 404),
+      ),
+      isFalse,
+    );
+    expect(isServerUnreachableError(_dio(DioExceptionType.cancel)), isFalse);
+    expect(
+      isServerUnreachableError(
+        _dio(DioExceptionType.unknown, error: StateError('other')),
+      ),
+      isFalse,
+    );
+    expect(isServerUnreachableError(StateError('bug')), isFalse);
   });
 }

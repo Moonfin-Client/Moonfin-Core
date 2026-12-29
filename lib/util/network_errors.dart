@@ -1,4 +1,16 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
+
+const _connectionMarkers = [
+  'socketexception',
+  'handshakeexception',
+  'failed host lookup',
+  'connection refused',
+  'connection reset',
+  'network is unreachable',
+  'no route to host',
+];
 
 /// Whether [error] is the server being unreachable rather than a bug, so a
 /// screen can show its localized connection message instead of the raw
@@ -12,6 +24,29 @@ bool isNetworkException(Object? error) {
     DioExceptionType.connectionError => true,
     _ => false,
   };
+}
+
+/// Whether [error] indicates the server could not be reached at all (timeout,
+/// connection drop, TLS handshake failure, DNS/socket failure), matching the
+/// errors that present "Unable to connect to server".
+bool isServerUnreachableError(Object? error) {
+  if (error is TimeoutException) return true;
+  if (error is! DioException) return false;
+  switch (error.type) {
+    case DioExceptionType.connectionTimeout:
+    case DioExceptionType.sendTimeout:
+    case DioExceptionType.receiveTimeout:
+    case DioExceptionType.transformTimeout:
+    case DioExceptionType.connectionError:
+    case DioExceptionType.badCertificate:
+      return true;
+    case DioExceptionType.badResponse:
+    case DioExceptionType.cancel:
+      return false;
+    case DioExceptionType.unknown:
+      final cause = error.error?.toString().toLowerCase() ?? '';
+      return _connectionMarkers.any(cause.contains);
+  }
 }
 
 /// Whether [error] is the server refusing a sign in outright, which is a 403

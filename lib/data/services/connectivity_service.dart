@@ -33,11 +33,11 @@ class ConnectivityService extends ChangeNotifier {
 
   static const _probeAttempts = 2;
 
-  /// How long an answered probe stands in for a fresh one when startup asks
-  /// again. The probe the server client's arrival starts usually answered a
-  /// moment ago, and asking again behind the session's first requests could
-  /// run past startup's budget on a server that is fine.
-  static const _freshAnswer = Duration(seconds: 10);
+  /// How long an answered probe stands in for a fresh one when startup or an
+  /// app resume asks again. The probe the server client's arrival starts
+  /// usually answered a moment ago, and asking again behind the session's
+  /// first requests could run past startup's budget on a server that is fine.
+  final Duration _freshAnswer;
   DateTime? _answeredAt;
 
   bool get _answeredRecently {
@@ -101,8 +101,10 @@ class ConnectivityService extends ChangeNotifier {
   ConnectivityService({
     @visibleForTesting Connectivity? connectivity,
     @visibleForTesting Duration retryBase = const Duration(seconds: 5),
+    @visibleForTesting Duration freshAnswer = const Duration(seconds: 10),
   }) : _connectivity = connectivity ?? Connectivity(),
-       _retryBase = retryBase;
+       _retryBase = retryBase,
+       _freshAnswer = freshAnswer;
 
   void initialize() {
     _subscription =
@@ -149,12 +151,34 @@ class ConnectivityService extends ChangeNotifier {
     });
   }
 
-  /// Called when the app returns to the foreground. Runs a sync that was
-  /// deferred while the app was backgrounded.
+  /// Called when the app returns to the foreground. Re-checks server
+  /// reachability when the last confirmed answer is stale (e.g. after sleeping
+  /// through a flight or VPN drop) and runs any sync deferred while
+  /// backgrounded.
   void onAppResumed() {
-    if (!_pendingSync) return;
-    _pendingSync = false;
-    _triggerSync();
+    final hadPendingSync = _pendingSync;
+    if (hadPendingSync) _pendingSync = false;
+    if (_answeredRecently) {
+      if (hadPendingSync) _triggerSync();
+      return;
+    }
+    if (!GetIt.instance.isRegistered<MediaServerClient>()) {
+      if (hadPendingSync && _serverReachable) _triggerSync();
+      return;
+    }
+    unawaited(_recheckOnResume(triggerSyncIfReachable: hadPendingSync));
+  }
+
+  Future<void> _recheckOnResume({required bool triggerSyncIfReachable}) async {
+    final wasReachable = _serverReachable;
+    try {
+      await recheckNow();
+    } catch (_) {
+      return;
+    }
+    if (_serverReachable && (triggerSyncIfReachable || !wasReachable)) {
+      _triggerSync();
+    }
   }
 
   /// Every path that reports the network came back lands here, and that is

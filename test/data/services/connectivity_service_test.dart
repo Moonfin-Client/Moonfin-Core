@@ -357,4 +357,45 @@ void main() {
     await service.onServerClientReady('server');
     expect(service.canReachServer, isTrue);
   });
+
+  // Waking up on airplane Wi-Fi or after a VPN drop keeps the OS link up while
+  // the server is gone, so resume re-probes once the last answer is stale.
+  test('onAppResumed re-probes a stale verdict and marks a lost server down',
+      () async {
+    when(() => connectivity.checkConnectivity()).thenAnswer(
+      (_) async => [ConnectivityResult.wifi],
+    );
+    final service = ConnectivityService(
+      connectivity: connectivity,
+      retryBase: const Duration(seconds: 30),
+      freshAnswer: Duration.zero,
+    );
+    addTearDown(service.dispose);
+
+    await service.recheckNow();
+    expect(service.canReachServer, isTrue);
+    expect(probes, 1);
+
+    failuresLeft = 99;
+    service.onAppResumed();
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+
+    expect(service.canReachServer, isFalse);
+    expect(probes, greaterThanOrEqualTo(3));
+  });
+
+  test('onAppResumed skips re-probing when the last answer is still fresh',
+      () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    await service.recheckNow();
+    expect(probes, 1);
+
+    service.onAppResumed();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(service.canReachServer, isTrue);
+    expect(probes, 1);
+  });
 }
