@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "ਹੋਮ ਸੈਕਸ਼ਨਾਂ ਵਿੱਚ 'ਦੁਬਾਰਾ ਦੇਖੋ' ਕਤਾਰ ਦਿਖਾਓ",
+    "displayRewatchRowSubtitle": "ਹੋਮ ਸੈਕਸ਼ਨਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਦੇਖੋ ਕਤਾਰ ਦਿਖਾਓ.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
