@@ -27,6 +27,7 @@ import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../../widgets/focus/context_action.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
@@ -74,6 +75,7 @@ typedef _Poster = ({
   String? imageUrl,
   int? seerrStatus,
   VoidCallback open,
+  AggregatedItem? item,
 });
 
 /// A card of rows, under a heading when it has one.
@@ -573,6 +575,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               title: item.name,
             ),
           ),
+          item: null,
         )
       : _libraryPoster(item);
 
@@ -588,6 +591,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     seerrStatus: null,
     open: () =>
         context.push(Destinations.item(item.id, serverId: item.serverId)),
+    item: item,
   );
 
   List<_Poster> _collectionPosters() => [
@@ -625,6 +629,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               mediaType: item.mediaType ?? 'movie',
             ),
           ),
+          item: null,
         ),
     ];
   }
@@ -1976,6 +1981,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       focusNode: node,
       onFocusChange: (focused) => _remember(_Tab.episodes, node, focused),
       onSelect: () => _openEpisode(episode),
+      playItem: episode,
       onLeft: keys.left,
       onRight: keys.right,
       onUp: keys.up,
@@ -2557,6 +2563,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         }
       },
       onSelect: poster.open,
+      playItem: poster.item,
       onLeft: keys.left,
       onRight: keys.right,
       onUp: keys.up,
@@ -3158,6 +3165,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 class _FrostFocus extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onSelect;
+  final AggregatedItem? playItem;
   final ValueChanged<bool>? onFocusChange;
   final VoidCallback? onLeft;
   final VoidCallback? onRight;
@@ -3169,6 +3177,7 @@ class _FrostFocus extends StatefulWidget {
   const _FrostFocus({
     this.focusNode,
     this.onSelect,
+    this.playItem,
     this.onFocusChange,
     this.onLeft,
     this.onRight,
@@ -3200,6 +3209,9 @@ class _FrostFocusState extends State<_FrostFocus> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (handlePlayKey(context, widget.playItem, event)) {
+      return KeyEventResult.handled;
+    }
     if (isActivateKey(event)) {
       widget.onSelect?.call();
       return widget.onSelect == null

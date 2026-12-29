@@ -412,6 +412,7 @@ class _KidsHomeScreenState extends State<KidsHomeScreen> with RouteAware {
     final picture = _cardPicture(item);
     return FocusableWrapper(
       focusNode: _card,
+      playItem: item,
       onSelect: () => context.push(
         Destinations.item(item.id, serverId: item.serverId, autoPlay: true),
       ),
@@ -548,6 +549,7 @@ class _KidsHomeScreenState extends State<KidsHomeScreen> with RouteAware {
     final tag = movie.primaryImageTag;
     return FocusableWrapper(
       focusNode: node,
+      playItem: movie,
       onSelect: () =>
           context.push(Destinations.item(movie.id, serverId: movie.serverId)),
       onNavigateUp: _showsPill.requestFocus,
