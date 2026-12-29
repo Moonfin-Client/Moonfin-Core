@@ -57,6 +57,7 @@ class SyncPlayManager extends ChangeNotifier {
   TimeSyncManager? _timeSync;
   Timer? _pingTimer;
   Timer? _scheduledTimer;
+  Timer? _queueApplyTimer;
   Timer? _bufferingTimer;
   Timer? _readyTimer;
   Timer? _driftTimer;
@@ -418,8 +419,7 @@ class SyncPlayManager extends ChangeNotifier {
     _stopTimeSync();
     _stopPingLoop();
     _stopPlaybackObservers();
-    _scheduledTimer?.cancel();
-    _scheduledTimer = null;
+    _cancelScheduledAction();
     _driftTimer?.cancel();
     _driftTimer = null;
     _lastCommandKey = null;
@@ -715,6 +715,7 @@ class SyncPlayManager extends ChangeNotifier {
         reason == SyncPlayQueueUpdateReason.previousItem ||
         previousPlaylistItemId != _state.currentPlaylistItemId;
     if (!isItemSwitch) return;
+    _cancelScheduledAction();
 
     // Seek latency and convergence are per-stream, and a give-up must not
     // outlive the item that caused it.
@@ -769,10 +770,12 @@ class SyncPlayManager extends ChangeNotifier {
       return;
     }
 
-    Timer(const Duration(milliseconds: 750), () {
+    _queueApplyTimer = Timer(const Duration(milliseconds: 750), () {
       if (!_state.enabled) return;
       if (_state.currentPlaylistItemId != targetPlaylistItemId) return;
-      if (startMs > 0) _seekPlayer(startMs);
+      if (targetPlaylistItemId != null && _needsSeek(startMs)) {
+        _seekPlayer(startMs);
+      }
       if (!shouldAutoPlay && _playbackManager.state.isPlaying) {
         _applyLocalPause();
       }
@@ -956,6 +959,7 @@ class SyncPlayManager extends ChangeNotifier {
 
   void _handlePause(SyncPlayCommand command) {
     _stopReadyHandshake();
+    _cancelScheduledAction();
     final positionMs =
         _clampedPositionMs(SyncPlayUtils.ticksToMs(command.positionTicks));
     _performPause(positionMs);
@@ -964,6 +968,7 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   void _handleSeek(SyncPlayCommand command) {
+    _cancelScheduledAction();
     final serverNow = _timeSync?.getServerTimeNow() ?? 0;
     final lateness = serverNow - command.whenUtcMs;
     final raw = SyncPlayUtils.ticksToMs(command.positionTicks);
@@ -1009,8 +1014,7 @@ class SyncPlayManager extends ChangeNotifier {
       _applyingRemoteCommand = false;
     }
     _clearLocalCorrections();
-    _scheduledTimer?.cancel();
-    _scheduledTimer = null;
+    _cancelScheduledAction();
     _driftTimer?.cancel();
     _driftTimer = null;
     _state.groupState = SyncPlayGroupState.idle;
@@ -1193,6 +1197,13 @@ class SyncPlayManager extends ChangeNotifier {
   void _scheduleAction(int delayMs, void Function() action) {
     _scheduledTimer?.cancel();
     _scheduledTimer = Timer(Duration(milliseconds: delayMs < 0 ? 0 : delayMs), action);
+  }
+
+  void _cancelScheduledAction() {
+    _scheduledTimer?.cancel();
+    _scheduledTimer = null;
+    _queueApplyTimer?.cancel();
+    _queueApplyTimer = null;
   }
 
   void _scheduleDriftCorrection() {

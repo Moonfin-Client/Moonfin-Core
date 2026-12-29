@@ -74,7 +74,7 @@ void main() {
     test('sorts by season first', () {
       final s0e1 = makeEpisode(id: 's0e1', season: 0, episode: 1);
       final s1e1 = makeEpisode(id: 's1e1', season: 1, episode: 1);
-      final list = [s1e1, s0e1]..sort(ItemDetailViewModel.compareEpisodes);
+      final list = [s1e1, s0e1]..sort(createViewModel('s').compareEpisodes);
 
       expect(list.map((e) => e.id), ['s0e1', 's1e1']);
     });
@@ -83,7 +83,7 @@ void main() {
       final ep1 = makeEpisode(id: 'ep1', season: 0, episode: 1);
       final ep2 = makeEpisode(id: 'ep2', season: 0, episode: 2);
       final ep3 = makeEpisode(id: 'ep3', season: 0, episode: 3);
-      final list = [ep2, ep3, ep1]..sort(ItemDetailViewModel.compareEpisodes);
+      final list = [ep2, ep3, ep1]..sort(createViewModel('s').compareEpisodes);
 
       expect(list.map((e) => e.id), ['ep1', 'ep2', 'ep3']);
     });
@@ -91,17 +91,17 @@ void main() {
     test('breaks ties by episode name case-insensitively', () {
       final a = makeEpisode(id: 'a', season: 0, episode: 1, name: 'alpha');
       final b = makeEpisode(id: 'b', season: 0, episode: 1, name: 'Beta');
-      final list = [b, a]..sort(ItemDetailViewModel.compareEpisodes);
+      final list = [b, a]..sort(createViewModel('s').compareEpisodes);
 
       expect(list.map((e) => e.id), ['a', 'b']);
     });
   });
 
-  group('ItemDetailViewModel.compareFeatures', () {
+  group('ItemDetailViewModel.compareByNumber', () {
     test('sorts by index number first, ignoring parentIndexNumber', () {
       final f1 = makeEpisode(id: 'f1', season: 2, episode: 1, name: 'Feature B');
       final f2 = makeEpisode(id: 'f2', season: 1, episode: 2, name: 'Feature A');
-      final list = [f2, f1]..sort(ItemDetailViewModel.compareFeatures);
+      final list = [f2, f1]..sort(ItemDetailViewModel.compareByNumber);
 
       expect(list.map((f) => f.id), ['f1', 'f2']);
     });
@@ -109,7 +109,7 @@ void main() {
     test('breaks ties by feature name case-insensitively', () {
       final a = makeEpisode(id: 'a', episode: 1, name: 'alpha');
       final b = makeEpisode(id: 'b', episode: 1, name: 'Beta');
-      final list = [b, a]..sort(ItemDetailViewModel.compareFeatures);
+      final list = [b, a]..sort(ItemDetailViewModel.compareByNumber);
 
       expect(list.map((f) => f.id), ['a', 'b']);
     });

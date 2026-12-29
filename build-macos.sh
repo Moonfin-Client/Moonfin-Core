@@ -162,6 +162,16 @@ archive_app() {
     cmd+=( -allowProvisioningUpdates ${ASC_AUTH_ARGS[@]+"${ASC_AUTH_ARGS[@]}"} )
   fi
   "${cmd[@]}"
+
+  local contents="$1/Products/Applications/${APP_NAME}.app/Contents"
+  local linked
+  linked="$(otool -L "$contents/MacOS/$APP_NAME" \
+    "$contents/Frameworks/moonfin_game_host.framework/moonfin_game_host")"
+  # Only the indented lines are libraries, the others name the file being read.
+  if grep '^[[:space:]].*_libretro' <<<"$linked"; then
+    echo "Error: the app links the emulator cores and would crash on opening, see post_install in macos/Podfile." >&2
+    exit 1
+  fi
 }
 
 echo "Preparing Flutter macOS generated files..."
