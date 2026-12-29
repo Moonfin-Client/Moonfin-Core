@@ -3612,7 +3612,7 @@
     "@latestMedia": {
         "description": "Home section: latest media"
     },
-    "recentlyReleased": "Neseniai Išleistas",
+    "recentlyReleased": "Neseniai Išleista",
     "@recentlyReleased": {
         "description": "Home section: recently released"
     },
@@ -3620,7 +3620,7 @@
     "@myMedia": {
         "description": "Home section: my media"
     },
-    "myMediaSmall": "Mano laikmena (maža)",
+    "myMediaSmall": "Mano medija (maža)",
     "@myMediaSmall": {
         "description": "Home section: my media small"
     },
@@ -6627,7 +6627,7 @@
             }
         }
     },
-    "latestLibraryName": "Neseniai pridėta medija: {libraryName}",
+    "latestLibraryName": "Neseniai pridėta: {libraryName}",
     "@latestLibraryName": {
         "description": "Row title for latest media in a specific library",
         "placeholders": {
@@ -7013,7 +7013,7 @@
     "bottomBar": "Apatinė juosta",
     "homeRowsStyleClassic": "Classic",
     "homeRowsStyleModern": "Modern",
-    "homeRowsSection": "Pradžios eilutės",
+    "homeRowsSection": "Pagrindinio ekrano eilutės",
     "rowsType": "Eilučių tipas",
     "rowsTypeDescription": "Classic išlaiko kiekvienos eilutės paveikslėlio tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai paveikslėliai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.",
     "displayFavoritesRows": "Rodyti mėgstamų eilutes",
@@ -7849,11 +7849,11 @@
     "@enableTrailerAudio": {
         "description": "Description for trailer audio"
     },
-    "fullScreenRows": "Išplėstos pradžios ekrano eilutės",
+    "fullScreenRows": "Išskleistos eilutės",
     "@fullScreenRows": {
         "description": "Setting for full screen home rows"
     },
-    "fullScreenRowsDescription": "Rodyti tik po vieną pradžios ekrano eilutę",
+    "fullScreenRowsDescription": "Rodyti tik po vieną pagrindinio ekrano eilutę",
     "@fullScreenRowsDescription": {
         "description": "Description for full screen home rows"
     },
@@ -8296,7 +8296,7 @@
     "adminAccessSchedulesHint": "Leisti prieigą tik toliau nurodytu tvarkaraščio laiku. Kai tvarkaraštis nenustatytas, prieiga leidžiama visą parą.",
     "adminAddSchedule": "Pridėti tvarkaraštį",
     "adminScheduleDay": "Diena",
-    "adminScheduleStart": "Pradžia",
+    "adminScheduleStart": "Pradėti",
     "adminScheduleEnd": "Pabaiga",
     "adminDayEveryday": "Kasdien",
     "adminDayWeekday": "Darbo diena",
@@ -9433,7 +9433,7 @@
     "@calendarSettingsActions": {
         "description": "Calendar settings section header for what buttons and selecting an entry do"
     },
-    "afterHoursStart": "Pradžia",
+    "afterHoursStart": "Pradėti",
     "@afterHoursStart": {
         "description": "Button on the How to play card that starts the game. Start as in begin playing"
     },
@@ -9577,7 +9577,7 @@
     "transcodeSubtitleBurnInAssDisabled": "ASS/SSA subtitrams reikalingas perkodavimas, nes išjungtas tiesioginis atkūrimas.",
     "transcodeAudioSampleRateNotSupported": "Garso diskretizavimo dažnis nepalaikomas.",
     "transcodeAudioBitDepthNotSupported": "Garso bitų gylis nepalaikomas.",
-    "modernCardsTransitionSpeedSubtitle": "Reguliuoja animacijos greitį išplečiant pasirinktos modernaus stiliaus kortelės",
+    "modernCardsTransitionSpeedSubtitle": "Reguliuoja animacijos greitį išplečiant pasirinktos Modern stiliaus kortelės",
     "@modernCardsTransitionSpeedSubtitle": {
         "description": "Description for modern cards transition speed setting"
     },
@@ -15209,7 +15209,7 @@
     "@bookFormatComic": {
         "description": "Semantic label for the comic format badge on library cards"
     },
-    "noBooksFoundDescription": "Šioje bibliotekoje dar nėra knygų, garsinių knygų ar komiksų.",
+    "noBooksFoundDescription": "Šioje bibliotekoje dar nėra knygų, audioknygų ar komiksų.",
     "@noBooksFoundDescription": {
         "description": "Description shown when a books library has no items"
     },
@@ -15796,7 +15796,7 @@
     "@detailSectionPersonLinksSubtitle": {
         "description": "Subtitle under the person links section switch"
     },
-    "detailSectionMinimalistFallbackSubtitle": "Rodoma puslapiuose, kuriuos „Minimalist“ perleidžia „Spotlight“",
+    "detailSectionMinimalistFallbackSubtitle": "Rodoma puslapiuose, kuriuos Minimalist perduoda Spotlight",
     "@detailSectionMinimalistFallbackSubtitle": {
         "description": "Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style"
     },
@@ -15816,7 +15816,7 @@
     "@detailSectionBookGenres": {
         "description": "Details screen section: the genre chips on a book's page"
     },
-    "detailSectionPhotoExif": "Nuotraukos informacija",
+    "detailSectionPhotoExif": "Nuotraukos išsami informacija",
     "@detailSectionPhotoExif": {
         "description": "Details screen section: camera and image details on a photo's page"
     },
@@ -16047,7 +16047,7 @@
     "@recentlyAddedAndReleased": {
         "description": "Section title for Recently Added and Recently Released home row settings"
     },
-    "hideWatchedInRecentRowsDescription": "Slėpti peržiūrėtą turinį pradžios ekrano eilutėse „Neseniai pridėta“ ir „Neseniai išleista“.",
+    "hideWatchedInRecentRowsDescription": "Slėpti peržiūrėtą turinį pagrindinio ekrano eilutėse „Neseniai pridėta“ ir „Neseniai išleista“.",
     "@hideWatchedInRecentRowsDescription": {
         "description": "Description for hiding watched items from Recently Added and Recently Released home rows"
     },
@@ -16055,7 +16055,7 @@
     "@mergeRecentRowsByType": {
         "description": "Setting for merging recently added and recently released libraries by media type"
     },
-    "mergeRecentRowsByTypeDescription": "Sujungti atskiras to paties tipo bibliotekas pradžios ekrano eilutėse „Neseniai pridėta“ ir „Neseniai išleista“.",
+    "mergeRecentRowsByTypeDescription": "Sujungti atskiras to paties tipo bibliotekas pagrindinio ekrano eilutėse „Neseniai pridėta“ ir „Neseniai išleista“.",
     "@mergeRecentRowsByTypeDescription": {
         "description": "Description for merging recent home rows by media type"
     },
@@ -16063,19 +16063,19 @@
     "@libraryView": {
         "description": "Section title for library view settings"
     },
-    "libraryStyleDescription": "Klasikinis stilius – originali antraštė su piktogramų mygtukais. Modernus stilius vienoje juostoje pateikia paiešką ir rikiavimo, grupavimo bei filtravimo mygtukus su užrašais. Prisegtas stilius perkelia valdiklius ir raides į šoninį skydelį.",
+    "libraryStyleDescription": "Classic yra originali antraštė su piktogramų mygtukais. Modern vienoje juostoje pateikia paiešką ir rikiavimo, grupavimo bei filtravimo mygtukus su užrašais. Docked perkelia valdiklius ir raides į šoninį skydelį.",
     "@libraryStyleDescription": {
         "description": "Explanation under the library style setting on TV and desktop"
     },
-    "libraryStyleDescriptionPhone": "Klasikinis stilius – originali antraštė su piktogramų mygtukais. Modernus stilius po paieška prideda rikiavimo, grupavimo ir filtravimo žymes su užrašais. Prisegtas stilius palieka valdiklius juostoje ekrano apačioje.",
+    "libraryStyleDescriptionPhone": "Classic yra originali antraštė su piktogramų mygtukais. Modern po paieška prideda rikiavimo, grupavimo ir filtravimo žymes su užrašais. Docked palieka valdiklius juostoje ekrano apačioje.",
     "@libraryStyleDescriptionPhone": {
         "description": "Explanation under the library style setting on phones"
     },
-    "bookLibraryStyleDescription": "Klasikinis – pradinės lentynos po rekomenduojamu kūriniu. Skaitykla pirmiausia didelėse kortelėse rodo, ką skaitote. Knygynas leidžia naršyti visą biblioteką tinklelyje.",
+    "bookLibraryStyleDescription": "Classic yra originalios lentynos po rekomenduojamu kūriniu. Reading Room pirmiausia didelėse kortelėse rodo, ką skaitote. Bookstore leidžia naršyti visą biblioteką tinklelyje.",
     "@bookLibraryStyleDescription": {
         "description": "Explanation under the book library style setting"
     },
-    "musicLibraryStyleDescription": "Klasikinis – pradinės eilutės po „Tęsti klausymą“ kortele. Greitoji prieiga prasideda naujausių albumų ir grojaraščių tinkleliu. Įtraukiantis pirmiausia rodo albumą, kurio šiuo metu klausotės.",
+    "musicLibraryStyleDescription": "Classic yra originalios eilutės po kortele „Grįžti prie klausymo“. Quick Access prasideda jūsų neseniai klausytų albumų ir grojaraščių tinkleliu. Immersive pirmiausia rodo albumą, kurį šiuo metu klausote.",
     "@musicLibraryStyleDescription": {
         "description": "Explanation under the music library style setting"
     },
@@ -16155,11 +16155,11 @@
     "@playImmediately": {
         "description": "Option to play an item immediately"
     },
-    "homeRowsPaddingClassic": "Klasikinių eilučių tarpas",
+    "homeRowsPaddingClassic": "Classic eilučių tarpas",
     "@homeRowsPaddingClassic": {
         "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
     },
-    "homeRowsPaddingModern": "Modernių eilučių tarpas",
+    "homeRowsPaddingModern": "Modern eilučių tarpas",
     "@homeRowsPaddingModern": {
         "description": "Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows"
     },
@@ -16551,11 +16551,11 @@
     "@issueActionFailed": {
         "description": "Snackbar when resolving, reopening or deleting an issue fails"
     },
-    "adminPremiereNoteLiveTv": "Tiesioginei TV reikia „Emby Premiere“. Be šios prenumeratos serveris neimportuoja kanalų ir nieko neįrašo.",
+    "adminPremiereNoteLiveTv": "Tiesioginei TV reikia Emby Premiere. Be šios prenumeratos serveris neimportuoja kanalų ir nieko neįrašo.",
     "adminPremiereNoteBackups": "Pasibaigus bandomajam laikotarpiui, „Backup & Restore“ funkcijai reikalinga „Emby Premiere“.",
     "adminGeneralRunAtStartup": "Paleisti serverį įjungiant sistemą",
     "adminGeneralLaunchWebApp": "Atidaryti žiniatinklio programą naršyklėje paleidus serverį",
-    "adminGeneralBannerText": "Pradžios ekrano juostos tekstas",
+    "adminGeneralBannerText": "Pagrindinio ekrano reklamjuostė tekstas",
     "adminGeneralSectionMaintenance": "Priežiūros režimas",
     "adminGeneralMaintenanceMode": "Įjungti serverio priežiūros režimą",
     "adminGeneralMaintenanceMessage": "Priežiūros pranešimas",
@@ -16570,7 +16570,7 @@
             }
         }
     },
-    "adminPluginNeedsPremiere": "Reikia „Emby Premiere“ pasibaigus 14 dienų nemokamam bandomajam laikotarpiui",
+    "adminPluginNeedsPremiere": "Reikia Emby Premiere pasibaigus 14 dienų nemokamam bandomajam laikotarpiui",
     "adminEmbyBackupsHelp": "Emby atsargines kopijas kuria naudodamas įskiepį „Backup & Restore“.",
     "adminEmbyBackupsNoPlugin": "Įskiepis „Backup & Restore“ neįdiegtas. Įdiekite jį iš įskiepių katalogo, kad galėtumėte kurti šio serverio atsargines kopijas.",
     "adminEmbyBackupNow": "Kurti atsarginę kopiją dabar",
@@ -16732,7 +16732,7 @@
     "adminImageTypeBox": "Dėžutė",
     "adminImageTypeBoxRear": "Dėžutė (galinė pusė)",
     "adminImageTypeDisc": "Diskas",
-    "adminActivityMediaDetails": "Medijos informacija",
+    "adminActivityMediaDetails": "Medijos išsami informacija",
     "adminMetadataFieldOriginalLanguage": "Originalo kalba",
     "adminMetadataFieldSeriesName": "Serialo pavadinimas",
     "adminMetadataFieldSeasonNumber": "Sezono numeris",
@@ -17364,7 +17364,7 @@
             }
         }
     },
-    "modernCardsOnMyMediaRow": "Modernios kortelės eilutėje „Mano medija“",
+    "modernCardsOnMyMediaRow": "Modern kortelės eilutėje „Mano medija“",
     "homeRowsAllRowsTypeDescription": "Tai naudoja eilutės, kurioms nustatyta „Pagal visas eilutes“",
     "@homeRowsAllRowsTypeDescription": {
         "description": "Rows settings: description under the All rows Row type tile"
@@ -17381,11 +17381,11 @@
     "@homeRowTypeModernDescription": {
         "description": "Row type choice: what the Modern type looks like"
     },
-    "homeRowTypeClassicDescription": "Pasirinkite paveikslėlio tipą, informacija – ekrano „Pradžia“ viršuje",
+    "homeRowTypeClassicDescription": "Pasirinkite paveikslėlio tipą, išsamią informaciją pagrindinio ekrano viršuje",
     "@homeRowTypeClassicDescription": {
         "description": "Row type choice: what the Classic type looks like"
     },
-    "homeRowTypeClassicPlainDescription": "Kortelės išlaiko savo formą, be informacijos",
+    "homeRowTypeClassicPlainDescription": "Kortelės išlaiko savo formą, be išsamios informacijos",
     "@homeRowTypeClassicPlainDescription": {
         "description": "Row type choice: what Classic looks like for music and My Media rows, which have no details or image type"
     },
@@ -17398,15 +17398,15 @@
             }
         }
     },
-    "homeRowDetailsOn": "Informacija įjungta",
+    "homeRowDetailsOn": "Išsami informacija įjungta",
     "@homeRowDetailsOn": {
         "description": "Rows list: part of the line under a row whose details are shown"
     },
-    "homeRowDetailsOff": "Informacija išjungta",
+    "homeRowDetailsOff": "Išsami informacija išjungta",
     "@homeRowDetailsOff": {
         "description": "Rows list: part of the line under a row whose details are hidden"
     },
-    "homeRowDetailsCarouselDescription": "Rodyti pažymėto elemento informaciją skydelyje po eilute",
+    "homeRowDetailsCarouselDescription": "Rodyti pažymėto elemento išsamią informaciją skydelyje po eilute",
     "@homeRowDetailsCarouselDescription": {
         "description": "Description of the Details switch for a Carousel row"
     },
@@ -17414,7 +17414,7 @@
     "@homeRowDetailsModernDescription": {
         "description": "Description of the Details switch for a Modern row"
     },
-    "homeRowDetailsClassicDescription": "Rodyti pažymėto elemento informaciją ekrano „Pradžia“ viršuje",
+    "homeRowDetailsClassicDescription": "Rodyti pažymėto elemento išsamią informaciją pagrindinio ekrano viršuje",
     "@homeRowDetailsClassicDescription": {
         "description": "Description of the Details switch for a Classic row"
     },
@@ -17422,11 +17422,11 @@
     "@homeRowImageTypeDescription": {
         "description": "Description of the Image Type tile on one row's settings page"
     },
-    "homeRowMusicNote": "Muzikos eilutės išlaiko kvadratinius viršelius ir niekada nerodo informacijos, todėl nustatymai „Karuselė“, „Paveikslėlio tipas“ ir „Informacija“ čia nesiūlomi.",
+    "homeRowMusicNote": "Muzikos eilutės išlaiko kvadratinius viršelius ir niekada nerodo išsamios informacijos, todėl nustatymai Carousel, „Paveikslėlio tipas“ ir „Išsami informacija“ čia nesiūlomi.",
     "@homeRowMusicNote": {
         "description": "Note on a music row's settings page"
     },
-    "homeRowMyMediaNote": "„Mano medija“ išlaiko bibliotekos plyteles ir niekada nerodo informacijos, todėl nustatymai „Karuselė“, „Paveikslėlio tipas“ ir „Informacija“ čia nesiūlomi.",
+    "homeRowMyMediaNote": "„Mano medija“ išlaiko bibliotekos plyteles ir niekada nerodo išsamios informacijos, todėl nustatymai Carousel, „Paveikslėlio tipas“ ir „Išsami informacija“ čia nesiūlomi.",
     "@homeRowMyMediaNote": {
         "description": "Note on a My Media row's settings page"
     },
@@ -17438,7 +17438,7 @@
     "sinceYouWatchedIncludeWatched": "Įtraukti anksčiau peržiūrėtus",
     "studiosRowSortOrderDescription": "Pasirinkite didėjantį arba mažėjantį rikiavimą.",
     "selectStudiosToInclude": "Pasirinkite įtrauktinas studijas",
-    "selectStudiosToIncludeDescription": "Pasirinkite, kurios studijos turi būti rodomos pradžios ekrano eilutėje.",
+    "selectStudiosToIncludeDescription": "Pasirinkite, kurios studijos turi būti rodomos pagrindinio ekrano eilutėje.",
     "deselectAllStudios": "Atžymėti viską",
     "tvStudiosFilter": "TV studijos",
     "movieStudiosFilter": "Filmų studijos",
@@ -17862,7 +17862,7 @@
             }
         }
     },
-    "watchPartyFirstOnHome": "Jis rodomas pirmas „Pradžios“ eilutėje „Bendras žiūrėjimas“",
+    "watchPartyFirstOnHome": "Jis rodomas pirmas pagrindinio ekrano eilutėje „Bendri žiūrėjimai“",
     "@watchPartyFirstOnHome": {
         "description": "Line on the TV party alert banner"
     },
@@ -18816,7 +18816,7 @@
     "@subtitleShadowBlur": {
         "description": "How soft the edge of the subtitle drop shadow is."
     },
-    "mediaDetailsAndSpoilers": "Medijos informacija ir siužeto atskleidimai",
+    "mediaDetailsAndSpoilers": "Medijos išsami informacija ir siužeto atskleidimai",
     "@mediaDetailsAndSpoilers": {
         "description": "Section header for media details and spoiler settings"
     },
@@ -18876,11 +18876,11 @@
     "@detailUseSeriesThumbnails": {
         "description": "Setting title to replace thumbnails on Classic details page with series thumbnail"
     },
-    "detailUseSeriesThumbnailsSubtitle": "Klasikiniame informacijos puslapyje visas miniatiūras pakeisti serialo miniatiūra",
+    "detailUseSeriesThumbnailsSubtitle": "Classic išsamios informacijos puslapyje visas miniatiūras pakeisti serialo miniatiūra",
     "@detailUseSeriesThumbnailsSubtitle": {
         "description": "Description for setting to use series thumbnails on Classic details page"
     },
-    "minimalistEpisodeDetails": "Minimalistinė epizodo informacija",
+    "minimalistEpisodeDetails": "Minimalist epizodo išsami informacija",
     "@minimalistEpisodeDetails": {
         "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
     },
@@ -18973,7 +18973,7 @@
     "@showBookDiscoverTab": {
         "description": "Setting that shows or hides the discovery tab in book and audiobook libraries"
     },
-    "showBookDiscoverTabDescription": "Naršykite Open Library ir LibriVox kūrinius savo knygų ir garso knygų bibliotekose",
+    "showBookDiscoverTabDescription": "Naršykite Open Library ir LibriVox kūrinius savo knygų ir audioknygų bibliotekose",
     "@showBookDiscoverTabDescription": {
         "description": "Explains the setting that shows or hides the discovery tab in book libraries"
     },
@@ -19138,7 +19138,7 @@
     "@navigationSpeed": {
         "description": "Setting title for adjusting the speed of focus movement and row scrolling"
     },
-    "modernCardsTransitionSpeed": "Šiuolaikinių kortelių perėjimo greitis",
+    "modernCardsTransitionSpeed": "Modern kortelių perėjimo greitis",
     "@modernCardsTransitionSpeed": {
         "description": "Setting title for adjusting animation speed of modern card expansions"
     },
@@ -19174,7 +19174,7 @@
     "@topShelf": {
         "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "Ką Apple TV pradžios ekranas rodo virš Moonfin piktogramos, kai ji pasirinkta. Šis nustatymas taikomas tik šiame įrenginyje.",
+    "topShelfDescription": "Ką Apple TV pagrindinis ekranas rodo virš Moonfin piktogramos, kai ji pasirinkta. Šis nustatymas taikomas tik šiame įrenginyje.",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -19194,7 +19194,7 @@
     "@keepVideoClearOfDynamicIslandDescription": {
         "description": "Description for the iPhone setting that keeps video clear of the Dynamic Island"
     },
-    "bottomNavbarTabsDescription": "Prisekite iki 3 skirtukų tarp „Pradžia“ ir „Jūs“. Visa kita rasite apatinės naršymo juostos centre.",
+    "bottomNavbarTabsDescription": "Prisekite iki 3 skirtukų tarp „Pagrindinis“ ir „Jūs“. Visa kita rasite apatinės naršymo juostos centre.",
     "@bottomNavbarTabsDescription": {
         "description": "Explains the bottom bar tabs screen"
     },
@@ -19259,7 +19259,7 @@
     "@advancedPlaybackTranscodeLow": {
         "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
     },
-    "settingsAppearanceSubtitle": "Naršymas, pradžios ekranas, bibliotekos, informacijos puslapis ir temos",
+    "settingsAppearanceSubtitle": "Naršymas, pagrindinis ekranas, bibliotekos, išsamios informacijos puslapis ir temos",
     "@settingsAppearanceSubtitle": {
         "description": "Subtitle for the Appearance settings root entry"
     },
@@ -19303,7 +19303,7 @@
     "@settingsPassthroughSettingsSection": {
         "description": "Section header on the Audio settings screen for the per-codec passthrough switches"
     },
-    "settingsSeerrHomePageRowsSection": "Seerr pradžios puslapio eilutės",
+    "settingsSeerrHomePageRowsSection": "Seerr pagrindinio puslapio eilutės",
     "@settingsSeerrHomePageRowsSection": {
         "description": "Section header on the Seerr Lists settings screen for the Seerr rows shown on the home page"
     },
@@ -19371,7 +19371,7 @@
     "@librarySortFoldersFirst": {
         "description": "Sort option for folder libraries: folders before files, then by name"
     },
-    "detailsScreenBackdrop": "Išsamios informacijos ekrano fono paveikslėlis",
+    "detailsScreenBackdrop": "Išsamios informacijos ekrano fonas",
     "@detailsScreenBackdrop": {
         "description": "Setting to show or hide the backdrop image behind the item details screen"
     },
@@ -20213,7 +20213,7 @@
     "@bookSortMostTitles": {
         "description": "Book genres screen order: the genres with the most titles first"
     },
-    "bookShuffleAudiobooks": "Maišyti garsaknyges",
+    "bookShuffleAudiobooks": "Maišyti audioknygas",
     "@bookShuffleAudiobooks": {
         "description": "Button on an author that plays one of their audiobooks at random"
     },
@@ -20259,7 +20259,7 @@
             }
         }
     },
-    "settingsPreviewAudioRowsOffInHomeRowsSwitchOff": "Norėdami ekrane „Pradžia“ matyti albumus, atlikėjus ar garso grojaraščius, pirmiausia įjunkite „{setting}“. Tada eikite į „Eilutės“, skiltyje „{disabled}“ atverkite „{group}“ ir vieną įjunkite.",
+    "settingsPreviewAudioRowsOffInHomeRowsSwitchOff": "Norėdami pagrindiniame ekrane matyti albumus, atlikėjus ar garso grojaraščius, pirmiausia įjunkite „{setting}“. Tada eikite į „Eilutės“, skiltyje „{disabled}“ atverkite „{group}“ ir vieną įjunkite.",
     "@settingsPreviewAudioRowsOffInHomeRowsSwitchOff": {
         "description": "Notice over the dimmed Settings live preview while an audio Row Options setting has focus, Display Audio Rows is off, and none of the audio sections is turned on in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the audio rows once the switch is on, so it gives the steps in that order",
         "placeholders": {
@@ -20291,7 +20291,7 @@
             }
         }
     },
-    "settingsPreviewCollectionsOffInHomeRowsSwitchOff": "Norėdami skiltyje „Pradžia“ matyti eilutę „Kolekcijos“, pirmiausia įjunkite „{setting}“. Tada eikite į „Eilutės“, skiltyje „{disabled}“ atverkite „{group}“ ir įjunkite.",
+    "settingsPreviewCollectionsOffInHomeRowsSwitchOff": "Norėdami pagrindiniame ekrane matyti eilutę „Kolekcijos“, pirmiausia įjunkite „{setting}“. Tada eikite į „Eilutės“, skiltyje „{disabled}“ atverkite „{group}“ ir įjunkite.",
     "@settingsPreviewCollectionsOffInHomeRowsSwitchOff": {
         "description": "Notice over the dimmed Settings live preview while a Collections Row Options setting has focus, Display Collections Rows is off, and the Collections section is turned off in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the Collections row once the switch is on, so it gives the steps in that order",
         "placeholders": {
@@ -20309,7 +20309,7 @@
             }
         }
     },
-    "settingsPreviewRowsOffInKidsMode": "Vaikų režimas slepia šias eilutes ekrane „Pradžia“, todėl šie nustatymai jo nekeičia.",
+    "settingsPreviewRowsOffInKidsMode": "Vaikų režimas slepia šias eilutes pagrindiniame ekrane, todėl šie nustatymai jo nekeičia.",
     "@settingsPreviewRowsOffInKidsMode": {
         "description": "Notice over the dimmed Settings live preview while a Row Options setting has focus whose rows Kids Mode hides from Home, so Home doesn't change"
     },
@@ -20333,19 +20333,19 @@
             }
         }
     },
-    "settingsPreviewKeptOffByKidsMode": "Vaikų režimas slepia tai ekrane „Pradžia“",
+    "settingsPreviewKeptOffByKidsMode": "Vaikų režimas neleidžia to rodyti pagrindiniame ekrane",
     "@settingsPreviewKeptOffByKidsMode": {
         "description": "Status line under the Settings live preview, in place of 'Shows on the Home preview', for a Row Options setting whose rows Kids Mode hides from Home"
     },
-    "settingsPreviewAudioRowsEmpty": "Nėra muzikos, kurią būtų galima rodyti, todėl skiltyje „Pradžia“ šios eilutės nerodomos.",
+    "settingsPreviewAudioRowsEmpty": "Nėra muzikos, kurią būtų galima rodyti, todėl pagrindiniame ekrane šios eilutės nerodomos.",
     "@settingsPreviewAudioRowsEmpty": {
         "description": "Note over the Settings live preview while an audio Row Options setting has focus and there are no albums, artists or audio playlists to show, so Home shows no audio rows"
     },
-    "settingsPreviewRowsEmpty": "Šiose eilutėse nėra ką rodyti, todėl „Pradžia“ jų nerodo.",
+    "settingsPreviewRowsEmpty": "Šiose eilutėse nėra ką rodyti, todėl pagrindinis ekranas jų nerodo.",
     "@settingsPreviewRowsEmpty": {
         "description": "Note over the Settings live preview while a Favorites, Genres, Playlists or Studios Row Options setting has focus and those rows have nothing to show, so Home leaves them out"
     },
-    "settingsPreviewCollectionsEmpty": "Nėra kolekcijų, kurias būtų galima rodyti, todėl skiltyje „Pradžia“ ši eilutė nerodoma.",
+    "settingsPreviewCollectionsEmpty": "Nėra kolekcijų, kurias būtų galima rodyti, todėl pagrindiniame ekrane ši eilutė nerodoma.",
     "@settingsPreviewCollectionsEmpty": {
         "description": "Note over the Settings live preview while a Collections Row Options setting has focus and there are no collections to show, so Home shows no Collections row"
     },
@@ -20435,7 +20435,7 @@
     "@calendarNotMonitored": {
         "description": "Tag on a calendar entry that Sonarr or Radarr won't download"
     },
-    "calendarMovieDetails": "Filmo informacija",
+    "calendarMovieDetails": "Filmo išsami informacija",
     "@calendarMovieDetails": {
         "description": "Button that opens a movie's details page from the calendar"
     },
@@ -20991,7 +20991,7 @@
     "@siloSectionRandomPicks": {
         "description": "Title of a row a Silo server offers for Home"
     },
-    "siloSectionRecentlyAddedAudiobooks": "Neseniai pridėtos garsinės knygos",
+    "siloSectionRecentlyAddedAudiobooks": "Neseniai pridėtos audioknygos",
     "@siloSectionRecentlyAddedAudiobooks": {
         "description": "Title of a row a Silo server offers for Home"
     },
@@ -20999,7 +20999,7 @@
     "@siloSectionRecentlyAddedEbooks": {
         "description": "Title of a row a Silo server offers for Home"
     },
-    "siloSectionRecentlyAddedIn": "Neseniai pridėta bibliotekoje „{library}“",
+    "siloSectionRecentlyAddedIn": "Neseniai pridėta: {library}",
     "@siloSectionRecentlyAddedIn": {
         "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
         "placeholders": {
@@ -21008,7 +21008,7 @@
             }
         }
     },
-    "siloSectionRecentlyAddedManga": "Neseniai pridėta manga",
+    "siloSectionRecentlyAddedManga": "Neseniai pridėta Manga",
     "@siloSectionRecentlyAddedManga": {
         "description": "Title of a row a Silo server offers for Home"
     },
@@ -21020,7 +21020,7 @@
     "@siloSectionRecentlyAddedTv": {
         "description": "Title of a row a Silo server offers for Home"
     },
-    "siloSectionRecentlyReleasedAudiobooks": "Neseniai išleistos garsinės knygos",
+    "siloSectionRecentlyReleasedAudiobooks": "Neseniai išleistos audioknygos",
     "@siloSectionRecentlyReleasedAudiobooks": {
         "description": "Title of a row a Silo server offers for Home"
     },
@@ -21028,7 +21028,7 @@
     "@siloSectionRecentlyReleasedEbooks": {
         "description": "Title of a row a Silo server offers for Home"
     },
-    "siloSectionRecentlyReleasedIn": "Neseniai išleista bibliotekoje „{library}“",
+    "siloSectionRecentlyReleasedIn": "Neseniai išleista: {library}",
     "@siloSectionRecentlyReleasedIn": {
         "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
         "placeholders": {
@@ -21037,7 +21037,7 @@
             }
         }
     },
-    "siloSectionRecentlyReleasedManga": "Neseniai išleista manga",
+    "siloSectionRecentlyReleasedManga": "Neseniai išleista Manga",
     "@siloSectionRecentlyReleasedManga": {
         "description": "Title of a row a Silo server offers for Home"
     },
@@ -21550,7 +21550,7 @@
     "@seerrRowsSubtitle": {
         "description": "Settings: subtitle of the Seerr Rows tile"
     },
-    "customRowsSubtitle": "PAŽENGUSIEMS: Konfigūruokite pasirinktines pradžios ekrano eilutes iš įvairių šaltinių.",
+    "customRowsSubtitle": "PAŽENGUSIEMS: Konfigūruokite pasirinktines pagrindinio ekrano eilutes iš įvairių šaltinių.",
     "@customRowsSubtitle": {
         "description": "Settings: subtitle of the Custom Rows tile"
     },
@@ -21558,7 +21558,7 @@
     "@mediaTypeBadgesTitle": {
         "description": "Settings: when external home row cards show a MOVIE or SERIES label"
     },
-    "mediaTypeBadgesSubtitle": "Rodyti „FILMAS“ / „SERIALAS“ žymes išorinėse pradžios eilučių kortelėse",
+    "mediaTypeBadgesSubtitle": "Rodyti „FILMAS“ / „SERIALAS“ žymes išorinėse pagrindinio ekrano eilučių kortelėse",
     "@mediaTypeBadgesSubtitle": {
         "description": "Settings: description of the Media type badges setting"
     },
@@ -21591,7 +21591,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Rodyti „Žiūrėti dar kartą“ eilutę pradžios ekrano skiltyse",
+    "displayRewatchRowSubtitle": "Rodyti „Žiūrėti dar kartą“ eilutę pagrindinio ekrano skiltyse",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
