@@ -1,4 +1,4 @@
-platform :osx, '15.0'
+platform :osx, '14.4'
 
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 

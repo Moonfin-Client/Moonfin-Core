@@ -5,7 +5,6 @@ import UIKit
 
 #if os(iOS)
 import AVKit
-import MediaPlayer
 #endif
 
 private func ticked(_ title: String, _ on: Bool) -> String { on ? "\u{2713} " + title : title }
@@ -273,9 +272,6 @@ final class NativeApplePlayerViewController: UIViewController {
     /// The speed to go back to when a hold for 2x ends.
     private var speedBeforeHold: Double?
     private let speedHoldIndicator = UILabel()
-    /// Kept in the view because UIKit raises its own volume HUD over the
-    /// player otherwise, and its slider is the only way to set the volume.
-    private let volumeView = MPVolumeView(frame: CGRect(x: -400, y: -400, width: 200, height: 40))
     #endif
     private let reconnectView = UIStackView()
     private let reconnectSpinner = UIActivityIndicatorView(style: .large)
@@ -3710,8 +3706,6 @@ extension NativeApplePlayerViewController {
         speedHold.delegate = self
         view.addGestureRecognizer(speedHold)
         setupSpeedHoldIndicator()
-        volumeView.alpha = 0.01
-        view.addSubview(volumeView)
         NotificationCenter.default.addObserver(
             self, selector: #selector(restoreBrightness),
             name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -3997,7 +3991,7 @@ extension NativeApplePlayerViewController {
         let value = min(1, max(0, swipe.startValue + delta))
         let percent = "\(Int((value * 100).rounded()))%"
         if swipe.isVolume {
-            volumeView.subviews.lazy.compactMap { $0 as? UISlider }.first?.value = value
+            SystemVolume.shared.set(value)
             volumeIndicator.flash(
                 symbol: value <= 0
                     ? "speaker.slash.fill" : (value < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.3.fill"),

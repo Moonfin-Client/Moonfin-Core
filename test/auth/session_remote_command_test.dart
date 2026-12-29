@@ -1417,15 +1417,15 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     var systemVolume = 0.4;
     final levels = <double>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'setVolume') {
-        systemVolume = (call.arguments as Map)['volume'] as double;
-        levels.add(systemVolume);
-        return null;
-      }
-      return systemVolume;
-    });
+    messenger.setMockMethodCallHandler(channel, (call) async => systemVolume);
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    const iosVolume = MethodChannel('moonfin/ios_volume');
+    messenger.setMockMethodCallHandler(iosVolume, (call) async {
+      systemVolume = call.arguments as double;
+      levels.add(systemVolume);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(iosVolume, null));
     final backend = _VolumeBackend();
     manager.backend = backend;
     await sendGeneral('Mute');

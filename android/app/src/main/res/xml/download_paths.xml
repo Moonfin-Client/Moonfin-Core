@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- All of /storage, because an SD card sits there under an id of its own. -->
+    <root-path name="storage" path="storage/" />
+</paths>

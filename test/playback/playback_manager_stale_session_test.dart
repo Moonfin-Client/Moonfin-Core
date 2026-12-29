@@ -101,7 +101,11 @@ class _TestBackend extends Fake implements PlayerBackend {
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) => <String, dynamic>{};
+  }) => <String, dynamic>{
+    'TranscodingProfiles': <Map<String, dynamic>>[
+      <String, dynamic>{'Type': 'Video', 'VideoCodec': 'hevc,h264'},
+    ],
+  };
 
   @override
   Future<void> play(
@@ -167,6 +171,7 @@ class _TestResolver extends MediaStreamResolver {
   final List<int?> requestedStartTicks = <int?>[];
   final List<bool> requestedDirectPlay = <bool>[];
   final List<bool> requestedDirectStream = <bool>[];
+  final List<Object?> offeredVideoCodecs = <Object?>[];
   StreamPlayMethod playMethod = StreamPlayMethod.directStream;
   bool isLocalMedia = false;
   List<Map<String, dynamic>> mediaStreams = const [];
@@ -195,6 +200,9 @@ class _TestResolver extends MediaStreamResolver {
     requestedStartTicks.add(startTimeTicks);
     requestedDirectPlay.add(enableDirectPlay);
     requestedDirectStream.add(enableDirectStream);
+    offeredVideoCodecs.add(
+      deviceProfile!['TranscodingProfiles'].first['VideoCodec'],
+    );
     final type = (mediaItem as Map<String, dynamic>)['Type'];
     final isLive = type == 'TvChannel' || type == 'LiveTvChannel';
     return StreamResolutionResult(
@@ -207,6 +215,28 @@ class _TestResolver extends MediaStreamResolver {
       mediaStreams: mediaStreams,
     );
   }
+}
+
+/// Answers each failure with the next of [playMethods].
+class _ReplanningResolver extends _TestResolver implements StreamReplanner {
+  _ReplanningResolver(this.playMethods);
+
+  final List<StreamPlayMethod> playMethods;
+  int replans = 0;
+
+  @override
+  bool canReplan(StreamResolutionResult current) => true;
+
+  @override
+  Future<StreamResolutionResult> replan(
+    dynamic mediaItem,
+    StreamResolutionResult current,
+    ReplanRequest request,
+  ) async => StreamResolutionResult(
+    streamUrl: 'https://example.test/replan-$replans',
+    mediaSourceId: 'source',
+    playMethod: playMethods[replans++],
+  );
 }
 
 class _ProgressRequest {
@@ -317,6 +347,19 @@ PlaybackManager _manager(
   ..setBackend(backend)
   ..setResolver(resolver)
   ..setPlayerService(service);
+
+/// Fails the way a player does, with the fault named and then a plain error.
+void _failWith(_TestBackend backend, String kind) => backend
+  ..emitError(<String, dynamic>{
+    'event': 'playerError',
+    'recoverable': true,
+    'kind': kind,
+    'message': 'The player gave up',
+  })
+  ..emitError(<String, dynamic>{
+    'event': 'error',
+    'message': 'The player gave up',
+  });
 
 void main() {
   for (final type in <String>['Movie', 'Episode']) {
@@ -1866,6 +1909,141 @@ void main() {
       expect(backend.stopCalls, greaterThan(stopsBefore));
       expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
       expect(manager.bringupState.error, unsupportedVideoError);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  for (final (kind, error) in const [
+    ('unsupported_video', unsupportedVideoError),
+    ('unsupported_container', 'The player gave up'),
+    ('unsupported_audio', 'The player gave up'),
+  ]) {
+    test('$kind stops when the server hands back a direct play', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()
+        ..playMethod = StreamPlayMethod.directPlay;
+      final log = <String>[];
+      final manager = _manager(backend, resolver, _TestService())
+        ..setDiagnosticLogger(log.add);
+      final failures = <String?>[];
+      final states = manager.bringupStateStream.listen((state) {
+        if (state.phase == PlaybackBringupPhase.failed) {
+          failures.add(state.error);
+        }
+      });
+
+      try {
+        await manager.playItems(<dynamic>[
+          <String, dynamic>{'Id': 'no-transcode', 'Type': 'Movie'},
+        ]);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        expect(resolver.requestedDirectPlay, <bool>[true, false]);
+        expect(resolver.requestedDirectStream, <bool>[true, false]);
+        expect(failures, isEmpty);
+
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        expect(resolver.calls, 2);
+        expect(failures, <String>[error]);
+        expect(
+          log.where((line) => line.startsWith('Re-resolving for ')).single,
+          contains('${kind.replaceAll('_', '-')}-recovery'),
+        );
+      } finally {
+        await states.cancel();
+        manager.dispose();
+      }
+    });
+
+    test('$kind gets a new try once the viewer changes quality', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()
+        ..playMethod = StreamPlayMethod.directPlay;
+      final manager = _manager(backend, resolver, _TestService());
+
+      try {
+        await manager.playItems(<dynamic>[
+          <String, dynamic>{'Id': 'quality', 'Type': 'Movie'},
+        ]);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        await manager.changeBitrate(null);
+        await pumpEventQueue(times: 10);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+
+        expect(resolver.requestedDirectPlay, <bool>[true, false, true, false]);
+      } finally {
+        manager.dispose();
+      }
+    });
+
+    test('$kind keeps going while the server can replan', () async {
+      final backend = _TestBackend();
+      final resolver = _ReplanningResolver([
+        StreamPlayMethod.directStream,
+        StreamPlayMethod.transcode,
+      ])..playMethod = StreamPlayMethod.directPlay;
+      final manager = _manager(backend, resolver, _TestService());
+
+      try {
+        await manager.playItems(<dynamic>[
+          <String, dynamic>{'Id': 'replanned', 'Type': 'Movie'},
+        ]);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+
+        expect(resolver.replans, 2);
+        expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+      } finally {
+        manager.dispose();
+      }
+    });
+  }
+
+  test('a channel that failed twice is tuned afresh', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..playMethod = StreamPlayMethod.directPlay;
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'channel', 'Type': 'TvChannel'},
+      ]);
+      _failWith(backend, 'unsupported_container');
+      await pumpEventQueue(times: 10);
+      _failWith(backend, 'unsupported_container');
+      await pumpEventQueue(times: 10);
+      expect(resolver.requestedDirectPlay, <bool>[true, false, true]);
+
+      _failWith(backend, 'unsupported_container');
+      await pumpEventQueue(times: 10);
+      expect(resolver.requestedDirectPlay, <bool>[true, false, true, false]);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('an unsupported video takes its codec off the next request', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc'},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'hevc', 'Type': 'Movie'},
+      ]);
+      _failWith(backend, 'unsupported_video');
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.offeredVideoCodecs, <String>['hevc,h264', 'h264']);
     } finally {
       manager.dispose();
     }

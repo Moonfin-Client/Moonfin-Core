@@ -333,6 +333,17 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     }
   }
 
+  private func setUpVolumeChannel(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "moonfin/ios_volume", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "set", let volume = call.arguments as? Double else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      SystemVolume.shared.set(Float(volume)) { result(nil) }
+    }
+  }
+
   private func setUpWidgetChannel(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "moonfin/ios_widgets", binaryMessenger: messenger)
     let writes = DispatchQueue(label: "org.moonfin.widgets.cache")
@@ -493,6 +504,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     setUpBackgroundRefreshChannel(messenger: messenger)
     setUpDeviceStorageChannel(messenger: messenger)
     setUpAppIconChannel(messenger: messenger)
+    setUpVolumeChannel(messenger: messenger)
 
     let storageChannel = FlutterMethodChannel(
       name: "com.moonfin/ios_storage",
