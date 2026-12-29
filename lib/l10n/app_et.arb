@@ -21617,7 +21617,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Kuva avalehe jaotistes uuesti vaatamise rida",
+    "displayRewatchRowSubtitle": "Kuva avalehe jaotistes uuesti vaatamise rida.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
