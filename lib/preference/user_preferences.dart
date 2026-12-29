@@ -2129,7 +2129,7 @@ class UserPreferences extends ChangeNotifier {
 
   static final enableRewatchingNextUp = Preference(
     key: 'pref_enable_rewatching_next_up',
-    defaultValue: false,
+    defaultValue: true,
   );
 
   static final continueWatchingDefaultAction = EnumPreference(
