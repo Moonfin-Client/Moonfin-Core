@@ -21637,7 +21637,7 @@
     "@rewatchRowTitle": {
         "description": "Title of the home screen row with finished titles to watch again"
     },
-    "displayRewatchRowSubtitle": "Mostrar la fila «Volver a ver» en Secciones de inicio",
+    "displayRewatchRowSubtitle": "Mostrar la fila «Volver a ver» en las secciones de Inicio.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
