@@ -7031,7 +7031,7 @@
     "genresRowItems": "類型列表項目",
     "genresRowItemsDescription": "喺類型列表度顯示電影、劇集，或者兩樣都顯示。",
     "appearance": "外觀",
-    "cardSize": "Card Size",
+    "cardSize": "卡片大小",
     "externalPlayerApp": "外部播放器應用程式",
     "externalPlayerAskEachTimeSubtitle": "開始播放嗰陣顯示應用程式選擇器。",
     "loadingInstalledPlayers": "載入緊已安裝嘅播放器...",
@@ -17848,7 +17848,7 @@
     "@appleTvHomeScreen": {
         "description": "Section header in Home Screen settings for options that affect the tvOS home screen outside the app"
     },
-    "topShelf": "Top Shelf",
+    "topShelf": "置頂列",
     "@topShelf": {
         "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
     },
