@@ -46,6 +46,10 @@ class MoonbaseDownloadsApi implements BrowserDownloadsApi {
         reason: 'unreachable',
       );
     }
+    // The job belongs to the person who started it: a switch to another
+    // account on this server while it's made must not change whose token
+    // the link carries.
+    final token = _client.accessToken;
     final options = Options(headers: ep.headers);
     final started = await _refusing(
       () => _dio.post<Object?>(
@@ -65,10 +69,26 @@ class MoonbaseDownloadsApi implements BrowserDownloadsApi {
     if (id is! String || id.isEmpty) return null;
     final path = '${ep.base}/Moonfin/Downloads/${Uri.encodeComponent(id)}';
 
+    // Checked after every answer too, since a cancel can come while a request
+    // is out and its answer may say the file is ready.
+    Future<void> stopIfCancelled() async {
+      if (!(isCancelled?.call() ?? false)) return;
+      // Stops ffmpeg and deletes what it wrote. The download is over for the
+      // person either way, so a failed stop only leaves the server's own
+      // five-minute cleanup to do it.
+      try {
+        await _dio.delete<Object?>(path, options: options);
+      } on DioException catch (e) {
+        debugPrint('[Download] Moonbase could not stop $id: $e');
+      }
+      throw const ServerDownloadCancelled();
+    }
+
     while (true) {
+      await stopIfCancelled();
       switch (job['status']) {
         case 'ready':
-          return _fileLink(ep.base, job['fileUrl']);
+          return _fileLink(ep.base, job['fileUrl'], token);
         case 'failed':
           throw const ServerDownloadRefused(
             "Moonbase couldn't make this file.",
@@ -83,17 +103,7 @@ class MoonbaseDownloadsApi implements BrowserDownloadsApi {
         ),
       );
       await Future<void>.delayed(pollInterval);
-      if (isCancelled?.call() ?? false) {
-        // Stops ffmpeg and deletes what it wrote. The download is over for
-        // the person either way, so a failed stop only leaves the server's
-        // own five-minute cleanup to do it.
-        try {
-          await _dio.delete<Object?>(path, options: options);
-        } on DioException catch (e) {
-          debugPrint('[Download] Moonbase could not stop $id: $e');
-        }
-        throw const ServerDownloadCancelled();
-      }
+      await stopIfCancelled();
       job = _asMap(
         (await _refusing(() => _dio.get<Object?>(path, options: options)))
             .data,
@@ -101,15 +111,20 @@ class MoonbaseDownloadsApi implements BrowserDownloadsApi {
     }
   }
 
-  Uri _fileLink(String base, Object? fileUrl) {
-    if (fileUrl is! String || fileUrl.isEmpty) {
+  /// The link carries the token, so it must stay on Moonbase's own server.
+  Uri _fileLink(String base, Object? fileUrl, String? token) {
+    // Appended rather than resolved, since [base] may end in a path of its
+    // own (a server behind a reverse proxy at /jellyfin). Only a path keeps
+    // the link on [base]'s host: `@other.host/…` would move it.
+    final link = fileUrl is String && fileUrl.startsWith('/')
+        ? Uri.tryParse('$base$fileUrl')
+        : null;
+    if (link == null) {
       throw const ServerDownloadRefused(
-        'Moonbase named no file to save.',
+        'Moonbase named no file to save on this server.',
         reason: 'failed',
       );
     }
-    final link = Uri.parse('$base$fileUrl');
-    final token = _client.accessToken;
     if (token == null || token.isEmpty) return link;
     return link.replace(
       queryParameters: {
@@ -144,6 +159,7 @@ class MoonbaseDownloadsApi implements BrowserDownloadsApi {
 final Dio _downloadsDio = () {
   final dio = Dio(pluginRequestOptions());
   configureServerDio(dio);
-  dio.interceptors.add(redirectInterceptor(dio));
+  // Its requests carry the person's token, which another host must not get.
+  dio.interceptors.add(redirectInterceptor(dio, sameOriginOnly: true));
   return dio;
 }();

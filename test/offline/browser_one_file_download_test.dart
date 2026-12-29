@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -7,7 +8,9 @@ import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/download_quality.dart';
 import 'package:moonfin/data/services/download_notification_service.dart';
 import 'package:moonfin/data/services/download_service.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/widgets/download_progress_bar.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,7 +54,31 @@ class _Moonbase implements BrowserDownloadsApi {
   }
 }
 
+/// The server's item reads, which wait for [loaded] when it's set.
+class _Items implements ItemsApi {
+  Completer<void>? loaded;
+
+  @override
+  Future<Map<String, dynamic>> getItem(
+    String itemId, {
+    String? mediaSourceId,
+    String? fields,
+  }) async {
+    await loaded?.future;
+    // The item as the list had it is enough here.
+    throw StateError('no full item');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Client implements MediaServerClient {
+  final items = _Items();
+
+  @override
+  ItemsApi get itemsApi => items;
+
   @override
   String? get accessToken => 'token';
 
@@ -65,18 +92,19 @@ class _Client implements MediaServerClient {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-AggregatedItem _film(String id, String name) => AggregatedItem(
-  id: id,
-  serverId: 'http://jf.test',
-  rawData: {
-    'Id': id,
-    'Type': 'Movie',
-    'Name': name,
-    'MediaSources': [
-      {'Id': id, 'Container': 'mkv'},
-    ],
-  },
-);
+AggregatedItem _film(String id, String name, {String type = 'Movie'}) =>
+    AggregatedItem(
+      id: id,
+      serverId: 'http://jf.test',
+      rawData: {
+        'Id': id,
+        'Type': type,
+        'Name': name,
+        'MediaSources': [
+          {'Id': id, 'Container': 'mkv'},
+        ],
+      },
+    );
 
 Future<void> _waitFor(bool Function() condition) async {
   for (var attempt = 0; attempt < 300; attempt++) {
@@ -88,6 +116,7 @@ Future<void> _waitFor(bool Function() condition) async {
 
 void main() {
   late DownloadService service;
+  late _Client client;
   late _Moonbase moonbase;
   final film = _film('3632e0ac6007d572721e94f625d3ab14', 'Test Film');
 
@@ -96,7 +125,8 @@ void main() {
     final store = PreferenceStore();
     await store.init();
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
-    service = DownloadService(_Client(), DownloadNotificationService());
+    client = _Client();
+    service = DownloadService(client, DownloadNotificationService());
     moonbase = _Moonbase();
   });
 
@@ -130,24 +160,27 @@ void main() {
     expect(service.activeDownloads, isEmpty);
   });
 
-  test('a conversion waiting for a free slot on the server shows Queued', () async {
-    moonbase.reports[film.id] = const ServerDownloadPreparation(
-      queuePosition: 1,
-    );
+  test(
+    'a conversion waiting for a free slot on the server shows Queued',
+    () async {
+      moonbase.reports[film.id] = const ServerDownloadPreparation(
+        queuePosition: 1,
+      );
 
-    final link = service.prepareBrowserDownload(
-      film,
-      DownloadQuality.medium720p,
-      moonbase,
-    );
-    await _waitFor(() => moonbase.asked.isNotEmpty);
-    final shown = service.activeDownloads[film.id]!;
-    expect(shown.isQueued, isTrue);
-    expect(shown.isPreparing, isFalse);
+      final link = service.prepareBrowserDownload(
+        film,
+        DownloadQuality.medium720p,
+        moonbase,
+      );
+      await _waitFor(() => moonbase.asked.isNotEmpty);
+      final shown = service.activeDownloads[film.id]!;
+      expect(shown.isQueued, isTrue);
+      expect(shown.isPreparing, isFalse);
 
-    moonbase.gates[film.id]!.complete();
-    await link;
-  });
+      moonbase.gates[film.id]!.complete();
+      await link;
+    },
+  );
 
   test('Cancel frees the button at once and ends the wait', () async {
     final link = service.prepareBrowserDownload(
@@ -218,4 +251,138 @@ void main() {
       moonbase.link('e2'),
     ]);
   });
+
+
+  group('pressing Download in the browser', () {
+    final saved = <String>[];
+    setUp(saved.clear);
+
+    Future<void> press(AggregatedItem item, {DownloadQuality? quality}) =>
+        service.downloadInBrowser(
+          item,
+          quality: quality ?? DownloadQuality.medium720p,
+          moonbase: moonbase,
+          save: (url, _) => saved.add(url),
+        );
+
+    test('twice while the server makes the file asks for one file, and '
+        'Cancel stops it', () async {
+      final first = press(film);
+      await _waitFor(() => moonbase.asked.isNotEmpty);
+      final second = press(film);
+
+      service.cancelDownload(film.id);
+      moonbase.gates[film.id]!.complete();
+      await Future.wait([first, second]);
+
+      expect(moonbase.asked, [film.id]);
+      expect(saved, isEmpty);
+    });
+
+    test('Cancel All reaches an episode still loading', () async {
+      client.items.loaded = Completer<void>();
+      final episode = _film('e1', 'Pilot', type: 'Episode');
+
+      final pressed = press(episode);
+      await Future<void>.delayed(Duration.zero);
+      expect(service.activeDownloads['e1']?.isQueued, isTrue);
+      service.cancelAll();
+      client.items.loaded!.complete();
+      await pressed;
+
+      expect(moonbase.asked, isEmpty);
+      expect(saved, isEmpty);
+    });
+
+    test("a music track keeps the server's own download", () async {
+      final track = _film('a1', 'Song', type: 'Audio');
+
+      await press(track, quality: DownloadQuality.original);
+
+      expect(moonbase.asked, isEmpty);
+      expect(saved, ['http://jf.test/Items/a1/Download?ApiKey=token']);
+    });
+  });
+
+  test(
+    'a refusal that lands after Cancel saves nothing and says nothing',
+    () async {
+      final notices = <String>[];
+      final sub = service.errors.listen(notices.add);
+      final link = service.prepareBrowserDownload(
+        film,
+        DownloadQuality.medium720p,
+        _RefusingAfter(moonbase),
+      );
+      await _waitFor(
+        () => service.activeDownloads[film.id]?.isPreparing ?? false,
+      );
+
+      final ended = expectLater(link, throwsA(isA<ServerDownloadCancelled>()));
+      service.cancelDownload(film.id);
+      moonbase.gates[film.id]!.complete();
+      await ended;
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      expect(notices, isEmpty);
+    },
+  );
+
+  testWidgets('the bar shows the time left of an Original-size file too', (
+    tester,
+  ) async {
+    GetIt.instance.registerSingleton<DownloadService>(service);
+    moonbase.reports[film.id] = const ServerDownloadPreparation(
+      progress: 0.4,
+      remainingSeconds: 8,
+    );
+    await tester.runAsync(() async {
+      unawaited(
+        service.prepareBrowserDownload(
+          film,
+          DownloadQuality.original,
+          moonbase,
+        ),
+      );
+      await _waitFor(
+        () => service.activeDownloads[film.id]?.isPreparing ?? false,
+      );
+    });
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: DownloadProgressBar()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('8s remaining'), findsOneWidget);
+    await tester.runAsync(() async {
+      moonbase.gates[film.id]!.complete();
+      await _waitFor(() => service.activeDownloads.isEmpty);
+    });
+  });
+}
+
+/// Moonbase answering, once the test releases it, that it won't make the file.
+class _RefusingAfter implements BrowserDownloadsApi {
+  _RefusingAfter(this.moonbase);
+  final _Moonbase moonbase;
+
+  @override
+  Future<Uri?> browserDownloadUrl(
+    ServerDownloadRequest request, {
+    void Function(ServerDownloadPreparation preparation)? onPreparing,
+    bool Function()? isCancelled,
+  }) async {
+    onPreparing?.call(const ServerDownloadPreparation(progress: 0.1));
+    await (moonbase.gates[request.itemId] ??= Completer<void>()).future;
+    throw const ServerDownloadRefused(
+      'Moonbase refused this download (409).',
+      reason: 'busy',
+    );
+  }
 }

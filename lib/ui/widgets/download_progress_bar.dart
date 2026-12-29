@@ -103,7 +103,12 @@ class DownloadProgressBar extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        if (current.isTranscoded && !current.isQueued) ...[
+                        // An Original-size file Moonbase copies has a time
+                        // left too, but no conversion to call unavailable.
+                        if ((current.isTranscoded ||
+                                (current.isPreparing &&
+                                    current.etaSeconds != null)) &&
+                            !current.isQueued) ...[
                           const SizedBox(height: 2),
                           Text(
                             current.etaSeconds != null

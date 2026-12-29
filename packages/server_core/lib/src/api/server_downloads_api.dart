@@ -188,7 +188,7 @@ class ServerDownloadRefused implements Exception {
   String toString() => message;
 }
 
-/// How far the server has got making a converted file.
+/// How far the server has got making a file, converted or copied whole.
 class ServerDownloadPreparation {
   const ServerDownloadPreparation({
     this.progress,

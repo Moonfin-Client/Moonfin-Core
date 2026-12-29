@@ -1946,51 +1946,153 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
   /// from [_cancelTokens], which [cancelAll] empties.
   final Map<String, CancelToken> _browserPreparations = {};
 
+  /// Item kinds Moonbase makes one file of: Jellyfin's videos. Music and
+  /// books keep the server's own download, which is already the whole file.
+  static const _oneFileTypes = {
+    'Movie',
+    'Episode',
+    'Video',
+    'MusicVideo',
+    'Trailer',
+  };
+
+  /// Saves [item] in the browser through [save]: Silo's server-made file,
+  /// [moonbase]'s one file with every audio track and subtitle, or else the
+  /// server's usual download.
+  @visibleForTesting
+  Future<void> downloadInBrowser(
+    AggregatedItem item, {
+    required DownloadQuality quality,
+    String? mediaSourceId,
+    int? audioStreamIndex,
+    BrowserDownloadsApi? moonbase,
+    required void Function(String url, String fileName) save,
+  }) async {
+    // A second press while the server makes the file would start a second
+    // job that the first one's Cancel can't reach.
+    if (_browserPreparations.containsKey(item.id)) return;
+    final serverDownloads = _serverDownloads;
+    bool oneFile(AggregatedItem it) =>
+        serverDownloads == null &&
+        moonbase != null &&
+        _oneFileTypes.contains(it.type);
+    // Before the item loads, so Cancel reaches an episode still loading.
+    var reserved = oneFile(item)
+        ? _reserveBrowserPreparation(item, quality)
+        : null;
+    try {
+      final fullItem = withPreferredMediaSource(
+        await _ensureFullItem(item),
+        mediaSourceId,
+      );
+      if (reserved?.isCancelled ?? false) return;
+      if (serverDownloads != null) {
+        final link = await serverDownloads.browserDownloadUrl(
+          _serverDownloadRequest(
+            fullItem,
+            quality,
+            mediaSourceId: mediaSourceId,
+          ),
+        );
+        if (link == null) {
+          throw const ServerDownloadRefused(
+            'This server offers only the original file to a browser.',
+          );
+        }
+        save(link.toString(), _buildFileName(fullItem, quality));
+        return;
+      }
+      final fileName = _buildFileName(fullItem, quality);
+      if (reserved == null && oneFile(fullItem)) {
+        reserved = _reserveBrowserPreparation(fullItem, quality);
+      }
+      if (reserved != null) {
+        final link = await prepareBrowserDownload(
+          fullItem,
+          quality,
+          moonbase!,
+          mediaSourceId: mediaSourceId,
+          cancelToken: reserved,
+        );
+        if (link != null) {
+          save(link.toString(), p.setExtension(fileName, '.mkv'));
+          return;
+        }
+      }
+      final url = _buildDownloadUrl(
+        item.id,
+        fullItem,
+        quality,
+        audioStreamIndex: audioStreamIndex,
+      );
+      save(url, fileName);
+    } on ServerDownloadCancelled {
+      // Cancelled while the server made the file: nothing to save.
+    } catch (e) {
+      _emitError('Download failed: ${item.name} (${e.toString()})');
+    } finally {
+      if (reserved != null) _releaseBrowserPreparation(item.id, reserved);
+    }
+  }
+
+  /// Lists [item] as Queued with a cancel token before anything else is
+  /// asked, so Cancel and Cancel All reach it from the first moment.
+  CancelToken _reserveBrowserPreparation(
+    AggregatedItem item,
+    DownloadQuality quality,
+  ) {
+    final cancelToken = CancelToken();
+    _cancelTokens[item.id] = cancelToken;
+    _browserPreparations[item.id] = cancelToken;
+    _activeDownloads[item.id] = DownloadProgress(
+      itemId: item.id,
+      fileName: item.name,
+      quality: quality,
+      isQueued: true,
+    );
+    notifyListeners();
+    // The button is free again at once, though the server hears of the
+    // cancel only at its next check.
+    unawaited(
+      cancelToken.whenCancel.then(
+        (_) => _releaseBrowserPreparation(item.id, cancelToken),
+      ),
+    );
+    return cancelToken;
+  }
+
+  void _releaseBrowserPreparation(String itemId, CancelToken cancelToken) {
+    if (!identical(_browserPreparations[itemId], cancelToken)) return;
+    _browserPreparations.remove(itemId);
+    if (identical(_cancelTokens[itemId], cancelToken)) {
+      _cancelTokens.remove(itemId);
+    }
+    _activeDownloads.remove(itemId);
+    notifyListeners();
+  }
+
   /// Has [server] make the one file [item] is saved as in the browser, and
   /// answers its link, or null to save the server's usual download instead.
   ///
   /// While the server makes it, the item's download shows how far it got
   /// and can be cancelled ([cancelDownload]), which ends this with
   /// [ServerDownloadCancelled]. A refusal or a failure answers null, with a
-  /// notice on [errors].
+  /// notice on [errors]. [cancelToken] is one [_reserveBrowserPreparation]
+  /// already listed for [item].
   @visibleForTesting
   Future<Uri?> prepareBrowserDownload(
     AggregatedItem item,
     DownloadQuality quality,
     BrowserDownloadsApi server, {
     String? mediaSourceId,
+    CancelToken? cancelToken,
   }) async {
-    final cancelToken = CancelToken();
-    _cancelTokens[item.id] = cancelToken;
-    _browserPreparations[item.id] = cancelToken;
-    bool current() => identical(_browserPreparations[item.id], cancelToken);
+    final token = cancelToken ?? _reserveBrowserPreparation(item, quality);
     void show(DownloadProgress progress) {
-      if (!current()) return;
+      if (!identical(_browserPreparations[item.id], token)) return;
       _activeDownloads[item.id] = progress;
       notifyListeners();
     }
-
-    void finish() {
-      if (!current()) return;
-      _browserPreparations.remove(item.id);
-      if (identical(_cancelTokens[item.id], cancelToken)) {
-        _cancelTokens.remove(item.id);
-      }
-      _activeDownloads.remove(item.id);
-      notifyListeners();
-    }
-
-    show(
-      DownloadProgress(
-        itemId: item.id,
-        fileName: item.name,
-        quality: quality,
-        isQueued: true,
-      ),
-    );
-    // The button is free again at once, though the server hears of the
-    // cancel only at its next check.
-    unawaited(cancelToken.whenCancel.then((_) => finish()));
 
     // Moonbase makes one file per person at a time and refuses a second
     // with `busy`, so a season's episodes take turns.
@@ -1999,7 +2101,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     _browserPreparation = turn.future;
     try {
       await previous;
-      if (cancelToken.isCancelled) throw const ServerDownloadCancelled();
+      if (token.isCancelled) throw const ServerDownloadCancelled();
       return await server.browserDownloadUrl(
         _serverDownloadRequest(item, quality, mediaSourceId: mediaSourceId),
         onPreparing: (preparation) => show(
@@ -2014,17 +2116,20 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
             etaSeconds: preparation.remainingSeconds,
           ),
         ),
-        isCancelled: () => cancelToken.isCancelled,
+        isCancelled: () => token.isCancelled,
       );
     } on ServerDownloadCancelled {
       rethrow;
     } catch (e) {
+      // A refusal that lands after a cancel must not save the usual
+      // download in its place.
+      if (token.isCancelled) throw const ServerDownloadCancelled();
       debugPrint('[Download] No one-file download of ${item.name}: $e');
       _emitError(currentAppLocalizations().oneFileDownloadUnavailable(item.name));
       return null;
     } finally {
       turn.complete();
-      finish();
+      _releaseBrowserPreparation(item.id, token);
     }
   }
 
@@ -2546,61 +2651,14 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       );
     }
     if (PlatformDetection.isWeb) {
-      try {
-        final fullItem = withPreferredMediaSource(
-          await _ensureFullItem(item),
-          mediaSourceId,
-        );
-        final serverDownloads = _serverDownloads;
-        if (serverDownloads != null) {
-          final link = await serverDownloads.browserDownloadUrl(
-            _serverDownloadRequest(
-              fullItem,
-              quality,
-              mediaSourceId: mediaSourceId,
-            ),
-          );
-          if (link == null) {
-            throw const ServerDownloadRefused(
-              'This server offers only the original file to a browser.',
-            );
-          }
-          triggerBrowserDownload(
-            link.toString(),
-            _buildFileName(fullItem, quality),
-          );
-          return;
-        }
-        final fileName = _buildFileName(fullItem, quality);
-        final moonbase = _moonbaseDownloads;
-        if (moonbase != null) {
-          final link = await prepareBrowserDownload(
-            fullItem,
-            quality,
-            moonbase,
-            mediaSourceId: mediaSourceId,
-          );
-          if (link != null) {
-            triggerBrowserDownload(
-              link.toString(),
-              p.setExtension(fileName, '.mkv'),
-            );
-            return;
-          }
-        }
-        final url = _buildDownloadUrl(
-          item.id,
-          fullItem,
-          quality,
-          audioStreamIndex: audioStreamIndex,
-        );
-        triggerBrowserDownload(url, fileName);
-      } on ServerDownloadCancelled {
-        // Cancelled while the server made the file: nothing to save.
-      } catch (e) {
-        _emitError('Download failed: ${item.name} (${e.toString()})');
-      }
-      return;
+      return downloadInBrowser(
+        item,
+        quality: quality,
+        mediaSourceId: mediaSourceId,
+        audioStreamIndex: audioStreamIndex,
+        moonbase: _moonbaseDownloads,
+        save: triggerBrowserDownload,
+      );
     }
     if (_cancelAllRequested) {
       if (_canClearCancelAllGate()) {

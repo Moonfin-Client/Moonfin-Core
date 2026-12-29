@@ -145,18 +145,22 @@ void main() {
 
     test('an older plugin leaves the flag out, which is off', () async {
       expect(
-        await offeredAfterPing({'installed': true, 'settingsSyncEnabled': true}),
+        await offeredAfterPing({
+          'installed': true,
+          'settingsSyncEnabled': true,
+        }),
         isFalse,
       );
     });
   });
 
   late _Moonbase server;
+  late JellyfinMediaServerClient client;
   late MoonbaseDownloadsApi api;
 
   setUp(() {
     server = _Moonbase();
-    final client = JellyfinMediaServerClient(
+    client = JellyfinMediaServerClient(
       baseUrl: 'http://jf.test',
       deviceInfo: _device,
       interceptors: [server],
@@ -292,9 +296,53 @@ void main() {
       throwsA(isA<ServerDownloadCancelled>()),
     );
 
-    expect(
-      server.requests.map((r) => '${r.method} ${r.uri.path}'),
-      ['POST /Moonfin/Downloads', 'DELETE /Moonfin/Downloads/$_job'],
+    expect(server.requests.map((r) => '${r.method} ${r.uri.path}'), [
+      'POST /Moonfin/Downloads',
+      'DELETE /Moonfin/Downloads/$_job',
+    ]);
+  });
+
+
+  test('a cancel while the server answers "ready" saves nothing', () async {
+    server
+      ..on('POST', '/Moonfin/Downloads', [(202, _preparing(0))])
+      ..on('GET', '/Moonfin/Downloads/$_job', [(200, _ready)])
+      ..on('DELETE', '/Moonfin/Downloads/$_job', [(204, null)]);
+
+    await expectLater(
+      api.browserDownloadUrl(
+        medium,
+        // Pressed while the status read was out.
+        isCancelled: () => server.requests.any((r) => r.method == 'GET'),
+      ),
+      throwsA(isA<ServerDownloadCancelled>()),
     );
+    expect(server.requests.last.method, 'DELETE');
+  });
+
+  test('a file link that leaves the server is refused, so the token stays '
+      'home', () async {
+    server.on('POST', '/Moonfin/Downloads', [
+      (202, {..._ready, 'fileUrl': '@attacker.example/file'}),
+    ]);
+
+    await expectLater(
+      api.browserDownloadUrl(medium),
+      throwsA(isA<ServerDownloadRefused>()),
+    );
+  });
+
+  test('the link carries the token of the person who started the download, '
+      'after a switch to another account', () async {
+    server
+      ..on('POST', '/Moonfin/Downloads', [(202, _preparing(0))])
+      ..on('GET', '/Moonfin/Downloads/$_job', [(200, _ready)]);
+
+    final link = await api.browserDownloadUrl(
+      medium,
+      onPreparing: (_) => client.accessToken = 'other-person',
+    );
+
+    expect(link!.queryParameters['ApiKey'], 'token');
   });
 }
