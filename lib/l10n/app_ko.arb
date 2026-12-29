@@ -21697,7 +21697,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "홈 섹션에 다시 보기 행 표시",
+    "displayRewatchRowSubtitle": "홈 섹션에 다시 보기 행을 표시합니다.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
