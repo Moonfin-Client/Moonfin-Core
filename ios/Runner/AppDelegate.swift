@@ -201,7 +201,17 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
       UNUserNotificationCenter.current().delegate = delegate
     }
 
+    scheduleEngineDisplayLink()
     return launched
+  }
+
+  /// Runs the engine's queued startup tasks, one of which schedules its display
+  /// link. iOS moves only scheduled links to the inner display of an iPhone Duo.
+  ///
+  /// Remove once Flutter fixes https://github.com/flutter/flutter/issues/195401.
+  private func scheduleEngineDisplayLink() {
+    // The run loop mode Flutter reserves for its own tasks, so no UIKit events run.
+    CFRunLoopRunInMode(CFRunLoopMode("fmlMessageLoop" as CFString), 0, false)
   }
 
   private func registerBackgroundRefresh() {
