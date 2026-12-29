@@ -8,17 +8,16 @@ enum SeerrBrowseFilter { all, available, requested }
 /// The six states TMDB files a series under, sent to seerr pipe joined the
 /// way its own filter panel does.
 enum SeerrTvStatus {
-  returningSeries(0, 'Returning'),
-  planned(1, 'Planned'),
-  inProduction(2, 'In Production'),
-  ended(3, 'Ended'),
-  canceled(4, 'Canceled'),
-  pilot(5, 'Pilot');
+  returningSeries(0),
+  planned(1),
+  inProduction(2),
+  ended(3),
+  canceled(4),
+  pilot(5);
 
-  const SeerrTvStatus(this.apiValue, this.displayName);
+  const SeerrTvStatus(this.apiValue);
 
   final int apiValue;
-  final String displayName;
 }
 
 /// Score floor choices standing in for seerr's rating slider, since a slider
@@ -34,8 +33,6 @@ enum SeerrMinRating {
   const SeerrMinRating(this.value);
 
   final int? value;
-
-  String get displayName => this == any ? 'Any' : '$value+';
 }
 
 /// Vote count floors, standing in for seerr's vote count slider.
@@ -50,67 +47,65 @@ enum SeerrMinVotes {
   const SeerrMinVotes(this.value);
 
   final int? value;
-
-  String get displayName => this == any ? 'Any' : '$value+';
 }
 
 /// Runtime windows standing in for seerr's runtime slider, in minutes.
 enum SeerrRuntimeFilter {
-  any(null, null, 'Any'),
-  underHalfHour(null, 30, 'Under 30m'),
-  halfToFullHour(30, 60, '30m to 1h'),
-  oneToTwoHours(60, 120, '1h to 2h'),
-  overTwoHours(120, null, 'Over 2h');
+  any(null, null),
+  underHalfHour(null, 30),
+  halfToFullHour(30, 60),
+  oneToTwoHours(60, 120),
+  overTwoHours(120, null);
 
-  const SeerrRuntimeFilter(this.gte, this.lte, this.displayName);
+  const SeerrRuntimeFilter(this.gte, this.lte);
 
   final int? gte;
   final int? lte;
-  final String displayName;
 }
 
 /// Release windows standing in for seerr's date pickers. Each maps to the
 /// first day of its first year through the last day of its last year.
 enum SeerrReleaseWindow {
-  any(null, null, 'Any'),
-  twenties(2020, null, '2020s'),
-  tens(2010, 2019, '2010s'),
-  aughts(2000, 2009, '2000s'),
-  nineties(1990, 1999, '1990s'),
-  eighties(1980, 1989, '1980s'),
-  older(null, 1979, 'Before 1980');
+  any(null, null),
+  twenties(2020, null),
+  tens(2010, 2019),
+  aughts(2000, 2009),
+  nineties(1990, 1999),
+  eighties(1980, 1989),
+  older(null, 1979);
 
-  const SeerrReleaseWindow(this.fromYear, this.toYear, this.displayName);
+  const SeerrReleaseWindow(this.fromYear, this.toYear);
 
   final int? fromYear;
   final int? toYear;
-  final String displayName;
 
   String? get dateGte => fromYear == null ? null : '$fromYear-01-01';
   String? get dateLte => toYear == null ? null : '$toYear-12-31';
 }
 
+enum SeerrSortField { popularity, rating, releaseDate, title, revenue }
+
 class SeerrSortOption {
-  final String label;
+  final SeerrSortField field;
   final String value;
-  const SeerrSortOption(this.label, this.value);
+  const SeerrSortOption(this.field, this.value);
 }
 
 List<SeerrSortOption> getSortOptionsFor(String mediaType) {
   if (mediaType == 'tv') {
     return const [
-      SeerrSortOption('Popularity', 'popularity.desc'),
-      SeerrSortOption('Rating', 'vote_average.desc'),
-      SeerrSortOption('Release Date', 'first_air_date.desc'),
-      SeerrSortOption('Title', 'name.asc'),
+      SeerrSortOption(SeerrSortField.popularity, 'popularity.desc'),
+      SeerrSortOption(SeerrSortField.rating, 'vote_average.desc'),
+      SeerrSortOption(SeerrSortField.releaseDate, 'first_air_date.desc'),
+      SeerrSortOption(SeerrSortField.title, 'name.asc'),
     ];
   }
   return const [
-    SeerrSortOption('Popularity', 'popularity.desc'),
-    SeerrSortOption('Rating', 'vote_average.desc'),
-    SeerrSortOption('Release Date', 'primary_release_date.desc'),
-    SeerrSortOption('Title', 'original_title.asc'),
-    SeerrSortOption('Revenue', 'revenue.desc'),
+    SeerrSortOption(SeerrSortField.popularity, 'popularity.desc'),
+    SeerrSortOption(SeerrSortField.rating, 'vote_average.desc'),
+    SeerrSortOption(SeerrSortField.releaseDate, 'primary_release_date.desc'),
+    SeerrSortOption(SeerrSortField.title, 'original_title.asc'),
+    SeerrSortOption(SeerrSortField.revenue, 'revenue.desc'),
   ];
 }
 
@@ -139,7 +134,10 @@ class SeerrBrowseState {
     this.items = const [],
     this.currentPage = 0,
     this.totalPages = 1,
-    this.sortBy = const SeerrSortOption('Popularity', 'popularity.desc'),
+    this.sortBy = const SeerrSortOption(
+      SeerrSortField.popularity,
+      'popularity.desc',
+    ),
     this.filter = SeerrBrowseFilter.all,
     this.letterFilter = '',
     this.genreIds = const {},
@@ -332,13 +330,13 @@ class SeerrBrowseViewModel extends ChangeNotifier {
   }
 
   /// Genres and series statuses belong to one media type, so switching drops
-  /// them and reads the genre list again. The sort carries over by name, since
-  /// its field differs between movies and series.
+  /// them and reads the genre list again. The sort carries over by field, since
+  /// the value sent for it differs between movies and series.
   void setMediaType(String type) {
     if (type == _mediaType) return;
     _mediaType = type;
     final sort = _state.sortBy;
-    final match = sortOptions.where((o) => o.label == sort.label).firstOrNull;
+    final match = sortOptions.where((o) => o.field == sort.field).firstOrNull;
     final direction = sort.value.endsWith('.asc') ? 'asc' : 'desc';
     _filterOptionsRequested = false;
     _filterGenres = const [];
@@ -346,7 +344,7 @@ class SeerrBrowseViewModel extends ChangeNotifier {
       sortBy: match == null
           ? sortOptions.first
           : SeerrSortOption(
-              match.label,
+              match.field,
               '${match.value.split('.').first}.$direction',
             ),
       genreIds: const {},

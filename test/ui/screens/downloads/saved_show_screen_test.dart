@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/downloads/saved_show_screen.dart';
 import 'package:moonfin/ui/screens/downloads/widgets/saved_media_row.dart';
 import 'package:moonfin/ui/widgets/settings/settings_panel.dart';
+import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,14 +63,15 @@ void main() {
 
   Future<void> pumpShow(
     WidgetTester tester,
-    List<DownloadedItem> episodes,
-  ) async {
+    List<DownloadedItem> episodes, {
+    Stream<List<DownloadedItem>>? changes,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           downloadedEpisodesProvider(
             'bb',
-          ).overrideWith((_) => Stream.value(episodes)),
+          ).overrideWith((_) => changes ?? Stream.value(episodes)),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -110,6 +114,37 @@ void main() {
 
     expect(find.text('Seven Thirty-Seven'), findsOneWidget);
     expect(find.text('Pilot'), findsNothing);
+  });
+
+  testWidgets('the open season stays open as others come and go', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    final first = _episode('e1', season: 1, episode: 1);
+    final second = _episode('e2', season: 2, episode: 1);
+    final third = _episode('e3', season: 3, episode: 1);
+    final changes = StreamController<List<DownloadedItem>>();
+    addTearDown(changes.close);
+    String openSeason() {
+      final tabs = tester.widget<SlidingPillTabs>(find.byType(SlidingPillTabs));
+      return tabs.labels[tabs.selectedIndex];
+    }
+
+    changes.add([second]);
+    await pumpShow(tester, const [], changes: changes.stream);
+
+    changes.add([first, second, third]);
+    await tester.pumpAndSettle();
+    expect(openSeason(), l10n.seasonNumber(2));
+
+    changes.add([second, third]);
+    await tester.pumpAndSettle();
+    expect(openSeason(), l10n.seasonNumber(2));
+
+    // With the open season gone, the one after it takes over.
+    changes.add([first, third]);
+    await tester.pumpAndSettle();
+    expect(openSeason(), l10n.seasonNumber(3));
   });
 
   testWidgets('a show with one season shows no season tabs', (tester) async {

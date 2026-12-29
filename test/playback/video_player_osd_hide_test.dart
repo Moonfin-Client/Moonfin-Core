@@ -17,6 +17,7 @@ import 'package:moonfin/data/services/cast/cast_target.dart';
 import 'package:moonfin/data/services/cast/native_airplay_channel.dart';
 import 'package:moonfin/data/services/cast/native_cast_channel.dart';
 import 'package:moonfin/data/services/cast/native_dlna_channel.dart';
+import 'package:moonfin/data/services/cast/playback_selection.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -121,19 +122,16 @@ class _Cast extends Fake implements CastService {
 
   @override
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
-    castItemNotifier.value = item;
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
+    selections.add(selection);
+    castItemNotifier.value = selection.item;
     activeKindNotifier.value = target.kind;
-    remotePositionNotifier.value = startPositionTicks ?? 0;
+    remotePositionNotifier.value = selection.startPositionTicks ?? 0;
   }
+
+  final selections = <PlaybackSelection>[];
 
   @override
   Future<void> play(CastTargetKind kind) async => calls.add('play');
@@ -156,7 +154,10 @@ class _Screensaver extends Fake implements ScreensaverController {
   void setPlaybackActive(bool active) {}
 }
 
-class _Lifecycle extends Fake implements PlaybackLifecycleHandler {}
+class _Lifecycle extends Fake implements PlaybackLifecycleHandler {
+  @override
+  Stream<void> get staleReturnStream => const Stream.empty();
+}
 
 class _InParty extends SiloWatchPartyManager {
   _InParty(super.playbackManager);
@@ -190,12 +191,29 @@ class _Manager extends PlaybackManager {
   PlaybackBringupState bringup = const PlaybackBringupState.idle();
   StreamResolutionResult? resolution;
   int? subtitleIndex;
+  int? briefSubtitleIndex;
 
   /// Each subtitle change, with -1 for off.
   final subtitleChanges = <int>[];
 
   @override
-  int? get subtitleStreamIndex => subtitleIndex;
+  int? get subtitleStreamIndex => briefSubtitleIndex ?? subtitleIndex;
+
+  @override
+  bool canShowSubtitleWithoutRestart(int streamIndex) => true;
+
+  @override
+  bool get briefSubtitleShowing => briefSubtitleIndex != null;
+
+  @override
+  Future<void> showSubtitleBriefly(int streamIndex) async {
+    briefSubtitleIndex = streamIndex;
+  }
+
+  @override
+  Future<void> endBriefSubtitle() async {
+    briefSubtitleIndex = null;
+  }
 
   @override
   Future<void> disableSubtitles() async {
@@ -304,11 +322,12 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> mountPlayer(WidgetTester tester) async {
+  Future<void> mountPlayer(WidgetTester tester, {Locale? locale}) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
+        supportedLocales: [const Locale('en'), ?locale],
         home: const VideoPlayerScreen(),
       ),
     );
@@ -771,14 +790,14 @@ void main() {
   });
 
   group('holding Left or Right on TV', () {
-    Future<void> playOnTv(WidgetTester tester) async {
+    Future<void> playOnTv(WidgetTester tester, {Locale? locale}) async {
       PlatformDetection.setTvMode(true);
       addTearDown(() => PlatformDetection.setTvMode(false));
       await GetIt.instance<UserPreferences>().set(
         UserPreferences.skipForwardLength,
         10000,
       );
-      await mountPlayer(tester);
+      await mountPlayer(tester, locale: locale);
       manager.state.setDuration(const Duration(hours: 10));
       manager.state.setPlaying(true);
       await tester.pump();
@@ -831,6 +850,38 @@ void main() {
         expect(focused(), isNot('video_player_tv_seekbar'));
         expect(manager.seeks, isEmpty, reason: 'Right moved along the buttons');
 
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('right to left, the seek bar and the buttons stay left to '
+          'right', (tester) async {
+        double focusedLeft() => FocusManager.instance.primaryFocus!.rect.left;
+        Future<void> press(LogicalKeyboardKey key, [int wait = 300]) async {
+          await tester.sendKeyEvent(key);
+          await advance(tester, wait);
+        }
+
+        await playOnTv(tester, locale: const Locale('he'));
+        manager.state.setPosition(const Duration(minutes: 10));
+        await press(LogicalKeyboardKey.arrowDown, 700);
+        expect(
+          Directionality.of(tester.element(find.byType(Slider))),
+          TextDirection.ltr,
+        );
+        await press(LogicalKeyboardKey.arrowDown);
+        final play = focusedLeft();
+        await press(LogicalKeyboardKey.arrowLeft);
+        expect(focusedLeft(), lessThan(play));
+        await press(LogicalKeyboardKey.arrowRight);
+        await press(LogicalKeyboardKey.arrowRight);
+        expect(focusedLeft(), greaterThan(play));
+        expect(manager.seeks, isEmpty);
+
+        await press(LogicalKeyboardKey.arrowUp);
+        await press(LogicalKeyboardKey.arrowLeft);
+        expect(manager.seeks.single, lessThan(const Duration(minutes: 10)));
+
+        await tester.pump(const Duration(seconds: 2));
         await tester.pumpWidget(const SizedBox());
       });
     });
@@ -1610,6 +1661,40 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the delay button disappears when a rewind subtitle ends', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.applePlayerUi, ApplePlayerUi.flutter);
+    await prefs.set(UserPreferences.rewindSubtitles, true);
+    manager.setBackend(AetherBackend(prefs));
+    manager.resolution = const StreamResolutionResult(
+      streamUrl: 'http://server/movie',
+      mediaSourceId: 'source',
+      playMethod: StreamPlayMethod.directPlay,
+      mediaStreams: [
+        {'Type': 'Subtitle', 'Index': 3, 'Codec': 'subrip', 'Language': 'eng'},
+      ],
+    );
+    const start = Duration(minutes: 2);
+    manager.state.setDuration(const Duration(minutes: 20));
+    manager.state.setPosition(start);
+    await mountPlayer(tester);
+    final delay = find.byIcon(Icons.av_timer);
+    expect(delay, findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
+    await tester.pumpAndSettle();
+    manager.state.setPosition(manager.seeks.single);
+    await tester.pumpAndSettle();
+    expect(delay, findsOneWidget);
+
+    manager.state.setPosition(start);
+    await tester.pumpAndSettle();
+    expect(manager.briefSubtitleShowing, isFalse);
+    expect(delay, findsNothing);
+  });
+
   testWidgets('the phone delay button adjusts the active track in one tap', (
     tester,
   ) async {
@@ -1981,6 +2066,46 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a cast from the player plays the version on screen', (
+    tester,
+  ) async {
+    final cast = GetIt.instance<CastService>() as _Cast;
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'movie',
+        serverId: 'server',
+        rawData: {'Id': 'movie', 'Type': 'Movie'},
+      ),
+    ]);
+    manager.resolution = StreamResolutionResult(
+      streamUrl: 'http://server/stream',
+      mediaSourceId: 'version-4k',
+      playMethod: StreamPlayMethod.directPlay,
+    );
+    manager.subtitleIndex = 3;
+    await mountPlayer(tester);
+    manager.state.setDuration(const Duration(minutes: 10));
+    manager.state.setPosition(const Duration(seconds: 20));
+    manager.state.setPlaying(true);
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.cast));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Living Room'));
+    await tester.pump();
+    manager.state.setPlaying(false);
+    await tester.pumpAndSettle();
+
+    final selection = cast.selections.single;
+    expect(selection.item.id, 'movie');
+    expect(selection.mediaSourceId, 'version-4k');
+    expect(selection.pinMediaSource, isFalse);
+    expect(selection.subtitleStreamIndex, 3);
+    expect(selection.startPositionTicks, 20 * 10000000);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
   // Issue #1869: after a cast took over, the player's controls still drove
   // the paused copy on the phone.
   testWidgets('once cast, the controls drive the receiver', (tester) async {
@@ -2003,6 +2128,7 @@ void main() {
     await tester.tap(find.text('Living Room'));
     await tester.pump();
     expect(manager.transport, ['pause'], reason: 'the phone hands off');
+    expect(cast.selections.single.startPositionTicks, 20 * 10000000);
     manager.state.setPlaying(false);
     await tester.pumpAndSettle();
     expect(find.text('Casting to Google Cast'), findsOneWidget);
@@ -2205,6 +2331,35 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(Slider), findsNothing);
       expect(cardOpacity(tester), 1);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('stays away while the video loads or buffers', (tester) async {
+      await pumpPlayer(tester);
+      await tester.pump(const Duration(seconds: 10));
+      expect(cardOpacity(tester), 1);
+
+      Future<void> setBuffering(bool buffering) async {
+        manager.state.setBuffering(buffering);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await setBuffering(true);
+      expect(cardOpacity(tester), 0);
+      await setBuffering(false);
+      expect(cardOpacity(tester), 1);
+
+      // A seek while paused buffers too, and the card stays up through it.
+      await manager.pause();
+      await setBuffering(true);
+      expect(cardOpacity(tester), 1);
+
+      manager.beginPlaybackPreparation();
+      await tester.pump();
+      await tester.pump();
+      expect(cardOpacity(tester), 0);
 
       await tester.pumpWidget(const SizedBox());
     });

@@ -38,6 +38,20 @@ void main() {
     );
   });
 
+  test('a picture is keyed without its access token', () {
+    installSiloImageHooks();
+    expect(
+      CachedNetworkImageProvider('https://plex.example/a?w=1&X-Plex-Token=a'),
+      CachedNetworkImageProvider('https://plex.example/a?w=1&X-Plex-Token=b'),
+    );
+    expect(
+      CachedNetworkImageProvider.cacheKeyFor!(
+        'https://plex.example/a?w=1&X-Plex-Token=a',
+      ),
+      'https://plex.example/a?w=1',
+    );
+  });
+
   test('Silo placeholders are resolved and other URLs load directly', () {
     installSiloImageHooks();
     final resolve = CachedNetworkImageProvider.urlResolver!;

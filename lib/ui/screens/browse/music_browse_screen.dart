@@ -12,6 +12,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -252,11 +253,14 @@ class _MusicHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _horizontalPadding,
-        topPad + 8,
-        _horizontalPadding,
-        4,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          _horizontalPadding,
+          topPad + 8,
+          _horizontalPadding,
+          4,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -393,11 +397,14 @@ class _MusicHeroState extends State<_MusicHero> with FocusStateMixin {
     final focusColor = this.focusColor;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _horizontalPadding,
-        isMobile ? 4 : 8,
-        _horizontalPadding,
-        isMobile ? 8 : 12,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          _horizontalPadding,
+          isMobile ? 4 : 8,
+          _horizontalPadding,
+          isMobile ? 8 : 12,
+        ),
       ),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -667,7 +674,10 @@ class _MusicCategoryBarState extends State<MusicCategoryBar>
         clipBehavior: Clip.none,
         padding:
             widget.padding ??
-            EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 8),
+            withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 8),
+            ),
         child: Row(
           children: [
             for (var i = 0; i < entries.length; i++) ...[
@@ -998,11 +1008,9 @@ class _MusicItemRowState extends State<_MusicItemRow> with AutomaticKeepAliveCli
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            _horizontalPadding,
-            16,
-            _horizontalPadding,
-            8,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(_horizontalPadding, 16, _horizontalPadding, 8),
           ),
           child: Row(
             children: [
@@ -1045,7 +1053,10 @@ class _MusicItemRowState extends State<_MusicItemRow> with AutomaticKeepAliveCli
             controller: _scrollController,
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            padding: EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 12),
+            padding: withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 12),
+            ),
             itemCount: widget.items.length,
             separatorBuilder: (_, _) => const SizedBox(width: _cardSpacing),
             itemBuilder: (_, i) {

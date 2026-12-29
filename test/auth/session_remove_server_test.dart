@@ -307,6 +307,21 @@ void main() {
       expect(repo.activeServerId, isNull);
       expect(requests, isEmpty);
     });
+
+    test('signing out leaves Jellyfin Web signed in on its token', () async {
+      store.servers.add(_server('j1', ServerType.jellyfin, address));
+      store.users['j1'] = [
+        _user('j1', 'u1', 'web').copyWith(jellyfinWebToken: 'web'),
+      ];
+      await servers.loadStoredServers();
+      await signIn('j1', 'u1', 'web');
+
+      await repo.destroyCurrentSession();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      expect(store.users['j1'], isEmpty);
+      expect(requests, isEmpty);
+    });
   });
 
   test('a server that never answers does not hold the removal', () async {

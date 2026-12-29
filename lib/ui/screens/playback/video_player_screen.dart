@@ -60,6 +60,7 @@ import '../../../data/services/cast/cast_target.dart';
 import '../../../data/services/cast/native_airplay_channel.dart';
 import '../../../data/services/cast/native_cast_channel.dart';
 import '../../../data/services/cast/native_dlna_channel.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/services/media_segment_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/theme_music_service.dart';
@@ -185,8 +186,6 @@ class VideoPlayerScreen extends StatefulWidget {
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     with WidgetsBindingObserver, WindowListener, ImmersiveSystemUi, HingeAware {
-  /// How long away counts as having moved on rather than stepped out.
-  static const _staleSuspendExit = Duration(minutes: 30);
   static const _temporarySpeed = 2.0;
   static const _tvTemporarySpeedHoldDelay = Duration(milliseconds: 420);
   static const _heldSeekStartDelay = Duration(milliseconds: 350);
@@ -440,6 +439,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   StreamSubscription<bool>? _screenLockSub;
   StreamSubscription<bool>? _screensaverPlayingSub;
   StreamSubscription<void>? _completedSub;
+  StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
   bool _isRestoringPosition = false;
   DateTime? _suppressSeekPromptsUntil;
@@ -1011,10 +1011,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         );
       }
     });
-    _completedSub = _manager.sessionEndedStream.listen((_) {
+    void leavePlayer(void _) {
       if (!mounted || _isStopping) return;
       unawaited(_exitPlayback());
-    });
+    }
+
+    _completedSub = _manager.sessionEndedStream.listen(leavePlayer);
+    _staleReturnSub = _lifecycleHandler.staleReturnStream.listen(leavePlayer);
     _finishedItemStopSub = _manager.finishedItemStopStream.listen(
       _markCurrentItemPlayedForOutroSkip,
     );
@@ -1285,6 +1288,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _aetherRemoteCommandSub?.cancel();
     _screenLockSub?.cancel();
     _completedSub?.cancel();
+    _staleReturnSub?.cancel();
     _endedByServerSub?.cancel();
     _tvBackgroundExitTimer?.cancel();
     _pausedBackgroundExit.dispose();
@@ -1515,7 +1519,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final leftAt = _userLeftAppAt;
     _userLeftAppAt = null;
     if (leftAt == null || _isStopping) return false;
-    if (DateTime.now().difference(leftAt) < _staleSuspendExit) return false;
+    if (DateTime.now().difference(leftAt) <
+        PlaybackLifecycleHandler.staleAfter) {
+      return false;
+    }
     unawaited(_exitPlayback());
     return true;
   }
@@ -1619,7 +1626,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             _userLeftApp = false;
             _userLeftAppAt = DateTime.now();
           }
-          if (_state.isPlaying && _activeMedia3Backend == null) {
+          // Apple TV comes back to the player ([PlaybackLifecycleHandler]).
+          if (_state.isPlaying &&
+              _activeMedia3Backend == null &&
+              !PlatformDetection.isAppleTV) {
             _scheduleTvBackgroundExit();
           }
           return;
@@ -3037,6 +3047,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (!kIsWeb) await unlock;
   }
 
+  /// Whether the viewer asked for the pause. The engine's own intent decides
+  /// when it reports one, the manager's record otherwise.
+  bool get _pauseAsked => _state.playWhenReady == null
+      ? _manager.viewerPaused
+      : _state.playWhenReady == false;
+
   void _updateDisplayPlaying(bool playing) {
     _displayPlayingDebounce?.cancel();
     _displayPlayingDebounce = null;
@@ -3047,12 +3063,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return;
     }
     // The wait rides out a drop nobody asked for, like a buffering blip. A
-    // pause the viewer asked for flips the button at once. The engine's own
-    // intent decides when it reports one, the manager's record otherwise.
-    final pauseAsked = _state.playWhenReady == null
-        ? _manager.viewerPaused
-        : _state.playWhenReady == false;
-    if (pauseAsked) {
+    // pause the viewer asked for flips the button at once.
+    if (_pauseAsked) {
       if (_displayPlaying && mounted) {
         setState(() => _displayPlaying = false);
         _clearControlsForPausedDescription();
@@ -3112,10 +3124,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   // The paused description covers the picture where the controls sit, so
   // with one to show the controls still hide while paused and it shows once
-  // they do.
+  // they do. A video that's only buffering isn't paused, but one the viewer
+  // paused stays that way through a seek.
   bool get _hasPausedDescriptionCard =>
       !_kidsMode &&
       _bringupState.phase == PlaybackBringupPhase.ready &&
+      (_pauseAsked || !_state.isBuffering) &&
       _prefs.get(UserPreferences.showDescriptionOnPause) &&
       _currentItemDescription() != null;
 
@@ -4502,8 +4516,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                             DeviceHinge.laptopFoldY(context) ??
                                             0,
                                         child: Center(
-                                          child:
-                                              _buildCenterTransportControls(),
+                                          child: _leftToRight(
+                                            _buildCenterTransportControls(),
+                                          ),
                                         ),
                                       ),
                                     _buildBottomOverlay(context),
@@ -4802,6 +4817,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               unawaited(mediaKitBackend.hdrOutput.window.claim(this, rect)),
           onDetached: () =>
               unawaited(mediaKitBackend.hdrOutput.window.release(this)),
+          zoomMode: _effectiveZoomMode,
+          onZoomMode: (mode) =>
+              unawaited(mediaKitBackend.setNativeWindowZoom(mode)),
         ),
       );
     }
@@ -4874,22 +4892,23 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   String _bringupLabel() {
+    final l10n = AppLocalizations.of(context);
     if (_reconnecting) {
-      return AppLocalizations.of(context).watchPartyReconnecting;
+      return l10n.watchPartyReconnecting;
     }
     switch (_bringupState.phase) {
       case PlaybackBringupPhase.preparing:
-        return streamLoadingLabel;
+        return l10n.playerLoadingStream;
       case PlaybackBringupPhase.stoppingPrevious:
-        return 'Stopping previous playback...';
+        return l10n.playerStoppingPrevious;
       case PlaybackBringupPhase.resolving:
       case PlaybackBringupPhase.opening:
       case PlaybackBringupPhase.waitingForReady:
-        return streamLoadingLabel;
+        return l10n.playerLoadingStream;
       case PlaybackBringupPhase.seekingResume:
-        return 'Restoring position...';
+        return l10n.playerRestoringPosition;
       default:
-        return streamLoadingLabel;
+        return l10n.playerLoadingStream;
     }
   }
 
@@ -4930,7 +4949,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         }
         final label = _reconnecting
             ? AppLocalizations.of(context).watchPartyReconnecting
-            : streamLoadingLabel;
+            : AppLocalizations.of(context).playerLoadingStream;
         final hasTrickplay = _trickplayInfo != null && _trickplayInfo!.isValid;
         final recentlySought =
             _lastSeekTime != null &&
@@ -5040,11 +5059,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (description == null) return const SizedBox.shrink();
     final title = _currentItemTitle();
     return StreamBuilder<bool>(
-      stream: _state.playingStream,
-      initialData: _state.isPlaying,
-      builder: (context, snap) {
-        final isPlaying = _isPlayingShown;
+      stream: _state.bufferingStream,
+      builder: (context, _) {
         final controlsShowing = _controlsVisible && !_isOsdLocked;
+        final showing =
+            _hasPausedDescriptionCard && !_isPlayingShown && !controlsShowing;
         // Laid out on the settings preview's 960 by 540 screen and scaled to
         // this one by height, so a wide phone keeps the whole block on screen.
         // It's sized by the screen alone, so UI Scaling and the system font
@@ -5060,7 +5079,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           child: IgnorePointer(
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 220),
-              opacity: isPlaying || controlsShowing ? 0.0 : 1.0,
+              opacity: showing ? 1.0 : 0.0,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -5494,11 +5513,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         imageApi.getPrimaryImageUrl(itemId, maxHeight: 420);
   }
 
+  /// Time runs left to right along the seek bar in every language, so the
+  /// transport and the buttons under the bar keep that order too.
+  Widget _leftToRight(Widget child) =>
+      Directionality(textDirection: TextDirection.ltr, child: child);
+
   Widget _buildBottomOverlay(BuildContext context) {
     if (PlatformDetection.isTV) {
-      return _buildTvBottomOverlay(context);
+      return _leftToRight(_buildTvBottomOverlay(context));
     }
-    return _buildStandardBottomOverlay(context);
+    return _leftToRight(_buildStandardBottomOverlay(context));
   }
 
   Widget _buildStandardBottomOverlay(BuildContext context) {
@@ -6920,7 +6944,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       while (_pendingMobileSystemVolume != null) {
         final next = _pendingMobileSystemVolume!;
         _pendingMobileSystemVolume = null;
-        await VolumeController.instance.setVolume(next);
+        await setSystemVolume(next);
       }
 
       if (syncFromSystem) {
@@ -8708,20 +8732,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return;
     }
 
-    final positionTicks = _state.position.inMicroseconds * 10;
-    final startIndex = _queue.currentIndex < 0 ? 0 : _queue.currentIndex;
-    final queueItems = _queue.items
-        .skip(startIndex)
-        .whereType<AggregatedItem>()
-        .toList(growable: false);
-
     await showRemotePlayToSessionDialog(
       context,
-      item: item,
-      queueItems: queueItems.length > 1 ? queueItems : null,
-      startPositionTicks: positionTicks,
-      audioStreamIndex: _manager.audioStreamIndex,
-      subtitleStreamIndex: _manager.subtitleStreamIndex,
+      PlaybackSelection.playing(_manager, item),
     );
     await pauseLocalPlaybackForCastHandoff();
     _takeCastTransport(item);

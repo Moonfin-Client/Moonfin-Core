@@ -7,6 +7,7 @@ import 'package:flutter_tvos/flutter_tvos.dart'
 import 'package:moonfin_design/moonfin_design.dart';
 
 import 'seerr/seerr_media_type_badge.dart';
+import '../../data/models/aggregated_item.dart';
 import '../../preference/preference_constants.dart';
 import '../../util/artwork_request_size.dart';
 import '../../util/platform_detection.dart';
@@ -16,7 +17,9 @@ import '../../util/focus/key_event_utils.dart';
 import '../../util/item_watch_state.dart';
 import '../../util/focus/scroll_utils.dart';
 import 'anime_marker_badge.dart';
+import 'bidi_text.dart';
 import 'bounded_network_image.dart';
+import 'focus/context_action.dart';
 import 'focus/glass_focus_halo.dart';
 import 'marquee_text.dart';
 import 'live_tv/incomplete_recording.dart';
@@ -141,6 +144,9 @@ class MediaCard extends StatefulWidget {
   final bool cardFocusExpansion;
   final FocusNode? focusNode;
   final KeyEventResult Function(FocusNode, KeyEvent)? onKeyEvent;
+
+  /// The title the remote's Play button starts while this card has focus.
+  final AggregatedItem? playItem;
   final bool? externalIsFocused;
   final bool autofocus;
   final bool suppressImageFocusBorder;
@@ -228,6 +234,7 @@ class MediaCard extends StatefulWidget {
     this.cardFocusExpansion = true,
     this.focusNode,
     this.onKeyEvent,
+    this.playItem,
     this.externalIsFocused,
     this.autofocus = false,
     this.suppressImageFocusBorder = false,
@@ -401,7 +408,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             style: titleStyle,
             spans: spans,
           )
-        : Text.rich(
+        : BidiText.rich(
             TextSpan(style: titleStyle, children: spans),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -557,7 +564,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                               text: widget.title!,
                               style: titleStyle,
                             )
-                          : Text(
+                          : BidiText(
                               widget.title!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -578,7 +585,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                               text: widget.subtitle!,
                               style: subtitleStyle,
                             )
-                          : Text(
+                          : BidiText(
                               widget.subtitle!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -588,7 +595,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                   if (widget.description != null)
                     SizedBox(
                       width: cardWidth,
-                      child: Text(
+                      child: BidiText(
                         widget.description!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -633,6 +640,9 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
               focusNode: widget.focusNode,
               autofocus: widget.autofocus,
               onKeyEvent: (node, event) {
+                if (handlePlayKey(context, widget.playItem, event)) {
+                  return KeyEventResult.handled;
+                }
                 if (widget.onLongPress != null) {
                   final handlerResult = _selectKeyHandler.handleKeyEvent(
                     event,

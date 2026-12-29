@@ -25,12 +25,21 @@ STAGING="$SCRIPT_DIR/../../Frameworks/Cores/staging"
 mkdir -p "$STAGING"
 
 for core in "${CORES[@]}"; do
-  zip="${core}_libretro_tvos.dylib.zip"
   echo "==> $core"
-  curl -fL --retry 3 -o "$STAGING/$zip" "$BUILDBOT/$zip"
-  unzip -o -q "$STAGING/$zip" -d "$STAGING"
-  rm -f "$STAGING/$zip"
-  dylib="$STAGING/${core}_libretro_tvos.dylib"
+  # The buildbot publishes mGBA without the _tvos suffix.
+  name=""
+  for candidate in "${core}_libretro_tvos" "${core}_libretro"; do
+    zip="$STAGING/$candidate.dylib.zip"
+    if curl -fL --retry 3 -o "$zip" "$BUILDBOT/$candidate.dylib.zip"; then
+      name="$candidate"
+      break
+    fi
+    rm -f "$zip"
+  done
+  [ -n "$name" ] || { echo "error: the buildbot has no tvOS build of $core" >&2; exit 1; }
+  unzip -o -q "$zip" -d "$STAGING"
+  rm -f "$zip"
+  dylib="$STAGING/$name.dylib"
   [ -f "$dylib" ] || { echo "error: $dylib missing after unzip" >&2; exit 1; }
   lipo -info "$dylib" | grep -q arm64 || { echo "error: $core is not arm64" >&2; exit 1; }
 done

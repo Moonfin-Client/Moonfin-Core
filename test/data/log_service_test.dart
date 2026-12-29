@@ -154,6 +154,11 @@ void main() {
       );
       assertRedacted('login password=hunter2', 'password=[REDACTED]');
       assertRedacted(
+        'GET https://connect.emby.media/service/user/authenticate'
+        '?nameOrEmail=me%40example.com&rawpw=hunter2',
+        'nameOrEmail=[REDACTED]&rawpw=[REDACTED]',
+      );
+      assertRedacted(
         'GET /Videos/1/stream?expires=99&sig=a1b2c3',
         'expires=99&sig=[REDACTED]',
       );

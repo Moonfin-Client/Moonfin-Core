@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
@@ -34,6 +35,9 @@ class MockItemDetailViewModel extends Mock implements ItemDetailViewModel {}
 class MockPluginSyncService extends Mock implements PluginSyncService {}
 class MockSeerrPreferences extends Mock implements SeerrPreferences {}
 class MockMediaServerClient extends Mock implements MediaServerClient {}
+class MockMediaServerClientFactory extends Mock
+    implements MediaServerClientFactory {}
+class MockPlaybackApi extends Mock implements PlaybackApi {}
 class MockImageApi extends Mock implements ImageApi {}
 class MockItemsApi extends Mock implements ItemsApi {}
 class MockUserRepository extends Mock implements UserRepository {}
@@ -338,6 +342,51 @@ void main() {
     expect(selectedTabLabel(tester), 'Similar');
   });
 
+  testWidgets('Details asks how an item would play only when it has a media source', (tester) async {
+    final factory = MockMediaServerClientFactory();
+    when(() => factory.clientForServerOrActive(any())).thenReturn(mediaClient);
+    GetIt.instance.registerSingleton<MediaServerClientFactory>(factory);
+    final playbackApi = MockPlaybackApi();
+    when(() => mediaClient.playbackApi).thenReturn(playbackApi);
+    when(() => mediaClient.userId).thenReturn('user-1');
+    Future<Map<String, dynamic>> playbackInfo() => playbackApi.getPlaybackInfo(
+          any(),
+          requestBody: any(named: 'requestBody'),
+          userId: 'user-1',
+        );
+    when(playbackInfo).thenAnswer(
+      (_) async => {
+        'MediaSources': [
+          {'Id': 'source-1', 'SupportsDirectPlay': true},
+        ],
+      },
+    );
+    AggregatedItem item(String type, [Map<String, dynamic>? source]) => AggregatedItem(
+          id: 'item-1',
+          serverId: 'server-1',
+          rawData: {
+            'Id': 'item-1',
+            'Name': 'Favorites',
+            'Type': type,
+            if (source != null) 'MediaSources': [source],
+          },
+        );
+
+    // A playlist or an album draws its first tab, which is Details until its
+    // tracks load.
+    for (final type in const ['Playlist', 'MusicAlbum', 'Movie']) {
+      when(() => vm.item).thenReturn(item(type));
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    verifyNever(playbackInfo);
+
+    when(() => vm.item).thenReturn(item('Movie', {'Id': 'source-1'}));
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    verify(playbackInfo).called(1);
+  });
+
   testWidgets('a collection opens on Movies when its studios load before its movies', (tester) async {
     await openCollection(tester);
     expect(selectedTabLabel(tester), 'Studios');
@@ -508,6 +557,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'episodesCurrent');
+  });
+
+  testWidgets('episodes with no season number get their own group, last', (tester) async {
+    when(() => vm.item).thenReturn(seriesItem());
+    when(() => vm.seasonNumbers).thenReturn({});
+    when(() => vm.seriesEpisodesLoaded).thenReturn(true);
+    when(() => vm.seriesEpisodes).thenReturn([
+      for (final season in [null, 0, 1])
+        AggregatedItem(
+          id: 'in-$season',
+          serverId: 'server-1',
+          rawData: {'Id': 'in-$season', 'Type': 'Episode', 'ParentIndexNumber': season},
+        ),
+    ]);
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Episodes').first);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final card = tester.widget<DetailEpisodeCard>(find.byType(DetailEpisodeCard));
+    expect(card.episode.id, 'in-0');
+    double top(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(top('Season 0'), lessThan(top('Season 1')));
+    expect(top('Season 1'), lessThan(top('Other')));
   });
 
   Future<void> hideSections(String ids) =>

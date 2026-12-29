@@ -40,3 +40,15 @@ EdgeInsets mobileChromeInsets(
     ),
   };
 }
+
+/// The room a media bar leaves at the top off phones for the safe area and
+/// the top bar, which is drawn over Home. Zero on phones, where
+/// [mobileChromeInsets] has it.
+double topBarInset(BuildContext context, UserPreferences prefs) {
+  if (PlatformDetection.useMobileUi) return 0;
+  final navbar = NavigationLayout.sanitizeNavbarPosition(
+    prefs.get(UserPreferences.navbarPosition),
+  );
+  return MediaQuery.paddingOf(context).top +
+      (navbar == NavbarPosition.top ? TopToolbar.heightFor(context) : 0);
+}

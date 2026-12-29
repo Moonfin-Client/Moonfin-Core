@@ -44,8 +44,10 @@ import '../../widgets/media_badge.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/navigation_layout.dart';
+import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 
@@ -483,11 +485,6 @@ class _SearchScreenState extends State<SearchScreen>
       }
     });
   }
-
-  bool _isPlayKey(LogicalKeyboardKey key) =>
-      key == LogicalKeyboardKey.play ||
-      key == LogicalKeyboardKey.mediaPlay ||
-      key == LogicalKeyboardKey.mediaPlayPause;
 
   KeyEventResult _onGridKey({
     required int index,
@@ -988,7 +985,7 @@ class _SearchScreenState extends State<SearchScreen>
         activeRoute: Destinations.search,
         showBackButton: true,
         pinTopToolbar: true,
-        child: SafeArea(
+        child: ScrollGutterSafeArea(
           child: Column(
             children: [
               const SizedBox(height: 30),
@@ -1708,20 +1705,8 @@ class _SearchScreenState extends State<SearchScreen>
       onKeyEvent: onNavKey == null
           ? null
           : (node, event) {
-              if (event.isActionable && _isPlayKey(event.logicalKey)) {
-                if (event is KeyDownEvent) {
-                  openPickedCopy(
-                    context,
-                    item,
-                    (copy) => context.push(
-                      Destinations.item(
-                        copy.id,
-                        serverId: copy.serverId,
-                        autoPlay: true,
-                      ),
-                    ),
-                  );
-                }
+              if (event.isActionable && event.logicalKey.isPlayKey) {
+                if (event is KeyDownEvent) playOnDetails(context, item);
                 return KeyEventResult.handled;
               }
               return onNavKey(node, event);

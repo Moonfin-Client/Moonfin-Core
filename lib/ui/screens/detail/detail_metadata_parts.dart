@@ -8,6 +8,7 @@ import '../../../preference/detail_metadata_layout.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/date_format_util.dart';
 import '../../../util/playback_time_label.dart';
+import '../../widgets/bidi_text.dart';
 import '../../widgets/seerr/seerr_status_pill.dart';
 import '../../widgets/status_pill.dart';
 import 'item_detail_screen.dart';
@@ -199,7 +200,7 @@ List<Widget> detailMetadataWidgets(
   final l10n = AppLocalizations.of(context);
   final widgets = <Widget>[];
   void addText(String value) {
-    if (value.isNotEmpty) widgets.add(Text(value, style: style));
+    if (value.isNotEmpty) widgets.add(BidiText(value, style: style));
   }
 
   for (final part in parts) {
@@ -219,7 +220,7 @@ List<Widget> detailMetadataWidgets(
       case EpisodeNumberPart(:final season, :final episode, :final last):
         if (episodeLabel != null) addText(episodeLabel(season, episode, last));
       case RuntimePart(:final runtime, :final endsAt):
-        final label = Text(runtimeLabel(runtime), style: style);
+        final label = BidiText(runtimeLabel(runtime), style: style);
         widgets.add(
           runtimeIcon == null
               ? label

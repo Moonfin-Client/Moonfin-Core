@@ -231,9 +231,14 @@ enum LetterboxScanResult {
 }
 
 class MpvCropGeometry {
-  const MpvCropGeometry(this.rect);
+  const MpvCropGeometry(this.rect, this.pixelAspect);
 
   final LetterboxCropRect rect;
+  final double pixelAspect;
+
+  /// The width on screen for the crop's height. The stored width is wrong
+  /// for a file whose pixels aren't square, such as most DVDs.
+  int get displayWidth => (rect.w * pixelAspect).round();
 }
 
 /// Desktop libmpv [LetterboxCropper]. The only shipping implementation.
@@ -308,7 +313,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
     final geometry = _geometry;
     if (!_applied || geometry == null) return false;
     return MpvLetterboxCrop.fillScale(
-          cropWidth: geometry.rect.w,
+          cropWidth: geometry.displayWidth,
           cropHeight: geometry.rect.h,
           windowWidth: width,
           windowHeight: height,
@@ -1049,6 +1054,8 @@ class MpvLetterboxCropper extends LetterboxCropper {
         '@${MpvLetterboxCrop.appliedFilterLabel}',
       ]);
     }
+    final pixelAspect =
+        double.tryParse(await _host.getProperty('video-params/par') ?? '') ?? 0;
     final applied = await _host.command([
       'set',
       'file-local-options/video-crop',
@@ -1059,7 +1066,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
       _setApplied(false);
       return false;
     }
-    _setGeometry(MpvCropGeometry(rect));
+    _setGeometry(MpvCropGeometry(rect, pixelAspect > 0 ? pixelAspect : 1));
     _setApplied(true);
     return true;
   }

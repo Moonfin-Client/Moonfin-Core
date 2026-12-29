@@ -115,6 +115,15 @@ class PipService {
     }
   }
 
+  /// In a group, the picture in picture buttons ask the group instead of
+  /// moving the player.
+  Future<void> setInGroup(bool inGroup) async {
+    if (!PlatformDetection.isIOS) return;
+    try {
+      await _iosChannel.invokeMethod('setInGroup', inGroup);
+    } catch (_) {}
+  }
+
   Future<void> updateIosTimeline({
     required int positionMs,
     required int durationMs,

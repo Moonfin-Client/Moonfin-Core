@@ -82,7 +82,11 @@ void main() {
             ),
           ),
         );
-        expect(find.text('第4季 第1–3集'), findsOneWidget);
+        // Read from the translation, whose wording can change.
+        final first = AppLocalizations.of(
+          tester.element(find.byType(MediaBarNewReleaseLine)),
+        ).seasonEpisodeLabel(4, 1);
+        expect(find.text(first.replaceFirst('1', '1–3')), findsOneWidget);
       },
     );
 

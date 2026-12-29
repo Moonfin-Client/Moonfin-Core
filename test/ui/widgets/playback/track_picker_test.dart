@@ -194,6 +194,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  test('a queued episode without media sources can still get subtitles', () {
+    final users = UserRepository()
+      ..setCurrentUser(
+        PrivateUser(
+          id: 'user',
+          name: 'user',
+          serverId: 'server',
+          accessToken: 'token',
+          lastUsed: DateTime(2026),
+          canManageSubtitles: true,
+        ),
+      );
+    addTearDown(users.dispose);
+    GetIt.instance.registerSingleton<UserRepository>(users);
+    bool canDownload(String type, {String? status}) =>
+        TrackPicker.canDownloadRemoteSubtitles(
+          AggregatedItem(
+            id: 'id',
+            serverId: 'server',
+            rawData: {'Type': type, 'Status': ?status},
+          ),
+        );
+
+    expect(canDownload('Episode'), isTrue);
+    expect(canDownload('Recording', status: 'Completed'), isTrue);
+    expect(canDownload('Recording', status: 'InProgress'), isFalse);
+    expect(canDownload('TvChannel'), isFalse);
+    expect(canDownload('Audio'), isFalse);
+  });
+
   testWidgets('reports its dialog opening and closing', (tester) async {
     final events = <bool>[];
     await openPicker(tester, PlaybackManager(), onDialogOpenChanged: events.add);

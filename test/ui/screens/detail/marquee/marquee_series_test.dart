@@ -12,6 +12,8 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/models/server.dart';
+import 'package:moonfin/auth/repositories/server_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/upcoming_episode_info.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
@@ -59,6 +61,8 @@ class _PlaybackManager extends Mock implements PlaybackManager {}
 class _PlaybackApi extends Mock implements PlaybackApi {}
 
 class _ClientFactory extends Mock implements MediaServerClientFactory {}
+
+class _ServerRepository extends Mock implements ServerRepository {}
 
 class _PluginSync extends Mock implements PluginSyncService {}
 
@@ -122,6 +126,17 @@ class _ItemsApi extends Mock implements ItemsApi {
     ],
   };
 
+  /// Adds a season the server has no number for, with extras of its own.
+  bool unnumberedSeason = false;
+
+  final extrasAsked = <String>[];
+
+  @override
+  Future<List<Map<String, dynamic>>> getSpecialFeatures(String itemId) async {
+    extrasAsked.add(itemId);
+    return const [];
+  }
+
   /// Holds the show's seasons back until completed.
   Completer<void>? seasonsGate;
 
@@ -153,6 +168,15 @@ class _ItemsApi extends Mock implements ItemsApi {
         'ChildCount': 0,
         'SeriesId': 'show',
       },
+      if (unnumberedSeason)
+        {
+          'Id': 'lost',
+          'Name': 'Season Unknown',
+          'Type': 'Season',
+          'ChildCount': 1,
+          'SpecialFeatureCount': 1,
+          'SeriesId': 'show',
+        },
       if (extraSeasons > 0)
         {
           'Id': 'season-0',
@@ -286,6 +310,18 @@ void main() {
     when(() => playback.queueService).thenReturn(QueueService());
     final factory = _ClientFactory();
     when(() => factory.clientForServerOrActive(any())).thenReturn(client);
+    when(() => factory.serverIdOf(client)).thenReturn('srv');
+    final servers = _ServerRepository();
+    when(() => servers.getServer('srv')).thenReturn(
+      Server(
+        id: 'srv',
+        name: 'Server',
+        address: 'http://test-server',
+        version: '12.4.0',
+        serverType: ServerType.jellyfin,
+        dateAdded: DateTime(2026),
+      ),
+    );
     final plugin = _PluginSync();
     when(() => plugin.seerrAvailable).thenReturn(false);
     when(() => plugin.seerrEntryAvailable).thenReturn(false);
@@ -299,6 +335,7 @@ void main() {
       ..registerSingleton<MediaServerClientFactory>(factory)
       ..unregister<PluginSyncService>()
       ..registerSingleton<PluginSyncService>(plugin)
+      ..registerSingleton<ServerRepository>(servers)
       ..registerSingleton<MediaServerClient>(client)
       ..registerSingleton<TmdbRepository>(tmdb)
       ..registerSingleton<MdbListRepository>(MdbListRepository(client, tmdb))
@@ -413,6 +450,20 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('a season with no number has its extras looked up on its own '
+      'tab only', (tester) async {
+    itemsApi.unnumberedSeason = true;
+    await openShow(tester);
+    expect(itemsApi.extrasAsked, isNot(contains('lost')));
+
+    await tester.tap(find.text('Season Unknown').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(itemsApi.extrasAsked, contains('lost'));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   Map<String, dynamic> episode(int s, int e, {bool played = false}) => {
     'Id': 'ep-$s-$e',
     'Name': 'Episode $s.$e',
@@ -461,6 +512,51 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an episode whose progress is on another version is on that '
+      'version, until the viewer picks one', (tester) async {
+    await openShow(tester);
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    Map<String, dynamic> version(String id, int ticks) => {
+      ...episode(2, 1),
+      'Id': id,
+      'MediaSources': [
+        // Jellyfin 12 lists the version in progress first.
+        {'Id': 'ep-2-1-uncut', 'Name': 'Uncut'},
+        {'Id': 'ep-2-1', 'Name': 'Theatrical'},
+      ],
+      'UserData': {'Played': false, 'PlaybackPositionTicks': ticks},
+    };
+    // Answers for both versions, whichever the page asked for.
+    Future<void> answer() async {
+      for (final (id, ticks) in [
+        ('ep-2-1', 0),
+        ('ep-2-1-uncut', 10 * 60 * 10000000),
+      ]) {
+        itemsApi.pending.remove(id)?.complete(version(id, ticks));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    DetailActionButtons strip() =>
+        tester.widget(find.byType(DetailActionButtons));
+
+    await answer();
+    expect(strip().itemId, 'ep-2-1');
+    expect(strip().selectedMediaSourceId, 'ep-2-1-uncut');
+
+    // What the strip's version selector does with a pick.
+    strip().viewModel.pickedMediaSourceId = 'ep-2-1';
+    strip().onSelectedMediaSourceChanged('ep-2-1');
+    await tester.pump();
+    await answer();
+    expect(strip().selectedMediaSourceId, 'ep-2-1');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('the Direct Play check stays up from one episode to the next '

@@ -57,7 +57,14 @@ class _BakedGradientPainter extends CustomPainter {
         (gradient, w, h),
         w,
         h,
-        (rect) => gradient.createShader(rect, textDirection: textDirection),
+        (canvas, rect) => canvas.drawRect(
+          rect,
+          Paint()
+            ..shader = gradient.createShader(
+              rect,
+              textDirection: textDirection,
+            ),
+        ),
       );
       canvas.drawImageRect(image, _bounds(image), Offset.zero & size, paint);
       return;
@@ -69,7 +76,7 @@ class _BakedGradientPainter extends CustomPainter {
       gradient,
       strip.vertical ? 1 : _stripLength,
       strip.vertical ? _stripLength : 1,
-      (rect) => strip.shader(rect, start, end),
+      (canvas, _) => strip.fill(canvas, _stripLength, start, end),
     );
     canvas.drawImageRect(
       image,
@@ -86,13 +93,13 @@ class _BakedGradientPainter extends CustomPainter {
     Object key,
     int width,
     int height,
-    Shader Function(Rect rect) shader,
+    void Function(Canvas canvas, Rect rect) draw,
   ) {
     final cached = _images.remove(key);
     if (cached != null) return _images[key] = cached;
     final rect = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
     final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawRect(rect, Paint()..shader = shader(rect));
+    draw(Canvas(recorder), rect);
     final picture = recorder.endRecording();
     final image = picture.toImageSync(width, height);
     picture.dispose();
@@ -164,17 +171,35 @@ class _Strip {
     return end > start ? (start, end) : null;
   }
 
-  /// The part of the gradient between [start] and [end], laid over [rect].
-  Shader shader(Rect rect, double start, double end) {
-    final from = reversed
-        ? (vertical ? rect.bottomLeft : rect.topRight)
-        : rect.topLeft;
-    final to = reversed
-        ? rect.topLeft
-        : (vertical ? rect.bottomLeft : rect.topRight);
-    return ui.Gradient.linear(from, to, colors, [
-      for (final s in stops) ((s - start) / (end - start)).clamp(0.0, 1.0),
-    ]);
+  /// Draws the part of the gradient between [start] and [end] as [length]
+  /// plain colors, a pixel each. A gradient shader dithers, and the dither of
+  /// a strip one pixel thick shows as stripes once it's stretched.
+  void fill(Canvas canvas, int length, double start, double end) {
+    final paint = Paint();
+    for (var i = 0; i < length; i++) {
+      final along = (i + 0.5) / length;
+      final t = start + (end - start) * (reversed ? 1 - along : along);
+      canvas.drawRect(
+        vertical
+            ? Rect.fromLTWH(0, i.toDouble(), 1, 1)
+            : Rect.fromLTWH(i.toDouble(), 0, 1, 1),
+        paint..color = _colorAt(t),
+      );
+    }
+  }
+
+  Color _colorAt(double t) {
+    var i = 1;
+    while (i < stops.length - 1 && t > stops[i]) {
+      i++;
+    }
+    final from = stops[i - 1];
+    final to = stops[i];
+    return Color.lerp(
+      colors[i - 1],
+      colors[i],
+      to > from ? ((t - from) / (to - from)).clamp(0.0, 1.0) : 1,
+    )!;
   }
 
   /// The part of a box of [size] the run covers between [start] and [end].

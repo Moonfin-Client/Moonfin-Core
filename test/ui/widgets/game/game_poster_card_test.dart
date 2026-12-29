@@ -63,6 +63,29 @@ void main() {
     expect(focusLost, 1);
   });
 
+  testWidgets('an English title in a right to left language reads left to '
+      'right and stays on the right', (tester) async {
+    await tester.pumpWidget(
+      _TestApp(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: GamePosterCard(
+            imageUrl: null,
+            title: 'New Super Mario Bros.',
+            fileName: 'New Super Mario Bros. (USA).nds',
+            seed: 'nsmb',
+            width: 110,
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    final title = tester.widget<Text>(find.byType(Text));
+    expect(title.textDirection, TextDirection.ltr);
+    expect(title.textAlign, TextAlign.right);
+  });
+
   testWidgets('large text can use the card intrinsic caption height', (
     tester,
   ) async {

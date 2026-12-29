@@ -7,11 +7,12 @@ import android.app.PictureInPictureParams
 import android.app.RemoteAction
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
+import android.content.ClipData
 import android.content.ComponentCallbacks2
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -322,7 +323,11 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         discardHeadlessEngine()
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            runCatching { window.colorMode = ActivityInfo.COLOR_MODE_HDR }
+            // The theme's defaultFocusHighlightEnabled doesn't reach the
+            // FlutterView on Android 17, so each view loses it on focus.
+            window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
+                focused?.defaultFocusHighlightEnabled = false
+            }
         }
         // Android 14 and older keep a fullscreen landscape window clear of the
         // camera cutout, which leaves a black strip beside the video. Android
@@ -336,6 +341,11 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         deepLinkFrom(intent)?.let { pendingDeepLink = it }
         gameInputManager?.registerInputDeviceListener(gameInputDeviceListener, null)
     }
+
+    // Left on, the engine hands the router the raw moonfin:// URI right after
+    // DeepLinkService opens its route. The manifest switch for this is read
+    // from the launcher alias the app was opened with, so it's set here.
+    override fun shouldHandleDeeplinking() = false
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -1953,12 +1963,17 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    private fun createExternalPlayerIntent(
+    private fun externalPlayerUri(url: String): Uri? =
+        if (url.startsWith("/")) DownloadFileProvider.uriFor(this, url) else Uri.parse(url)
+
+    internal fun createExternalPlayerIntent(
         args: Map<*, *>,
         requireComponent: Boolean,
     ): Intent? {
         val url = (args["url"] as? String)?.trim().orEmpty()
         if (url.isEmpty()) return null
+        val mediaUri = externalPlayerUri(url) ?: return null
+        val isDownload = mediaUri.scheme == ContentResolver.SCHEME_CONTENT
 
         val componentRaw = (args["component"] as? String)?.trim().orEmpty()
         val component = splitComponent(componentRaw)
@@ -1974,11 +1989,12 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         val positionInt = positionMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(url), mimeType)
+            setDataAndType(mediaUri, mimeType)
             if (component != null) {
                 setClassName(component.first, component.second)
             }
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            if (isDownload) addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
             putExtra("position", positionInt)
             putExtra("return_result", true)
@@ -2022,7 +2038,9 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
                 val subtitleUrl = (map["url"] as? String)?.trim().orEmpty()
                 if (subtitleUrl.isEmpty()) continue
 
-                val subtitleUri = runCatching { Uri.parse(subtitleUrl) }.getOrNull() ?: continue
+                val subtitleUri = externalPlayerUri(subtitleUrl) ?: continue
+                // Players take this one as a file path, so it stays a plain path.
+                if (subtitleUris.isEmpty()) intent.putExtra("subtitles_location", subtitleUrl)
                 subtitleUris.add(subtitleUri)
                 subtitleNames.add((map["name"] as? String)?.trim().orEmpty())
                 subtitleFiles.add((map["language"] as? String)?.trim().orEmpty())
@@ -2032,7 +2050,12 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
                 intent.putExtra("subs", subtitleUris.toTypedArray())
                 intent.putExtra("subs.name", subtitleNames.toTypedArray())
                 intent.putExtra("subs.filename", subtitleFiles.toTypedArray())
-                intent.putExtra("subtitles_location", subtitleUris.first().toString())
+                if (isDownload) {
+                    // The read grant covers the clip data but not the extras.
+                    intent.clipData = ClipData.newRawUri(null, subtitleUris.first()).apply {
+                        subtitleUris.drop(1).forEach { addItem(ClipData.Item(it)) }
+                    }
+                }
             }
         }
 

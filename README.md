@@ -58,9 +58,9 @@ If a Silo server has a newer API than your version of Moonfin, Moonfin won't con
 | **Android** | 7.0 (API 24) | Full support |
 | **Android TV / Google TV** | Android 7.0 (API 24) | Full support |
 | **Fire TV** | Fire OS 6 | Full support |
-| **iOS** | 18.0 | Full support |
-| **Apple TV (tvOS)** | 18.0 | Full support |
-| **macOS** | 15.0 (Sequoia) | Full support |
+| **iOS** | 17.4 | Full support |
+| **Apple TV (tvOS)** | 17.4 | Full support |
+| **macOS** | 14.4 (Sonoma) | Full support |
 | **Windows** | 10 (x64 and ARM64) | Full support |
 | **Linux** | Ubuntu 24.04, Debian 13, Fedora 39, or any distro with glibc 2.38. Older ones like Raspberry Pi OS Bookworm can use Flathub | Full support (Wayland and X11) |
 | **Web** | Modern browsers (installable PWA) | Full support |
@@ -167,7 +167,7 @@ Click-by-click steps for every platform are on [Installation](https://github.com
 
 ## Building
 
-Flutter stable 3.47 or newer is the one thing every platform needs (Dart 3.13 comes with it). Each target also needs its own toolchain: Android Studio with the SDK and NDK for Android, Xcode and CocoaPods for iOS and macOS, the flutter-tvos toolchain for Apple TV, Visual Studio and vcpkg for Windows, and a handful of development packages on Linux. Every Android command also takes a `--flavor`.
+Flutter stable 3.50 or newer is the one thing every platform needs (Dart 3.14 comes with it). Each target also needs its own toolchain: Android Studio with the SDK and NDK for Android, Xcode and CocoaPods for iOS and macOS, the flutter-tvos toolchain for Apple TV, Visual Studio and vcpkg for Windows, and a handful of development packages on Linux. Every Android command also takes a `--flavor`.
 
 ```bash
 git clone https://github.com/Moonfin-Client/Moonfin-Core.git

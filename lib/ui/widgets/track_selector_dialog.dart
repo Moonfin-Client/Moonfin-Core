@@ -233,32 +233,34 @@ class TrackSelectorDialog {
       // The footer rides along as the last row rather than sitting under the
       // list, so a long track list keeps the full height and the footer is
       // something you scroll down to instead of something in the way.
-      builder: (dialogCtx) => ListView.builder(
-        shrinkWrap: true,
-        itemCount: options.length + (footer == null ? 0 : 1),
-        itemBuilder: (_, i) => i == options.length
-            ? footer!
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (i == dividerBefore)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Divider(
-                        height: 1,
-                        color: Colors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
-                  _TrackRow(
-                    option: options[i],
-                    isSelected: selectedIndex == i,
-                    autofocus: focusFirst || selectedIndex == null
-                        ? i == 0
-                        : selectedIndex == i,
-                    onTap: () => Navigator.pop(dialogCtx, i),
+      // Every row is built up front. The remote can't move to a row that isn't
+      // there yet.
+      builder: (dialogCtx) => SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, option) in options.indexed) ...[
+              if (i == dividerBefore)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Divider(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.08),
                   ),
-                ],
+                ),
+              _TrackRow(
+                option: option,
+                isSelected: selectedIndex == i,
+                autofocus: focusFirst || selectedIndex == null
+                    ? i == 0
+                    : selectedIndex == i,
+                onTap: () => Navigator.pop(dialogCtx, i),
               ),
+            ],
+            ?footer,
+          ],
+        ),
       ),
     );
   }
@@ -296,7 +298,9 @@ class _TrackRowState extends State<_TrackRow> {
       // On TV a navigator observer focuses a new route's first focusable
       // after autofocus resolves, so the selected row takes it back here.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _focusNode.requestFocus();
+        if (!mounted) return;
+        _focusNode.requestFocus();
+        Scrollable.ensureVisible(context, alignment: 0.5);
       });
     }
   }
