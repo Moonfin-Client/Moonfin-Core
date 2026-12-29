@@ -868,6 +868,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_navbar_always_expanded',
     'pref_shuffle_content_type',
     'pref_merge_continue_watching_next_up',
+    'pref_enable_rewatching_next_up',
     'pref_next_up_max_days',
     'enable_multi_server_libraries',
     'merge_libraries_by_type',
@@ -2124,6 +2125,11 @@ class UserPreferences extends ChangeNotifier {
   static final mergeContinueWatchingNextUp = Preference(
     key: 'pref_merge_continue_watching_next_up',
     defaultValue: true,
+  );
+
+  static final enableRewatchingNextUp = Preference(
+    key: 'pref_enable_rewatching_next_up',
+    defaultValue: false,
   );
 
   static final continueWatchingDefaultAction = EnumPreference(

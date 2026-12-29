@@ -259,11 +259,13 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadNextUp(String serverId, {int? startIndex}) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    final enableRewatching = prefs.get(UserPreferences.enableRewatchingNextUp);
     final request = _getNextUpWithFallback(
       startIndex: startIndex,
       limit: _defaultLimit,
       enableResumable: false,
-      enableRewatching: false,
+      enableRewatching: enableRewatching,
     );
     final recentlyPlayed = fetchSeriesLastPlayed(_client);
     final response = await request;
@@ -1299,10 +1301,12 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadLibraryNextUp(String parentId, String serverId) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    final enableRewatching = prefs.get(UserPreferences.enableRewatchingNextUp);
     final request = _getNextUpWithFallback(
       parentId: parentId,
       limit: _defaultLimit,
-      enableRewatching: false,
+      enableRewatching: enableRewatching,
     );
     final recentlyPlayed = fetchSeriesLastPlayed(_client);
     final response = await request;
@@ -2017,11 +2021,13 @@ class RowDataSource {
           limit: _defaultLimit,
         );
       case HomeRowType.nextUp:
+        final prefs = GetIt.instance<UserPreferences>();
+        final enableRewatching = prefs.get(UserPreferences.enableRewatchingNextUp);
         response = await _getNextUpWithFallback(
           startIndex: currentOffset,
           limit: _defaultLimit,
           enableResumable: false,
-          enableRewatching: false,
+          enableRewatching: enableRewatching,
         );
       case HomeRowType.recentlyReleased:
         // A library's row grows the way its Latest row does: asked again for
