@@ -1849,7 +1849,7 @@
     "@external": {
         "description": "Subtitle type label for external subtitles"
     },
-    "embedded": "Įdėta",
+    "embedded": "Įterptieji",
     "@embedded": {
         "description": "Subtitle type label for embedded subtitles"
     },
@@ -1884,7 +1884,7 @@
             }
         }
     },
-    "embeddedRenderingUnavailable": "Įterptasis dokumentų atvaizdavimas šioje platformoje nepasiekiamas.",
+    "embeddedRenderingUnavailable": "Integruotas dokumentų atvaizdavimas šioje platformoje nepasiekiamas.",
     "@embeddedRenderingUnavailable": {
         "description": "Fallback message when embedded renderer unavailable"
     },
@@ -1940,7 +1940,7 @@
     "@position": {
         "description": "Generic position label"
     },
-    "bookReader": "Knygų skaitytuvas",
+    "bookReader": "Knygų skaityklė",
     "@bookReader": {
         "description": "Default title for book reader screen"
     },
@@ -1974,7 +1974,7 @@
     "@markAsRead": {
         "description": "Button or menu item to mark as read"
     },
-    "reloadReader": "Iš naujo įkelkite skaitytuvą",
+    "reloadReader": "Iš naujo įkelkite skaityklę",
     "@reloadReader": {
         "description": "Button or menu item to reload the reader"
     },
@@ -2028,15 +2028,15 @@
             }
         }
     },
-    "themeSystem": "Tema: Sistema",
+    "themeSystem": "Tema: Sistemos",
     "@themeSystem": {
         "description": "Reader theme option for system default"
     },
-    "themeLight": "Tema: Šviesa",
+    "themeLight": "Tema: Šviesi",
     "@themeLight": {
         "description": "Reader theme option for light mode"
     },
-    "themeDark": "Tema: Tamsus",
+    "themeDark": "Tema: Tamsi",
     "@themeDark": {
         "description": "Reader theme option for dark mode"
     },
@@ -2052,7 +2052,7 @@
     "@invertColorsPdf": {
         "description": "Menu item to invert colors for PDF"
     },
-    "preparingInAppReader": "Ruošiamas skaitytuvas programoje...",
+    "preparingInAppReader": "Ruošiama skaityklė programoje...",
     "@preparingInAppReader": {
         "description": "Loading text while reader is being prepared"
     },
@@ -2060,7 +2060,7 @@
     "@pdfDataNotAvailable": {
         "description": "Error when PDF data cannot be loaded"
     },
-    "readerFallbackModeActive": "Skaitytojo atsarginis režimas aktyvus",
+    "readerFallbackModeActive": "Skaityklės atsarginis režimas aktyvus",
     "@readerFallbackModeActive": {
         "description": "Title for fallback reader mode"
     },
@@ -2073,7 +2073,7 @@
             }
         }
     },
-    "reloadReaderPlatformHint": "Perjungę į palaikomą tikslinę platformą („Android“, „iOS“, „macOS“), naudokite „Reload Reader“.",
+    "reloadReaderPlatformHint": "Perjungę į palaikomą tikslinę platformą (Android, iOS, macOS), naudokite „Iš naujo įkelkite skaityklę“.",
     "@reloadReaderPlatformHint": {
         "description": "Hint text in fallback reader mode"
     },
@@ -2085,7 +2085,7 @@
     "@noEpubChaptersFound": {
         "description": "Error when no EPUB chapters are found"
     },
-    "readerNotReady": "Skaitytojas nepasiruošęs.",
+    "readerNotReady": "Skaityklė neparuošta.",
     "@readerNotReady": {
         "description": "Error when reader has not finished initializing"
     },
@@ -3092,7 +3092,7 @@
     "@pathToMpvConf": {
         "description": "Hint text for mpv.conf path input"
     },
-    "subtitleStyleDescription": "Stiliaus nustatymai (dydis, spalva, poslinkis) taikomi tekstiniams subtitrams (SRT, VTT, TTML). ASS / SSA subtitrai naudoja savo įterptą stilių, nebent „ASS/SSA Direct Play“ išjungtas. Bitmap subtitrų (PGS, DVB, VobSub) pakeisti negalima.",
+    "subtitleStyleDescription": "Stiliaus nustatymai (dydis, spalva, poslinkis) taikomi tekstiniams subtitrams (SRT, VTT, TTML). ASS / SSA subtitrai naudoja savo įterptąjį stilių, nebent „ASS/SSA Direct Play“ išjungtas. Bitmap subtitrų (PGS, DVB, VobSub) pakeisti negalima.",
     "@subtitleStyleDescription": {
         "description": "Info text about subtitle styling"
     },
@@ -6941,7 +6941,7 @@
     "@mapDolbyVisionP7Subtitle": {
         "description": "Setting subtitle for DV P7 to HEVC mapping"
     },
-    "subtitlesUseEmbeddedStyles": "Naudokite įterptus subtitrų stilius",
+    "subtitlesUseEmbeddedStyles": "Naudoti įterptuosius subtitrų stilius",
     "@subtitlesUseEmbeddedStyles": {
         "description": "Setting title: apply colours/positioning from the subtitle track"
     },
@@ -6949,7 +6949,7 @@
     "@subtitlesUseEmbeddedStylesSubtitle": {
         "description": "Setting subtitle for embedded styles toggle"
     },
-    "subtitlesUseEmbeddedFontSizes": "Naudoti įterptus subtitrų šriftų dydžius",
+    "subtitlesUseEmbeddedFontSizes": "Naudoti įterptuosius subtitrų šriftų dydžius",
     "@subtitlesUseEmbeddedFontSizes": {
         "description": "Setting title: apply font sizes from the subtitle track"
     },
@@ -7016,16 +7016,16 @@
     "homeRowsSection": "Pagrindinio ekrano eilutės",
     "rowsType": "Eilučių tipas",
     "rowsTypeDescription": "Classic išlaiko kiekvienos eilutės paveikslėlio tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai paveikslėliai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.",
-    "displayFavoritesRows": "Rodyti mėgstamų eilutes",
-    "displayFavoritesRowsSubtitle": "Rodyti mėgstamus filmus, serialus ir kitas mėgstamų įrašų eilutes pagrindinio ekrano skiltyse.",
+    "displayFavoritesRows": "Rodyti „Mėgstami“ eilutes",
+    "displayFavoritesRowsSubtitle": "Rodyti mėgstamus filmus, serialus ir kitas mėgstamas eilutes pagrindinio ekrano skiltyse.",
     "favoritesRowSorting": "Eilutės „Mėgstami“ rikiavimas",
     "favoritesRowSortingDescription": "Rikiuoti mėgstamų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
-    "displayCollectionsRows": "Rodyti kolekcijų eilutes",
+    "displayCollectionsRows": "Rodyti „Kolekcijos“ eilutes",
     "displayCollectionsRowsSubtitle": "Rodyti kolekcijų eilutes pagrindinio ekrano skiltyse.",
     "collectionsRowSorting": "Kolekcijų eilutės rikiavimas",
     "collectionsRowSortingDescription": "Rikiuoti kolekcijų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
-    "displayGenresRows": "Rodyti žanrų eilutes",
-    "displayGenresRowsSubtitle": "Rodyti „Žanrai“ eilutes pagrindinio ekrano skiltyse.",
+    "displayGenresRows": "Rodyti „Žanrai“ eilutes",
+    "displayGenresRowsSubtitle": "Rodyti žanrų eilutes pagrindinio ekrano skiltyse.",
     "genresRowSorting": "Žanrų eilutės rikiavimas",
     "genresRowSortingDescription": "Rikiuoti žanrų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "genresRowItems": "Žanrai Eilutės elementai",
@@ -7205,7 +7205,7 @@
             }
         }
     },
-    "embeddedRendererFailed": "Įterptasis atvaizdavimo įrenginys nepavyko ({code}): {description}",
+    "embeddedRendererFailed": "Įterptosios atvaizdavimo priemonės klaida ({code}): {description}",
     "@embeddedRendererFailed": {
         "placeholders": {
             "code": {
@@ -7227,7 +7227,7 @@
             }
         }
     },
-    "missingLocalFileForReader": "Trūksta vietinio skaitytuvo failo: {uri}",
+    "missingLocalFileForReader": "Trūksta vietinio skaityklės failo: {uri}",
     "@missingLocalFileForReader": {
         "placeholders": {
             "uri": {
@@ -7400,7 +7400,7 @@
     "@theme8BitHero": {
         "description": "Display name for the 8-bit Hero theme"
     },
-    "theme8BitHeroSubtitle": "Retro pikselių meno stilius su stambia palete, blokiniais rėmeliais, ryškiais šešėliais ir pikselių šriftu",
+    "theme8BitHeroSubtitle": "Retro pikselių stilius su stambia palete, blokiniais rėmeliais, ryškiais šešėliais ir pikselių šriftu",
     "@theme8BitHeroSubtitle": {
         "description": "Preview description for the 8-bit Hero theme"
     },
@@ -8260,7 +8260,7 @@
     },
     "adminLibEmbeddedTitles": "Naudoti įterptuosius pavadinimus",
     "adminLibEmbeddedExtrasTitles": "Naudoti įterptuosius priedų pavadinimus",
-    "adminLibEmbeddedEpisodeInfos": "Naudoti įterptą epizodo informaciją",
+    "adminLibEmbeddedEpisodeInfos": "Naudoti įterptąją epizodo informaciją",
     "adminLibAllowEmbeddedSubtitles": "Leisti įterptuosius subtitrus",
     "adminLibEmbeddedAllowAll": "Leisti visus",
     "adminLibEmbeddedAllowText": "Tik tekstinius",
@@ -8561,12 +8561,12 @@
     "homeRowToggles": "Pradžios ekrano eilučių jungikliai",
     "homeRowTogglesSubtitle": "Įjunkite arba išjunkite bibliotekomis pagrįstas pradžios ekrano eilučių kategorijas",
     "homeRowTogglesDescription": "Įjunkite toliau esančius jungiklius, kad eilutės būtų rodomos pradžios ekrano skiltyse.",
-    "displayPlaylistsRows": "Rodyti grojaraščių eilutes",
-    "displayPlaylistsRowsSubtitle": "Rodyti „Grojaraščiai“ eilutes pagrindinio ekrano skiltyse.",
+    "displayPlaylistsRows": "Rodyti „Grojaraščiai“ eilutes",
+    "displayPlaylistsRowsSubtitle": "Rodyti grojaraščių eilutes pagrindinio ekrano skiltyse.",
     "playlistsRowSorting": "Grojaraščio eilutės rikiavimas",
     "playlistsRowSortingDescription": "Rikiuoti grojaraščių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
-    "displayAudioRows": "Rodyti garso eilutes",
-    "displayAudioRowsSubtitle": "Rodyti garso įrašų eilutes pagrindiniame ekrane.",
+    "displayAudioRows": "Rodyti „Garsas“ eilutes",
+    "displayAudioRowsSubtitle": "Rodyti garso įrašų eilutes pagrindinio ekrano skiltyse.",
     "audioRowsSorting": "Garso eilučių rikiavimas",
     "audioRowsSortingDescription": "Rikiuoti garso įrašų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "audioPlaylists": "Garso grojaraščiai",
@@ -9577,7 +9577,7 @@
     "transcodeSubtitleBurnInAssDisabled": "ASS/SSA subtitrams reikalingas perkodavimas, nes išjungtas tiesioginis atkūrimas.",
     "transcodeAudioSampleRateNotSupported": "Garso diskretizavimo dažnis nepalaikomas.",
     "transcodeAudioBitDepthNotSupported": "Garso bitų gylis nepalaikomas.",
-    "modernCardsTransitionSpeedSubtitle": "Reguliuoja animacijos greitį išplečiant pasirinktos Modern stiliaus kortelės",
+    "modernCardsTransitionSpeedSubtitle": "Koreguoja animacijos greitį, kai išplečiamos pasirinktos Modern stiliaus kortelės",
     "@modernCardsTransitionSpeedSubtitle": {
         "description": "Description for modern cards transition speed setting"
     },
@@ -9962,11 +9962,11 @@
     "@serverMessagesShowButtonSubtitle": {
         "description": "Explains the setting that shows or hides the messages button"
     },
-    "pageTransitionsSubtitle": "Reguliuoja išblukimo trukmę pereinant tarp puslapių",
+    "pageTransitionsSubtitle": "Koreguoja išblukimo trukmę pereinant tarp puslapių",
     "@pageTransitionsSubtitle": {
         "description": "Description for the page transitions animation speed setting"
     },
-    "navigationSpeedSubtitle": "Reguliuoja, kaip greitai žymeklis juda tarp elementų ir eilučių",
+    "navigationSpeedSubtitle": "Koreguoja, kaip greitai žymeklis juda tarp elementų ir eilučių",
     "@navigationSpeedSubtitle": {
         "description": "Description for the navigation animation speed setting"
     },
@@ -10264,7 +10264,7 @@
     "@setupMediaBarAyaHint": {
         "description": "What the Aya media bar style looks like"
     },
-    "calendarSettingsImageTypeDescription": "Iliustracija „Atgalinio skaičiavimo“ eilutėse",
+    "calendarSettingsImageTypeDescription": "Iliustracija „Atgalinis skaičiavimas“ eilutėse",
     "@calendarSettingsImageTypeDescription": {
         "description": "Description of the Card image calendar setting"
     },
@@ -11327,7 +11327,7 @@
             }
         }
     },
-    "displaySinceYouWatchedRows": "Rodyti eilutes „Pagal tai, ką žiūrėjote“",
+    "displaySinceYouWatchedRows": "Rodyti „Pagal tai, ką žiūrėjote“ eilutes",
     "displaySinceYouWatchedRowsSubtitle": "Rodyti ir tinkinti eilutes „Pagal tai, ką žiūrėjote“ pagrindinio ekrano skiltyse.",
     "sinceYouWatchedNumRowsDescription": "Pasirinkite, kiek eilučių „Pagal tai, ką žiūrėjote“ rodyti (1-5)",
     "sinceYouWatchedSourceDescription": "Pasirinkite rekomendacijų šaltinį (Moonfin rekomenduoja – pasirinktinis vietinis algoritmas, Serverio rekomendacijos iš jūsų medijos serverio arba TMDb panašumo rodikliai). Pastaba: internetinėms rekomendacijoms reikalinga Seerr integracija.",
@@ -12683,7 +12683,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardHoldForAccents": "Palaikykite, kad atsirastų raidės su diakritikais",
+    "keyboardHoldForAccents": "palaikykite, kad atsirastų raidės su diakritikais",
     "@keyboardHoldForAccents": {
         "description": "On-screen keyboard hint next to an OK button cap: holding OK on a letter shows its accented versions"
     },
@@ -12691,7 +12691,7 @@
     "@keyboardClose": {
         "description": "On-screen keyboard hint next to a Back button cap, lowercase like the hold for accents hint: Back closes the keyboard"
     },
-    "keyboardShortcutsSubtitle": "Programėlės, vaizdo leistuvo ir skaitytuvo klavišai",
+    "keyboardShortcutsSubtitle": "Programėlės, vaizdo leistuvo ir skaityklės klavišai",
     "@keyboardShortcutsSubtitle": {
         "description": "Subtitle of the About tile that opens the keyboard shortcut list"
     },
@@ -12719,7 +12719,7 @@
     "@keyboardShortcutsSectionPlayerScope": {
         "description": "Under the Video player section title: when those keys apply"
     },
-    "keyboardShortcutsSectionReader": "Knygų ir komiksų skaitytuvas",
+    "keyboardShortcutsSectionReader": "Knygų ir komiksų skaityklė",
     "@keyboardShortcutsSectionReader": {
         "description": "Keyboard shortcut section for the ebook and comic reader"
     },
@@ -15161,7 +15161,7 @@
     "@interfaceLayout": {
         "description": "Setting to override which UI layout the app uses"
     },
-    "interfaceLayoutSubtitle": "Pakeisti aptiktą išdėstymą, jei šis įrenginys atpažįstamas neteisingai. Kad pakeitimai įsigaliotų, paleiskite „Moonfin“ iš naujo.",
+    "interfaceLayoutSubtitle": "Pakeisti aptiktą išdėstymą, jei šis įrenginys atpažįstamas neteisingai. Kad pakeitimai įsigaliotų, paleiskite Moonfin iš naujo.",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
@@ -15455,7 +15455,7 @@
     "@bookReadingUnavailableTitle": {
         "description": "Title of the dialog shown on Apple TV when the user tries to open a book or comic, which tvOS has no reader for"
     },
-    "bookReadingUnavailableMessage": "Norėdami skaityti, atidarykite programoje „Moonfin“ telefone, planšetėje arba kompiuteryje. Audioknygos čia ir toliau atkuriamos.",
+    "bookReadingUnavailableMessage": "Norėdami skaityti, atidarykite programoje Moonfin telefone, planšetėje arba kompiuteryje. Audioknygos čia ir toliau atkuriamos.",
     "@bookReadingUnavailableMessage": {
         "description": "Body of the dialog shown on Apple TV when the user tries to open a book or comic"
     },
@@ -15868,7 +15868,7 @@
     "@radarrCalendarHideDownloaded": {
         "description": "Leaves out movies Radarr already downloaded from the calendar row"
     },
-    "mergeRadarrSonarrCalendars": "Sujungti „Sonarr“ ir „Radarr“ kalendorius",
+    "mergeRadarrSonarrCalendars": "Sujungti Sonarr ir Radarr kalendorius",
     "@mergeRadarrSonarrCalendars": {
         "description": "Shows the Radarr and Sonarr calendars as a single home row"
     },
@@ -16243,7 +16243,7 @@
     "@showSeerrAvailabilityBadgesDescription": {
         "description": "Setting description for showing Seerr availability badges on posters across the app"
     },
-    "seerrBadgeStyle": "Žymės stilius",
+    "seerrBadgeStyle": "Ženkliuko stilius",
     "@seerrBadgeStyle": {
         "description": "Setting title for how posters show their Seerr status"
     },
@@ -17406,15 +17406,15 @@
     "@homeRowDetailsOff": {
         "description": "Rows list: part of the line under a row whose details are hidden"
     },
-    "homeRowDetailsCarouselDescription": "Rodyti pažymėto elemento išsamią informaciją skydelyje po eilute",
+    "homeRowDetailsCarouselDescription": "Rodyti pasirinkto elemento išsamią informaciją skydelyje po eilute",
     "@homeRowDetailsCarouselDescription": {
         "description": "Description of the Details switch for a Carousel row"
     },
-    "homeRowDetailsModernDescription": "Rodyti pažymėto elemento įvertinimus ir aprašymą po kortele",
+    "homeRowDetailsModernDescription": "Rodyti pasirinkto elemento įvertinimus ir aprašymą po kortele",
     "@homeRowDetailsModernDescription": {
         "description": "Description of the Details switch for a Modern row"
     },
-    "homeRowDetailsClassicDescription": "Rodyti pažymėto elemento išsamią informaciją pagrindinio ekrano viršuje",
+    "homeRowDetailsClassicDescription": "Rodyti pasirinkto elemento išsamią informaciją pagrindinio ekrano viršuje",
     "@homeRowDetailsClassicDescription": {
         "description": "Description of the Details switch for a Classic row"
     },
@@ -17432,7 +17432,7 @@
     },
     "descending": "Mažėjančia tvarka",
     "genresRowSortOrderDescription": "Rikiuoti žanrų eilutes didėjimo arba mažėjimo tvarka.",
-    "displayStudiosRows": "Rodyti studijų eilutę",
+    "displayStudiosRows": "Rodyti „Studija“ eilutę",
     "sinceYouWatchedSourceItem": "Šaltinio elementas",
     "sinceYouWatchedNumRows": "Pridedamų eilučių skaičius",
     "sinceYouWatchedIncludeWatched": "Įtraukti anksčiau peržiūrėtus",
@@ -17544,7 +17544,7 @@
     "preferTextSubtitles": "Teikti pirmenybę tekstiniams subtitrams",
     "preferTextSubtitlesSubtitle": "Teikti pirmenybę tekstiniams subtitrams (SRT, VTT), o ne grafinio formato subtitrams (PGS, VobSub).",
     "preferExternalSubtitles": "Teikti pirmenybę išoriniams subtitrams",
-    "preferExternalSubtitlesSubtitle": "Teikti pirmenybę išoriniams subtitrų failams, o ne įterptiems takeliams.",
+    "preferExternalSubtitlesSubtitle": "Teikti pirmenybę išoriniams subtitrų failams, o ne įterptiesiems takeliams.",
     "rewindSubtitles": "Subtitrai trumpai atsukus",
     "@rewindSubtitles": {
         "description": "Setting that turns subtitles on for a moment after the viewer goes back a few seconds"
@@ -18940,7 +18940,7 @@
     "@setupMoonbaseInstalled": {
         "description": "Shown in the Moonbase dialog after the plugin installed, above a Restart Server button"
     },
-    "setupMoonbaseRestarting": "Serveris paleidžiamas iš naujo. „Moonbase“ įsijungs, kai tik jis vėl veiks.",
+    "setupMoonbaseRestarting": "Serveris paleidžiamas iš naujo. Moonbase įsijungs, kai tik jis vėl veiks.",
     "@setupMoonbaseRestarting": {
         "description": "Shown while the server restarts after Moonbase was installed"
     },
@@ -19198,7 +19198,7 @@
     "@bottomNavbarTabsDescription": {
         "description": "Explains the bottom bar tabs screen"
     },
-    "bottomNavbarSplitSearchNote": "Naudojant stilių „Padalytas“, mygtukas „Paieška“ visada rodomas atskirai.",
+    "bottomNavbarSplitSearchNote": "Naudojant Split stilių, mygtukas „Paieška“ visada rodomas atskirai.",
     "@bottomNavbarSplitSearchNote": {
         "description": "Note on the bottom bar tabs screen about the Split style"
     },
@@ -20225,11 +20225,11 @@
     "@bookOtherBooks": {
         "description": "Heading over an author's books that aren't part of a series"
     },
-    "bookDiscoverSearchBooks": "Ieškoti „Open Library“",
+    "bookDiscoverSearchBooks": "Ieškoti Open Library",
     "@bookDiscoverSearchBooks": {
         "description": "Placeholder in the Discover search field for books"
     },
-    "bookDiscoverSearchAudiobooks": "Ieškoti „LibriVox“",
+    "bookDiscoverSearchAudiobooks": "Ieškoti LibriVox",
     "@bookDiscoverSearchAudiobooks": {
         "description": "Placeholder in the Discover search field for audiobooks"
     },
@@ -20443,11 +20443,11 @@
     "@calendarProblemAdminsOnly": {
         "description": "Calendar message when the server admin keeps the calendar to admins"
     },
-    "calendarProblemNeedsSeerr": "Administratorius turi prisijungti prie „Seerr“ per „Moonfin“, kad būtų galima įkelti kalendorių.",
+    "calendarProblemNeedsSeerr": "Administratorius turi prisijungti prie Seerr per Moonfin, kad būtų galima įkelti kalendorių.",
     "@calendarProblemNeedsSeerr": {
         "description": "Calendar message when the server can't reach Sonarr and Radarr yet"
     },
-    "calendarProblemNotConfigured": "Dar nesusietas joks „Sonarr“ arba „Radarr“ serveris.",
+    "calendarProblemNotConfigured": "Dar nesusietas joks Sonarr arba Radarr serveris.",
     "@calendarProblemNotConfigured": {
         "description": "Calendar message when the server has no Sonarr or Radarr"
     },
@@ -20523,7 +20523,7 @@
     "@calendarSettingsRemindersSubtitle": {
         "description": "Subtitle of the Reminders calendar setting"
     },
-    "calendarRowSeeAll": "Kortelė „Rodyti viską“",
+    "calendarRowSeeAll": "Kortelė „Žiūrėti viską“",
     "@calendarRowSeeAll": {
         "description": "Home Screen setting that ends the upcoming episode and movie rows with a card that opens the calendar"
     },
@@ -21591,7 +21591,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Rodyti „Žiūrėti dar kartą“ eilutę pagrindinio ekrano skiltyse",
+    "displayRewatchRowSubtitle": "Rodyti „Žiūrėti dar kartą“ eilutę pagrindinio ekrano skiltyse.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
