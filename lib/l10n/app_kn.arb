@@ -21664,5 +21664,25 @@
     "audioRedetectSubtitle": "ಆಡಿಯೋ ಪತ್ತೆಯನ್ನು ಮತ್ತೆ ನಡೆಸಿ, ಶಿಫಾರಸು ಮಾಡಿದ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಮರುಹೊಂದಿಸಿ.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "ಮರಳುತ್ತಿದೆ",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "ಯೋಜಿಸಲಾಗಿದೆ",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "ನಿರ್ಮಾಣದಲ್ಲಿದೆ",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "ಪೈಲಟ್",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
     }
 }
