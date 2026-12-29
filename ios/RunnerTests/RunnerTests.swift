@@ -437,6 +437,13 @@ final class RunnerTests: XCTestCase {
     /// The opacity of every pixel when the label draws its text.
     @MainActor
     private func opacities(_ label: UILabel) -> [UInt8] {
+        let pixels = rgba(label)
+        return stride(from: 3, to: pixels.count, by: 4).map { pixels[$0] }
+    }
+
+    /// Premultiplied, four bytes a pixel.
+    @MainActor
+    private func rgba(_ label: UILabel) -> [UInt8] {
         let (w, h) = (Int(label.bounds.width.rounded(.up)), Int(label.bounds.height.rounded(.up)))
         var pixels = [UInt8](repeating: 0, count: w * h * 4)
         pixels.withUnsafeMutableBytes { buffer in
@@ -449,7 +456,7 @@ final class RunnerTests: XCTestCase {
             label.drawText(in: label.bounds)
             UIGraphicsPopContext()
         }
-        return stride(from: 3, to: pixels.count, by: 4).map { pixels[$0] }
+        return pixels
     }
 
     @MainActor
@@ -477,6 +484,13 @@ final class RunnerTests: XCTestCase {
             // 60 or more. The box itself is drawn a little unevenly.
             let expected = 0x66 + (background >> 24) * (255 - 0x66) / 255
             XCTAssertTrue(inside.allSatisfy { abs(Int(outline[$0]) - expected) <= 30 })
+            // Yellow, so all of the blue there comes from the white box.
+            let colors = rgba(overlay.outline)
+            XCTAssertTrue(inside.allSatisfy {
+                abs(Int(colors[$0 * 4]) - expected) <= 30
+                    && abs(Int(colors[$0 * 4 + 1]) - expected) <= 30
+                    && abs(Int(colors[$0 * 4 + 2]) - (expected - 0x66)) <= 30
+            })
             XCTAssertTrue(letters.indices.contains { letters[$0] == 0 && outline[$0] == 255 })
             // Drawn there once, so not a second time by the caption.
             XCTAssertEqual(overlay.caption.alpha, 0)
