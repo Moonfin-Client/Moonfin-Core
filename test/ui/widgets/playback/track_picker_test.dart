@@ -464,6 +464,44 @@ void main() {
     expect(opened, [true, false]);
   });
 
+  testWidgets('replaying the same queue item invalidates the old delay', (
+    tester,
+  ) async {
+    final backend = _Backend();
+    final manager = _Manager(backend, primaryIndex: 3);
+    addTearDown(manager.dispose);
+    final item = Object();
+    manager.queueService.setQueue([item, item]);
+    await openPicker(tester, manager, audio: false);
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+    final panel = tester.widget<SubtitleDelayPanel>(find.byType(SubtitleDelayPanel));
+
+    await manager.playFromQueue(1);
+    panel.onDelayChanged(0.1);
+    await tester.pumpAndSettle();
+    expect(backend.subtitleDelays, isEmpty);
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
+  });
+
+  testWidgets('a stream change closes timing when subtitles become burned in', (
+    tester,
+  ) async {
+    final manager = _Manager(_Backend(), primaryIndex: 3);
+    addTearDown(manager.dispose);
+    await openPicker(tester, manager, audio: false);
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+    manager.beginPlaybackPreparation();
+    await tester.pumpAndSettle();
+    expect(find.byType(SubtitleDelayPanel), findsOneWidget);
+
+    manager.subtitleBurnedIntoVideo = true;
+    manager.cancelPlaybackPreparation();
+    await tester.pumpAndSettle();
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
+  });
+
   testWidgets('an image subtitle track gets the delay without a timeline', (
     tester,
   ) async {

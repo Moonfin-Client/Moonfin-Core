@@ -535,7 +535,9 @@ abstract final class TrackPicker {
       itemId: item is AggregatedItem ? item.id : null,
     );
     final panel = GlobalKey();
+    final session = manager.subtitleDelaySessionId;
     bool stillCurrent() =>
+        manager.subtitleDelaySessionId == session &&
         identical(item, manager.queueService.currentItem) &&
         identical(backend, manager.backend) &&
         (secondary || !manager.subtitleBurnedIntoVideo);
@@ -551,6 +553,7 @@ abstract final class TrackPicker {
     // Advancing the queue can reuse the player, and a reload can replace it.
     final queue = manager.queueService.queueChangedStream.listen(closeIfStale);
     final player = manager.backendChangedStream.listen(closeIfStale);
+    final stream = manager.bringupStateStream.listen(closeIfStale);
     WidgetsBinding.instance.addPostFrameCallback(closeIfStale);
     try {
       await _whileOpen(
@@ -583,6 +586,7 @@ abstract final class TrackPicker {
     } finally {
       await queue.cancel();
       await player.cancel();
+      await stream.cancel();
     }
   }
 

@@ -949,6 +949,8 @@ class PlaybackManager implements AudioOwnable {
         (_secondarySubtitleUrlForStream(streamIndex)?.isNotEmpty ?? false);
   }
 
+  int get subtitleDelaySessionId => _subtitleDelaySessionId;
+
   bool get subtitleBurnedIntoVideo =>
       _subtitleIsBurnedIntoVideo(subtitleStreamIndex);
 
