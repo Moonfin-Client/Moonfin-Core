@@ -21714,7 +21714,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Afișează rândul „De revizionat” în secțiunile paginii Acasă",
+    "displayRewatchRowSubtitle": "Arată rândul Revizionare în secțiunile ecranului principal",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
