@@ -16275,7 +16275,7 @@
     "@detailUseSeriesThumbnails": {
         "description": "Setting title to replace thumbnails on Classic details page with series thumbnail"
     },
-    "detailUseSeriesThumbnailsSubtitle": "Replace all thumbnails on Classic details page with series thumbnail",
+    "detailUseSeriesThumbnailsSubtitle": "Use series artwork in the player episode list and on supported details pages",
     "@detailUseSeriesThumbnailsSubtitle": {
         "description": "Description for setting to use series thumbnails on Classic details page"
     },

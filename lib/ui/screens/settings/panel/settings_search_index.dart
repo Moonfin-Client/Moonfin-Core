@@ -828,13 +828,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.trailerCaptionsDescription,
       keywords: ['subtitles'],
     ),
-    if (_seriesThumbnailStyles.contains(detailStyle))
-      details.leaf(
-        'pref_detail_use_series_thumbnails',
-        l10n.detailUseSeriesThumbnails,
-        subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
-        keywords: ['spoiler', 'thumbnails', 'series artwork'],
-      ),
+    details.leaf(
+      'pref_detail_use_series_thumbnails',
+      l10n.detailUseSeriesThumbnails,
+      subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
+      keywords: ['spoiler', 'thumbnails', 'series artwork'],
+    ),
     if (detailStyle == DetailScreenStyle.minimalist)
       details.leaf(
         'pref_minimalist_episode_details',

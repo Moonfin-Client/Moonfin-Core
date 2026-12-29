@@ -308,14 +308,13 @@ class _DetailsScreenSettingsScreenState
                       const _MediaDescriptionVisibilityScreen(),
                     ),
                   ),
-                  if (_seriesThumbnailStyles.contains(style()))
-                    SwitchPreferenceTile(
-                      preference: UserPreferences.detailUseSeriesThumbnails,
-                      title: l10n.detailUseSeriesThumbnails,
-                      subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
-                      icon: Icons.image_outlined,
-                      onChanged: _pushPersonalizationSync,
-                    ),
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.detailUseSeriesThumbnails,
+                    title: l10n.detailUseSeriesThumbnails,
+                    subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
+                    icon: Icons.image_outlined,
+                    onChanged: _pushPersonalizationSync,
+                  ),
                   if (style() == DetailScreenStyle.minimalist)
                     SwitchPreferenceTile(
                       preference: UserPreferences.minimalistEpisodeDetails,
@@ -418,19 +417,6 @@ const _stylesWithBackdropSize = {
   DetailScreenStyle.nouveau,
   DetailScreenStyle.minimalist,
   DetailScreenStyle.stage,
-};
-
-/// The styles that swap an episode's still for the series artwork.
-const _seriesThumbnailStyles = {
-  DetailScreenStyle.classic,
-  DetailScreenStyle.modern,
-  DetailScreenStyle.quickLook,
-  DetailScreenStyle.frost,
-  DetailScreenStyle.nouveau,
-  DetailScreenStyle.minimalist,
-  DetailScreenStyle.stage,
-  DetailScreenStyle.premiere,
-  DetailScreenStyle.marquee,
 };
 
 /// Whether the blur slider blurs the backdrop (true) or darkens it (false), or

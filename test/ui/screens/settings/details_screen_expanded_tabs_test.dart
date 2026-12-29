@@ -22,7 +22,7 @@ void main() {
   });
 
   testWidgets(
-    'Expanded Tabs disappears when switching from Modern to Marquee',
+    'Expanded Tabs follows the details style while player thumbnails stay available',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final store = PreferenceStore();
@@ -66,6 +66,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(expandedTabs, findsNothing);
+
+      await prefs.set(
+        UserPreferences.detailScreenStyle,
+        DetailScreenStyle.spotlight,
+      );
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(find.text(l10n.detailUseSeriesThumbnails), findsOneWidget);
     },
   );
 }
