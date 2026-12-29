@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/episode_playability.dart';
 import '../../../util/season_queue_context.dart';
 import '../../../util/episode_labels.dart';
+import '../detail/detail_episode_images.dart';
 
 const _episodeFields = '$kSeasonQueueEpisodeFields,Overview,People';
 
@@ -192,11 +193,15 @@ String episodeBrowserSeasonLabel(AppLocalizations l10n, AggregatedItem season) {
   return number == 0 ? l10n.specials : l10n.seasonNumber(number);
 }
 
-String? episodeStillUrl(
+String? episodeBrowserImageUrl(
   ImageApi imageApi,
   AggregatedItem episode, {
   required int maxWidth,
+  required bool useSeriesThumbnails,
 }) {
+  if (useSeriesThumbnails) {
+    return resolveSeriesLandscapeThumbnailUrl(episode, imageApi, maxWidth: maxWidth);
+  }
   final tag = episode.primaryImageTag;
   if (tag == null || tag.isEmpty) return null;
   return imageApi.getPrimaryImageUrl(episode.id, maxWidth: maxWidth, tag: tag);

@@ -1593,6 +1593,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final playing = browser.playing;
     final episodes = browser.episodes;
     final hideOverview = _hideOverviews;
+    final seriesArt = _prefsListened?.effectiveDetailUseSeriesThumbnails ?? false;
     final String message;
     if (browser.failed) {
       message = l10n.errorLoadingEpisodes;
@@ -1624,7 +1625,14 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
                 )
                 ? ''
                 : (episode.overview ?? ''),
-            'imageUrl': episodeStillUrl(imageApi, episode, maxWidth: 480) ?? '',
+            'imageUrl':
+                episodeBrowserImageUrl(
+                  imageApi,
+                  episode,
+                  maxWidth: 480,
+                  useSeriesThumbnails: seriesArt,
+                ) ??
+                '',
             'progress': episodeProgress(episode),
             'played': episode.isPlayed,
             'playing': episode.id == playing.id,

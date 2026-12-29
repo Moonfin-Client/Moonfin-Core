@@ -167,8 +167,9 @@ class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
 
   Widget _list(List<AggregatedItem> episodes) {
     final seasonId = _browser.selectedSeasonId;
-    final hideOverview =
-        GetIt.instance<UserPreferences>().effectiveHideDetailsMediaDescription;
+    final prefs = GetIt.instance<UserPreferences>();
+    final hideOverview = prefs.effectiveHideDetailsMediaDescription;
+    final seriesArt = prefs.effectiveDetailUseSeriesThumbnails;
     return ListView.builder(
       key: ValueKey(seasonId),
       controller: _scrollFor(seasonId, episodes),
@@ -179,7 +180,12 @@ class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
         final episode = episodes[index];
         return PlayerMediaRow(
           item: episode,
-          imageUrl: episodeStillUrl(widget.imageApi, episode, maxWidth: 360),
+          imageUrl: episodeBrowserImageUrl(
+            widget.imageApi,
+            episode,
+            maxWidth: 360,
+            useSeriesThumbnails: seriesArt,
+          ),
           isPlaying: episode.id == _browser.playing.id,
           showOverview: !hidesMediaDescription(
             itemType: episode.type,
