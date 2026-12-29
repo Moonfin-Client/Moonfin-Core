@@ -67,6 +67,7 @@ abstract final class TrackPicker {
 
     return (user?.canManageSubtitles ?? false) &&
         !MediaStreamResolver.isLiveTvItem(item) &&
+        !MediaStreamResolver.isRecordingInProgress(item) &&
         item.type != 'Photo' &&
         item.type != 'Book' &&
         !isAudio;

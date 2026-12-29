@@ -169,11 +169,18 @@ void main() {
       );
     addTearDown(users.dispose);
     GetIt.instance.registerSingleton<UserRepository>(users);
-    bool canDownload(String type) => TrackPicker.canDownloadRemoteSubtitles(
-      AggregatedItem(id: 'id', serverId: 'server', rawData: {'Type': type}),
-    );
+    bool canDownload(String type, {String? status}) =>
+        TrackPicker.canDownloadRemoteSubtitles(
+          AggregatedItem(
+            id: 'id',
+            serverId: 'server',
+            rawData: {'Type': type, 'Status': ?status},
+          ),
+        );
 
     expect(canDownload('Episode'), isTrue);
+    expect(canDownload('Recording', status: 'Completed'), isTrue);
+    expect(canDownload('Recording', status: 'InProgress'), isFalse);
     expect(canDownload('TvChannel'), isFalse);
     expect(canDownload('Audio'), isFalse);
   });
