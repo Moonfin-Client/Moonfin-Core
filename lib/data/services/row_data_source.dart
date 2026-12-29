@@ -2021,8 +2021,7 @@ class RowDataSource {
           limit: _defaultLimit,
         );
       case HomeRowType.nextUp:
-        final prefs = GetIt.instance<UserPreferences>();
-        final enableRewatching = prefs.get(UserPreferences.enableRewatchingNextUp);
+        final enableRewatching = prefs?.get(UserPreferences.enableRewatchingNextUp);
         response = await _getNextUpWithFallback(
           startIndex: currentOffset,
           limit: _defaultLimit,
