@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "ಮುಖಪುಟ ವಿಭಾಗಗಳಲ್ಲಿ ಮರು ವೀಕ್ಷಣೆ ಸಾಲನ್ನು ತೋರಿಸಿ",
+    "displayRewatchRowSubtitle": "ಮುಖಪುಟ ವಿಭಾಗಗಳಲ್ಲಿ ಮರುವೀಕ್ಷಣೆ ಸಾಲನ್ನು ತೋರಿಸಿ.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
