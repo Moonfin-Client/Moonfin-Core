@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Tampilkan baris Tonton Ulang di Bagian Beranda",
+    "displayRewatchRowSubtitle": "Tampilkan baris Tonton Ulang di Bagian Beranda.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
