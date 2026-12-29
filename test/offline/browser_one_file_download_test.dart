@@ -80,7 +80,7 @@ class _Client implements MediaServerClient {
   ItemsApi get itemsApi => items;
 
   @override
-  String? get accessToken => 'token';
+  String? accessToken = 'token';
 
   @override
   String get baseUrl => 'http://jf.test';
@@ -252,7 +252,6 @@ void main() {
     ]);
   });
 
-
   group('pressing Download in the browser', () {
     final saved = <String>[];
     setUp(saved.clear);
@@ -260,7 +259,7 @@ void main() {
     Future<void> press(AggregatedItem item, {DownloadQuality? quality}) =>
         service.downloadInBrowser(
           item,
-          quality: quality ?? DownloadQuality.medium720p,
+          quality: quality ?? DownloadQuality.original,
           moonbase: moonbase,
           save: (url, _) => saved.add(url),
         );
@@ -292,6 +291,49 @@ void main() {
 
       expect(moonbase.asked, isEmpty);
       expect(saved, isEmpty);
+    });
+
+    test('a cancel answered with nothing to make saves nothing', () async {
+      final pressed = service.downloadInBrowser(
+        film,
+        quality: DownloadQuality.original,
+        moonbase: _NothingToMakeAfter(moonbase),
+        save: (url, _) => saved.add(url),
+      );
+      await _waitFor(() => moonbase.gates.isNotEmpty);
+
+      service.cancelDownload(film.id);
+      moonbase.gates[film.id]!.complete();
+      await pressed;
+
+      expect(saved, isEmpty);
+    });
+
+    test("each file handed to the browser counts toward a season's "
+        'progress', () async {
+      for (final id in ['e1', 'e2']) {
+        moonbase.gates[id] = Completer<void>()..complete();
+        await press(_film(id, id, type: 'Episode'));
+      }
+
+      expect(service.completedCount, 2);
+    });
+
+    test('the usual download keeps the token of the person who pressed '
+        'Download, after a switch to another account', () async {
+      final pressed = service.downloadInBrowser(
+        film,
+        quality: DownloadQuality.original,
+        moonbase: _RefusingAfter(moonbase),
+        save: (url, _) => saved.add(url),
+      );
+      await _waitFor(() => moonbase.gates.isNotEmpty);
+
+      client.accessToken = 'other-person';
+      moonbase.gates[film.id]!.complete();
+      await pressed;
+
+      expect(saved, ['http://jf.test/Items/${film.id}/Download?ApiKey=token']);
     });
 
     test("a music track keeps the server's own download", () async {
@@ -384,5 +426,22 @@ class _RefusingAfter implements BrowserDownloadsApi {
       'Moonbase refused this download (409).',
       reason: 'busy',
     );
+  }
+}
+
+/// Moonbase answering, once the test releases it, that the server's own
+/// download is already the whole file.
+class _NothingToMakeAfter implements BrowserDownloadsApi {
+  _NothingToMakeAfter(this.moonbase);
+  final _Moonbase moonbase;
+
+  @override
+  Future<Uri?> browserDownloadUrl(
+    ServerDownloadRequest request, {
+    void Function(ServerDownloadPreparation preparation)? onPreparing,
+    bool Function()? isCancelled,
+  }) async {
+    await (moonbase.gates[request.itemId] ??= Completer<void>()).future;
+    return null;
   }
 }

@@ -1968,6 +1968,14 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     BrowserDownloadsApi? moonbase,
     required void Function(String url, String fileName) save,
   }) async {
+    // The browser takes it from here, so a season's "Downloading 2/3" counts
+    // it as done.
+    void handOff(String url, String fileName) {
+      save(url, fileName);
+      _completedCount++;
+      notifyListeners();
+    }
+
     // A second press while the server makes the file would start a second
     // job that the first one's Cancel can't reach.
     if (_browserPreparations.containsKey(item.id)) return;
@@ -1999,10 +2007,18 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
             'This server offers only the original file to a browser.',
           );
         }
-        save(link.toString(), _buildFileName(fullItem, quality));
+        handOff(link.toString(), _buildFileName(fullItem, quality));
         return;
       }
       final fileName = _buildFileName(fullItem, quality);
+      // Built now, so it carries the token of the person who pressed
+      // Download even if the account changes while Moonbase makes the file.
+      final usualDownload = _buildDownloadUrl(
+        item.id,
+        fullItem,
+        quality,
+        audioStreamIndex: audioStreamIndex,
+      );
       if (reserved == null && oneFile(fullItem)) {
         reserved = _reserveBrowserPreparation(fullItem, quality);
       }
@@ -2015,17 +2031,13 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
           cancelToken: reserved,
         );
         if (link != null) {
-          save(link.toString(), p.setExtension(fileName, '.mkv'));
+          handOff(link.toString(), p.setExtension(fileName, '.mkv'));
           return;
         }
+        // Moonbase can answer that it has nothing to make after Cancel.
+        if (reserved.isCancelled) return;
       }
-      final url = _buildDownloadUrl(
-        item.id,
-        fullItem,
-        quality,
-        audioStreamIndex: audioStreamIndex,
-      );
-      save(url, fileName);
+      handOff(usualDownload, fileName);
     } on ServerDownloadCancelled {
       // Cancelled while the server made the file: nothing to save.
     } catch (e) {
