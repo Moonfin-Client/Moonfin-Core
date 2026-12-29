@@ -4756,6 +4756,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get backgroundColor => 'Fona krāsa';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Teksta gājiena krāsa';
 
   @override

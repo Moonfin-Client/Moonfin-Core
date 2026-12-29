@@ -4673,6 +4673,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get backgroundColor => '背景顏色';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => '文字描邊顏色';
 
   @override

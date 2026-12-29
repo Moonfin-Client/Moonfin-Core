@@ -4706,6 +4706,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get backgroundColor => 'צבע רקע';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'צבע קו טקסט';
 
   @override

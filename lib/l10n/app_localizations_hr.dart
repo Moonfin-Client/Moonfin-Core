@@ -4850,6 +4850,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get backgroundColor => 'Boja pozadine';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Boja poteza teksta';
 
   @override

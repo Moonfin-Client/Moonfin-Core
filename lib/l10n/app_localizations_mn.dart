@@ -4741,6 +4741,9 @@ class AppLocalizationsMn extends AppLocalizations {
   String get backgroundColor => 'Арын өнгө';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Текстийн зураасны өнгө';
 
   @override

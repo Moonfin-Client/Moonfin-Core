@@ -4647,6 +4647,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backgroundColor => '배경색';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => '텍스트 외곽선 색상';
 
   @override

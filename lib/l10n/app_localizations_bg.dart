@@ -4751,6 +4751,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get backgroundColor => 'Цвят на фона';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Цвят на текста';
 
   @override

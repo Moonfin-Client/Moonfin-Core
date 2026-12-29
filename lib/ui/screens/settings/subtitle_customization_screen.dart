@@ -197,9 +197,7 @@ class _SubtitleCustomizationScreenState
                 200: l10n.large,
               },
             ),
-            _ColorPickerTile(
-              title: l10n.backgroundColor,
-              icon: Icons.format_color_fill,
+            _BackgroundTiles(
               preference: UserPreferences.subtitlesBackgroundColor,
             ),
             _BoldTile(
@@ -320,9 +318,7 @@ class _SubtitleCustomizationScreenState
                           preference:
                               UserPreferences.subtitlesHdrTextStrokeColor,
                         ),
-                        _ColorPickerTile(
-                          title: l10n.backgroundColor,
-                          icon: Icons.format_color_fill,
+                        _BackgroundTiles(
                           preference:
                               UserPreferences.subtitlesHdrBackgroundColor,
                         ),
@@ -498,17 +494,110 @@ class _SubtitleCustomizationScreenState
   }
 }
 
+/// The color behind the text and how opaque it is. Both are kept in the one
+/// ARGB [preference], so the two tiles share a binding.
+class _BackgroundTiles extends StatefulWidget {
+  final Preference<int> preference;
+
+  const _BackgroundTiles({required this.preference});
+
+  @override
+  State<_BackgroundTiles> createState() => _BackgroundTilesState();
+}
+
+class _BackgroundTilesState extends State<_BackgroundTiles> {
+  late final PreferenceBinding<int> _color;
+  late final _OpacityBinding _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _color = PreferenceBinding(
+      GetIt.instance<PreferenceStore>(),
+      widget.preference,
+    );
+    _opacity = _OpacityBinding(_color);
+  }
+
+  @override
+  void dispose() {
+    _opacity.dispose();
+    _color.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _ColorPickerTile(
+          title: l10n.backgroundColor,
+          icon: Icons.format_color_fill,
+          preference: widget.preference,
+          binding: _color,
+          separateOpacity: true,
+        ),
+        SliderPreferenceTile(
+          preference: widget.preference,
+          binding: _opacity,
+          title: l10n.subtitleBackgroundOpacity,
+          icon: Icons.opacity,
+          min: 0,
+          max: 100,
+          divisions: 100 ~/ subtitleOpacityStep,
+          labelOf: l10n.percentValue,
+        ),
+      ],
+    );
+  }
+}
+
+/// The opacity of an ARGB color as a percent, written back into that color.
+class _OpacityBinding extends ValueNotifier<int> {
+  final ValueNotifier<int> _color;
+
+  _OpacityBinding(this._color) : super(subtitleColorOpacity(_color.value)) {
+    _color.addListener(_readColor);
+  }
+
+  void _readColor() => super.value = subtitleColorOpacity(_color.value);
+
+  @override
+  set value(int percent) {
+    // A synced color can sit between two steps, so moving off it lands on one.
+    final stepped =
+        (percent / subtitleOpacityStep).round() * subtitleOpacityStep;
+    _color.value = subtitleColorWithOpacity(_color.value, stepped);
+  }
+
+  @override
+  void dispose() {
+    _color.removeListener(_readColor);
+    super.dispose();
+  }
+}
+
 class _ColorPickerTile extends StatefulWidget {
   final String title;
   final IconData icon;
   final Preference<int> preference;
   final bool allowTransparent;
 
+  /// Shared with another tile editing the same color, which disposes it.
+  final PreferenceBinding<int>? binding;
+
+  /// Leaves the opacity to a slider, so picking a color keeps the current one.
+  final bool separateOpacity;
+
   const _ColorPickerTile({
     required this.title,
     required this.icon,
     required this.preference,
     this.allowTransparent = true,
+    this.binding,
+    this.separateOpacity = false,
   });
 
   @override
@@ -534,6 +623,24 @@ const subtitlePresetColors = <String, int>{
   'semi_transparent_black': 0x80000000,
   'semi_transparent_white': 0x80FFFFFF,
 };
+
+const subtitleOpacityStep = 5;
+
+/// How opaque an ARGB [color] is, as a percent.
+int subtitleColorOpacity(int color) =>
+    (((color >> 24) & 0xFF) * 100 / 255).round();
+
+int subtitleColorWithOpacity(int color, int percent) =>
+    ((percent.clamp(0, 100) * 255 / 100).round() << 24) | (color & 0xFFFFFF);
+
+/// What picking [preset] stores over [current] when the opacity has its own
+/// slider. A color picked while nothing shows comes in solid, and transparent
+/// keeps the hue for when the opacity goes back up.
+int subtitleColorWithPreset(int current, int preset) {
+  if (preset >>> 24 == 0) return current & 0xFFFFFF;
+  final alpha = (current >> 24) & 0xFF;
+  return ((alpha == 0 ? 0xFF : alpha) << 24) | (preset & 0xFFFFFF);
+}
 
 /// Null for a key with no translation, so a missing one shows up rather than
 /// reading back as the slug.
@@ -565,15 +672,17 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
   @override
   void initState() {
     super.initState();
-    _binding = PreferenceBinding(
-      GetIt.instance<PreferenceStore>(),
-      widget.preference,
-    );
+    _binding =
+        widget.binding ??
+        PreferenceBinding(
+          GetIt.instance<PreferenceStore>(),
+          widget.preference,
+        );
   }
 
   @override
   void dispose() {
-    _binding.dispose();
+    if (widget.binding == null) _binding.dispose();
     super.dispose();
   }
 
@@ -618,12 +727,22 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
     if (_pickerOpen) return;
     _pickerOpen = true;
     final l10n = AppLocalizations.of(context);
-    final current = _binding.value;
+    final stored = _binding.value;
+    final separate = widget.separateOpacity;
+    final current = !separate
+        ? stored
+        : (stored >> 24) & 0xFF == 0
+        ? 0x00000000
+        : 0xFF000000 | stored;
+    int resolve(int preset) =>
+        separate ? subtitleColorWithPreset(stored, preset) : preset;
     final preview = SettingsPreviewScope.maybeOf(context);
     final key = widget.preference.key;
-    final entries = widget.allowTransparent
-        ? subtitlePresetColors.entries
-        : subtitlePresetColors.entries.where((e) => Color(e.value).a > 0);
+    final entries = subtitlePresetColors.entries.where((e) {
+      final alpha = Color(e.value).a;
+      if (alpha == 0) return widget.allowTransparent;
+      return !separate || alpha == 1;
+    });
     final names = {for (final e in entries) e.value: e.key};
     final result = await showSettingsPicker<int>(
       context,
@@ -645,13 +764,14 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
           ),
         ),
       ),
-      onTry: preview == null ? null : (v, _) => preview.tryValue(key, v),
+      onTry: preview == null ? null : (v, _) => preview.tryValue(key, resolve(v)),
     );
     preview?.clearTry(key);
     if (!mounted) return;
     _pickerOpen = false;
-    if (result == null || result == _binding.value) return;
-    _binding.value = result;
+    if (result == null) return;
+    final color = resolve(result);
+    if (color != _binding.value) _binding.value = color;
   }
 }
 

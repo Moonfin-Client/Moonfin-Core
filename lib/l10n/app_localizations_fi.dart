@@ -4759,6 +4759,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get backgroundColor => 'Taustaväri';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Tekstin viivan väri';
 
   @override

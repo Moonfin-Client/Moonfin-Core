@@ -4767,6 +4767,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backgroundColor => 'Háttérszín';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Szöveg körvonalszíne';
 
   @override

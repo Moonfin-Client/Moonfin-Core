@@ -58,6 +58,31 @@ void main() {
     });
   });
 
+  group('background opacity', () {
+    test('the old semi-transparent colors read as half opaque', () {
+      expect(subtitleColorOpacity(0x80000000), 50);
+      expect(subtitleColorOpacity(0x80FFFFFF), 50);
+    });
+
+    test('every step survives being stored and keeps the color', () {
+      for (var p = 0; p <= 100; p += subtitleOpacityStep) {
+        final color = subtitleColorWithOpacity(0xFF123456, p);
+        expect(subtitleColorOpacity(color), p);
+        expect(color & 0xFFFFFF, 0x123456);
+      }
+      expect(subtitleColorWithOpacity(0x00FF0000, 100), 0xFFFF0000);
+    });
+
+    test('a picked color keeps the opacity unless nothing showed', () {
+      expect(subtitleColorWithPreset(0x80000000, 0xFFFF0000), 0x80FF0000);
+      expect(subtitleColorWithPreset(0x00000000, 0xFFFF0000), 0xFFFF0000);
+    });
+
+    test('transparent hides the color but remembers it', () {
+      expect(subtitleColorWithPreset(0x80FF0000, 0x00000000), 0x00FF0000);
+    });
+  });
+
   group('subtitleColorLabel', () {
     test('names every preset', () {
       final l10n = AppLocalizationsEn();

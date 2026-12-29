@@ -8350,6 +8350,12 @@ abstract class AppLocalizations {
   /// **'Background Color'**
   String get backgroundColor;
 
+  /// Setting for how opaque the color behind subtitles is
+  ///
+  /// In en, this message translates to:
+  /// **'Background Opacity'**
+  String get subtitleBackgroundOpacity;
+
   /// Setting for subtitle text stroke color
   ///
   /// In en, this message translates to:

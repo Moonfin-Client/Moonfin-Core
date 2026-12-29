@@ -4743,6 +4743,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backgroundColor => 'Màu nền';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Màu nét văn bản';
 
   @override

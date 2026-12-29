@@ -4743,6 +4743,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backgroundColor => 'Arka Plan Rengi';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Metin Kontur Rengi';
 
   @override

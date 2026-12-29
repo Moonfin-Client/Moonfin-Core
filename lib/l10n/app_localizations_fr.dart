@@ -4789,6 +4789,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backgroundColor => 'Couleur d’arrière-plan';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Couleur du contour du texte';
 
   @override

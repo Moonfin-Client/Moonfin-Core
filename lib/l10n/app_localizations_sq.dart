@@ -4762,6 +4762,9 @@ class AppLocalizationsSq extends AppLocalizations {
   String get backgroundColor => 'Ngjyra e sfondit';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Ngjyra e goditjes së tekstit';
 
   @override

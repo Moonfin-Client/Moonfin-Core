@@ -4756,6 +4756,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get backgroundColor => 'Barva pozadí';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Barva tahu textu';
 
   @override
