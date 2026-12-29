@@ -21649,7 +21649,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Zobraziť riadok Pozrieť znova v sekciách domovskej obrazovky",
+    "displayRewatchRowSubtitle": "Zobraziť riadok Pozrieť znova v sekciách domovskej obrazovky.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
