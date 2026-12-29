@@ -8,6 +8,8 @@ import 'package:moonfin/data/models/aggregated_item.dart';
 /// A backend whose position and duration the test drives.
 class _TestBackend extends Fake implements PlayerBackend {
   final positions = StreamController<Duration>.broadcast(sync: true);
+  final completions = StreamController<bool>.broadcast(sync: true);
+  Completer<void>? holdStop;
   bool playing = false;
   Duration currentPosition = Duration.zero;
   Duration currentDuration = Duration.zero;
@@ -54,7 +56,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get bufferingStream => const Stream<bool>.empty();
 
   @override
-  Stream<bool> get completedStream => const Stream<bool>.empty();
+  Stream<bool> get completedStream => completions.stream;
 
   @override
   Stream<Map<String, dynamic>>? get errorStream => null;
@@ -95,7 +97,10 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> resume() async => playing = true;
 
   @override
-  Future<void> stop() async => playing = false;
+  Future<void> stop() async {
+    playing = false;
+    await holdStop?.future;
+  }
 
   @override
   Future<void> setSubtitleRendererMode(SubtitleRendererMode mode) async {}
@@ -216,6 +221,368 @@ void main() {
   Future<void> playEpisode() => manager.playItems(<dynamic>[
     <String, dynamic>{'Id': 'episode', 'Type': 'Episode'},
   ]);
+
+  group('natural completion', () {
+    final first = <String, dynamic>{'Id': 'episode1', 'Type': 'Episode'};
+    final second = <String, dynamic>{'Id': 'episode2', 'Type': 'Episode'};
+    late List<dynamic> finished;
+
+    Future<void> start({bool auto = true, bool queued = false}) async {
+      manager = managerWith()..autoAdvanceEnabled = auto;
+      var now = DateTime.utc(2026);
+      manager.clock = () => now;
+      finished = [];
+      final sub = manager.finishedItemStopStream.listen(finished.add);
+      addTearDown(sub.cancel);
+      await manager.playItems([first, if (queued) second]);
+      now = now.add(end);
+      backend.currentDuration = end;
+      backend.emitPosition(end - const Duration(seconds: 1));
+    }
+
+    for (final auto in [true, false]) {
+      test('finishes once at session end (auto advance: $auto)', () async {
+        await start(auto: auto, queued: !auto);
+        final ended = manager.sessionEndedStream.first;
+        backend.completions.add(true);
+        backend.completions.add(true);
+        await ended;
+        // Some backends send another end event after stop completes.
+        backend.completions.add(true);
+        await Future<void>.delayed(Duration.zero);
+        expect(finished, [first]);
+        expect(service.stops, [end]);
+      });
+    }
+
+    test('finishes only the outgoing episode before auto advance', () async {
+      await start(queued: true);
+      // The backend can reach EOF before its final position update arrives.
+      backend.emitPosition(credits);
+      backend.currentPosition = end;
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, [first]);
+      expect(service.stops, [end]);
+      expect(manager.queueService.currentItem, same(second));
+      expect(backend.playing, isTrue);
+    });
+
+    test('an early end with auto advance off keeps the resume point', () async {
+      await start(auto: false);
+      backend.emitPosition(credits);
+      final ended = manager.sessionEndedStream.first;
+      backend.completions.add(true);
+      await ended;
+      expect(finished, isEmpty);
+      expect(service.stops, [credits]);
+    });
+
+    test('manual next and exit leave resume points', () async {
+      await start(queued: true);
+      backend.emitPosition(credits);
+      await manager.nextInQueue();
+      backend.emitPosition(const Duration(minutes: 1));
+      await manager.stop(userInitiated: false);
+      expect(finished, isEmpty);
+      expect(service.stops, [credits, const Duration(minutes: 1)]);
+    });
+
+    test('a manual stop ignores a late completion', () async {
+      await start(auto: false);
+      backend.emitPosition(credits);
+      await manager.stop();
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, isEmpty);
+      expect(service.stops, [credits]);
+    });
+
+    test('a suppressed completion does not finish or advance', () async {
+      await start(queued: true);
+      manager.suppressAutoNext = true;
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, isEmpty);
+      expect(service.stops, isEmpty);
+      expect(manager.queueService.currentItem, same(first));
+    });
+
+    test('group EOF finishes once without moving the room', () async {
+      await start(queued: true);
+      final actions = <TransportAction>[];
+      manager.setTransportInterceptor((action, {position}) async {
+        actions.add(action);
+        return true;
+      });
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(actions, [TransportAction.nextAsFinished]);
+      expect(finished, [first]);
+      expect(service.stops, isEmpty);
+      expect(manager.queueService.currentItem, same(first));
+
+      // A later SyncPlay queue update commits the same finish.
+      await manager.playItems([second], stopCurrentAsFinished: true);
+      expect(finished, [first]);
+      expect(service.stops, [end]);
+    });
+
+    for (final auto in [true, false]) {
+      test('a short clip needs real progress (auto: $auto)', () async {
+        await start(auto: auto);
+        await manager.playItems([second]);
+        backend.currentDuration = const Duration(seconds: 3);
+        backend.completions.add(true);
+        await Future<void>.delayed(Duration.zero);
+        expect(finished, isEmpty);
+        expect(backend.playing, isTrue);
+
+        final ended = manager.sessionEndedStream.first;
+        backend.emitPosition(backend.currentDuration);
+        backend.completions.add(true);
+        await ended;
+        expect(finished, [second]);
+      });
+    }
+
+    // Either duration can overstate the real length. The player can even
+    // report enough time left to trigger a stalled-stream recovery.
+    for (final (seconds, listed, player) in [
+      (3, 4, 3),
+      (20, 24, 20),
+      (3, 3, 4),
+      (20, 20, 24),
+      (20, 20, 60),
+      (3, 90, 3),
+    ]) {
+      for (final auto in [true, false]) {
+        final label = 'EOF at ${seconds}s, library ${listed}s, player ${player}s';
+        test('$label (auto: $auto)', () async {
+          manager = managerWith()..autoAdvanceEnabled = auto;
+          var now = DateTime.utc(2026);
+          manager.clock = () => now;
+          final runtime = Duration(seconds: listed);
+          final clip = AggregatedItem(
+            id: 'clip',
+            serverId: 'server',
+            rawData: {
+              'Type': 'Episode',
+              'RunTimeTicks': runtime.inMicroseconds * 10,
+            },
+          );
+          final events = <dynamic>[];
+          final sub = manager.finishedItemStopStream.listen(events.add);
+          addTearDown(sub.cancel);
+          var ended = false;
+          final endSub = manager.sessionEndedStream.listen((_) => ended = true);
+          addTearDown(endSub.cancel);
+          await manager.playItems([clip, second]);
+          backend.currentDuration = Duration(seconds: player);
+          final position = Duration(seconds: seconds);
+          now = now.add(position);
+          backend.emitPosition(position);
+          backend.completions.add(true);
+          await Future<void>.delayed(Duration.zero);
+
+          // A badly truncated stream must not mark the whole episode played.
+          final truncated = listed == 90;
+          expect(ended, !auto);
+          if (truncated) {
+            expect(manager.queueService.currentItem, same(clip));
+            expect(events, isEmpty);
+            expect(service.stops, [if (!auto) position]);
+          } else {
+            expect(manager.queueService.currentItem, same(auto ? second : clip));
+            expect(events, [clip]);
+            expect(service.stops, [runtime]);
+          }
+        });
+      }
+    }
+
+    test('an early EOF after startup progress stops without autoplay', () async {
+      await start(auto: false);
+      await manager.playItems([second]);
+      service.stops.clear();
+      var ended = false;
+      final sub = manager.sessionEndedStream.listen((_) => ended = true);
+      addTearDown(sub.cancel);
+      backend.emitPosition(const Duration(seconds: 2));
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(ended, isTrue);
+      expect(finished, isEmpty);
+      expect(service.stops, [const Duration(seconds: 2)]);
+    });
+
+    test('resuming at the end ignores stale EOF but accepts real EOF', () async {
+      await start();
+      final resume = end - const Duration(seconds: 2);
+      await manager.playItems([second], startPosition: resume);
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, isEmpty);
+      expect(backend.playing, isTrue);
+
+      final ended = manager.sessionEndedStream.first;
+      backend.emitPosition(end);
+      backend.completions.add(true);
+      await ended;
+      expect(finished, [second]);
+    });
+
+    test('an old interception cannot unlock the next advance', () async {
+      await start(queued: true);
+      final decisions = <Completer<bool>>[];
+      manager.setTransportInterceptor((action, {position}) {
+        final decision = Completer<bool>();
+        decisions.add(decision);
+        return decision.future;
+      });
+      backend.completions.add(true);
+      await manager.playItems([second]);
+      backend.emitPosition(end);
+      backend.completions.add(true);
+      decisions.first.complete(true);
+      await Future<void>.delayed(Duration.zero);
+      backend.completions.add(true);
+      expect(decisions, hasLength(2));
+      decisions.last.complete(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, [second]);
+    });
+
+    test('a queue edit while intercepting cannot finish another row', () async {
+      await start(queued: true);
+      final decision = Completer<bool>();
+      manager.setTransportInterceptor((action, {position}) => decision.future);
+      backend.completions.add(true);
+      manager.queueService.next();
+      decision.complete(false);
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, isEmpty);
+      expect(service.stops, isEmpty);
+    });
+
+    for (final (hasNext, checking) in [
+      (true, false),
+      (false, false),
+      (true, true),
+      (false, true),
+    ]) {
+      final scenario = 'next: $hasNext, checking: $checking';
+      test('replay cancels a season lookup ($scenario)', () async {
+        await start();
+        final lookup = Completer<List<dynamic>>();
+        manager.setNextSeasonItemsProvider((_, _, _) => lookup.future);
+        var ended = false;
+        final sub = manager.sessionEndedStream.listen((_) => ended = true);
+        addTearDown(sub.cancel);
+        backend.completions.add(true);
+        await Future<void>.delayed(Duration.zero);
+        expect(service.stops, [end]);
+        expect(backend.playing, isFalse);
+
+        // Restart the same queue row without requesting another prefetch.
+        manager.setNextSeasonItemsProvider(null);
+        final refusal = Completer<bool>();
+        if (checking) {
+          manager.setContentRefusal(playRefusal: (_) => refusal.future);
+        }
+        final restart = manager.startQueuedPlayback();
+        if (!checking) await restart;
+        lookup.complete([if (hasNext) second]);
+        await Future<void>.delayed(Duration.zero);
+        refusal.complete(false);
+        await restart;
+        expect(manager.queueService.items, [first]);
+        expect(manager.queueService.currentItem, same(first));
+        expect(ended, isFalse);
+        expect(backend.playing, isTrue);
+        expect(finished, [first]);
+      });
+    }
+
+    test('a late refusal cannot clear a newer queue', () async {
+      await start();
+      final refusal = Completer<bool>();
+      manager.setContentRefusal(playRefusal: (_) => refusal.future);
+      final restart = manager.startQueuedPlayback();
+      manager.setContentRefusal();
+      await manager.playItems([second]);
+      refusal.complete(true);
+      await restart;
+      expect(manager.queueService.currentItem, same(second));
+      expect(manager.suppressAutoNext, isFalse);
+      expect(backend.playing, isTrue);
+    });
+
+    test('a stale season prefetch cannot change a restarted queue', () async {
+      await start();
+      final lookup = Completer<List<dynamic>>();
+      manager.setNextSeasonItemsProvider((_, _, _) => lookup.future);
+      await manager.startQueuedPlayback();
+      manager.setNextSeasonItemsProvider(null);
+      await manager.startQueuedPlayback();
+      lookup.complete([second]);
+      await Future<void>.delayed(Duration.zero);
+      expect(manager.queueService.items, [first]);
+    });
+
+    test('a current season lookup can still advance the queue', () async {
+      await start();
+      manager.setNextSeasonItemsProvider((_, _, _) async => [second]);
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(manager.queueService.currentItem, same(second));
+      expect(backend.playing, isTrue);
+      expect(finished, [first]);
+    });
+
+    test('a replacement during stop owns its queue', () async {
+      await start(queued: true);
+      final gate = backend.holdStop = Completer<void>();
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(manager.pendingStop, isNotNull);
+      final replacement = manager.playItems([second, first]);
+      gate.complete();
+      await replacement;
+      await Future<void>.delayed(Duration.zero);
+      expect(manager.queueService.currentItem, same(second));
+      expect(manager.queueService.currentIndex, 0);
+      expect(finished, [first]);
+      expect(service.stops, [end]);
+    });
+
+    test('offline EOF reports the metadata instead of a file URL', () async {
+      const url = 'file:///downloads/episode.mkv';
+      manager = managerWith()..setOfflineMetadataByUrl({url: first});
+      final events = <dynamic>[];
+      final sub = manager.finishedItemStopStream.listen(events.add);
+      addTearDown(sub.cancel);
+      await manager.playOffline(url, itemDuration: end);
+      final ended = manager.sessionEndedStream.first;
+      backend.emitPosition(end);
+      backend.completions.add(true);
+      await ended;
+      expect(events, [first]);
+    });
+
+    test('a delayed advance cannot finish a replacement session', () async {
+      await start(queued: true);
+      final decision = Completer<bool>();
+      manager.setTransportInterceptor((action, {position}) => decision.future);
+      backend.completions.add(true);
+      await manager.playItems([second]);
+      decision.complete(false);
+      await Future<void>.delayed(Duration.zero);
+      expect(finished, isEmpty);
+      expect(service.stops, hasLength(1));
+      expect(backend.playing, isTrue);
+    });
+  });
 
   test('a finished stop reports the end of the item', () async {
     manager = managerWith();

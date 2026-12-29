@@ -22,6 +22,7 @@ import '../../../data/utils/episode_cast_utils.dart';
 import '../../../data/utils/server_trickplay.dart';
 import '../../../data/utils/trickplay_headers.dart';
 import '../../../playback/now_playing_artwork.dart';
+import '../../../playback/played_item_reporter.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../playback/subtitle_view_config.dart';
 import '../../../playback/system_volume.dart';
@@ -464,7 +465,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   NextAirDate? _nextAirDate;
   int _nextAirDateLookup = 0;
   bool _nextUpDismissed = false;
-  String? _lastOutroMarkedItemId;
+  final _playedItems =
+      VideoMiniPlayerController.instance.playedItems ?? PlayedItemReporter();
   bool _isNextUpAdvancing = false;
   int _consecutiveEpisodes = 0;
   StreamSubscription? _positionSub;
@@ -1091,7 +1093,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _resetSkipSegmentAutoHide();
       setState(() {
         _nextUpDismissed = false;
-        _lastOutroMarkedItemId = null;
+        _playedItems.reset();
         _showNextUp = false;
         _skipSegment = null;
         // Stream indexes belong to the file they came from, so the next item
@@ -2824,30 +2826,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   // Skipping the credits counts as finishing, even when they start before the
   // server's own played threshold.
   void _markCurrentItemPlayedForOutroSkip([dynamic targetItem]) {
-    final item = targetItem ?? _queue.currentItem;
-    final itemId = _itemIdForQueueItem(item);
-    if (itemId == null || itemId.isEmpty) return;
-    if (_lastOutroMarkedItemId == itemId) return;
-    _lastOutroMarkedItemId = itemId;
-    try {
-      final mutations = ItemMutationRepository(_clientForQueueItem(item));
-      unawaited(
-        mutations.setPlayed(itemId, isPlayed: true).catchError((_) {}),
-      );
-      final raw = _rawDataForQueueItem(item);
-      if (raw != null) {
-        final existingUserData = raw['UserData'];
-        final userData = existingUserData is Map<String, dynamic>
-            ? existingUserData
-            : (existingUserData is Map
-                  ? existingUserData.cast<String, dynamic>()
-                  : <String, dynamic>{});
-        userData['Played'] = true;
-        userData['PlaybackPositionTicks'] = 0;
-        userData['PlayedPercentage'] = null;
-        raw['UserData'] = userData;
-      }
-    } catch (_) {}
+    _playedItems.mark(targetItem ?? _queue.currentItem);
   }
 
   void _skipCurrentSegment() {
@@ -2999,7 +2978,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // Set before the awaits below: if the route goes away during them, the
     // dispose that skips the stop still leaves a bar to control playback.
     _isMinimizing = true;
-    VideoMiniPlayerController.instance.minimize(screen: this);
+    VideoMiniPlayerController.instance.minimize(
+      screen: this,
+      reporter: _playedItems,
+    );
     // The next up card goes with the screen, and a pending card would keep
     // the manager from advancing on its own.
     _manager.suppressAutoNext = false;

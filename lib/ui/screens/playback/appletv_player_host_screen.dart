@@ -38,6 +38,7 @@ import '../../../playback/native_player_strings.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/now_playing_artwork.dart';
 import '../../../playback/paused_background_exit.dart';
+import '../../../playback/played_item_reporter.dart';
 import '../../../playback/playback_lifecycle_handler.dart';
 import '../../../playback/appletv_subtitles.dart';
 import '../../../playback/appletv_track_options.dart';
@@ -96,7 +97,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
   StreamSubscription<dynamic>? _finishedItemStopSub;
-  String? _lastMarkedPlayedItemId;
+  final _playedItems =
+      VideoMiniPlayerController.instance.playedItems ?? PlayedItemReporter();
   StreamSubscription<PlaybackBringupState>? _bringupSub;
   StreamSubscription<bool>? _reconnectingSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
@@ -1278,28 +1280,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   void _markPlayed(String itemId, {dynamic item}) {
-    if (_lastMarkedPlayedItemId == itemId) return;
-    _lastMarkedPlayedItemId = itemId;
-    final target = item ?? _manager?.queueService.currentItem;
-    try {
-      final client = _clientForQueueItem(target);
-      if (client == null) return;
-      final mutations = ItemMutationRepository(client);
-      unawaited(mutations.setPlayed(itemId, isPlayed: true).catchError((_) {}));
-      final raw = _rawDataForQueueItem(target);
-      if (raw != null) {
-        final existingUserData = raw['UserData'];
-        final userData = existingUserData is Map<String, dynamic>
-            ? existingUserData
-            : (existingUserData is Map
-                  ? existingUserData.cast<String, dynamic>()
-                  : <String, dynamic>{});
-        userData['Played'] = true;
-        userData['PlaybackPositionTicks'] = 0;
-        userData['PlayedPercentage'] = null;
-        raw['UserData'] = userData;
-      }
-    } catch (_) {}
+    _playedItems.mark(item ?? _manager?.queueService.currentItem, itemId: itemId);
   }
 
   Map<String, dynamic>? _pauseMetaPayload(dynamic item) {
@@ -1934,7 +1915,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   void _onQueueChanged() {
-    _lastMarkedPlayedItemId = null;
+    _playedItems.reset();
     _rewindSubtitles?.reset();
     _quickSubtitles?.indexBeforeOff = null;
     unawaited(_loadNextAirDate());
@@ -2088,7 +2069,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     }
     _exiting = true;
     _isMinimizing = true;
-    VideoMiniPlayerController.instance.minimize(screen: this);
+    VideoMiniPlayerController.instance.minimize(
+      screen: this,
+      reporter: _playedItems,
+    );
     // A pending card would keep the manager from advancing on its own.
     _manager?.suppressAutoNext = false;
     unawaited(backend.hideNextUp());

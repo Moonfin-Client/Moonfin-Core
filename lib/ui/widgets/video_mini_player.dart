@@ -24,6 +24,7 @@ import '../../playback/hdr_composition.dart';
 import '../../playback/apple_player_ui.dart';
 import '../../playback/media_kit_player_backend.dart';
 import '../../playback/native_apple_player_backend.dart';
+import '../../playback/played_item_reporter.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/auto_hdr_switcher.dart';
@@ -54,7 +55,11 @@ class VideoMiniPlayerController {
   VideoMiniPlayerController._() {
     if (!isSupported) return;
     PlayerRouteObserver.instance.isPlayerActive.addListener(_onPlayerRoute);
-    GetIt.instance<PlaybackManager>().sessionEndedStream.listen((_) => clear());
+    final manager = GetIt.instance<PlaybackManager>();
+    manager.sessionEndedStream.listen((_) => clear());
+    manager.finishedItemStopStream.listen((item) {
+      if (_minimized) _playedItems?.mark(item);
+    });
     appRouter.routerDelegate.addListener(_onLocationChanged);
   }
 
@@ -75,6 +80,9 @@ class VideoMiniPlayerController {
   /// through it. Everything Flutter paints under this rect has to stay
   /// transparent, or it covers the video sitting behind the window.
   final ValueNotifier<Rect?> hdrHole = ValueNotifier<Rect?>(null);
+
+  PlayedItemReporter? _playedItems;
+  PlayedItemReporter? get playedItems => _playedItems;
 
   bool _minimized = false;
 
@@ -112,7 +120,8 @@ class VideoMiniPlayerController {
   /// identity: when the video sits behind a transparent Flutter window the
   /// session moves here instead of being torn down, so the HDR picture, and
   /// the display mode with it, carry on into the thumbnail.
-  void minimize({Object? screen}) {
+  void minimize({Object? screen, PlayedItemReporter? reporter}) {
+    _playedItems = reporter ?? PlayedItemReporter();
     _minimized = true;
     _holdsSession = true;
     holdApplePlayerChoice();
@@ -127,6 +136,7 @@ class VideoMiniPlayerController {
   }
 
   void playerScreenOpened(Object screen) {
+    _playedItems = null;
     _minimized = false;
     if (_holdsSession) {
       _holdsSession = false;
@@ -185,6 +195,7 @@ class VideoMiniPlayerController {
   }
 
   void _end() {
+    _playedItems = null;
     _holdsSession = false;
     dropApplePlayerChoice();
     if (nativeAppleBackend case final backend? when backend.isPlayerSuspended) {
