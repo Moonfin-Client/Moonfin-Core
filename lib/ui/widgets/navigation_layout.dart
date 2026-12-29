@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../preview/preview_mode.dart';
@@ -613,14 +614,19 @@ class _NavigationLayoutState extends State<NavigationLayout>
       child: const Icon(Icons.arrow_back, size: 20, color: Colors.white),
     );
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => context.popOrHome(),
-        child: AppColorScheme.navSurface == ThemeNavSurface.glass
-            ? navGlassPane(radius: 20, fallback: solid, child: button)
-            : button,
+    return Semantics(
+      container: true,
+      button: true,
+      label: AppLocalizations.of(context).back,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => context.popOrHome(),
+          child: AppColorScheme.navSurface == ThemeNavSurface.glass
+              ? navGlassPane(radius: 20, fallback: solid, child: button)
+              : button,
+        ),
       ),
     );
   }

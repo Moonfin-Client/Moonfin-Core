@@ -25,7 +25,7 @@ AppBar? buildSettingsAppBar(
     title: title,
     actions: actions,
     automaticallyImplyLeading: !PlatformDetection.isTV,
-    leading: PlatformDetection.isTV ? const SizedBox.shrink() : leading,
+    leading: PlatformDetection.isTV ? null : leading,
     scrolledUnderElevation: 0,
   );
 }

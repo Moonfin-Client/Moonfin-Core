@@ -2330,6 +2330,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
 
     if (item.productionYear != null) parts.add('${item.productionYear}');
+    // Second, so a narrow card cuts off the runtime and not the rating.
+    if (item.communityRating != null) {
+      parts.add('★ ${item.communityRating!.toStringAsFixed(1)}');
+    }
     if (item.officialRating != null) parts.add(item.officialRating!);
     final rt = item.runtime;
     // Servers often send a series with a runtime of 0.
@@ -2344,9 +2348,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
     final resolution = item.videoResolution;
     if (resolution != null) parts.add('• $resolution');
-    if (item.communityRating != null) {
-      parts.add('★ ${item.communityRating!.toStringAsFixed(1)}');
-    }
     return parts.isEmpty ? null : parts.join('  ');
   }
 
@@ -2431,6 +2432,27 @@ class _LibraryHeader extends StatelessWidget {
     final showInlineAlpha = showAlpha && !isMobile;
     final topPad = (isMobile ? MediaQuery.of(context).padding.top : 0.0) + 8.0;
     final hPad = isMobile ? 16.0 : _horizontalPadding * desktopScale;
+    final l10n = AppLocalizations.of(context);
+
+    Widget button(
+      IconData icon,
+      String tooltip,
+      VoidCallback onTap, {
+      FocusNode? focusNode,
+    }) => FocusableToolbarButton(
+      focusNode: focusNode,
+      icon: icon,
+      tooltip: tooltip,
+      size: isMobile
+          ? FocusableToolbarButton.touchSize
+          : 30 * desktopScale,
+      iconSize: isMobile
+          ? FocusableToolbarButton.touchIconSize
+          : 20 * desktopScale,
+      unfocusedIconAlpha: 128,
+      onTap: onTap,
+      onUpKey: _focusSearch,
+    );
 
     return Padding(
       padding: withSafeSides(
@@ -2450,66 +2472,32 @@ class _LibraryHeader extends StatelessWidget {
                 : MainAxisAlignment.start,
             children: [
               if (PlatformDetection.isTV)
-                FocusableToolbarButton(
+                button(
+                  Icons.home,
+                  l10n.home,
+                  () => context.go(Destinations.home),
                   focusNode: homeFocusNode,
-                  icon: Icons.home,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: () => context.go(Destinations.home),
-                  onUpKey: _focusSearch,
                 )
               else
-                FocusableToolbarButton(
+                button(
+                  Icons.arrow_back,
+                  l10n.back,
+                  onBack,
                   focusNode: homeFocusNode,
-                  icon: Icons.arrow_back,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onBack,
-                  onUpKey: _focusSearch,
                 ),
               SizedBox(width: 2 * desktopScale),
-              FocusableToolbarButton(
-                icon: Icons.sort,
-                size: 30 * desktopScale,
-                iconSize: 20 * desktopScale,
-                unfocusedIconAlpha: 128,
-                onTap: onSort,
-                onUpKey: _focusSearch,
-              ),
+              button(Icons.sort, l10n.sortBy, onSort),
               if (canGroup && onGroupBy != null) ...[
                 SizedBox(width: 2 * desktopScale),
-                FocusableToolbarButton(
-                  icon: Icons.category_outlined,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onGroupBy!,
-                  onUpKey: _focusSearch,
-                ),
+                button(Icons.category_outlined, l10n.groupByTitle, onGroupBy!),
               ],
               if (onShuffle != null) ...[
                 SizedBox(width: 2 * desktopScale),
-                FocusableToolbarButton(
-                  icon: Icons.shuffle,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onShuffle!,
-                  onUpKey: _focusSearch,
-                ),
+                button(Icons.shuffle, l10n.shuffle, onShuffle!),
               ],
               if (!isMusicBrowse) ...[
                 SizedBox(width: 2 * desktopScale),
-                FocusableToolbarButton(
-                  icon: Icons.settings,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onSettings,
-                  onUpKey: _focusSearch,
-                ),
+                button(Icons.settings, l10n.display, onSettings),
               ],
               if (showInlineAlpha) ...[
                 SizedBox(width: 10 * desktopScale),

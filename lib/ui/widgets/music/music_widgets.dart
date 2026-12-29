@@ -231,6 +231,7 @@ class MusicGrid extends StatelessWidget {
               bottom: start + columns < children.length ? spacing : 0,
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var i = start; i < start + columns; i++) ...[
                   if (i > start) SizedBox(width: spacing),

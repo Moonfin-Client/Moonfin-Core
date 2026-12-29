@@ -705,8 +705,12 @@ class _GameSystemScreenState extends State<GameSystemScreen>
               FocusableToolbarButton(
                 icon: Icons.arrow_back,
                 tooltip: AppLocalizations.of(context).back,
-                size: 30 * desktopScale,
-                iconSize: 20 * desktopScale,
+                size: compact
+                    ? FocusableToolbarButton.touchSize
+                    : 30 * desktopScale,
+                iconSize: compact
+                    ? FocusableToolbarButton.touchIconSize
+                    : 20 * desktopScale,
                 unfocusedIconAlpha: 128,
                 onTap: () => context.popOrHome(),
               ),

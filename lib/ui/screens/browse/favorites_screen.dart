@@ -579,8 +579,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         final hasSubtitles = items.any(
           (item) => (_cardSubtitle(item)?.isNotEmpty ?? false),
         );
-        final desktopTextScale = MediaQuery.textScalerOf(context).scale(1.0);
-        final textHeight = (hasSubtitles ? 42.0 : 24.0) * desktopTextScale;
         final imageHeight = cellWidth / ar;
         final upwardGrowth = focusExpansion && !isMobile
             ? (imageHeight * (MediaCard.focusScale - 1))
@@ -589,7 +587,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         final rowSpacing = baseRowSpacing + upwardGrowth;
         final baseTopPadding = 18.0;
         final topPadding = baseTopPadding + upwardGrowth;
-        final childAspectRatio = cellWidth / (imageHeight + textHeight);
+        final cellHeight = MediaCard.layoutHeight(
+          context,
+          width: cellWidth,
+          aspectRatio: ar,
+          hasSubtitle: hasSubtitles,
+        );
 
         return GridView.builder(
           controller: _scrollController,
@@ -598,7 +601,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             crossAxisCount: columns,
             mainAxisSpacing: rowSpacing,
             crossAxisSpacing: spacing,
-            childAspectRatio: childAspectRatio,
+            mainAxisExtent: cellHeight,
           ),
           itemCount: items.length,
           itemBuilder: (context, index) => _buildTabGridCell(
@@ -735,8 +738,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         final hasSubtitles = _vm.gridItems.any(
           (item) => (_cardSubtitle(item)?.isNotEmpty ?? false),
         );
-        final desktopTextScale = MediaQuery.textScalerOf(context).scale(1.0);
-        final textHeight = (hasSubtitles ? 42.0 : 24.0) * desktopTextScale;
         final imageHeight = cellWidth / ar;
         final focusColor = Color(
           _prefs.get(UserPreferences.focusColor).colorValue,
@@ -749,7 +750,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         final rowSpacing = baseRowSpacing + upwardGrowth;
         final baseTopPadding = 18.0;
         final topPadding = baseTopPadding + upwardGrowth;
-        final childAspectRatio = cellWidth / (imageHeight + textHeight);
+        final cellHeight = MediaCard.layoutHeight(
+          context,
+          width: cellWidth,
+          aspectRatio: ar,
+          hasSubtitle: hasSubtitles,
+        );
 
         return CustomScrollView(
           controller: _scrollController,
@@ -761,7 +767,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                   crossAxisCount: crossAxisCount,
                   mainAxisSpacing: rowSpacing,
                   crossAxisSpacing: spacing,
-                  childAspectRatio: childAspectRatio,
+                  mainAxisExtent: cellHeight,
                 ),
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final item = _vm.gridItems[index];
@@ -869,15 +875,16 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     }
 
     if (item.productionYear != null) parts.add('${item.productionYear}');
+    // Second, so a narrow card cuts off the runtime and not the rating.
+    if (item.communityRating != null) {
+      parts.add('★ ${item.communityRating!.toStringAsFixed(1)}');
+    }
     if (item.officialRating != null) parts.add(item.officialRating!);
     final rt = item.runtime;
     if (rt != null) {
       final h = rt.inHours;
       final m = rt.inMinutes % 60;
       parts.add(h > 0 ? '${h}h ${m}m' : '${m}m');
-    }
-    if (item.communityRating != null) {
-      parts.add('★ ${item.communityRating!.toStringAsFixed(1)}');
     }
     return parts.isEmpty ? null : parts.join('  ');
   }
@@ -917,6 +924,17 @@ class _FavoritesHeader extends StatelessWidget {
     final isMobile = _isCompact(context);
     final topPad = isMobile ? MediaQuery.of(context).padding.top + 8 : 12.0;
     final hPad = isMobile ? 16.0 : _horizontalPadding;
+    final l10n = AppLocalizations.of(context);
+
+    Widget button(IconData icon, String tooltip, VoidCallback onTap) =>
+        FocusableToolbarButton(
+          icon: icon,
+          tooltip: tooltip,
+          size: isMobile ? FocusableToolbarButton.touchSize : 34,
+          iconSize: isMobile ? FocusableToolbarButton.touchIconSize : 22,
+          unfocusedIconAlpha: 128,
+          onTap: onTap,
+        );
 
     return Padding(
       padding: withSafeSides(
@@ -931,7 +949,7 @@ class _FavoritesHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                AppLocalizations.of(context).favorites,
+                l10n.favorites,
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w300,
@@ -941,7 +959,7 @@ class _FavoritesHeader extends StatelessWidget {
               if (totalCount > 0) ...[
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).totalCountItems(totalCount),
+                  l10n.totalCountItems(totalCount),
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.white.withAlpha(102),
@@ -957,30 +975,12 @@ class _FavoritesHeader extends StatelessWidget {
                 ? MainAxisAlignment.center
                 : MainAxisAlignment.start,
             children: [
-              FocusableToolbarButton(
-                icon: Icons.home,
-                size: 34,
-                iconSize: 22,
-                unfocusedIconAlpha: 128,
-                onTap: onHome,
-              ),
+              button(Icons.home, l10n.home, onHome),
               const SizedBox(width: 4),
-              FocusableToolbarButton(
-                icon: Icons.sort,
-                size: 34,
-                iconSize: 22,
-                unfocusedIconAlpha: 128,
-                onTap: onSort,
-              ),
+              button(Icons.sort, l10n.sortBy, onSort),
               if (!isMobile) ...[
                 const SizedBox(width: 4),
-                FocusableToolbarButton(
-                  icon: Icons.settings,
-                  size: 34,
-                  iconSize: 22,
-                  unfocusedIconAlpha: 128,
-                  onTap: onSettings,
-                ),
+                button(Icons.settings, l10n.display, onSettings),
               ],
             ],
           ),

@@ -133,11 +133,14 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpToolbar(WidgetTester tester) async {
+  Future<void> pumpToolbar(
+    WidgetTester tester, {
+    bool showBackButton = false,
+  }) async {
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_host(const TopToolbar()));
+    await tester.pumpWidget(_host(TopToolbar(showBackButton: showBackButton)));
   }
 
   testWidgets('a nav item expands on the frame the pointer arrives', (
@@ -151,6 +154,21 @@ void main() {
     await tester.pump();
 
     expect(_homeLabel, findsOneWidget);
+  });
+
+  testWidgets('screen readers get one name for each button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpToolbar(tester, showBackButton: true);
+
+    for (final name in ['Account', 'Back', 'Home', 'Settings']) {
+      expect(find.bySemanticsLabel(name), findsOneWidget, reason: name);
+    }
+
+    // The label an open button draws takes over from the hidden one.
+    await _mouseOver(tester, _homeButton);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Home'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a nav item stays expanded while the pointer rests on it', (

@@ -14,6 +14,7 @@ import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_hero_preview.dart';
 import 'package:moonfin/ui/screens/livetv/guide/guide_window.dart';
 import 'package:moonfin/ui/screens/livetv/guide/guide_layout_profile.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_guide_screen.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -350,6 +351,18 @@ void main() {
       );
     });
   }
+
+  testWidgets('a TV keeps the guide off its top edge', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await pumpGuide(tester, surface: const Size(1324, 745));
+
+    expect(tester.getTopLeft(find.byType(EpgFilterRail)).dy, 27);
+    expect(tester.takeException(), isNull);
+    expect(wholeRows(tester), greaterThanOrEqualTo(8));
+  });
 
   testWidgets('DOWN from the genre rail descends through the controls row', (
     tester,

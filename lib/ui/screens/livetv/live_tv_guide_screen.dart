@@ -1043,6 +1043,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           top: !PlatformDetection.isAppleTV,
           right: !PlatformDetection.isAppleTV,
           bottom: !PlatformDetection.isAppleTV,
+          // Some TVs crop the edges. This and the guide's own 8 add up to the
+          // 27 the toolbar keeps clear.
+          minimum: EdgeInsets.only(
+            top: PlatformDetection.isTV && !widget.miniPlayerMode ? 19 : 0,
+          ),
           child: body,
         ),
       ),

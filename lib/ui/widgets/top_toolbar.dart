@@ -1331,25 +1331,30 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
           if (_showAvatar && avatar) _buildAvatar(),
           if (_showBackArrow) ...[
             if (_showAvatar && avatar) const SizedBox(width: 8),
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => context.popOrHome(),
-                child: onNavGlass(
-                  radius: 20,
-                  fallback: _solidSurfaceColor(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: _toolbarSurfaceColor(),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.arrow_back,
-                      size: 20,
-                      color: Colors.white.withValues(alpha: 0.9),
+            Semantics(
+              container: true,
+              button: true,
+              label: AppLocalizations.of(context).back,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.popOrHome(),
+                  child: onNavGlass(
+                    radius: 20,
+                    fallback: _solidSurfaceColor(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: _toolbarSurfaceColor(),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.arrow_back,
+                        size: 20,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
                     ),
                   ),
                 ),
@@ -1368,7 +1373,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
       _avatarFocus.hasFocus,
     );
 
-    return Focus(
+    final avatar = Focus(
       focusNode: _avatarFocus,
       onKeyEvent: (node, event) {
         if (event is! KeyDownEvent) return KeyEventResult.ignored;
@@ -1403,16 +1408,24 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
                   ? Colors.white
                   : null,
             ),
-            child: ClipOval(
-              child: UserAvatarImage(
-                url: _userImageUrl,
-                size: avatarSize,
-                fallback: _avatarFallback(),
+            child: ExcludeSemantics(
+              child: ClipOval(
+                child: UserAvatarImage(
+                  url: _userImageUrl,
+                  size: avatarSize,
+                  fallback: _avatarFallback(),
+                ),
               ),
             ),
           ),
         ),
       ),
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      label: AppLocalizations.of(context).account,
+      child: avatar,
     );
   }
 

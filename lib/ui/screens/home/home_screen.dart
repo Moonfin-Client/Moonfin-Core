@@ -5262,8 +5262,10 @@ class HomeRowListState extends State<HomeRowList>
     // Under a bottom navbar a host's top bar only has to line up with the
     // floating back button.
     if (widget.topBar != null && NavigationLayout.usesBottomNavbar) return 10.0;
+    // A host's top bar has to start below the clock.
+    final tvTopNavbar = widget.topBar == null ? 45.0 : 68.0;
     return PlatformDetection.isTV
-        ? (fullScreenRows ? 95.0 : (navbarIsTop ? 45.0 : 15.0))
+        ? (fullScreenRows ? 95.0 : (navbarIsTop ? tvTopNavbar : 15.0))
         : (navbarIsTop
               ? (PlatformDetection.useMobileUi ? 60.0 : 80.0)
               : (fullScreenRows ? 0.0 : 80.0));

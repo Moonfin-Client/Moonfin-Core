@@ -346,8 +346,9 @@ class _ImmersiveMusicScreenState
         ),
       );
     }
+    final height = top + 400;
     return SizedBox(
-      height: top + 400,
+      height: height,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -361,13 +362,22 @@ class _ImmersiveMusicScreenState
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
+                  // Dark all the way behind the header, since covers often
+                  // have their own title up there.
                   colors: [
-                    Colors.black.withValues(alpha: 0.6),
+                    Colors.black.withValues(alpha: 0.75),
+                    Colors.black.withValues(alpha: 0.75),
                     Colors.transparent,
                     background.withValues(alpha: 0.85),
                     background,
                   ],
-                  stops: const [0.0, 0.3, 0.75, 1.0],
+                  stops: [
+                    0.0,
+                    (top + 48) / height,
+                    (top + 130) / height,
+                    0.75,
+                    1.0,
+                  ],
                 ),
               ),
             ),

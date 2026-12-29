@@ -264,10 +264,13 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
         final hasSubtitles = s.items.any(
           (item) => (_cardSubtitle(item)?.isNotEmpty ?? false),
         );
-        final textScaler = MediaQuery.textScalerOf(context);
-        final textHeight = (hasSubtitles ? 42.0 : 24.0) * textScaler.scale(1.0);
         final imageHeight = cellWidth / (2 / 3);
-        final childAspectRatio = cellWidth / (imageHeight + textHeight);
+        final cellHeight = MediaCard.layoutHeight(
+          context,
+          width: cellWidth,
+          aspectRatio: 2 / 3,
+          hasSubtitle: hasSubtitles,
+        );
         final upwardGrowth = cardExpansion && !isMobile
             ? (imageHeight * (MediaCard.focusScale - 1))
             : 0.0;
@@ -284,7 +287,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                   crossAxisCount: crossAxisCount,
                   mainAxisSpacing: rowSpacing,
                   crossAxisSpacing: spacing,
-                  childAspectRatio: childAspectRatio,
+                  mainAxisExtent: cellHeight,
                 ),
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final item = s.items[index];

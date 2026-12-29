@@ -16,6 +16,10 @@ enum ToolbarButtonVariant {
 /// activates on select/enter key events, and renders a focus border.
 /// Replaces several near-identical screen-private toolbar buttons.
 class FocusableToolbarButton extends StatefulWidget {
+  /// Sizes for a button that gets tapped with a finger.
+  static const double touchSize = 44;
+  static const double touchIconSize = 24;
+
   final IconData icon;
   final VoidCallback onTap;
   final String? tooltip;

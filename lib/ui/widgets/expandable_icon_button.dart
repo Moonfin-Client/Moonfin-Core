@@ -204,7 +204,7 @@ class _ExpandableIconButtonState extends State<ExpandableIconButton> {
       : baseColor;
 
     final hoverEnabled = !isTV;
-    return MouseRegion(
+    final button = MouseRegion(
       cursor: hoverEnabled ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: hoverEnabled ? (_) => setState(() => _isHovered = true) : null,
       onExit: hoverEnabled ? (_) => setState(() => _isHovered = false) : null,
@@ -301,6 +301,12 @@ class _ExpandableIconButtonState extends State<ExpandableIconButton> {
           ),
         ),
       ),
+    );
+    return Semantics(
+      button: true,
+      // The text on an open button already names it.
+      label: tabline || isExpanded ? null : widget.label,
+      child: button,
     );
   }
 }
