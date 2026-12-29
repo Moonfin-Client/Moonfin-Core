@@ -178,6 +178,7 @@ class _TestResolver extends MediaStreamResolver {
   StreamPlayMethod playMethod = StreamPlayMethod.directStream;
   bool isLocalMedia = false;
   String? deliveredVideoCodec;
+  String? videoCodec;
   List<Map<String, dynamic>> mediaStreams = const [];
 
   @override
@@ -220,6 +221,7 @@ class _TestResolver extends MediaStreamResolver {
       playSessionId: 'session-$calls',
       playMethod: playMethod,
       isLocalMedia: isLocalMedia,
+      videoCodec: videoCodec,
       mediaStreams: mediaStreams,
     );
   }
@@ -2026,6 +2028,34 @@ void main() {
         'recoverable': true,
         'kind': 'video_decoder_failure',
         'decoderFailureEventId': 'empty-source-codec-failure',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('a failing transcode with an empty fallback video codec is not retried',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..videoCodec = '';
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'empty-fallback-codec', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'empty-fallback-codec-failure',
       });
       await pumpEventQueue(times: 10);
 

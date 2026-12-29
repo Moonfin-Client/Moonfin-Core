@@ -2370,8 +2370,9 @@ class PlaybackManager implements AudioOwnable {
     final reported = _codecFromVideoTrack(videoMimeType, videoCodecs);
     if (reported != null) return {reported};
     if (resolution.playMethod == StreamPlayMethod.transcode) {
-      final delivered = resolution.deliveredFormat?.videoCodec?.toLowerCase();
-      if (delivered != null && delivered.isNotEmpty) {
+      final delivered =
+          _normalizedVideoCodec(resolution.deliveredFormat?.videoCodec);
+      if (delivered != null) {
         if (delivered.contains(',')) {
           if (!includeAmbiguousTargets) return const {};
           return {
@@ -2383,8 +2384,8 @@ class PlaybackManager implements AudioOwnable {
         if (delivered != 'copy') return {delivered};
       }
     }
-    final source =
-        _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
+    final source = _sourceVideoCodec(resolution) ??
+        _normalizedVideoCodec(resolution.videoCodec);
     return source == null ? const {} : {source};
   }
 
@@ -5195,8 +5196,12 @@ class PlaybackManager implements AudioOwnable {
     final codec = resolution.mediaStreams
         .where((s) => s['Type'] == 'Video')
         .firstOrNull?['Codec'];
-    if (codec is! String) return null;
-    final normalized = codec.trim().toLowerCase();
+    return _normalizedVideoCodec(codec);
+  }
+
+  static String? _normalizedVideoCodec(Object? raw) {
+    if (raw is! String) return null;
+    final normalized = raw.trim().toLowerCase();
     return normalized.isEmpty ? null : normalized;
   }
 
