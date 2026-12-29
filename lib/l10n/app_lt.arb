@@ -2831,11 +2831,11 @@
     "@showPreviewThumbnailsWhenSeeking": {
         "description": "Description for trick play"
     },
-    "showDescriptionOnPause": "Rodyti aprašą pauzėje",
+    "showDescriptionOnPause": "Rodyti aprašymą pristabdžius",
     "@showDescriptionOnPause": {
         "description": "Setting for showing description on pause"
     },
-    "dimVideoShowOverview": "Pristabdydami pritemdykite vaizdo įrašą ir rodykite apžvalgos tekstą",
+    "dimVideoShowOverview": "Pristabdžius pritemdomas vaizdo įrašas ir rodomas aprašymo tekstas",
     "@dimVideoShowOverview": {
         "description": "Description for show description on pause"
     },
@@ -3160,7 +3160,7 @@
     "@white": {
         "description": "Color: white"
     },
-    "black": "Juodas",
+    "black": "Juoda",
     "@black": {
         "description": "Color: black"
     },
@@ -3172,7 +3172,7 @@
     "@green": {
         "description": "Color: green"
     },
-    "cyan": "Žydra spalva",
+    "cyan": "Žydra",
     "@cyan": {
         "description": "Color: cyan"
     },
@@ -3180,11 +3180,11 @@
     "@red": {
         "description": "Color: red"
     },
-    "transparent": "Skaidrus",
+    "transparent": "Skaidri",
     "@transparent": {
         "description": "Color: transparent"
     },
-    "semiTransparentBlack": "Pusiau permatomas juodas",
+    "semiTransparentBlack": "Pusiau permatoma juoda",
     "@semiTransparentBlack": {
         "description": "Color: semi-transparent black"
     },
@@ -3299,7 +3299,7 @@
     "@downloadLocation": {
         "description": "Setting for download location"
     },
-    "defaultLabel": "Numatytoji",
+    "defaultLabel": "Numatytasis",
     "@defaultLabel": {
         "description": "Option: default"
     },
@@ -6088,7 +6088,7 @@
     "adminTrickplayTileHeight": "Plytelių aukštis",
     "adminTrickplayProcessThreads": "Proceso gijos",
     "adminTrickplayWidthResolutions": "Pločio raiškos",
-    "adminMetadataDefault": "Numatytoji",
+    "adminMetadataDefault": "Numatytasis",
     "adminMetadataContentTypeUpdated": "Turinio tipas atnaujintas",
     "adminMetadataContentTypeFailed": "Nepavyko atnaujinti turinio tipo: {error}",
     "@adminMetadataContentTypeFailed": {
@@ -6653,7 +6653,7 @@
     "@nextUpDisplay": {
         "description": "Setting for next up behavior"
     },
-    "settingsNextUpDisplayDescription": "Išplėstinis rodo pilną kortelę su epizodo iliustracija ir aprašu. Minimalus rodo kompaktišką atgalinio skaičiavimo kortelę. Išjungta visiškai paslepia raginimą.",
+    "settingsNextUpDisplayDescription": "Išplėstinis rodo pilną kortelę su epizodo iliustracija ir aprašymu. Minimalus rodo kompaktišką atgalinio skaičiavimo kortelę. Išjungta visiškai paslepia raginimą.",
     "playerTooltipFloatOnTop": "Plūduriuoti ant viršaus",
     "@playerTooltipFloatOnTop": {
         "description": "Tooltip label for enabling always-on-top in desktop player"
@@ -7771,7 +7771,7 @@
     "@subtitleMode": {
         "description": "Setting for subtitle mode"
     },
-    "subtitleModeFlagged": "Pažymėta",
+    "subtitleModeFlagged": "Pažymėtieji",
     "@subtitleModeFlagged": {
         "description": "Subtitle mode: default/flagged"
     },
@@ -10041,7 +10041,7 @@
     "@appleTvHomeScreen": {
         "description": "Section header in Home Screen settings for options that affect the tvOS home screen outside the app"
     },
-    "hideHomeMediaDescription": "Slėpti medijos aprašą",
+    "hideHomeMediaDescription": "Slėpti medijos aprašymą",
     "@hideHomeMediaDescription": {
         "description": "Setting title to hide media description on home screen"
     },
@@ -10232,7 +10232,7 @@
     "@hideMediaDescriptionEpisode": {
         "description": "Setting title to hide descriptions on episode pages"
     },
-    "hideMediaDescriptionEpisodeSubtitle": "Slėpti aprašus epizodų informacijos puslapiuose, sezonų epizodų sąrašuose ir leistuvo šoniniame meniu",
+    "hideMediaDescriptionEpisodeSubtitle": "Slėpti aprašymus epizodų informacijos puslapiuose, sezonų epizodų sąrašuose ir leistuvo šoniniame meniu",
     "@hideMediaDescriptionEpisodeSubtitle": {
         "description": "Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer"
     },
@@ -10376,7 +10376,7 @@
             }
         }
     },
-    "hideDetailsMediaDescription": "Slėpti medijos aprašą",
+    "hideDetailsMediaDescription": "Slėpti medijos aprašymą",
     "@hideDetailsMediaDescription": {
         "description": "Setting title to hide media description on details screen"
     },
@@ -13398,7 +13398,7 @@
         "description": "Help me pick shuffle: hint under the show progress question"
     },
     "adminDatabaseVacuumHelp": "Perkuria duomenų bazės failą, kad jis užimtų kuo mažiau vietos, o tai gali pagerinti našumą. Kol tai vyksta, serverio naudoti negalima, o eiga nerodoma, todėl jo neuždarykite jėga. Po šio paleidimo ši parinktis pati vėl išsijungia.",
-    "minimalistEpisodeDetailsSubtitle": "Rodyti kiekvieno epizodo aprašą, trukmę ir eigą Minimalist stiliaus epizodų kortelėse.",
+    "minimalistEpisodeDetailsSubtitle": "Rodyti kiekvieno epizodo aprašymą, trukmę ir eigą Minimalist stiliaus epizodų kortelėse.",
     "@minimalistEpisodeDetailsSubtitle": {
         "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
     },
@@ -15592,7 +15592,7 @@
     "@mixedRowsOnly": {
         "description": "Option: only show the label on rows holding both movies and series"
     },
-    "seasonalRowDescription": "Rodyti jūsų bibliotekos šventinių filmų eilutę su „Seerr“ pasiūlymais, kai jų yra.",
+    "seasonalRowDescription": "Rodyti jūsų bibliotekos šventinių filmų eilutę su Seerr pasiūlymais, kai jų yra.",
     "@seasonalRowDescription": {
         "description": "Explains the seasonal Home row setting"
     },
@@ -15732,7 +15732,7 @@
     "@detailMetadataSeerrAvailability": {
         "description": "Item label for Seerr request and availability badge in metadata row"
     },
-    "detailMetadataSeerrAvailabilitySubtitle": "Rodo užklausų ir turinio prieinamumo būseną iš „Seerr“",
+    "detailMetadataSeerrAvailabilitySubtitle": "Rodo užklausų ir medijos prieinamumo būseną iš Seerr",
     "@detailMetadataSeerrAvailabilitySubtitle": {
         "description": "Subtitle explaining the Seerr availability metadata badge"
     },
@@ -18828,15 +18828,15 @@
     "@openTrailersExternallySubtitle": {
         "description": "Subtitle for the external trailers setting"
     },
-    "toggleMediaDescriptionVisibility": "Medijos aprašymo matomumas",
+    "toggleMediaDescriptionVisibility": "Perjungti medijos aprašymo matomumą",
     "@toggleMediaDescriptionVisibility": {
         "description": "Setting title to open media description visibility subpage"
     },
-    "toggleMediaDescriptionVisibilityDescription": "Slėpti turinio aprašymus įvairiuose informacijos puslapiuose.",
+    "toggleMediaDescriptionVisibilityDescription": "Slėpti medijos aprašymus įvairiuose informacijos puslapiuose.",
     "@toggleMediaDescriptionVisibilityDescription": {
         "description": "Setting description to open media description visibility subpage"
     },
-    "mediaDescriptionVisibilityTitle": "Turinio aprašymų matomumas",
+    "mediaDescriptionVisibilityTitle": "Medijos aprašymo matomumas",
     "@mediaDescriptionVisibilityTitle": {
         "description": "Title for the media description visibility settings screen"
     },
