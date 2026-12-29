@@ -1067,6 +1067,26 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a finished item marks only the outgoing episode once', (
+    tester,
+  ) async {
+    final first = <String, dynamic>{'Id': 'ep1', 'Type': 'Episode'};
+    final second = <String, dynamic>{'Id': 'ep2', 'Type': 'Episode'};
+    manager.queueService.setQueue([first, second]);
+    await mountPlayer(tester);
+
+    manager.notifyFinishedItemStop(first);
+    manager.notifyFinishedItemStop(first);
+    manager.queueService.next();
+    await tester.pump();
+
+    expect(client.userLibrary.markedPlayed, ['ep1']);
+    expect((first['UserData'] as Map)['Played'], isTrue);
+    expect((first['UserData'] as Map)['PlaybackPositionTicks'], 0);
+    expect(second['UserData'], isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('an automatic credits skip leaves the last episode finished', (
     tester,
   ) async {

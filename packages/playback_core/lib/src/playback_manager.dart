@@ -1762,6 +1762,11 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
 
+    // A backend can repeat EOF while stopping or after the queue has
+    // retained its last item. Only an active session can finish.
+    final started = _playbackStartTime;
+    if (_stopInFlight != null || started == null) return;
+
     final completedItem = queueService.currentItem;
     if (completedItem != null) {
       final itemId = MediaStreamResolver.extractItemId(completedItem);
@@ -1776,36 +1781,46 @@ class PlaybackManager implements AudioOwnable {
       _logCompletion('suppressed');
       return;
     }
-    if (!autoAdvanceEnabled && !_isPreroll(queueService.currentItem)) {
-      _logCompletion('stop');
+    final pos = currentPlaybackPosition;
+    final backendDuration = _backendMediaDuration;
+    final effectiveDuration = _itemKnownDuration > Duration.zero
+        ? _itemKnownDuration
+        : (backendDuration > Duration.zero ? backendDuration : state.duration);
+    final nearEnd =
+        effectiveDuration > Duration.zero &&
+        effectiveDuration - pos <= const Duration(seconds: 5);
+    final preroll = _isPreroll(completedItem);
+    final finished =
+        nearEnd &&
+        !_isOfflinePlayback &&
+        !preroll &&
+        !_isAudioLikeItem(completedItem);
+
+    if (!autoAdvanceEnabled && !preroll) {
+      // Keep stopping on an early EOF, but preserve its resume point.
+      _logCompletion('stop', effectiveDuration: effectiveDuration);
       _isAutoNexting = true;
       _forgetMediaSource();
-      _stopAndReportCurrent(skipQueueChange: true).whenComplete(() {
+      _stopAndReportCurrent(
+        skipQueueChange: true,
+        finished: finished,
+      ).whenComplete(() {
         _isAutoNexting = false;
         _notifySessionEnded();
       });
       return;
     }
-    if (_playbackStartTime != null &&
-        clock().difference(_playbackStartTime!).inSeconds < 5) {
+    if (clock().difference(started).inSeconds < 5) {
       _logCompletion('too-soon');
       return;
     }
-    final pos = _lastKnownPosition > state.position
-        ? _lastKnownPosition
-        : state.position;
-    final backendDuration = _backendMediaDuration;
-    final effectiveDuration = _itemKnownDuration > Duration.zero
-        ? _itemKnownDuration
-        : (backendDuration > Duration.zero ? backendDuration : state.duration);
 
     if (effectiveDuration <= Duration.zero) {
       _logCompletion('no-duration', effectiveDuration: effectiveDuration);
       return;
     }
 
-    final remaining = effectiveDuration - pos;
-    if (remaining > const Duration(seconds: 5)) {
+    if (!nearEnd) {
       // A growing recording only ends early when it stopped recording, and
       // reopening it would play the same end again.
       if ((_currentResolution ?? _lastPlaybackResolution)?.declaredDuration !=
@@ -1836,7 +1851,7 @@ class PlaybackManager implements AudioOwnable {
 
     _logCompletion('auto-next', effectiveDuration: effectiveDuration);
     _isAutoNexting = true;
-    _autoNext().whenComplete(() => _isAutoNexting = false);
+    _autoNext(finished: finished).whenComplete(() => _isAutoNexting = false);
   }
 
   /// Which branch of [_onTrackCompleted] ran, and the state it decided on.
@@ -3063,8 +3078,14 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  Future<void> _autoNext() async {
-    if (await _maybeIntercept(TransportAction.next)) return;
+  Future<void> _autoNext({required bool finished}) async {
+    final token = _playbackSessionToken;
+    final action = finished
+        ? TransportAction.nextAsFinished
+        : TransportAction.next;
+    if (await _maybeIntercept(action)) return;
+    // A stop or a new play request can win while a coordinator decides.
+    if (token != _playbackSessionToken) return;
     _beginNewPlaybackSource('the queue advanced to another item');
     _requestReplacement(_queuedNextItem);
     _forgetMediaSource();
@@ -3081,7 +3102,7 @@ class PlaybackManager implements AudioOwnable {
       }
       return;
     }
-    await _stopAndReportCurrent(skipQueueChange: true);
+    await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
     _resetBackendSelectionLock();
     final hadNext = queueService.next();
     if (hadNext) {
