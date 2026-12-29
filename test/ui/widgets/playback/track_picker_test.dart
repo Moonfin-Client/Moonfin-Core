@@ -99,6 +99,9 @@ class _Manager extends PlaybackManager {
   int? chosen;
 
   @override
+  bool subtitleBurnedIntoVideo = false;
+
+  @override
   Future<void> changeSubtitleTrack(
     int streamIndex, {
     bool userInitiated = true,
@@ -306,6 +309,15 @@ void main() {
     ]);
     return manager;
   }
+
+  testWidgets('a burned-in track has no local timing control', (tester) async {
+    final manager = movieWithSubtitles()..subtitleBurnedIntoVideo = true;
+    expect(TrackPicker.canAdjustSubtitleDelay(manager), isFalse);
+    await openPicker(tester, manager, audio: false);
+    expect(find.text(l10n.subtitleDelay), findsNothing);
+    expect(find.textContaining('French'), findsOneWidget);
+    expect(find.text(l10n.downloadSubtitlesLabel), findsOneWidget);
+  });
 
   testWidgets('subtitle actions come first and track taps keep their IDs', (
     tester,

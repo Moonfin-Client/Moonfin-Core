@@ -524,6 +524,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   );
   final _primaryPlayFocus = FocusNode(debugLabel: 'video_player_primary_play');
   final _kidsHomeFocus = FocusNode(debugLabel: 'video_player_kids_home');
+  final _tvButtonKeys = <OsdButton, GlobalKey>{};
   final _tvSecondaryFocus = FocusNode(debugLabel: 'video_player_tv_secondary');
   final _tvTransportLastFocus = FocusNode(
     debugLabel: 'video_player_tv_transport_last',
@@ -6563,19 +6564,19 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             ),
         };
 
+        final visible = osdButtonLayout
+            .ordered(OsdButton.values, (button) => button.id, _prefs)
+            .where(byButton.containsKey)
+            .toList();
         final secondaryButtons = _wireTvSecondaryEnds([
-          for (final button in osdButtonLayout.ordered(
-            OsdButton.values,
-            (button) => button.id,
-            _prefs,
-          ))
-            ?byButton[button],
+          for (final button in visible) byButton[button]!,
         ]);
 
         final orderedSecondaryButtons = PlatformDetection.isTV
             ? List<Widget>.generate(
                 secondaryButtons.length,
                 (index) => FocusTraversalOrder(
+                  key: _tvButtonKeys.putIfAbsent(visible[index], GlobalKey.new),
                   order: NumericFocusOrder(index.toDouble()),
                   child: secondaryButtons[index],
                 ),

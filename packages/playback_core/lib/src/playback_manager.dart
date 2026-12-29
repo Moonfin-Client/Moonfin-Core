@@ -949,6 +949,9 @@ class PlaybackManager implements AudioOwnable {
         (_secondarySubtitleUrlForStream(streamIndex)?.isNotEmpty ?? false);
   }
 
+  bool get subtitleBurnedIntoVideo =>
+      _subtitleIsBurnedIntoVideo(subtitleStreamIndex);
+
   int? get subtitleStreamIndex {
     if (_subtitleStreamIndex != null) {
       return _subtitleStreamIndex;

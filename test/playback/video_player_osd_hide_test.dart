@@ -1661,9 +1661,13 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the delay button disappears when a rewind subtitle ends', (
+  testWidgets('TV keeps Audio focused when a rewind subtitle ends', (
     tester,
   ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
     final prefs = GetIt.instance<UserPreferences>();
     await prefs.set(UserPreferences.applePlayerUi, ApplePlayerUi.flutter);
     await prefs.set(UserPreferences.rewindSubtitles, true);
@@ -1689,10 +1693,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(delay, findsOneWidget);
 
+    final audio = find.byIcon(Icons.audiotrack_outlined);
+    Focus.of(tester.element(audio)).requestFocus();
+    await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
+
     manager.state.setPosition(start);
     await tester.pumpAndSettle();
     expect(manager.briefSubtitleShowing, isFalse);
     expect(delay, findsNothing);
+    expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
   });
 
   testWidgets('the phone delay button adjusts the active track in one tap', (

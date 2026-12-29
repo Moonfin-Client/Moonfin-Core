@@ -172,7 +172,7 @@ abstract final class TrackPicker {
             true;
     final delayLimits = !showControls
         ? null
-        : _delayLimits(backend, audio: audio, secondary: secondary);
+        : _delayLimits(manager, audio: audio, secondary: secondary);
     // The audio delay is shown as a total: the saved default for the current
     // output plus what was dialed in for this playback. Rounded to whole
     // milliseconds so the sum doesn't pick up floating point noise.
@@ -492,11 +492,15 @@ abstract final class TrackPicker {
       : '${seconds >= 0 ? '+' : ''}${(seconds * 1000).round()} ms';
 
   static (double?, double?)? _delayLimits(
-    PlayerBackend? backend, {
+    PlaybackManager manager, {
     required bool audio,
     required bool secondary,
   }) {
-    if (!secondary) return delayLimitsFor(backend, audio: audio);
+    final backend = manager.backend;
+    if (!secondary) {
+      if (!audio && manager.subtitleBurnedIntoVideo) return null;
+      return delayLimitsFor(backend, audio: audio);
+    }
     if (backend is! SecondarySubtitleBackend ||
         !(backend as SecondarySubtitleBackend).supportsSecondarySubtitleDelay) {
       return null;
@@ -507,7 +511,7 @@ abstract final class TrackPicker {
 
   static bool canAdjustSubtitleDelay(PlaybackManager manager) =>
       (manager.subtitleStreamIndex ?? -1) >= 0 &&
-      delayLimitsFor(manager.backend, audio: false) != null;
+      _delayLimits(manager, audio: false, secondary: false) != null;
 
   static Future<void> showSubtitleDelay(
     BuildContext context, {
@@ -518,7 +522,7 @@ abstract final class TrackPicker {
     ValueChanged<bool>? onOpenChanged,
   }) async {
     final backend = manager.backend;
-    final limits = _delayLimits(backend, audio: false, secondary: secondary);
+    final limits = _delayLimits(manager, audio: false, secondary: secondary);
     if (backend == null || limits == null) return;
     final l10n = AppLocalizations.of(context);
     final item = manager.queueService.currentItem;
@@ -533,7 +537,8 @@ abstract final class TrackPicker {
     final panel = GlobalKey();
     bool stillCurrent() =>
         identical(item, manager.queueService.currentItem) &&
-        identical(backend, manager.backend);
+        identical(backend, manager.backend) &&
+        (secondary || !manager.subtitleBurnedIntoVideo);
 
     void closeIfStale(Object? _) {
       if (stillCurrent()) return;
