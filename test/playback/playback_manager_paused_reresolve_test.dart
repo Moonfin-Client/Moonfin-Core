@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride, kIsWeb;
+import 'package:flutter/services.dart' show MethodCall;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/screens/playback/audiobook_player_view.dart';
 import 'package:playback_core/playback_core.dart';
+
+import '../util/media3_backend.dart';
 
 class _OnAcquire extends PlaybackArbiter {
   _OnAcquire(this.duringAcquire);
@@ -23,7 +26,6 @@ class _TestBackend extends Fake implements PlayerBackend {
   final speedChanges = <double>[];
   double _speed = 1.0;
   Future<void> Function()? onSetSpeed;
-  Future<void> Function()? supersededOpen;
   int resumeCalls = 0;
   bool playing = false;
   Duration currentPosition = Duration.zero;
@@ -100,12 +102,6 @@ class _TestBackend extends Fake implements PlayerBackend {
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
   }) async {
-    final pending = supersededOpen;
-    if (pending != null) {
-      supersededOpen = null;
-      await pending();
-      return;
-    }
     final payload = mediaItem as Map<String, dynamic>;
     final autoPlay = payload['autoPlay'] != false;
     _speed = payload['initialPlaybackSpeed'] as double? ?? _speed;
@@ -222,6 +218,7 @@ class _TestService extends Fake implements PlayerService {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late _TestBackend backend;
   late _TestResolver resolver;
   late PlaybackManager manager;
@@ -397,25 +394,48 @@ void main() {
     expect(backend.speedChanges, [1.0, 1.0]);
   });
 
-  test('a superseded audio open keeps the original rate for SyncPlay', () async {
-    manager.initialVideoSpeedProvider = () => 2.0;
-    await startPlayback();
-    final entered = Completer<void>();
-    final release = Completer<void>();
-    backend.supersededOpen = () {
-      entered.complete();
-      return release.future;
-    };
-    final audio = manager.playItems([
-      {'Id': 'music', 'Type': 'Audio'},
-    ]);
-    await entered.future;
-    await startPlayback();
-    release.complete();
-    await audio;
-    joinGroup();
-    expect(backend.playbackSpeed, 1.0);
-  });
+  test(
+    'SyncPlay restores 1× after Media3 drops a pending audio open',
+    () async {
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      final calls = <MethodCall>[];
+      var holdNextOpen = false;
+      final media3 = await media3Backend(
+        calls,
+        onCall: (call) async {
+          if (holdNextOpen && call.method == 'setDecoderPreferences') {
+            holdNextOpen = false;
+            entered.complete();
+            await release.future;
+          }
+        },
+      );
+      manager.setBackend(media3);
+      manager.initialVideoSpeedProvider = () => 2.0;
+      await startPlayback();
+      expect(media3.playbackSpeed, 2.0);
+
+      holdNextOpen = true;
+      final audio = manager.playItems([
+        {'Id': 'music', 'Type': 'Audio'},
+      ]);
+      try {
+        await entered.future.timeout(const Duration(seconds: 5));
+        await startPlayback();
+      } finally {
+        release.complete();
+      }
+      await audio;
+      expect(calls.where((call) => call.method == 'setSource'), hasLength(2));
+      expect(media3.playbackSpeed, 2.0);
+      joinGroup();
+      await pumpEventQueue();
+      expect(media3.playbackSpeed, 1.0);
+      final reset = calls.lastWhere((call) => call.method == 'setSpeed');
+      expect(reset.arguments, containsPair('speed', 1.0));
+    },
+  );
 
   test('a group taking over a paused movie clears its solo rate', () async {
     manager.initialVideoSpeedProvider = () => 2.0;
@@ -426,6 +446,27 @@ void main() {
     expect(backend.playbackSpeed, 1.0);
     expect(backend.isPlaying, isFalse);
     expect(backend.resumeCalls, 0);
+  });
+
+  test('external audiobook commands update intent during buffering', () async {
+    await manager.playItems([
+      {'Id': 'book', 'Type': 'AudioBook'},
+    ]);
+    manager.state.setBuffering(true);
+    final changes = <bool>[];
+    final sub = manager.viewerPausedStream.listen(changes.add);
+    addTearDown(sub.cancel);
+    await manager.pause();
+    await manager.pause();
+    await pumpEventQueue();
+    expect(changes, [true]);
+    expect(manager.state.isBuffering, isTrue);
+    expect(manager.state.isPlaying, isFalse);
+    await manager.resume();
+    await pumpEventQueue();
+    expect(changes, [true, false]);
+    expect(manager.state.isBuffering, isTrue);
+    expect(manager.state.isPlaying, isFalse);
   });
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {

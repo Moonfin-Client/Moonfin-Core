@@ -8,6 +8,7 @@ import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:playback_core/playback_core.dart';
 
+import '../util/media3_backend.dart';
 import '../util/media_segment_fakes.dart' show testPrefs;
 
 void main() {
@@ -94,36 +95,6 @@ void main() {
         }
       },
     );
-  }
-
-  Future<Media3PlayerBackend> media3Backend(
-    List<MethodCall> calls, {
-    Future<void> Function(MethodCall)? onCall,
-    bool? previewAccepted = true,
-  }) async {
-    final prefs = await testPrefs();
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    const control = MethodChannel('moonfin/media3_video_control');
-    const events = MethodChannel('moonfin/media3_video_events');
-    messenger.setMockMethodCallHandler(control, (call) async {
-      calls.add(call);
-      await onCall?.call(call);
-      if (call.method == 'setSource' &&
-          (call.arguments as Map)['preview'] == true) {
-        return previewAccepted;
-      }
-      return null;
-    });
-    messenger.setMockMethodCallHandler(events, (_) async => null);
-    final backend = Media3PlayerBackend(prefs);
-    addTearDown(() {
-      backend.dispose();
-      prefs.dispose();
-      messenger.setMockMethodCallHandler(control, null);
-      messenger.setMockMethodCallHandler(events, null);
-    });
-    return backend;
   }
 
   test('Media3 dispatches a rapid Play and Pause in tap order', () async {

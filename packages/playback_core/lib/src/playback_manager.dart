@@ -520,6 +520,13 @@ class PlaybackManager implements AudioOwnable {
   /// a viewer pause from a stall on their own, so the manager tracks the
   /// viewer's own last pause/resume call and falls back to it.
   bool _viewerPaused = false;
+  final _viewerPausedController = StreamController<bool>.broadcast();
+
+  void _setViewerPaused(bool paused) {
+    if (_viewerPaused == paused) return;
+    _viewerPaused = paused;
+    _viewerPausedController.add(paused);
+  }
 
   /// Counts background stops, so a stream change queued before one doesn't
   /// open the stream again after it.
@@ -528,6 +535,9 @@ class PlaybackManager implements AudioOwnable {
   /// Whether the viewer's last pause or resume call was a pause. On an engine
   /// that reports no `playWhenReady`, this is what tells a pause from a stall.
   bool get viewerPaused => _viewerPaused;
+
+  /// Now Playing can change the intent while the engine stays buffering.
+  Stream<bool> get viewerPausedStream => _viewerPausedController.stream;
 
   /// Where the current item was last asked to start. Unlike the player's own
   /// position, this holds while the item is still being resolved.
@@ -724,7 +734,7 @@ class PlaybackManager implements AudioOwnable {
     _videoDecoderRecoveryAttemptedQueueItem = null;
     _vetoedVideoCodecs.clear();
     // A pause belongs to the item it was made on.
-    _viewerPaused = false;
+    _setViewerPaused(false);
   }
 
   /// Clears the live recovery attempt count, its timestamp, and any held
@@ -3215,7 +3225,7 @@ class PlaybackManager implements AudioOwnable {
     bool stopCurrentAsFinished = false,
   }) async {
     _beginNewPlaybackSource('the viewer tuned somewhere else');
-    _viewerPaused = !autoPlay;
+    _setViewerPaused(!autoPlay);
     _clearPendingItemOverrides();
     _vetoedAudioCodecs.clear();
     if (!carryTrackSelections) {
@@ -3319,7 +3329,7 @@ class PlaybackManager implements AudioOwnable {
     bool freshResolution = false,
     bool autoPlay = true,
   }) async {
-    _viewerPaused = !autoPlay;
+    _setViewerPaused(!autoPlay);
     _viewerPausedAt = autoPlay ? null : clock();
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
@@ -4405,10 +4415,10 @@ class PlaybackManager implements AudioOwnable {
     // flag was already reset before the source opened, above.
     autoPlay = autoPlayIntent?.call() ?? autoPlay;
     if (autoPlay) {
-      _viewerPaused = false;
+      _setViewerPaused(false);
       _startLiveStallWatch();
     } else {
-      _viewerPaused = true;
+      _setViewerPaused(true);
       _endLiveStallWatch();
     }
   }
@@ -4553,7 +4563,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> _finishEndedByServer(String message) async {
     _diagnosticLogger?.call('The server ended the session: $message');
     _abandonLiveRecovery('the server ended the session');
-    _viewerPaused = false;
+    _setViewerPaused(false);
     final replacements = _replacementRequests;
     // The queue stays until the stop is over: a Next, a Previous or another
     // episode picked meanwhile joins this stop and goes on from it.
@@ -4656,7 +4666,7 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> resume() async {
     final pausedAt = _viewerPausedAt;
-    _viewerPaused = false;
+    _setViewerPaused(false);
     _viewerPausedAt = null;
     if (await _maybeIntercept(TransportAction.resume)) return;
     // A reconnect under way plays once it reopens; a stream that failed on a
@@ -4688,7 +4698,7 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<void> pause() async {
-    _viewerPaused = true;
+    _setViewerPaused(true);
     _viewerPausedAt = clock();
     if (await _maybeIntercept(TransportAction.pause)) return;
     await _backend?.pause();
@@ -4752,7 +4762,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> stop({bool userInitiated = true}) async {
     if (userInitiated && await _maybeIntercept(TransportAction.stop)) return;
     _abandonLiveRecovery('the viewer stopped playback');
-    _viewerPaused = false;
+    _setViewerPaused(false);
     await _stopAndReportCurrent();
   }
 
@@ -4762,7 +4772,7 @@ class PlaybackManager implements AudioOwnable {
   /// counts the item played and keeps no resume point.
   Future<void> stopAsFinished() async {
     _abandonLiveRecovery('the viewer stopped playback');
-    _viewerPaused = false;
+    _setViewerPaused(false);
     await _stopAndReportCurrent(finished: true);
   }
 
@@ -6426,6 +6436,7 @@ class PlaybackManager implements AudioOwnable {
     _reconnectProvenTimer?.cancel();
     _credentialsReopenTimer?.cancel();
     _reconnectingController.close();
+    _viewerPausedController.close();
     _volumeController.close();
     for (final backend in _retainedBackends.toList()) {
       backend.dispose();

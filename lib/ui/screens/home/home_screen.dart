@@ -2144,11 +2144,13 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
 
-        // Opening the stream can outlast a change to the mute setting.
-        await player.setVolume(_previewAudioLevel);
-        if (!_isPreviewRequestActive(requestId, previewKey)) {
-          await player.stop();
-          return;
+        // On web only a user gesture may unmute a preview.
+        if (!kIsWeb) {
+          await player.setVolume(_previewAudioLevel);
+          if (!_isPreviewRequestActive(requestId, previewKey)) {
+            await player.stop();
+            return;
+          }
         }
 
         // A trailer plays once to its end, a clip loops until its time is up.

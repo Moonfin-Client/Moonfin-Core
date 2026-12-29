@@ -124,6 +124,9 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
 
     _subs.addAll([
       _manager.backendChangedStream.listen((_) => _rebuild()),
+      _manager.viewerPausedStream.listen((_) {
+        if (mounted && _state.isBuffering) setState(() {});
+      }),
       _state.bufferingStream.listen((_) {
         if (mounted) setState(() {});
       }),
@@ -219,7 +222,6 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
     unawaited(AudiobookPlayerView.showsPause(_manager)
         ? _manager.pause()
         : _manager.resume());
-    if (_state.isBuffering && mounted) setState(() {});
   }
 
   void _rebuild() {
