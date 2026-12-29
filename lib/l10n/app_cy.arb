@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Dangos rhes Ailwylio yn Adrannau'r Hafan",
+    "displayRewatchRowSubtitle": "Dangos y rhes Ailwylio yn Adrannau'r Hafan.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
