@@ -89,6 +89,7 @@ abstract class ItemsApi {
     DateTime? nextUpDateCutoff,
     String? enableImageTypes,
     int? imageTypeLimit,
+    bool? enableRewatching,
   });
 
   Future<Map<String, dynamic>> getResumeItems({

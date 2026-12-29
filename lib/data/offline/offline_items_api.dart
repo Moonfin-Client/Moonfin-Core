@@ -523,6 +523,7 @@ class OfflineItemsApi implements ItemsApi {
     DateTime? nextUpDateCutoff,
     String? enableImageTypes,
     int? imageTypeLimit,
+    bool? enableRewatching,
   }) async {
     final episodesBySeries = <String, List<OfflineEntry>>{};
     for (final e in _catalog.entries) {

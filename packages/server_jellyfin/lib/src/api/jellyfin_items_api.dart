@@ -257,6 +257,7 @@ class JellyfinItemsApi
     DateTime? nextUpDateCutoff,
     String? enableImageTypes,
     int? imageTypeLimit,
+    bool? enableRewatching,
   }) async {
     final userId = _getUserId();
     final response = await _dio.get(
@@ -272,6 +273,7 @@ class JellyfinItemsApi
         'NextUpDateCutoff': ?nextUpDateCutoff?.toUtc().toIso8601String(),
         'EnableImageTypes': ?enableImageTypes,
         'ImageTypeLimit': ?imageTypeLimit,
+        'EnableRewatching': ?enableRewatching,
       },
     );
     return response.data as Map<String, dynamic>;

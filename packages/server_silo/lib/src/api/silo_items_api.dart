@@ -2319,6 +2319,7 @@ class SiloItemsApi
     DateTime? nextUpDateCutoff,
     String? enableImageTypes,
     int? imageTypeLimit,
+    bool? enableRewatching,
   }) async {
     bool keep(Map<String, dynamic> item) {
       final data = item['UserData'] as Map?;
