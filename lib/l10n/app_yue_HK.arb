@@ -289,7 +289,7 @@
     "@noItemsFound": {
         "description": "Empty state when no items match the current view"
     },
-    "home": "家",
+    "home": "主頁",
     "@home": {
         "description": "Home navigation tooltip"
     },
@@ -7365,7 +7365,7 @@
     "@spotlightCollectionsCard": {
         "description": "Title of the spotlight summary card that opens the parent collections modal"
     },
-    "keyNameHome": "家",
+    "keyNameHome": "主頁",
     "@keyNameHome": {
         "description": "Key cap label for the Home key"
     },
