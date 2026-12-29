@@ -29,13 +29,15 @@ import 'widgets/storage_strip.dart';
 
 enum SavedMediaSort { size, name, dateAdded }
 
+enum _SavedTabKind { all, movies, tvShows, episodes, music, books, active }
+
 /// One tab and the rows behind it, built only when the tab is the open one.
 class _SavedTab {
-  const _SavedTab(this.label, this.rows, {this.isActiveDownloads = false});
+  const _SavedTab(this.kind, this.label, this.rows);
 
+  final _SavedTabKind kind;
   final String label;
   final List<DownloadGroup> Function() rows;
-  final bool isActiveDownloads;
 }
 
 /// The saved media list: what is on the device, grouped, filtered and playable
@@ -48,7 +50,7 @@ class DownloadsHome extends ConsumerStatefulWidget {
 }
 
 class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
-  int _tab = 0;
+  _SavedTabKind _tab = _SavedTabKind.all;
   SavedMediaSort _sort = SavedMediaSort.size;
   bool _searchOpen = false;
   String _query = '';
@@ -122,11 +124,20 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
     );
 
     return [
-      _SavedTab(l10n.all, () => _sorted(groupDownloads(items))),
+      _SavedTab(
+        _SavedTabKind.all,
+        l10n.all,
+        () => _sorted(groupDownloads(items)),
+      ),
       if (types.contains('Movie'))
-        _SavedTab(l10n.movies, () => standalone((item) => item.type == 'Movie')),
+        _SavedTab(
+          _SavedTabKind.movies,
+          l10n.movies,
+          () => standalone((item) => item.type == 'Movie'),
+        ),
       if (hasShows)
         _SavedTab(
+          _SavedTabKind.tvShows,
           l10n.tvShows,
           () => _sorted(
             groupDownloads(items.where(isEpisode).toList())
@@ -135,12 +146,20 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
           ),
         ),
       if (types.contains('Episode'))
-        _SavedTab(l10n.episodes, () => standalone(isEpisode)),
+        _SavedTab(
+          _SavedTabKind.episodes,
+          l10n.episodes,
+          () => standalone(isEpisode),
+        ),
       if (types.contains('Audio') || types.contains('AudioBook'))
-        _SavedTab(l10n.music, () => standalone(isMusic)),
+        _SavedTab(_SavedTabKind.music, l10n.music, () => standalone(isMusic)),
       if (types.contains('Book'))
-        _SavedTab(l10n.books, () => standalone((item) => item.type == 'Book')),
-      _SavedTab(l10n.activeDownloads, () => const [], isActiveDownloads: true),
+        _SavedTab(
+          _SavedTabKind.books,
+          l10n.books,
+          () => standalone((item) => item.type == 'Book'),
+        ),
+      _SavedTab(_SavedTabKind.active, l10n.activeDownloads, () => const []),
     ];
   }
 
@@ -190,9 +209,10 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final catalog = ref
-        .watch(downloadedCatalogProvider)
-        .maybeWhen(data: (value) => value, orElse: () => DownloadCatalog.empty);
+    // Keep showing the last list when a read fails.
+    final catalog =
+        ref.watch(downloadedCatalogProvider).valueOrNull ??
+        DownloadCatalog.empty;
     final storage = ref
         .watch(storageUsedProvider)
         .maybeWhen(data: (value) => value, orElse: () => 0);
@@ -201,9 +221,15 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
         .get(UserPreferences.downloadStorageLimitMb);
 
     final tabs = _buildTabs(l10n, catalog.items);
-    final tabIndex = _tab.clamp(0, tabs.length - 1);
+    // Fall back to All for good, so the old tab doesn't reopen if it returns.
+    if (!tabs.any((tab) => tab.kind == _tab)) {
+      _tab = _SavedTabKind.all;
+      _selected.clear();
+    }
+    final tabIndex = tabs.indexWhere((tab) => tab.kind == _tab);
     final current = tabs[tabIndex];
-    final groups = current.isActiveDownloads
+    final showsActiveDownloads = current.kind == _SavedTabKind.active;
+    final groups = showsActiveDownloads
         ? const <DownloadGroup>[]
         : _filtered(current.rows());
 
@@ -246,7 +272,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
                   alignment: Alignment.center,
                   selectedIndex: tabIndex,
                   onChanged: (index) => setState(() {
-                    _tab = index;
+                    _tab = tabs[index].kind;
                     _selected.clear();
                   }),
                   focusNode: _tabsFocusNode,
@@ -257,7 +283,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
                 ),
               ),
               Expanded(
-                child: current.isActiveDownloads
+                child: showsActiveDownloads
                     ? ActiveDownloadsTab(
                         firstItemFocusNode: PlatformDetection.isTV
                             ? _initialFocusNode

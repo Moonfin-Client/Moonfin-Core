@@ -42,4 +42,13 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_macos_build_settings(target)
   end
+
+  # The game host opens the emulator cores by path, so they only need embedding.
+  # A linked core stops the app from opening, since its install name doesn't
+  # match its place in the bundle.
+  installer.sandbox.target_support_files_root.glob('**/*.xcconfig').each do |path|
+    settings = path.read
+    unlinked = settings.gsub(/ -framework "\w+_libretro"/, '')
+    path.write(unlinked) unless unlinked == settings
+  end
 end

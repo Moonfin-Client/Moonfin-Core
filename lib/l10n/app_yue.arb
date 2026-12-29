@@ -17,7 +17,7 @@
             }
         }
     },
-    "quickConnect": "Quick Connect",
+    "quickConnect": "快速連接",
     "@quickConnect": {
         "description": "Quick Connect toggle button label"
     },
@@ -168,7 +168,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "在 Moonfin 和 Neon Pulse 之間切換，無需重新啟動應用程式",
+    "settingsAppearanceThemeSubtitle": "在 Moonfin 和 Neon Pulse 之間切換，無需重新啟動應用程式。",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -176,7 +176,7 @@
     "@themeMoonfin": {
         "description": "Display name for the Moonfin theme"
     },
-    "themeMoonfinSubtitle": "目前的 Moonfin 外觀你們都喜歡",
+    "themeMoonfinSubtitle": "原始簡潔的 Moonfin 預設版面。",
     "@themeMoonfinSubtitle": {
         "description": "Preview description for the Moonfin theme"
     },
@@ -624,7 +624,7 @@
     "@unreadBooksReady": {
         "description": "Subtitle for unread discoveries rail"
     },
-    "quickAccessFavorites": "快速存取您經​​常閱讀的書籍。",
+    "quickAccessFavorites": "快速存取您經常閱讀的書籍。",
     "@quickAccessFavorites": {
         "description": "Subtitle for favorites book rail"
     },
@@ -986,7 +986,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "沒有找到該作者的書籍。",
+    "noBooksFound": "搵唔到書籍",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -2693,7 +2693,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "僅劇集：使用與每行影像類型相符的系列圖稿",
+    "seriesThumbnailsDescription": "僅劇集：使用與每行影像類型相符的系列圖稿。",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -2823,7 +2823,7 @@
     "@scaleOnDevice": {
         "description": "Refresh rate option: scale on device"
     },
-    "trickPlay": "特技遊戲",
+    "trickPlay": "時間軸縮圖",
     "@trickPlay": {
         "description": "Setting for trick play thumbnails"
     },
@@ -4518,7 +4518,7 @@
     "stop": "停止",
     "streaming": "串流媒體",
     "time": "時間",
-    "trickplay": "Trickplay",
+    "trickplay": "時間軸縮圖",
     "uninstall": "解除安裝",
     "up": "向上",
     "update": "更新",
@@ -4535,7 +4535,7 @@
     "adminDrawerTranscoding": "轉碼",
     "adminDrawerResume": "繼續播放",
     "adminDrawerStreaming": "串流媒體",
-    "adminDrawerTrickplay": "Trickplay",
+    "adminDrawerTrickplay": "時間軸縮圖",
     "adminDrawerDevices": "裝置",
     "adminDrawerActivity": "活動",
     "adminDrawerNetworking": "聯網",
@@ -7031,7 +7031,7 @@
     "genresRowItems": "類型列表項目",
     "genresRowItemsDescription": "喺類型列表度顯示電影、劇集，或者兩樣都顯示。",
     "appearance": "外觀",
-    "cardSize": "Card Size",
+    "cardSize": "卡片大小",
     "externalPlayerApp": "外部播放器應用程式",
     "externalPlayerAskEachTimeSubtitle": "開始播放嗰陣顯示應用程式選擇器。",
     "loadingInstalledPlayers": "載入緊已安裝嘅播放器...",
@@ -7308,7 +7308,7 @@
     "@expandedTabsSubtitle": {
         "description": "Explanation under the expanded tabs setting"
     },
-    "showTechnicalDetails": "顯示技術詳情？",
+    "showTechnicalDetails": "顯示技術詳情",
     "@showTechnicalDetails": {
         "description": "Label for the detail screen setting to show stream/codec technical details"
     },
@@ -7324,7 +7324,7 @@
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Recommends",
+    "recommendationSystemMoonfin": "Moonfin 推介",
     "@recommendationSystemMoonfin": {
         "description": "Recommendation system option: Moonfin Recommends"
     },
@@ -7332,7 +7332,7 @@
     "@recommendationSystemTmdb": {
         "description": "Recommendation system option: TMDb Similarity"
     },
-    "recommendationsApplyParentalRatingCap": "套用家長分級上限？",
+    "recommendationsApplyParentalRatingCap": "套用家長分級上限",
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
@@ -9419,7 +9419,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
+    "sinceYouWatchedSourceLocal": "Moonfin 推介",
     "sinceYouWatchedSourceOnline": "TMDb 相似度",
     "calendarSettingsView": "看法",
     "@calendarSettingsView": {
@@ -9953,7 +9953,7 @@
             }
         }
     },
-    "detailScreenStyleNouveau": "Nouveau",
+    "detailScreenStyleNouveau": "新派",
     "@detailScreenStyleNouveau": {
         "description": "Detail screen style option: nouveau full-screen layout with integrated sections"
     },
@@ -16985,7 +16985,7 @@
     "@setupDetailSpotlightHint": {
         "description": "What the spotlight detail screen style gives you"
     },
-    "setupStyleNouveau": "Nouveau",
+    "setupStyleNouveau": "新派",
     "@setupStyleNouveau": {
         "description": "Name of the full-screen stacked detail layout, offered in the setup wizard"
     },
@@ -17848,7 +17848,7 @@
     "@appleTvHomeScreen": {
         "description": "Section header in Home Screen settings for options that affect the tvOS home screen outside the app"
     },
-    "topShelf": "Top Shelf",
+    "topShelf": "置頂列",
     "@topShelf": {
         "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
     },

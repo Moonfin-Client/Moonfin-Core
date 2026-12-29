@@ -1262,7 +1262,7 @@
     "@downloadSubtitles": {
         "description": "Dialog title for downloading remote subtitles"
     },
-    "selectedSubtitleInvalid": "The selected subtitle is invalid.",
+    "selectedSubtitleInvalid": "Valittu tekstitys on virheellinen.",
     "@selectedSubtitleInvalid": {
         "description": "Error message when a selected subtitle is invalid"
     },
