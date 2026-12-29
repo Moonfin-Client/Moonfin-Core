@@ -155,23 +155,57 @@ void main() {
   );
 
   testWidgets(
-    'ending the minimized session turns the sleep timer off, and opening the '
-    'player again keeps it',
+    'ending the minimized session turns the sleep timer off',
     (tester) async {
       final sleep = GetIt.instance<SleepTimerController>()
         ..startDuration(const Duration(minutes: 30));
       final controller = await minimized(tester);
-      controller.playerScreenOpened(Object());
-      await tester.pump();
       expect(sleep.isActive, isTrue);
-
-      await minimized(tester);
       controller.clear();
       await tester.pump();
       expect(sleep.isActive, isFalse);
     },
     variant: linux,
   );
+
+  // The player opens before a new video replaces the one down here, and its
+  // screen can start before or after its route is seen.
+  for (final (opened, path, kept) in [
+    ('the same video again', '/player/video', true),
+    ('another video', '/player/video', false),
+    ('live TV', '/live-tv/player', false),
+    ('an audiobook', '/player/audio', false),
+    ('a trailer', '/player/trailer', true),
+  ]) {
+    testWidgets(
+      'opening $opened ${kept ? 'keeps' : 'stops'} a minimized '
+      "video's sleep timer",
+      (tester) async {
+        final sleep = GetIt.instance<SleepTimerController>();
+        for (final screenFirst in [
+          if (path == '/player/video') true,
+          false,
+        ]) {
+          sleep.startDuration(const Duration(minutes: 30));
+          final controller = await minimized(tester);
+          final player = _route(path);
+          if (kept && path == '/player/video') controller.reopen();
+          if (screenFirst) controller.playerScreenOpened(Object());
+          observer.didPush(player, null);
+          if (!screenFirst && path == '/player/video') {
+            controller.playerScreenOpened(Object());
+          }
+          await tester.pump();
+          expect(sleep.isActive, kept, reason: 'screen first: $screenFirst');
+
+          observer.didPop(player, null);
+          sleep.cancel();
+          await reset(tester);
+        }
+      },
+      variant: linux,
+    );
+  }
 
   testWidgets(
     'the video player takes the session over',

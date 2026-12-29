@@ -67,7 +67,7 @@ void main() {
 
     test('pauses at the lead point and reports it once', () async {
       var expiries = 0;
-      sleep.onExpired.listen((_) => expiries++);
+      sleep.onVideoExpired.listen((_) => expiries++);
 
       sleep.startEndOfItem(currentPositionMs: 10000, totalDurationMs: 60000);
       expect(sleep.mode, SleepTimerMode.endOfItem);
@@ -145,7 +145,7 @@ void main() {
       sleep = SleepTimerController(manager);
       manager.state.setPlaying(true);
       expiries = 0;
-      sleep.onExpired.listen((_) => expiries++);
+      sleep.onVideoExpired.listen((_) => expiries++);
     });
 
     tearDown(() => sleep.dispose());
@@ -459,7 +459,7 @@ void main() {
       fakeAsync((async) {
         play('AudioBook');
         var expiries = 0;
-        sleep.onExpired.listen((_) => expiries++);
+        sleep.onAudiobookExpired.listen((_) => expiries++);
         sleep.startDuration(const Duration(seconds: 2));
         join();
         async.elapse(const Duration(seconds: 2));
@@ -486,12 +486,39 @@ void main() {
     });
   });
 
+  test('a timer running out only tells the kind of player it was set in', () {
+    fakeAsync((async) {
+      final manager = _BackedManager();
+      final sleep = SleepTimerController(manager);
+      final told = <String>[];
+      sleep.onVideoExpired.listen((_) => told.add('video'));
+      sleep.onAudiobookExpired.listen((_) => told.add('audiobook'));
+      manager.state.setPlaying(true);
+
+      AggregatedItem item(String type) =>
+          AggregatedItem(id: type, serverId: 's', rawData: {'Type': type});
+      for (final (queued, expected) in [
+        (item('AudioBook'), 'audiobook'),
+        (item('Episode'), 'video'),
+        (item('TvChannel'), 'video'),
+      ]) {
+        manager.queueService.setQueue([queued]);
+        async.flushMicrotasks();
+        told.clear();
+        sleep.startDuration(const Duration(seconds: 1));
+        async.elapse(const Duration(seconds: 1));
+        expect(told, [expected], reason: '$queued');
+      }
+      sleep.dispose();
+    });
+  });
+
   test('a countdown only runs while something plays', () {
     fakeAsync((async) {
       final manager = PlaybackManager();
       final sleep = SleepTimerController(manager);
       var expired = false;
-      sleep.onExpired.listen((_) => expired = true);
+      sleep.onVideoExpired.listen((_) => expired = true);
 
       sleep.startDuration(const Duration(seconds: 5));
       async.elapse(const Duration(seconds: 10));

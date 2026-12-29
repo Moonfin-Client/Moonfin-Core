@@ -123,7 +123,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
       _state.positionStream.listen((_) => _positionNotifier.value = _state.position),
       _state.durationStream.listen((_) => _rebuild()),
       _queue.queueChangedStream.listen((_) => _rebuild()),
-      _sleep.onExpired.listen((_) => _onSleepTimerExpired()),
+      _sleep.onAudiobookExpired.listen((_) => _onSleepTimerExpired()),
     ]);
     _sleep.addListener(_rebuild);
     // Playback often starts before this view opens, so none of the streams

@@ -487,6 +487,99 @@ void main() {
     });
   });
 
+  // The audiobook, video, Live TV and mini players share one timer. Starting
+  // something else stops what's playing first, so a move has to be told from a
+  // stop, which only the real manager does in its own order.
+  group('a running sleep timer', () {
+    final audiobook = <String, dynamic>{
+      ..._movie,
+      'Id': 'book',
+      'Type': 'AudioBook',
+    };
+    final items = <String, Map<String, dynamic>>{
+      'audiobook': audiobook,
+      'another audiobook': {...audiobook, 'Id': 'book-2'},
+      'video': _movie,
+      'another video': {..._movie, 'Id': 'movie-2'},
+      'channel': _liveChannel,
+      'another channel': {..._liveChannel, 'Id': 'channel-2'},
+    };
+    const moves = <(String, String, bool)>[
+      ('audiobook', 'another audiobook', true),
+      ('audiobook', 'video', false),
+      ('audiobook', 'channel', false),
+      ('video', 'another video', true),
+      ('video', 'channel', true),
+      ('video', 'audiobook', false),
+      ('channel', 'another channel', true),
+      ('channel', 'video', true),
+      ('channel', 'audiobook', false),
+    ];
+
+    void run(
+      String from,
+      void Function(
+        PlaybackManager manager,
+        SleepTimerController sleep,
+        FakeAsync async,
+      )
+      body,
+    ) => fakeAsync((async) {
+      final manager = _manager(
+        _TestBackend(),
+        _TestResolver(),
+        _TestService(),
+        _Clock(),
+      );
+      final sleep = SleepTimerController(manager);
+      try {
+        unawaited(manager.playItems(<dynamic>[items[from]]));
+        async.elapse(const Duration(seconds: 1));
+        sleep.startDuration(const Duration(minutes: 30));
+        async.elapse(const Duration(seconds: 2));
+        expect(sleep.isActive, isTrue);
+        body(manager, sleep, async);
+      } finally {
+        sleep.dispose();
+        manager.dispose();
+      }
+    });
+
+    for (final (from, to, kept) in moves) {
+      test('${kept ? 'carries on' : 'stops'} from $from to $to', () {
+        run(from, (manager, sleep, async) {
+          unawaited(manager.playItems(<dynamic>[items[to]]));
+          async.elapse(const Duration(seconds: 3));
+          expect(
+            (manager.queueService.currentItem as Map)['Id'],
+            items[to]!['Id'],
+          );
+          expect(sleep.isActive, kept);
+        });
+      });
+    }
+
+    // The mini players, a remote, the media keys and signing out all stop
+    // playback without a player screen there to close.
+    for (final from in ['audiobook', 'video', 'channel']) {
+      test('stops when the $from is stopped', () {
+        run(from, (manager, sleep, async) {
+          unawaited(manager.stop(userInitiated: false));
+          async.elapse(const Duration(seconds: 2));
+          expect(sleep.isActive, isFalse);
+        });
+      });
+
+      test('waits while the $from is paused', () {
+        run(from, (manager, sleep, async) {
+          manager.state.setPlaying(false);
+          async.elapse(const Duration(minutes: 1));
+          expect(sleep.isActive, isTrue);
+        });
+      });
+    }
+  });
+
   group('a sleep timer for the end of the video', () {
     // Skipped credits or a seek can go past the point the timer waits for
     // without the player reporting a position there while it plays.
@@ -498,7 +591,7 @@ void main() {
         final manager = _manager(backend, resolver, _TestService(), clock);
         final sleep = SleepTimerController(manager);
         var expiries = 0;
-        final sub = sleep.onExpired.listen((_) => expiries++);
+        final sub = sleep.onVideoExpired.listen((_) => expiries++);
         try {
           await manager.playItems(<dynamic>[
             _movie,

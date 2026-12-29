@@ -471,6 +471,19 @@ void main() {
     expect(find.byTooltip(l10n.audiobookSleepTimer), findsNothing);
   });
 
+  testWidgets('changing channel keeps the sleep timer', (tester) async {
+    await pumpPlayer(tester);
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+
+    await press(tester, LogicalKeyboardKey.channelUp);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(manager.playedChannelIds, hasLength(2));
+    expect(sleep.isActive, isTrue);
+    sleep.cancel();
+  });
+
   testWidgets('closing the player turns the sleep timer off', (tester) async {
     final router = await pumpRoutedPlayer(tester, Destinations.home);
     final sleep = GetIt.instance<SleepTimerController>()

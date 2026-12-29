@@ -21,7 +21,7 @@ class NativeSleepTimerMenu {
        _position = position,
        _duration = duration {
     _controller.addListener(refresh);
-    _expirySub = _controller.onExpired.listen((_) => onExpired());
+    _expirySub = _controller.onVideoExpired.listen((_) => onExpired());
   }
 
   /// What the player sends when a row is picked.

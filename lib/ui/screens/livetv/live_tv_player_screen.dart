@@ -270,7 +270,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _applySubtitleStyle();
     _prefs.addListener(_applySubtitleStyle);
     _sleep.addListener(_onSleepTimerChanged);
-    _sleepExpirySub = _sleep.onExpired.listen((_) => _onSleepTimerExpired());
+    _sleepExpirySub = _sleep.onVideoExpired.listen((_) => _onSleepTimerExpired());
     _backendSub = _manager.backendChangedStream.listen((backend) {
       // A new backend starts at its own default, so it gets the level back.
       if (_usesPlayerVolume) unawaited(backend.setVolume(_playerVolume));

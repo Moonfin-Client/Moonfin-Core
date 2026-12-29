@@ -981,7 +981,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _prefs.addListener(_onPlaybackPrefsChanged);
     _castChanges.addListener(_onCastChanged);
     _sleep.addListener(_onSleepTimerChanged);
-    _sleepExpirySub = _sleep.onExpired.listen((_) => _onSleepTimerExpired());
+    _sleepExpirySub = _sleep.onVideoExpired.listen((_) => _onSleepTimerExpired());
     _syncMediaQueuingPreference();
     _applySubtitleStyle();
     _scheduleHide();
@@ -2486,8 +2486,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   /// Rebuilds only when the timer starts, stops, or is no longer offered,
-  /// which is all the button shows. The countdown ticks every second and the remaining time is read
-  /// when the menu opens.
+  /// which is all the button shows. The countdown ticks every second and the
+  /// remaining time is read when the menu opens.
   ///
   /// A Next Up card that came up behind the menu would still play the next
   /// item, so choosing to stop at the end of this one takes it down.

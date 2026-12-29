@@ -733,6 +733,31 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
+  testWidgets("an audiobook's timer running out leaves an opening video open", (
+    tester,
+  ) async {
+    final sleep = GetIt.instance<SleepTimerController>();
+    await pushPlayer(tester);
+    // The player opens before what was playing has stopped.
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'book',
+        serverId: 's',
+        rawData: {'Type': 'AudioBook'},
+      ),
+    ]);
+    await tester.pump();
+    sleep.startDuration(const Duration(seconds: 1));
+    manager.state.setPlaying(true);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(sleep.isActive, isFalse);
+    expect(manager.stopCalls, 0);
+    expect(find.byType(VideoPlayerScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   testWidgets('closing the player turns the sleep timer off', (tester) async {
     await pushPlayer(tester);
     final sleep = GetIt.instance<SleepTimerController>()

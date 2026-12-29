@@ -22,7 +22,8 @@ enum SleepTimerMode {
 ///
 /// Lives as a singleton via GetIt so the same timer survives navigation in and
 /// out of the audiobook player and the mini player, and keeps counting through
-/// next-episode autoplay. Closing a video or Live TV player cancels it.
+/// next-episode autoplay. Closing a video or Live TV player cancels it, and so
+/// does stopping, or going from an audiobook to a video or back.
 class SleepTimerController extends ChangeNotifier {
   /// How far before the end an end-of-item timer pauses. Pausing on the last
   /// frame races the player's own completion, which autoplays the next
@@ -32,10 +33,18 @@ class SleepTimerController extends ChangeNotifier {
   SleepTimerController(this._manager);
 
   final PlaybackManager _manager;
-  final _expiryController = StreamController<void>.broadcast();
+  final _expiryController = StreamController<bool>.broadcast();
   final _groupStopController = StreamController<void>.broadcast();
 
-  Stream<void> get onExpired => _expiryController.stream;
+  /// Fires when a timer set for a video or a channel runs out. An audiobook's
+  /// can run out just as a video opens, and mustn't close it.
+  Stream<void> get onVideoExpired =>
+      _expiryController.stream.where((forAudio) => !forAudio);
+
+  /// Fires when an audiobook's timer runs out. The audiobook's screen can
+  /// still be open under a video.
+  Stream<void> get onAudiobookExpired =>
+      _expiryController.stream.where((forAudio) => forAudio);
 
   /// Fires when joining a group turned off a running timer.
   Stream<void> get onStoppedForGroup => _groupStopController.stream;
@@ -45,17 +54,26 @@ class SleepTimerController extends ChangeNotifier {
   /// video, and a cast plays on somewhere this timer doesn't follow.
   bool get offeredForVideo => !_manager.hasTransportInterceptor;
 
-  bool get _groupPlaysVideo {
-    if (offeredForVideo) return false;
+  /// Whether the running timer was set for something to listen to. Null while
+  /// nothing has played since it was set.
+  bool? _forAudio;
+
+  /// Null while nothing is queued.
+  bool? get _playsAudio {
     final item = _manager.queueService.currentItem;
-    return !(item is AggregatedItem && item.isAudioLike);
+    if (item == null) return null;
+    if (item is AggregatedItem) return item.isAudioLike;
+    return item is Map &&
+        (item['Type'] == 'Audio' ||
+            item['Type'] == 'AudioBook' ||
+            item['MediaType'] == 'Audio');
   }
 
   /// To be called when a group or a cast takes over the playback controls or
   /// lets go of them. The players show or hide their button on the
   /// notification.
   void transportChanged() {
-    if (isActive && _groupPlaysVideo) {
+    if (isActive && !offeredForVideo && _forAudio != true) {
       _stopForGroup();
     } else {
       notifyListeners();
@@ -101,8 +119,28 @@ class SleepTimerController extends ChangeNotifier {
     _remaining = duration;
     _lastActiveMode = SleepTimerMode.duration;
     _lastActiveDuration = duration;
+    _forAudio = _playsAudio;
+    _queueSub = _manager.queueService.queueChangedStream.listen(
+      (_) => _onQueueChanged(),
+    );
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
     notifyListeners();
+  }
+
+  /// A countdown carries on through other episodes, chapters and channels, but
+  /// not from an audiobook into a video or back.
+  void _onQueueChanged() {
+    final playsAudio = _playsAudio;
+    // Starting something else empties the queue first, so this waits for the
+    // next tick to tell that from a stop.
+    if (playsAudio == null) return;
+    _forAudio ??= playsAudio;
+    if (_forAudio == playsAudio) return;
+    if (offeredForVideo) {
+      cancel();
+    } else {
+      _stopForGroup();
+    }
   }
 
   /// Stop playback when the current chapter ends.
@@ -166,6 +204,7 @@ class SleepTimerController extends ChangeNotifier {
     final spot = _QueueSpot.current(_manager.queueService)!;
     var nextMs = _runtimeMs(_manager.queueService.peekNext);
     _mode = SleepTimerMode.endOfNextItem;
+    _forAudio = false;
     _lastActiveMode = SleepTimerMode.endOfNextItem;
     void estimate(int positionMs) {
       final left = totalDurationMs - positionMs + (nextMs ?? 0) - endOfItemLeadMs;
@@ -278,6 +317,7 @@ class SleepTimerController extends ChangeNotifier {
     int? previousPositionMs,
   }) {
     _mode = mode;
+    _forAudio = mode == SleepTimerMode.endOfChapter;
     _chapterTargetMs = targetMs;
     _previousPositionMs = previousPositionMs;
     final leftMs = (_targetMs ?? 0) - currentPositionMs;
@@ -335,6 +375,7 @@ class SleepTimerController extends ChangeNotifier {
     _chapterTargetMs = null;
     _previousPositionMs = null;
     _mode = SleepTimerMode.off;
+    _forAudio = null;
     _remaining = Duration.zero;
     _totalRequested = Duration.zero;
     _isPaused = false;
@@ -373,10 +414,10 @@ class SleepTimerController extends ChangeNotifier {
   }
 
   void _onTick() {
-    // An audiobook's timer keeps running in a group, until the group moves on
-    // to a video.
-    if (_groupPlaysVideo) {
-      _stopForGroup();
+    // Playback was stopped, from the mini player, a remote or by signing out,
+    // so there's nothing left to stop.
+    if (_forAudio != null && _playsAudio == null) {
+      cancel();
       return;
     }
     if (_isPaused || !_manager.state.isPlaying) return;
@@ -422,7 +463,7 @@ class SleepTimerController extends ChangeNotifier {
             : _manager.pause(),
       );
     } catch (_) {}
-    _expiryController.add(null);
+    _expiryController.add(_forAudio ?? false);
     cancel();
   }
 
