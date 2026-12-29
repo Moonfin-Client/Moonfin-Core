@@ -1714,7 +1714,7 @@
             }
         }
     },
-    "auto": "汽車",
+    "auto": "自動",
     "@auto": {
         "description": "Label for automatic bitrate selection"
     },
