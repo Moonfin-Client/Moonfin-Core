@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "在主頁區塊顯示「重溫」列",
+    "displayRewatchRowSubtitle": "在主頁區塊顯示重溫列。",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
