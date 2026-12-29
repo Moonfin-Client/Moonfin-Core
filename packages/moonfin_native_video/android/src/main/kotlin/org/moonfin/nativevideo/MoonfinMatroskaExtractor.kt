@@ -326,7 +326,7 @@ private class TrailingDataTolerantExtractor(
         // The reader throws an IllegalStateException at a zero byte. Any other
         // error can mean there's more to play, like a second MKV joined on.
         val strayBytes = e is EOFException || e is IllegalStateException
-        if (!strayBytes || input.position < delegate.segmentEndPosition) throw e
+        if (!strayBytes || input.position <= delegate.segmentEndPosition) throw e
         Extractor.RESULT_END_OF_INPUT
     }
 }

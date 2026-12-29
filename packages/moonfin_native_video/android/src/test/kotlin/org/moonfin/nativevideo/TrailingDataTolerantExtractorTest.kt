@@ -75,6 +75,14 @@ class TrailingDataTolerantExtractorTest {
     }
 
     @Test
+    fun `a zero byte inside the Segment still fails`() {
+        val bytes = clean + ByteArray(5)
+        // Byte 51 is the last one of the Segment's size, so this adds the first zero to it.
+        bytes[51]++
+        assertThrows(IllegalStateException::class.java) { samplesOf(bytes) }
+    }
+
+    @Test
     fun `a second MKV joined onto the first still fails`() {
         assertThrows(ParserException::class.java) { samplesOf(clean + clean) }
     }
