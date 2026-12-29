@@ -1086,7 +1086,7 @@
     "@trailer": {
         "description": "Action button label for trailer playback"
     },
-    "finished": "Valmistui",
+    "finished": "Valmis",
     "@finished": {
         "description": "Status label for a finished book"
     },
@@ -1279,7 +1279,7 @@
     "@subtitleDownloadedPending": {
         "description": "Message when subtitle was downloaded but not yet visible"
     },
-    "noRemoteSubtitlesFound": "Kielelle {language} ei löytynyt tekstityksiä verkosta.",
+    "noRemoteSubtitlesFound": "Etätekstityksiä ei löytynyt kielelle {language}.",
     "@noRemoteSubtitlesFound": {
         "description": "Message when no remote subtitles were found",
         "placeholders": {
@@ -1547,7 +1547,7 @@
             }
         }
     },
-    "remoteSubtitleGenericError": "Palvelimen tekstitysten {action} epäonnistui.",
+    "remoteSubtitleGenericError": "Etätekstitysten {action} epäonnistui.",
     "@remoteSubtitleGenericError": {
         "description": "Generic error message for subtitle operation",
         "placeholders": {
@@ -1565,7 +1565,7 @@
             }
         }
     },
-    "deleteSeasonFiles": "kaikki tämän tuotantokauden ladatut jaksojen tiedostot",
+    "deleteSeasonFiles": "kaikki ladatut jaksot tällä tuotantokaudella",
     "@deleteSeasonFiles": {
         "description": "Type label for season file deletion"
     },
@@ -1573,11 +1573,11 @@
     "@stillWatching": {
         "description": "Title for the still watching screen"
     },
-    "unableToLoadTrailerStream": "Trailerin suoratoistoa ei voitu ladata.",
+    "unableToLoadTrailerStream": "Trailerin suoratoiston lataaminen epäonnistui.",
     "@unableToLoadTrailerStream": {
         "description": "Error when trailer stream cannot be loaded"
     },
-    "trailerTimedOut": "Trailerin lataus aikakatkaistiin.",
+    "trailerTimedOut": "Trailerin lataaminen aikakatkaistiin.",
     "@trailerTimedOut": {
         "description": "Error when trailer loading times out"
     },
@@ -1613,7 +1613,7 @@
             }
         }
     },
-    "failedToSetCastVolume": "Äänenvoimakkuuden asettaminen epäonnistui: {error}",
+    "failedToSetCastVolume": "Lähetysäänen voimakkuuden asettaminen epäonnistui: {error}",
     "@failedToSetCastVolume": {
         "description": "Error when setting cast volume fails",
         "placeholders": {
@@ -1622,7 +1622,7 @@
             }
         }
     },
-    "castControlsTitle": "{label}-Ohjaimet",
+    "castControlsTitle": "{label} Ohjaimet",
     "@castControlsTitle": {
         "description": "Title for cast controls dialog",
         "placeholders": {
@@ -1656,7 +1656,7 @@
             }
         }
     },
-    "queueIsEmpty": "Jono on tyhjä",
+    "queueIsEmpty": "Jonossa ei ole kohteita",
     "@queueIsEmpty": {
         "description": "Empty state text for playback queue"
     },
@@ -1669,19 +1669,19 @@
             }
         }
     },
-    "remotePlayback": "Kaukotoisto",
+    "remotePlayback": "Etätoisto",
     "@remotePlayback": {
         "description": "Label for Jellyfin session remote playback"
     },
-    "castingToGoogleCast": "Lähetetään Google Castiin",
+    "castingToGoogleCast": "Lähetys Google Castiin",
     "@castingToGoogleCast": {
         "description": "Cast mini bar label for Google Cast"
     },
-    "castingViaAirPlay": "Toistaminen AirPlayn kautta",
+    "castingViaAirPlay": "Air",
     "@castingViaAirPlay": {
         "description": "Cast mini bar label for AirPlay"
     },
-    "castingViaDlna": "Lähetys DLNA:n kautta",
+    "castingViaDlna": "Lähetys DLNA kautta",
     "@castingViaDlna": {
         "description": "Cast mini bar label for DLNA"
     },
@@ -1694,7 +1694,7 @@
             }
         }
     },
-    "longPressToUnlock": "Avaa lukitus painamalla pitkään",
+    "longPressToUnlock": "Paina pitkään avataksesi",
     "@longPressToUnlock": {
         "description": "OSD lock overlay hint"
     },
@@ -8998,7 +8998,7 @@
     "@finalizingDownload": {
         "description": "Status label shown while a finished download is being moved to its final location and validated"
     },
-    "failedToDeleteItemWithError": "Poistotoiminto epäonnistui seuraavalla virheellä: {error}",
+    "failedToDeleteItemWithError": "Poisto epäonnistui seuraavalla virheellä: {error}",
     "@failedToDeleteItemWithError": {
         "description": "Error message when item deletion fails, including the specific error details",
         "placeholders": {
@@ -10189,7 +10189,7 @@
         "description": "Shown under the trailer preview switch when the device tier suppresses trailers"
     },
     "adminRunNow": "Suorita nyt",
-    "showMpvStats": "Näytä mpv-tilastot (Shift+I)",
+    "showMpvStats": "Näytä mpv Tilastot (Shift+I)",
     "@showMpvStats": {
         "description": "Button in the stream info sheet that shows mpv's own statistics overlay; Shift+I is the keyboard shortcut"
     },
@@ -11078,7 +11078,7 @@
     "@keyboardShortcutsSubtitle": {
         "description": "Subtitle of the About tile that opens the keyboard shortcut list"
     },
-    "keyboardShortcutsPlayerHint": "Paina? tai F1 videon toiston aikana nähdäksesi tämän luettelon poistumatta soittimesta.",
+    "keyboardShortcutsPlayerHint": "Paina? tai F1 videon toiston aikana nähdäksesi tämän listan poistumatta soittimesta.",
     "@keyboardShortcutsPlayerHint": {
         "description": "Footnote on the keyboard shortcuts settings screen"
     },
@@ -21862,5 +21862,62 @@
     "seerrStatusPilot": "Pilotti",
     "@seerrStatusPilot": {
         "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrReleasedDecade": "{year} t",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Ennen {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Alle {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "{from}, {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Yli {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
     }
 }
