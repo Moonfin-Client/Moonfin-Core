@@ -88,7 +88,6 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     if (item == null) return const SizedBox.shrink();
 
     final landscape = detailUsesLandscapeLayout(context);
-    final branding = _buildBranding(context, item, landscape);
     final actions = _buildActions(landscape);
     final ratings = RatingsRow.forDetailScreen(
       item: item,
@@ -104,7 +103,8 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
         if (landscape)
           DetailHold(
             child: MinimalistLandscapeLayout(
-              branding: branding,
+              branding: ({required narrow}) =>
+                  _buildBranding(context, item, landscape, narrow: narrow),
               actions: actions,
               ratings: ratings,
               episodes: _hasEpisodes(item)
@@ -112,11 +112,12 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
                         _buildEpisodes(item, landscape, maxHeight: maxHeight)!
                   : null,
               aside: _buildEpisodeStill(context, item),
+              asideWidth: _episodeStillWidth(context),
             ),
           )
         else
           MinimalistPortraitLayout(
-            branding: branding,
+            branding: _buildBranding(context, item, landscape),
             actions: actions,
             ratings: ratings,
             episodes: _buildEpisodes(item, landscape),
@@ -183,8 +184,9 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
   Widget _buildBranding(
     BuildContext context,
     AggregatedItem item,
-    bool landscape,
-  ) {
+    bool landscape, {
+    bool narrow = false,
+  }) {
     final isEpisode = item.type == 'Episode';
     final isEpisodeOrSeason = isEpisode || item.type == 'Season';
     final sections = DetailSectionVisibility.of(widget.prefs);
@@ -276,7 +278,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
         Text(
           item.name,
           key: const ValueKey('minimalist-episode-name'),
-          maxLines: 2,
+          maxLines: narrow ? 3 : 2,
           overflow: TextOverflow.ellipsis,
           style: _titleStyle(landscape).copyWith(
             fontSize: landscape ? 34 : 24,
@@ -301,6 +303,9 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
   );
 
 
+  double _episodeStillWidth(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width * 0.30).clamp(240.0, 440.0);
+
   /// The episode's own still, opposite the title.
   ///
   /// Only ever the episode's own picture. Falling back to the show's artwork
@@ -314,7 +319,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     final tag = item.primaryImageTag;
     if (tag == null || tag.isEmpty) return null;
 
-    final width = (MediaQuery.sizeOf(context).width * 0.30).clamp(240.0, 440.0);
+    final width = _episodeStillWidth(context);
 
     return SizedBox(
       key: const ValueKey('minimalist-episode-still'),

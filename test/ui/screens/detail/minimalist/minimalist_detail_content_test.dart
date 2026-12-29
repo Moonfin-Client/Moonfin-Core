@@ -1025,6 +1025,60 @@ void main() {
     expect(tester.getRect(rail).bottom, lessThan(size.height));
   });
 
+  for (final size in const [
+    Size(667, 375),
+    Size(678, 466),
+    Size(700, 600),
+  ]) {
+    testWidgets('an episode keeps its buttons in one row under its still at '
+        '$size', (tester) async {
+      seriesWithSeasons(3);
+      final data = itemData('Episode')
+        ..['Name'] = 'A long episode name ' * 4
+        ..['SeriesId'] = 'series-1'
+        ..['ParentIndexNumber'] = 1
+        ..['ImageTags'] = {'Primary': 'still-tag'};
+      await pumpContent(tester, viewModel('Episode', data: data), size: size);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(tester.takeException(), isNull);
+      final still = tester.getRect(
+        find.byKey(const ValueKey('minimalist-episode-still')),
+      );
+      final actions = tester.getRect(
+        find.byKey(const ValueKey('minimalist-actions')),
+      );
+      expect(still.bottom, lessThanOrEqualTo(actions.top));
+      expect(actions.right, greaterThan(still.left));
+      expect(actions.height, lessThan(100));
+    });
+  }
+
+  testWidgets('an episode keeps its buttons beside its still on a tablet', (
+    tester,
+  ) async {
+    seriesWithSeasons(3);
+    final data = itemData('Episode')
+      ..['SeriesId'] = 'series-1'
+      ..['ParentIndexNumber'] = 1
+      ..['ImageTags'] = {'Primary': 'still-tag'};
+    await pumpContent(
+      tester,
+      viewModel('Episode', data: data),
+      size: const Size(1180, 820),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final still = tester.getRect(
+      find.byKey(const ValueKey('minimalist-episode-still')),
+    );
+    final actions = tester.getRect(
+      find.byKey(const ValueKey('minimalist-actions')),
+    );
+    expect(actions.bottom, moreOrLessEquals(still.bottom, epsilon: 1));
+    expect(actions.right, lessThanOrEqualTo(still.left));
+  });
+
   testWidgets('a small canvas gets more than three cards', (tester) async {
     // A 1080p Android TV hands Flutter 960 points. A card sized for a wider
     // canvas takes better than a quarter of that, which fits three.
