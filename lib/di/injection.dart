@@ -105,6 +105,41 @@ String _resolveAndroidDeviceName(AndroidDeviceInfo info) {
   return _fallbackIfEmpty(combined, 'Android Device');
 }
 
+String? _webOsName(WebBrowserInfo info) {
+  final userAgent = (info.userAgent ?? '').toLowerCase();
+
+  // The order matters: Android user agents also mention Linux, and iOS ones
+  // mention Mac OS X.
+  if (userAgent.contains('android')) return 'Android';
+  if (userAgent.contains(RegExp('iphone|ipad|ipod'))) return 'iOS';
+  if (userAgent.contains('windows')) return 'Windows';
+  if (userAgent.contains('mac os x')) {
+    // An iPad asking for the desktop site reports itself as a Mac.
+    return (info.maxTouchPoints ?? 0) > 1 ? 'iOS' : 'macOS';
+  }
+  if (userAgent.contains('cros')) return 'ChromeOS';
+  if (userAgent.contains('linux')) return 'Linux';
+  return null;
+}
+
+/// The device name the web build reports, e.g. "Chrome on macOS".
+String resolveWebDeviceName(WebBrowserInfo info) {
+  final browser = switch (info.browserName) {
+    BrowserName.chrome => 'Chrome',
+    BrowserName.edge => 'Edge',
+    BrowserName.firefox => 'Firefox',
+    BrowserName.safari => 'Safari',
+    BrowserName.opera => 'Opera',
+    BrowserName.samsungInternet => 'Samsung Internet',
+    _ => null,
+  };
+
+  return _fallbackIfEmpty(
+    _joinNonEmpty([browser, _webOsName(info)], ' on '),
+    'Web Browser',
+  );
+}
+
 Future<String> _resolveDeviceName() async {
   if (PlatformDetection.isAppleTV) return 'Apple TV';
   final deviceInfo = DeviceInfoPlugin();
@@ -151,6 +186,10 @@ Future<String> _resolveDeviceName() async {
         ], ' '),
         'Linux Device',
       );
+    }
+
+    if (PlatformDetection.isWeb) {
+      return resolveWebDeviceName(await deviceInfo.webBrowserInfo);
     }
   } catch (_) {
     // Fall through to app-based fallback below.
