@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "نمایش ردیف تماشای مجدد در بخش‌های خانه",
+    "displayRewatchRowSubtitle": "نمایش ردیف تماشای مجدد در بخش‌های خانه.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
