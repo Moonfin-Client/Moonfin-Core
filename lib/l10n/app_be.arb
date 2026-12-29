@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Паказваць радок «Паўторны прагляд» у раздзелах галоўнай старонкі",
+    "displayRewatchRowSubtitle": "Паказваць рад «Паўторны прагляд» у раздзелах галоўнай старонкі.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
