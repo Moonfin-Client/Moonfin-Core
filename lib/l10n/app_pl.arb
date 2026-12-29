@@ -21742,7 +21742,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Pokaż wiersz „Obejrzyj ponownie” w sekcjach strony głównej",
+    "displayRewatchRowSubtitle": "Pokaż sekcję „Obejrzyj ponownie” na ekranie głównym.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
