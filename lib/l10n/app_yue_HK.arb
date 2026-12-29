@@ -640,7 +640,7 @@
     "@savedPlacesChapters": {
         "description": "Hero card subtitle for bookmarks section"
     },
-    "authorsCount": "{count} authors",
+    "authorsCount": "{count} 位作者",
     "@authorsCount": {
         "description": "Metric pill showing author count",
         "placeholders": {
@@ -658,7 +658,7 @@
             }
         }
     },
-    "percentCompleted": "{percent}% completed",
+    "percentCompleted": "已完成 {percent}%",
     "@percentCompleted": {
         "description": "Reading progress percentage label",
         "placeholders": {
@@ -683,7 +683,7 @@
     "@bookmarksAndProgress": {
         "description": "Panel header for bookmarks section"
     },
-    "titlesArrangedForBrowsing": "{count} titles arranged for reading-first browsing.",
+    "titlesArrangedForBrowsing": "已排列 {count} 個項目，方便優先閱讀瀏覽。",
     "@titlesArrangedForBrowsing": {
         "description": "Panel subtitle showing total titles",
         "placeholders": {
@@ -830,7 +830,7 @@
             }
         }
     },
-    "firstPublished": "First published {year}",
+    "firstPublished": "首次出版於 {year} 年",
     "@firstPublished": {
         "description": "Publication year for a book",
         "placeholders": {
@@ -868,7 +868,7 @@
     "@audiobookDetails": {
         "description": "AppBar title for LibriVox audiobook detail screen"
     },
-    "authorsCountTitle": "{count} Authors",
+    "authorsCountTitle": "{count} 位作者",
     "@authorsCountTitle": {
         "description": "AppBar title for LibriVox authors list screen",
         "placeholders": {
@@ -1329,7 +1329,7 @@
     "@deleteDownloadedFiles": {
         "description": "Dialog title for deleting downloaded files"
     },
-    "deleteLocalFilesMessage": "Delete local files for {typeLabel}?\n\nThis will free up storage space. You can re-download later.",
+    "deleteLocalFilesMessage": "要刪除 {typeLabel} 的本機檔案嗎？\n\n這可釋放儲存空間，你稍後仍可重新下載。",
     "@deleteLocalFilesMessage": {
         "description": "Confirmation message for deleting local downloaded files",
         "placeholders": {
@@ -1884,7 +1884,7 @@
     "@couldNotOpenExternalViewer": {
         "description": "Error when external viewer fails to open"
     },
-    "failedToOpenInAppReader": "Failed to open in-app reader: {error}",
+    "failedToOpenInAppReader": "無法開啟應用程式內閱讀器：{error}",
     "@failedToOpenInAppReader": {
         "description": "Error when in-app reader fails to open",
         "placeholders": {
@@ -2011,7 +2011,7 @@
     "@markedAsUnread": {
         "description": "Snackbar confirming item marked as unread"
     },
-    "failedToUpdateReadState": "Failed to update read state: {error}",
+    "failedToUpdateReadState": "無法更新已讀狀態：{error}",
     "@failedToUpdateReadState": {
         "description": "Error when marking read/unread fails",
         "placeholders": {
@@ -2195,7 +2195,7 @@
     "@cancelRecording": {
         "description": "Dialog title for cancelling a recording"
     },
-    "cancelScheduledRecordingOf": "Cancel scheduled recording of \"{name}\"?",
+    "cancelScheduledRecordingOf": "取消 \"{name}\" 的排程錄影？",
     "@cancelScheduledRecordingOf": {
         "description": "Confirmation message for cancelling a scheduled recording",
         "placeholders": {
@@ -2498,7 +2498,7 @@
     "@deleteSelected": {
         "description": "Dialog title for deleting selected items"
     },
-    "deleteSelectedCount": "Delete {count} downloaded items?",
+    "deleteSelectedCount": "刪除 {count} 個已下載項目？",
     "@deleteSelectedCount": {
         "description": "Confirmation to delete selected downloaded items",
         "placeholders": {
@@ -4081,7 +4081,7 @@
     "@showWhenUpdatesAvailable": {
         "description": "Description for update notifications"
     },
-    "updateAvailableTitle": "v{version} Available",
+    "updateAvailableTitle": "有 v{version} 可用",
     "@updateAvailableTitle": {
         "description": "Title of the update dialog showing the new version",
         "placeholders": {
@@ -4246,7 +4246,7 @@
     "@errorSearchingLibrary": {
         "description": "Snackbar when library search fails"
     },
-    "budgetAmount": "Budget: ${amount}",
+    "budgetAmount": "預算：${amount}",
     "@budgetAmount": {
         "description": "Movie budget display",
         "placeholders": {
@@ -4276,7 +4276,7 @@
             }
         }
     },
-    "requestSeriesOrMovie": "Request {type}",
+    "requestSeriesOrMovie": "請求 {type}",
     "@requestSeriesOrMovie": {
         "description": "Bottom sheet title for requesting media",
         "placeholders": {
@@ -5300,7 +5300,7 @@
     "blacklist": "黑名單",
     "notSet": "未設定",
     "adminMetadataSaved": "元資料已儲存",
-    "adminMetadataLoadFailed": "Failed to load metadata: {error}",
+    "adminMetadataLoadFailed": "無法載入中繼資料：{error}",
     "@adminMetadataLoadFailed": {
         "placeholders": {
             "error": {
@@ -5694,7 +5694,7 @@
             }
         }
     },
-    "adminMetadataChooseImage": "Choose {imageType} image",
+    "adminMetadataChooseImage": "選擇 {imageType} 圖片",
     "@adminMetadataChooseImage": {
         "placeholders": {
             "imageType": {
@@ -6259,7 +6259,7 @@
     "trackActionAddToFavorites": "加入收藏夾",
     "trackActionGoToAlbum": "前往相簿",
     "trackActionGoToArtist": "前往藝術家",
-    "trackActionDownloading": "Downloading {name}...",
+    "trackActionDownloading": "正在下載 {name}…",
     "@trackActionDownloading": {
         "placeholders": {
             "name": {
@@ -6632,11 +6632,11 @@
     "@keyboardPreferSystemImeDescription": {
         "description": "Settings subtitle for the system keyboard preference"
     },
-    "musicVideos": "音樂影像",
+    "musicVideos": "音樂影片",
     "@musicVideos": {
         "description": "Section header for music videos filmography row"
     },
-    "record": "Record",
+    "record": "錄影",
     "@record": {
         "description": "Button label to schedule a live TV recording"
     },
@@ -6664,7 +6664,7 @@
     "@settingsAudioOutputModeAvrPassthrough": {
         "description": "Audio output mode option for AVR passthrough"
     },
-    "settingsAudioFallbackCodec": "Audio Fallback Codec",
+    "settingsAudioFallbackCodec": "音訊備援編解碼器",
     "@settingsAudioFallbackCodec": {
         "description": "Setting for fallback audio codec"
     },
@@ -6835,7 +6835,7 @@
     "@allowExternalAudioEffectsTitle": {
         "description": "Setting title: allow equalizer apps to attach to Media3"
     },
-    "allowExternalAudioEffectsSubtitle": "Allow equalizer and effects apps (e.g. Wavelet) to attach to Media3 playback sessions.",
+    "allowExternalAudioEffectsSubtitle": "允許等化器與音效應用程式（例如 Wavelet）附加至 Media3 播放工作階段。",
     "@allowExternalAudioEffectsSubtitle": {
         "description": "Setting subtitle for external audio effects"
     },
@@ -6859,7 +6859,7 @@
     "@subtitlesUseEmbeddedStyles": {
         "description": "Setting title: apply colours/positioning from the subtitle track"
     },
-    "subtitlesUseEmbeddedStylesSubtitle": "Apply colours, fonts, and positioning embedded in the subtitle track. Disable to use your caption style preferences instead.",
+    "subtitlesUseEmbeddedStylesSubtitle": "套用字幕軌道內建的顏色、字型與位置；停用則改用你的字幕樣式偏好設定。",
     "@subtitlesUseEmbeddedStylesSubtitle": {
         "description": "Setting subtitle for embedded styles toggle"
     },
@@ -6867,7 +6867,7 @@
     "@subtitlesUseEmbeddedFontSizes": {
         "description": "Setting title: apply font sizes from the subtitle track"
     },
-    "subtitlesUseEmbeddedFontSizesSubtitle": "Apply font-size hints embedded in the subtitle track. Disable to use the subtitle size from your style preferences.",
+    "subtitlesUseEmbeddedFontSizesSubtitle": "套用字幕軌道內建的字型大小提示；停用則改用你的樣式偏好設定中的字幕大小。",
     "@subtitlesUseEmbeddedFontSizesSubtitle": {
         "description": "Setting subtitle for embedded font sizes toggle"
     },
@@ -6875,12 +6875,12 @@
     "@useDetailedSubHeadings": {
         "description": "Label for setting to toggle detailed or minimal subrow on library pages"
     },
-    "useDetailedSubHeadingsDescription": "在媒體庫頁面顯示詳細或精簡次列",
+    "useDetailedSubHeadingsDescription": "在媒體庫頁面顯示詳細或精簡次列。",
     "@useDetailedSubHeadingsDescription": {
         "description": "Subtitle for the use detailed sub headings setting"
     },
-    "savedThemesDeleteDialogTitle": "Delete saved theme?",
-    "savedThemesDeleteDialogMessage": "Remove \"{themeName}\" from this device cache?",
+    "savedThemesDeleteDialogTitle": "刪除已儲存的佈景主題？",
+    "savedThemesDeleteDialogMessage": "從此裝置的快取移除 \"{themeName}\"？",
     "@savedThemesDeleteDialogMessage": {
         "description": "Confirmation message for deleting a saved custom theme",
         "placeholders": {
@@ -6930,11 +6930,11 @@
     "homeRowsSection": "首頁列",
     "rowsType": "列類型",
     "rowsTypeDescription": "經典模式保留各列的圖片類型與資訊覆蓋層。現代模式使用直式轉背景圖列。輪播模式在各列下方新增詳細資訊面板。",
-    "displayFavoritesRows": "Display Favorites Rows",
+    "displayFavoritesRows": "顯示最愛橫列",
     "displayFavoritesRowsSubtitle": "在首頁區塊顯示喜愛的電影、劇集及其他收藏列。",
     "favoritesRowSorting": "收藏集橫列排序",
     "favoritesRowSortingDescription": "依加入日期、發行日期、字母順序等方式排序「我的最愛」橫列。",
-    "displayCollectionsRows": "Display Collections Rows",
+    "displayCollectionsRows": "顯示合集橫列",
     "displayCollectionsRowsSubtitle": "在首頁區塊顯示合集列。",
     "collectionsRowSorting": "收藏集橫列排序",
     "collectionsRowSortingDescription": "依加入日期、發行日期、字母順序等方式排序合集列。",
@@ -6966,7 +6966,7 @@
     "preferSoftwareDecoders": "優先使用軟件解碼器",
     "preferSoftwareDecodersSubtitle": "先於硬體解碼器使用 FFmpeg（音訊）及 libgav1（AV1）。如 HDMI 音訊直通失效，請停用此項。",
     "useExternalPlayer": "Use external player",
-    "useExternalPlayerSubtitle": "Open video playback in your selected external app on Android TV.",
+    "useExternalPlayerSubtitle": "在 Android TV 上以你所選的外部 App 開啟影片播放。",
     "automaticQueuing": "自動加入待播清單",
     "preferSdhSubtitles": "優先使用 SDH 字幕",
     "preferSdhSubtitlesSubtitle": "自動選擇字幕時，優先選用 SDH / CC 字幕軌。",
@@ -7037,8 +7037,8 @@
     "photoAlbums": "相簿",
     "photos": "相片",
     "people": "People",
-    "recentlyReleasedEpisodes": "Recently Released Episodes",
-    "watchAgain": "Watch Again",
+    "recentlyReleasedEpisodes": "最新上架集數",
+    "watchAgain": "再看一次",
     "guestAppearances": "客串演出",
     "appearancesSeerr": "出場次數 (Seerr)",
     "watchWithGroup": "與群組一起觀看",
@@ -7052,20 +7052,20 @@
     "internal": "內部",
     "idle": "閒置",
     "os": "OS",
-    "adminNoUsersFound": "No users found",
-    "adminNoUsersMatchSearch": "No users match your search",
-    "adminNoDevicesFound": "No devices found",
-    "adminNoDevicesMatchCurrentFilters": "No devices match the current filters",
+    "adminNoUsersFound": "找不到使用者",
+    "adminNoUsersMatchSearch": "沒有符合搜尋條件的使用者",
+    "adminNoDevicesFound": "找不到裝置",
+    "adminNoDevicesMatchCurrentFilters": "沒有符合目前篩選條件的裝置",
     "passwordSet": "Password set",
     "noPasswordConfigured": "No password configured",
     "remoteAccess": "遠端存取",
     "localOnly": "僅限本機",
-    "adminMediaAnalyticsLoadFailed": "Failed to load media analytics",
-    "analyticsCombinedAcrossLibraries": "Combined analytics across all media libraries.",
-    "analyticsTopArtists": "Top Artists",
-    "analyticsTopAuthors": "Top Authors",
-    "analyticsTopContributors": "Top Contributors",
-    "analyticsLibrariesCount": "{count, plural, =1{1 Library} other{{count} Libraries}}",
+    "adminMediaAnalyticsLoadFailed": "無法載入媒體分析",
+    "analyticsCombinedAcrossLibraries": "整合所有媒體庫的分析資料。",
+    "analyticsTopArtists": "熱門歌手",
+    "analyticsTopAuthors": "熱門作者",
+    "analyticsTopContributors": "熱門貢獻者",
+    "analyticsLibrariesCount": "{count, plural, =1{1 個媒體庫} other{{count} 個資料庫}}",
     "@analyticsLibrariesCount": {
         "placeholders": {
             "count": {
@@ -7073,20 +7073,20 @@
             }
         }
     },
-    "analyticsNoIndexedMediaTotals": "No indexed media totals are available for this selection yet.",
-    "analyticsLibraryDetails": "Library Details",
-    "analyticsLibraryBreakdown": "Library Breakdown",
-    "analyticsNoLibrariesAvailable": "No libraries are available.",
+    "analyticsNoIndexedMediaTotals": "此選取範圍尚無可用的已索引媒體總計。",
+    "analyticsLibraryDetails": "媒體庫詳情",
+    "analyticsLibraryBreakdown": "媒體庫分項明細",
+    "analyticsNoLibrariesAvailable": "沒有可用的媒體庫。",
     "adminServerAdministrationTitle": "Server Administration",
     "adminServerPathData": "Data",
     "adminServerPathImageCache": "Image Cache",
     "adminServerPathCache": "Cache",
     "adminServerPathLogs": "日誌",
     "adminServerPathMetadata": "元數據",
-    "adminServerPathTranscode": "Transcode",
+    "adminServerPathTranscode": "轉碼",
     "adminServerPathWeb": "Web",
-    "adminNoServerPathsReturned": "No server paths returned by this server.",
-    "adminPercentUsed": "{percent}% used",
+    "adminNoServerPathsReturned": "此伺服器未傳回任何伺服器路徑。",
+    "adminPercentUsed": "已使用 {percent}%",
     "@adminPercentUsed": {
         "placeholders": {
             "percent": {
@@ -7094,9 +7094,9 @@
             }
         }
     },
-    "userActivity": "User Activity",
+    "userActivity": "使用者活動",
     "systemEvents": "System Events",
-    "needsAttention": "Needs Attention",
+    "needsAttention": "需要留意",
     "adminDrawerSectionServer": "Server",
     "adminDrawerSectionPlayback": "Playback",
     "adminDrawerSectionDevices": "Devices",
@@ -7105,13 +7105,13 @@
     "adminDrawerSectionLiveTv": "Live TV",
     "homeVideos": "家庭影片",
     "mixedContent": "混合內容",
-    "homeVideosAndPhotos": "Home Videos & Photos",
-    "mixedMoviesAndShows": "Mixed Movies & Shows",
+    "homeVideosAndPhotos": "家庭影片與相片",
+    "mixedMoviesAndShows": "電影與劇集混合",
     "intelQuickSync": "Intel Quick Sync",
     "rockchipMpp": "Rockchip MPP",
     "dolbyVision": "Dolby Vision",
-    "noRecordingsFound": "No recordings found",
-    "noImagePagesFoundInArchive": "No image pages found inside .{extension} archive.",
+    "noRecordingsFound": "找不到錄影",
+    "noImagePagesFoundInArchive": ".{extension} 壓縮檔內找不到圖片頁。",
     "@noImagePagesFoundInArchive": {
         "placeholders": {
             "extension": {
@@ -7130,7 +7130,7 @@
             }
         }
     },
-    "epubRendererFailed": "EPUB renderer failed ({code}): {description}",
+    "epubRendererFailed": "EPUB 渲染器失敗 ({code})：{description}",
     "@epubRendererFailed": {
         "placeholders": {
             "code": {
@@ -7141,7 +7141,7 @@
             }
         }
     },
-    "missingLocalFileForReader": "Missing local file for reader: {uri}",
+    "missingLocalFileForReader": "建議譯為 找不到閱讀器本機檔案：{uri}",
     "@missingLocalFileForReader": {
         "placeholders": {
             "uri": {
@@ -7149,7 +7149,7 @@
             }
         }
     },
-    "httpStatusWhileOpeningBookData": "HTTP {status} while opening book data from {uri}",
+    "httpStatusWhileOpeningBookData": "從 {uri} 開啟書籍資料時發生 HTTP {status}",
     "@httpStatusWhileOpeningBookData": {
         "placeholders": {
             "status": {
@@ -7160,8 +7160,8 @@
             }
         }
     },
-    "noReadableBookEndpointAvailable": "No readable book endpoint available",
-    "unsupportedComicArchiveFormat": "Unsupported comic archive format: .{extension}",
+    "noReadableBookEndpointAvailable": "沒有可用的書籍讀取端點",
+    "unsupportedComicArchiveFormat": "不支援的漫畫壓縮檔格式：.{extension}",
     "@unsupportedComicArchiveFormat": {
         "placeholders": {
             "extension": {
@@ -7177,9 +7177,9 @@
     "libraryShuffleLabel": "LIBRARY SHUFFLE",
     "randomShuffleLabel": "RANDOM SHUFFLE",
     "genresShuffleLabel": "GENRES SHUFFLE",
-    "autoHdrSwitching": "Auto HDR Switching",
-    "autoHdrSwitchingDescription": "Automatically enable HDR for HDR video playback and restore display mode on exit.",
-    "whenFullscreen": "When fullscreen",
+    "autoHdrSwitching": "自動 HDR 切換",
+    "autoHdrSwitchingDescription": "播放 HDR 影片時自動啟用 HDR，並在離開時還原顯示模式。",
+    "whenFullscreen": "全螢幕時",
     "transcodingLimits": "Transcoding Limits",
     "settingsSupportMoonfinSubtitle": "請開發者飲杯咖啡",
     "scrollWheelActionOff": "離開",
@@ -7615,7 +7615,7 @@
     "@screensaverGeneralSettings": {
         "description": "Section header for screensaver general settings"
     },
-    "screensaverBackdropNeonPulse": "Neon Pulse",
+    "screensaverBackdropNeonPulse": "霓虹脈衝",
     "@screensaverBackdropNeonPulse": {
         "description": "Screensaver backdrop: Neon Pulse"
     },
@@ -16853,7 +16853,7 @@
     "@setupDetailSpotlightHint": {
         "description": "What the spotlight detail screen style gives you"
     },
-    "setupStyleNouveau": "Nouveau",
+    "setupStyleNouveau": "新藝術",
     "@setupStyleNouveau": {
         "description": "Name of the full-screen stacked detail layout, offered in the setup wizard"
     },
@@ -17716,7 +17716,7 @@
     "@appleTvHomeScreen": {
         "description": "Section header in Home Screen settings for options that affect the tvOS home screen outside the app"
     },
-    "topShelf": "Top Shelf",
+    "topShelf": "置頂列",
     "@topShelf": {
         "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
     },
