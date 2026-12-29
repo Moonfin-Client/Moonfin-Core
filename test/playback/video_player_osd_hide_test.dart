@@ -1661,49 +1661,74 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('TV keeps Audio focused when a rewind subtitle ends', (
-    tester,
-  ) async {
-    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
-    addTearDown(
-      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+  for (final placement in ['default', 'first', 'last']) {
+    testWidgets(
+      'TV keeps Audio focused when a rewind subtitle ends (delay $placement)',
+      (tester) async {
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+        addTearDown(
+          () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+        );
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(UserPreferences.applePlayerUi, ApplePlayerUi.flutter);
+        await prefs.set(UserPreferences.rewindSubtitles, true);
+        if (placement != 'default') {
+          final others = OsdButton.values
+              .where(
+                (button) =>
+                    button != OsdButton.audio &&
+                    button != OsdButton.subtitleDelay,
+              )
+              .map((button) => button.id);
+          await prefs.set(
+            UserPreferences.osdButtonOrderTv,
+            [
+              if (placement == 'first') ...['subtitleDelay', 'audio'],
+              ...others,
+              if (placement == 'last') ...['audio', 'subtitleDelay'],
+            ].join(','),
+          );
+        }
+        manager.setBackend(AetherBackend(prefs));
+        manager.resolution = const StreamResolutionResult(
+          streamUrl: 'http://server/movie',
+          mediaSourceId: 'source',
+          playMethod: StreamPlayMethod.directPlay,
+          mediaStreams: [
+            {
+              'Type': 'Subtitle',
+              'Index': 3,
+              'Codec': 'subrip',
+              'Language': 'eng',
+            },
+          ],
+        );
+        const start = Duration(minutes: 2);
+        manager.state.setDuration(const Duration(minutes: 20));
+        manager.state.setPosition(start);
+        await mountPlayer(tester);
+        final delay = find.byIcon(Icons.av_timer);
+        expect(delay, findsNothing);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
+        await tester.pumpAndSettle();
+        manager.state.setPosition(manager.seeks.single);
+        await tester.pumpAndSettle();
+        expect(delay, findsOneWidget);
+
+        final audio = find.byIcon(Icons.audiotrack_outlined);
+        Focus.of(tester.element(audio)).requestFocus();
+        await tester.pumpAndSettle();
+        expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
+
+        manager.state.setPosition(start);
+        await tester.pumpAndSettle();
+        expect(manager.briefSubtitleShowing, isFalse);
+        expect(delay, findsNothing);
+        expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
+      },
     );
-    final prefs = GetIt.instance<UserPreferences>();
-    await prefs.set(UserPreferences.applePlayerUi, ApplePlayerUi.flutter);
-    await prefs.set(UserPreferences.rewindSubtitles, true);
-    manager.setBackend(AetherBackend(prefs));
-    manager.resolution = const StreamResolutionResult(
-      streamUrl: 'http://server/movie',
-      mediaSourceId: 'source',
-      playMethod: StreamPlayMethod.directPlay,
-      mediaStreams: [
-        {'Type': 'Subtitle', 'Index': 3, 'Codec': 'subrip', 'Language': 'eng'},
-      ],
-    );
-    const start = Duration(minutes: 2);
-    manager.state.setDuration(const Duration(minutes: 20));
-    manager.state.setPosition(start);
-    await mountPlayer(tester);
-    final delay = find.byIcon(Icons.av_timer);
-    expect(delay, findsNothing);
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
-    await tester.pumpAndSettle();
-    manager.state.setPosition(manager.seeks.single);
-    await tester.pumpAndSettle();
-    expect(delay, findsOneWidget);
-
-    final audio = find.byIcon(Icons.audiotrack_outlined);
-    Focus.of(tester.element(audio)).requestFocus();
-    await tester.pumpAndSettle();
-    expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
-
-    manager.state.setPosition(start);
-    await tester.pumpAndSettle();
-    expect(manager.briefSubtitleShowing, isFalse);
-    expect(delay, findsNothing);
-    expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
-  });
+  }
 
   testWidgets('the phone delay button adjusts the active track in one tap', (
     tester,

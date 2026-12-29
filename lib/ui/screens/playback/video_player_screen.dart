@@ -9110,6 +9110,8 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
     final newNode = widget.focusNode;
     final oldNode = old.focusNode;
     if (newNode != oldNode) {
+      // A neighboring button can disappear and make this one a row end.
+      final keepFocus = _effectiveNode.hasPrimaryFocus;
       _effectiveNode.removeListener(_onFocusChange);
       if (_ownsNode) {
         _effectiveNode.dispose();
@@ -9122,6 +9124,7 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
         _ownsNode = true;
       }
       _effectiveNode.addListener(_onFocusChange);
+      if (keepFocus) _effectiveNode.requestFocus();
     }
   }
 
