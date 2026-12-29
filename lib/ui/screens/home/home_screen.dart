@@ -1093,9 +1093,9 @@ class HomeRowListState extends State<HomeRowList>
       ? 1200.0
       : _rowsCacheExtent;
 
-  void _markUserGesture() {
+  void _markUserGesture([PointerEvent? event]) {
     if (!kIsWeb) return;
-    _previewAudio.markUserGesture();
+    _previewAudio.markUserGesture(event);
     if (!widget.prefs.get(UserPreferences.previewAudioEnabled)) return;
     final player = _previewPlayer;
     if (player == null || _activePreviewKey == null) return;
@@ -5426,7 +5426,8 @@ class HomeRowListState extends State<HomeRowList>
 
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _markUserGesture(),
+      onPointerDown: _markUserGesture,
+      onPointerUp: _markUserGesture,
       onPointerSignal: (pointerSignal) {
         if (pointerSignal is PointerScrollEvent) {
           _lastMouseWheelTime = DateTime.now();

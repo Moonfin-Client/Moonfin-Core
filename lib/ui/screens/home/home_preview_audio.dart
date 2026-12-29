@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/gestures.dart';
 
 import '../../../preference/user_preferences.dart';
 
@@ -6,7 +7,13 @@ import '../../../preference/user_preferences.dart';
 class HomePreviewAudio {
   bool _unlocked = !kIsWeb;
 
-  void markUserGesture() => _unlocked = true;
+  void markUserGesture([PointerEvent? event]) {
+    if (event == null ||
+        (event is PointerDownEvent && event.kind == PointerDeviceKind.mouse) ||
+        (event is PointerUpEvent && event.kind != PointerDeviceKind.mouse)) {
+      _unlocked = true;
+    }
+  }
 
   double level(UserPreferences prefs) =>
       _unlocked && prefs.get(UserPreferences.previewAudioEnabled)
