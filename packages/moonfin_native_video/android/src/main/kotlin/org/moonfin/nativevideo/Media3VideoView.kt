@@ -6760,15 +6760,11 @@ class Media3VideoView(
     }
 
     // Media3 wraps anything a container reader throws, other than an I/O
-    // error, in an UnexpectedLoaderException. An EOFException is an I/O error,
-    // so it arrives unwrapped: the reader ran off the end of the file in the
-    // middle of an element, like an MKV with stray bytes after its Segment.
-    // Reopening at the same position fails the same way; a remux doesn't.
+    // error, in an UnexpectedLoaderException.
     private fun errorIsContainerReaderCrash(error: PlaybackException): Boolean {
         val exo = error as? ExoPlaybackException ?: return false
-        if (exo.type != ExoPlaybackException.TYPE_SOURCE) return false
-        return exo.sourceException is Loader.UnexpectedLoaderException ||
-            exo.sourceException is java.io.EOFException
+        return exo.type == ExoPlaybackException.TYPE_SOURCE &&
+            exo.sourceException is Loader.UnexpectedLoaderException
     }
 
     // Every data source the factory makes reads its request properties when
