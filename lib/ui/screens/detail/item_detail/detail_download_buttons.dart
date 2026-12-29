@@ -225,7 +225,11 @@ class _DownloadButtonState extends State<_DownloadButton> {
             progress.error == null) {
           // Transcoded downloads on the native engine report no byte counts,
           // so show an ellipsis rather than a misleading "0.0 MB".
-          final label = progress.isFinalizing
+          final label = progress.isPreparing
+              ? AppLocalizations.of(
+                  context,
+                ).preparingDownload((progress.progress * 100).toInt())
+              : progress.isFinalizing
               ? AppLocalizations.of(context).finalizingDownload
               : progress.isQueued
               ? AppLocalizations.of(context).queuedDownload

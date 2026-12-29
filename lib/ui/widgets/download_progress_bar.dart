@@ -51,7 +51,9 @@ class DownloadProgressBar extends StatelessWidget {
         progressValue = finalizing || current.progress < 0
             ? null
             : current.progress;
-        percentLabel = finalizing
+        percentLabel = current.isPreparing
+            ? l10n.preparingDownload((current.progress * 100).toInt())
+            : finalizing
             ? l10n.finalizingDownload
             : current.isQueued
             ? l10n.queuedDownload
