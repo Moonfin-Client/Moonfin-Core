@@ -67,7 +67,7 @@ class BufferedReadDataSourceTest {
     @Test
     fun `small reads don't each reach the source`() {
         buffered.open(spec(0))
-        drain { 4 }
+        assertArrayEquals(content, drain { 4 })
         assertTrue("${source.reads} reads", source.reads < 250)
     }
 
