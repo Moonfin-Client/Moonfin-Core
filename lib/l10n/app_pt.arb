@@ -21564,7 +21564,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Mostrar a linha Assistir Novamente em Seções da Tela Inicial",
+    "displayRewatchRowSubtitle": "Mostrar a fileira Assistir Novamente nas Seções do Início.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
