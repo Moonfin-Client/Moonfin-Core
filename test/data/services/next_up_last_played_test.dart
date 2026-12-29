@@ -67,6 +67,7 @@ void main() {
     imageTypeLimit: any(named: 'imageTypeLimit'),
     enableResumable: any(named: 'enableResumable'),
     nextUpDateCutoff: any(named: 'nextUpDateCutoff'),
+    enableRewatching: any(named: 'enableRewatching'),
   );
 
   Future<Map<String, dynamic>> callItems() => itemsApi.getItems(

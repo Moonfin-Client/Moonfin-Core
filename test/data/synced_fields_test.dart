@@ -226,6 +226,7 @@ void main() {
     'mediaSegmentCountdown',
     'mediaTypeBadgeBehavior',
     'mergeContinueWatchingNextUp',
+    'enableRewatchingNextUp',
     'mergeRadarrSonarrCalendars',
     'mergeRecentRowsByType',
     'minimalistEpisodeDetails',
