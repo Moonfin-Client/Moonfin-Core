@@ -16273,11 +16273,11 @@
     },
     "detailUseSeriesThumbnails": "Use Series Thumbnails",
     "@detailUseSeriesThumbnails": {
-        "description": "Setting title to replace thumbnails on Classic details page with series thumbnail"
+        "description": "Setting title for using series artwork instead of episode stills in the player episode list and on supported details pages"
     },
     "detailUseSeriesThumbnailsSubtitle": "Use series artwork in the player episode list and on supported details pages",
     "@detailUseSeriesThumbnailsSubtitle": {
-        "description": "Description for setting to use series thumbnails on Classic details page"
+        "description": "Explains where the series thumbnails setting replaces episode stills, including the player episode list in every details layout"
     },
     "minimalistEpisodeDetails": "Minimalist Episode Details",
     "@minimalistEpisodeDetails": {

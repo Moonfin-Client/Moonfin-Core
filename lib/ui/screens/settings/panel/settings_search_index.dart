@@ -832,7 +832,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'pref_detail_use_series_thumbnails',
       l10n.detailUseSeriesThumbnails,
       subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
-      keywords: ['spoiler', 'thumbnails', 'series artwork'],
+      keywords: [
+        'spoiler',
+        'thumbnails',
+        'series artwork',
+        'player episode list',
+      ],
     ),
     if (detailStyle == DetailScreenStyle.minimalist)
       details.leaf(
