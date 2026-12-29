@@ -1,5 +1,6 @@
 package org.moonfin.nativevideo
 
+import android.util.SparseArray
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -75,6 +76,21 @@ class MoonfinMatroskaExtractor(
         private set
 
     internal val subtitleSample = subtitleSampleField.get(this) as ParsableByteArray
+
+    /**
+     * Does what [MatroskaExtractor.read] does when the input ends cleanly.
+     * A TrueHD track holds its samples back in groups of 16, and the last
+     * group only goes out here.
+     */
+    internal fun outputPendingSampleMetadata() {
+        @Suppress("UNCHECKED_CAST")
+        val tracks = tracksField.get(this) as SparseArray<Track>
+        for (i in 0 until tracks.size()) {
+            val track = tracks.valueAt(i)
+            checkNotNull(track.output)
+            track.outputPendingSampleMetadata()
+        }
+    }
 
     override fun handleBlockAdditionalData(
         track: Track,
@@ -254,6 +270,10 @@ class MoonfinMatroskaExtractor(
             MatroskaExtractor::class.java.getDeclaredField("subtitleSample").apply {
                 isAccessible = true
             }
+        val tracksField =
+            MatroskaExtractor::class.java.getDeclaredField("tracks").apply {
+                isAccessible = true
+            }
     }
 }
 
@@ -344,6 +364,7 @@ internal class TrailingDataTolerantExtractor(
         } catch (e: EOFException) {
             val segmentEnd = delegate.segmentEndPosition
             if (segmentEnd == C.INDEX_UNSET.toLong() || input.position < segmentEnd) throw e
+            delegate.outputPendingSampleMetadata()
             Extractor.RESULT_END_OF_INPUT
         }
     }
