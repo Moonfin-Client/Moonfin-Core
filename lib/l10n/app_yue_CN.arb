@@ -21476,7 +21476,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "在首页分区中显示“重看”行",
+    "displayRewatchRowSubtitle": "在首页分区中显示重温行。",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
