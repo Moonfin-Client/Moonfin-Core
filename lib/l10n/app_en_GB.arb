@@ -21669,7 +21669,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Show Rewatch row in Home Sections",
+    "displayRewatchRowSubtitle": "Show Rewatch row in Home Sections.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
