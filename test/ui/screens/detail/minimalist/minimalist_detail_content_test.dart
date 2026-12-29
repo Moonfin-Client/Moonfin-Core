@@ -1054,6 +1054,33 @@ void main() {
     });
   }
 
+  testWidgets('a short phone held upright scrolls to the rail', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    const size = Size(466, 560);
+    seriesWithSeasons(3);
+    final data = itemData('Episode')
+      ..['Name'] = 'A long episode name of two lines'
+      ..['SeriesId'] = 'series-1'
+      ..['ParentIndexNumber'] = 1
+      ..['CommunityRating'] = 6.4;
+    await pumpContent(tester, viewModel('Episode', data: data), size: size);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    final rail = find.byKey(const ValueKey('minimalist-episode-rail'));
+    expect(tester.getRect(rail).bottom, greaterThan(size.height));
+
+    await tester.drag(
+      find.byKey(const ValueKey('minimalist-branding')),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(rail).bottom, lessThan(size.height));
+  });
+
   testWidgets('an episode keeps its buttons beside its still on a tablet', (
     tester,
   ) async {

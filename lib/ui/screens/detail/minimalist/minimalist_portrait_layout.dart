@@ -6,7 +6,8 @@ import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import 'widgets/minimalist_rail_insets.dart';
 
 /// Phone and tablet: the artwork runs edge to edge and the content is anchored
-/// to the bottom over it, the way a modern detail screen reads.
+/// to the bottom over it, the way a modern detail screen reads. It scrolls when
+/// a short screen can't hold it all.
 class MinimalistPortraitLayout extends StatelessWidget {
   final Widget branding;
   final Widget actions;
@@ -39,35 +40,43 @@ class MinimalistPortraitLayout extends StatelessWidget {
       bottom: false,
       left: PlatformDetection.isTV,
       right: PlatformDetection.isTV,
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: 24,
-          bottom: (compact ? 24 : 36) + bottomContentInset(context),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Spacer(),
-            Padding(
-              padding: sides,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          clipBehavior: Clip.none,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: 24,
+                bottom: (compact ? 24 : 36) + bottomContentInset(context),
+              ),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  branding,
-                  if (ratings != null) ...[
-                    SizedBox(height: compact ? 10 : 14),
-                    ratings!,
+                  Padding(
+                    padding: sides,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        branding,
+                        if (ratings != null) ...[
+                          SizedBox(height: compact ? 10 : 14),
+                          ratings!,
+                        ],
+                        SizedBox(height: gap),
+                        actions,
+                      ],
+                    ),
+                  ),
+                  if (episodes != null) ...[
+                    SizedBox(height: gap),
+                    MinimalistRailInsets(insets: sides, child: episodes!),
                   ],
-                  SizedBox(height: gap),
-                  actions,
                 ],
               ),
             ),
-            if (episodes != null) ...[
-              SizedBox(height: gap),
-              MinimalistRailInsets(insets: sides, child: episodes!),
-            ],
-          ],
+          ),
         ),
       ),
     );
