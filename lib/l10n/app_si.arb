@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "මුල් පිටුවේ කොටස් තුළ නැවත නැරඹීමේ පේළිය පෙන්වන්න",
+    "displayRewatchRowSubtitle": "මුල් පිටු කොටස්වල නැවත නැරඹීමේ පේළිය පෙන්වන්න.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
