@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Amosar a fila «Volver ver» nas seccións de inicio",
+    "displayRewatchRowSubtitle": "Mostra a fila «Volver ver» nas seccións de Inicio.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
