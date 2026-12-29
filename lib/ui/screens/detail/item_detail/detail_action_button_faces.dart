@@ -314,9 +314,8 @@ class _FrostedButtonFaceState extends State<_FrostedButtonFace> {
 /// Width of a phone action tile: its circle plus the label underneath.
 const double _kMobileActionTileWidth = 66;
 
-/// The label under a phone action tile. One too long for the tile, as many
-/// translations are, takes a second line. Words are never split, so what still
-/// doesn't fit (e.g. "Unwatched") shrinks instead of wrapping a lone letter.
+/// The label under a phone action tile. One slightly too long shrinks to stay
+/// on one line, and a longer one, as many translations are, takes a second.
 class _MobileTileLabel extends StatelessWidget {
   final String label;
   final TextStyle? style;
@@ -327,15 +326,15 @@ class _MobileTileLabel extends StatelessWidget {
   Widget build(BuildContext context) => FittedBox(
     fit: BoxFit.scaleDown,
     child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: _twoLineWidth(context)),
+      constraints: BoxConstraints(maxWidth: _wrapWidth(context)),
       child: Text(label, style: style, textAlign: TextAlign.center),
     ),
   );
 
-  /// The tile's width, or the least that holds [label] in two lines when the
-  /// tile can't, so it shrinks as little as possible. The text engine picks the
-  /// line breaks, as not every language puts spaces between words.
-  double _twoLineWidth(BuildContext context) {
+  /// The least width that holds [label] in two lines, so it shrinks as little
+  /// as possible, or no limit when one line reads well enough. The text engine
+  /// picks the break, as not every language puts spaces between words.
+  double _wrapWidth(BuildContext context) {
     var textStyle = DefaultTextStyle.of(context).style.merge(style);
     if (MediaQuery.boldTextOf(context)) {
       textStyle = textStyle.copyWith(fontWeight: FontWeight.bold);
@@ -345,31 +344,25 @@ class _MobileTileLabel extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       locale: Localizations.maybeLocaleOf(context),
+      maxLines: 2,
     )..layout();
-    bool fits(double width) {
+    final oneLine = painter.width;
+    var width = double.infinity;
+    if (oneLine > _kMobileActionTileWidth * 1.25) {
+      // Any narrower than the longest word would split it.
+      width = [
+        _kMobileActionTileWidth,
+        painter.minIntrinsicWidth.ceilToDouble(),
+        oneLine / 2,
+      ].reduce(math.max);
       painter.layout(maxWidth: width);
-      return painter.computeLineMetrics().length <= 2;
-    }
-
-    // Never narrower than the longest word, which would split it.
-    var tooNarrow = math.max(
-      _kMobileActionTileWidth,
-      painter.minIntrinsicWidth.ceilToDouble(),
-    );
-    var enough = painter.maxIntrinsicWidth.ceilToDouble();
-    if (enough <= tooNarrow || fits(tooNarrow)) {
-      enough = tooNarrow;
-    }
-    while (enough - tooNarrow > 1) {
-      final middle = (tooNarrow + enough) / 2;
-      if (fits(middle)) {
-        enough = middle;
-      } else {
-        tooNarrow = middle;
+      while (painter.didExceedMaxLines && width < oneLine) {
+        width += 4;
+        painter.layout(maxWidth: width);
       }
     }
     painter.dispose();
-    return enough;
+    return width;
   }
 }
 
@@ -478,14 +471,14 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     // back.
     final isExpanded = labeledPlay || (focusShown && !labelUnder);
     final scale = _modernButtonScale(context);
-    final double height = widget.isPrimary
-        ? (isMobile ? 50.0 : 54.0 * scale)
-        : (isMobile ? 48.0 : 52.0 * scale);
 
     // Portrait spans the primary Play full width, with the circular secondary
     // actions wrapping beneath. Landscape keeps it content-width, inline with
     // them.
     final fullWidth = widget.isPrimary && (host?.fullWidthPrimary ?? false);
+    final double height = isMobile
+        ? (fullWidth ? 50.0 : 48.0)
+        : (widget.isPrimary ? 54.0 : 52.0) * scale;
 
     // Only a compact layout, which has no focus to show, keeps Play filled
     // with the accent. Everywhere else it looks like the buttons beside it
