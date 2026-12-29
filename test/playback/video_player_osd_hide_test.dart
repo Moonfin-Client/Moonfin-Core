@@ -1661,9 +1661,15 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  for (final placement in ['default', 'first', 'last']) {
+  for (final (placement, focusDelay) in [
+    ('default', false),
+    ('first', false),
+    ('last', false),
+    ('first', true),
+    ('last', true),
+  ]) {
     testWidgets(
-      'TV keeps Audio focused when a rewind subtitle ends (delay $placement)',
+      'TV shows Audio focus after rewind (delay $placement, focused $focusDelay)',
       (tester) async {
         PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
         addTearDown(
@@ -1717,15 +1723,20 @@ void main() {
         expect(delay, findsOneWidget);
 
         final audio = find.byIcon(Icons.audiotrack_outlined);
-        Focus.of(tester.element(audio)).requestFocus();
+        final target = focusDelay ? delay : audio;
+        Focus.of(tester.element(target)).requestFocus();
         await tester.pumpAndSettle();
-        expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
+        expect(Focus.of(tester.element(target)).hasPrimaryFocus, isTrue);
 
         manager.state.setPosition(start);
         await tester.pumpAndSettle();
         expect(manager.briefSubtitleShowing, isFalse);
         expect(delay, findsNothing);
         expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
+        final button = tester.widget<AnimatedContainer>(
+          find.ancestor(of: audio, matching: find.byType(AnimatedContainer)).first,
+        );
+        expect((button.decoration! as BoxDecoration).border, isNotNull);
       },
     );
   }

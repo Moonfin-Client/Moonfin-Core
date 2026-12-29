@@ -9101,6 +9101,7 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
       _effectiveNode = FocusNode();
       _ownsNode = true;
     }
+    _focused = _effectiveNode.hasFocus;
     _effectiveNode.addListener(_onFocusChange);
   }
 
@@ -9123,6 +9124,7 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
         _effectiveNode = FocusNode();
         _ownsNode = true;
       }
+      _focused = _effectiveNode.hasFocus;
       _effectiveNode.addListener(_onFocusChange);
       if (keepFocus) _effectiveNode.requestFocus();
     }
