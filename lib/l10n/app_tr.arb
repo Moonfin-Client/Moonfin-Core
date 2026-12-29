@@ -21730,7 +21730,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Ana sayfa bölümlerinde Tekrar İzle satırını göster",
+    "displayRewatchRowSubtitle": "Ana Sayfa Bölümlerinde Tekrar İzle satırını göster.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
