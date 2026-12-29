@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Показувати рядок «Переглянути знову» в розділах головної",
+    "displayRewatchRowSubtitle": "Показувати рядок «Переглянути ще раз» у розділах «Головної».",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
