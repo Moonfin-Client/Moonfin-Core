@@ -21592,7 +21592,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "إظهار صف «إعادة المشاهدة» في أقسام الرئيسية",
+    "displayRewatchRowSubtitle": "إظهار صف إعادة المشاهدة في أقسام الرئيسية.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
