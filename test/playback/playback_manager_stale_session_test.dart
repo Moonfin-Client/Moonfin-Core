@@ -2006,6 +2006,36 @@ void main() {
     }
   });
 
+  test('a failing transcode with an empty source codec is not retried',
+      () async {
+    final backend = _TestBackend()
+      ..profileBuilder = _videoProfileWithHevcFirst;
+    final resolver = _TestResolver()
+      ..playMethod = StreamPlayMethod.transcode
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': '', 'Index': 0},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'empty-source-codec', 'Type': 'Movie'},
+      ]);
+      backend.emitError(<String, dynamic>{
+        'event': 'playerError',
+        'recoverable': true,
+        'kind': 'video_decoder_failure',
+        'decoderFailureEventId': 'empty-source-codec-failure',
+      });
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.calls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    } finally {
+      manager.dispose();
+    }
+  });
+
   test('an HEVC source transcoded to H.264 is not retried when H.264 fails',
       () async {
     final backend = _TestBackend()

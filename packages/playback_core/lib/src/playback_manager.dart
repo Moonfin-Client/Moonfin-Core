@@ -2958,6 +2958,20 @@ class PlaybackManager implements AudioOwnable {
     if (eventType != 'playerError') {
       return;
     }
+    // A typed decoder failure redelivered while recovery is in flight or after
+    // it was already handled belongs to the old player or a duplicate. Drop it
+    // before recording its kind, so it cannot make a later generic error look
+    // like a named fault and skip reconnect.
+    if (kind == 'video_decoder_failure') {
+      final decoderFailureEventId =
+          event['decoderFailureEventId']?.toString();
+      if (_streamRecoveryInFlight ||
+          (decoderFailureEventId != null &&
+              decoderFailureEventId == _handledDecoderFailureEventId)) {
+        _suppressedDecoderFailureEventId = decoderFailureEventId;
+        return;
+      }
+    }
     _lastPlayerErrorKind = kind;
 
     // A lost connection, lapsed credentials or a stream gone after a suspend:
@@ -3049,21 +3063,11 @@ class PlaybackManager implements AudioOwnable {
     if (kind == 'video_decoder_failure') {
       // The ordinary recovery latch is reset during _playCurrentItem, so keep
       // the paired event ID separately. A backend that emits only the typed
-      // event needs no generic-error suppression.
+      // event needs no generic-error suppression. Stale events were already
+      // dropped above, before they could become the last player error kind.
       final decoderFailureEventId =
           event['decoderFailureEventId']?.toString();
       _suppressedDecoderFailureEventId = decoderFailureEventId;
-      // A recovery tears the old player down while resolving its replacement.
-      // Decoder failures still arriving in that window belong to the player
-      // being replaced, not the new session, and stopping for one would kill
-      // the recovery that is already under way.
-      if (_streamRecoveryInFlight) return;
-      // A redelivered typed event for a failure already handled must not stop
-      // the replacement session it triggered.
-      if (decoderFailureEventId != null &&
-          decoderFailureEventId == _handledDecoderFailureEventId) {
-        return;
-      }
       if (decoderFailureEventId != null) {
         _handledDecoderFailureEventId = decoderFailureEventId;
       }
@@ -5191,7 +5195,9 @@ class PlaybackManager implements AudioOwnable {
     final codec = resolution.mediaStreams
         .where((s) => s['Type'] == 'Video')
         .firstOrNull?['Codec'];
-    return codec is String ? codec.toLowerCase() : null;
+    if (codec is! String) return null;
+    final normalized = codec.trim().toLowerCase();
+    return normalized.isEmpty ? null : normalized;
   }
 
   static bool _reencodesVideo(String reason) {

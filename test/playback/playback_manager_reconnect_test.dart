@@ -1138,6 +1138,36 @@ void main() {
       });
     });
 
+    test('a redelivered decoder failure does not mask a later lost connection',
+        () {
+      final resolver = _ExpiringResolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        backend.errors.add({
+          'event': 'playerError',
+          'recoverable': true,
+          'kind': 'video_decoder_failure',
+          'decoderFailureEventId': 'stale-pair',
+        });
+        async.flushMicrotasks();
+        expect(backend.playStarts, hasLength(2));
+
+        // The old player repeats its failure after the replacement opened.
+        backend.errors.add({
+          'event': 'playerError',
+          'recoverable': true,
+          'kind': 'video_decoder_failure',
+          'decoderFailureEventId': 'stale-pair',
+        });
+        async.flushMicrotasks();
+        backend.errors.add({'event': 'error', 'message': 'HTTP 401'});
+        async.flushMicrotasks();
+
+        expect(manager.isReconnecting, isTrue);
+        async.elapse(const Duration(seconds: 1));
+        expect(resolver.requests.last.reason, ReplanReason.trackChange);
+      });
+    });
+
     test('still fails a stream whose credentials never expire', () {
       final resolver = _Resolver();
       _withPlayback(resolver, (async, manager, backend, service) {
