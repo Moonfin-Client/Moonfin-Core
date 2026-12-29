@@ -21377,7 +21377,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Zobrazit řádek „Zhlédnout znovu“ v sekcích domovské obrazovky",
+    "displayRewatchRowSubtitle": "Zobrazit řádek Zhlédnout znovu v sekcích domovské obrazovky.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
