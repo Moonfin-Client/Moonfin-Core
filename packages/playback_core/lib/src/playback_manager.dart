@@ -1539,11 +1539,13 @@ class PlaybackManager implements AudioOwnable {
 
   /// Empty unless the starts belong to the item playing now. This manager is
   /// one instance shared with the audio screens, which never set chapters, so
-  /// a song must not inherit a film's. An episode gets none either, so next
-  /// and previous move between episodes instead of through its chapters.
+  /// a song must not inherit a film's. An episode gets none either, nor does
+  /// a film queued with other titles, so next and previous move between them
+  /// instead of through chapters.
   List<Duration> get _currentChapterStarts =>
       identical(queueService.currentItem, _chapterStartsItem) &&
-          !_isEpisode(queueService.currentItem)
+          !_isEpisode(queueService.currentItem) &&
+          queueService.items.where((item) => !_isPreroll(item)).length < 2
       ? _chapterStarts
       : const [];
 
