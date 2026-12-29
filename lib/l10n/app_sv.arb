@@ -21563,7 +21563,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Visa raden Se igen på startsidan",
+    "displayRewatchRowSubtitle": "Visa raden Titta igen i hemsektionerna.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
