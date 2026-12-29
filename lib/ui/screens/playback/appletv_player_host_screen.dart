@@ -110,7 +110,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   MediaSegmentService? _segmentService;
   String? _segmentsLoadedForItemId;
   String? _deviceLabel;
-  final _detailsFetchedItems = Set<AggregatedItem>.identity();
+  final _chaptersFetchedItemIds = <String>{};
   StreamSubscription<Duration>? _positionSub;
   RewindSubtitles? _rewindSubtitles;
   QuickSubtitleToggle? _quickSubtitles;
@@ -1113,38 +1113,21 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     ]);
   }
 
-  /// Fills in the chapters and media sources the current item arrived without.
-  /// A row query leaves both off, so an episode the queue moves on to would
-  /// otherwise lose the chapter button, its menu and the marks, and the
-  /// subtitle button when the only choice is to download some.
-  Future<void> _ensureDetailsForCurrentItem() async {
+  /// Fills in chapters the current item arrived without. A row query leaves
+  /// Chapters off, so playing from a library grid would otherwise lose the
+  /// chapter button, its menu and the marks.
+  Future<void> _ensureChaptersForCurrentItem() async {
     final item = _manager?.queueService.currentItem;
     if (item is! AggregatedItem) return;
-    if (item.chapters.isNotEmpty && item.mediaSources.isNotEmpty) return;
+    if (item.chapters.isNotEmpty) return;
+    // A title with none would otherwise be asked for every time the queue
+    // comes back to it, so each item is tried once.
+    if (!_chaptersFetchedItemIds.add(item.id)) return;
     final client = _clientForQueueItem(item);
     if (client == null) return;
-    // A title with none would otherwise be asked for every time the queue
-    // comes back to it, so each item is asked for once unless that fails. By
-    // instance, since a playlist can hold the same title twice.
-    if (!_detailsFetchedItems.add(item)) return;
-    final Map<String, dynamic> details;
-    try {
-      details = await client.itemsApi.getItem(item.id);
-    } catch (_) {
-      _detailsFetchedItems.remove(item);
-      return;
-    }
-    if (!mounted) return;
-    var changed = false;
-    for (final key in const ['Chapters', 'MediaSources']) {
-      final current = item.rawData[key];
-      final fetched = details[key];
-      if (current is List && current.isNotEmpty) continue;
-      if (fetched is! List || fetched.isEmpty) continue;
-      item.rawData[key] = fetched;
-      changed = true;
-    }
-    if (!changed) return;
+    final fetched = await fetchChapters(client, item.id);
+    if (fetched.isEmpty) return;
+    item.rawData['Chapters'] = fetched;
     _applyChapters();
     _pushMetadata();
   }
@@ -1156,7 +1139,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     if (manager == null) return;
     final item = manager.queueService.currentItem;
     _applyChapters();
-    unawaited(_ensureDetailsForCurrentItem());
+    unawaited(_ensureChaptersForCurrentItem());
     unawaited(_loadTrickplayForCurrentItem(item, manager));
     final id = _itemIdForQueueItem(item);
     if (id == null || id.isEmpty || id == _segmentsLoadedForItemId) return;

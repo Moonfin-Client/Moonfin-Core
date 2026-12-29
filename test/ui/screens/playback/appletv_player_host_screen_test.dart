@@ -4,10 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
-import 'package:moonfin/auth/models/user.dart';
-import 'package:moonfin/auth/repositories/user_repository.dart';
-import 'package:moonfin/data/models/aggregated_item.dart';
-import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -44,36 +40,6 @@ class _SegmentClient extends Fake implements MediaServerClient {
   TrickplayApi? get trickplayApi => null;
 }
 
-class _DetailsItemsApi extends FakeItemsApi {
-  final requested = <String>[];
-  bool fails = false;
-  Completer<void>? hold;
-
-  @override
-  Future<Map<String, dynamic>> getItem(
-    String itemId, {
-    String? mediaSourceId,
-    String? fields,
-  }) async {
-    requested.add(itemId);
-    await hold?.future;
-    if (fails) throw StateError('unreachable');
-    return {
-      'Id': itemId,
-      'MediaSources': [
-        {'Id': itemId},
-      ],
-    };
-  }
-}
-
-class _DetailsClient extends _SegmentClient {
-  final details = _DetailsItemsApi();
-
-  @override
-  ItemsApi get itemsApi => details;
-}
-
 class _EmptyImageApi extends Fake implements ImageApi {}
 
 class _ArtClient extends Fake implements MediaServerClient {
@@ -99,11 +65,6 @@ class _EchoImageApi extends Fake implements ImageApi {
   @override
   String getLogoImageUrl(String itemId, {int? maxWidth, String? tag}) =>
       'Logo/$itemId/$tag';
-}
-
-class _NoServerClients extends Fake implements MediaServerClientFactory {
-  @override
-  MediaServerClient? getClientIfExists(String serverId) => null;
 }
 
 class _InParty extends SiloWatchPartyManager {
@@ -278,133 +239,6 @@ void main() {
     verify(() => manager.seekTo(const Duration(seconds: 13))).called(1);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
-  });
-
-  group('an item queued without media sources', () {
-    late _DetailsClient client;
-    late List<MethodCall> calls;
-
-    AggregatedItem episode(String id) => AggregatedItem(
-      id: id,
-      serverId: 'server',
-      rawData: {'Id': id, 'Type': 'Episode', 'RunTimeTicks': 900000000},
-    );
-
-    Future<void> openWith(
-      WidgetTester tester,
-      List<AggregatedItem> items,
-    ) async {
-      final prefs = await testPrefs();
-      GetIt.instance.registerSingleton<UserPreferences>(prefs);
-      final backend = NativeApplePlayerBackend(prefs);
-      addTearDown(backend.dispose);
-      GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
-      client = _DetailsClient();
-      GetIt.instance.registerSingleton<MediaServerClient>(client);
-      GetIt.instance.registerSingleton<MediaServerClientFactory>(
-        _NoServerClients(),
-      );
-      final users = UserRepository()
-        ..setCurrentUser(
-          PrivateUser(
-            id: 'user',
-            name: 'user',
-            serverId: 'server',
-            accessToken: 'token',
-            lastUsed: DateTime(2026),
-            canManageSubtitles: true,
-          ),
-        );
-      addTearDown(users.dispose);
-      GetIt.instance.registerSingleton<UserRepository>(users);
-      when(() => manager.isOfflinePlayback).thenReturn(false);
-      when(() => manager.isTranscodeForced).thenReturn(false);
-
-      calls = [];
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(_control, (call) async {
-        calls.add(call);
-        return null;
-      });
-      messenger.setMockMethodCallHandler(_events, (_) async => null);
-      addTearDown(() {
-        messenger.setMockMethodCallHandler(_control, null);
-        messenger.setMockMethodCallHandler(_events, null);
-      });
-      queue.setQueue(items);
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: const [Locale('en')],
-          home: const AppleTvPlayerHostScreen(),
-        ),
-      );
-      await tester.pump();
-    }
-
-    Future<void> close(WidgetTester tester) async {
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpWidget(const SizedBox());
-    }
-
-    Object? offersDownload() =>
-        (calls.lastWhere((c) => c.method == 'setUiMetadata').arguments
-            as Map)['canDownloadSubtitles'];
-
-    testWidgets('offers subtitle downloads once the queue reaches it', (
-      tester,
-    ) async {
-      await openWith(tester, [episode('first'), episode('second')]);
-      queue.next();
-      await tester.pump();
-      await tester.pump();
-
-      expect(offersDownload(), isTrue);
-      expect(client.details.requested, ['first', 'second']);
-      await close(tester);
-    });
-
-    testWidgets('offers them on a title the queue holds twice', (tester) async {
-      await openWith(tester, [episode('same'), episode('same')]);
-      queue.next();
-      await tester.pump();
-      await tester.pump();
-
-      expect(offersDownload(), isTrue);
-      await close(tester);
-    });
-
-    testWidgets('asks again after a failed request', (tester) async {
-      await openWith(tester, [episode('first'), episode('second')]);
-      client.details.fails = true;
-      queue.next();
-      await tester.pump();
-      await tester.pump();
-      expect(offersDownload(), isFalse);
-
-      client.details.fails = false;
-      queue.previous();
-      await tester.pump();
-      queue.next();
-      await tester.pump();
-      await tester.pump();
-      expect(offersDownload(), isTrue);
-      await close(tester);
-    });
-
-    testWidgets('ignores an answer after the player closed', (tester) async {
-      await openWith(tester, [episode('first'), episode('second')]);
-      final answer = client.details.hold = Completer<void>();
-      queue.next();
-      await tester.pump();
-      await close(tester);
-
-      calls.clear();
-      answer.complete();
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expect(calls.where((c) => c.method == 'setUiMetadata'), isEmpty);
-    });
   });
 
   testWidgets('keeps the audio button in a Watch Party', (tester) async {
