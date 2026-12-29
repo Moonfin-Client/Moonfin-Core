@@ -43,11 +43,9 @@ post_install do |installer|
     flutter_additional_macos_build_settings(target)
   end
 
-  # CocoaPods links every vendored framework, which makes the app load all the
-  # emulator cores at launch by install name. The cores keep the names they were
-  # built with, which don't match their place in the bundle, so a linked one
-  # stops the app from opening. The game host opens cores by path when a game
-  # starts, so they only need embedding.
+  # The game host opens the emulator cores by path, so they only need embedding.
+  # A linked core stops the app from opening, since its install name doesn't
+  # match its place in the bundle.
   installer.sandbox.target_support_files_root.glob('**/*.xcconfig').each do |path|
     settings = path.read
     unlinked = settings.gsub(/ -framework "\w+_libretro"/, '')

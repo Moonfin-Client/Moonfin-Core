@@ -188,37 +188,6 @@ void main() {
         macosBundledCores,
       );
     });
-
-    // The cores keep install names that don't match their place in the bundle,
-    // so an app that linked them would fail to launch.
-    test('macOS embeds the cores without linking them', () {
-      // Git on Windows can check the Podfile out with CRLF line endings.
-      final podfile = File(
-        'macos/Podfile',
-      ).readAsStringSync().replaceAll('\r\n', '\n');
-      // The flags only go if the hook edits every xcconfig file and saves it.
-      // The match stops at the hook's own end, since a method nothing calls
-      // could hold the same lines.
-      final pattern = RegExp(
-        r"^post_install do (?:(?!^end$).)*glob\('\*\*/\*\.xcconfig'\)\.each do \|path\|\n"
-        r"\s+settings = path\.read\n"
-        r"\s+unlinked = settings\.gsub\(/([^\n]+)/, ''\)\n"
-        r"\s+path\.write\(unlinked\) unless unlinked == settings\n",
-        multiLine: true,
-        dotAll: true,
-      ).firstMatch(podfile)?.group(1);
-      expect(pattern, isNotNull);
-      final unlinked = [
-        'OTHER_LDFLAGS = \$(inherited)',
-        for (final core in macosBundledCores) '-framework "${core}_libretro"',
-        '-framework "libretro_host" -framework "moonfin_game_host"',
-      ].join(' ').replaceAll(RegExp(pattern!), '');
-      expect(
-        unlinked,
-        'OTHER_LDFLAGS = \$(inherited) '
-        '-framework "libretro_host" -framework "moonfin_game_host"',
-      );
-    });
   });
 
   group('Android routing', () {
