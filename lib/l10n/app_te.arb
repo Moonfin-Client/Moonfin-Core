@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "హోమ్ విభాగాలలో 'మళ్లీ చూడండి' వరుసను చూపించండి",
+    "displayRewatchRowSubtitle": "హోమ్ విభాగాలలో మళ్లీ చూసే వరుసను చూపించండి.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
