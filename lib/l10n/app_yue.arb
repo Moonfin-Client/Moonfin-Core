@@ -624,7 +624,7 @@
     "@unreadBooksReady": {
         "description": "Subtitle for unread discoveries rail"
     },
-    "quickAccessFavorites": "快速存取您經​​常閱讀的書籍。",
+    "quickAccessFavorites": "快速存取您經常閱讀的書籍。",
     "@quickAccessFavorites": {
         "description": "Subtitle for favorites book rail"
     },
@@ -986,7 +986,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "沒有找到該作者的書籍",
+    "noBooksFound": "搵唔到書籍",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
