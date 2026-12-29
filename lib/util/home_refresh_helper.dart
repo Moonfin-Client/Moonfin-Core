@@ -19,7 +19,11 @@ void refreshHomeRows({bool followUp = false}) {
   // The server keeps downloading remote artwork after it answers, so the first
   // rows can still carry the old tag. A second pass picks up the new one.
   _followUpTimer?.cancel();
-  _followUpTimer = Timer(const Duration(milliseconds: 2500), _reload);
+  _followUpTimer = Timer(const Duration(milliseconds: 2500), () {
+    // A copy fetched since the first pass can still carry the old tag.
+    itemHandoff.clear();
+    _reload();
+  });
 }
 
 void _reload() {

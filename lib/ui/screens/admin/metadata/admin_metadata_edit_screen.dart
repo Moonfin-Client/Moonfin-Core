@@ -119,6 +119,9 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
     for (final node in _tabFocusNodes.values) {
       node.dispose();
     }
+    // Image changes, content types and refreshes reach the server without a
+    // save, so Home may hold this item as it was before any of them.
+    itemHandoff.clear();
     super.dispose();
   }
 

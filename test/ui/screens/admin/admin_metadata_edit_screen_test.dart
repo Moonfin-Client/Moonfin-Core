@@ -245,6 +245,26 @@ void main() {
     );
   });
 
+  // Image changes, content types and refreshes reach the server without a
+  // save, and the item page opens only once the editor is gone.
+  testWidgets('leaving the editor drops the copy Home holds of the item', (
+    tester,
+  ) async {
+    addTearDown(itemHandoff.clear);
+    await pump(tester);
+    final client = GetIt.instance<MediaServerClient>();
+    await tester.runAsync(
+      () => itemHandoff.fetch(client, serverId: 'server-1', itemId: 'm1'),
+    );
+
+    await tester.pumpWidget(const SizedBox());
+
+    expect(
+      itemHandoff.take(client.itemsApi, serverId: 'server-1', itemId: 'm1'),
+      isNull,
+    );
+  });
+
   testWidgets('the sort title field edits the forced sort name only', (
     tester,
   ) async {

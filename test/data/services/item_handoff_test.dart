@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/item_handoff.dart';
@@ -174,5 +175,23 @@ void main() {
       itemHandoff.take(itemsApi, serverId: 'server-1', itemId: 'a1b2c3'),
       isNull,
     );
+  });
+
+  test('a copy fetched before the second pass of a refresh is dropped', () {
+    fakeAsync((async) {
+      addTearDown(itemHandoff.clear);
+      // Called after identify or a metadata refresh, while the server is
+      // still downloading the new artwork.
+      refreshHomeRows(followUp: true);
+      itemHandoff.fetch(client, serverId: 'server-1', itemId: 'a1b2c3');
+      async.flushMicrotasks();
+
+      async.elapse(const Duration(milliseconds: 2500));
+
+      expect(
+        itemHandoff.take(itemsApi, serverId: 'server-1', itemId: 'a1b2c3'),
+        isNull,
+      );
+    });
   });
 }
