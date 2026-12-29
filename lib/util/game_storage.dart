@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -20,85 +19,28 @@ class GameStorage {
   /// without asking the server, which matters when the TV is offline.
   static const _metaFile = '.game';
 
-  /// Partial downloads this run of the app is still writing.
-  static final _activeDownloads = <String>{};
+  static final _downloads = <String, Future<void>>{};
 
-  static final _random = Random.secure();
-
-  /// Downloads [target] into a partial file of its own and moves it into
-  /// place only once [download] completes. A download that is cut short, by
-  /// a dropped connection or the app being closed, leaves [target] missing,
-  /// so the next start fetches it again instead of loading part of a game.
-  /// Because every call writes its own file, a second start while an earlier
-  /// download is still running can never move the other's unfinished bytes
-  /// into place.
-  ///
-  /// Partial files live in `games/partial`, beside the app's own `cache`,
-  /// `system` and `saves` folders and on the same filesystem as [target], so
-  /// they never share a folder with files the server names and the final
-  /// rename stays atomic. Their names are short and fixed-length.
-  static Future<void> downloadInto(
+  /// Downloads [target] with [fetch] unless it's already here. A second call
+  /// for the same file waits for the first, since leaving the player doesn't
+  /// stop its download.
+  static Future<void> download(
     File target,
-    Future<void> Function(String path) download,
+    Future<void> Function(String path) fetch,
+  ) => _downloads[target.path] ??= _download(target, fetch).whenComplete(() {
+    _downloads.remove(target.path);
+  });
+
+  static Future<void> _download(
+    File target,
+    Future<void> Function(String path) fetch,
   ) async {
-    final staging = await _partialDirFor(target);
-    await _clearLeftoverDownloads(staging);
-    final partial = File(p.join(staging.path, _randomToken()));
-    _activeDownloads.add(partial.path);
-    try {
-      await download(partial.path);
-      await partial.rename(target.path);
-    } finally {
-      _activeDownloads.remove(partial.path);
-      try {
-        if (await partial.exists()) await partial.delete();
-      } on FileSystemException {
-        // The next download clears it.
-      }
-    }
-  }
-
-  /// `games/partial` under the same root as [target]: the cache root for
-  /// ROMs, durable storage for BIOS files.
-  static Future<Directory> _partialDirFor(File target) async {
-    final cacheGames = (await romsRoot()).parent;
-    if (p.isWithin(cacheGames.path, target.path)) {
-      return _dir(cacheGames, 'partial');
-    }
-    return _dir(await _durableRoot(), 'games/partial');
-  }
-
-  static String _randomToken() => List.generate(
-    8,
-    (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ).join();
-
-  /// Deletes partial downloads no running download owns, left behind when an
-  /// earlier run of the app was closed mid-download.
-  static Future<void> _clearLeftoverDownloads(Directory staging) async {
-    try {
-      await for (final entry in staging.list(followLinks: false)) {
-        if (entry is! File || _activeDownloads.contains(entry.path)) continue;
-        try {
-          await entry.delete();
-        } on FileSystemException {
-          // Tried again on the next download.
-        }
-      }
-    } on FileSystemException {
-      // Leftovers only cost space; never block a download over them.
-    }
-  }
-
-  /// Clears ROM partial downloads no running download owns, so Downloaded
-  /// Games and its Remove actions give back the space an interrupted download
-  /// left behind. Partial files hold no game of their own, so any that no
-  /// download is writing are leftovers.
-  static Future<void> _clearLeftoverRomDownloads() async {
-    final staging = Directory(
-      p.join((await romsRoot()).parent.path, 'partial'),
-    );
-    if (await staging.exists()) await _clearLeftoverDownloads(staging);
+    if (await target.exists()) return;
+    // A temporary name keeps a download that was cut short from passing as a
+    // finished file on the next start.
+    final partial = File('${target.path}.part');
+    await fetch(partial.path);
+    await partial.rename(target.path);
   }
 
   static Future<Directory> _dir(Directory parent, String name) async {
@@ -168,7 +110,6 @@ class GameStorage {
 
   /// Every cached game, largest first.
   static Future<List<CachedGame>> list() async {
-    await _clearLeftoverRomDownloads();
     final root = await romsRoot();
     final games = <CachedGame>[];
     await for (final library in root.list()) {
@@ -193,13 +134,11 @@ class GameStorage {
     if (await game.directory.exists()) {
       await game.directory.delete(recursive: true);
     }
-    await _clearLeftoverRomDownloads();
   }
 
   static Future<void> deleteAll() async {
     final root = await romsRoot();
     if (await root.exists()) await root.delete(recursive: true);
-    await _clearLeftoverRomDownloads();
   }
 
   static Future<({String? title, String? system})?> _readMeta(

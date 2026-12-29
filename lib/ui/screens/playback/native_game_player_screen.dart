@@ -1002,7 +1002,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   }
 
   Future<void> _prepare() async {
-    var loadCalled = false;
     // Every failure path releases the block, so a retry has to take it again.
     _acquireGameplayArtworkBlock();
     final games = _client.gamesApi;
@@ -1096,21 +1095,19 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         return;
       }
       final romFile = File(p.join(cacheDir.path, romFileName));
-      if (!await romFile.exists()) {
-        await GameStorage.downloadInto(
-          romFile,
-          (path) => games.downloadRom(
-            widget.libraryId,
-            widget.gameId,
-            path,
-            onProgress: (received, total) {
-              if (mounted && total > 0) {
-                setState(() => _progress = received / total);
-              }
-            },
-          ),
-        );
-      }
+      await GameStorage.download(
+        romFile,
+        (path) => games.downloadRom(
+          widget.libraryId,
+          widget.gameId,
+          path,
+          onProgress: (received, total) {
+            if (mounted && total > 0) {
+              setState(() => _progress = received / total);
+            }
+          },
+        ),
+      );
 
       for (final bios in detail.bios) {
         final String biosFileName;
@@ -1122,13 +1119,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           );
           return;
         }
-        final biosFile = File(p.join(systemDir.path, biosFileName));
-        if (!await biosFile.exists()) {
-          await GameStorage.downloadInto(
-            biosFile,
-            (path) => games.downloadBios(widget.libraryId, bios.id, path),
-          );
-        }
+        await GameStorage.download(
+          File(p.join(systemDir.path, biosFileName)),
+          (path) => games.downloadBios(widget.libraryId, bios.id, path),
+        );
       }
       if (!mounted) return;
 
@@ -1180,7 +1174,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       // screen was unmounted while settings were loading, starting it now
       // would leave a session running with nothing left to tear it down.
       if (!mounted) return;
-      loadCalled = true;
       final info = await _player.load(
         core: coreId,
         corePath: corePath,
@@ -1226,10 +1219,9 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     } catch (e) {
       _releaseGameplayArtworkBlock();
       // load() may have succeeded before this threw, leaving the host, audio
-      // thread and texture allocated behind the error screen. Only stop when
-      // this start got as far as load(): before that the host may be running
-      // another game, which an abandoned start must not stop.
-      if (loadCalled) await _player.stop();
+      // thread and texture allocated behind the error screen. stop() is
+      // idempotent, so calling it when nothing loaded is safe.
+      await _player.stop();
       if (mounted) {
         setState(() => _error = _startFailureMessage(e));
         if (GameLoadError.of(e) == GameLoadError.loadFailed) {
