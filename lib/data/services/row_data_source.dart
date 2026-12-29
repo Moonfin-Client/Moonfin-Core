@@ -1858,23 +1858,33 @@ class RowDataSource {
           final totalCount =
               enrichedResponse['TotalRecordCount'] as int? ??
               (row.items.length + newItems.length);
-          return ([...row.items, ...newItems], totalCount);
+          return (_withPage(row, newItems), totalCount);
         } else {
           final genreId =
               (parsed != null &&
                   parsed.source == HomeSectionPluginSource.genres)
               ? parsed.additionalData
               : row.id;
+          // Paging a list the server shuffles again each time misses titles,
+          // so a shuffled row gets the rest of them in one request.
+          final shuffled = sortBy == LibrarySortBy.random.apiValue;
           response = await _getItemsWithFallback(
             genreIds: [genreId],
             sortBy: sortBy,
             sortOrder: genresSortOrder,
             recursive: true,
-            startIndex: currentOffset,
-            limit: _defaultLimit,
+            startIndex: shuffled ? 0 : currentOffset,
+            limit: shuffled ? _maxItems : _defaultLimit,
             includeItemTypes: includeItemTypes,
             excludeItemTypes: const ['Episode'],
           );
+          if (shuffled) {
+            final items = _withPage(
+              row,
+              _parseItems(response, serverId),
+            ).take(_maxItems).toList();
+            return (items, items.length);
+          }
         }
       case HomeRowType.studios:
         // The row holds exactly the studios the viewer picked, so it arrives
@@ -2087,10 +2097,29 @@ class RowDataSource {
                 : null,
           )
         : _parseItems(response, serverId);
-    final totalCount =
-        response['TotalRecordCount'] as int? ??
-        (row.items.length + newItems.length);
-    return ([...row.items, ...newItems], totalCount);
+    final items = _withPage(row, newItems);
+    return (items, _totalAfter(response, currentOffset + _defaultLimit, items));
+  }
+
+  /// [row]'s items with the new ones of [page] added. The server shuffles a
+  /// Random sort again for every page, so a page can repeat earlier items.
+  static List<AggregatedItem> _withPage(
+    HomeRow row,
+    List<AggregatedItem> page,
+  ) {
+    final seen = {for (final item in row.items) item.id};
+    return [...row.items, ...page.where((item) => seen.add(item.id))];
+  }
+
+  /// The server's count while it lists more past [end], then what the row
+  /// holds, since [items] can leave out some of what the server counts.
+  static int _totalAfter(
+    Map<String, dynamic> response,
+    int end,
+    List<AggregatedItem> items,
+  ) {
+    final total = response['TotalRecordCount'] as int? ?? 0;
+    return total > end ? total : items.length;
   }
 
   /// The collection type of library [libraryId] from the libraries list,
