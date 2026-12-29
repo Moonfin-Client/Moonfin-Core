@@ -512,6 +512,104 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('the navbar stays up while a title loads, except over an '
+      "album's hero on TV", (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1920, 1080);
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    bool chrome() => tester
+        .widget<NavigationLayout>(find.byType(NavigationLayout).first)
+        .showNavigationChrome;
+
+    // No card to start from, so nothing is known until the item comes.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ItemDetailScreen(itemId: 'item-1'),
+      ),
+    );
+    await tester.pump();
+    expect(chrome(), isTrue, reason: 'hidden while the title loads');
+    itemsApi.pending['item-1']!.complete(_movieCard.rawData);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(chrome(), isTrue);
+    await unmount(tester);
+
+    await pumpScreen(
+      tester,
+      const AggregatedItem(
+        id: 'album-1',
+        serverId: 'srv1',
+        rawData: {'Id': 'album-1', 'Name': 'An album', 'Type': 'MusicAlbum'},
+      ),
+    );
+    await tester.pump();
+    expect(chrome(), isFalse, reason: "shown over the album's hero");
+    await unmount(tester);
+
+    // Without a card nothing says it's an album until it loads, so the navbar
+    // goes once it does.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ItemDetailScreen(itemId: 'album-2'),
+      ),
+    );
+    await tester.pump();
+    expect(chrome(), isTrue);
+    itemsApi.pending['album-2']!.complete({
+      'Id': 'album-2',
+      'Name': 'Another album',
+      'Type': 'MusicAlbum',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(chrome(), isFalse);
+    await unmount(tester);
+  });
+
+  for (final type in ['MusicAlbum', 'Playlist']) {
+    testWidgets('a $type card the page has to wait on keeps the navbar away '
+        'while it loads on TV', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1920, 1080);
+      addTearDown(tester.view.reset);
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      // An unrated card waits for the full item while a rating is blocked.
+      await prefs.set(UserPreferences.blockedParentalRatings, 'TV-MA');
+      bool chrome() => tester
+          .widget<NavigationLayout>(find.byType(NavigationLayout).first)
+          .showNavigationChrome;
+
+      await pumpScreen(
+        tester,
+        AggregatedItem(
+          id: 'list-1',
+          serverId: 'srv1',
+          rawData: {'Id': 'list-1', 'Name': 'A list', 'Type': type},
+        ),
+      );
+      await tester.pump();
+      expect(find.text('A list'), findsNothing, reason: 'card copy drawn');
+      expect(chrome(), isFalse, reason: 'shown while it loads');
+      itemsApi.pending['list-1']!.complete({
+        'Id': 'list-1',
+        'Name': 'A list',
+        'Type': type,
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(chrome(), isFalse);
+      await unmount(tester);
+    });
+  }
+
   bool navbarShown(WidgetTester tester) => tester
       .widget<NavigationLayout>(find.byType(NavigationLayout))
       .showNavigationChrome;

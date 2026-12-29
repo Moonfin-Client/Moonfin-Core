@@ -31,14 +31,14 @@ Future<void> showBottomNavLibrariesSheet({
       onOpen: (lib) {
         Navigator.of(sheetContext).pop();
         if (!context.mounted) return;
-        context.navigateTopLevel(
-          libraryRoute(
-            lib.id,
-            lib.collectionType,
-            lib.name,
-            serverId: lib.serverId,
-          ),
+        final route = libraryRoute(
+          lib.id,
+          lib.collectionType,
+          lib.name,
+          serverId: lib.serverId,
         );
+        if (context.reopensKeptPage(route)) return;
+        context.navigateTopLevel(route);
       },
     ),
   );

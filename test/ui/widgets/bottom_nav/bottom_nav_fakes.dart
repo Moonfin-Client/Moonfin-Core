@@ -37,6 +37,9 @@ class _FakeUserViewsRepository extends ChangeNotifier
   Future<List<AggregatedLibrary>> getUserViews() async => [];
 
   @override
+  List<String>? get cachedMyMediaExcludes => const [];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

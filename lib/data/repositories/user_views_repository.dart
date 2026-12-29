@@ -149,6 +149,9 @@ class UserViewsRepository extends ChangeNotifier {
   Future<Set<String>> getMyMediaExcludes() async =>
       await _excludesFrom(cachedUserConfiguration()) ?? const {};
 
+  /// What the user hid from My Media as last read, or null before then.
+  List<String>? get cachedMyMediaExcludes => _cachedConfig?.myMediaExcludes;
+
   Future<UserConfiguration> getUserConfiguration() {
     final initiatingProfileScope =
         GetIt.instance.isRegistered<UserPreferences>()

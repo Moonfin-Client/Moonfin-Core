@@ -11,6 +11,8 @@ import 'package:moonfin/data/services/achievements_service.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/saved_media_presence.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/preference_constants.dart'
+    show NavbarPosition;
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/syncplay/syncplay_manager.dart';
@@ -179,6 +181,36 @@ void main() {
     GetIt.instance.registerSingleton<SavedMediaPresence>(saved);
     await pump(tester);
     expect(find.text(l10n.showDownloadsButton), findsOneWidget);
+  });
+
+  testWidgets('Keep Navigation Bar in Libraries is offered for every navbar '
+      'position and saves the choice', (tester) async {
+    signIn(canDownload: true);
+    // The bottom navbar's tab summary asks this on a phone.
+    when(
+      () => GetIt.instance<PluginSyncService>().seerrEntryAvailable,
+    ).thenReturn(false);
+    expect(prefs.get(UserPreferences.keepNavbarInLibraries), isFalse);
+    for (final (layout, position) in [
+      (InterfaceLayout.desktop, NavbarPosition.top),
+      (InterfaceLayout.desktop, NavbarPosition.left),
+      (InterfaceLayout.phone, NavbarPosition.bottom),
+    ]) {
+      PlatformDetection.setInterfaceLayout(layout);
+      await prefs.set(UserPreferences.navbarPosition, position);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester);
+      expect(
+        find.text(l10n.keepNavbarInLibraries),
+        findsOneWidget,
+        reason: '$position',
+      );
+      expect(find.text(l10n.keepNavbarInLibrariesSubtitle), findsOneWidget);
+    }
+
+    await tester.tap(find.text(l10n.keepNavbarInLibraries));
+    await tester.pumpAndSettle();
+    expect(prefs.get(UserPreferences.keepNavbarInLibraries), isTrue);
   });
 
   testWidgets('a TV offers Downloads once offline downloads are on', (

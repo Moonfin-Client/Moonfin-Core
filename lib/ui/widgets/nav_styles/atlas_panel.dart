@@ -110,7 +110,10 @@ List<AtlasLink> atlasLibraryLinks(
     case 'movies':
     case 'tvshows':
       links.addAll([
-        AtlasLink(l10n.genres, Destinations.libraryGenresOf(lib.id)),
+        AtlasLink(
+          l10n.genres,
+          Destinations.libraryGenresOf(lib.id, serverId: lib.serverId),
+        ),
         AtlasLink(
           l10n.favorites,
           Destinations.library(lib.id, favorites: true, serverId: lib.serverId),

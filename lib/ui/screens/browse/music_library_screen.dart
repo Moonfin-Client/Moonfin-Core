@@ -21,7 +21,12 @@ class MusicLibraryScreen extends StatelessWidget {
       listenable: prefs,
       builder: (context, _) =>
           switch (prefs.get(UserPreferences.musicLibraryStyle)) {
-            MusicLibraryStyle.classic => MusicBrowseScreen(libraryId: libraryId),
+            // Keyed, as the web goes from one library to the next on this
+            // same page.
+            MusicLibraryStyle.classic => MusicBrowseScreen(
+              key: ValueKey(libraryId),
+              libraryId: libraryId,
+            ),
             MusicLibraryStyle.quickAccess => QuickAccessMusicScreen(
               libraryId: libraryId,
             ),

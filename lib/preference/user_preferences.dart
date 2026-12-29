@@ -866,6 +866,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_show_libraries_in_toolbar',
     'pref_show_libraries_individually',
     'pref_navbar_always_expanded',
+    'pref_keep_navbar_in_libraries',
     'pref_shuffle_content_type',
     'pref_merge_continue_watching_next_up',
     'pref_next_up_max_days',
@@ -2626,6 +2627,11 @@ class UserPreferences extends ChangeNotifier {
 
   static final navbarAlwaysExpanded = Preference(
     key: 'pref_navbar_always_expanded',
+    defaultValue: false,
+  );
+
+  static final keepNavbarInLibraries = Preference(
+    key: 'pref_keep_navbar_in_libraries',
     defaultValue: false,
   );
 

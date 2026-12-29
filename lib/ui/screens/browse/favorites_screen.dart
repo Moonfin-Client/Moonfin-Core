@@ -20,6 +20,7 @@ import '../../navigation/destinations.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -30,6 +31,7 @@ import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../detail/playlist_sort_filter_bar.dart';
 import 'browse_backdrop.dart';
+import 'library_page_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 
@@ -56,7 +58,10 @@ class FavoritesScreen extends StatefulWidget {
 }
 
 class _FavoritesScreenState extends State<FavoritesScreen>
-    with GridFocusNodeMixin<FavoritesScreen>, WidgetsBindingObserver {
+    with
+        GridFocusNodeMixin<FavoritesScreen>,
+        WidgetsBindingObserver,
+        KeptNavbarFocus<FavoritesScreen> {
   late final FavoritesViewModel _vm;
   final _scrollController = ScrollController();
   final _prefs = GetIt.instance<UserPreferences>();
@@ -152,6 +157,13 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   void _onChanged() {
     if (mounted) setState(() {});
     _maybeBumpGridVersion();
+    if (_vm.state != FavoritesState.loading) {
+      landOnContent(
+        () => _vm.viewStyle == FavoritesViewStyle.home
+            ? _tabsFocusNode
+            : gridItemFocusNodes[0],
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _onScroll();
     });
@@ -401,22 +413,42 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
   @override
   Widget build(BuildContext context) => RequestInitialFocus(
-    targetNode:
-        _vm.viewStyle == FavoritesViewStyle.home ? _tabsFocusNode : null,
-    child: QuickReturnWrapper(
-      scrollController: _scrollController,
-      // cleanupGridFocusNodes disposes node 0 once the list empties, and the
-      // wrapper would keep holding it, so pass nothing instead.
-      topFocusNode: _focusTrackedItems.isNotEmpty
-          ? getGridItemFocusNode(0)
-          : null,
-      child: _buildContent(context),
-    ),
+    targetNode: _vm.viewStyle == FavoritesViewStyle.home
+        ? _tabsFocusNode
+        : landsFocusOnContent
+        ? initialContentNode
+        : null,
+    // Beside the navbar the wrapper goes in with the page, under the bottom
+    // navbar's room.
+    child: keepsNavbarInLibraries(context)
+        ? _buildContent(context)
+        : _withQuickReturn(_buildContent(context)),
   );
+
+  Widget _withQuickReturn(Widget page) => QuickReturnWrapper(
+    scrollController: _scrollController,
+    // cleanupGridFocusNodes disposes node 0 once the list empties, and the
+    // wrapper would keep holding it, so pass nothing instead.
+    topFocusNode: _focusTrackedItems.isNotEmpty
+        ? getGridItemFocusNode(0)
+        : null,
+    child: page,
+  );
+
+  /// [page] beside the app's navbar when the library pages keep it.
+  Widget _besideNavbar(BuildContext context, Widget page) =>
+      keepsNavbarInLibraries(context)
+      ? keptNavbarLayer(
+          context,
+          activeRoute: Destinations.allFavorites,
+          builder: (_) => _withQuickReturn(page),
+        )
+      : page;
 
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
+    final keepsNavbar = keepsNavbarInLibraries(context);
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
@@ -427,7 +459,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
               enabled: !isMobile && !hideBackdrops,
             ),
           ),
-          Column(
+          _besideNavbar(context, Column(
             children: [
               _FavoritesHeader(
                 totalCount: _vm.totalCount,
@@ -444,13 +476,20 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                     showBadges: _prefs.get(UserPreferences.showRatingBadges),
                   ),
                 ),
-                onHome: () => context.go(Destinations.home),
+                // Beside the navbar the header goes back instead, and leaves
+                // that to the top bar, or on TV to the remote and Home to
+                // the bar.
+                onHome: keepsNavbar
+                    ? context.popOrHome
+                    : () => context.go(Destinations.home),
+                homeIcon: keepsNavbar ? Icons.arrow_back : Icons.home,
+                showHome: headerShowsHome(context),
                 onSort: () => _showSortDialog(context),
                 onSettings: () => _showSettingsDialog(context),
               ),
               Expanded(child: _buildBody()),
             ],
-          ),
+          )),
         ],
       ),
     );
@@ -461,6 +500,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       FavoritesState.loading => SkeletonLibraryGrid(
         cardWidth: _cardWidth(),
         aspectRatio: _gridBaseAspectRatio(),
+        clearsSidebar:
+            !keepsNavbarInLibraries(context) || PlatformDetection.useMobileUi,
       ),
       FavoritesState.error => Center(
         child: Column(
@@ -593,7 +634,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
         return GridView.builder(
           controller: _scrollController,
-          padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 32),
+          padding: EdgeInsets.fromLTRB(
+            sides.left,
+            topPadding,
+            sides.right,
+            bottomNavContentPadding(context, 32),
+          ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             mainAxisSpacing: rowSpacing,
@@ -756,7 +802,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
           controller: _scrollController,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
+              padding: EdgeInsets.fromLTRB(
+                sides.left,
+                topPadding,
+                sides.right,
+                bottomNavContentPadding(context, 16),
+              ),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
@@ -903,6 +954,8 @@ class _FavoritesHeader extends StatelessWidget {
   final int totalCount;
   final Widget hud;
   final VoidCallback onHome;
+  final IconData homeIcon;
+  final bool showHome;
   final VoidCallback onSort;
   final VoidCallback onSettings;
 
@@ -910,6 +963,8 @@ class _FavoritesHeader extends StatelessWidget {
     required this.totalCount,
     required this.hud,
     required this.onHome,
+    this.homeIcon = Icons.home,
+    this.showHome = true,
     required this.onSort,
     required this.onSettings,
   });
@@ -959,14 +1014,15 @@ class _FavoritesHeader extends StatelessWidget {
                 ? MainAxisAlignment.center
                 : MainAxisAlignment.start,
             children: [
-              FocusableToolbarButton(
-                icon: Icons.home,
-                size: 34,
-                iconSize: 22,
-                unfocusedIconAlpha: 128,
-                onTap: onHome,
-              ),
-              const SizedBox(width: 4),
+              if (showHome)
+                FocusableToolbarButton(
+                  icon: homeIcon,
+                  size: 34,
+                  iconSize: 22,
+                  unfocusedIconAlpha: 128,
+                  onTap: onHome,
+                ),
+              if (showHome) const SizedBox(width: 4),
               FocusableToolbarButton(
                 icon: Icons.sort,
                 size: 34,

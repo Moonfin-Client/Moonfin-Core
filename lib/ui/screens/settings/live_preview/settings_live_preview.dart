@@ -41,6 +41,7 @@ import '../../../theme/oled_mode_tuning.dart';
 import '../../../theme/vibrance.dart';
 import '../../../widgets/adaptive/sf_symbol.dart';
 import '../../../widgets/book/book_navigation.dart' show BookCategoryKind;
+import '../../../widgets/bottom_nav/bottom_navbar.dart' show BottomNavInsetScope;
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/image_source.dart';
 import '../../../widgets/playback/chapter_marker_track.dart';
@@ -61,6 +62,7 @@ import '../../browse/book_category_screen.dart';
 import '../../browse/classic_book_browse_screen.dart';
 import '../../browse/immersive_music_screen.dart';
 import '../../browse/library_browse_screen.dart';
+import '../../browse/library_page_state.dart';
 import '../../browse/music_browse_screen.dart';
 import '../../browse/quick_access_music_screen.dart';
 import '../../browse/reading_room_book_screen.dart';
@@ -164,6 +166,7 @@ Widget _libraryScene(String? focusedKey) => Builder(
     final video = _videoLibrary;
     final music = _musicLibrary;
     final books = _bookLibrary;
+    final keepsNavbar = keepsNavbarInLibraries(context);
     if (books != null &&
         (focusedKey == UserPreferences.bookLibraryStyle.key ||
             focusedKey == UserPreferences.showBookDiscoverTab.key ||
@@ -189,6 +192,8 @@ Widget _libraryScene(String? focusedKey) => Builder(
             ),
           },
         ),
+        // Library pages in the app's navbar have Back in its top bar.
+        backArrow: true,
       );
     }
     if (music != null &&
@@ -203,26 +208,38 @@ Widget _libraryScene(String? focusedKey) => Builder(
           libraryId: music.id,
         ),
       });
-      // Classic has no navbar of its own, the others sit in the app's.
-      return style == MusicLibraryStyle.classic
+      // Classic has no navbar of its own unless the library pages keep it,
+      // the others sit in the app's.
+      return style == MusicLibraryStyle.classic && !keepsNavbar
           ? _designCanvas(setupPreviewSize(), screen)
-          : settingsNavbarPreviewOver(screen);
+          : settingsNavbarPreviewOver(screen, backArrow: true);
     }
     if (video == null) return const SizedBox.shrink();
-    return _designCanvas(
-      setupPreviewSize(),
-      _onCanvas(
-        context,
-        LibraryBrowseScreen(
-          key: ValueKey(video.id),
-          libraryId: video.id,
-          serverId: video.serverId,
-          previewStyle: previewValue(context, UserPreferences.libraryStyle),
-          previewOriginalTitle: _triedOriginalTitle(context, focusedKey),
-          previewUnwatchedCount:
-              focusedKey == UserPreferences.hideLibraryUnwatchedCount.key,
-        ),
+    final library = _onCanvas(
+      context,
+      LibraryBrowseScreen(
+        key: ValueKey(video.id),
+        libraryId: video.id,
+        serverId: video.serverId,
+        previewStyle: previewValue(context, UserPreferences.libraryStyle),
+        previewOriginalTitle: _triedOriginalTitle(context, focusedKey),
+        previewUnwatchedCount:
+            focusedKey == UserPreferences.hideLibraryUnwatchedCount.key,
       ),
+    );
+    if (!keepsNavbar) return _designCanvas(setupPreviewSize(), library);
+    // Told what the bottom navbar covers, as the real one tells the page.
+    final bottom =
+        previewValue(context, UserPreferences.navbarPosition) ==
+        NavbarPosition.bottom;
+    return settingsNavbarPreviewOver(
+      bottom
+          ? BottomNavInsetScope(
+              height: settingsBottomNavbarPreviewHeight(context),
+              child: library,
+            )
+          : library,
+      backArrow: true,
     );
   },
 );

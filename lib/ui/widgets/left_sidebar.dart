@@ -45,6 +45,7 @@ import 'seerr_icons.dart';
 import 'server_messages_dialog.dart';
 import 'server_messages_nav_slot.dart';
 import 'unread_badge.dart';
+import 'focus/can_claim_initial_focus.dart';
 import 'shuffle_overlay.dart';
 import 'user_menu_dialog.dart';
 
@@ -100,6 +101,81 @@ class LeftSidebar extends StatefulWidget {
 }
 
 class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
+  // How the desktop rail stood on the page in front, so the rail of the page
+  // opening or coming back stands the same.
+  static ({bool expanded, bool labels, bool libraries, State owner})?
+  _sharedRail;
+  // How far that rail was scrolled, open or folded.
+  static ({double offset, State owner})? _sharedScroll;
+
+  void _onRailScrolled() {
+    if (!_desktopRail || !(_route?.isCurrent ?? true)) return;
+    _sharedScroll = (offset: _scrollController.offset, owner: this);
+  }
+
+  // Scrolls the rail to [offset], as far as it goes, and holds its place for
+  // the next rail.
+  void _takeScroll(double offset) {
+    if (!mounted || !_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    _scrollController.jumpTo(
+      offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+    _sharedScroll = (offset: _scrollController.offset, owner: this);
+  }
+
+  ModalRoute<dynamic>? _route;
+  bool _railHovered = false;
+  // Bumped to take the other page's Libraries group at once, which
+  // AnimatedSize can't do with a zero duration.
+  int _railTaken = 0;
+
+  bool get _desktopRail =>
+      (PlatformDetection.isDesktop ||
+          (PlatformDetection.isWeb && !PlatformDetection.useMobileUi)) &&
+      !PlatformDetection.isTV &&
+      _style == SidebarStyle.classic;
+
+  bool get _routeMoving {
+    final route = _route;
+    return route != null &&
+        ((route.animation?.isAnimating ?? false) ||
+            (route.secondaryAnimation?.isAnimating ?? false));
+  }
+
+  // Coming back takes the rail as the page leaving has it. A page that has
+  // come in folds a rail it started open once neither the pointer nor focus
+  // is in it.
+  void _onRouteMoved(AnimationStatus _) {
+    if (!mounted || !_desktopRail) return;
+    final route = _route!;
+    final shared = _sharedRail;
+    if (route.secondaryAnimation?.status == AnimationStatus.reverse) {
+      if (shared != null &&
+          (shared.expanded != _isExpanded ||
+              shared.labels != _showLabels ||
+              shared.libraries != _librariesExpanded)) {
+        setState(() => _takeRail(shared));
+      }
+    } else if (!_routeMoving &&
+        route.isCurrent &&
+        !_railHovered &&
+        !_sidebarFocus.hasFocus) {
+      _collapse();
+    }
+  }
+
+  // Takes the rail as [shared] has it, and the labels it has yet to show.
+  void _takeRail(
+    ({bool expanded, bool labels, bool libraries, State owner}) shared,
+  ) {
+    _isExpanded = shared.expanded;
+    _showLabels = shared.labels;
+    _librariesExpanded = shared.libraries;
+    _railTaken++;
+    if (_isExpanded && !_showLabels) _revealLabelsSoon();
+  }
+
   final _userRepo = GetIt.instance<UserRepository>();
   final _prefs = GetIt.instance<UserPreferences>();
   final _viewsRepo = GetIt.instance<UserViewsRepository>();
@@ -122,9 +198,9 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   late final VoidCallback _focusAvatarCallback;
   VoidCallback? _previousFocusNavbarCallback;
   VoidCallback? _previousFocusAvatarCallback;
-  final _scrollController = ScrollController();
+  late final ScrollController _scrollController;
 
-  List<AggregatedLibrary> _libraries = [];
+  List<AggregatedLibrary> _libraries = NavigationLayout.lastLibraries();
   bool _isExpanded = false;
   bool _showLabels = false;
   bool _librariesExpanded = false;
@@ -216,10 +292,45 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _profileFocusNode.addListener(() {
       if (mounted) setState(() {});
     });
+    _route = RouteListener.routeOf(context);
+    _route?.animation?.addStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.addStatusListener(_onRouteMoved);
+    final shared = _sharedRail;
+    if (_desktopRail && shared != null) _takeRail(shared);
+    // Holds the rail's place for the next rail after the page this one took
+    // it from is gone, as a go() takes that page away.
+    final scroll = _desktopRail ? _sharedScroll : null;
+    if (scroll != null) _sharedScroll = (offset: scroll.offset, owner: this);
+    final offset = scroll?.offset ?? 0.0;
+    _scrollController = ScrollController(initialScrollOffset: offset)
+      ..addListener(_onRailScrolled);
+    // The first layout doesn't keep the offset in range.
+    if (offset > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeScroll(offset));
+    }
   }
 
   @override
   void didPopNext() {
+    // Holds the rail for the next page once the one leaving is gone, as this
+    // page may not build again.
+    final rail = _sharedRail;
+    if (_desktopRail && rail != null) {
+      _sharedRail = (
+        expanded: rail.expanded,
+        labels: rail.labels,
+        libraries: rail.libraries,
+        owner: this,
+      );
+    }
+    final scroll = _sharedScroll;
+    if (_desktopRail && scroll != null) {
+      _takeScroll(scroll.offset);
+      // Again once the rail it takes on the way back is laid out.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _takeScroll(scroll.offset),
+      );
+    }
     // Our route is current again. An out of order route teardown can leave
     // the focus bridge pointing at a torn-down chrome instance, so re-assert
     // that it targets this live one.
@@ -231,6 +342,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
 
   @override
   void dispose() {
+    _route?.animation?.removeStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.removeStatusListener(_onRouteMoved);
+    if (identical(_sharedRail?.owner, this)) _sharedRail = null;
+    if (identical(_sharedScroll?.owner, this)) _sharedScroll = null;
     if (identical(
       NavigationLayout.focusNavbarNotifier.value,
       _focusNavbarCallback,
@@ -342,6 +457,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   Future<void> _loadLibraries() async {
+    final owner = NavigationLayout.librariesOwner();
     try {
       final useMultiServer = _prefs.get(
         UserPreferences.enableMultiServerLibraries,
@@ -362,6 +478,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
       if (mounted && !sameLibraries(_libraries, filtered)) {
         setState(() => _libraries = filtered);
       }
+      NavigationLayout.rememberLibraries(
+        owner,
+        mounted ? _libraries : filtered,
+      );
     } catch (_) {}
   }
 
@@ -410,6 +530,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     if (style == SidebarStyle.mosaic && !_isMobile) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusMosaicTile());
     }
+    _revealLabelsSoon();
+  }
+
+  void _revealLabelsSoon() {
     _labelTimer?.cancel();
     final delay = PlatformDetection.isTV
         ? const Duration(milliseconds: 150)
@@ -426,7 +550,8 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   void _collapse() {
-    if (!_isExpanded) return;
+    // A page moving keeps its rail as it stood.
+    if (!_isExpanded || (_desktopRail && _routeMoving)) return;
     _labelTimer?.cancel();
     setState(() {
       _isExpanded = false;
@@ -478,16 +603,20 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   void _openLibrary(AggregatedLibrary lib) {
+    final route = libraryRoute(
+      lib.id,
+      lib.collectionType,
+      lib.name,
+      serverId: lib.serverId,
+    );
+    // The library page already open goes on as it is.
+    if (context.reopensKeptPage(route)) {
+      _exitSidebarToContent();
+      return;
+    }
     _onNavigate();
     _markNavigationAwayFromSidebar();
-    context.navigateTopLevel(
-      libraryRoute(
-        lib.id,
-        lib.collectionType,
-        lib.name,
-        serverId: lib.serverId,
-      ),
-    );
+    context.navigateTopLevel(route);
   }
 
   void _markNavigationAwayFromSidebar() {
@@ -587,6 +716,11 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _awaitingPopFocusRestore = false;
     final primary = FocusManager.instance.primaryFocus;
     if (primary == null || _sidebarFocus.hasFocus) return;
+    // A page opened over a kept library page isn't where focus comes back to.
+    if (NavigationLayout.isKeptByLibrary(context) &&
+        !canClaimInitialFocus(context)) {
+      return;
+    }
     _previousFocus = primary;
   }
 
@@ -660,6 +794,16 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final style = _style;
+    if (_desktopRail && !_routeMoving && (_route?.isCurrent ?? true)) {
+      _sharedRail = (
+        expanded: _isExpanded,
+        labels: _showLabels,
+        libraries: _librariesExpanded,
+        owner: this,
+      );
+      // Folding moves the rail without telling its listeners.
+      if (_scrollController.hasClients) _onRailScrolled();
+    }
     return RouteListener(
       listener: this,
       child: style == SidebarStyle.classic
@@ -904,16 +1048,18 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
             label: lib.name,
             icon: libraryIcon(lib),
             library: lib,
-            current: _isActive(
-              Uri.parse(
-                libraryRoute(
-                  lib.id,
-                  lib.collectionType,
-                  lib.name,
-                  serverId: lib.serverId,
-                ),
-              ).path,
-            ),
+            current:
+                _isActive(
+                  Uri.parse(
+                    libraryRoute(
+                      lib.id,
+                      lib.collectionType,
+                      lib.name,
+                      serverId: lib.serverId,
+                    ),
+                  ).path,
+                ) &&
+                context.isOnServer(lib.serverId),
             onSelect: () {
               _collapse();
               _openLibrary(lib);
@@ -1281,8 +1427,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
         (PlatformDetection.isDesktop || (PlatformDetection.isWeb && !PlatformDetection.useMobileUi)) && !PlatformDetection.isTV;
     final railWidth = _isExpanded ? _kExpandedWidthTV : _kCollapsedWidthTV;
 
+    // Taking the other page's rail happens at once.
+    final expandDuration = _routeMoving ? Duration.zero : _kExpandDuration;
     final rail = AnimatedContainer(
-      duration: _kExpandDuration,
+      duration: expandDuration,
       curve: Curves.easeInOut,
       width: railWidth,
       child: ClipRect(
@@ -1346,7 +1494,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
               Align(
                 alignment: Alignment.centerLeft,
                 child: AnimatedContainer(
-                  duration: _kExpandDuration,
+                  duration: expandDuration,
                   curve: Curves.easeInOut,
                   width: _isExpanded ? _kExpandedBackdropWidthTV : _kCollapsedWidthTV,
                   child: _buildContent(),
@@ -1361,8 +1509,14 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     if (!desktopHoverRail) return rail;
 
     return MouseRegion(
-      onEnter: (_) => _expand(),
-      onExit: (_) => _collapse(),
+      onEnter: (_) {
+        _railHovered = true;
+        _expand();
+      },
+      onExit: (_) {
+        _railHovered = false;
+        _collapse();
+      },
       child: rail,
     );
   }
@@ -1693,7 +1847,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
                     ),
                   ),
                   AnimatedSize(
-                    key: const ValueKey('sidebar-libraries-children'),
+                    key: ValueKey('sidebar-libraries-children-$_railTaken'),
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeInOut,
                     child: _librariesExpanded

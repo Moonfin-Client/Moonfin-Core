@@ -159,7 +159,7 @@ void openBottomNavTab(BuildContext context, BottomNavTab tab) {
     BottomNavTab.calendar => Destinations.calendar,
     BottomNavTab.libraries => null,
   };
-  if (route == null) return;
+  if (route == null || context.reopensKeptPage(route)) return;
   context.navigateTopLevel(route);
 }
 

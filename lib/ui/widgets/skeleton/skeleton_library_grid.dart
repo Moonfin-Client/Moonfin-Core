@@ -13,6 +13,10 @@ class SkeletonLibraryGrid extends StatelessWidget {
   final bool isSongs;
   final bool isHorizontal;
 
+  /// Whether the grid steps in past the left sidebar itself. False where the
+  /// page already sits beside it.
+  final bool clearsSidebar;
+
   const SkeletonLibraryGrid({
     super.key,
     this.cardWidth,
@@ -20,6 +24,7 @@ class SkeletonLibraryGrid extends StatelessWidget {
     this.itemCount = 20,
     this.isSongs = false,
     this.isHorizontal = false,
+    this.clearsSidebar = true,
   });
 
   @override
@@ -34,7 +39,8 @@ class SkeletonLibraryGrid extends StatelessWidget {
     final prefs = GetIt.instance.isRegistered<UserPreferences>()
         ? GetIt.instance<UserPreferences>()
         : null;
-    final hasLeftSidebar = prefs?.get(UserPreferences.navbarPosition) == NavbarPosition.left;
+    final hasLeftSidebar = clearsSidebar &&
+        prefs?.get(UserPreferences.navbarPosition) == NavbarPosition.left;
     final hPad = hasLeftSidebar ? 120.0 : 40.0;
 
     return ListView.builder(
@@ -73,7 +79,8 @@ class SkeletonLibraryGrid extends StatelessWidget {
         final prefs = GetIt.instance.isRegistered<UserPreferences>()
             ? GetIt.instance<UserPreferences>()
             : null;
-        final hasLeftSidebar = prefs?.get(UserPreferences.navbarPosition) == NavbarPosition.left;
+        final hasLeftSidebar = clearsSidebar &&
+            prefs?.get(UserPreferences.navbarPosition) == NavbarPosition.left;
         final horizontalPadding = hasLeftSidebar ? 120.0 : 40.0;
         final scale = (prefs?.get(UserPreferences.desktopUiScale) ?? DesktopUiScale.medium).scaleFactor;
         final posterSize = prefs?.get(UserPreferences.posterSize).upToExtraLarge ?? PosterSize.medium;
@@ -142,7 +149,8 @@ class SkeletonLibraryGrid extends StatelessWidget {
         final prefs = GetIt.instance.isRegistered<UserPreferences>()
             ? GetIt.instance<UserPreferences>()
             : null;
-        final hasLeftSidebar = prefs?.get(UserPreferences.navbarPosition) == NavbarPosition.left;
+        final hasLeftSidebar = clearsSidebar &&
+            prefs?.get(UserPreferences.navbarPosition) == NavbarPosition.left;
         final horizontalPadding = hasLeftSidebar ? 120.0 : 40.0;
         final scale = (prefs?.get(UserPreferences.desktopUiScale) ?? DesktopUiScale.medium).scaleFactor;
         final posterSize = prefs?.get(UserPreferences.posterSize).upToExtraLarge ?? PosterSize.medium;

@@ -12,12 +12,18 @@ import '../../preference/user_preferences.dart';
 import '../../util/focus/dpad_keys.dart';
 import '../../util/focus/input_mode_tracker.dart';
 import '../../util/platform_detection.dart';
+import '../navigation/route_lifecycle_observer.dart';
 import 'focus/focus_theme.dart';
 import 'focus/glass_press_scale.dart';
 import 'nav_styles/nav_button_style.dart';
 
 const _kExpandDuration = Duration(milliseconds: 150);
 const _kSpacing = 10.0;
+
+/// What a button shows: whether it is open and how it is highlighted.
+typedef _Look = ({bool open, bool focusVisible, bool hoverActive});
+
+const _Look _resting = (open: false, focusVisible: false, hoverActive: false);
 
 class ExpandableIconButton extends StatefulWidget {
   final IconData? icon;
@@ -70,6 +76,11 @@ class ExpandableIconButton extends StatefulWidget {
 }
 
 class _ExpandableIconButtonState extends State<ExpandableIconButton> {
+  // The keyed button the viewer last opened with the pointer or focus, and
+  // how it looked. The same button on the page that opens or comes back
+  // starts out that way, so the navbar looks the same on both pages.
+  static ({Key key, _Look look, State owner})? _held;
+
   final _prefs = GetIt.instance<UserPreferences>();
   late final FocusNode _focusNode;
   bool _isFocused = false;
@@ -77,11 +88,23 @@ class _ExpandableIconButtonState extends State<ExpandableIconButton> {
   Timer? _longPressTimer;
   bool _longPressTriggered = false;
 
+  ModalRoute<dynamic>? _route;
+  // Shown instead of the live look while the page moves in or out.
+  _Look? _frozen;
+  _Look _last = _resting;
+  // A page opening builds once before its animation starts, drawn fully
+  // faded out, and that look isn't one to keep.
+  bool _fresh = true;
+
   @override
   void initState() {
     super.initState();
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusChange);
+    _route = RouteListener.routeOf(context);
+    _route?.animation?.addStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.addStatusListener(_onRouteMoved);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fresh = false);
   }
 
   @override
@@ -89,7 +112,53 @@ class _ExpandableIconButtonState extends State<ExpandableIconButton> {
     _longPressTimer?.cancel();
     _focusNode.removeListener(_onFocusChange);
     if (widget.focusNode == null) _focusNode.dispose();
+    _route?.animation?.removeStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.removeStatusListener(_onRouteMoved);
+    if (identical(_held?.owner, this)) _held = null;
     super.dispose();
+  }
+
+  bool get _routeMoving {
+    final route = _route;
+    return route != null &&
+        ((route.animation?.isAnimating ?? false) ||
+            (route.secondaryAnimation?.isAnimating ?? false));
+  }
+
+  _Look? get _heldLook {
+    final held = _held;
+    return held != null && held.key == widget.key ? held.look : null;
+  }
+
+  // The page moving keeps the look it had, or the one the other page has.
+  void _onRouteMoved(AnimationStatus _) {
+    if (!mounted) return;
+    final moving = _routeMoving;
+    if (moving && _frozen == null) {
+      setState(
+        () => _frozen =
+            _heldLook ?? (widget.key == null ? _last : _resting),
+      );
+    } else if (!moving && _frozen != null) {
+      setState(() => _frozen = null);
+    }
+  }
+
+  // Notes the look of a button on the page in front, for the next page.
+  void _settle(_Look look) {
+    _last = look;
+    final key = widget.key;
+    if (key == null || !(_route?.isCurrent ?? true)) return;
+    final byViewer =
+        look.focusVisible ||
+        look.hoverActive ||
+        (widget.forceExpanded &&
+            !_prefs.get(UserPreferences.navbarAlwaysExpanded));
+    if (byViewer) {
+      _held = (key: key, look: look, owner: this);
+    } else if (_held?.key == key) {
+      _held = null;
+    }
   }
 
   void _onFocusChange() {
@@ -182,11 +251,20 @@ class _ExpandableIconButtonState extends State<ExpandableIconButton> {
     final focusColor = Color(_prefs.get(UserPreferences.focusColor).colorValue);
 
     // Gate focus visuals to keyboard/D-pad input
-    final focusVisible = InputModeTracker.showFocusVisuals(context, _isFocused);
-    final hoverActive = _isHovered && !isTV;
+    final liveFocus = InputModeTracker.showFocusVisuals(context, _isFocused);
+    final liveHover = _isHovered && !isTV;
+    final _Look live = (
+      open: atlas || widget.forceExpanded || liveFocus || liveHover,
+      focusVisible: liveFocus,
+      hoverActive: liveHover,
+    );
+    final frozen = _frozen;
+    if (frozen == null && !_fresh) _settle(live);
+    final look = frozen ?? live;
+    final focusVisible = look.focusVisible;
+    final hoverActive = look.hoverActive;
     final leanbackFocused = focusVisible && !isMobile;
-    final isExpanded =
-        atlas || widget.forceExpanded || focusVisible || hoverActive;
+    final isExpanded = atlas || widget.forceExpanded || look.open;
     final effectiveBorderRadius = !isMobile ? 36.0 : (btnSize / 2);
     final baseColor = widget.baseColor ?? AppColorScheme.onSurface.withValues(alpha: 0.6);
     final useBaseForFocus = widget.baseColor != null;
@@ -229,7 +307,8 @@ class _ExpandableIconButtonState extends State<ExpandableIconButton> {
                 )
               : GlassPressScale(
             child: AnimatedContainer(
-              duration: _kExpandDuration,
+              // Taking the other page's look happens at once.
+              duration: frozen != null ? Duration.zero : _kExpandDuration,
               curve: Curves.easeOut,
               // A growing label can push a button at the end of a crowded
               // navbar off screen, so it scrolls into view again once grown.

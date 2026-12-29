@@ -24,6 +24,7 @@ import '../../../util/signed_in_server_features.dart';
 import '../../../util/user_image_url.dart';
 import '../downloads_nav_slot.dart';
 import '../friends_nav_slot.dart';
+import '../navigation_layout.dart';
 import 'bottom_nav_model.dart';
 
 /// Everything the bottom navbar knows beyond its own layout: which tabs are
@@ -77,7 +78,7 @@ class BottomNavController extends ChangeNotifier {
   late String _librarySource;
   bool _disposed = false;
 
-  List<AggregatedLibrary> _libraries = const [];
+  List<AggregatedLibrary> _libraries = NavigationLayout.lastLibraries();
   String? _userImageUrl;
   String _userName = '';
   bool _hubOpen = false;
@@ -249,6 +250,7 @@ class BottomNavController extends ChangeNotifier {
   }
 
   Future<void> _loadLibraries() async {
+    final owner = NavigationLayout.librariesOwner();
     try {
       final useMultiServer = _prefs.get(
         UserPreferences.enableMultiServerLibraries,
@@ -267,21 +269,12 @@ class BottomNavController extends ChangeNotifier {
               .withoutHiddenLibraries(libs)
           : libs;
 
-      if (_disposed || _sameLibraries(_libraries, filtered)) return;
+      final same = sameLibraries(_libraries, filtered);
+      NavigationLayout.rememberLibraries(owner, same ? _libraries : filtered);
+      if (_disposed || same) return;
       _libraries = filtered;
       notifyListeners();
     } catch (_) {}
-  }
-
-  static bool _sameLibraries(
-    List<AggregatedLibrary> a,
-    List<AggregatedLibrary> b,
-  ) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i].id != b[i].id) return false;
-    }
-    return true;
   }
 
   @override

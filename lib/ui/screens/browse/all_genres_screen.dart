@@ -16,6 +16,7 @@ import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
+import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/genre_grid_card.dart';
@@ -26,6 +27,7 @@ import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../l10n/app_localizations.dart';
 import 'browse_backdrop.dart';
+import 'library_page_state.dart';
 
 Color get _navyBackground => AppColorScheme.background;
 const _horizontalPadding = 60.0;
@@ -50,7 +52,8 @@ class AllGenresScreen extends StatefulWidget {
   State<AllGenresScreen> createState() => _AllGenresScreenState();
 }
 
-class _AllGenresScreenState extends State<AllGenresScreen> {
+class _AllGenresScreenState extends State<AllGenresScreen>
+    with KeptNavbarFocus<AllGenresScreen> {
   final _client = GetIt.instance<MediaServerClient>();
   final _prefs = GetIt.instance<UserPreferences>();
   final _scrollController = ScrollController();
@@ -178,6 +181,7 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
     if (token != _loadToken) return;
     _isLoading = false;
     if (!_disposed && mounted) setState(() {});
+    if (!_disposed) landOnContent();
 
     _loadGenreArtwork(token);
   }
@@ -374,16 +378,34 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
   @override
   Widget build(BuildContext context) =>
       RequestInitialFocus(
-        child: QuickReturnWrapper(
-          scrollController: _scrollController,
-          child: _buildContent(context),
-        ),
+        targetNode: landsFocusOnContent
+            ? initialContentNode
+            : null,
+        // Beside the navbar the wrapper goes in with the page, under the
+        // bottom navbar's room.
+        child: keepsNavbarInLibraries(context)
+            ? _buildContent(context)
+            : _withQuickReturn(_buildContent(context)),
       );
+
+  Widget _withQuickReturn(Widget page) =>
+      QuickReturnWrapper(scrollController: _scrollController, child: page);
+
+  /// [page] beside the app's navbar when the library pages keep it.
+  Widget _besideNavbar(BuildContext context, Widget page) =>
+      keepsNavbarInLibraries(context)
+      ? keptNavbarLayer(
+          context,
+          activeRoute: Destinations.allGenres,
+          builder: (_) => _withQuickReturn(page),
+        )
+      : page;
 
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final desktopScale = _desktopUiScaleFactor();
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
+    final keepsNavbar = keepsNavbarInLibraries(context);
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
@@ -395,7 +417,7 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
               shadeAlpha: 140,
             ),
           ),
-          Column(
+          _besideNavbar(context, Column(
             children: [
               Padding(
                 padding: withSafeSides(
@@ -410,14 +432,23 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FocusableToolbarButton(
-                      icon: Icons.home,
-                      size: 42 * desktopScale,
-                      iconSize: 24 * desktopScale,
-                      tooltip: AppLocalizations.of(context).home,
-                      onTap: () => context.go(Destinations.home),
-                    ),
-                    SizedBox(width: 4 * desktopScale),
+                    // Beside the navbar the header goes back instead, and
+                    // leaves that to the top bar, or on TV to the remote and
+                    // Home to the bar.
+                    if (headerShowsHome(context))
+                      FocusableToolbarButton(
+                        icon: keepsNavbar ? Icons.arrow_back : Icons.home,
+                        size: 42 * desktopScale,
+                        iconSize: 24 * desktopScale,
+                        tooltip: keepsNavbar
+                            ? AppLocalizations.of(context).back
+                            : AppLocalizations.of(context).home,
+                        onTap: keepsNavbar
+                            ? context.popOrHome
+                            : () => context.go(Destinations.home),
+                      ),
+                    if (headerShowsHome(context))
+                      SizedBox(width: 4 * desktopScale),
                     FocusableToolbarButton(
                       icon: Icons.settings,
                       size: 42 * desktopScale,
@@ -437,9 +468,9 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
                   ],
                 ),
               ),
-              Expanded(child: _buildBody()),
+              Expanded(child: keptBody(_buildBody())),
             ],
-          ),
+          )),
         ],
       ),
     );
@@ -447,7 +478,11 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const SkeletonLibraryGrid(aspectRatio: 16 / 9);
+      return SkeletonLibraryGrid(
+        aspectRatio: 16 / 9,
+        clearsSidebar:
+            !keepsNavbarInLibraries(context) || PlatformDetection.useMobileUi,
+      );
     }
 
     if (_genres.isEmpty) {
@@ -481,7 +516,12 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
           controller: _scrollController,
           padding: withSafeSides(
             context,
-            EdgeInsets.fromLTRB(hPad, 20, hPad, 32),
+            EdgeInsets.fromLTRB(
+              hPad,
+              20,
+              hPad,
+              bottomNavContentPadding(context, 32),
+            ),
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,

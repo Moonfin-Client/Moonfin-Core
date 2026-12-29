@@ -206,6 +206,19 @@ Page<void> _detailPage(
   );
 }
 
+/// Keys a library page by its path and query, with the server it loads from,
+/// so the web going to another library, server or filter on this same page
+/// starts it afresh. Under its genres it has the genres page's query.
+ValueKey<String> _libraryKey(GoRouterState state) => ValueKey(
+  Uri(
+    path: state.matchedLocation,
+    queryParameters: {
+      ...state.uri.queryParameters,
+      'serverId': pageServerId(state.uri),
+    },
+  ).toString(),
+);
+
 final appRouter = GoRouter(
   initialLocation: Destinations.startup,
   observers: [
@@ -405,6 +418,7 @@ final appRouter = GoRouter(
             .map(Uri.decodeComponent)
             .toList();
         return LibraryBrowseScreen(
+          key: _libraryKey(state),
           libraryId: libraryId,
           serverId: state.uri.queryParameters['serverId'],
           includeItemTypes: includeItemTypes,
@@ -416,7 +430,11 @@ final appRouter = GoRouter(
           path: 'genres',
           builder: (context, state) {
             final libraryId = state.pathParameters['libraryId']!;
-            return LibraryGenresScreen(libraryId: libraryId);
+            return LibraryGenresScreen(
+              key: ValueKey((libraryId, pageServerId(state.uri))),
+              libraryId: libraryId,
+              serverId: state.uri.queryParameters['serverId'],
+            );
           },
         ),
         GoRoute(
@@ -544,6 +562,7 @@ final appRouter = GoRouter(
         final includeType = state.uri.queryParameters['includeType'];
         final serverId = state.uri.queryParameters['serverId'];
         return LibraryBrowseScreen(
+          key: ValueKey(state.uri.toString()),
           libraryId: parentId ?? '',
           serverId: serverId,
           genreId: genreId,
@@ -558,6 +577,7 @@ final appRouter = GoRouter(
         final studioName = state.pathParameters['studioName']!;
         final serverId = state.uri.queryParameters['serverId'];
         return LibraryBrowseScreen(
+          key: ValueKey(state.uri.toString()),
           libraryId: '',
           serverId: serverId,
           studioName: studioName,

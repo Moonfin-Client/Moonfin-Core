@@ -167,6 +167,13 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                         onChanged: _pushPersonalizationSync,
                       ),
               ),
+              SwitchPreferenceTile(
+                preference: UserPreferences.keepNavbarInLibraries,
+                title: l10n.keepNavbarInLibraries,
+                subtitle: l10n.keepNavbarInLibrariesSubtitle,
+                icon: Icons.video_library_outlined,
+                onChanged: _pushPersonalizationSync,
+              ),
             ],
           ),
           _SectionHeader(l10n.navButtons),
