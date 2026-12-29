@@ -346,9 +346,19 @@ void main() {
       });
     }
 
-    for (final (seconds, listed) in [(3, 4), (20, 24), (3, 90)]) {
+    // Either duration can overstate the real length. The player can even
+    // report enough time left to trigger a stalled-stream recovery.
+    for (final (seconds, listed, player) in [
+      (3, 4, 3),
+      (20, 24, 20),
+      (3, 3, 4),
+      (20, 20, 24),
+      (20, 20, 60),
+      (3, 90, 3),
+    ]) {
       for (final auto in [true, false]) {
-        test('player EOF at ${seconds}s of ${listed}s (auto: $auto)', () async {
+        final label = 'EOF at ${seconds}s, library ${listed}s, player ${player}s';
+        test('$label (auto: $auto)', () async {
           manager = managerWith()..autoAdvanceEnabled = auto;
           var now = DateTime.utc(2026);
           manager.clock = () => now;
@@ -368,9 +378,10 @@ void main() {
           final endSub = manager.sessionEndedStream.listen((_) => ended = true);
           addTearDown(endSub.cancel);
           await manager.playItems([clip, second]);
-          backend.currentDuration = Duration(seconds: seconds);
-          now = now.add(backend.currentDuration);
-          backend.emitPosition(backend.currentDuration);
+          backend.currentDuration = Duration(seconds: player);
+          final position = Duration(seconds: seconds);
+          now = now.add(position);
+          backend.emitPosition(position);
           backend.completions.add(true);
           await Future<void>.delayed(Duration.zero);
 
@@ -380,7 +391,7 @@ void main() {
           if (truncated) {
             expect(manager.queueService.currentItem, same(clip));
             expect(events, isEmpty);
-            expect(service.stops, [if (!auto) backend.currentDuration]);
+            expect(service.stops, [if (!auto) position]);
           } else {
             expect(manager.queueService.currentItem, same(auto ? second : clip));
             expect(events, [clip]);
@@ -452,6 +463,54 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(finished, isEmpty);
       expect(service.stops, isEmpty);
+    });
+
+    for (final hasNext in [true, false]) {
+      test('replay cancels a season lookup (next: $hasNext)', () async {
+        await start();
+        final lookup = Completer<List<dynamic>>();
+        manager.setNextSeasonItemsProvider((_, _, _) => lookup.future);
+        var ended = false;
+        final sub = manager.sessionEndedStream.listen((_) => ended = true);
+        addTearDown(sub.cancel);
+        backend.completions.add(true);
+        await Future<void>.delayed(Duration.zero);
+        expect(service.stops, [end]);
+        expect(backend.playing, isFalse);
+
+        // Restart the same queue row without requesting another prefetch.
+        manager.setNextSeasonItemsProvider(null);
+        await manager.startQueuedPlayback();
+        lookup.complete([if (hasNext) second]);
+        await Future<void>.delayed(Duration.zero);
+        expect(manager.queueService.items, [first]);
+        expect(manager.queueService.currentItem, same(first));
+        expect(ended, isFalse);
+        expect(backend.playing, isTrue);
+        expect(finished, [first]);
+      });
+    }
+
+    test('a stale season prefetch cannot change a restarted queue', () async {
+      await start();
+      final lookup = Completer<List<dynamic>>();
+      manager.setNextSeasonItemsProvider((_, _, _) => lookup.future);
+      await manager.startQueuedPlayback();
+      manager.setNextSeasonItemsProvider(null);
+      await manager.startQueuedPlayback();
+      lookup.complete([second]);
+      await Future<void>.delayed(Duration.zero);
+      expect(manager.queueService.items, [first]);
+    });
+
+    test('a current season lookup can still advance the queue', () async {
+      await start();
+      manager.setNextSeasonItemsProvider((_, _, _) async => [second]);
+      backend.completions.add(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(manager.queueService.currentItem, same(second));
+      expect(backend.playing, isTrue);
+      expect(finished, [first]);
     });
 
     test('a replacement during stop owns its queue', () async {

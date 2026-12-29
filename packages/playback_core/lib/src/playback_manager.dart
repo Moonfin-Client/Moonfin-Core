@@ -1802,20 +1802,22 @@ class PlaybackManager implements AudioOwnable {
     final effectiveDuration = _itemKnownDuration > Duration.zero
         ? _itemKnownDuration
         : (backendDuration > Duration.zero ? backendDuration : state.duration);
-    // The library can round a short clip up by several seconds. Judge
-    // progress against the actual stream, but keep the library's five-second
-    // limit so a truncated stream can't finish a much longer episode.
-    final mediaDuration = backendDuration > Duration.zero
-        ? backendDuration
-        : effectiveDuration;
-    final remaining = mediaDuration - pos;
     final starting = clock().difference(started).inSeconds < 5;
+    bool reachedEnd(Duration duration) {
+      final remaining = duration - pos;
+      return duration > Duration.zero &&
+          remaining <= duration ~/ 10 &&
+          remaining <= const Duration(seconds: 5) &&
+          (!starting || remaining <= const Duration(milliseconds: 250));
+    }
+
+    // Either duration can overstate the length. Trust the library end even
+    // when the player reports time left. A shorter stream can also finish
+    // within the library's usual tolerance, but not a truncated episode.
     final nearEnd =
-        mediaDuration > Duration.zero &&
-        remaining <= mediaDuration ~/ 10 &&
-        remaining <= const Duration(seconds: 5) &&
-        effectiveDuration - pos <= const Duration(seconds: 5) &&
-        (!starting || remaining <= const Duration(milliseconds: 250));
+        reachedEnd(effectiveDuration) ||
+        (effectiveDuration - pos <= const Duration(seconds: 5) &&
+            reachedEnd(backendDuration));
 
     final item = _isOfflinePlayback ? currentOfflineMetadata : completedItem;
     final preroll = _isPreroll(item);
@@ -3183,22 +3185,24 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
 
-    final advancedToNextSeason = await _tryAutoAdvanceToNextSeason();
-    if (!advancedToNextSeason &&
+    // A resume can restart the very same queue item during the lookup.
+    // The stop already retired the original session, so compare from here.
+    final stoppedSession = _playbackSessionToken;
+    bool stillCurrent() =>
+        stoppedSession == _playbackSessionToken &&
         intent == _viewerIntentGeneration &&
-        identical(queueService.currentItem, outgoing)) {
-      _notifySessionEnded();
-    }
+        identical(queueService.currentItem, outgoing);
+    final advanced = await _tryAutoAdvanceToNextSeason(stillCurrent);
+    if (!advanced && stillCurrent()) _notifySessionEnded();
   }
 
-  Future<bool> _tryAutoAdvanceToNextSeason() async {
+  Future<bool> _tryAutoAdvanceToNextSeason(bool Function() stillCurrent) async {
     final provider = _nextSeasonItemsProvider;
     if (provider == null) return false;
     if (_isOfflinePlayback) return false;
     if (queueService.repeatMode != RepeatMode.none) return false;
 
     final completedItem = queueService.currentItem;
-    final intent = _viewerIntentGeneration;
     final completedIndex = queueService.currentIndex;
     final queueSnapshot = queueService.items;
     if (completedItem == null || completedIndex < 0 || queueSnapshot.isEmpty) {
@@ -3217,11 +3221,7 @@ class PlaybackManager implements AudioOwnable {
       return false;
     }
 
-    if (nextSeasonItems.isEmpty ||
-        intent != _viewerIntentGeneration ||
-        !identical(queueService.currentItem, completedItem)) {
-      return false;
-    }
+    if (nextSeasonItems.isEmpty || !stillCurrent()) return false;
 
     queueService.addItems(nextSeasonItems);
     if (!queueService.next()) return false;
@@ -3235,6 +3235,7 @@ class PlaybackManager implements AudioOwnable {
     if (_isOfflinePlayback) return;
     if (queueService.repeatMode != RepeatMode.none) return;
 
+    final session = _playbackSessionToken;
     final currentItem = queueService.currentItem;
     final currentIndex = queueService.currentIndex;
     final queueSnapshot = queueService.items;
@@ -3249,7 +3250,7 @@ class PlaybackManager implements AudioOwnable {
         queueSnapshot,
         currentIndex,
       );
-      if (nextSeasonItems.isNotEmpty) {
+      if (nextSeasonItems.isNotEmpty && session == _playbackSessionToken) {
         if (queueService.currentItem == currentItem &&
             queueService.currentIndex == currentIndex &&
             queueService.items.length == queueSnapshot.length) {
@@ -3393,6 +3394,8 @@ class PlaybackManager implements AudioOwnable {
     bool freshResolution = false,
     bool autoPlay = true,
   }) async {
+    // A season lookup for the previous playback can still be in flight.
+    _isAutoNexting = false;
     _viewerPaused = !autoPlay;
     _viewerPausedAt = autoPlay ? null : clock();
     _deferredStartPosition = Duration.zero;
