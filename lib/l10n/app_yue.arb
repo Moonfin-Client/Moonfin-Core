@@ -2823,7 +2823,7 @@
     "@scaleOnDevice": {
         "description": "Refresh rate option: scale on device"
     },
-    "trickPlay": "特技遊戲",
+    "trickPlay": "時間軸縮圖",
     "@trickPlay": {
         "description": "Setting for trick play thumbnails"
     },
@@ -4518,7 +4518,7 @@
     "stop": "停止",
     "streaming": "串流媒體",
     "time": "時間",
-    "trickplay": "Trickplay",
+    "trickplay": "時間軸縮圖",
     "uninstall": "解除安裝",
     "up": "向上",
     "update": "更新",
@@ -4535,7 +4535,7 @@
     "adminDrawerTranscoding": "轉碼",
     "adminDrawerResume": "繼續播放",
     "adminDrawerStreaming": "串流媒體",
-    "adminDrawerTrickplay": "Trickplay",
+    "adminDrawerTrickplay": "時間軸縮圖",
     "adminDrawerDevices": "裝置",
     "adminDrawerActivity": "活動",
     "adminDrawerNetworking": "聯網",
