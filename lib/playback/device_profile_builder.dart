@@ -245,6 +245,7 @@ class DeviceProfileBuilder {
     bool rendersAv1DoviViaHdr10BaseLayer = false,
     bool supportsVc1 = false,
     bool supportsMpeg4 = false,
+    bool supportsMpeg4Asp = true,
     int maxResolutionAvcWidth = 0,
     int maxResolutionAvcHeight = 0,
     int maxResolutionHevcWidth = 0,
@@ -548,6 +549,7 @@ class DeviceProfileBuilder {
       // Passed straight through, since the browser capability probe has nothing to say
       // about MPEG-4 Part 2 for the web build to override this with.
       supportsMpeg4: supportsMpeg4,
+      supportsMpeg4Asp: supportsMpeg4Asp,
       maxResolutionAvcWidth: effectiveMaxResolutionAvcWidth,
       maxResolutionAvcHeight: effectiveMaxResolutionAvcHeight,
       maxResolutionHevcWidth: effectiveMaxResolutionHevcWidth,
@@ -1189,6 +1191,7 @@ class DeviceProfileBuilder {
     required bool rendersAv1DoviViaHdr10BaseLayer,
     required bool supportsVc1,
     required bool supportsMpeg4,
+    required bool supportsMpeg4Asp,
     required int maxResolutionAvcWidth,
     required int maxResolutionAvcHeight,
     required int maxResolutionHevcWidth,
@@ -1318,6 +1321,8 @@ class DeviceProfileBuilder {
               condition: 'LessThanEqual',
               property: 'RefFrames',
               value: '12',
+              // Jellyfin 12 gives no count for a .strm.
+              isRequired: false,
             ),
           ],
           applyConditions: <Map<String, dynamic>>[
@@ -1339,6 +1344,7 @@ class DeviceProfileBuilder {
               condition: 'LessThanEqual',
               property: 'RefFrames',
               value: '4',
+              isRequired: false,
             ),
           ],
           applyConditions: <Map<String, dynamic>>[
@@ -1474,6 +1480,14 @@ class DeviceProfileBuilder {
             property: 'VideoProfile',
             value: 'none',
           ),
+          // An allow list, since Plex and Silo can't rule a profile out. Plex
+          // calls Simple Profile `simple`.
+          if (supportsMpeg4 && !supportsMpeg4Asp)
+            _condition(
+              condition: 'EqualsAny',
+              property: 'VideoProfile',
+              value: 'Simple Profile|simple',
+            ),
         ],
       ),
     );

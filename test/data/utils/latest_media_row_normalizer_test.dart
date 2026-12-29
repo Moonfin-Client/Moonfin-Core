@@ -770,4 +770,33 @@ void main() {
       'b/show-7',
     ]);
   });
+
+  test('a book in a file per chapter is one card with no length', () {
+    AggregatedItem file(String id, String name, String folder) =>
+        AggregatedItem(
+          id: id,
+          serverId: 'a',
+          rawData: {
+            'Id': id,
+            'Name': name,
+            'Type': 'AudioBook',
+            'Album': 'Winter Harbor',
+            'Path': '$folder/$name.mp3',
+            'RunTimeTicks': 1200000000,
+          },
+        );
+
+    final cards = normalizeLatestMediaItems([
+      file('chapter-2', 'Chapter 2', '/books/Winter Harbor'),
+      file('chapter-1', 'Chapter 1', '/books/Winter Harbor'),
+      file('other', 'Winter Harbor', '/books/Another Winter Harbor'),
+    ], limit: 2);
+
+    expect(cards.map((card) => '${card.id} ${card.name}'), [
+      'chapter-1 Winter Harbor',
+      'other Winter Harbor',
+    ]);
+    expect(cards.first.runtime, isNull);
+    expect(cards.last.runtime, const Duration(minutes: 2));
+  });
 }

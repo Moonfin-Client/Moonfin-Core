@@ -26,6 +26,7 @@ import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/cast/cast_service.dart';
 import '../../../data/services/cast/cast_target.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/repositories/anime_marker_repository.dart';
 import '../../../data/repositories/calendar_repository.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
@@ -37,6 +38,7 @@ import '../../../playback/native_player_strings.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/now_playing_artwork.dart';
 import '../../../playback/paused_background_exit.dart';
+import '../../../playback/playback_lifecycle_handler.dart';
 import '../../../playback/appletv_subtitles.dart';
 import '../../../playback/appletv_track_options.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
@@ -91,6 +93,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<void>? _exitSub;
   StreamSubscription<void>? _queueSub;
   StreamSubscription<void>? _sessionEndedSub;
+  StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
   StreamSubscription<dynamic>? _finishedItemStopSub;
   String? _lastMarkedPlayedItemId;
@@ -272,6 +275,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       _sessionEndedSub = manager.sessionEndedStream.listen(
         (_) => _handleExit(),
       );
+      if (GetIt.instance.isRegistered<PlaybackLifecycleHandler>()) {
+        _staleReturnSub = GetIt.instance<PlaybackLifecycleHandler>()
+            .staleReturnStream
+            .listen((_) => _handleExit());
+      }
       _finishedItemStopSub = manager.finishedItemStopStream.listen((item) {
         final itemId = _itemIdForQueueItem(item);
         if (itemId != null && itemId.isNotEmpty) {
@@ -2042,19 +2050,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final texture = await backend.suspendPlayer();
     if (!mounted) return;
     setState(() => _castTexture = texture);
-    final queue = manager.queueService;
-    final queueItems = queue.items
-        .skip(math.max(0, queue.currentIndex))
-        .whereType<AggregatedItem>()
-        .toList(growable: false);
     try {
       await showRemotePlayToSessionDialog(
         context,
-        item: item,
-        queueItems: queueItems.length > 1 ? queueItems : null,
-        startPositionTicks: manager.state.position.inMicroseconds * 10,
-        audioStreamIndex: manager.audioStreamIndex,
-        subtitleStreamIndex: manager.subtitleStreamIndex,
+        PlaybackSelection.playing(manager, item),
       );
       await pauseLocalPlaybackForCastHandoff();
     } finally {
@@ -2277,9 +2276,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
           _prompts?.onUserSeeked();
         }
       case 'userSeeked':
-        // The native player has already seeked itself; the manager is told
-        // so that whatever coordinates playback (SyncPlay's group seek) hears
-        // about it without the player being moved a second time.
+        // The native player has already moved, or waits for its group to move
+        // it, so the manager only passes the seek on.
         final seekedToMs = (action['positionMs'] as num?)?.toInt();
         if (seekedToMs != null) {
           final to = Duration(milliseconds: seekedToMs);
@@ -2448,8 +2446,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) =>
-      _pausedBackgroundExit.onLifecycleChanged(state);
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Apple TV comes back to a paused player ([PlaybackLifecycleHandler]).
+    if (PlatformDetection.isAppleTV) return;
+    _pausedBackgroundExit.onLifecycleChanged(state);
+  }
 
   // The route can't finish leaving until the app is back, so the stop goes
   // out first while the app is still running.
@@ -2478,6 +2479,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _exitSub?.cancel();
     _queueSub?.cancel();
     _sessionEndedSub?.cancel();
+    _staleReturnSub?.cancel();
     _endedByServerSub?.cancel();
     _finishedItemStopSub?.cancel();
     _bringupSub?.cancel();

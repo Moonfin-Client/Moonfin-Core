@@ -62,15 +62,54 @@ void main() {
     manager.state.setDuration(const Duration(minutes: 20));
   });
 
-  test('next steps to the following chapter, not the next item', () async {
-    manager.queueService.setQueue(['a', 'b'], startIndex: 0);
+  test('a movie behind an intro still steps to its next chapter', () async {
+    manager.queueService.setQueue([
+      const {'Id': 'intro', '__moonfinIsPreroll': true},
+      const {'Id': 'movie', 'Type': 'Movie'},
+    ], startIndex: 1);
     manager.setChapterStarts(_chapters);
     manager.state.setPosition(const Duration(minutes: 2));
 
     await manager.next();
 
     expect(backend.seeks, [const Duration(minutes: 5)]);
-    expect(manager.queueService.currentIndex, 0);
+  });
+
+  group('a movie queued with others skips its chapters', () {
+    Future<void> press(
+      Future<void> Function() button, {
+      required int from,
+      required Duration at,
+    }) async {
+      manager.queueService.setQueue(['a', 'b'], startIndex: from);
+      manager.setChapterStarts(_chapters);
+      manager.state.setPosition(at);
+      // The fake backend can't start the item the queue moves to.
+      try {
+        await button();
+      } catch (_) {}
+    }
+
+    test('next goes to the next movie', () async {
+      await press(manager.next, from: 0, at: const Duration(minutes: 2));
+
+      expect(manager.queueService.currentIndex, 1);
+    });
+
+    test('next runs the last movie to its end', () async {
+      await press(manager.next, from: 1, at: const Duration(minutes: 2));
+
+      expect(backend.seeks, [const Duration(minutes: 20)]);
+    });
+
+    test('previous restarts it, then goes back one', () async {
+      await press(manager.previous, from: 1, at: const Duration(minutes: 7));
+      expect(backend.seeks, [Duration.zero]);
+      expect(manager.queueService.currentIndex, 1);
+
+      await press(manager.previous, from: 1, at: const Duration(seconds: 2));
+      expect(manager.queueService.currentIndex, 0);
+    });
   });
 
   test('previous steps back through chapters', () async {

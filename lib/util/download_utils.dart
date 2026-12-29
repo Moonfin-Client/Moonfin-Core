@@ -8,8 +8,8 @@ import '../auth/repositories/user_repository.dart';
 import '../data/models/aggregated_item.dart';
 import '../data/models/download_quality.dart';
 import '../preference/user_preferences.dart';
-import 'audio_track_logic.dart';
 import 'platform_detection.dart';
+import 'playback_track_selection.dart';
 
 /// Whether download actions may be offered on this device at all.
 ///
@@ -153,27 +153,27 @@ String mediaSourceItemId(AggregatedItem item) {
 }
 
 /// The one audio track a transcoded download of [item] keeps. [picked] wins
-/// when the first source has it, otherwise the audio language settings
-/// choose the way they do for playback.
+/// when the first source has it, otherwise the series' remembered track and
+/// the audio language settings choose the way they do for playback.
 int? transcodeAudioStreamIndex(
   AggregatedItem item,
   int? picked,
   UserPreferences prefs,
 ) {
-  final sourceStreams = item.mediaSources.firstOrNull?['MediaStreams'];
-  return computeEffectiveAudioIndex(
-    audioStreams: sourceStreams is List
-        ? sourceStreams
-              .whereType<Map>()
-              .map((stream) => stream.cast<String, dynamic>())
-              .toList()
-        : item.mediaStreams,
-    preferredAudioLanguage: prefs.get(UserPreferences.defaultAudioLanguage),
-    fallbackAudioLanguage: prefs.get(UserPreferences.fallbackAudioLanguage),
-    preferDefaultAudioTrack: prefs.get(UserPreferences.preferDefaultAudioTrack),
-    preferAudioDescription: prefs.get(UserPreferences.preferAudioDescription),
+  final source = item.mediaSources.firstOrNull;
+  final sourceStreams = source?['MediaStreams'];
+  final streams = sourceStreams is List
+      ? sourceStreams.whereType<Map>().map(
+          (stream) => stream.cast<String, dynamic>(),
+        )
+      : item.mediaStreams;
+  return selectPlaybackAudioIndex(
+    audioStreams: streams.where((s) => s['Type'] == 'Audio').toList(),
+    prefs: prefs,
+    seriesId: item.seriesId,
     originalLanguage: item.originalLanguage,
-    explicitAudioIndex: picked,
+    serverAudioIndex: source?['DefaultAudioStreamIndex'],
+    session: SessionTrackChoices(explicitAudioIndex: picked),
   );
 }
 

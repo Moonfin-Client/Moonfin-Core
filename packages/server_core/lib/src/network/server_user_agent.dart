@@ -20,6 +20,14 @@ String get serverUserAgent => 'Mozilla/5.0 (compatible; Moonfin/$_version)';
 /// agent as a header instead.
 Map<String, String> get serverImageHeaders => {'User-Agent': serverUserAgent};
 
+/// For players, which fetch the server's streams themselves and would
+/// otherwise name their own library. A browser gets none, since it sends its
+/// own agent and an extra header makes it ask the server's permission first.
+Map<String, String> get serverStreamHeaders =>
+    const bool.fromEnvironment('dart.library.js_interop')
+    ? const {}
+    : serverImageHeaders;
+
 /// Records the running app version so it shows up in server access logs.
 ///
 /// Called once during startup. Anything sent before that falls back to an

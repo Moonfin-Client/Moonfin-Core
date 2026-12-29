@@ -53,6 +53,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     var isPlaying: Bool { state == .playing }
 
+    /// Whether the app last asked to play. The picture in picture window moves
+    /// the player without asking.
+    private(set) var wantsPlayback = false
+
     /// True while the primary or secondary subtitle file is loading.
     var isSubtitleLoading: Bool {
         guard let engine = Self._sharedEngine else { return false }
@@ -777,9 +781,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         nowPlaying.onToggle = { [weak self] in
             guard let self else { return }
             let pending = self.waitingForAudioRate
-            let pause = pending ? self.sourceConfiguration.autoPlay : self.isPlaying
+            let pause = pending ? self.wantsPlayback : self.isPlaying
             // The next toggle can arrive before Flutter echoes the first one.
-            if pending { self.sourceConfiguration.autoPlay = !pause }
+            if pending { self.wantsPlayback = !pause }
             self.onNowPlayingCommand?(["event": pause ? "pause" : "play"])
         }
         nowPlaying.onSeek = { [weak self] seconds in
@@ -1209,6 +1213,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 Self.engineOwner = self
             }
         #endif
+        wantsPlayback = sourceConfiguration.autoPlay
         endNativePrimaryBridge(restoreNative: false)
         nativePrimaryBridgeFailure = nil
         // A load from a healthy or just ended session goes straight to
@@ -1280,6 +1285,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             let preserveASS = false
         #endif
         let autoplay = configureAutoplay(sourceRate)
+        // An AirPlay TV only shows subtitles the system player selects, and
+        // an Apple TV can't send video to one.
+        #if os(iOS) || os(macOS)
+            let nativeSubtitles = true
+        #else
+            let nativeSubtitles = false
+        #endif
         let options = LoadOptions(
             httpHeaders: sourceConfiguration.headers,
             dolbyVisionHandling: sourceConfiguration.dolbyVisionBaseLayerOnly
@@ -1300,6 +1312,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             liveJoinProfile: .fastZap,
             nativeRemoteHLS: isLiveSession && isRemotePlaylist,
             preserveASSMarkup: preserveASS,
+            prepareNativeSubtitles: nativeSubtitles,
             declaredDurationSeconds: sourceConfiguration.declaredDuration,
             probesize: isLiveSession ? Self.liveProbeBytes : nil,
             maxAnalyzeDuration: isLiveSession ? Self.liveProbeMicroseconds : nil,
@@ -1404,12 +1417,14 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 return ("unsupported_video", message)
             case .noAudioStream:
                 return ("unsupported_audio", message)
-            case .noVideoStream, .hlsPlaylistOnRawLivePath:
+            case .noVideoStream, .hlsPlaylistOnRawLivePath, .encryptedWithoutKey,
+                .decryptionFailed, .proxiedOriginRelayUnavailable:
                 return ("unsupported_container", message)
-            // Both come from a reload rather than a load, so neither reaches
-            // this classifier. They are here because the switch has to be
-            // exhaustive.
-            case .loadIdentityNotCorrectable, .sessionNotReloadable:
+            // The first two come from a reload and the others need an option
+            // this app never sets, so none reaches this classifier. They are
+            // here because the switch has to be exhaustive.
+            case .loadIdentityNotCorrectable, .sessionNotReloadable,
+                .timelineOriginNeedsRemoteHLS, .timelineOriginRelayUnavailable:
                 return ("unsupported_container", message)
             }
         }
@@ -1462,14 +1477,14 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     }
 
     func pause() {
-        sourceConfiguration.autoPlay = false
+        wantsPlayback = false
         pendingPlayGeneration = nil
         guard !waitingForAudioRate else { return }
         Self.sharedEngine()?.pause()
     }
 
     func resume() {
-        sourceConfiguration.autoPlay = true
+        wantsPlayback = true
         guard !waitingForAudioRate, let engine = Self.sharedEngine() else { return }
         guard foregroundRestore != nil || needsForegroundRestore(engine) else {
             engine.play()
@@ -1595,7 +1610,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     private func configureAutoplay(_ sourceRate: Float?) -> Bool {
         pendingAudioRateGeneration = isAudioOnlySession && (sourceRate ?? 1) > 2
             ? loadGeneration : nil
-        return sourceConfiguration.autoPlay && !waitingForAudioRate
+        return wantsPlayback && !waitingForAudioRate
     }
 
     private func prepareSourceRate(
@@ -1613,7 +1628,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             self.pendingAudioRateGeneration = nil
             let speed = self.rateRevision == revision ? sourceRate : self.rate
             if deferred || speed != 1 || self.rate != 1 { self.setRate(speed) }
-            if deferred && self.sourceConfiguration.autoPlay { engine.play() }
+            if deferred && self.wantsPlayback { engine.play() }
         }
         if waitForReady {
             // A play command can publish .playing before the audio host exists.

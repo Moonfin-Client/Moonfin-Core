@@ -96,6 +96,14 @@ void main() {
       );
     });
 
+    test('keeps the brackets around an IPv6 address', () {
+      expect(
+        normalizeServerBaseUrl('http://[fd00::2]:8096/'),
+        'http://[fd00::2]:8096',
+      );
+      expect(normalizeServerBaseUrl('[fd00::2]:8096'), '[fd00::2]:8096');
+    });
+
     test('still separates genuinely different servers', () {
       expect(
         normalizeServerBaseUrl('https://media.example.com'),
@@ -128,6 +136,7 @@ void main() {
         'http://s/x.jpg?ApiKey=zzz',
         'http://s/x.jpg?api_key=zzz',
         'http://s/x.jpg?X-Emby-Token=zzz',
+        'http://s/x.jpg?w=1&X-Plex-Token=zzz',
       ]) {
         expect(tokenAuthedUrl(_Client(), url), url);
       }
@@ -249,6 +258,34 @@ void main() {
       expect(quickConnectApprovalUrl('  ', '123456'), isNull);
       expect(quickConnectApprovalUrl('https://media.example.com', ''), isNull);
       expect(quickConnectApprovalUrl('https://media.example.com', ' '), isNull);
+    });
+  });
+
+  group('withoutTokenParam', () {
+    test('takes the token out wherever it sits in the query', () {
+      expect(withoutTokenParam('http://s/a.jpg?api_key=k'), 'http://s/a.jpg');
+      expect(
+        withoutTokenParam('http://s/a.jpg?tag=1&X-Plex-Token=k'),
+        'http://s/a.jpg?tag=1',
+      );
+      expect(
+        withoutTokenParam('http://s/a.jpg?ApiKey=k&tag=1#v=2'),
+        'http://s/a.jpg?tag=1#v=2',
+      );
+      expect(
+        withoutTokenParam('http://s/a.jpg?tag=1&token=k&w=2'),
+        'http://s/a.jpg?tag=1&w=2',
+      );
+    });
+
+    test('leaves a URL without one alone', () {
+      const url = 'http://s/a.jpg?tag=1&mytoken=k&url=%2Fb%3Fapi_key%3Dk';
+      expect(withoutTokenParam(url), url);
+      expect(tokenParamOf(url), isNull);
+    });
+
+    test('tokenParamOf gives the parameter as written', () {
+      expect(tokenParamOf('http://s/a.jpg?tag=1&ApiKey=k&w=2'), 'ApiKey=k');
     });
   });
 }

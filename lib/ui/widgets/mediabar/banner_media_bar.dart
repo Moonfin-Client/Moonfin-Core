@@ -81,7 +81,8 @@ class BannerMediaBar extends StatefulWidget {
         : 0.0;
     return EdgeInsets.fromLTRB(
       _sideInset() + sidebarInset,
-      mobileChromeInsets(context, prefs, height).top,
+      mobileChromeInsets(context, prefs, height).top +
+          topBarInset(context, prefs),
       _sideInset(),
       8,
     );
@@ -432,13 +433,14 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
       if (state is! MediaBarLoading && state is! MediaBarError) {
         return const SizedBox.shrink();
       }
-      final topInset = mobileChromeInsets(
+      final phoneInset = mobileChromeInsets(
         context,
         widget.prefs,
         widget.height,
       ).top;
+      final topInset = phoneInset + topBarInset(context, widget.prefs);
       if (state is MediaBarLoading) {
-        final loadingHeight = (widget.height - topInset - 12.0).clamp(
+        final loadingHeight = (widget.height - phoneInset - 12.0).clamp(
           0.0,
           double.infinity,
         );

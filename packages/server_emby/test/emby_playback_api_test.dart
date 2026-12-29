@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:server_core/server_core.dart';
 import 'package:server_emby/src/api/emby_playback_api.dart';
+import 'package:server_emby/src/emby_media_server_client.dart';
 import 'package:test/test.dart';
 
 /// Intercepts requests before they hit the network so we can assert on the
@@ -246,6 +248,29 @@ void main() {
         'ItemId': '28862',
         'PlaySessionId': 'server-session',
       });
+    });
+  });
+
+  test('a stream address carries the device id the client signs in with', () {
+    final client = EmbyMediaServerClient(
+      baseUrl: 'http://emby.local',
+      deviceInfo: const DeviceInfo(
+        id: 'dev 01&x',
+        name: 'Test',
+        appName: 'Moonfin',
+        appVersion: '1.0.0',
+      ),
+    );
+
+    final url = client.playbackApi.getStreamUrl(
+      'item',
+      mediaSourceId: 'source',
+    );
+
+    expect(Uri.parse(url).queryParameters, {
+      'MediaSourceId': 'source',
+      'DeviceId': 'dev 01&x',
+      'Static': 'true',
     });
   });
 }

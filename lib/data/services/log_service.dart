@@ -103,10 +103,12 @@ class LogService extends ChangeNotifier {
   // in its query, and these reports get pasted into public issues. The name is
   // kept and only the value goes, since knowing auth was present still reads.
   // A hyphenated name like X-Emby-Token is covered by the bare token branch.
+  // Emby Connect signs in with rawpw and nameOrEmail in the query, and the
+  // email pass misses an address whose @ is written %40.
   static final _credentialRegex = RegExp(
     r"""\b(api[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|"""
-    r"""authorization|token|password|passwd|pass|pwd|client[_-]?secret|"""
-    r"""secret|signature|sig)"""
+    r"""authorization|token|password|passwd|pass|pwd|rawpw|nameoremail|"""
+    r"""client[_-]?secret|secret|signature|sig)"""
     r"""(\s*[:=]\s*"?)"""
     r"""((?:(?:Bearer|Basic|MediaBrowser)\s+)?[^\s&"',;<>{}\[\]]+)""",
     caseSensitive: false,
@@ -224,8 +226,8 @@ class LogService extends ChangeNotifier {
         time: DateTime.now(),
         level: level,
         category: category,
-        message: _redact(message),
-        error: error != null ? _redact(error.toString()) : null,
+        message: redact(message),
+        error: error != null ? redact(error.toString()) : null,
       ),
     );
   }
@@ -247,8 +249,8 @@ class LogService extends ChangeNotifier {
         time: DateTime.now(),
         level: LogLevel.error,
         category: LogCategory.general,
-        message: _redact(message),
-        error: _redact(error.toString()),
+        message: redact(message),
+        error: redact(error.toString()),
       ),
     );
   }
@@ -403,7 +405,7 @@ class LogService extends ChangeNotifier {
     LogLevel.error => 1000,
   };
 
-  String _redact(String text) {
+  String redact(String text) {
     var result = text;
 
     final lower = result.toLowerCase();

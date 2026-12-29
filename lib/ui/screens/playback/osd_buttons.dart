@@ -125,7 +125,7 @@ List<String> visibleOsdButtonIds(UserPreferences prefs) {
 }
 
 /// Whether the Playback queue button shows. Only a playlist's items carry a
-/// PlaylistItemId, so that alone marks a playlist queue.
+/// PlaylistItemId, and a queue sent by Play On is marked when it starts.
 bool isQueueButtonVisible(
   UserPreferences prefs,
   QueueService queue, {
@@ -137,7 +137,8 @@ bool isQueueButtonVisible(
 
 bool _isPlaylistEntry(dynamic item) {
   final data = item is AggregatedItem ? item.rawData : item;
-  return data is Map && data['PlaylistItemId'] != null;
+  return data is Map &&
+      (data['PlaylistItemId'] != null || data['__moonfinRemoteQueue'] == true);
 }
 
 final osdButtonLayout = ButtonLayout(

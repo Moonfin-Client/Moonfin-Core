@@ -201,7 +201,17 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
       UNUserNotificationCenter.current().delegate = delegate
     }
 
+    scheduleEngineDisplayLink()
     return launched
+  }
+
+  /// Runs the engine's queued startup tasks, one of which schedules its display
+  /// link. iOS moves only scheduled links to the inner display of an iPhone Duo.
+  ///
+  /// Remove once Flutter fixes https://github.com/flutter/flutter/issues/195401.
+  private func scheduleEngineDisplayLink() {
+    // The run loop mode Flutter reserves for its own tasks, so no UIKit events run.
+    CFRunLoopRunInMode(CFRunLoopMode("fmlMessageLoop" as CFString), 0, false)
   }
 
   private func registerBackgroundRefresh() {
@@ -320,6 +330,17 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
       default:
         result(FlutterMethodNotImplemented)
       }
+    }
+  }
+
+  private func setUpVolumeChannel(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "moonfin/ios_volume", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "set", let volume = call.arguments as? Double else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      SystemVolume.shared.set(Float(volume)) { result(nil) }
     }
   }
 
@@ -483,6 +504,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     setUpBackgroundRefreshChannel(messenger: messenger)
     setUpDeviceStorageChannel(messenger: messenger)
     setUpAppIconChannel(messenger: messenger)
+    setUpVolumeChannel(messenger: messenger)
 
     let storageChannel = FlutterMethodChannel(
       name: "com.moonfin/ios_storage",

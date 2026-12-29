@@ -4,12 +4,13 @@ import 'package:server_core/server_core.dart';
 class EmbyPlaybackApi implements PlaybackApi {
   final Dio _dio;
   final String Function() _getBaseUrl;
+  final String? _deviceId;
 
   /// Plays opened here under a made-up session id, so their stop doesn't
   /// open them a second time.
   final _openMadeUpSessions = <String>{};
 
-  EmbyPlaybackApi(this._dio, this._getBaseUrl);
+  EmbyPlaybackApi(this._dio, this._getBaseUrl, [this._deviceId]);
 
   @override
   Future<void> reportPlaybackStart(Map<String, dynamic> info) async {
@@ -154,6 +155,8 @@ class EmbyPlaybackApi implements PlaybackApi {
       'AudioStreamIndex': ?audioStreamIndex,
       'SubtitleStreamIndex': ?subtitleStreamIndex,
       'LiveStreamId': ?liveStreamId,
+      // Some gateways in front of Emby refuse a stream request without it.
+      'DeviceId': ?_deviceId,
       'Static': 'true',
     };
     final uri = Uri.parse('${_getBaseUrl()}/Videos/$itemId/stream')

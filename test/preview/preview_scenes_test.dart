@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/auth/store/authentication_store.dart';
 import 'package:moonfin/data/database/offline_database.dart';
+import 'package:moonfin/data/models/home_row.dart';
 import 'package:moonfin/data/offline/offline_catalog.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/services/connectivity_service.dart';
@@ -18,6 +19,9 @@ import 'package:moonfin/di/modules/auth_module.dart';
 import 'package:moonfin/di/modules/preference_module.dart';
 import 'package:moonfin/di/modules/server_module.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/preference_constants.dart'
+    show NavbarPosition;
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/preview/preview_mode.dart';
 import 'package:moonfin/preview/preview_scenes.dart';
 import 'package:moonfin/preview/preview_session.dart';
@@ -28,11 +32,13 @@ import 'package:moonfin/ui/screens/browse/music_library_screen.dart';
 import 'package:moonfin/ui/screens/calendar/calendar_screen.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/home/home_screen.dart';
+import 'package:moonfin/ui/screens/home/home_view_model.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_guide_screen.dart';
 import 'package:moonfin/ui/screens/search/search_screen.dart';
 import 'package:moonfin/ui/screens/seerr/seerr_discover_screen.dart';
 import 'package:moonfin/ui/screens/settings/settings_side_panel.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/expandable_icon_button.dart';
 import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -156,6 +162,14 @@ void main() {
         reportError?.call(details);
       };
       await tester.runAsync(_registerApp);
+      Future<void> useNavbar(NavbarPosition position) => tester.runAsync(
+        () => GetIt.instance<UserPreferences>().set(
+          UserPreferences.navbarPosition,
+          position,
+        ),
+      );
+      // The default is worked out once, for whichever profile ran first.
+      if (profile == 'mobile') await useNavbar(NavbarPosition.bottom);
       final catalog = await tester.runAsync(
         () => loadSample('test/fixtures/preview/library.json'),
       );
@@ -204,6 +218,32 @@ void main() {
           expect(find.textContaining(title), findsWidgets, reason: scene);
         }
         expect(tester.takeException(), isNull, reason: scene);
+        if (scene == 'seerr' && profile == 'mobile') {
+          // The buttons share the back button's line, with no room left over
+          // for a navbar that sits along the bottom.
+          Rect icon(IconData data) => tester.getRect(
+            find.descendant(
+              of: find.byType(SeerrDiscoverScreen),
+              matching: find.byIcon(data),
+            ),
+          );
+          expect(
+            icon(Icons.move_to_inbox_outlined).center.dy,
+            closeTo(icon(Icons.arrow_back).center.dy, 4),
+          );
+          // The other navbars keep buttons of their own in that corner, so
+          // Discover's stay below them.
+          for (final position in [NavbarPosition.left, NavbarPosition.top]) {
+            await useNavbar(position);
+            await open(scene);
+            expect(
+              icon(Icons.move_to_inbox_outlined).top,
+              greaterThan(icon(Icons.arrow_back).bottom),
+              reason: '$position',
+            );
+          }
+          await useNavbar(NavbarPosition.bottom);
+        }
       }
 
       // A scene opened again builds afresh, so a setting it reads once shows.
@@ -236,6 +276,37 @@ void main() {
         expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Appearance');
         await tester.pump(const Duration(milliseconds: 150));
         expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Playback');
+        expect(tester.takeException(), isNull);
+
+        // Back leaves the Recently Added rows alone, and the Home button loads
+        // them again.
+        await open('home');
+        Future<HomeRow> latestAfter(void Function() leave) async {
+          appRouter.push(scenes.routes['details-movie']!);
+          await tester.pump(const Duration(seconds: 1));
+          leave();
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(find.byType(ItemDetailScreen), findsNothing);
+          return GetIt.instance<HomeViewModel>().rows.firstWhere(
+            (row) => row.rowType == HomeRowType.latestMedia,
+          );
+        }
+
+        final latest = await latestAfter(appRouter.pop);
+        expect(await latestAfter(appRouter.pop), same(latest));
+        // The navbar of the page on top is hidden until focus moves up to it.
+        final homeButtons = find.byKey(
+          const ValueKey('toolbar_home'),
+          skipOffstage: false,
+        );
+        final reloaded = await latestAfter(
+          () => tester
+              .widget<ExpandableIconButton>(homeButtons.last)
+              .onPressed(),
+        );
+        expect(reloaded, isNot(same(latest)));
         expect(tester.takeException(), isNull);
       }
 

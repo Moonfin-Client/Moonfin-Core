@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart' show serverUserAgent;
 
 import '../data/services/client_certificate_service.dart';
 import '../data/services/log_service.dart';
@@ -70,6 +71,7 @@ class Media3PlayerBackend extends PlayerBackend
     try {
       await _control.invokeMethod<void>('prefetchStartup', {
         'url': url,
+        'userAgent': serverUserAgent,
         'bitrate': bitrate,
         'indexOnly': indexOnly,
       });
@@ -1502,6 +1504,7 @@ class Media3PlayerBackend extends PlayerBackend
       'videoHeight': (payload['videoHeight'] as num?)?.toInt(),
       'isLive': _sourceIsLive,
       'declaredDurationMs': payload['declaredDurationMs'],
+      'reopenOnConnectionLoss': payload['reopenOnConnectionLoss'] == true,
       // The native side keeps it to main video that isn't live, a transcode
       // or a preview.
       'bufferAheadSeconds': bufferAheadSeconds(
@@ -1795,6 +1798,7 @@ class Media3PlayerBackend extends PlayerBackend
       rendersAv1DoviViaHdr10BaseLayer: true,
       supportsVc1: PlatformDetection.supportsVc1,
       supportsMpeg4: PlatformDetection.supportsMpeg4,
+      supportsMpeg4Asp: !PlatformDetection.mpeg4AspDropsBFrames,
       maxResolutionAvcWidth: PlatformDetection.maxResolutionAvcWidth,
       maxResolutionAvcHeight: PlatformDetection.maxResolutionAvcHeight,
       maxResolutionHevcWidth: PlatformDetection.maxResolutionHevcWidth,

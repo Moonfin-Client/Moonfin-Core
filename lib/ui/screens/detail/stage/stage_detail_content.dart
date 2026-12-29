@@ -11,9 +11,11 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/overview_text.dart';
 import '../../../layout_tree/layout_tree_view.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/navigation_layout.dart';
+import '../../../widgets/quick_return_wrapper.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../detail_layout_metrics.dart';
@@ -236,7 +238,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
       if (ratings != null) ...[const SizedBox(height: 10), ratings],
       if (tagline != null) ...[
         const SizedBox(height: 12),
-        Text(
+        BidiText(
           tagline,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: _muted,
@@ -463,12 +465,19 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
       );
     }
 
-    return Stack(
+    final body = Stack(
       fit: StackFit.expand,
       children: [
         pageBackdrop(item, widget.backdropUrl, landscape: landscape),
         if (landscape) page else DetailHold(child: page),
       ],
+    );
+
+    return QuickReturnWrapper(
+      scrollController: pageScroll,
+      topFocusNode: widget.initialFocusNode,
+      hideNavbar: true,
+      child: body,
     );
   }
 

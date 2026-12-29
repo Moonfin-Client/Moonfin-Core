@@ -255,6 +255,12 @@ dependency_overrides:
   # against the pub.dev release to carry the fix forward.
   gamepads_linux:
     path: packages/gamepads_linux
+  # Fork of 0.18.19 with a fix for the Android service restarting forever.
+  audio_service:
+    git:
+      url: https://github.com/RadicalMuffinMan/audio_service.git
+      path: audio_service
+      ref: 4f12f8a9cb742cf4449f0d19de57437828f57411
   # Fork of 9.6.0 whose desktop finalize renames the staged download onto its
   # destination instead of copying it, falling back to copy across volumes.
   # With staging configured onto the destination volume this makes completion

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 import 'package:collection/collection.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/anime_marker_badge.dart';
@@ -376,6 +377,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final effectiveAudio = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        serverAudioIndex: mediaSource?['DefaultAudioStreamIndex'],
         originalLanguage: item.originalLanguage,
         selectedIndex: _vm.selectedAudioIndex,
         activePlaybackIndex: isPlayingThisItem ? manager.audioStreamIndex : null,
@@ -1041,7 +1043,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       case 'MusicArtist':
         return [
           if (_vm.albums.isNotEmpty)
-            _ModernTab('albums', l10n.albums, (_, _) => _itemGrid(_vm.albums, aspectRatio: 1.0)),
+            _ModernTab(
+              'albums',
+              artistAlbumsTitle(l10n, _vm.albums),
+              (_, _) => _itemGrid(_vm.albums, aspectRatio: 1.0),
+            ),
           if (hasSimilar) similar,
         ];
       case 'Person':
@@ -1366,6 +1372,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         unplayedCount: showsIndicator && !isFullyPlayed ? remaining : null,
         onNavigateUp: topRow ? _focusSelectedTab : null,
         focusNode: i == 0 ? _seasonsFirstFocusNode : null,
+        playItem: season,
         width: width,
         height: height,
         autoScroll: true,
@@ -1566,18 +1573,19 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         heightRatio: 9 / 16,
       );
     }
-    final sorted = [...episodes]..sort(ItemDetailViewModel.compareEpisodes);
+    final sorted = [...episodes]..sort(_vm.compareEpisodes);
 
     // Group by season
     final Map<int, List<AggregatedItem>> seasonGroups = {};
     for (final episode in sorted) {
-      final s = episode.parentIndexNumber ?? 0;
+      final s = _vm.seasonOf(episode);
       seasonGroups.putIfAbsent(s, () => []).add(episode);
     }
 
     if (!_initializedExpandedSeasons && seasonGroups.isNotEmpty) {
       _initializedExpandedSeasons = true;
-      final nextUpSeason = _vm.nextUp?.parentIndexNumber;
+      final nextUp = _vm.nextUp;
+      final nextUpSeason = nextUp == null ? null : _vm.seasonOf(nextUp);
       if (nextUpSeason != null && seasonGroups.containsKey(nextUpSeason)) {
         _expandedSeasons.add(nextUpSeason);
       } else {
@@ -1621,7 +1629,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    l10n.seasonNumber(season),
+                    season == 0
+                        ? l10n.seasonNumber(season)
+                        : _vm.seasonLabel(l10n, season),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -3085,6 +3095,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final activeAudioIndex = highlightedAudioIndex(
       audioStreams: audioStreams,
       seriesId: item.seriesId,
+      serverAudioIndex: mediaSource['DefaultAudioStreamIndex'],
       originalLanguage: item.originalLanguage,
       selectedIndex: _vm.selectedAudioIndex,
       activePlaybackIndex: isPlayingThisItem ? manager.audioStreamIndex : null,
@@ -3550,6 +3561,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 subtitle: labels?.subtitle,
                 titleColor: titleColor,
                 focusNode: i == 0 ? (focusNode ?? _gridFirstFocusNode) : null,
+                playItem: entry,
                 focusColor: focusColor,
                 cardFocusExpansion: detailCardFocusExpansion,
                 imageUrl: _imageUrl(entry),
@@ -3663,6 +3675,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                       isFavorite: isSeerrItem ? false : entry.isFavorite,
                       itemType: entry.type,
                       focusNode: i == 0 ? firstFocusNode : null,
+                      playItem: entry,
                       focusColor: focusColor,
                       cardFocusExpansion: detailCardFocusExpansion,
                       watchedBehavior: isSeerrItem
@@ -4337,11 +4350,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               : item.albumArtist
           : item.name;
 
-      final origSubtitle = detailOriginalTitleLine(
-        widget.prefs,
-        series ?? item,
-        hasLogo: false,
-      );
+      final origSubtitle =
+          item.partOfBook ??
+          detailOriginalTitleLine(widget.prefs, series ?? item, hasLogo: false);
 
       final playlistInfo = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4677,7 +4688,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             const SizedBox(height: 8),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: _landscape ? 800 : double.infinity),
-            child: Text(
+            child: BidiText(
               tagline,
               style: textTheme.titleSmall?.copyWith(
                 fontStyle: FontStyle.italic,
@@ -4728,7 +4739,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             maxVisibleButtonsOverride: null,
             rowMaxWidth: _landscape
                 ? ModernLandscapeLayout.heroWidthFor(
-                    MediaQuery.sizeOf(context),
+                    context,
                     hasUpNext: hasUpNext,
                     isBoxSet: item.type == 'BoxSet',
                   )
@@ -4832,6 +4843,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       progress: progress,
       remainingLabel: _remainingLabel(episode, l10n),
       focusNode: _upNextFocusNode,
+      playItem: episode,
       minimal: isBoxSet,
       width: isBoxSet ? 200.0 : double.infinity,
       onNavigateLeft: () {
@@ -5134,9 +5146,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     if (tabs.isNotEmpty && _selectedTab >= 0 && _selectedTab < tabs.length && tabs[_selectedTab].id == 'details') {
       final targetItem = _getRelevantEpisode(item) ?? item;
       final isPlayable = targetItem.type != 'Series' && targetItem.type != 'Season' && targetItem.type != 'Person';
+      // A server answers this with an error for an item that has no media
+      // source, such as a playlist or an album.
+      final hasSource = selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId) != null;
       // The card's copy is thrown away when the full item lands, and the
       // request with it.
-      if (isPlayable && !_builtForCardCopy) {
+      if (isPlayable && hasSource && !_builtForCardCopy) {
         _loadPlaybackInfo(targetItem);
       }
     }

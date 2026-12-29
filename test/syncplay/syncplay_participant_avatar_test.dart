@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/syncplay/syncplay_manager.dart';
@@ -54,8 +55,20 @@ void main() {
         ServerUser(id: 'u1', name: 'Mittens', primaryImageTag: 'tag1'),
         ServerUser(id: 'u2', name: 'Beep'),
       ];
-    manager.setActiveClient(_client('http://jf', users));
+    GetIt.instance.registerSingleton<MediaServerClient>(
+      _client('http://jf', users),
+    );
   });
+
+  tearDown(GetIt.instance.reset);
+
+  void switchServer(AdminUsersApi users) {
+    manager.leaveForSessionChange();
+    GetIt.instance.unregister<MediaServerClient>();
+    GetIt.instance.registerSingleton<MediaServerClient>(
+      _client('http://other', users),
+    );
+  }
 
   /// Lets the background user-list fetch finish.
   Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -113,7 +126,7 @@ void main() {
     expect(manager.participantImageUrlFor('Mittens'), isNotNull);
 
     final other = _FakeUsersApi()..users = const [];
-    manager.setActiveClient(_client('http://other', other));
+    switchServer(other);
 
     expect(manager.participantImageUrlFor('Mittens'), isNull);
     await settle();
@@ -126,7 +139,7 @@ void main() {
     manager.participantImageUrlFor('Mittens');
 
     final other = _FakeUsersApi()..users = const [];
-    manager.setActiveClient(_client('http://other', other));
+    switchServer(other);
     expect(manager.participantImageUrlFor('Mittens'), isNull);
     await settle();
     expect(other.calls, 1);
