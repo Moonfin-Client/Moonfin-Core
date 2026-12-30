@@ -61,7 +61,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   final _scrollController = ScrollController();
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
-  int _selectedTab = 0;
+  late var _pickedTab = _prefs.get(UserPreferences.lastFavoritesTab);
   final _tabsFocusNode = FocusNode(debugLabel: 'favorites_tabs');
 
   /// D-pad focus navigation applies on TV and desktop. Mobile is touch.
@@ -115,11 +115,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   int _lastGridItemsLength = 0;
   Object? _lastGridFirstItemId;
 
-  List<AggregatedItem> _currentTabItems() {
-    final types = _visibleTypes();
-    if (_selectedTab < 0 || _selectedTab >= types.length) return const [];
-    return _vm.rowItems[types[_selectedTab]] ?? const [];
-  }
+  List<AggregatedItem> _currentTabItems() =>
+      _vm.rowItems[_shownTab] ?? const [];
 
   /// The list the grid focus nodes are keyed on.
   List<AggregatedItem> get _focusTrackedItems =>
@@ -169,10 +166,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     if (_vm.viewStyle == FavoritesViewStyle.library) {
       _vm.loadMoreGrid();
     } else {
-      final types = _visibleTypes();
-      if (_selectedTab >= 0 && _selectedTab < types.length) {
-        _vm.loadMoreForType(types[_selectedTab]);
-      }
+      final tab = _shownTab;
+      if (tab != null) _vm.loadMoreForType(tab);
     }
   }
 
@@ -219,6 +214,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     return result;
   }
 
+  /// The picked tab, or the first one while that has no favorites.
+  FavoriteTypeFilter? get _shownTab {
+    final types = _visibleTypes();
+    return types.contains(_pickedTab) ? _pickedTab : types.firstOrNull;
+  }
+
   String _typeLabel(FavoriteTypeFilter type, AppLocalizations l10n) =>
       switch (type) {
         FavoriteTypeFilter.all => l10n.all,
@@ -234,9 +235,10 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         FavoriteTypeFilter.watchlist => l10n.watchlist,
       };
 
-  void _selectTab(int index) {
-    if (index == _selectedTab) return;
-    setState(() => _selectedTab = index);
+  void _selectTab(FavoriteTypeFilter tab) {
+    if (tab == _shownTab) return;
+    setState(() => _pickedTab = tab);
+    unawaited(_prefs.setQuietly(UserPreferences.lastFavoritesTab, tab));
     final items = _currentTabItems();
     cleanupGridFocusNodes(items.length);
     gridContentVersion++;
@@ -488,7 +490,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
   Widget _buildTabs() {
     final visibleTypes = _visibleTypes();
-    if (visibleTypes.isEmpty) {
+    final shownTab = _shownTab;
+    if (shownTab == null) {
       return Center(
         child: Text(
           AppLocalizations.of(context).noFavoritesYet,
@@ -496,11 +499,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         ),
       );
     }
-
-    if (_selectedTab >= visibleTypes.length) {
-      _selectedTab = visibleTypes.length - 1;
-    }
-    if (_selectedTab < 0) _selectedTab = 0;
 
     final isMobile = _isCompact(context);
     final horizontalPadding = isMobile ? 16.0 : _horizontalPadding;
@@ -510,8 +508,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       for (final type in visibleTypes)
         '${_typeLabel(type, l10n)}: ${_vm.rowTotalCount(type)}',
     ];
-
-    final selectedType = visibleTypes[_selectedTab];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -523,8 +519,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
           ),
           child: SlidingPillTabs(
             labels: labels,
-            selectedIndex: _selectedTab,
-            onChanged: _selectTab,
+            selectedIndex: visibleTypes.indexOf(shownTab),
+            onChanged: (index) => _selectTab(visibleTypes[index]),
             focusNode: _tabsFocusNode,
             onExitLeft: _tryFocusSidebar,
             onVerticalNavigation: (isUp) {
@@ -543,7 +539,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             },
           ),
         ),
-        Expanded(child: _buildTabGrid(selectedType, horizontalPadding)),
+        Expanded(child: _buildTabGrid(shownTab, horizontalPadding)),
       ],
     );
   }

@@ -567,6 +567,8 @@ class UserPreferences extends ChangeNotifier {
     // Per account but never synced: Mine or Everyone on the Recordings
     // screen, which only means something for that user on that server.
     'pref_livetv_recordings_scope',
+    // Per account but never synced: the Favorites tab last open here.
+    'favorites_last_tab',
     // Newly synced settings. Anything that goes to the server profile has to be stored
     // per server and user, or one server's value is read back on the next.
     'all_genres_image_type',
@@ -1130,6 +1132,11 @@ class UserPreferences extends ChangeNotifier {
     await _store.set(pref, value);
     notifyListeners();
   }
+
+  /// [set] without telling the listeners, for a value only one screen reads.
+  /// Telling them reloads the libraries and looks for settings to sync.
+  Future<void> setQuietly<T>(Preference<T> pref, T value) =>
+      _store.set(getEffectivePreference(pref), value);
 
   /// set pref if it doesn't exist, scoped to the active profile
   void _setIfMissing<T>(Preference<T> pref, T value) {
@@ -4964,8 +4971,9 @@ class UserPreferences extends ChangeNotifier {
     values: ImageType.values,
   );
 
-  static EnumPreference<FavoriteTypeFilter> favoriteTypeFilter = EnumPreference(
-    key: 'favorites_type_filter',
+  /// The tab the Favorites page opens on. It stays at all until one is picked.
+  static final lastFavoritesTab = EnumPreference(
+    key: 'favorites_last_tab',
     defaultValue: FavoriteTypeFilter.all,
     values: FavoriteTypeFilter.values,
   );
