@@ -1037,7 +1037,7 @@
     "@read": {
         "description": "Action button label to start reading a book"
     },
-    "resumeFrom": "Βιογραφικό από {position}",
+    "resumeFrom": "Συνέχεια από {position}",
     "@resumeFrom": {
         "description": "Action button label showing resume position",
         "placeholders": {
@@ -3040,7 +3040,7 @@
             }
         }
     },
-    "resumeAndSkip": "Βιογραφικό & Παράλειψη",
+    "resumeAndSkip": "Συνέχεια & Παράλειψη",
     "@resumeAndSkip": {
         "description": "Section title for resume and skip settings"
     },
@@ -4357,7 +4357,7 @@
     "@submitRequest": {
         "description": "Button to finalize a media request"
     },
-    "allSeasons": "Όλες τις εποχές",
+    "allSeasons": "Όλοι οι κύκλοι",
     "@allSeasons": {
         "description": "Checkbox label for selecting all seasons"
     },
