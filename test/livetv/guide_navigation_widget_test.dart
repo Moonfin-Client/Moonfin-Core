@@ -608,7 +608,7 @@ void main() {
     });
   }
 
-  testTvGuide('removing the last favorite from details clears a failed live window', (tester) async {
+  testTvGuide('removing the last favorite from details after a failed half-hour update empties the guide', (tester) async {
     addTearDown(userDataSync.reset);
     stubFavoriteLineup(1);
     final library = _MockUserLibraryApi();
@@ -628,7 +628,7 @@ void main() {
     now = guideTime(30);
     await tester.pump(const Duration(seconds: 10));
     await _pumpFrames(tester);
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
     await tester.tap(find.text('Unfavorite Channel'));
     await tester.pumpAndSettle();
     expect(find.text('Retry'), findsNothing);
@@ -3218,6 +3218,251 @@ void main() {
         verify(() => liveTvApi.getChannelGroups(userId: 'user')).called(1);
       });
     }
+  }
+
+  Map<String, dynamic> windowSchedule(List<String> ids, DateTime start) {
+    _fixtureWindowStart = start;
+    return {
+      'Items': [
+        for (final id in ids)
+          for (final program in _programsFor(id)) {...program, 'Name': 'Listings ${start.toLocal()}', 'IsMovie': true},
+      ],
+    };
+  }
+
+  void expectListings(WidgetTester tester, DateTime window, {int rows = 5}) {
+    expect(find.text('Retry'), findsNothing);
+    expect(channelCells, findsNWidgets(rows));
+    final cells = tester.widgetList<EpgProgramCell>(find.byType(EpgProgramCell));
+    expect(cells.map((cell) => cell.title), contains('Listings ${window.toLocal()}'));
+  }
+
+  void stubFiveStations(GuideFilterChoice filter) {
+    channelCount = 5;
+    if (filter == local) stubGroups({for (var i = 0; i < 5; i++) 'ch$i': {'Local'}});
+    if (filter.$1 == GuideFilter.favorites) stubFavoriteLineup(5);
+  }
+
+  for (final filter in [(GuideFilter.all, null), local, (GuideFilter.favorites, null), movies]) {
+    for (final recovery in ['next half hour', 'viewer move']) {
+      testTvGuide('a failed half-hour update keeps the guide usable (filter: $filter, recovery: $recovery)', (tester) async {
+        stubFiveStations(filter);
+        var now = guideTime(29, 50);
+        final first = _fixtureWindowStart;
+        var offline = false;
+        final windows = <DateTime>[];
+        stubListings((ids, start) {
+          windows.add(start);
+          if (offline) throw TimeoutException('window');
+          return windowSchedule(ids, start);
+        }, filter: filter);
+        await pumpGuide(tester, now: () => now, initialFilter: filter);
+        // This programme runs for three hours, so it spans the half hour.
+        await focus(tester, 'GuideProgramRow4:0');
+
+        offline = true;
+        now = DateTime(2026, 1, 10, 10, 30);
+        await tester.pump(const Duration(seconds: 10));
+        await _pumpFrames(tester);
+        expect(windows.last.isAtSameMomentAs(now), isTrue, reason: 'the guide never tried to update');
+        expectListings(tester, first);
+        expect(_focusedLabel(), 'GuideProgramRow4:0');
+
+        offline = false;
+        if (recovery == 'viewer move') {
+          await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+          expect(windows.last.isAfter(now), isTrue);
+          expectListings(tester, windows.last);
+        } else {
+          now = DateTime(2026, 1, 10, 11);
+          await tester.pump(const Duration(minutes: 30));
+          await _pumpFrames(tester);
+          expectListings(tester, now);
+        }
+      });
+    }
+  }
+
+  testTvGuide('a time move that fails after a failed half-hour update offers Retry', (tester) async {
+    channelCount = 5;
+    var now = guideTime(29, 50);
+    var offline = false;
+    final windows = <DateTime>[];
+    stubListings((ids, start) {
+      windows.add(start);
+      if (offline) throw TimeoutException('window');
+      return windowSchedule(ids, start);
+    });
+    await pumpGuide(tester, now: () => now);
+    offline = true;
+    now = DateTime(2026, 1, 10, 10, 30);
+    await tester.pump(const Duration(seconds: 10));
+    await _pumpFrames(tester);
+    await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+    expect(find.text('Retry'), findsOneWidget);
+    expect(channelCells, findsNothing);
+    final target = windows.last;
+    expect(target.isAfter(now), isTrue);
+
+    offline = false;
+    await tapAndPump(tester, find.text('Retry'));
+    expectListings(tester, target);
+  });
+
+  for (final (button, index) in [('Now', 1), ('Previous', 0)]) {
+    testTvGuide('Retry stays through the half hour after a failed return to live ($button)', (tester) async {
+      channelCount = 5;
+      var now = guideTime(29, 50);
+      var offline = false;
+      stubListings((ids, start) {
+        if (offline) throw TimeoutException('window');
+        return windowSchedule(ids, start);
+      });
+      await pumpGuide(tester, now: () => now);
+      await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+      offline = true;
+      await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:$index');
+      expect(find.text('Retry'), findsOneWidget);
+
+      now = DateTime(2026, 1, 10, 10, 30);
+      await tester.pump(const Duration(seconds: 10));
+      await _pumpFrames(tester);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(channelCells, findsNothing);
+
+      offline = false;
+      await tapAndPump(tester, find.text('Retry'));
+      expectListings(tester, now);
+    });
+  }
+
+  testWidgets('Back tries again after a failed return to live on a phone', (tester) async {
+    channelCount = 5;
+    final now = guideTime(15);
+    final first = _fixtureWindowStart;
+    final back = LiveTvGuideBackController();
+    var offline = false;
+    stubListings((ids, start) {
+      if (offline) throw TimeoutException('window');
+      return windowSchedule(ids, start);
+    });
+    await pumpGuide(tester, now: () => now, backController: back);
+    await focus(tester, 'GuideChannel:3');
+    await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+    offline = true;
+    expect(back.consumeBackPress(), isTrue);
+    await _pumpFrames(tester);
+    expect(find.text('Retry'), findsOneWidget);
+
+    offline = false;
+    expect(back.consumeBackPress(), isTrue);
+    await _pumpFrames(tester);
+    expectListings(tester, first);
+  });
+
+  for (final filter in [(GuideFilter.all, null), local, (GuideFilter.favorites, null), movies]) {
+    for (final recovery in ['next half hour', 'viewer move']) {
+      testTvGuide('the guide recovers after a failed Retry (filter: $filter, recovery: $recovery)', (tester) async {
+        stubFiveStations(filter);
+        var now = guideTime(29, 50);
+        var offline = false;
+        final windows = <DateTime>[];
+        stubListings((ids, start) {
+          windows.add(start);
+          if (offline) throw TimeoutException('window');
+          return windowSchedule(ids, start);
+        }, filter: filter);
+        await pumpGuide(tester, now: () => now, initialFilter: filter);
+        await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+        offline = true;
+        await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:0');
+        await press(tester, LogicalKeyboardKey.enter, from: 'GuideErrorRetry');
+        expect(find.text('Retry'), findsOneWidget);
+        expect(_focusedLabel(), 'GuideErrorRetry');
+
+        if (recovery == 'viewer move') {
+          await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+          expect(_focusedLabel(), 'GuideErrorRetry');
+          offline = false;
+          await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+          expectListings(tester, windows.last);
+        } else {
+          offline = false;
+          now = DateTime(2026, 1, 10, 10, 30);
+          await tester.pump(const Duration(seconds: 10));
+          await _pumpFrames(tester);
+          expectListings(tester, now);
+        }
+      });
+    }
+  }
+
+  testTvGuide('Retry after a failed opening lands on the last watched channel', (tester) async {
+    channelCount = 5;
+    await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, 'ch3');
+    final now = guideTime(15);
+    var offline = true;
+    stubListings((ids, start) {
+      if (offline) throw TimeoutException('opening');
+      return windowSchedule(ids, start);
+    });
+    await pumpGuide(tester, now: () => now);
+    offline = false;
+    await press(tester, LogicalKeyboardKey.enter, from: 'GuideErrorRetry');
+    expect(_focusedLabel(), 'GuideChannel:3');
+  });
+
+  for (final filter in [(GuideFilter.all, null), local, (GuideFilter.favorites, null)]) {
+    testTvGuide('Retry shows a slow time window loading (filter: $filter)', (tester) async {
+      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+      stubFiveStations(filter);
+      final now = guideTime(15);
+      var offline = false;
+      Completer<void>? slow;
+      final windows = <DateTime>[];
+      stubListings((ids, start) async {
+        windows.add(start);
+        await slow?.future;
+        if (offline) throw TimeoutException('window');
+        return windowSchedule(ids, start);
+      });
+      await pumpGuide(tester, now: () => now, initialFilter: filter);
+      offline = true;
+      await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+      final target = windows.last;
+
+      for (final succeeds in [false, true]) {
+        final reply = slow = Completer<void>();
+        final button = tester.getCenter(find.text('Retry'));
+        windows.clear();
+        await focus(tester, 'GuideErrorRetry');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await _pumpFrames(tester);
+        await tester.tapAt(button);
+        await _pumpFrames(tester);
+        expect(
+          (
+            spinners: find.byType(CircularProgressIndicator).evaluate().length,
+            retries: find.text('Retry').evaluate().length,
+            requests: windows.length,
+          ),
+          (spinners: 1, retries: 0, requests: 1),
+        );
+
+        offline = !succeeds;
+        await releasePage(tester, reply);
+        if (!succeeds) {
+          expect(_focusedLabel(), 'GuideErrorRetry');
+          final ink = Material.of(tester.element(find.text('Retry'))) as dynamic;
+          expect(ink.debugInkFeatures, isNotEmpty, reason: 'Retry is not highlighted');
+        }
+      }
+      expectListings(tester, target);
+      expect(_focusedLabel(), startsWith('GuideChannel:'));
+      expect(find.widgetWithText(FilledButton, 'Local'), filter == local ? findsOneWidget : findsNothing);
+    });
   }
 
   testTvGuide('Up during a pending Retry keeps focus above the grid', (tester) async {

@@ -1893,7 +1893,7 @@ void main() {
       await pumpEventQueue();
       if (action == 'manual' || action == 'remove after failure') {
         expectGuide(vm, favoritesFilter, state: GuideState.error);
-        expect(vm.hasFailedWindow, isTrue);
+        expect(vm.showsError, isTrue);
         if (action == 'remove after failure') {
           syncFavorite(vm, 'c0', false);
           await pumpEventQueue();
@@ -1903,7 +1903,7 @@ void main() {
       }
       final expected = action == 'automatic' || action == 'manual' ? ['c0', 'c1'] : ['c1'];
       expectGuide(vm, favoritesFilter, ids: expected);
-      expect(vm.hasFailedWindow, isFalse);
+      expect(vm.showsError, isFalse);
       expect(shownStarts(vm), {nextWindow});
     });
   }
@@ -1938,7 +1938,7 @@ void main() {
       if (!restoreFirst) newRestore.complete();
       oldRestore.complete();
       await pumpEventQueue();
-      expect(vm.hasFailedWindow, isTrue);
+      expect(vm.showsError, isTrue);
       expectGuide(vm, favoritesFilter, state: GuideState.error);
       requests.clear();
       await vm.retry();
@@ -1946,7 +1946,7 @@ void main() {
       expect(vm.hasProgramsFor('c0'), isTrue);
       expect(vm.hasProgramsFor('c1'), isTrue);
       expect(shownStarts(vm), {nextWindow});
-      expect(requests.expand((ids) => ids), unorderedEquals([if (!restoreFirst) 'c0', 'c1']));
+      expect(requests.expand((ids) => ids), unorderedEquals(['c0', 'c1']));
     });
   }
 
@@ -1967,12 +1967,13 @@ void main() {
     await vm.loadMorePrograms();
     failed.complete();
     await moving;
-    expect(vm.hasFailedWindow, isTrue);
+    expect(vm.showsError, isTrue);
     expect(vm.programsForChannel('c50').single.startDate.toUtc(), nextWindow);
 
     requests.clear();
     await vm.setWindowStart(later);
     expectGuide(vm, all);
+    await vm.loadMorePrograms();
     expect(requests.expand((ids) => ids), unorderedEquals([for (var i = 0; i < 51; i++) 'c$i']));
     expect(shownStarts(vm), {later});
   });
@@ -1999,7 +2000,7 @@ void main() {
     failed.complete();
     await moving;
     expect(attempts, 3);
-    expect(vm.hasFailedWindow, isFalse);
+    expect(vm.showsError, isFalse);
     expect(vm.error, isNull);
     expectGuide(vm, all);
     expect(shownStarts(vm), {newDay});
@@ -2069,7 +2070,7 @@ void main() {
         page.complete();
         await pumpEventQueue();
         expectGuide(vm, all, state: GuideState.error);
-        expect(vm.hasFailedWindow, isTrue);
+        expect(vm.showsError, isTrue);
         expect(vm.programsHighWater, 0);
         await vm.retry();
         expectGuide(vm, all);
@@ -2096,11 +2097,11 @@ void main() {
   });
 
   for (final succeeds in [false, true]) {
-    test('window Retry keeps newer Search listings (succeeds: $succeeds)', () async {
+    test('Search typed during window Retry loads its results (succeeds: $succeeds)', () async {
       _stubChannels(liveTv, _numberedChannels(2));
       final retry = Completer<void>();
       var attempts = 0;
-      final requests = stubListings((ids, start) async {
+      stubListings((ids, start) async {
         if (start == nextWindow && ids.length > 1) {
           if (++attempts == 3) await retry.future;
           if (attempts < 3 || !succeeds) throw TimeoutException('window');
@@ -2109,18 +2110,15 @@ void main() {
       });
       final vm = await loadGuide(windowStart: firstWindow);
       await vm.setWindowStart(nextWindow);
-      expect(vm.hasFailedWindow, isTrue);
+      expect(vm.showsError, isTrue);
       final pending = vm.retry();
       await pumpEventQueue();
       await searchFor(vm, 'Ch c0');
-      expectStation(vm, 'c0');
-      final fresh = vm.programsForChannel('c0').single;
       retry.complete();
       await pending;
       expectGuide(vm, all, ids: ['c0']);
-      expect(vm.programsForChannel('c0').single, same(fresh));
+      expectStation(vm, 'c0');
       expect(shownStarts(vm), {nextWindow});
-      expect(requests.where((ids) => ids.length == 1), [['c0']]);
     });
   }
 
@@ -2935,19 +2933,19 @@ void main() {
     expect(asked, [['c1']]);
   });
 
-  test('moving the window while Sports shows an error waits for Retry', () async {
+  test('moving the window while Sports shows an error loads the new time', () async {
     _stubChannels(liveTv, _numberedChannels(3));
-    var requests = 0;
-    stubListings((_, _) {
-      requests++;
-      throw TimeoutException('Sports page');
+    var offline = true;
+    stubListings((_, start) {
+      if (offline) throw TimeoutException('Sports page');
+      return _listings(['c1'], sports: true, start: start);
     }, category: GuideFilter.sports);
     final vm = await loadGuide(filter: sportsFilter, windowStart: firstWindow);
-    requests = 0;
-    await vm.setWindowStart(nextWindow);
-    await pumpEventQueue();
-    expect(requests, 0);
     expectGuide(vm, sportsFilter, state: GuideState.error);
+    offline = false;
+    await vm.setWindowStart(nextWindow);
+    expectGuide(vm, sportsFilter, ids: ['c1']);
+    expect(shownStarts(vm), {nextWindow});
   });
 
   test('Sports shows the current window after it moved in All Channels', () async {

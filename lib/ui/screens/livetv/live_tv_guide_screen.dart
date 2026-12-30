@@ -209,6 +209,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   final _client = GetIt.instance<MediaServerClient>();
 
   final _guideErrorRetryFocus = FocusNode(debugLabel: 'GuideErrorRetry');
+  final _guideLoadingFocus = FocusNode(debugLabel: 'GuideLoading', skipTraversal: true);
   final _channelScrollController = ScrollController();
   final _programScrollController = ScrollController();
   final _nowNextScrollController = ScrollController();
@@ -537,7 +538,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _visibleChannelIds = channelIds;
     setState(() {});
     unawaited(_initializeMiniPlayerMode());
-    if (_vm.hasFailedWindow && PlatformDetection.isTV && _gridHasFocus) {
+    if (_vm.state == GuideState.loading && _guideErrorRetryFocus.hasFocus) {
+      // Hold focus on the spinner, or the next press would hit the window bar.
+      _guideLoadingFocus.requestFocus();
+    } else if (_vm.showsError &&
+        (_guideLoadingFocus.hasFocus || (PlatformDetection.isTV && _gridHasFocus))) {
       _focusWindowRetry(_navigationRevision);
     }
     if (lineupChanged) {
@@ -1340,6 +1345,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _focusedChannel.removeListener(_scheduleArtworkLookup);
     _channelRailFocused.removeListener(_scheduleArtworkLookup);
     _guideErrorRetryFocus.dispose();
+    _guideLoadingFocus.dispose();
     _channelScrollController.dispose();
     _programScrollController.dispose();
     _nowNextScrollController.dispose();
@@ -2599,19 +2605,21 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _prefs.set(UserPreferences.epgMobileView, next);
   }
 
+  KeyEventResult _onRetryKey(FocusNode _, KeyEvent event) {
+    if (event.isActionable && event.logicalKey.isUpKey) {
+      _onNavigationKey();
+      _focusAboveGrid();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
   Widget _buildGuideError() {
     final l10n = AppLocalizations.of(context);
     final message = l10n.failedToLoadGuide(describeError(_vm.error!, l10n));
     final retry = Focus(
       canRequestFocus: false,
-      onKeyEvent: (_, event) {
-        if (event.isActionable && event.logicalKey.isUpKey) {
-          _onNavigationKey();
-          _focusAboveGrid();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
+      onKeyEvent: _onRetryKey,
       child: OutlinedButton.icon(
         autofocus: true,
         focusNode: _guideErrorRetryFocus,
@@ -2638,19 +2646,19 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   void _focusWindowRetry(int navigation) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_canRestoreFocus(navigation) && _vm.hasFailedWindow) {
+      if (_canRestoreFocus(navigation) && _vm.showsError) {
         _guideErrorRetryFocus.requestFocus();
       }
     });
   }
 
   Future<void> _retryGuideLoad() async {
-    final restoreRow = _vm.hasFailedWindow && _guideErrorRetryFocus.hasFocus;
+    // A first load restores the last watched channel by itself.
+    final restoreRow =
+        _guideErrorRetryFocus.hasFocus && _focusedChannel.value != null;
     final navigation = _navigationRevision;
     await _vm.retry(
-      windowStart: _vm.atLivePosition && !_vm.hasFailedWindow
-          ? guideLeftEdge(widget.now())
-          : null,
+      windowStart: _vm.atLivePosition ? guideLeftEdge(widget.now()) : null,
     );
     if (!restoreRow || !_canRestoreFocus(navigation) || _vm.state != GuideState.ready) {
       return;
@@ -3228,8 +3236,12 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   Widget _buildBody({bool showNowNext = false, bool compactSearch = false}) {
     final channels = _vm.filteredChannels;
     final placeholder = switch (_vm.state) {
-      GuideState.loading => const Center(child: CircularProgressIndicator()),
-      GuideState.error when !_vm.hasFailedPage => _buildGuideError(),
+      GuideState.loading => Focus(
+        focusNode: _guideLoadingFocus,
+        onKeyEvent: _onRetryKey,
+        child: const Center(child: CircularProgressIndicator()),
+      ),
+      GuideState.error when _vm.showsError => _buildGuideError(),
       GuideState.error => null,
       GuideState.ready when channels.isEmpty => _buildEmptyGuide(),
       GuideState.ready => null,
@@ -3689,12 +3701,12 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     if (!_vm.atLivePosition) return;
     final start = guideLeftEdge(now);
     try {
-      await _vm.setWindowStart(start, livePosition: true);
+      await _vm.setWindowStart(start, livePosition: true, keepRowsOnFailure: true);
     } catch (_) {
       if (mounted) _vm.scheduleBoundaryRefresh();
       return;
     }
-    if (!mounted || _vm.hasFailedWindow) return;
+    if (!mounted || _vm.showsError) return;
     await _vm.refreshAtQuarterHour();
     if (!mounted) return;
     final selection = _selection;
@@ -3778,7 +3790,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     }
     // The viewer may have moved on while the listings loaded.
     if (!mounted || navigation != _navigationRevision) return;
-    if (_vm.hasFailedWindow) {
+    if (_vm.showsError) {
       if (PlatformDetection.isTV && !focusGrid) _focusWindowRetry(navigation);
       return;
     }
@@ -3918,7 +3930,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       // Fall back to the full reload, which shows its own error state.
       if (mounted) await _vm.goToNow(windowStart: live);
     }
-    if (!canRestore() || _vm.hasFailedWindow) return;
+    if (!canRestore() || _vm.showsError) return;
     // Going home owns focus now, over any restore the new rows started.
     navigation = ++_navigationRevision;
     _anchorInWindow();

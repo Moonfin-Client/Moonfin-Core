@@ -475,18 +475,17 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   Object? _error;
   Object? _listingLoadError;
-  List<String>? _failedWindowIds;
+  bool _windowFailed = false;
 
   bool get _canRetryPage =>
       (_filter != GuideFilter.favorites || _searchingFavorites) && programsHighWater > 0;
 
-  bool get hasFailedWindow =>
-      _state == GuideState.ready && _failedWindowIds != null;
+  /// An error has replaced the rows, rather than only stopping the next page.
+  bool get showsError => state == GuideState.error && !hasFailedPage;
 
   bool get hasFailedPage =>
       _state == GuideState.ready &&
       _listingLoadError != null &&
-      _failedWindowIds == null &&
       _canRetryPage;
 
   Object? get error => _state == GuideState.ready ? _listingLoadError : _error;
@@ -574,7 +573,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       _filter == GuideFilter.favorites || (_sortReadsFavorite && _hasListingFilter);
 
   void _clearSelectionError() {
-    _failedWindowIds = null;
+    _windowFailed = false;
     _listingLoadError = null;
     if (_state != GuideState.error ||
         !_hasListingFilter ||
@@ -653,7 +652,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       if (_favoritesRestoreScope == scope) {
         _favoritesRestoreScope = null;
         // Refreshes can retire a batch without replacing the Favorites selection.
-        if (sameSelection() && scope.$1 != _programGeneration && _failedWindowIds == null) {
+        if (sameSelection() && scope.$1 != _programGeneration && !_windowFailed) {
           unawaited(_restoreFavoriteListings(reportError: reportError));
         }
       }
@@ -866,7 +865,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   bool _recoverFailedFavoritesWindow() {
-    if (_filter != GuideFilter.favorites || _failedWindowIds == null) return false;
+    if (_filter != GuideFilter.favorites || !_windowFailed) return false;
     _clearSelectionError();
     return true;
   }
@@ -1013,21 +1012,19 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final start = windowStart ?? _windowStart;
     final sameWindow = _state == GuideState.ready && start == _windowStart;
     final sameSession = _lineupSession == userDataSync.session;
-    if (sameSession && _failedWindowIds != null) {
-      await setWindowStart(start, livePosition: _atLivePosition);
-      return;
-    }
-    final retryPage =
-        sameWindow && (_channelQuery.isNotEmpty || hasFailedPage);
-    if ((_selectedGroup == null && !retryPage) ||
-        !sameSession ||
-        state != GuideState.error) {
-      await load(windowStart: start, livePosition: _atLivePosition);
-      return;
-    }
-    if (sameWindow) {
-      await loadMorePrograms();
-      return;
+    if (!sameSession || !_windowFailed) {
+      final retryPage =
+          sameWindow && (_channelQuery.isNotEmpty || hasFailedPage);
+      if ((_selectedGroup == null && !retryPage) ||
+          !sameSession ||
+          state != GuideState.error) {
+        await load(windowStart: start, livePosition: _atLivePosition);
+        return;
+      }
+      if (sameWindow && hasFailedPage) {
+        await loadMorePrograms();
+        return;
+      }
     }
     _windowStart = start;
     _windowEnd = start.add(_guideWindow);
@@ -1374,13 +1371,19 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// Moves the time window without entering the guide-wide loading state.
   /// Existing rows stay visible until every requested replacement is ready.
+  /// With [keepRowsOnFailure], a failure throws and leaves them on screen.
   Future<void> setWindowStart(
     DateTime start, {
     bool livePosition = false,
+    bool keepRowsOnFailure = false,
   }) async {
     if (_disposed) return;
-    final retryingFailedWindow = start == _windowStart && _failedWindowIds != null;
-    if (start == _windowStart && !retryingFailedWindow) {
+    if (showsError) {
+      _atLivePosition = livePosition;
+      await retry(windowStart: start);
+      return;
+    }
+    if (start == _windowStart) {
       _atLivePosition = livePosition;
       return;
     }
@@ -1402,9 +1405,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     }
     _categoryReadsByChannel.clear();
     _categoryStale = true;
-    final ids = retryingFailedWindow
-        ? _failedWindowIds!
-        : {...?_failedWindowIds, ..._programsLoadedWindows.keys}.toList();
+    final ids = _programsLoadedWindows.keys.toList();
     final selection = (_listingRevision, _categoryRequest);
     final end = _windowEnd;
     final restoreFavorites = _hasCurrentFavoritesRestore;
@@ -1418,6 +1419,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       try {
         await refresh;
       } catch (_) {
+        if (keepRowsOnFailure && scope == _categoryWindowScope) rethrow;
         // Still stale, so the rows load again in full below.
       } finally {
         if (_categoryWindowRefresh == refresh) _categoryWindowRefresh = null;
@@ -1439,7 +1441,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         from: start,
         to: end,
         generation: generation,
-        retryWindowFailure: !_filter.isProgrammeCategory && !retryingFailedWindow,
+        retryWindowFailure: !_filter.isProgrammeCategory,
       );
     } catch (error) {
       if (_disposed || generation != _programGeneration) return;
@@ -1459,7 +1461,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         }
         return;
       }
-      if (_filter.isProgrammeCategory) rethrow;
+      if (keepRowsOnFailure || _filter.isProgrammeCategory) rethrow;
       // Retire any page still in flight before exposing Retry for this window.
       _programGeneration++;
       // A concurrent Favorites restore may have already loaded the new window.
@@ -1471,24 +1473,13 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         if (_filter == GuideFilter.favorites && !_searchingFavorites)
           for (final channel in filteredChannels) channel.id,
       };
-      final missing = requiredIds.where((id) => !_programsLoadedWindows.containsKey(id)).toList();
-      _failedWindowIds = missing.isEmpty ? null : missing;
-      _listingLoadError = missing.isEmpty ? null : error;
+      _windowFailed = !requiredIds.every(_programsLoadedWindows.containsKey);
+      _listingLoadError = _windowFailed ? error : null;
       _notifyListeners();
       return;
     }
     if (replacements == null) return;
-    if (_failedWindowIds != null) {
-      _failedWindowIds = null;
-      _listingLoadError = null;
-    }
     for (final entry in replacements.entries) {
-      // A failed window cleared the cache. Only a newer load can have filled
-      // these rows during Retry. A normal return to a window must refresh it.
-      if (retryingFailedWindow &&
-          _programsLoadedWindows[entry.key] == (start, end)) {
-        continue;
-      }
       _programsByChannel[entry.key] = entry.value;
       _programsLoadedWindows[entry.key] = (start, end);
     }
@@ -1709,7 +1700,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   void _resetPrograms() {
-    _failedWindowIds = null;
+    _windowFailed = false;
     _listingLoadError = null;
     _programGeneration++;
     _programsByChannel.clear();
@@ -1745,7 +1736,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       if (reportListingError) _queuedListingErrorScope = _listingScope;
       return;
     }
-    if (!hasMorePrograms || _failedWindowIds != null) return;
+    if (!hasMorePrograms || _windowFailed) return;
     final revision = _listingScope;
     final categoryRequest = _categoryRequest;
     final reportError = reportListingError ||
@@ -1755,10 +1746,6 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _loadingMore = true;
     try {
       if (_filter.isProgrammeCategory) {
-        if (_categoryStale && _categoryWindowRefresh != null) {
-          await _categoryWindowRefresh;
-          if (_disposed || categoryRequest != _categoryRequest || _categoryStale) return;
-        }
         await _walkCategory();
         if (categoryRequest == _categoryRequest && revision == _listingScope) {
           _listingLoadError = null;
