@@ -1059,7 +1059,7 @@ class SiloItemsApi
         for (final id in ids.skip(i).take(6))
           () async {
             try {
-              await getItemSummary(id);
+              await getItemSummary(id).timeout(const Duration(seconds: 10));
             } on DioException catch (e) {
               if (e.response?.statusCode == 404 &&
                   !e.requestOptions.path.endsWith('/versions')) {

@@ -37,7 +37,7 @@ class _Cache implements MediaBarCacheStore {
   Future<List<MediaBarSlideItem>?> read(
     String cacheKey,
     String? token,
-  ) async => saved[cacheKey];
+  ) async => saved[cacheKey]?.isEmpty ?? true ? null : saved[cacheKey];
 
   @override
   Future<void> write(
@@ -361,6 +361,13 @@ void main() {
 
       expect(viewModel.state, isA<MediaBarError>());
       expect(cache.saved.values.single, isEmpty);
+
+      loads.clear();
+      unawaited(viewModel.load());
+      await pumpEventQueue();
+      loads.single.complete(const MediaBarReady([fresh]));
+      await pumpEventQueue();
+      expect(shown(viewModel), ['fresh']);
       viewModel.dispose();
     });
 
@@ -394,6 +401,19 @@ void main() {
       await pumpEventQueue();
 
       expect(labels, hasLength(2));
+      expect(cache.saved.values.single.map((s) => s.itemId), ['kept']);
+      viewModel.dispose();
+    });
+
+    test('stay out of the slides of a source that failed to load', () async {
+      answer = () async => held(['kept']);
+      final viewModel = await ready(const [cached, kept]);
+      await prefs.set(UserPreferences.mediaBarLibraryIds, 'lib');
+      loads.single.complete(const MediaBarError('offline'));
+      await pumpEventQueue();
+      expect(cache.saved, hasLength(1));
+      await viewModel.dropMissing();
+
       expect(cache.saved.values.single.map((s) => s.itemId), ['kept']);
       viewModel.dispose();
     });

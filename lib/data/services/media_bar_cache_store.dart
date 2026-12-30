@@ -59,7 +59,10 @@ class MediaBarCacheStore {
         final slides = decoded['slides'] as List;
         final kept = [
           for (final slide in slides)
-            if (slide is! Map || !itemIds.contains(slide['itemId'])) slide,
+            if (slide is! Map ||
+                slide['serverId'] == MediaBarSlideItem.externalServerId ||
+                !itemIds.contains(slide['itemId']))
+              slide,
         ];
         if (kept.length == slides.length) return;
         await file.writeAsString(

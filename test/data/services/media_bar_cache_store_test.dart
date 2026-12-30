@@ -65,5 +65,14 @@ void main() {
 
     await store.drop('key', {'b'});
     expect(await store.read('key', 'secret'), isNull);
+
+    const outside = MediaBarSlideItem(
+      itemId: '42',
+      serverId: MediaBarSlideItem.externalServerId,
+      title: 'Outside',
+    );
+    await store.write('key', [slide('42'), outside], null);
+    await store.drop('key', {'42'});
+    expect((await store.read('key', null))?.single.title, 'Outside');
   });
 }

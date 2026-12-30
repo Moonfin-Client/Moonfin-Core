@@ -37,6 +37,7 @@ class MediaBarViewModel extends ChangeNotifier {
   bool _checkMissingAgain = false;
   bool _checkAfterLoad = false;
   bool _noneLeft = false;
+  bool _refill = false;
   String? _shownKey;
   List<MediaBarSlideItem>? _labeling;
   final _dropped = <String>[];
@@ -196,7 +197,7 @@ class MediaBarViewModel extends ChangeNotifier {
     bool preserveCurrent = true,
     bool force = false,
   }) async {
-    if (_state is! MediaBarLoading && !force) {
+    if (_state is! MediaBarLoading && !force && !_refill) {
       unawaited(dropMissing());
       return;
     }
@@ -263,6 +264,7 @@ class MediaBarViewModel extends ChangeNotifier {
           _noneLeft) {
         _state = nextState;
         _shownKey = cacheKey;
+        _refill = nextState is MediaBarError && (_noneLeft || _refill);
         _noneLeft = false;
       } else if (fromCache) {
         unawaited(dropMissing());
@@ -273,7 +275,10 @@ class MediaBarViewModel extends ChangeNotifier {
       if (_state is MediaBarReady) {
         _keepLookupsFor((_state as MediaBarReady).items);
         _loadRatings((_state as MediaBarReady).items);
-        _loadNewReleases((_state as MediaBarReady).items, cacheKey);
+        _loadNewReleases(
+          (_state as MediaBarReady).items,
+          _shownKey ?? cacheKey,
+        );
       }
     } finally {
       _isLoading = false;
@@ -304,7 +309,7 @@ class MediaBarViewModel extends ChangeNotifier {
     try {
       final missing = await _missingFrom(
         ids,
-      ).timeout(const Duration(seconds: 15));
+      ).timeout(const Duration(minutes: 1));
       final current = items;
       final kept = [
         for (final item in current)
