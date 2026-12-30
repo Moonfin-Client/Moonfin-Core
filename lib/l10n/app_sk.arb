@@ -761,7 +761,7 @@
     "@readStatus": {
         "description": "Filter label for read/watched items in book libraries"
     },
-    "watched": "Pozreté",
+    "watched": "Označ ako Pozreté",
     "@watched": {
         "description": "Filter label for watched items"
     },
@@ -769,7 +769,7 @@
     "@unread": {
         "description": "Status label for an unread book"
     },
-    "unwatched": "Nepozreté",
+    "unwatched": "Označ ako Nepozreté",
     "@unwatched": {
         "description": "Filter label for unwatched items"
     },
@@ -1054,7 +1054,7 @@
     "@startOver": {
         "description": "Action button label to restart reading a book"
     },
-    "restart": "Reštartujte",
+    "restart": "Prehrať od začiatku",
     "@restart": {
         "description": "Action button label to restart playing media"
     },
@@ -1070,7 +1070,7 @@
     "@audio": {
         "description": "Action button label for audio track selection"
     },
-    "subtitles": "titulky",
+    "subtitles": "Titulky",
     "@subtitles": {
         "description": "Action button label for subtitle selection"
     },
@@ -2596,7 +2596,7 @@
     "@versionLicenses": {
         "description": "About settings description"
     },
-    "account": "účtu",
+    "account": "Účet",
     "@account": {
         "description": "Account section title"
     },
@@ -2624,7 +2624,7 @@
     "@videoAndSubtitles": {
         "description": "Playback section description variant"
     },
-    "integrations": "integrácií",
+    "integrations": "Integrácie",
     "@integrations": {
         "description": "Integrations section title"
     },
@@ -3279,7 +3279,7 @@
     "@onlyDownloadOnWifi": {
         "description": "Description for wifi-only downloads"
     },
-    "storage": "Skladovanie",
+    "storage": "Úložisko",
     "@storage": {
         "description": "Section title for storage settings"
     },
@@ -4063,7 +4063,7 @@
     "@hidden": {
         "description": "Status: hidden"
     },
-    "aboutTitle": "O",
+    "aboutTitle": "Info",
     "@aboutTitle": {
         "description": "About screen title"
     },
@@ -6261,7 +6261,7 @@
         }
     },
     "audioLabel": "Zvuk",
-    "subtitlesLabel": "titulky",
+    "subtitlesLabel": "Titulky",
     "pinConfirmTitle": "Potvrďte PIN",
     "pinSetTitle": "Nastavte PIN",
     "pinEnterTitle": "Zadajte PIN",
@@ -6385,7 +6385,7 @@
         }
     },
     "liveTv": "Živá televízia",
-    "continueWatchingAndNextUp": "Pokračovať v sledovaní a ďalej",
+    "continueWatchingAndNextUp": "Pokračovať v sledovaní a nasledujúce epizódy",
     "downloadingBatchProgress": "Sťahuje sa {current}/{total} — {fileName}",
     "@downloadingBatchProgress": {
         "placeholders": {
@@ -16901,7 +16901,7 @@
     "@hideHomeUnwatchedCountSubtitle": {
         "description": "Description for setting to hide the unwatched episode count badge on home screen and library posters"
     },
-    "continueWatchingAndNextUpHeader": "Pokračovať v sledovaní a Nasledujúce",
+    "continueWatchingAndNextUpHeader": "Pokračovať v sledovaní a nasledujúce epizódy",
     "@continueWatchingAndNextUpHeader": {
         "description": "Header for settings section containing Continue Watching and Next Up options"
     },
@@ -21649,7 +21649,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Zobraziť riadok Pozrieť znova v sekciách domovskej obrazovky",
+    "displayRewatchRowSubtitle": "Zobraziť riadok Pozrieť znova v sekciách domovskej obrazovky.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21664,5 +21664,90 @@
     "audioRedetectSubtitle": "Znova spustiť rozpoznávanie zvuku a obnoviť odporúčané nastavenia.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "Pokračujúci",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Plánované",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "Vo výrobe",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Zrušené",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Pilot",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrReleasedDecade": "Desaťročie {year}",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Pred rokom {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Menej ako {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "{from} až {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Viac ako {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsHide": "Skryť nastavenia",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Zobraziť nastavenia",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

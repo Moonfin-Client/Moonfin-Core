@@ -234,6 +234,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
       labels: false,
     );

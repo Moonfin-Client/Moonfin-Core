@@ -22,3 +22,10 @@ StreamSubscription<double> listenToSystemVolume(
   }
   return VolumeController.instance.addListener(onChanged);
 }
+
+/// Sets the device volume. On iOS the app does it natively, because
+/// volume_controller leaves a view behind that keeps iOS's own volume slider
+/// from showing for the volume buttons.
+Future<void> setSystemVolume(double volume) => PlatformDetection.isIOS
+    ? const MethodChannel('moonfin/ios_volume').invokeMethod('set', volume)
+    : VolumeController.instance.setVolume(volume);

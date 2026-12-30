@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/syncplay/syncplay_manager.dart';
 import 'package:playback_core/playback_core.dart';
@@ -59,11 +63,16 @@ void main() {
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
     when(() => client.syncPlayApi).thenReturn(api);
 
+    GetIt.instance.registerSingleton<MediaServerClient>(client);
+
     prefs = _Prefs();
-    manager = SyncPlayManager(player, prefs)..setActiveClient(client);
+    manager = SyncPlayManager(player, prefs);
   });
 
-  tearDown(() => manager.dispose());
+  tearDown(() async {
+    manager.dispose();
+    await GetIt.instance.reset();
+  });
 
   void verifyStopped() =>
       verify(() => player.stop(userInitiated: false)).called(1);
@@ -114,5 +123,45 @@ void main() {
     await manager.joinGroup('g1');
     manager.handlePlaybackCommand(_stop);
     verifyStopped();
+  });
+
+  test('a create that fails says so, and a stop lands again', () async {
+    when(() => api.createGroup(any())).thenThrow(Exception('offline'));
+    await manager.createGroup('Group');
+    expect(manager.errorMessage, 'Failed to create group');
+    expect(manager.isLoading, isFalse);
+
+    await manager.joinGroup('g1');
+    manager.handlePlaybackCommand(_stop);
+    verifyStopped();
+  });
+
+  test('a stop lands again after a session change cut a create off', () async {
+    final answer = Completer<void>();
+    when(() => api.createGroup(any())).thenAnswer((_) => answer.future);
+    final creating = manager.createGroup('Group');
+    manager.leaveForSessionChange();
+    answer.complete();
+    await creating;
+
+    await manager.joinGroup('g1');
+    manager.handlePlaybackCommand(_stop);
+    verifyStopped();
+  });
+
+  test('creating a group sends our queue, joining one does not', () async {
+    when(() => player.queueService).thenReturn(
+      QueueService()..setQueue([
+        const AggregatedItem(id: 'ep1', serverId: 's1', rawData: {}),
+      ]),
+    );
+    Future<void> sendQueue() =>
+        api.setNewQueue(itemIds: ['ep1'], startIndex: 0, startPositionTicks: 0);
+    when(sendQueue).thenAnswer((_) async {});
+
+    await manager.joinGroup('g1');
+    verifyNever(sendQueue);
+    await manager.createGroup('Group');
+    verify(sendQueue).called(1);
   });
 }

@@ -99,10 +99,11 @@ packages:
   audio_service:
     dependency: "direct main"
     description:
-      name: audio_service
-      sha256: "95f3267f3449eb5cf71c8fcf1d556f57af1e898e2dc5815fb168d1843653edb7"
-      url: "https://pub.dev"
-    source: hosted
+      path: audio_service
+      ref: "4f12f8a9cb742cf4449f0d19de57437828f57411"
+      resolved-ref: "4f12f8a9cb742cf4449f0d19de57437828f57411"
+      url: "https://github.com/RadicalMuffinMan/audio_service.git"
+    source: git
     version: "0.18.19"
   audio_service_platform_interface:
     dependency: transitive

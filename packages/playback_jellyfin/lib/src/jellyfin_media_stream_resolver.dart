@@ -9,6 +9,7 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
   Map<String, String> _buildRequestHeaders() {
     final token = _client.accessToken;
     final headers = <String, String>{
+      ...serverStreamHeaders,
       'Authorization': buildServerAuthorizationHeader(
         scheme: 'MediaBrowser',
         deviceInfo: _client.deviceInfo,

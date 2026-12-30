@@ -2,6 +2,7 @@ import '../../../../widgets/offline_aware_image.dart';
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../../../../data/models/aggregated_item.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../widgets/media_badge.dart';
 import '../../../../widgets/poster_badges.dart';
@@ -19,6 +20,7 @@ class SeasonCard extends StatelessWidget {
   final bool isNextUp;
   final VoidCallback onTap;
   final FocusNode? focusNode;
+  final AggregatedItem? playItem;
 
   final VoidCallback? onNavigateUp;
   final VoidCallback? onNavigateRight;
@@ -58,6 +60,7 @@ class SeasonCard extends StatelessWidget {
     required this.onTap,
     this.isNextUp = false,
     this.focusNode,
+    this.playItem,
     this.onNavigateUp,
     this.onNavigateRight,
     this.width,
@@ -85,6 +88,7 @@ class SeasonCard extends StatelessWidget {
 
     return FocusableWrapper(
       focusNode: focusNode,
+      playItem: playItem,
       onSelect: onTap,
       borderRadius: radius.topLeft.x,
       disableScale: true,

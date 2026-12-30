@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:web/web.dart' as web;
 
@@ -7,6 +9,9 @@ import 'jellyfin_credentials_bridge_model.dart';
 
 const _bootstrapStorageKey = 'moonfin_bootstrap_credentials';
 const _maxBootstrapAgeMs = 6 * 60 * 60 * 1000;
+const _signedOutStorageKey = 'moonfin_signed_out';
+const _tabLockStorageKey = 'moonfin_tab_lock';
+const _tabLockMs = 10 * 1000;
 
 Future<JellyfinBootstrapCredentials?> loadJellyfinBootstrapCredentials({
   String? preferredServerAddress,
@@ -30,35 +35,16 @@ Future<JellyfinBootstrapCredentials?> loadJellyfinBootstrapCredentials({
       }
 
       // Treat this as one-shot launch context so stale entries do not linger.
-      web.window.sessionStorage.removeItem(_bootstrapStorageKey);
-      web.window.localStorage.removeItem(_bootstrapStorageKey);
+      _clearBootstrap();
     }
 
-    final legacyRawKeys = <String>{
-      'jellyfin_credentials',
-      'jellyfin-credentials',
-      'jellyfin_credentials_v2',
-      'jellyfin_credentials_v3',
-      'emby_credentials',
-    };
-    final storages = <web.Storage>[
-      web.window.localStorage,
-      web.window.sessionStorage,
-    ];
-
-    for (final storage in storages) {
-      for (final key in legacyRawKeys) {
-        final raw = storage.getItem(key);
-        if (raw == null || raw.trim().isEmpty) {
-          continue;
-        }
-        final decoded = _decodeJson(raw);
-        if (decoded == null) {
-          continue;
-        }
-        candidates.addAll(_extractCandidates(decoded));
-      }
+    if (candidates.isNotEmpty) {
+      web.window.localStorage.removeItem(_signedOutStorageKey);
+    } else if (web.window.localStorage.getItem(_signedOutStorageKey) != null) {
+      return null;
     }
+
+    candidates.addAll(readJellyfinWebLogins());
 
     if (candidates.isEmpty) {
       return null;
@@ -84,6 +70,92 @@ Future<JellyfinBootstrapCredentials?> loadJellyfinBootstrapCredentials({
     return firstValid;
   } catch (_) {
     return null;
+  }
+}
+
+void _clearBootstrap() {
+  web.window.sessionStorage.removeItem(_bootstrapStorageKey);
+  web.window.localStorage.removeItem(_bootstrapStorageKey);
+}
+
+List<JellyfinBootstrapCredentials> readJellyfinWebLogins() {
+  const legacyRawKeys = <String>{
+    'jellyfin_credentials',
+    'jellyfin-credentials',
+    'jellyfin_credentials_v2',
+    'jellyfin_credentials_v3',
+    'emby_credentials',
+  };
+  final logins = <JellyfinBootstrapCredentials>[];
+  try {
+    for (final storage in [
+      web.window.localStorage,
+      web.window.sessionStorage,
+    ]) {
+      for (final key in legacyRawKeys) {
+        final raw = storage.getItem(key);
+        if (raw == null || raw.trim().isEmpty) {
+          continue;
+        }
+        final decoded = _decodeJson(raw);
+        if (decoded == null) {
+          continue;
+        }
+        logins.addAll(_extractCandidates(decoded));
+      }
+    }
+  } catch (_) {}
+  return logins;
+}
+
+void rememberMoonfinSignOut() {
+  try {
+    // One left from opening Moonfin would sign it back in.
+    _clearBootstrap();
+    web.window.localStorage.setItem(_signedOutStorageKey, 'true');
+  } catch (_) {}
+}
+
+/// The browser's own locks need https, and plenty of servers are on http.
+Future<T> runInOneTab<T>(Future<T> Function() action) async {
+  final storage = web.window.localStorage;
+  final id = Random().nextInt(0x7fffffff);
+  int now() => DateTime.now().millisecondsSinceEpoch;
+  bool held() =>
+      storage.getItem(_tabLockStorageKey)?.startsWith('$id|') ?? false;
+  void claim() =>
+      storage.setItem(_tabLockStorageKey, '$id|${now() + _tabLockMs}');
+
+  Timer? renewal;
+  try {
+    while (!held()) {
+      // Browsers slow a hidden tab down so much that its claim could run out.
+      if (web.document.hidden) {
+        await web.document.onVisibilityChange.first;
+        continue;
+      }
+      final until = int.tryParse(
+        storage.getItem(_tabLockStorageKey)?.split('|').last ?? '',
+      );
+      if (until != null && until > now() && until <= now() + _tabLockMs) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        continue;
+      }
+      claim();
+      // Another tab may have claimed it in the same moment, and the last wins.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    renewal = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (held()) claim();
+    });
+  } catch (_) {}
+  try {
+    return await action();
+  } finally {
+    renewal?.cancel();
+    try {
+      if (held()) storage.removeItem(_tabLockStorageKey);
+    } catch (_) {}
   }
 }
 

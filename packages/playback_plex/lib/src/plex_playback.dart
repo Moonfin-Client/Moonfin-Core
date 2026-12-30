@@ -43,11 +43,10 @@ class PlexMediaStreamResolver implements MediaStreamResolver {
     if (path == null) throw StateError('Plex has no stream for $itemId');
 
     final streams = source.mediaStreams;
+    // Free Live TV channels stream straight from plex.tv.
+    final elsewhere = path.startsWith('http');
     return StreamResolutionResult(
-      // Free Live TV channels stream straight from plex.tv.
-      streamUrl: _withToken(
-        path.startsWith('http') ? path : '${_client.baseUrl}$path',
-      ),
+      streamUrl: _withToken(elsewhere ? path : '${_client.baseUrl}$path'),
       mediaSourceId: source.id,
       isLive: MediaStreamResolver.isLiveTvItem(mediaItem),
       playSessionId: info.playSessionId,
@@ -55,6 +54,7 @@ class PlexMediaStreamResolver implements MediaStreamResolver {
       playMethod: directPlay
           ? StreamPlayMethod.directPlay
           : StreamPlayMethod.transcode,
+      requestHeaders: elsewhere ? const {} : serverStreamHeaders,
       container: directPlay ? source.container : 'ts',
       mediaType: MediaStreamResolver.detectMediaType(streams),
       mediaStreams: streams,

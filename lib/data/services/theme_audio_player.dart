@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
+import 'package:server_core/server_core.dart';
 
 import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
@@ -82,7 +83,7 @@ class PrismaticThemeAudioPlayer extends ThemeAudioPlayer {
   }
 
   void _start(String url) {
-    _engine.open(PrismaticBackend.remoteSource(url, const {}));
+    _engine.open(PrismaticBackend.remoteSource(url, serverStreamHeaders));
     _applyVolume();
   }
 
@@ -104,7 +105,7 @@ class MediaKitThemeAudioPlayer extends ThemeAudioPlayer {
   @override
   Future<void> open(String url, {required bool loop}) async {
     await applyMpvClientCertificate(_player, url);
-    await _player.open(Media(url));
+    await _player.open(Media(url, httpHeaders: serverStreamHeaders));
     if (loop) await _player.setPlaylistMode(PlaylistMode.loop);
   }
 

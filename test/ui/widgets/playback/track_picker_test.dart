@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -151,6 +154,36 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
   }
+
+  test('a queued episode without media sources can still get subtitles', () {
+    final users = UserRepository()
+      ..setCurrentUser(
+        PrivateUser(
+          id: 'user',
+          name: 'user',
+          serverId: 'server',
+          accessToken: 'token',
+          lastUsed: DateTime(2026),
+          canManageSubtitles: true,
+        ),
+      );
+    addTearDown(users.dispose);
+    GetIt.instance.registerSingleton<UserRepository>(users);
+    bool canDownload(String type, {String? status}) =>
+        TrackPicker.canDownloadRemoteSubtitles(
+          AggregatedItem(
+            id: 'id',
+            serverId: 'server',
+            rawData: {'Type': type, 'Status': ?status},
+          ),
+        );
+
+    expect(canDownload('Episode'), isTrue);
+    expect(canDownload('Recording', status: 'Completed'), isTrue);
+    expect(canDownload('Recording', status: 'InProgress'), isFalse);
+    expect(canDownload('TvChannel'), isFalse);
+    expect(canDownload('Audio'), isFalse);
+  });
 
   testWidgets('reports its dialog opening and closing', (tester) async {
     final events = <bool>[];

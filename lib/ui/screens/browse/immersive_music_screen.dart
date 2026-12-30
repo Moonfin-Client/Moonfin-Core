@@ -729,6 +729,7 @@ class _ImmersiveMusicScreenState
                   MusicGridCard(
                     focusNode: node('latest:$i'),
                     onTap: () => openItem(items[i]),
+                    playItem: items[i],
                     edges: MusicGridEdges.of(
                       i,
                       count: items.length,

@@ -11585,7 +11585,7 @@
     "@animeMarkerDubbed": {
         "description": "Badge on an anime episode or season that has an audio track in a language other than Japanese"
     },
-    "animeMarkerSubbedAndDubbed": "Napisy / dubbing",
+    "animeMarkerSubbedAndDubbed": "Napisy/dubbing",
     "@animeMarkerSubbedAndDubbed": {
         "description": "Badge on anime that carries both the original Japanese audio and a dub, so it can be watched either way"
     },
@@ -14229,7 +14229,7 @@
     "@quickConnectScanHint": {
         "description": "Caption under the Quick Connect QR code that opens the server's web page with the code filled in"
     },
-    "quickConnectTapOrScanHint": "Dotknij, aby zatwierdzić w przeglądarce, lub zeskanuj ten kod innym urządzeniem",
+    "quickConnectTapOrScanHint": "Kliknij, aby zatwierdzić w przeglądarce, lub zeskanuj ten kod innym urządzeniem",
     "@quickConnectTapOrScanHint": {
         "description": "Caption under the Quick Connect QR code on a phone or tablet, where tapping the code opens the server's web page with the code filled in"
     },
@@ -14282,7 +14282,7 @@
             }
         }
     },
-    "timesUpResumesToday": "Możesz korzystać ponownie dzisiaj o {time}.",
+    "timesUpResumesToday": "Możesz korzystać dalej dzisiaj o {time}.",
     "@timesUpResumesToday": {
         "description": "When access returns, on the Time's up screen, for a time later today",
         "placeholders": {
@@ -14291,7 +14291,7 @@
             }
         }
     },
-    "timesUpResumesTomorrow": "Możesz korzystać ponownie jutro o {time}.",
+    "timesUpResumesTomorrow": "Możesz korzystać dalej jutro o {time}.",
     "@timesUpResumesTomorrow": {
         "description": "When access returns, on the Time's up screen, for a time tomorrow",
         "placeholders": {
@@ -14300,7 +14300,7 @@
             }
         }
     },
-    "timesUpResumesOn": "Możesz korzystać ponownie {day} o {time}.",
+    "timesUpResumesOn": "Możesz korzystać dalej {day} o {time}.",
     "@timesUpResumesOn": {
         "description": "When access returns, on the Time's up screen, for a time on a later day",
         "placeholders": {
@@ -16107,7 +16107,7 @@
     "adminDatabaseOptimizeHelp": "Zazwyczaj ta opcja nic nie robi, ale od czasu do czasu przeprowadza analizę usprawniającą zapytania serwera. Zamykanie serwera może trwać dłużej.",
     "adminDatabaseAnalysisLimit": "Limit wierszy analizy",
     "adminDatabaseAnalysisLimitHelp": "Przybliżona liczba wierszy każdego indeksu odczytywana podczas optymalizacji. Większa liczba daje lepsze efekty, ale może spowolnić zamykanie serwera.",
-    "adminDatabaseVacuum": "Przebuduj bazę danych (VACUUM) przy następnym uruchomieniu",
+    "adminDatabaseVacuum": "Skompresuj bazę danych przy następnym uruchomieniu",
     "adminDatabaseVacuumHelp": "Przebudowuje plik bazy danych tak, aby zajmował jak najmniej miejsca, co może poprawić wydajność. W trakcie tej operacji serwer jest niedostępny i nie pokazuje postępu, więc nie wymuszaj jego zamknięcia. Opcja wyłączy się automatycznie po tym uruchomieniu.",
     "adminDrawerCinemaIntros": "Czołówki kinowe",
     "adminPageDescCinemaIntros": "Zwiastuny i czołówki przed odtwarzaniem",
@@ -21742,7 +21742,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Pokaż wiersz „Obejrzyj ponownie” w sekcjach strony głównej",
+    "displayRewatchRowSubtitle": "Pokaż sekcję „Obejrzyj ponownie” na ekranie głównym.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21778,5 +21778,90 @@
     "audioRedetectSubtitle": "Ponownie wykryj konfigurację dźwięku i przywróć zalecane ustawienia.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "Powrót",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Planowane",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "W produkcji",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Anulowano",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Pilot",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrRuntimeUnder": "Poniżej {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "{from} do {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Powyżej {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrReleasedDecade": "lata {year}",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Przed {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsHide": "Ukryj ustawienia",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Pokaż ustawienia",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

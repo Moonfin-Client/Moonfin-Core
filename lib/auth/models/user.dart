@@ -24,6 +24,10 @@ class PrivateUser extends User {
   /// A Plex user's own plex.tv token, which lists and switches Plex Home
   /// members. Their server token is [accessToken].
   final String? plexToken;
+
+  /// Jellyfin Web's token, when this login was taken over from it in the same
+  /// browser. It equals [accessToken] while Moonfin has none of its own.
+  final String? jellyfinWebToken;
   final DateTime lastUsed;
   @override
   final String? imageTag;
@@ -57,6 +61,7 @@ class PrivateUser extends User {
     required this.accessToken,
     required this.lastUsed,
     this.plexToken,
+    this.jellyfinWebToken,
     this.imageTag,
     this.isAdministrator = false,
     this.canDownload = false,
@@ -71,6 +76,7 @@ class PrivateUser extends User {
         'name': name,
         'accessToken': accessToken,
         'plexToken': ?plexToken,
+        'jellyfinWebToken': ?jellyfinWebToken,
         'lastUsed': lastUsed.toIso8601String(),
         'imageTag': imageTag,
         'isAdministrator': isAdministrator,
@@ -95,6 +101,7 @@ class PrivateUser extends User {
       serverId: serverId,
       accessToken: json['accessToken'] as String? ?? '',
       plexToken: json['plexToken'] as String?,
+      jellyfinWebToken: json['jellyfinWebToken'] as String?,
       lastUsed: DateTime.tryParse(json['lastUsed'] as String? ?? '') ??
           DateTime.now(),
       imageTag: json['imageTag'] as String?,
@@ -117,6 +124,7 @@ class PrivateUser extends User {
     String? serverId,
     String? accessToken,
     String? plexToken,
+    String? jellyfinWebToken,
     DateTime? lastUsed,
     String? imageTag,
     bool? isAdministrator,
@@ -134,6 +142,7 @@ class PrivateUser extends User {
       serverId: serverId ?? this.serverId,
       accessToken: accessToken ?? this.accessToken,
       plexToken: plexToken ?? this.plexToken,
+      jellyfinWebToken: jellyfinWebToken ?? this.jellyfinWebToken,
       lastUsed: lastUsed ?? this.lastUsed,
       imageTag: clearImageTag ? null : imageTag ?? this.imageTag,
       isAdministrator: isAdministrator ?? this.isAdministrator,

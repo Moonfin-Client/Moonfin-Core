@@ -16,7 +16,11 @@ class AuthenticationStore {
   static const _storeKey = 'authentication_store_json';
   static const _currentVersion = 2;
   static const _secretsEntry = 'authentication_store';
-  static const _userSecretKeys = ['accessToken', 'plexToken'];
+  static const _userSecretKeys = [
+    'accessToken',
+    'plexToken',
+    'jellyfinWebToken',
+  ];
 
   final _logger = Logger();
   final CredentialStore? _credentials;
@@ -55,6 +59,13 @@ class AuthenticationStore {
     // Also drops what a sign out left behind while secure storage was out of
     // reach.
     if (unmoved || jsonEncode(_secrets()) != _storedSecrets) await _save();
+  }
+
+  /// Takes in what another browser tab saved, which the next write here would
+  /// otherwise drop.
+  Future<void> reload() async {
+    await _prefs?.reload();
+    await init();
   }
 
   Future<void> _save() async {

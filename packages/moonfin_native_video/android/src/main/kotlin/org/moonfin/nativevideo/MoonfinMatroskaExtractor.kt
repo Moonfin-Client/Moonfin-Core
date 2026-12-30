@@ -7,15 +7,19 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.ParsableByteArray
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
+import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ExtractorsFactory
+import androidx.media3.extractor.ForwardingExtractor
+import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.mkv.EbmlProcessor
 import androidx.media3.extractor.mkv.MatroskaExtractor
 import androidx.media3.extractor.text.SubtitleParser
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.type.AssRenderType
+import java.io.EOFException
 import java.util.regex.Pattern
 
 /**
@@ -61,6 +65,10 @@ class MoonfinMatroskaExtractor(
 
     private var currentAttachmentName: String? = null
     private var currentAttachmentMime: String? = null
+
+    /** Where the Segment ends, or [Long.MAX_VALUE] while that isn't known. */
+    internal var segmentEndPosition = Long.MAX_VALUE
+        private set
 
     internal val subtitleSample = subtitleSampleField.get(this) as ParsableByteArray
 
@@ -132,6 +140,10 @@ class MoonfinMatroskaExtractor(
                 }
                 super.startMasterElement(id, contentPosition, contentSize)
             }
+            ID_SEGMENT -> {
+                super.startMasterElement(id, contentPosition, contentSize)
+                if (!isUnknownSize(contentSize)) segmentEndPosition = contentPosition + contentSize
+            }
             ID_ATTACHED_FILE -> clearAttachment()
             else -> super.startMasterElement(id, contentPosition, contentSize)
         }
@@ -197,6 +209,7 @@ class MoonfinMatroskaExtractor(
         const val CODEC_ID_PGS = "S_HDMV/PGS"
 
         const val ID_EBML = 0x1A45DFA3
+        const val ID_SEGMENT = 0x18538067
         const val ID_VIDEO = 0xE0
         const val ID_TRACK_ENTRY = 0xAE
         const val CODEC_ID_FOURCC = "V_MS/VFW/FOURCC"
@@ -205,6 +218,11 @@ class MoonfinMatroskaExtractor(
         const val ID_FILE_NAME = 0x466E
         const val ID_FILE_MIME_TYPE = 0x4660
         const val ID_FILE_DATA = 0x465C
+
+        // A live or unfinished file can have a size of 0, or one with every bit
+        // set. A size takes up 1 to 8 bytes and uses 7 bits of each.
+        private fun isUnknownSize(size: Long): Boolean =
+            (0..8).any { width -> size == (1L shl (7 * width)) - 1 }
 
         val fontMimeTypes = listOf(
             "font/ttf",
@@ -283,12 +301,33 @@ fun ExtractorsFactory.withMoonfinMkvSupport(
         extractors.forEachIndexed { index, extractor ->
             if (extractor is MatroskaExtractor) {
                 // Must keep the extractor order.
-                extractors[index] = MoonfinMatroskaExtractor(
-                    assSubtitleParserFactory, assHandler, assDialogue, onAssDialogueLoaded,
+                extractors[index] = TrailingDataTolerantExtractor(
+                    MoonfinMatroskaExtractor(
+                        assSubtitleParserFactory, assHandler, assDialogue, onAssDialogueLoaded,
+                    ),
                 )
             }
         }
         extractors
+    }
+}
+
+/**
+ * Treats a file with only stray bytes left after its Segment as finished. The
+ * stock reader takes them for another element and fails.
+ */
+@UnstableApi
+private class TrailingDataTolerantExtractor(
+    private val delegate: MoonfinMatroskaExtractor,
+) : ForwardingExtractor(delegate) {
+    override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int = try {
+        super.read(input, seekPosition)
+    } catch (e: Exception) {
+        // The reader throws an IllegalStateException at a zero byte. Any other
+        // error can mean there's more to play, like a second MKV joined on.
+        val strayBytes = e is EOFException || e is IllegalStateException
+        if (!strayBytes || input.position <= delegate.segmentEndPosition) throw e
+        Extractor.RESULT_END_OF_INPUT
     }
 }
 

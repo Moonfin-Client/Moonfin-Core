@@ -6,10 +6,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../data/models/aggregated_item.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/key_event_utils.dart';
 import '../../../util/focus/scroll_utils.dart';
 import '../staggered_build.dart';
+import 'context_action.dart';
 import 'hub_focus_memory.dart';
 import 'row_glide.dart';
 
@@ -65,6 +67,10 @@ class LockedFocusRow<T> extends StatefulWidget {
   final bool autofocus;
   final Clip clipBehavior;
 
+  /// The title the remote's Play button starts, for a row whose items aren't
+  /// library items themselves.
+  final AggregatedItem? Function(T item)? playItemOf;
+
   /// When set, the row scrolls by following this glide rather than animating
   /// to each card, and the caller sizes its cards from it.
   final RowGlide? glide;
@@ -94,6 +100,7 @@ class LockedFocusRow<T> extends StatefulWidget {
     this.itemKey,
     this.glide,
     this.itemExtentOf,
+    this.playItemOf,
   });
 
   @override
@@ -386,6 +393,16 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (widget.items.isEmpty) return KeyEventResult.ignored;
+
+    final item = widget.items.elementAtOrNull(_focusedIndex);
+    if (item != null) {
+      final playItem = item is AggregatedItem
+          ? item
+          : widget.playItemOf?.call(item);
+      if (handlePlayKey(context, playItem, event)) {
+        return KeyEventResult.handled;
+      }
+    }
 
     if (event.logicalKey.isSelectKey) {
       if (widget.onLongPress != null) {

@@ -65,9 +65,7 @@ class WatchNextWorker(
                     loader.ensureInitializationComplete(applicationContext, null)
                 }
 
-                // Registering every plugin would pull in audio_service, which
-                // binds its media service as soon as it attaches and boots the
-                // whole app headless. Only what the refresh reads is attached.
+                // Only what the refresh reads is attached.
                 val flutterEngine = FlutterEngine(applicationContext, null, false)
                 engine = flutterEngine
                 flutterEngine.plugins.add(SharedPreferencesPlugin())

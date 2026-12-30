@@ -3125,6 +3125,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (!kIsWeb) await unlock;
   }
 
+  /// Whether the viewer asked for the pause. The engine's own intent decides
+  /// when it reports one, the manager's record otherwise.
+  bool get _pauseAsked => _state.playWhenReady == null
+      ? _manager.viewerPaused
+      : _state.playWhenReady == false;
+
   void _updateDisplayPlaying(bool playing) {
     _displayPlayingDebounce?.cancel();
     _displayPlayingDebounce = null;
@@ -3135,12 +3141,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return;
     }
     // The wait rides out a drop nobody asked for, like a buffering blip. A
-    // pause the viewer asked for flips the button at once. The engine's own
-    // intent decides when it reports one, the manager's record otherwise.
-    final pauseAsked = _state.playWhenReady == null
-        ? _manager.viewerPaused
-        : _state.playWhenReady == false;
-    if (pauseAsked) {
+    // pause the viewer asked for flips the button at once.
+    if (_pauseAsked) {
       if (_displayPlaying && mounted) {
         setState(() => _displayPlaying = false);
         _clearControlsForPausedDescription();
@@ -3200,10 +3202,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   // The paused description covers the picture where the controls sit, so
   // with one to show the controls still hide while paused and it shows once
-  // they do.
+  // they do. A video that's only buffering isn't paused, but one the viewer
+  // paused stays that way through a seek.
   bool get _hasPausedDescriptionCard =>
       !_kidsMode &&
       _bringupState.phase == PlaybackBringupPhase.ready &&
+      (_pauseAsked || !_state.isBuffering) &&
       _prefs.get(UserPreferences.showDescriptionOnPause) &&
       _currentItemDescription() != null;
 
@@ -5153,11 +5157,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (description == null) return const SizedBox.shrink();
     final title = _currentItemTitle();
     return StreamBuilder<bool>(
-      stream: _state.playingStream,
-      initialData: _state.isPlaying,
-      builder: (context, snap) {
-        final isPlaying = _isPlayingShown;
+      stream: _state.bufferingStream,
+      builder: (context, _) {
         final controlsShowing = _controlsVisible && !_isOsdLocked;
+        final showing =
+            _hasPausedDescriptionCard && !_isPlayingShown && !controlsShowing;
         // Laid out on the settings preview's 960 by 540 screen and scaled to
         // this one by height, so a wide phone keeps the whole block on screen.
         // It's sized by the screen alone, so UI Scaling and the system font
@@ -5173,7 +5177,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           child: IgnorePointer(
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 220),
-              opacity: isPlaying || controlsShowing ? 0.0 : 1.0,
+              opacity: showing ? 1.0 : 0.0,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -7031,7 +7035,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       while (_pendingMobileSystemVolume != null) {
         final next = _pendingMobileSystemVolume!;
         _pendingMobileSystemVolume = null;
-        await VolumeController.instance.setVolume(next);
+        await setSystemVolume(next);
       }
 
       if (syncFromSystem) {
