@@ -44,21 +44,29 @@ class RecordingOwnerLine extends StatelessWidget {
     required this.others,
     this.waiting = false,
     this.style,
+    this.text,
+    this.textAlign,
   });
 
   final List<RecordingOwner> others;
   final bool waiting;
   final TextStyle? style;
 
+  /// Replaces the [ownerLineText] sentence.
+  final String? text;
+  final TextAlign? textAlign;
+
   static const _maxPictures = 3;
 
   @override
   Widget build(BuildContext context) {
-    final text = ownerLineText(
-      AppLocalizations.of(context),
-      others,
-      waiting: waiting,
-    );
+    final text =
+        this.text ??
+        ownerLineText(
+          AppLocalizations.of(context),
+          others,
+          waiting: waiting,
+        );
     if (text == null) return const SizedBox.shrink();
     final base =
         style ??
@@ -69,6 +77,9 @@ class RecordingOwnerLine extends StatelessWidget {
     final shown = others.take(_maxPictures).toList();
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: textAlign == TextAlign.center
+          ? MainAxisAlignment.center
+          : MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         ExcludeSemantics(
@@ -88,7 +99,7 @@ class RecordingOwnerLine extends StatelessWidget {
           ),
         ),
         SizedBox(width: avatar * 0.4),
-        Flexible(child: Text(text, style: base)),
+        Flexible(child: Text(text, style: base, textAlign: textAlign)),
       ],
     );
   }

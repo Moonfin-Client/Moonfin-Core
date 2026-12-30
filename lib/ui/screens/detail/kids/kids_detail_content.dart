@@ -19,6 +19,7 @@ import '../../../widgets/focus/focusable_wrapper.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
 import '../../../widgets/kids/kids_pieces.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/scroll_edge_arrows.dart';
@@ -897,6 +898,14 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
                             bottom: 12 * k,
                             child: kidsProgressBar(episode, 14 * k),
                           ),
+                        Positioned(
+                          right: 10 * k,
+                          bottom: (hasResumePosition(episode) ? 32 : 10) * k,
+                          child: RecordedByBadge(
+                            item: episode,
+                            cardWidth: 238 * k,
+                          ),
+                        ),
                       ],
                     ),
                   ),

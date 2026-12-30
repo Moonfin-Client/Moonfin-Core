@@ -54,6 +54,7 @@ abstract class LiveTvApi {
     bool? isSports,
     bool? isKids,
     bool? isInProgress,
+    int? startIndex,
   });
 
   Future<Map<String, dynamic>> getTimers();

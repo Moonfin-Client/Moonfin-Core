@@ -2191,6 +2191,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       isFavorite: episode.isFavorite,
       itemType: 'Episode',
       badgeItemId: episode.id,
+      episode: episode,
     );
   }
 

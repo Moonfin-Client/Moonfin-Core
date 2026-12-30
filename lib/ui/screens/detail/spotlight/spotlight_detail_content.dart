@@ -26,6 +26,7 @@ import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bidi_text.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
@@ -981,6 +982,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
             mediaSource: selectedSource,
           ),
           IncompleteRecordingDetailLine(itemId: item.id),
+          RecordedByDetailLine(item: item),
         ],
         if (techRow != null) ...[const SizedBox(height: 8), techRow],
         if (ratings != null) ...[const SizedBox(height: 8), ratings],

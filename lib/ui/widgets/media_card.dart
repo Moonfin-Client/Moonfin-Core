@@ -191,6 +191,10 @@ class MediaCard extends StatefulWidget {
   /// format badges. Position each with [Positioned].
   final List<Widget> imageOverlays;
 
+  /// Sits in the image's bottom-right corner, above the progress bar and with
+  /// that corner's poster labels stacked on top of it.
+  final Widget? bottomRightBadge;
+
   /// Like [imageOverlays], but drawn under the badges.
   final List<Widget> imageUnderlays;
 
@@ -241,6 +245,7 @@ class MediaCard extends StatefulWidget {
     this.titleColor,
     this.subtitleColor,
     this.imageOverlays = const [],
+    this.bottomRightBadge,
     this.imageUnderlays = const [],
     this.imageSourceAspectRatio,
     this.overlayOccupiesTopLeft = false,
@@ -525,6 +530,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       seerrMediaType: widget.seerrMediaType,
                       seerrStatus: widget.seerrStatus,
                       imageOverlays: widget.imageOverlays,
+                      bottomRightBadge: widget.bottomRightBadge,
                       imageUnderlays: widget.imageUnderlays,
                       imageSourceAspectRatio: widget.imageSourceAspectRatio,
                       overlayOccupiesTopLeft: widget.overlayOccupiesTopLeft,
@@ -811,6 +817,7 @@ class _CardImage extends StatelessWidget {
   final String? seerrMediaType;
   final int? seerrStatus;
   final List<Widget> imageOverlays;
+  final Widget? bottomRightBadge;
   final List<Widget> imageUnderlays;
   final double? imageSourceAspectRatio;
   final bool overlayOccupiesTopLeft;
@@ -839,6 +846,7 @@ class _CardImage extends StatelessWidget {
     this.seerrMediaType,
     this.seerrStatus,
     this.imageOverlays = const [],
+    this.bottomRightBadge,
     this.imageUnderlays = const [],
     this.imageSourceAspectRatio,
     this.overlayOccupiesTopLeft = false,
@@ -1083,7 +1091,14 @@ class _CardImage extends StatelessWidget {
                           bannerInset +
                           (showSeerrDot || _showWatchedIndicator ? 34 : 6),
                       bottom: showsProgressBar(playedPercentage) ? 18 : 6,
+                      bottomRight: bottomRightBadge,
                     ),
+                  )
+                else if (bottomRightBadge case final badge?)
+                  Positioned(
+                    right: 6,
+                    bottom: showsProgressBar(playedPercentage) ? 18 : 6,
+                    child: IgnorePointer(child: badge),
                   ),
                 ...imageOverlays,
               ],

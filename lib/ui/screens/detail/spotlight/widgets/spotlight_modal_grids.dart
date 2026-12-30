@@ -13,6 +13,7 @@ import '../../../../mixins/focus_state_mixin.dart';
 import '../../../../widgets/adaptive/sf_symbol.dart';
 import '../../../../widgets/focus/focus_theme.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
+import '../../../../widgets/live_tv/recorded_by.dart';
 import '../../../../widgets/media_card.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
@@ -210,6 +211,13 @@ class SpotlightMediaGridSection extends StatelessWidget {
                     return MediaCard(
                       key: ValueKey(cellKeys[i]),
                       posterBadgeItemId: isSeerrItem ? null : entry.id,
+                      bottomRightBadge: isSeerrItem
+                          ? null
+                          : RecordedByBadge(
+                              item: entry,
+                              cardWidth: metrics.cellWidth,
+                              padding: const EdgeInsets.only(top: 4),
+                            ),
                       title: labels?.title ?? entry.name,
                       subtitle: labels?.subtitle ?? entry.personRole,
                       subtitleWidget: description == null

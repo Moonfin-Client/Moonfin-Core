@@ -3484,7 +3484,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   ) async {
     final l10n = AppLocalizations.of(context);
     final confirmed =
-        await _confirmSharedRecordingDelete(context, item) ??
+        await _confirmSharedRecordingDelete(context, item, viewModel) ??
         (context.mounted
             ? await _showDeleteConfirmationDialog(
                 context,

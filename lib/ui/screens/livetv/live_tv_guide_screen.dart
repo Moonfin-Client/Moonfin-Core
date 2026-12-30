@@ -2850,18 +2850,20 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                   try {
                     final String? message;
                     if (hasTimer) {
-                      // Refused while other users own the timer: they are
-                      // named first, and only Cancel for Everyone goes on.
+                      // Refused while other users own the timer or may do:
+                      // that is said first, and only Cancel for Everyone goes
+                      // on.
                       if (!await _vm.toggleProgramRecording(program)) {
                         if (!dialogContext.mounted) return;
-                        final confirmed = await confirmSharedCancel(
-                          dialogContext,
-                          supportedRecordingOwners()?.othersOf(
-                                OwnedKind.timer,
-                                timerId,
-                              ) ??
-                              const [],
-                        );
+                        final others =
+                            supportedRecordingOwners()?.othersOf(
+                              OwnedKind.timer,
+                              timerId,
+                            ) ??
+                            const <RecordingOwner>[];
+                        final confirmed = others.isEmpty
+                            ? await confirmUncheckedCancel(dialogContext)
+                            : await confirmSharedCancel(dialogContext, others);
                         if (!confirmed) {
                           dialogActionInProgress = false;
                           return;

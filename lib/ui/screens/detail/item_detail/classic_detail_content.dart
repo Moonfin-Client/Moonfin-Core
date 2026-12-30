@@ -2605,7 +2605,7 @@ class _DetailContentState extends State<_DetailContent> {
     final l10n = AppLocalizations.of(context);
     final isPlaylist = item.type == 'Playlist';
     final confirmed =
-        await _confirmSharedRecordingDelete(context, item) ??
+        await _confirmSharedRecordingDelete(context, item, viewModel) ??
         (context.mounted
             ? await _showDeleteConfirmationDialog(
                 context,

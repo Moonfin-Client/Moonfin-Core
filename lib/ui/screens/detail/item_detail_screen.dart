@@ -5,6 +5,7 @@ import '../../theme/focus_foreground.dart';
 import '../../widgets/baked_gradient.dart';
 import '../../widgets/bidi_text.dart';
 import '../../widgets/bounded_network_image.dart';
+import '../../widgets/live_tv/recorded_by.dart';
 import '../../widgets/offline_aware_image.dart';
 import '../../widgets/anime_marker_badge.dart';
 import '../../widgets/poster_badges.dart';
@@ -298,16 +299,75 @@ void _deleteItemInBackground(
 /// instead of the generic delete confirmation. Null when it isn't a shared
 /// recording, so the caller shows today's confirmation. Any item is asked
 /// about, since a finished recording comes back as an Episode, Movie or Video.
-/// The plugin only names owners for recordings.
+/// The plugin only names owners for recordings. A series or season asks about
+/// every episode under it, since deleting it deletes them all, and says so when
+/// that couldn't be checked in full. A single item says so only while the plugin
+/// is down, and only for the types a recording can have.
 Future<bool?> _confirmSharedRecordingDelete(
   BuildContext context,
   AggregatedItem item,
+  ItemDetailViewModel viewModel,
 ) async {
-  if (item.isFolder || item.type == 'Playlist') return null;
+  final isShow = item.type == 'Series' || item.type == 'Season';
+  if (!isShow && (item.isFolder || item.type == 'Playlist')) return null;
   if (!ownersCoverServer(item.serverId)) return null;
-  final others = await freshOtherOwners(OwnedKind.item, item.id);
-  if (others.isEmpty || !context.mounted) return null;
-  return confirmSharedDelete(context, others);
+  final (:others, :complete) = isShow
+      ? await freshOtherOwnersOfItems(
+          (ids) => _collectEpisodeIds(item, ids),
+          knownIds: [
+            for (final e in viewModel.episodes) e.id,
+            if (item.type == 'Series') ...[
+              for (final e in viewModel.seriesEpisodes) e.id,
+              ?viewModel.nextUp?.id,
+            ],
+          ],
+        )
+      : (
+          others: await freshOtherOwners(OwnedKind.item, item.id),
+          complete:
+              !const {'Episode', 'Movie', 'Video', 'Recording'}
+                  .contains(item.type) ||
+              !recordingOwnersOutage(),
+        );
+  if (!context.mounted) return null;
+  if (others.isNotEmpty) {
+    return confirmSharedDelete(context, others, complete: complete);
+  }
+  return complete ? null : confirmUncheckedDelete(context, single: !isShow);
+}
+
+/// Adds the id of every episode under [show] to [ids]. No limit is sent, but a
+/// server that caps the page anyway is asked for the rest. Throws when it stops
+/// before its own total or sends the same page again. Without a total, only an
+/// empty page is the end.
+Future<void> _collectEpisodeIds(AggregatedItem show, Set<String> ids) async {
+  final api = GetIt.instance<MediaServerClientFactory>()
+      .clientForServerOrActive(show.serverId)
+      .itemsApi;
+  final seen = <String>{};
+  var received = 0;
+  while (true) {
+    final data = await api.getItems(
+      parentId: show.id,
+      recursive: true,
+      includeItemTypes: const ['Episode'],
+      startIndex: received == 0 ? null : received,
+      imageTypeLimit: 0,
+      enableUserData: false,
+    );
+    final page = data['Items'] as List? ?? const [];
+    received += page.length;
+    final before = seen.length;
+    for (final episode in page) {
+      final id = episode is Map ? episode['Id']?.toString() : null;
+      if (id != null && id.isNotEmpty && seen.add(id)) ids.add(id);
+    }
+    final total = data['TotalRecordCount'] as int? ?? 0;
+    if (total > 0 ? seen.length >= total : page.isEmpty) return;
+    if (seen.length == before) {
+      throw StateError('Episodes stopped at ${seen.length} of $total');
+    }
+  }
 }
 
 Future<bool> _showDeleteConfirmationDialog(

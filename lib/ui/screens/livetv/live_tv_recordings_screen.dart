@@ -6,6 +6,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/live_tv_recording_state.dart';
+import '../../../data/models/recording_group.dart';
 import '../../../data/services/recording_owners_service.dart';
 import '../../../data/viewmodels/recordings_view_model.dart';
 import '../../../data/viewmodels/schedule_view_model.dart';
@@ -196,6 +197,16 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
     _focusRowOnFirstLoad();
   }
 
+  /// Reads the recordings again after some or all of them failed to load.
+  Future<void> _retryRecordings() async {
+    // The owners may not have been read either, which the full load does.
+    if (_mine == null) return _load();
+    final load = ++_loads;
+    await _loadRecordings();
+    if (!mounted || load != _loads) return;
+    _lookupOwners();
+  }
+
   void _focusRowOnFirstLoad() {
     if (_pendingRowFocus && _vm.state == RecordingsState.ready) {
       _pendingRowFocus = false;
@@ -277,6 +288,15 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
         ? ownersFor(OwnedKind.timer, item.timerId!)
         : ownersFor(OwnedKind.item, item.id);
   }
+
+  // Timer lists are shown card for card; wrapping each list once keeps the
+  // rows from seeing a new list on every frame.
+  final _singleEntries = Expando<List<RecordingEntry>>();
+
+  List<RecordingEntry> _singles(List<RecordingItem> items) =>
+      _singleEntries[items] ??= [
+        for (final item in items) SingleRecording(item),
+      ];
 
   /// Cancelling a series rule also cancels its scheduled showings, and a rule
   /// can be added or changed from a screen opened over this one, so every tab
@@ -472,31 +492,30 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
       return Center(child: CircularProgressIndicator(color: AppColorScheme.accent));
     }
     if (_vm.state == RecordingsState.error) {
-      return Center(
-        child: Text(
-          AppLocalizations.of(context).failedToLoadRecordings,
-          style: const TextStyle(color: Colors.white54),
-        ),
-      );
+      return Center(child: _buildLoadFailure());
     }
     final l10n = AppLocalizations.of(context);
     final rows = <Widget>[];
     final itemOwners = _itemOwners;
     void addRow(
+      String id,
       String title,
-      List<RecordingItem> items, {
+      List<RecordingEntry> entries, {
       FocusNode? firstItemFocusNode,
     }) {
-      if (items.isEmpty) {
+      if (entries.isEmpty) {
         return;
       }
       rows.add(
         _RecordingRow(
+          // A row appearing above must not hand this one's focus to another.
+          key: ValueKey<String>(id),
           title: title,
-          items: items,
+          entries: entries,
           imageApi: _vm.imageApi,
           onItemFocused: _vm.setFocusedItem,
           onItemTap: _onItemTap,
+          onShowTap: _onShowTap,
           ownersOf: itemOwners,
           highlightCurrentUser: !_mineOnly,
           firstItemFocusNode: firstItemFocusNode,
@@ -508,18 +527,24 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
     // Mine every row is already theirs.
     if (_mine != null && !_mineOnly) {
       addRow(
+        'mine',
         l10n.myRecordings,
-        _vm.myRecordings,
+        _vm.myEntries,
         firstItemFocusNode: _myRowFocus,
       );
     }
-    addRow(l10n.scheduledInNext24Hours, _vm.scheduledNext24h);
-    addRow(l10n.recentRecordings, _vm.recentRecordings);
-    addRow(l10n.tvSeries, _vm.seriesRecordings);
-    addRow(l10n.movies, _vm.movieRecordings);
-    addRow(l10n.sports, _vm.sportsRecordings);
-    addRow(l10n.kids, _vm.kidsRecordings);
+    addRow(
+      'next24h',
+      l10n.scheduledInNext24Hours,
+      _singles(_vm.scheduledNext24h),
+    );
+    addRow('recent', l10n.recentRecordings, _vm.recentEntries);
+    addRow('series', l10n.tvSeries, _vm.seriesEntries);
+    addRow('movies', l10n.movies, _vm.movieEntries);
+    addRow('sports', l10n.sports, _vm.sportsEntries);
+    addRow('kids', l10n.kids, _vm.kidsEntries);
     if (rows.isEmpty) {
+      if (_vm.rowsMissing) return Center(child: _buildLoadFailure());
       return Center(
         child: Text(
           _mineOnly ? l10n.myRecordingsEmpty : l10n.noRecordingsFound,
@@ -529,7 +554,36 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
         ),
       );
     }
-    return ListView(padding: const EdgeInsets.only(bottom: 24), children: rows);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        if (_vm.rowsMissing)
+          Padding(
+            key: const ValueKey<String>('rowsMissing'),
+            padding: const EdgeInsets.fromLTRB(60, 8, 60, 0),
+            child: _buildLoadFailure(),
+          ),
+        ...rows,
+      ],
+    );
+  }
+
+  Widget _buildLoadFailure() {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 16,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          l10n.failedToLoadRecordings,
+          style: TextStyle(
+            color: AppColorScheme.onBackground.withValues(alpha: 0.7),
+          ),
+        ),
+        _RecordingsPillButton(label: l10n.retry, onPressed: _retryRecordings),
+      ],
+    );
   }
 
   Widget _buildScheduledTab() {
@@ -558,7 +612,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
         for (final group in _scheduleVm.groups)
           _RecordingRow(
             title: group.dateLabel,
-            items: group.items,
+            entries: _singles(group.items),
             imageApi: _scheduleVm.imageApi,
             onItemFocused: _scheduleVm.setFocusedItem,
             onItemTap: (item) => _cancelTimer(item),
@@ -764,6 +818,10 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
 
   void _onItemTap(RecordingItem item) {
     context.push(Destinations.itemDetail.replaceFirst(':itemId', item.id));
+  }
+
+  void _onShowTap(RecordingGroup group) {
+    context.push(Destinations.item(group.seriesId));
   }
 }
 
@@ -1085,12 +1143,13 @@ const EdgeInsets liveTvRowStripPadding = EdgeInsets.symmetric(
   vertical: _rowStripFocusRoom,
 );
 
-class _RecordingRow extends StatelessWidget {
+class _RecordingRow extends StatefulWidget {
   final String title;
-  final List<RecordingItem> items;
+  final List<RecordingEntry> entries;
   final ImageApi imageApi;
   final ValueChanged<RecordingItem> onItemFocused;
   final ValueChanged<RecordingItem> onItemTap;
+  final ValueChanged<RecordingGroup>? onShowTap;
 
   /// The owners each card's badge shows, or null for no badges.
   final List<RecordingOwner> Function(RecordingItem)? ownersOf;
@@ -1100,18 +1159,163 @@ class _RecordingRow extends StatelessWidget {
   final FocusNode? firstItemFocusNode;
 
   const _RecordingRow({
+    super.key,
     required this.title,
-    required this.items,
+    required this.entries,
     required this.imageApi,
     required this.onItemFocused,
     required this.onItemTap,
+    this.onShowTap,
     this.ownersOf,
     this.highlightCurrentUser = false,
     this.firstItemFocusNode,
   });
 
   @override
+  State<_RecordingRow> createState() => _RecordingRowState();
+}
+
+class _RecordingRowState extends State<_RecordingRow> {
+  List<String> _keys = const [];
+  Map<String, int> _indexes = const {};
+  final _aliases = <String, String>{};
+  String? _focusedKey;
+  Set<String> _focusedIds = const {};
+  FocusNode? _focusedNode;
+  String? _nodeKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _updateKeys();
+  }
+
+  @override
+  void didUpdateWidget(_RecordingRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.entries, widget.entries)) _updateKeys();
+  }
+
+  static String _normalizeId(String id) => id.replaceAll('-', '').toLowerCase();
+
+  static String _ownKey(RecordingEntry entry) => switch (entry) {
+    RecordingGroup(:final seriesId) => 'show:${_normalizeId(seriesId)}',
+    SingleRecording(:final item) =>
+      item.timerId != null ? 'timer:${item.timerId}' : 'item:${item.id}',
+  };
+
+  static List<RecordingItem> _itemsOf(RecordingEntry entry) => switch (entry) {
+    RecordingGroup(:final items) => items,
+    SingleRecording(:final item) => [item],
+  };
+
+  void _updateKeys() {
+    final own = [for (final entry in widget.entries) _ownKey(entry)];
+    // A key another card took over stays with that card while it is here, even
+    // when the card it came from is back.
+    _aliases.removeWhere((ownKey, _) => !own.contains(ownKey));
+    final taken = {for (final ownKey in own) ?_aliases[ownKey]};
+    final used = <String>{};
+    final keys = <String>[];
+    for (final ownKey in own) {
+      final alias = _aliases[ownKey];
+      var key = alias ?? ownKey;
+      while ((alias == null && taken.contains(key)) || !used.add(key)) {
+        key = '$key#';
+      }
+      keys.add(key);
+    }
+    // When the focused card is gone, the one now holding its recording, or
+    // else in its place, takes over its key so focus isn't dropped with it.
+    final focused = _focusedKey;
+    if (focused != null && keys.isNotEmpty && !used.contains(focused)) {
+      final was = _keys.indexOf(focused);
+      if (was >= 0) {
+        final heir = widget.entries.indexWhere(
+          (entry) => _itemsOf(entry).any((i) => _focusedIds.contains(i.id)),
+        );
+        final at = heir >= 0 ? heir : was.clamp(0, keys.length - 1);
+        _aliases[own[at]] = focused;
+        keys[at] = focused;
+      }
+    }
+    _keys = keys;
+    _indexes = {for (var i = 0; i < keys.length; i++) keys[i]: i};
+  }
+
+  /// The card that holds [_RecordingRow.firstItemFocusNode].
+  String? _focusNodeKey() {
+    if (widget.firstItemFocusNode == null) return null;
+    // Moving the node while this row holds the screen's focus, even under
+    // another page, would move or drop that focus.
+    final focused = _focusedNode;
+    if (focused == null || focused.enclosingScope?.focusedChild != focused) {
+      _nodeKey = _keys.firstOrNull;
+    }
+    return _nodeKey;
+  }
+
+  /// Every owner of any of [items], the newest recording's first.
+  List<RecordingOwner>? _combinedOwners(List<RecordingItem> items) {
+    final ownersOf = widget.ownersOf;
+    if (ownersOf == null) return null;
+    final seen = <String>{};
+    return [
+      for (final item in items)
+        for (final owner in ownersOf(item))
+          if (seen.add(_normalizeId(owner.userId))) owner,
+    ];
+  }
+
+  void _onCardFocused(String key, RecordingEntry entry) {
+    _focusedKey = key;
+    final items = _itemsOf(entry);
+    _focusedIds = {for (final item in items) item.id};
+    _focusedNode = FocusManager.instance.primaryFocus;
+    widget.onItemFocused(items.first);
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    RecordingEntry entry,
+    String key,
+    FocusNode? focusNode,
+  ) {
+    switch (entry) {
+      case SingleRecording(:final item):
+        return _RecordingCard(
+          key: ValueKey<String>(key),
+          title: item.name,
+          subtitle: item.subtitle,
+          imageUrl: item.imageUrl(widget.imageApi),
+          incompleteItemId: item.id,
+          owners: widget.ownersOf?.call(item),
+          highlightCurrentUser: widget.highlightCurrentUser,
+          focusNode: focusNode,
+          onFocused: () => _onCardFocused(key, entry),
+          onTap: () => widget.onItemTap(item),
+        );
+      case RecordingGroup(:final name, :final items, :final complete):
+        return _RecordingCard(
+          key: ValueKey<String>(key),
+          title: name,
+          subtitle: complete
+              ? AppLocalizations.of(context).recordingsCount(items.length)
+              : '',
+          imageUrl: entry.imageUrl(widget.imageApi),
+          isShow: true,
+          owners: _combinedOwners(items),
+          highlightCurrentUser: widget.highlightCurrentUser,
+          focusNode: focusNode,
+          onFocused: () => _onCardFocused(key, entry),
+          onTap: () => widget.onShowTap?.call(entry),
+        );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final nodeKey = _focusNodeKey();
     return RevealOnFocus(
       child: Padding(
         padding: const EdgeInsets.only(top: 12),
@@ -1121,7 +1325,7 @@ class _RecordingRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 60, bottom: 8),
               child: Text(
-                title,
+                widget.title,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -1134,18 +1338,17 @@ class _RecordingRow extends StatelessWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: liveTvRowStripPadding,
-                itemCount: items.length,
+                itemCount: widget.entries.length,
+                findItemIndexCallback: (key) =>
+                    _indexes[(key as ValueKey<String>).value],
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
-                  final item = items[index];
-                  return _RecordingCard(
-                    item: item,
-                    imageUrl: item.imageUrl(imageApi),
-                    owners: ownersOf?.call(item),
-                    highlightCurrentUser: highlightCurrentUser,
-                    focusNode: index == 0 ? firstItemFocusNode : null,
-                    onFocused: () => onItemFocused(item),
-                    onTap: () => onItemTap(item),
+                  final key = _keys[index];
+                  return _buildCard(
+                    context,
+                    widget.entries[index],
+                    key,
+                    key == nodeKey ? widget.firstItemFocusNode : null,
                   );
                 },
               ),
@@ -1158,8 +1361,16 @@ class _RecordingRow extends StatelessWidget {
 }
 
 class _RecordingCard extends StatefulWidget {
-  final RecordingItem item;
+  final String title;
+  final String subtitle;
   final String? imageUrl;
+
+  /// The recording the Incomplete badge asks about; a show card has none.
+  final String? incompleteItemId;
+
+  /// A show's card, drawn as a stack.
+  final bool isShow;
+
   /// Null without the plugin: no badge, and the card as it always was.
   final List<RecordingOwner>? owners;
   final bool highlightCurrentUser;
@@ -1168,8 +1379,12 @@ class _RecordingCard extends StatefulWidget {
   final VoidCallback onTap;
 
   const _RecordingCard({
-    required this.item,
+    super.key,
+    required this.title,
+    required this.subtitle,
     required this.imageUrl,
+    this.incompleteItemId,
+    this.isShow = false,
     this.owners,
     this.highlightCurrentUser = false,
     this.focusNode,
@@ -1180,6 +1395,13 @@ class _RecordingCard extends StatefulWidget {
   @override
   State<_RecordingCard> createState() => _RecordingCardState();
 }
+
+const Size _thumbSize = Size(200, 112);
+
+// Each card of a show's stack sits this far from the one behind it. The whole
+// stack takes a thumbnail's space, so nothing clips when the card grows.
+const Offset _stackStep = Offset(8, 4.5);
+const Size _stackCardSize = Size(184, 103);
 
 class _RecordingCardState extends State<_RecordingCard> with FocusStateMixin {
 
@@ -1193,7 +1415,7 @@ class _RecordingCardState extends State<_RecordingCard> with FocusStateMixin {
       GetIt.instance<UserPreferences>().get(UserPreferences.focusColor).colorValue,
     );
 
-    return MouseRegion(
+    final card = MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setHovered(true),
       onExit: (_) => setHovered(false),
@@ -1217,82 +1439,150 @@ class _RecordingCardState extends State<_RecordingCard> with FocusStateMixin {
             duration: const Duration(milliseconds: 150),
             child: Opacity(
               opacity: alpha,
-              child: SizedBox(
-                width: 200,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 200,
-                      height: 112,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: AppRadius.circular(4),
-                        border: showFocusBorder
-                            ? Border.fromBorderSide(
-                                ThemeRegistry.active.borders.focusBorder.copyWith(
-                                  color: focusColor,
-                                ),
-                              )
-                            : null,
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: _withOwnerBadge(
-                        owners: widget.owners,
-                        highlightCurrentUser: widget.highlightCurrentUser,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            _buildImage(),
-                            Positioned(
-                              top: 6,
-                              left: 6,
-                              child: IncompleteRecordingBadge(
-                                itemId: widget.item.id,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      widget.item.name,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (widget.item.subtitle.isNotEmpty)
-                      Text(
-                        widget.item.subtitle,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.5),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
+              child: _buildFace(focusColor),
             ),
+          ),
+        ),
+      ),
+    );
+    // Read as one button. Every card has this, since a card that turns into a
+    // show would lose focus if the widgets above its Focus changed.
+    return MergeSemantics(child: Semantics(button: true, child: card));
+  }
+
+  /// The artwork on top of two blank cards, piled toward the top start corner.
+  Widget _buildStack(Color focusColor) {
+    Widget place(int depth, Widget card) => PositionedDirectional(
+      start: _stackStep.dx * (2 - depth),
+      top: _stackStep.dy * (2 - depth),
+      child: card,
+    );
+    return SizedBox.fromSize(
+      size: _thumbSize,
+      child: Stack(
+        children: [
+          place(2, _buildCardBehind(0.22)),
+          place(1, _buildCardBehind(0.38)),
+          place(0, _buildThumb(_stackCardSize, focusColor)),
+        ],
+      ),
+    );
+  }
+
+  // Blank, since repeated artwork runs into the picture in front. Mixed from
+  // the theme's own text and surface colours, so it shows in every theme.
+  Widget _buildCardBehind(double tint) {
+    return SizedBox.fromSize(
+      size: _stackCardSize,
+      child: DecoratedBox(
+        decoration: _stackCardDecoration(
+          color: Color.alphaBlend(
+            AppColorScheme.onBackground.withValues(alpha: tint),
+            AppColorScheme.surface.withValues(alpha: 1),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildImage() {
+  BoxDecoration _stackCardDecoration({
+    required Color color,
+    BoxBorder? border,
+  }) => BoxDecoration(
+    color: color,
+    borderRadius: AppRadius.circular(4),
+    border: border,
+    boxShadow: const [
+      BoxShadow(
+        color: Color(0x73000000),
+        blurRadius: 4,
+        offset: Offset(-1, -1),
+      ),
+    ],
+  );
+
+  Widget _buildFace(Color focusColor) {
+    return SizedBox(
+      width: 200,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          widget.isShow
+              ? _buildStack(focusColor)
+              : _buildThumb(_thumbSize, focusColor),
+          const SizedBox(height: 5),
+          Text(
+            widget.title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (widget.subtitle.isNotEmpty)
+            Text(
+              widget.subtitle,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.5),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildThumb(Size size, Color focusColor) {
+    final focusBorder = showFocusBorder
+        ? Border.fromBorderSide(
+            ThemeRegistry.active.borders.focusBorder.copyWith(
+              color: focusColor,
+            ),
+          )
+        : null;
+    return Container(
+      width: size.width,
+      height: size.height,
+      decoration: widget.isShow
+          ? _stackCardDecoration(
+              color: AppColorScheme.surface.withValues(alpha: 1),
+              border: focusBorder,
+            )
+          : BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: AppRadius.circular(4),
+              border: focusBorder,
+            ),
+      clipBehavior: Clip.antiAlias,
+      child: _withOwnerBadge(
+        owners: widget.owners,
+        highlightCurrentUser: widget.highlightCurrentUser,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _buildImage(size),
+            Positioned(
+              top: 6,
+              left: 6,
+              child: IncompleteRecordingBadge(itemId: widget.incompleteItemId),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImage(Size size) {
     if (widget.imageUrl != null) {
       return OfflineAwareImage(
         imageUrl: widget.imageUrl!,
         fit: BoxFit.cover,
-        width: 200,
-        height: 112,
+        width: size.width,
+        height: size.height,
       );
     }
     return Center(

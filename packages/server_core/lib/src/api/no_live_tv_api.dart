@@ -61,6 +61,7 @@ class NoLiveTvApi implements LiveTvApi {
     bool? isSports,
     bool? isKids,
     bool? isInProgress,
+    int? startIndex,
   }) async => _empty;
 
   @override

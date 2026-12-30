@@ -126,9 +126,11 @@ class EmbyLiveTvApi implements LiveTvApi {
     bool? isSports,
     bool? isKids,
     bool? isInProgress,
+    int? startIndex,
   }) async {
     final response = await _dio.get('/LiveTv/Recordings', queryParameters: {
       'Limit': ?limit,
+      'StartIndex': ?startIndex,
       'Fields': ?fields,
       'EnableImages': ?enableImages,
       'IsSeries': ?isSeries,

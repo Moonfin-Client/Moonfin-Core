@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_rows.dart';
 import 'package:moonfin/ui/widgets/focus/locked_focus_row.dart';
+import 'package:moonfin/ui/widgets/live_tv/recorded_by.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -1168,6 +1169,13 @@ void main() {
     );
     expect(find.text('Overview 2.2'), findsWidgets);
     expect(find.text('Remember my name.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(MarqueeEpisodeSheet),
+        matching: find.byType(RecordedByDetailLine),
+      ),
+      findsOneWidget,
+    );
 
     // Closed, then the still of E1: it plays through a strip off screen.
     Navigator.of(tester.element(find.byType(MarqueeEpisodeSheet))).pop();

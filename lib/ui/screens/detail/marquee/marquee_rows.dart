@@ -13,6 +13,7 @@ import '../../../../util/focus/dpad_keys.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/media_card.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../widgets/navigation_layout.dart';
@@ -54,6 +55,9 @@ class MarqueeCard {
 
   /// The server item behind the admin's poster badges. Null for Seerr titles.
   final String? badgeItemId;
+
+  /// The episode whose recorder the card shows.
+  final AggregatedItem? episode;
   final bool seerr;
 
   final AggregatedItem? playItem;
@@ -81,6 +85,7 @@ class MarqueeCard {
     this.isFavorite = false,
     this.itemType,
     this.badgeItemId,
+    this.episode,
     this.seerr = false,
     this.seerrStatus,
     this.seerrMediaType,
@@ -523,6 +528,14 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                               : watched,
                           itemType: card.itemType,
                           posterBadgeItemId: card.badgeItemId,
+                          bottomRightBadge: switch (card.episode) {
+                            final episode? => RecordedByBadge(
+                              item: episode,
+                              cardWidth: width,
+                              padding: const EdgeInsets.only(top: 4),
+                            ),
+                            null => null,
+                          },
                           imageOverlays: [
                             if (card.art case final art?)
                               Positioned.fill(child: art),

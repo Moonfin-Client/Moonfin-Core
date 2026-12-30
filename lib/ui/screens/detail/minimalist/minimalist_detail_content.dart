@@ -17,6 +17,7 @@ import '../../../navigation/destinations.dart';
 import '../../../navigation/playback_launcher.dart';
 import '../../../widgets/bidi_text.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
@@ -262,6 +263,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
             taglineLine,
           ],
           IncompleteRecordingDetailLine(itemId: item.id),
+          RecordedByDetailLine(item: item),
         ],
       );
     }
@@ -288,6 +290,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
           taglineLine,
         ],
         IncompleteRecordingDetailLine(itemId: item.id),
+        RecordedByDetailLine(item: item),
       ],
     );
   }

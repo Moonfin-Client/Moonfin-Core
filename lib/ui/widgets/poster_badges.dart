@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
@@ -187,39 +189,111 @@ class PosterBadgeCorners extends StatelessWidget {
   /// Where the bottom labels start, above the card's progress bar when it has one.
   final double bottom;
 
+  /// Sits in the bottom-right corner, with that corner's labels above it. The
+  /// two shrink together when they would reach above [top]. The labels keep
+  /// their size when it draws nothing or the card is too short for both.
+  final Widget? bottomRight;
+
   const PosterBadgeCorners({
     super.key,
     required this.itemId,
     this.scale = 1.0,
     this.top = 6,
     this.bottom = 6,
+    this.bottomRight,
   });
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: _PosterBadgesLoader(
-        itemId: itemId,
-        builder: (badges) => Stack(
-          children: [
-            for (final corner in const [
-              PosterBadgeCorner.topRight,
-              PosterBadgeCorner.bottomLeft,
-              PosterBadgeCorner.bottomRight,
-            ])
-              if (_cornerColumn(badges, corner, scale) case final column?)
-                Positioned(
-                  top: corner == PosterBadgeCorner.topRight ? top : null,
-                  bottom: corner == PosterBadgeCorner.topRight ? null : bottom,
-                  left: 6,
-                  right: 6,
-                  child: column,
-                ),
-          ],
-        ),
+    final bottomRight = this.bottomRight;
+    final labels = _PosterBadgesLoader(
+      itemId: itemId,
+      builder: (badges) => Stack(
+        children: [
+          for (final corner in [
+            PosterBadgeCorner.topRight,
+            PosterBadgeCorner.bottomLeft,
+            if (bottomRight == null) PosterBadgeCorner.bottomRight,
+          ])
+            if (_cornerColumn(badges, corner, scale) case final column?)
+              Positioned(
+                top: corner == PosterBadgeCorner.topRight ? top : null,
+                bottom: corner == PosterBadgeCorner.topRight ? null : bottom,
+                left: 6,
+                right: 6,
+                child: column,
+              ),
+        ],
       ),
     );
+    return IgnorePointer(
+      child: bottomRight == null
+          ? labels
+          : Stack(
+              children: [
+                Positioned.fill(child: labels),
+                Positioned(
+                  top: top,
+                  bottom: bottom,
+                  left: 6,
+                  right: 6,
+                  child: Flow.unwrapped(
+                    delegate: const _BottomRightStack(),
+                    clipBehavior: Clip.none,
+                    children: [
+                      bottomRight,
+                      PosterBadges(
+                        itemId: itemId,
+                        scale: scale,
+                        corner: PosterBadgeCorner.bottomRight,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
   }
+}
+
+/// Stacks the labels on what a card puts in its bottom-right corner, shrinking
+/// both to fit. Only layout knows whether that widget draws anything.
+class _BottomRightStack extends FlowDelegate {
+  const _BottomRightStack();
+
+  /// Any smaller and neither is readable, so the picture gives way.
+  static const _minScale = 0.5;
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: constraints.maxWidth);
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final sizes = [
+      for (var i = 0; i < context.childCount; i++) context.getChildSize(i)!,
+    ];
+    final total = sizes.fold(0.0, (sum, size) => sum + size.height);
+    var fit = math.min(1.0, context.size.height / total);
+    final labelsOnly = sizes.first.isEmpty || fit < _minScale;
+    if (labelsOnly) fit = 1;
+    var bottom = context.size.height;
+    for (final (i, size) in sizes.indexed) {
+      if (i == 0 && labelsOnly) continue;
+      bottom -= size.height * fit;
+      context.paintChild(
+        i,
+        transform: Matrix4.translationValues(
+          context.size.width - size.width * fit,
+          bottom,
+          0,
+        )..scaleByDouble(fit, fit, 1, 1),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BottomRightStack oldDelegate) => false;
 }
 
 /// Labels drawn without asking the server, for the settings preview.

@@ -20298,6 +20298,48 @@
             }
         }
     },
+    "recordingsCount": "{count, plural, =1{1 recording} other{{count} recordings}}",
+    "@recordingsCount": {
+        "description": "How many recordings a show's card stands for on the Recordings screen",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "recordedByOne": "Recorded by {name}",
+    "@recordedByOne": {
+        "description": "Names the user who recorded a finished recording",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "recordedByTwo": "Recorded by {first} and {second}",
+    "@recordedByTwo": {
+        "description": "Names the two users who recorded a finished recording",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "recordedByMany": "{count, plural, other{Recorded by {first} and {count} others}}",
+    "@recordedByMany": {
+        "description": "Names one user who recorded a finished recording and counts the rest (two or more others)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
     "ownerWaitingOne": "{name} is also waiting for this",
     "@ownerWaitingOne": {
         "description": "Names the other users also waiting for this incomplete recording (one other user)",
@@ -20358,6 +20400,10 @@
             }
         }
     },
+    "sharedCancelUnknown": "Couldn't check whether other users also have this in My Recordings. Cancelling stops it for everyone.",
+    "@sharedCancelUnknown": {
+        "description": "Warning before cancelling a recording when its owners couldn't be read"
+    },
     "sharedDeleteOne": "{name} also has this in My Recordings. Deleting removes it for everyone.",
     "@sharedDeleteOne": {
         "description": "Warning before deleting a shared recording (one other user)",
@@ -20388,6 +20434,18 @@
             }
         }
     },
+    "sharedDeleteUnknown": "Couldn't check whether other users recorded any of these episodes. Deleting removes them for everyone.",
+    "@sharedDeleteUnknown": {
+        "description": "Warning before deleting a series or season when its episodes' owners couldn't be read"
+    },
+    "sharedDeleteUnknownOne": "Couldn't check whether other users also have this in My Recordings. Deleting removes it for everyone.",
+    "@sharedDeleteUnknownOne": {
+        "description": "Warning before deleting one episode, movie or video when its owners couldn't be read"
+    },
+    "sharedDeleteMaybeMore": "Not every episode could be checked, so other users may have recorded some too.",
+    "@sharedDeleteMaybeMore": {
+        "description": "Added below the shared delete warning for a series or season when only some of its episodes' owners could be read"
+    },
     "sharedKeep": "Keep",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
@@ -20403,6 +20461,10 @@
     "sharedSeriesChange": "Other users also record this series. Changes apply to everyone.",
     "@sharedSeriesChange": {
         "description": "Warning before changing a series recording other users share"
+    },
+    "sharedSeriesChangeUnknown": "Couldn't check whether other users also record this series. Changes apply to everyone.",
+    "@sharedSeriesChangeUnknown": {
+        "description": "Warning before changing a series recording when its owners couldn't be read"
     },
     "sharedKeepAsIs": "Keep As Is",
     "@sharedKeepAsIs": {

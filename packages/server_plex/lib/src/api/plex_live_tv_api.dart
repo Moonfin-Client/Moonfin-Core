@@ -504,6 +504,7 @@ class PlexLiveTvApi implements LiveTvApi {
     bool? isSports,
     bool? isKids,
     bool? isInProgress,
+    int? startIndex,
   }) async => plexItemsResult([]);
 
   @override

@@ -14,6 +14,7 @@ import '../../../layout_tree/layout_tree_view.dart';
 import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/quick_return_wrapper.dart';
 import '../../../widgets/rating_display.dart';
@@ -236,6 +237,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
         seerrStatus: seerrItemStatus(vm),
       ),
       IncompleteRecordingDetailLine(itemId: item.id),
+      RecordedByDetailLine(item: item),
       if (ratings != null) ...[const SizedBox(height: 10), ratings],
       if (tagline != null) ...[
         const SizedBox(height: 12),

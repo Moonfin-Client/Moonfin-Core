@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/playback_time_label.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/overlay_sheet.dart';
 import '../../../widgets/rating_display.dart';
@@ -139,6 +140,12 @@ class _EpisodeTile extends StatelessWidget {
                         color: MarqueeTheme.accent,
                       ),
                     ),
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    // Small enough to stay above the play icon.
+                    child: RecordedByBadge(item: episode, cardWidth: 90),
+                  ),
                   if (progress > 0 && !episode.isPlayed)
                     Positioned(
                       left: 0,
@@ -352,6 +359,7 @@ class MarqueeEpisodeSheet extends StatelessWidget {
             ),
             SizedBox(height: m.gap),
             MarqueeInfoLine(item: item, vm: vm, metrics: m),
+            RecordedByDetailLine(item: item, textAlign: TextAlign.center),
             if (ratings != null) ...[
               SizedBox(height: m.gap * 0.6),
               Center(child: ratings),

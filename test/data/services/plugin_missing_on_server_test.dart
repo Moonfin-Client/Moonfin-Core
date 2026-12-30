@@ -9,6 +9,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/recording_owners_service.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
@@ -151,6 +152,26 @@ void main() {
     server.state = _Server.unreachable;
     await service.syncOnLogin(client, serverId: 'srv1');
     expect(missing(), isTrue);
+  });
+
+  test('a removed plugin is no outage for recording owners', () async {
+    final owners = RecordingOwnersService(
+      client: () => client,
+      dio: Dio()..httpClientAdapter = server,
+    );
+    addTearDown(owners.dispose);
+    GetIt.instance.registerSingleton<RecordingOwnersService>(owners);
+    owners.setSupported(true);
+    await owners.lookup(itemIds: ['episode1']);
+    expect(recordingOwnersOutage(), isTrue);
+
+    server.state = _Server.unreachable;
+    await service.refreshAvailability(client);
+    expect(recordingOwnersOutage(), isTrue);
+
+    server.state = _Server.noPlugin;
+    await service.refreshAvailability(client);
+    expect(recordingOwnersOutage(), isFalse);
   });
 
   test('Emby gets the mark too', () async {
