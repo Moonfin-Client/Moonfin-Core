@@ -97,6 +97,10 @@ void main() {
   });
 
   group('getItems', () {
+    test('names no title as missing', () async {
+      expect(await api.missingItems(['not-downloaded']), isEmpty);
+    });
+
     test('filters, sorts and pages', () async {
       await insert(
         id: 'm1',

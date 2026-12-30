@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
@@ -36,6 +35,10 @@ class MediaBarViewModel extends ChangeNotifier {
   bool _reloadAfterLoad = false;
   bool _checkingMissing = false;
   bool _checkMissingAgain = false;
+  bool _checkAfterLoad = false;
+  bool _noneLeft = false;
+  String? _shownKey;
+  List<MediaBarSlideItem>? _labeling;
   final _dropped = <String>[];
   int _loadGeneration = 0;
 
@@ -228,6 +231,7 @@ class MediaBarViewModel extends ChangeNotifier {
             _state is MediaBarLoading) {
           previousReady = MediaBarReady(cached);
           _state = previousReady;
+          _shownKey = cacheKey;
           fromCache = true;
           notifyListeners();
           _keepLookupsFor(cached);
@@ -255,8 +259,13 @@ class MediaBarViewModel extends ChangeNotifier {
 
       if (nextState is! MediaBarError ||
           previousReady == null ||
-          !preserveCurrent) {
+          !preserveCurrent ||
+          _noneLeft) {
         _state = nextState;
+        _shownKey = cacheKey;
+        _noneLeft = false;
+      } else if (fromCache) {
+        unawaited(dropMissing());
       }
 
       notifyListeners();
@@ -271,6 +280,9 @@ class MediaBarViewModel extends ChangeNotifier {
       if (_reloadAfterLoad) {
         _reloadAfterLoad = false;
         load(force: true);
+      } else if (_checkAfterLoad) {
+        _checkAfterLoad = false;
+        unawaited(dropMissing());
       }
     }
   }
@@ -284,28 +296,15 @@ class MediaBarViewModel extends ChangeNotifier {
       for (final item in items)
         if (!item.isExternal && item.itemId.isNotEmpty) item.itemId,
     ];
-    if (ids.isEmpty) return;
+    if (ids.isEmpty) {
+      _checkAfterLoad = _checkAfterLoad || _isLoading;
+      return;
+    }
     _checkingMissing = true;
     try {
-      final response = await _client.itemsApi.getItems(
-        ids: ids,
-        recursive: true,
-        limit: ids.length,
-        enableTotalRecordCount: false,
-      );
-      final found = response['Items'];
-      if (found is! List) return;
-      final held = {
-        for (final raw in found)
-          if (raw is Map) _bareId(raw['Id']?.toString() ?? ''),
-      };
-      var missing = {
-        for (final id in ids)
-          if (!held.contains(_bareId(id))) id,
-      };
-      if (missing.isNotEmpty && _client.serverType == ServerType.silo) {
-        missing = await _notFound(missing);
-      }
+      final missing = await _missingFrom(
+        ids,
+      ).timeout(const Duration(seconds: 15));
       final current = items;
       final kept = [
         for (final item in current)
@@ -313,14 +312,18 @@ class MediaBarViewModel extends ChangeNotifier {
       ];
       if (kept.length == current.length) return;
       _dropped.addAll(missing);
-      unawaited(_cache.drop(_cacheKey(), missing));
+      final cacheKey = _shownKey ?? _cacheKey();
+      unawaited(_cache.drop(cacheKey, missing));
       if (kept.isEmpty) {
+        _noneLeft = true;
         unawaited(load(force: true));
         return;
       }
+      final labelAgain = identical(_labeling, current);
       _state = MediaBarReady(kept);
       notifyListeners();
       _keepLookupsFor(kept);
+      if (labelAgain) unawaited(_loadNewReleases(kept, cacheKey));
     } catch (_) {
     } finally {
       _checkingMissing = false;
@@ -331,19 +334,25 @@ class MediaBarViewModel extends ChangeNotifier {
     }
   }
 
-  Future<Set<String>> _notFound(Set<String> ids) async {
-    final gone = <String>{};
-    await Future.wait([
+  Future<Set<String>> _missingFrom(List<String> ids) async {
+    final api = _client.itemsApi;
+    if (api case final MissingItemsApi api) return api.missingItems(ids);
+    final response = await api.getItems(
+      ids: ids,
+      recursive: true,
+      limit: ids.length,
+      enableTotalRecordCount: false,
+    );
+    final found = response['Items'];
+    if (found is! List) return const {};
+    final held = {
+      for (final raw in found)
+        if (raw is Map) _bareId(raw['Id']?.toString() ?? ''),
+    };
+    return {
       for (final id in ids)
-        () async {
-          try {
-            await _client.itemsApi.getItem(id);
-          } on DioException catch (e) {
-            if (e.response?.statusCode == 404) gone.add(id);
-          } catch (_) {}
-        }(),
-    ]);
-    return gone;
+        if (!held.contains(_bareId(id))) id,
+    };
   }
 
   List<MediaBarSlideItem> _withoutDropped(
@@ -391,9 +400,15 @@ class MediaBarViewModel extends ChangeNotifier {
     List<MediaBarSlideItem> items,
     String cacheKey,
   ) async {
+    _labeling = items;
     final labeled = await _withNewReleases(items);
+    if (identical(_labeling, items)) _labeling = null;
     final state = _state;
-    if (state is! MediaBarReady || !identical(state.items, items)) return;
+    if (state is! MediaBarReady ||
+        !identical(state.items, items) ||
+        _noneLeft) {
+      return;
+    }
     unawaited(_cache.write(cacheKey, labeled, _client.accessToken));
     if (identical(labeled, items)) return;
     _state = MediaBarReady(labeled, labelsOnly: true);

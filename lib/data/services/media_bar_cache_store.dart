@@ -70,7 +70,7 @@ class MediaBarCacheStore {
     });
   }
 
-  Future<void> _lastWrite = Future.value();
+  static Future<void> _lastWrite = Future.value();
 
   /// Writes land in the order they were asked for, so a slower older write
   /// never lands on top of a newer one.

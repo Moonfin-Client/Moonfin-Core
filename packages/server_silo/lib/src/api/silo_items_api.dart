@@ -44,6 +44,7 @@ const siloDetailImageSize = 'large';
 class SiloItemsApi
     implements
         ItemsApi,
+        MissingItemsApi,
         LetterPositionApi,
         ServerHomeSectionsApi,
         UserDataRefreshScope,
@@ -1048,6 +1049,27 @@ class SiloItemsApi
       }
     }
     throw StateError('Silo library $libraryId is not visible to this profile');
+  }
+
+  @override
+  Future<Set<String>> missingItems(List<String> ids) async {
+    final missing = <String>{};
+    for (var i = 0; i < ids.length; i += 6) {
+      await Future.wait([
+        for (final id in ids.skip(i).take(6))
+          () async {
+            try {
+              await getItemSummary(id);
+            } on DioException catch (e) {
+              if (e.response?.statusCode == 404 &&
+                  !e.requestOptions.path.endsWith('/versions')) {
+                missing.add(id);
+              }
+            } catch (_) {}
+          }(),
+      ]);
+    }
+    return missing;
   }
 
   /// Several items by id, in the order asked. Silo has no "these ids"

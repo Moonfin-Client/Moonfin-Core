@@ -44,6 +44,32 @@ Map<String, dynamic> _episode(String key, String title, [String? aired]) => {
 };
 
 void main() {
+  test('titles Plex leaves out or answers 404 for are missing', () async {
+    final (dio, _) = _recordingDio({
+      'Metadata': [
+        {'ratingKey': '1', 'type': 'movie', 'title': 'Zootopia 2'},
+      ],
+    });
+    expect(await PlexItemsApi(dio).missingItems(['1', '2']), {'2'});
+
+    Dio failing(int status) => Dio()
+      ..interceptors.add(
+        _FakeServer(
+          (options, handler) => handler.reject(
+            DioException(
+              requestOptions: options,
+              response: Response(requestOptions: options, statusCode: status),
+            ),
+          ),
+        ),
+      );
+    expect(await PlexItemsApi(failing(404)).missingItems(['2']), {'2'});
+    await expectLater(
+      PlexItemsApi(failing(503)).missingItems(['2']),
+      throwsA(isA<DioException>()),
+    );
+  });
+
   test(
     'a library page asks Plex for the type, sort, filter and window',
     () async {

@@ -4,7 +4,7 @@ import 'package:server_core/server_core.dart';
 import '../plex_item_mapper.dart';
 import 'plex_apis.dart';
 
-class PlexItemsApi implements ItemsApi {
+class PlexItemsApi implements ItemsApi, MissingItemsApi {
   final Dio _dio;
   final bool Function() _mayDeleteMedia;
   String? _machineId;
@@ -637,6 +637,18 @@ class PlexItemsApi implements ItemsApi {
             if (person is Map && names.add(person['tag']))
               plexPersonToJellyfin(person),
     ]);
+  }
+
+  @override
+  Future<Set<String>> missingItems(List<String> ids) async {
+    try {
+      final found = await getItems(ids: ids);
+      final held = {for (final item in found['Items'] as List) item['Id']};
+      return ids.toSet().difference(held);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return ids.toSet();
+      rethrow;
+    }
   }
 
   @override
