@@ -851,6 +851,8 @@ class SyncPlayManager extends ChangeNotifier {
       if (stopAsFinished) {
         _pendingFinishedAdvance = null;
       }
+      // Opened first, because Prismatic waits for the view it draws in.
+      _ensurePlayerRouteForItem(items[startIndex]);
       await _playbackManager.playItems(
         items,
         startIndex: startIndex,
@@ -861,7 +863,6 @@ class SyncPlayManager extends ChangeNotifier {
       if (!shouldAutoPlay && _playbackManager.state.isPlaying) {
         await _playbackManager.pause();
       }
-      _ensurePlayerRouteForItem(items[startIndex]);
     } catch (e) {
       _logger.w('SyncPlay failed to load remote queue', error: e);
     } finally {
@@ -871,10 +872,8 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   void _ensurePlayerRouteForItem(AggregatedItem item) {
-    final currentPath =
-        appRouter.routerDelegate.currentConfiguration.uri.path;
-    if (currentPath == Destinations.videoPlayer ||
-        currentPath == Destinations.audioPlayer) {
+    final open = PlayerRouteObserver.instance.activePlayerRoute;
+    if (open == Destinations.videoPlayer || open == Destinations.audioPlayer) {
       return;
     }
     final mediaType = item.rawData['MediaType'] as String?;

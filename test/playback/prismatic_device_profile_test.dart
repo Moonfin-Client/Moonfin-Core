@@ -184,16 +184,19 @@ void main() {
     );
   });
 
-  test('Firefox on a Mac gets no HEVC from the server until it can start it', () {
-    List<String> converted(int version) => [
+  test('a browser that refuses HEVC gets none from the server', () {
+    List<String> converted(int version, {bool refused = false}) => [
       for (final profile in prismaticBrowserDeviceProfile(
         prefs,
         browser: _Browser(browserMajorVersion: version),
+        hevcDirectPlayOnly: refused,
       )['TranscodingProfiles'] as List)
         if (profile['Type'] == 'Video') profile['VideoCodec'] as String,
     ];
+    // Firefox on a Mac couldn't start it in the middle before 164.
     expect(converted(162).toSet(), {'h264'});
     expect(converted(164), everyElement(contains('hevc')));
+    expect(converted(164, refused: true).toSet(), {'h264'});
   });
 
   test('a browser shows the video under Dolby Vision, where there is one', () {

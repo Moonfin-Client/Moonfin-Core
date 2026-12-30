@@ -17,6 +17,8 @@ import 'package:moonfin/data/services/pending_rating_store.dart';
 import 'package:moonfin/data/services/storage_path_service.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/syncplay/syncplay_manager.dart';
+import 'package:moonfin/ui/navigation/app_router.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +30,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool playing = false;
   Duration currentPosition = Duration.zero;
   Duration currentDuration = Duration.zero;
+
+  /// The page that was open as the last item started.
+  String? playedOn;
 
   void emitPosition(Duration position) {
     currentPosition = position;
@@ -103,6 +108,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   }) async {
     currentPosition = startPosition;
     playing = true;
+    playedOn = appRouter.routeInformationProvider.value.uri.path;
   }
 
   @override
@@ -417,6 +423,30 @@ void main() {
       expect(service.stops, [end]);
     },
   );
+
+  test("the player opens before the group's item starts", () async {
+    appRouter.go(Destinations.home);
+    syncPlayManager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.playQueue,
+        payload: SyncPlayPlayQueuePayload(
+          SyncPlayPlayQueueUpdate(
+            reason: SyncPlayQueueUpdateReason.newPlaylist,
+            lastUpdate: '2026-01-01T00:00:02.000Z',
+            playlist: [SyncPlayQueueItem(itemId: 'ep3', playlistItemId: 'pl3')],
+            playingItemIndex: 0,
+            startPositionTicks: 0,
+            isPlaying: true,
+            shuffleMode: SyncPlayShuffleMode.sorted,
+            repeatMode: SyncPlayRepeatMode.repeatNone,
+          ),
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    expect(backend.playedOn, Destinations.videoPlayer);
+  });
 
   test(
     'ignored SyncPlay next request does not mark a subsequent unrelated playItems as finished',

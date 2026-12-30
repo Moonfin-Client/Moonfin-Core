@@ -99,6 +99,7 @@ Map<String, dynamic> prismaticDesktopDeviceProfile(
 Map<String, dynamic> prismaticBrowserDeviceProfile(
   UserPreferences prefs, {
   WebPlaybackCapabilities? browser,
+  bool hevcDirectPlayOnly = false,
 }) {
   final shows = browser ?? detectWebPlaybackCapabilities();
   final profile = DeviceProfileBuilder.build(
@@ -120,7 +121,8 @@ Map<String, dynamic> prismaticBrowserDeviceProfile(
     // Firefox before 164 on a Mac can't start most HEVC films in the middle, so
     // what the server sends instead has to be something else.
     hevcDirectPlayOnly:
-        shows.isFirefox && shows.isMacOS && shows.browserMajorVersion < 164,
+        hevcDirectPlayOnly ||
+        (shows.isFirefox && shows.isMacOS && shows.browserMajorVersion < 164),
     // Apart from profile 5, Dolby Vision is shown as the video under it.
     supportsHevcDolbyVision: shows.supportsHevcHdr10,
     supportsHevcHdr10: shows.supportsHevcHdr10,

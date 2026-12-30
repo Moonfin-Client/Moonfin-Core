@@ -1541,6 +1541,8 @@ class SiloWatchPartyManager extends ChangeNotifier {
     _applyingCount++;
     _opening = true;
     try {
+      // Opened first, because Prismatic waits for the view it draws in.
+      _ensurePlayerRoute();
       // Loaded paused: only the room's commands start it.
       await _playbackManager.playItems(
         [item],
@@ -1561,13 +1563,14 @@ class SiloWatchPartyManager extends ChangeNotifier {
       _applyingCount--;
       _opening = false;
     }
-    _ensurePlayerRoute();
     _tick();
   }
 
   void _ensurePlayerRoute() {
-    final path = appRouter.routerDelegate.currentConfiguration.uri.path;
-    if (path == Destinations.videoPlayer) return;
+    if (PlayerRouteObserver.instance.activePlayerRoute ==
+        Destinations.videoPlayer) {
+      return;
+    }
     // A viewer who minimized the video keeps watching in the mini player.
     if (VideoMiniPlayerController.isSupported &&
         VideoMiniPlayerController.instance.isMinimized) {

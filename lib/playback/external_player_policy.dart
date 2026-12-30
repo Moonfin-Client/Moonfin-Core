@@ -4,6 +4,7 @@ import '../data/models/aggregated_item.dart';
 import '../preference/user_preferences.dart';
 import '../syncplay/syncplay_manager.dart';
 import '../util/platform_detection.dart';
+import '../watch_party/silo_watch_party_manager.dart';
 
 class ExternalPlayerPolicy {
   static const Set<String> _supportedTypes = {
@@ -38,11 +39,16 @@ class ExternalPlayerPolicy {
   }
 
   /// Whether the external player setting is on and in force here. A Live TV
-  /// channel always qualifies once it is.
+  /// channel always qualifies once it is. It's never in force in a group, which
+  /// can't steer another app.
   static bool get isEnabled {
     if (!PlatformDetection.isAndroid) return false;
     final getIt = GetIt.instance;
     if (!getIt<UserPreferences>().get(UserPreferences.useExternalPlayer)) {
+      return false;
+    }
+    if (getIt.isRegistered<SiloWatchPartyManager>() &&
+        getIt<SiloWatchPartyManager>().inRoom) {
       return false;
     }
     return !getIt.isRegistered<SyncPlayManager>() ||

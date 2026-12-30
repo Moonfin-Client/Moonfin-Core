@@ -641,7 +641,7 @@ void registerPlaybackModule() {
   // use can still be the one from before the viewer switched.
   manager.profileBackend = () => engineLeads()
       ? _getIt<PrismaticBackend>()
-      : PlatformDetection.isWeb
+      : PlatformDetection.isWeb && manager.backend is! PrismaticBackend
       ? null
       : otherPlayer();
   manager.setBackendSelector((resolution, currentBackend) {

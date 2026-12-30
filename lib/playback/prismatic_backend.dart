@@ -78,6 +78,11 @@ class PrismaticBackend
   /// On the web, where the engine plays in an element of the page.
   final bool _inBrowser;
 
+  /// Whether the browser refused an HEVC film. The server would only copy its
+  /// picture into what it sends instead, so from then on that isn't HEVC.
+  @visibleForTesting
+  bool refusesHevc = false;
+
   /// True on Android and the web, where the picture is in surfaces of the
   /// engine's own that the view from [buildView] holds under the app.
   final bool _inSurfaceView;
@@ -876,6 +881,10 @@ class PrismaticBackend
           MediaFailure.network => 'network',
           MediaFailure.open when isLive => 'network',
           MediaFailure.expired => 'source_refused',
+          // A browser can say that it plays a film and still refuse it. A
+          // channel is only tried again.
+          MediaFailure.decoder
+              when _inBrowser && !isLive => 'video_decoder_failure',
           // The server may still be able to convert it.
           MediaFailure.open ||
           MediaFailure.unsupported ||
@@ -883,15 +892,27 @@ class PrismaticBackend
           MediaFailure.internal => 'unsupported_container',
           _ => null,
         };
+        if (_inBrowser &&
+            failure == MediaFailure.decoder &&
+            item is Map &&
+            const {'hevc', 'h265'}.contains(item['videoCodec'])) {
+          refusesHevc = true;
+        }
+        final eventId = kind == 'video_decoder_failure' ? '$_turn' : null;
         _errors.add({
           'event': 'playerError',
           'message': message,
           'kind': kind,
           'recoverable': kind != null,
+          'decoderFailureEventId': ?eventId,
         });
         // This one retries a channel or shows the message, unless the first
         // already led to another try.
-        _errors.add({'event': 'error', 'message': message});
+        _errors.add({
+          'event': 'error',
+          'message': message,
+          'decoderFailureEventId': ?eventId,
+        });
       case EngineEventKind.outputLost:
         if (_inSurfaceView) {
           unawaited(_onSurfaceOutputLost(event.code));
@@ -1105,7 +1126,12 @@ class PrismaticBackend
     bool useProgressiveTranscode = false,
   }) {
     if (airPlayTakesVideo) return airPlayDeviceProfile();
-    if (_inBrowser) return prismaticBrowserDeviceProfile(_prefs);
+    if (_inBrowser) {
+      return prismaticBrowserDeviceProfile(
+        _prefs,
+        hevcDirectPlayOnly: refusesHevc,
+      );
+    }
     final mapsDolbyVision = _mapsDolbyVision;
     return PlatformDetection.isWindows || PlatformDetection.isLinux
         ? prismaticDesktopDeviceProfile(

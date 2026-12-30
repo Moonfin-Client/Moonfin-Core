@@ -1646,6 +1646,43 @@ void main() {
     expect(await failWith(MediaFailure.untrusted), (null, false));
   });
 
+  test('a picture the browser refuses is asked for in another format', () async {
+    final backend = await makeBackend(
+      controller,
+      inBrowser: true,
+      inSurfaceView: false,
+    );
+    addTearDown(backend.dispose);
+    final errors = <Map<String, dynamic>>[];
+    backend.errorStream!.listen(errors.add);
+    await backend.play({'url': 'https://host/x.mkv'});
+    api.queue(EngineEventKind.failed, code: MediaFailure.decoder.wireValue);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(errors.first['kind'], 'video_decoder_failure');
+    expect(errors.first['recoverable'], isTrue);
+    // The manager drops the second one, which is about the same failure.
+    expect(errors.last['event'], 'error');
+    expect(errors.last['decoderFailureEventId'], isNotNull);
+    expect(
+      errors.last['decoderFailureEventId'],
+      errors.first['decoderFailureEventId'],
+    );
+    expect(backend.refusesHevc, isFalse);
+
+    // A channel is only opened again.
+    errors.clear();
+    await backend.play({
+      'url': 'https://host/x.ts',
+      'isLive': true,
+      'videoCodec': 'hevc',
+    });
+    api.queue(EngineEventKind.failed, code: MediaFailure.decoder.wireValue);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(errors.first['kind'], 'unsupported_container');
+    expect(errors.last['decoderFailureEventId'], isNull);
+    expect(backend.refusesHevc, isTrue);
+  });
+
   test('a failure ends the loading', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);

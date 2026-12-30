@@ -5,6 +5,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/playback/external_player_policy.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 AggregatedItem _item(String type) => AggregatedItem(
@@ -12,6 +13,11 @@ AggregatedItem _item(String type) => AggregatedItem(
   serverId: 'server',
   rawData: {'Id': type, 'Type': type, 'MediaType': 'Video'},
 );
+
+class _Party extends Fake implements SiloWatchPartyManager {
+  @override
+  bool inRoom = true;
+}
 
 bool _covers(List<String> types) =>
     ExternalPlayerPolicy.coversQueue(types.map(_item).toList());
@@ -52,6 +58,15 @@ void main() {
   test('Live TV only means nothing while the external player is off', () async {
     await prefs.set(UserPreferences.externalPlayerLiveTvOnly, true);
     expect(_covers(['TvChannel']), isFalse);
+  });
+
+  test('a watch party stays in the built-in player', () async {
+    await prefs.set(UserPreferences.useExternalPlayer, true);
+    final party = _Party();
+    GetIt.instance.registerSingleton<SiloWatchPartyManager>(party);
+    expect(_covers(['Movie']), isFalse);
+    party.inRoom = false;
+    expect(_covers(['Movie']), isTrue);
   });
 
   test('only Android hands playback to an external player', () async {
