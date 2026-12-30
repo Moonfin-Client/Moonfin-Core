@@ -9,6 +9,7 @@ import 'package:server_core/server_core.dart';
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../util/episode_spoilers.dart';
 import '../../../../util/focus/dpad_keys.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
@@ -111,7 +112,7 @@ class MarqueeCard {
       imageUrl: item.primaryImageTag != null
           ? imageApi.getPrimaryImageUrl(
               item.id,
-              maxHeight: 400,
+              maxHeight: stillSize(item, 400),
               tag: item.primaryImageTag,
             )
           : (poster != null && poster.isNotEmpty

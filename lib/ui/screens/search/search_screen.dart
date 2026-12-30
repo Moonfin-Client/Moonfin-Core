@@ -28,6 +28,7 @@ import '../../../preference/seerr_preferences.dart';
 import '../../navigation/destinations.dart';
 import '../../navigation/route_lifecycle_observer.dart';
 import '../../../util/artwork_request_size.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/game_library.dart';
 import '../../../util/focus/dpad_keys.dart';
@@ -865,8 +866,8 @@ class _SearchScreenState extends State<SearchScreen>
     if (item.primaryImageTag != null) {
       return api.getPrimaryImageUrl(
         item.id,
-        maxWidth: maxWidth,
-        maxHeight: maxHeight,
+        maxWidth: stillSize(item, maxWidth),
+        maxHeight: stillSize(item, maxHeight),
         tag: item.primaryImageTag,
       );
     }

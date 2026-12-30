@@ -19640,6 +19640,14 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get audioRedetectSubtitle => '重新執行音訊偵測，並重設為建議設定。';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }
 
 /// The translations for Yue Chinese Cantonese, as used in China (`yue_CN`).

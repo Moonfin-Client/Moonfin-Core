@@ -4,6 +4,7 @@ import 'package:server_core/server_core.dart';
 
 import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../preference/user_preferences.dart';
+import '../../../../../util/episode_spoilers.dart';
 import '../../../../../util/item_watch_state.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/seerr/seerr_image_urls.dart';
@@ -63,7 +64,7 @@ class NouveauFilmographyCard extends StatelessWidget {
     if (tag != null && !item.id.startsWith('tmdb:')) {
       return imageApi.getPrimaryImageUrl(
         item.id,
-        maxHeight: item.type == 'Episode' ? 420 : 750,
+        maxHeight: stillSize(item, item.type == 'Episode' ? 420 : 750),
         tag: tag,
       );
     }

@@ -1,5 +1,6 @@
 import 'package:server_core/server_core.dart';
 
+import '../../util/episode_spoilers.dart';
 import 'offline_catalog.dart';
 
 /// Resolves image "URLs" to downloaded local file paths when available,
@@ -22,7 +23,11 @@ class OfflineImageApi implements ImageApi {
   }) {
     final entry = _entry(itemId);
     final own = entry?.row.posterPath;
-    if (own != null && own.isNotEmpty) return own;
+    // A download's picture is full size, so a still that has to stay blurred
+    // can't come from it.
+    final blurred =
+        maxWidth == spoilerStillSize || maxHeight == spoilerStillSize;
+    if (own != null && own.isNotEmpty && !blurred) return own;
     // Episodes and tracks fall back to their series/album poster.
     final parentId =
         entry?.row.seriesId ??

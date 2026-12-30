@@ -232,7 +232,12 @@ class _HeaderSection extends StatelessWidget {
             textAlign: isMobile ? TextAlign.center : null,
           ),
         ],
-        if (detailOverview(item, prefs, isSeerr: viewModel.isSeerrOnly)
+        if (detailOverview(
+              item,
+              prefs,
+              isSeerr: viewModel.isSeerrOnly,
+              opened: true,
+            )
             case final overview?) ...[
           const SizedBox(height: 8),
           _OverviewText(

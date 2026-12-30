@@ -7,6 +7,7 @@ import '../../../preference/home_rows.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tmdb_thumb.dart';
 import '../../navigation/destinations.dart';
@@ -104,6 +105,10 @@ String? resolvePrimaryImageUrl(
   int? maxHeight,
   int? maxWidth,
 }) {
+  if (hidesEpisodeSpoilers(item)) {
+    maxHeight = maxHeight == null ? null : spoilerStillSize;
+    maxWidth = maxWidth == null ? null : spoilerStillSize;
+  }
   String? primary(String? id, String? tag) {
     if (id == null || tag == null) return null;
     return imageApi.getPrimaryImageUrl(
@@ -370,7 +375,7 @@ String? resolveRowImageUrl(
       if (thumbTag != null) {
         return imageApi.getThumbImageUrl(
           item.id,
-          maxWidth: maxW,
+          maxWidth: stillSize(item, maxW),
           tag: thumbTag,
         );
       }
@@ -457,7 +462,7 @@ String? resolveRowImageUrl(
     if (itemThumbTag != null) {
       return imageApi.getThumbImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: itemThumbTag,
       );
     }
@@ -502,7 +507,7 @@ String? resolveRowImageUrl(
     if (itemThumbTag != null) {
       return imageApi.getThumbImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: itemThumbTag,
       );
     }

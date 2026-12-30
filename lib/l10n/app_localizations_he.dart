@@ -20300,4 +20300,12 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ביצוע זיהוי שמע מחדש ואיפוס להגדרות המומלצות.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

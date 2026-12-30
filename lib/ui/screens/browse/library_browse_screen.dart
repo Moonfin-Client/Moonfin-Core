@@ -22,6 +22,7 @@ import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/accent_folding.dart';
 import '../../../util/original_title.dart';
 import '../../../util/artwork_request_size.dart';
+import '../../../util/episode_spoilers.dart';
 import '../home/home_backdrop.dart';
 import '../home/home_row_prefetch.dart';
 import '../../../util/focus/dpad_keys.dart';
@@ -747,14 +748,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         if (item.primaryImageTag != null) {
           return api.getPrimaryImageUrl(
             item.id,
-            maxWidth: posterMaxW,
+            maxWidth: stillSize(item, posterMaxW),
             tag: item.primaryImageTag,
           );
         }
         if (itemThumbTag != null) {
           return api.getThumbImageUrl(
             item.id,
-            maxWidth: landscapeMaxW,
+            maxWidth: stillSize(item, landscapeMaxW),
             tag: itemThumbTag,
           );
         }
@@ -785,14 +786,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         if (itemThumbTag != null) {
           return api.getThumbImageUrl(
             item.id,
-            maxWidth: landscapeMaxW,
+            maxWidth: stillSize(item, landscapeMaxW),
             tag: itemThumbTag,
           );
         }
         if (item.primaryImageTag != null) {
           return api.getPrimaryImageUrl(
             item.id,
-            maxWidth: posterMaxW,
+            maxWidth: stillSize(item, posterMaxW),
             tag: item.primaryImageTag,
           );
         }
@@ -801,7 +802,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (itemThumbTag != null) {
         return api.getThumbImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: itemThumbTag,
         );
       }
@@ -822,7 +823,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (item.primaryImageTag != null) {
         return api.getPrimaryImageUrl(
           item.id,
-          maxWidth: posterMaxW,
+          maxWidth: stillSize(item, posterMaxW),
           tag: item.primaryImageTag,
         );
       }
@@ -840,7 +841,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       return item.primaryImageTag != null
           ? api.getPrimaryImageUrl(
               item.id,
-              maxWidth: posterMaxW,
+              maxWidth: stillSize(item, posterMaxW),
               tag: item.primaryImageTag,
             )
           : null;
@@ -866,7 +867,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (itemThumbTag != null) {
         return api.getThumbImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: itemThumbTag,
         );
       }
@@ -880,7 +881,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (item.primaryImageTag != null) {
         return api.getPrimaryImageUrl(
           item.id,
-          maxWidth: posterMaxW,
+          maxWidth: stillSize(item, posterMaxW),
           tag: item.primaryImageTag,
         );
       }
@@ -891,7 +892,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (itemThumbTag != null) {
         return api.getThumbImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: itemThumbTag,
         );
       }
@@ -920,7 +921,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (item.primaryImageTag != null) {
         return api.getPrimaryImageUrl(
           item.id,
-          maxWidth: posterMaxW,
+          maxWidth: stillSize(item, posterMaxW),
           tag: item.primaryImageTag,
         );
       }
@@ -931,7 +932,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (itemThumbTag != null) {
         return api.getThumbImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: itemThumbTag,
         );
       }
@@ -954,7 +955,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (item.primaryImageTag != null) {
       return api.getPrimaryImageUrl(
         item.id,
-        maxWidth: posterMaxW,
+        maxWidth: stillSize(item, posterMaxW),
         tag: item.primaryImageTag,
       );
     }
@@ -970,7 +971,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (itemThumbTag != null) {
       return api.getThumbImageUrl(
         item.id,
-        maxWidth: landscapeMaxW,
+        maxWidth: stillSize(item, landscapeMaxW),
         tag: itemThumbTag,
       );
     }

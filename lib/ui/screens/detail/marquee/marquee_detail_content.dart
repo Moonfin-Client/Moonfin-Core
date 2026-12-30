@@ -21,6 +21,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/seerr_preferences.dart';
 import '../../../../preference/user_preferences.dart';
 import '../collection_sort_dialog.dart';
+import '../../../../util/episode_spoilers.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/overview_text.dart';
 import '../../../navigation/destinations.dart';
@@ -275,6 +276,14 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// The page opened on this episode: on TV its card takes the first
   /// focus, rather than Play.
   bool _claimEpisode = false;
+
+  /// The episode the viewer opened, from another page or by selecting it here.
+  /// An unwatched one gives itself away then, and not when focus only passes
+  /// over its card.
+  String? _openedEpisodeId;
+
+  String? _overviewOf(AggregatedItem item) =>
+      overviewText(item, opened: item.id == _openedEpisodeId);
 
   /// Play takes focus once the page is up, on TV and desktop. The shared row
   /// leaves that to Marquee, whose rows come and go as picks change. Opened
@@ -664,6 +673,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// The phone's episode sheet: the episode's own strip, media line and
   /// details over the page, whose hero stays as it is.
   void _openEpisodeSheet(AggregatedItem episode, MarqueeMetrics m) {
+    _openedEpisodeId = episode.id;
     final vm = _itemModels.retried(episode);
     final sections = DetailSectionVisibility.of(widget.prefs);
     final l10n = AppLocalizations.of(context);
@@ -676,7 +686,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           vm: vm,
           metrics: m,
           onRetry: () => _itemModels.retried(episode),
-          overviewOf: overviewText,
+          overviewOf: _overviewOf,
           strip: (item) => _strip(
             item,
             m,
@@ -734,7 +744,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     }
     _pickTimer?.cancel();
     _models?.retryFailed(episode.id);
-    setState(() => _pickedId = episode.id);
+    setState(() => _pickedId = _openedEpisodeId = episode.id);
   }
 
   /// A season or an episode opens as its show's page, on its season with
@@ -799,7 +809,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         _openTaken = true;
         if (MarqueeOpenOn.take(item.id) case final open?) {
           _seasonId = open.seasonId;
-          _pickedId = open.episodeId;
+          _pickedId = _openedEpisodeId = open.episodeId;
           _claimEpisode = open.episodeId != null && m.isTv;
           HubFocusMemory.clear(_episodesHub(open.seasonId));
         }
@@ -1125,7 +1135,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           heroItem.type == 'Person' &&
               !sections.shows(DetailSection.biography)
           ? null
-          : overviewText(shownSeason ?? heroItem),
+          : _overviewOf(shownSeason ?? heroItem),
       steady: (isSeries || bookPage) && !m.isPhone,
       // The Series tab's Seasons title carries the show's pills.
       pillsElsewhere: !m.isPhone && _onSeriesTab && seasons.isNotEmpty,
@@ -2549,7 +2559,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                     : _vm.imageApi.getChapterImageUrl(
                         item.id,
                         index: i,
-                        maxWidth: maxWidth,
+                        maxWidth: item.id == _openedEpisodeId
+                            ? maxWidth
+                            : stillSize(item, maxWidth),
                         tag: tag,
                       )),
             onTap: () => play?.call(start),
@@ -2643,7 +2655,11 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// An entry's own image, a track's album cover when it has none.
   String? _thumbOf(AggregatedItem item) {
     if (item.primaryImageTag case final tag?) {
-      return _vm.imageApi.getPrimaryImageUrl(item.id, maxHeight: 160, tag: tag);
+      return _vm.imageApi.getPrimaryImageUrl(
+        item.id,
+        maxHeight: stillSize(item, 160),
+        tag: tag,
+      );
     }
     final albumId = item.rawData['AlbumId']?.toString();
     final albumTag = item.rawData['AlbumPrimaryImageTag'] as String?;

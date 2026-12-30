@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/episode_playability.dart';
 import '../../../util/season_queue_context.dart';
 import '../../../util/episode_labels.dart';
+import '../../../util/episode_spoilers.dart';
 
 const _episodeFields = '$kSeasonQueueEpisodeFields,Overview,People';
 
@@ -199,7 +200,11 @@ String? episodeStillUrl(
 }) {
   final tag = episode.primaryImageTag;
   if (tag == null || tag.isEmpty) return null;
-  return imageApi.getPrimaryImageUrl(episode.id, maxWidth: maxWidth, tag: tag);
+  return imageApi.getPrimaryImageUrl(
+    episode.id,
+    maxWidth: stillSize(episode, maxWidth),
+    tag: tag,
+  );
 }
 
 /// How far through an episode is, from 0 to 1. The position over the runtime

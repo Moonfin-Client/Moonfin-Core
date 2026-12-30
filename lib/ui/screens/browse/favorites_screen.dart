@@ -12,6 +12,7 @@ import '../../../data/repositories/mdblist_repository.dart';
 import '../../../data/viewmodels/favorites_view_model.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/safe_side_padding.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
@@ -381,7 +382,11 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       }
       final thumbTag = item.thumbImageTag;
       if (thumbTag != null) {
-        return api.getThumbImageUrl(item.id, maxWidth: maxWidth, tag: thumbTag);
+        return api.getThumbImageUrl(
+          item.id,
+          maxWidth: stillSize(item, maxWidth),
+          tag: thumbTag,
+        );
       }
     }
     if (_vm.imageType == ImageType.thumb && item.backdropImageTags.isNotEmpty) {
@@ -394,8 +399,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     return item.primaryImageTag != null
         ? api.getPrimaryImageUrl(
             item.id,
-            maxWidth: maxWidth,
-            maxHeight: maxHeight,
+            maxWidth: stillSize(item, maxWidth),
+            maxHeight: stillSize(item, maxHeight),
             tag: item.primaryImageTag,
           )
         : null;

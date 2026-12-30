@@ -18,6 +18,7 @@ import '../../../../preference/home_rows.dart';
 import '../../../../preference/home_section_config.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../util/episode_spoilers.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/tv_ui_scale.dart';
@@ -1109,7 +1110,9 @@ class _HomeFrame {
       desktopScale: desktopScale,
       backdropUrl: api == null ? null : carouselBackdropUrl(item, api),
       ratings: CarouselPanel.homeRatings(item, prefs),
-      showOverview: !prefs.get(UserPreferences.hideHomeMediaDescription),
+      showOverview:
+          !hidesEpisodeSpoilers(item, prefs) &&
+          !prefs.get(UserPreferences.hideHomeMediaDescription),
     );
   }
 
@@ -1673,7 +1676,9 @@ class _Row extends StatelessWidget {
               ratingSettings: UserPreferences.homeRowsRatings,
               cardWidth: image.width,
               detailsWidth: rightEdge - left - 16 - 20,
-              overview: row.isAudio ? null : item.overview,
+              overview: row.isAudio || hidesEpisodeSpoilers(item, prefs)
+                  ? null
+                  : item.overview,
               communityRating: item.communityRating,
               criticRating: item.criticRating,
               personalRating: item.personalRating,

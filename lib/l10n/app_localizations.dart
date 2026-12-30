@@ -35230,6 +35230,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Re-run audio detection and reset to the recommended settings.'**
   String get audioRedetectSubtitle;
+
+  /// Details settings: switch that hides what would give away an episode the person hasn't watched
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Spoilers of Unwatched Episodes'**
+  String get hideUnwatchedEpisodeSpoilers;
+
+  /// Details settings: subtitle of the switch that hides unwatched episodes' spoilers
+  ///
+  /// In en, this message translates to:
+  /// **'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.'**
+  String get hideUnwatchedEpisodeSpoilersSubtitle;
 }
 
 class _AppLocalizationsDelegate

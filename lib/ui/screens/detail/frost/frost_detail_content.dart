@@ -51,6 +51,7 @@ import '../play_item_on_screen.dart';
 import '../../../../util/original_title.dart';
 import '../detail_hold.dart';
 import '../../../../util/episode_labels.dart';
+import '../../../../util/episode_spoilers.dart';
 
 enum _Tab {
   overview,
@@ -585,7 +586,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ? null
         : _vm.imageApi.getPrimaryImageUrl(
             item.id,
-            maxHeight: 360,
+            maxHeight: stillSize(item, 360),
             tag: item.primaryImageTag,
           ),
     seerrStatus: null,

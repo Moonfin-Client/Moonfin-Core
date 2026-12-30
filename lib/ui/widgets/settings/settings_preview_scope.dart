@@ -189,6 +189,7 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_hide_details_media_description_season': SettingsPreviewScene.details,
     'pref_hide_details_media_description_episode': SettingsPreviewScene.details,
     'pref_hide_details_media_description_box_set': SettingsPreviewScene.details,
+    'pref_hide_unwatched_episode_spoilers': SettingsPreviewScene.details,
     'pref_show_details_backdrop': SettingsPreviewScene.details,
     'pref_details_backdrop_size': SettingsPreviewScene.details,
     'detailsBackgroundBlurAmount': SettingsPreviewScene.details,

@@ -3,6 +3,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import '../data/models/aggregated_item.dart';
 import '../preference/detail_section_layout.dart';
 import '../preference/user_preferences.dart';
+import 'episode_spoilers.dart';
 
 final _htmlTag = RegExp(r'<\/?[a-z0-9]*\b[^>]*>', caseSensitive: false);
 final _htmlEntity = RegExp(
@@ -40,11 +41,13 @@ String cleanOverview(String? input) {
 }
 
 /// The overview a details page shows for [item], with its markup stripped, or
-/// null when it has none or the viewer hid it.
+/// null when it has none or the viewer hid it. [opened] is for the item whose
+/// page this is, which shows even an unwatched episode's.
 String? detailOverview(
   AggregatedItem item,
   UserPreferences prefs, {
   bool isSeerr = false,
+  bool opened = false,
 }) {
   if (hidesMediaDescription(
     itemType: item.type,
@@ -53,6 +56,7 @@ String? detailOverview(
   )) {
     return null;
   }
+  if (!isSeerr && !opened && hidesEpisodeSpoilers(item, prefs)) return null;
   final overview = cleanOverview(item.overview).trim();
   return overview.isEmpty ? null : overview;
 }

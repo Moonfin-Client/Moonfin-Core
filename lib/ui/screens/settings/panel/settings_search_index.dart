@@ -828,6 +828,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.trailerCaptionsDescription,
       keywords: ['subtitles'],
     ),
+    details.leaf(
+      'pref_hide_unwatched_episode_spoilers',
+      l10n.hideUnwatchedEpisodeSpoilers,
+      subtitle: l10n.hideUnwatchedEpisodeSpoilersSubtitle,
+      keywords: ['spoiler', 'blur', 'thumbnails', 'description', 'overview'],
+    ),
     if (_seriesThumbnailStyles.contains(detailStyle))
       details.leaf(
         'pref_detail_use_series_thumbnails',

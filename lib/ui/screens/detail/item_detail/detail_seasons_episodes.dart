@@ -457,7 +457,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
         (ep.primaryImageTag != null
             ? widget.imageApi.getPrimaryImageUrl(
                 ep.id,
-                maxHeight: maxH,
+                maxHeight: stillSize(ep, maxH),
                 tag: ep.primaryImageTag,
               )
             : null);
@@ -752,7 +752,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
         (epThumbTag != null
             ? widget.imageApi.getPrimaryImageUrl(
                 episode.id,
-                maxHeight: maxH,
+                maxHeight: stillSize(episode, maxH),
                 tag: epThumbTag,
               )
             : null);
@@ -1020,7 +1020,7 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
         (epThumbTag != null
             ? widget.imageApi.getPrimaryImageUrl(
                 episode.id,
-                maxHeight: maxH,
+                maxHeight: stillSize(episode, maxH),
                 tag: epThumbTag,
               )
             : null);

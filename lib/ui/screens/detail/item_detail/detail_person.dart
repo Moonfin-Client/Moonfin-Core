@@ -20,7 +20,7 @@ class PersonHeader extends StatelessWidget {
     if (item.primaryImageTag != null && !item.id.startsWith('tmdb:')) {
       imageUrl = imageApi.getPrimaryImageUrl(
         item.id,
-        maxHeight: 400,
+        maxHeight: stillSize(item, 400),
         tag: item.primaryImageTag,
       );
     } else {
@@ -567,7 +567,10 @@ class FilmographyRow extends StatelessWidget {
             imageUrl: item.primaryImageTag != null
                 ? imageApi.getPrimaryImageUrl(
                     item.id,
-                    maxHeight: isMobile ? 300 : (400 * desktopScale).round(),
+                    maxHeight: stillSize(
+                      item,
+                      isMobile ? 300 : (400 * desktopScale).round(),
+                    ),
                     tag: item.primaryImageTag,
                   )
                 : null,

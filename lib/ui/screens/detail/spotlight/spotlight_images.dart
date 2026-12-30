@@ -5,6 +5,7 @@ import 'package:server_core/server_core.dart';
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/services/seerr/seerr_api_models.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../util/episode_spoilers.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
 
 /// The poster or primary image for [item], with the TMDB fallbacks a
@@ -14,7 +15,11 @@ String? spotlightItemImageUrl(ImageApi imageApi, AggregatedItem item) {
       item.serverId != 'seerr' && !item.id.startsWith('tmdb:');
   final tag = item.primaryImageTag ?? item.primaryImageTagField;
   if (isLibraryItem && tag != null) {
-    return imageApi.getPrimaryImageUrl(item.id, maxHeight: 360, tag: tag);
+    return imageApi.getPrimaryImageUrl(
+      item.id,
+      maxHeight: stillSize(item, 360),
+      tag: tag,
+    );
   }
   final seerrArt =
       spotlightSeerrPosterUrl(item.rawData['PosterPath'] as String?) ??
@@ -31,7 +36,10 @@ String? spotlightItemImageUrl(ImageApi imageApi, AggregatedItem item) {
   // otherwise, and one with no image at all would fetch a 404 in place of
   // its placeholder.
   if (isLibraryItem && item.type == 'BoxSet') {
-    return imageApi.getPrimaryImageUrl(item.id, maxHeight: 360);
+    return imageApi.getPrimaryImageUrl(
+      item.id,
+      maxHeight: stillSize(item, 360),
+    );
   }
   return null;
 }
@@ -65,7 +73,11 @@ String? spotlightLandscapeImageUrl(
 }) {
   final thumbTag = item.thumbImageTag;
   if (thumbTag != null && !item.id.startsWith('tmdb:')) {
-    return imageApi.getThumbImageUrl(item.id, maxWidth: maxWidth, tag: thumbTag);
+    return imageApi.getThumbImageUrl(
+      item.id,
+      maxWidth: stillSize(item, maxWidth),
+      tag: thumbTag,
+    );
   }
   if (item.backdropImageTags.isNotEmpty && !item.id.startsWith('tmdb:')) {
     return imageApi.getBackdropImageUrl(

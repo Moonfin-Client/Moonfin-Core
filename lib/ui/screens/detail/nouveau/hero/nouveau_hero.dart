@@ -242,6 +242,7 @@ class NouveauHeroState extends State<NouveauHero> {
       item,
       widget.prefs,
       isSeerr: viewModel.isSeerrOnly,
+      opened: true,
     );
 
     final tagline = detailTagline(item, widget.visibility);

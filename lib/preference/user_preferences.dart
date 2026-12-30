@@ -723,6 +723,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_hide_details_media_description_episode',
     'pref_hide_details_media_description_box_set',
     'pref_detail_use_series_thumbnails',
+    'pref_hide_unwatched_episode_spoilers',
     'pref_minimalist_episode_details',
     'pref_hide_home_media_description',
     'pref_hide_home_watch_progress',
@@ -2417,6 +2418,13 @@ class UserPreferences extends ChangeNotifier {
   /// When on, thumbnails on Classic details page are replaced with series thumbnail.
   static final detailUseSeriesThumbnails = Preference(
     key: 'pref_detail_use_series_thumbnails',
+    defaultValue: false,
+  );
+
+  /// Blurs the picture and holds back the description of every episode the
+  /// viewer hasn't watched. The switches above hide them for all episodes.
+  static final hideUnwatchedEpisodeSpoilers = Preference(
+    key: 'pref_hide_unwatched_episode_spoilers',
     defaultValue: false,
   );
 
