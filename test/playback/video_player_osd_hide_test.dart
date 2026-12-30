@@ -2190,6 +2190,35 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
     });
+
+    testWidgets('stays away while the video loads or buffers', (tester) async {
+      await pumpPlayer(tester);
+      await tester.pump(const Duration(seconds: 10));
+      expect(cardOpacity(tester), 1);
+
+      Future<void> setBuffering(bool buffering) async {
+        manager.state.setBuffering(buffering);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await setBuffering(true);
+      expect(cardOpacity(tester), 0);
+      await setBuffering(false);
+      expect(cardOpacity(tester), 1);
+
+      // A seek while paused buffers too, and the card stays up through it.
+      await manager.pause();
+      await setBuffering(true);
+      expect(cardOpacity(tester), 1);
+
+      manager.beginPlaybackPreparation();
+      await tester.pump();
+      await tester.pump();
+      expect(cardOpacity(tester), 0);
+
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   // Issue #1305: with the controls hidden, a keyboard seek only shows how far

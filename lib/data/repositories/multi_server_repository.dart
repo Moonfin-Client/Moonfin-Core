@@ -56,6 +56,12 @@ class ServerUserSession {
   });
 }
 
+/// Each server's name by its id, empty unless several servers are signed in.
+Map<String, String> serverNamesOf(List<ServerUserSession> sessions) =>
+    sessions.length > 1
+    ? {for (final s in sessions) s.server.id: s.server.name}
+    : const {};
+
 class MultiServerRepository {
   final AuthenticationStore _authStore;
   final CredentialStore _credentialStore;

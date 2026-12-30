@@ -105,12 +105,6 @@ class MoonfinAudioHandler extends BaseAudioHandler
   CastTargetKind? get activeRemoteCastKind =>
       isRemoteMode ? _remoteService?.activeSession?.castKind : null;
 
-  // stop() cancels _subs; car/lock-screen commands can arrive afterwards, so
-  // re-bind before acting on them.
-  void _ensureBound() {
-    if (_subs.isEmpty) _bindStreams();
-  }
-
   void _bindStreams() {
     final s = _manager.state;
     final q = _manager.queueService;
@@ -135,7 +129,8 @@ class MoonfinAudioHandler extends BaseAudioHandler
       // current track while the user is scrolling it. Only a jump (seek or
       // skip) diverges from the interpolation and is worth a fresh push.
       s.positionStream.listen((_) {
-        _maybePersistSession();
+        // Some players report 0 while they stop, which isn't where to resume.
+        if (s.position > Duration.zero) _maybePersistSession();
         if (_positionJumped()) _pushPlaybackState();
       }),
       s.durationStream.listen((_) => _pushMediaItemForCurrentTrack()),
@@ -313,8 +308,7 @@ class MoonfinAudioHandler extends BaseAudioHandler
 
   // Focus-loss handling for backends that do not manage focus themselves
   // (libmpv): pause when another app takes focus and resume when it returns, if
-  // we were the one who paused. This listener lives for the handler's lifetime,
-  // so it stays attached across stop() unlike the _subs subscriptions.
+  // we were the one who paused.
   Future<void> _attachAndroidInterruptions() async {
     if (!PlatformDetection.isAndroid) return;
     try {
@@ -334,7 +328,7 @@ class MoonfinAudioHandler extends BaseAudioHandler
 
   // iOS music plays on the engine's own Now Playing session, which the system
   // shows in place of this handler's entry. Its presses come back here so they
-  // do what ours would. Like the listener above, this outlives stop().
+  // do what ours would.
   void _attachEngineNowPlaying() {
     if (!PlatformDetection.isIOS ||
         !GetIt.instance.isRegistered<AetherBackend>()) {
@@ -516,9 +510,6 @@ class MoonfinAudioHandler extends BaseAudioHandler
         mediaItem.value?.title != session.title ||
         mediaItem.value?.artist != session.subtitle;
     _remoteMode = true;
-    // A local stop drops the player listeners, which local playback needs to
-    // take the notification back.
-    _ensureBound();
     if (mediaChanged) {
       unawaited(_pushRemoteMediaItemAndState(session));
     } else {
@@ -846,7 +837,6 @@ class MoonfinAudioHandler extends BaseAudioHandler
 
   @override
   Future<void> play() async {
-    _ensureBound();
     if (isRemoteMode) {
       return _remoteService!.play();
     }
@@ -978,7 +968,6 @@ class MoonfinAudioHandler extends BaseAudioHandler
     String mediaId, [
     Map<String, dynamic>? extras,
   ]) async {
-    _ensureBound();
     if (MediaBrowseService.isMessageId(mediaId)) {
       _pushCarError(_browse.messageItem(mediaId));
       return;
@@ -1026,7 +1015,6 @@ class MoonfinAudioHandler extends BaseAudioHandler
     String query, [
     Map<String, dynamic>? extras,
   ]) async {
-    _ensureBound();
     final request = await _browse.resolveSearchPlay(query);
     if (request == null) {
       _pushErrorState('Nothing found for "$query"');
@@ -1074,12 +1062,9 @@ class MoonfinAudioHandler extends BaseAudioHandler
     _timedOutRemoteMediaKey = null;
     _localPauseTimedOut = false;
     _lastLocalCurrentItem = null;
-    for (final sub in _subs) {
-      sub.cancel();
-    }
-    _subs.clear();
     await _manager.stop(userInitiated: false);
     await _deactivateSession();
+    if (_shouldMirrorRemote) return;
     await super.stop();
   }
 

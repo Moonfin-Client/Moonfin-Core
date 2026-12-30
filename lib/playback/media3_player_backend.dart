@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart' show serverUserAgent;
 
 import '../data/services/client_certificate_service.dart';
 import '../data/services/log_service.dart';
@@ -70,6 +71,7 @@ class Media3PlayerBackend extends PlayerBackend
     try {
       await _control.invokeMethod<void>('prefetchStartup', {
         'url': url,
+        'userAgent': serverUserAgent,
         'bitrate': bitrate,
         'indexOnly': indexOnly,
       });

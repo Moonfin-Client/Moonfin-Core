@@ -31,20 +31,18 @@ import '../../../util/device_hinge.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/game_library.dart';
-import '../../../util/item_watch_state.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../util/search_group_title_localizer.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/row_focus_coordinator.dart';
-import '../../theme/app_theme_controller.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/library_row.dart';
-import '../../widgets/media_badge.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/navigation_layout.dart';
+import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/scroll_gutter.dart';
@@ -485,11 +483,6 @@ class _SearchScreenState extends State<SearchScreen>
       }
     });
   }
-
-  bool _isPlayKey(LogicalKeyboardKey key) =>
-      key == LogicalKeyboardKey.play ||
-      key == LogicalKeyboardKey.mediaPlay ||
-      key == LogicalKeyboardKey.mediaPlayPause;
 
   KeyEventResult _onGridKey({
     required int index,
@@ -1691,19 +1684,7 @@ class _SearchScreenState extends State<SearchScreen>
       title: item.name,
       subtitle: serverOnSubtitle ? serverName : _subtitle(item),
       imageUrl: _imageUrl(item, maxWidth: requestWidth),
-      imageOverlays: [
-        ...mergedServerCountOverlays(context, item),
-        if (serverName != null && !serverOnSubtitle)
-          Positioned(
-            left: 6,
-            right: 6,
-            bottom: showsProgressBar(item.playedPercentage) ? 16 : 6,
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: _ServerBadge(name: serverName),
-            ),
-          ),
-      ],
+      bottomBadge: serverBadge(context, item, serverName: serverName),
       width: width,
       aspectRatio: ar,
       isFavorite: item.isFavorite,
@@ -1717,20 +1698,8 @@ class _SearchScreenState extends State<SearchScreen>
       onKeyEvent: onNavKey == null
           ? null
           : (node, event) {
-              if (event.isActionable && _isPlayKey(event.logicalKey)) {
-                if (event is KeyDownEvent) {
-                  openPickedCopy(
-                    context,
-                    item,
-                    (copy) => context.push(
-                      Destinations.item(
-                        copy.id,
-                        serverId: copy.serverId,
-                        autoPlay: true,
-                      ),
-                    ),
-                  );
-                }
+              if (event.isActionable && event.logicalKey.isPlayKey) {
+                if (event is KeyDownEvent) playOnDetails(context, item);
                 return KeyEventResult.handled;
               }
               return onNavKey(node, event);
@@ -1968,37 +1937,6 @@ class _SearchScreenState extends State<SearchScreen>
         columns: columns,
         count: count,
         event: event,
-      ),
-    );
-  }
-}
-
-class _ServerBadge extends StatelessWidget {
-  const _ServerBadge({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    context.dependOnInheritedWidgetOfExactType<AppThemeScope>();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColorScheme.scrim.withValues(alpha: 0.75),
-        borderRadius: AppRadius.circular(4),
-        boxShadow: kMediaBadgeShadow,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: AppColorScheme.onBadge,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
       ),
     );
   }

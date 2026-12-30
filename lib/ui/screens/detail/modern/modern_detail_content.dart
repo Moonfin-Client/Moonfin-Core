@@ -1372,6 +1372,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         unplayedCount: showsIndicator && !isFullyPlayed ? remaining : null,
         onNavigateUp: topRow ? _focusSelectedTab : null,
         focusNode: i == 0 ? _seasonsFirstFocusNode : null,
+        playItem: season,
         width: width,
         height: height,
         autoScroll: true,
@@ -3560,6 +3561,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 subtitle: labels?.subtitle,
                 titleColor: titleColor,
                 focusNode: i == 0 ? (focusNode ?? _gridFirstFocusNode) : null,
+                playItem: entry,
                 focusColor: focusColor,
                 cardFocusExpansion: detailCardFocusExpansion,
                 imageUrl: _imageUrl(entry),
@@ -3673,6 +3675,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                       isFavorite: isSeerrItem ? false : entry.isFavorite,
                       itemType: entry.type,
                       focusNode: i == 0 ? firstFocusNode : null,
+                      playItem: entry,
                       focusColor: focusColor,
                       cardFocusExpansion: detailCardFocusExpansion,
                       watchedBehavior: isSeerrItem
@@ -4185,6 +4188,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final ratingsRow = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
     );
 
@@ -4840,6 +4844,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       progress: progress,
       remainingLabel: _remainingLabel(episode, l10n),
       focusNode: _upNextFocusNode,
+      playItem: episode,
       minimal: isBoxSet,
       width: isBoxSet ? 200.0 : double.infinity,
       onNavigateLeft: () {
@@ -5219,6 +5224,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final ratingsRow = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
     );
 

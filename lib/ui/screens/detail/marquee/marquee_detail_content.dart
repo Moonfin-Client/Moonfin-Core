@@ -2175,6 +2175,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       imageUrl: _episodeImage(episode, m),
       aspectRatio: 16 / 9,
       onTap: () => _onEpisode(episode, index, m),
+      playItem: episode,
       onHover: m.isPhone ? null : () => _itemModels.of(episode),
       selected: selected,
       // The mouse plays an episode straight away.

@@ -153,6 +153,7 @@ void main() {
     when(() => vm.addListener(any())).thenReturn(null);
     when(() => vm.removeListener(any())).thenReturn(null);
     when(() => vm.ratings).thenReturn({});
+    when(() => vm.ratingPages).thenReturn({});
     when(() => vm.imageApi).thenReturn(imageApi);
     when(() => vm.canManagePlaylistTracks).thenReturn(false);
     when(() => vm.playlistLoadingMore).thenReturn(false);

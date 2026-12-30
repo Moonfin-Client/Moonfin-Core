@@ -8,6 +8,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/background_service.dart';
 import '../../widgets/fullscreen_backdrop_switcher.dart';
+import '../../widgets/settings/preview_run_out.dart';
 
 /// The URL of the backdrop behind a page of cards.
 class BrowseBackdropController extends ValueNotifier<String?> {
@@ -83,21 +84,23 @@ class BrowseBackdrop extends StatelessWidget {
     valueListenable: url,
     builder: (context, value, _) {
       final shown = enabled ? value : null;
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          if (shown != null)
-            imageBuilder?.call(shown) ??
-                FullscreenBackdropSwitcher(
-                  imageUrl: shown,
-                  duration: BackgroundService.transitionDuration,
-                ),
-          ColoredBox(
-            color: AppColorScheme.background.withAlpha(
-              shown == null ? 191 : shadeAlpha,
+      return PreviewRunOut(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (shown != null)
+              imageBuilder?.call(shown) ??
+                  FullscreenBackdropSwitcher(
+                    imageUrl: shown,
+                    duration: BackgroundService.transitionDuration,
+                  ),
+            ColoredBox(
+              color: AppColorScheme.background.withAlpha(
+                shown == null ? 191 : shadeAlpha,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     },
   );

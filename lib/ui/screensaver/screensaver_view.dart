@@ -325,6 +325,7 @@ class _ScreensaverSlideState extends State<ScreensaverSlide>
     return SizedBox.expand(
       child: OfflineAwareImage(
         imageUrl: widget.url,
+        priority: ImageFetchPriority.high,
         fit: BoxFit.cover,
         // The zoom ends at kenBurnsScale, so decode for that size or the
         // last seconds of every slide paint an upscaled frame.
@@ -361,6 +362,7 @@ class _SlideTitle extends StatelessWidget {
     if (logoUrl == null) return name;
     return OfflineAwareImage(
       imageUrl: logoUrl,
+      priority: ImageFetchPriority.high,
       width: 400,
       height: 120,
       fit: BoxFit.contain,

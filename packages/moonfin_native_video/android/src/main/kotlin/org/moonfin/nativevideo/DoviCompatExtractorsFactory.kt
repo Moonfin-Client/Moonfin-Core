@@ -207,7 +207,7 @@ private class DoviCompatExtractor(
             output, mode, stripDolbyVision, converter, videoDecoderReady, onReport,
         )
         this.output = wrapped
-        (delegate as? MoonfinMatroskaExtractor)?.doviBlockAdditionalListener =
+        (delegate.underlyingImplementation as? MoonfinMatroskaExtractor)?.doviBlockAdditionalListener =
             wrapped::onDoviBlockAdditional
         super.init(wrapped)
     }

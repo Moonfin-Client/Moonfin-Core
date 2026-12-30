@@ -604,15 +604,18 @@ void main() {
     );
   });
 
-  test('a decoder failure on a session the resolver can\'t replan keeps the '
-      'codec in the profile', () async {
+  test('a decoder failure on a session the resolver can\'t replan drops the '
+      'codec from the recovery', () async {
     resolver.replans = false;
     await start();
     failDecoder();
     await pumpEventQueue(times: 10);
     expect(resolver.requests, isEmpty);
     expect(resolver.resolves, 2);
-    expect(_directVideo(resolver.resolveProfiles.last), 'h264,hevc');
+    final profile = resolver.resolveProfiles.last!;
+    expect(_directVideo(profile), 'h264');
+    final transcoding = profile['TranscodingProfiles'] as List;
+    expect((transcoding.single as Map)['VideoCodec'], 'h264');
   });
 
   test(

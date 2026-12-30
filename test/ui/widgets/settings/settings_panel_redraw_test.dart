@@ -83,10 +83,7 @@ void main() {
     await close(tester);
   });
 
-  for (final (tier, light) in [
-    (GlassTier.sheen, findsOneWidget),
-    (GlassTier.frost, findsNothing),
-  ]) {
+  for (final tier in [GlassTier.sheen, GlassTier.frost]) {
     testWidgets('full-screen Settings draws no ${tier.name} pane or edge', (
       tester,
     ) async {
@@ -100,7 +97,7 @@ void main() {
       });
       await openOver(tester, const _FullScreen());
       expect(find.byType(GlassSurface), findsNothing);
-      expect(find.byType(BakedGradient), light);
+      expect(find.byType(BakedGradient), findsNothing);
       expect(
         find.byWidgetPredicate(
           (widget) =>

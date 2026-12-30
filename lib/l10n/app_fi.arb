@@ -144,7 +144,7 @@
     "@serverAddress": {
         "description": "Label for the server URL input field"
     },
-    "serverAddressHint": "https://palvelimesi.esimerkki.com",
+    "serverAddressHint": "https://your-server.example.com",
     "@serverAddressHint": {
         "description": "Hint text for the server URL input field"
     },
@@ -152,7 +152,7 @@
     "@connect": {
         "description": "Button to initiate connection to a server"
     },
-    "secureStorageUnavailable": "Turvallinen Tallennustila Ei Ole Saatavilla",
+    "secureStorageUnavailable": "Turvallinen Tallennustila Ei Saatavilla",
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
@@ -265,7 +265,7 @@
     "@noHomeRowsLoaded": {
         "description": "Heading when home screen has no rows to display"
     },
-    "noHomeRowsHint": "Yritä päivittää sivu tai vähentää aktiivisia kotinäkymän osioita.",
+    "noHomeRowsHint": "Yritä päivittää tai vähentää aktiivisia kotisivun osioita.",
     "@noHomeRowsHint": {
         "description": "Hint text below the no-home-rows heading"
     },
@@ -313,7 +313,7 @@
     "@browseByLetter": {
         "description": "Title for alphabetical browse screen"
     },
-    "alphabeticalBrowsePlaceholder": "Aakkosselain näkyy täällä",
+    "alphabeticalBrowsePlaceholder": "Aakkosselaus ilmestyy tähän",
     "@alphabeticalBrowsePlaceholder": {
         "description": "Placeholder text for alphabetical browse screen"
     },
@@ -440,7 +440,7 @@
     "@large": {
         "description": "Poster size option"
     },
-    "extraLarge": "Erittäin suuri",
+    "extraLarge": "Erittäin Suuri",
     "@extraLarge": {
         "description": "Size option: extra large"
     },
@@ -1086,7 +1086,7 @@
     "@trailer": {
         "description": "Action button label for trailer playback"
     },
-    "finished": "Valmistui",
+    "finished": "Valmis",
     "@finished": {
         "description": "Status label for a finished book"
     },
@@ -1279,7 +1279,7 @@
     "@subtitleDownloadedPending": {
         "description": "Message when subtitle was downloaded but not yet visible"
     },
-    "noRemoteSubtitlesFound": "Kielelle {language} ei löytynyt tekstityksiä verkosta.",
+    "noRemoteSubtitlesFound": "Etätekstityksiä ei löytynyt kielelle {language}.",
     "@noRemoteSubtitlesFound": {
         "description": "Message when no remote subtitles were found",
         "placeholders": {
@@ -1547,7 +1547,7 @@
             }
         }
     },
-    "remoteSubtitleGenericError": "Palvelimen tekstitysten {action} epäonnistui.",
+    "remoteSubtitleGenericError": "Etätekstitysten {action} epäonnistui.",
     "@remoteSubtitleGenericError": {
         "description": "Generic error message for subtitle operation",
         "placeholders": {
@@ -1565,7 +1565,7 @@
             }
         }
     },
-    "deleteSeasonFiles": "kaikki tämän tuotantokauden ladatut jaksojen tiedostot",
+    "deleteSeasonFiles": "kaikki ladatut jaksot tällä tuotantokaudella",
     "@deleteSeasonFiles": {
         "description": "Type label for season file deletion"
     },
@@ -1573,11 +1573,11 @@
     "@stillWatching": {
         "description": "Title for the still watching screen"
     },
-    "unableToLoadTrailerStream": "Trailerin suoratoistoa ei voitu ladata.",
+    "unableToLoadTrailerStream": "Trailerin suoratoiston lataaminen epäonnistui.",
     "@unableToLoadTrailerStream": {
         "description": "Error when trailer stream cannot be loaded"
     },
-    "trailerTimedOut": "Trailerin lataus aikakatkaistiin.",
+    "trailerTimedOut": "Trailerin lataaminen aikakatkaistiin.",
     "@trailerTimedOut": {
         "description": "Error when trailer loading times out"
     },
@@ -1613,7 +1613,7 @@
             }
         }
     },
-    "failedToSetCastVolume": "Äänenvoimakkuuden asettaminen epäonnistui: {error}",
+    "failedToSetCastVolume": "Lähetysäänen voimakkuuden asettaminen epäonnistui: {error}",
     "@failedToSetCastVolume": {
         "description": "Error when setting cast volume fails",
         "placeholders": {
@@ -1622,7 +1622,7 @@
             }
         }
     },
-    "castControlsTitle": "{label}-Ohjaimet",
+    "castControlsTitle": "{label} Ohjaimet",
     "@castControlsTitle": {
         "description": "Title for cast controls dialog",
         "placeholders": {
@@ -1656,7 +1656,7 @@
             }
         }
     },
-    "queueIsEmpty": "Jono on tyhjä",
+    "queueIsEmpty": "Jonossa ei ole kohteita",
     "@queueIsEmpty": {
         "description": "Empty state text for playback queue"
     },
@@ -1669,19 +1669,19 @@
             }
         }
     },
-    "remotePlayback": "Kaukotoisto",
+    "remotePlayback": "Etätoisto",
     "@remotePlayback": {
         "description": "Label for Jellyfin session remote playback"
     },
-    "castingToGoogleCast": "Lähetetään Google Castiin",
+    "castingToGoogleCast": "Lähetys Google Castiin",
     "@castingToGoogleCast": {
         "description": "Cast mini bar label for Google Cast"
     },
-    "castingViaAirPlay": "Toistaminen AirPlayn kautta",
+    "castingViaAirPlay": "Air",
     "@castingViaAirPlay": {
         "description": "Cast mini bar label for AirPlay"
     },
-    "castingViaDlna": "Lähetys DLNA:n kautta",
+    "castingViaDlna": "Lähetys DLNA kautta",
     "@castingViaDlna": {
         "description": "Cast mini bar label for DLNA"
     },
@@ -1694,7 +1694,7 @@
             }
         }
     },
-    "longPressToUnlock": "Avaa lukitus painamalla pitkään",
+    "longPressToUnlock": "Paina pitkään avataksesi",
     "@longPressToUnlock": {
         "description": "OSD lock overlay hint"
     },
@@ -3092,7 +3092,7 @@
     "@pathToMpvConf": {
         "description": "Hint text for mpv.conf path input"
     },
-    "subtitleStyleDescription": "Tyyliasetukset (koko, väri, offset) koskevat tekstipohjaisia tekstityksiä (SRT, VTT, TTML). ASS/SSA tekstitykset käyttävät omaa upotettua tyyliään, ellei \"ASS/SSA Direct Play\" ole poistettu käytöstä. Bittikarttatekstitystä (PGS, DVB, VobSub) ei voi muokata uudelleen.",
+    "subtitleStyleDescription": "Tyyliasetukset (koko, väri, siirtymä) koskevat tekstipohjaisia tekstityksiä (SRT, VTT, TTML). ASS/SSA tekstitykset käyttävät omia upotettuja tyylejään, ellei \"ASS/SSA Suoratoisto\" ole kytketty pois päältä. Bittikarttatekstityksiä (PGS, DVB, VobSub) ei voi muotoilla uudelleen.",
     "@subtitleStyleDescription": {
         "description": "Info text about subtitle styling"
     },
@@ -3327,7 +3327,7 @@
     "@changeDownloadLocation": {
         "description": "Dialog title for changing download location"
     },
-    "changeDownloadLocationDescription": "Uudet lataukset tallennetaan valittuun kansioon. Nykyiset lataukset pysyvät nykyisessä paikassaan, ja niitä voidaan hallita tallennusasetuksista.",
+    "changeDownloadLocationDescription": "Uudet lataukset tallennetaan valittuun kansioonsa. Olemassa olevat lataukset pysyvät nykyisessä sijainnissaan ja niitä voidaan hallita Tallennustila asetuksista.",
     "@changeDownloadLocationDescription": {
         "description": "Description for changing download location"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Ladattu media tallennetaan laitteesi Downloads/Moonfin kansioon. Nämä tiedostot näkyvät muille sovelluksille, kuten galleriallesi tai musiikkisoittimellesi.\n\nNykyiset lataukset säilyvät nykyisessä paikassaan.",
+    "saveToDownloadsFolderDescription": "Ladattu media tallennetaan laitteesi Downloads/Moonfin kansioon. Nämä tiedostot näkyvät muille sovelluksille, kuten gallerialle tai musiikkisoittimelle.\n\nOlemassa olevat lataukset säilyvät nykyisessä sijainnissaan.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -6190,7 +6190,7 @@
         }
     },
     "syncPlayAccessDeniedTitle": "SyncPlay käyttö estetty",
-    "syncPlayAccessDeniedMessage": "Sinulla ei ole pääsyä yhteen tai useampaan kohteeseen tässä SyncPlay ryhmässä. Pyydä ryhmän omistajaa vahvistamaan kirjaston käyttöoikeudet tai valitse toinen jono.",
+    "syncPlayAccessDeniedMessage": "Sinulla ei ole käyttöoikeutta yhteen tai useampaan kohteeseen tässä SyncPlay ryhmässä. Pyydä ryhmän omistajaa tarkistamaan kirjaston käyttöoikeudet tai valitsemaan toinen jono.",
     "syncPlaySyncingPlaybackToGroup": "Synkronoidaan toistoa {groupName}",
     "@syncPlaySyncingPlaybackToGroup": {
         "description": "Snackbar message shown when starting playback in a SyncPlay group",
@@ -6551,7 +6551,7 @@
     "settingsDoNothing": "Älä tee mitään",
     "settingsMaxBitrateDescription": "Rajoita suoratoiston bittinopeus. Tämän kynnyksen ylittävä sisältö muunnetaan sopivaksi.",
     "settingsMaxResolutionDescription": "Rajoita soittimen pyytämää enimmäisresoluutiota. Korkeamman resoluution sisältö transkoodataan alaspäin.",
-    "settingsPlayerZoomDescription": "Miten video skaalataan ruudulle. ”Zoom to Fill” toiminto suurentaa kuvaa, kunnes se täyttää ruudun, ja leikkaa reunat pois. Se ei tunnista mustia palkkeja.",
+    "settingsPlayerZoomDescription": "Miten video skaalautuu ruudulle. Zoomaa täyttöön suurentaa kuvaa, kunnes se täyttää ruudun ja leikkaa reunat pois. Se ei tunnista mustia palkkeja.",
     "settingsPlaybackEngineAndroidTv": "Toistomoottori (Android TV)",
     "settingsPlaybackEngineAndroidTvDescription": "Valitse oletustoistomoottori Android TV laitteissa. Muutokset koskevat seuraavaa toistokertaa.",
     "settingsPlaybackEngineMedia3Recommended": "Media3 (suositus)",
@@ -7014,7 +7014,7 @@
     "homeRowsStyleModern": "Moderni",
     "homeRowsSection": "Kotirivit",
     "rowsType": "Rivien tyyppi",
-    "rowsTypeDescription": "Klassisessa näkymässä säilytetään kuvatyyppi ja tietopaneeli rivikohtaisesti. Modernissa näkymässä rivit sijoitetaan pystysuunnassa taustakuvaan nähden. Karusellinäkymässä jokaisen rivin alle lisätään tietopaneeli.",
+    "rowsTypeDescription": "Klassinen säyttää rivikohtaisen kuvatyypin ja tietojen peittokuvan. Moderni käyttää pystytaustakuvapohjaisia rivejä. Karuselli lisää yksityiskohtapaneelin kunkin rivin alle.",
     "displayFavoritesRows": "Näytä suosikkirivit",
     "displayFavoritesRowsSubtitle": "Näytä suosikkielokuvat, sarjat ja muut suosikkirivit Etusivu osioissa.",
     "favoritesRowSorting": "Suosikkirivien lajittelu",
@@ -7060,8 +7060,8 @@
     "webDiagnosticsIntro": "Tämän sivun avulla voit diagnosoida selaimen yhteysongelmia (CORS, sekasisältö ja etsintäasetukset).",
     "webDiagnosticsDetectedMixedContentFailure": "Havaittu sekasisällön virhe",
     "webDiagnosticsDetectedCorsPreflightFailure": "Havaittu CORS/Preflight Failure",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin havaitsi HTTPS sivun, joka yritti kutsua HTTP palvelimen URL osoitetta. Selaimet estävät tämän pyynnön ennen kuin se saavuttaa palvelimesi.",
-    "webDiagnosticsCorsFailureBody": "Moonfin havaitsi selaintason pyyntövirheen, joka johtuu yleensä puuttuvista CORS tai esitarkastusotsikoista mediapalvelimelta.",
+    "webDiagnosticsMixedContentFailureBody": "Moonfin havaitsi HTTPS sivun, joka yrittää kutsua HTTP palvelimen URL osoitetta. Selaimet estävät tämän pyynnön ennen kuin se saavuttaa palvelintasi.",
+    "webDiagnosticsCorsFailureBody": "Moonfin havaisi selaintason pyyntövirheen, jonka syynä on yleensä puuttuvat CORS- tai preflight-otsikot mediapalvelimella.",
     "webDiagnosticsTargetUrl": "Kohde URL osoite: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7090,8 +7090,8 @@
     "webDiagnosticsDiscoveryProxyUrl": "Discovery välityspalvelimen URL osoite",
     "notConfigured": "ei ole määritetty",
     "webDiagnosticsMixedContent": "Sekoitettu sisältö",
-    "webDiagnosticsMixedContentDetected": "Tämä sivu ladataan HTTPS:n kautta, mutta yksi tai useampi määritetty URL osoite on HTTP. Selaimet estävät HTTPS sivuja kutsumasta HTTP API:ita.",
-    "webDiagnosticsMixedContentFix": "Korjaus: palvele mediapalvelinta tai välityspalvelinta HTTPS:n kautta tai lataa Moonfin HTTP:n kautta vain luotetuissa paikallisverkoissa.",
+    "webDiagnosticsMixedContentDetected": "Tämä sivu ladataan HTTPS:n kautta, mutta yksi tai useampi määritetty URL on HTTP. Selaimet estävät HTTPS sivuja kutsumasta HTTP rajapintoja.",
+    "webDiagnosticsMixedContentFix": "Korjaus: välitä mediapalvelimesi tai välityspalvelinpäätepisteesi HTTPS:n kautta tai lataa Moonfin HTTP:n yli vain luotetuissa paikallisverkoissa.",
     "webDiagnosticsNoMixedContentDetected": "Nykyisistä ajonaikaisista asetuksista ei havaittu ilmeisiä sekasisällön määrityksiä.",
     "webDiagnosticsCorsChecklist": "CORS tarkistuslista",
     "webDiagnosticsCorsChecklistItem1": "• Salli selaimen alkuperä kohdassa Access Control Allow Origin.",
@@ -7100,7 +7100,7 @@
     "webDiagnosticsCorsChecklistItem4": "• Palauta numero 204 OPTIONS esitarkastuspyyntöihin.",
     "webDiagnosticsHeaderSnippetTitle": "Esimerkki otsikkokatkelmasta (nginx tyylinen)",
     "note": "Huom",
-    "webDiagnosticsNonWebNote": "Tämä vianmääritysohje on tarkoitettu verkkosovelluksille. Jos näet tämän viestin jollain muulla alustalla, nämä tarkistukset eivät välttämättä koske sitä.",
+    "webDiagnosticsNonWebNote": "Tämä diagnostiikkareitti on tarkoitettu verkkorakennuksille. Jos näet tämän jollakin toisella alustalla, nämä tarkistukset eivät ehkä päde.",
     "backToServerSelect": "Takaisin palvelinvalintaan",
     "signOutAllUsers": "Kirjaa kaikki käyttäjät ulos",
     "voiceSearchPermissionPermanentlyDenied": "Mikrofonin käyttöoikeus on kielletty pysyvästi. Ota se käyttöön järjestelmäasetuksissa.",
@@ -7283,11 +7283,11 @@
     "@empty": {
         "description": "Label indicating a section or category is empty"
     },
-    "detailScreenStyle": "Tietonäkymän Tyyli",
+    "detailScreenStyle": "Yksityiskohtanäytön Tyyli",
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Miltä elokuva tai ohjelma näyttää, kun avaat sen.",
+    "detailScreenStyleSubtitle": "Miltä elokuva tai ohjelma näyttää kun avaat sen.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7311,7 +7311,7 @@
     "@showTechnicalDetails": {
         "description": "Label for the detail screen setting to show stream/codec technical details"
     },
-    "showTechnicalDetailsSubtitle": "Näytä kodekki , tarkkuus ja streamin tiedot bannerissa yhteenvetona",
+    "showTechnicalDetailsSubtitle": "Näytä koodekki, resoluutio ja suoratoistotiedot banneriyhteenvedossa",
     "@showTechnicalDetailsSubtitle": {
         "description": "Explanation under the show technical details setting"
     },
@@ -7319,7 +7319,7 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Käytä Moonfin Recommendsin paikallisen kirjaston algoritmia, mediapalvelimesi Server Recommends -toimintoa tai verkossa olevan TMDb:n samankaltaisuusmottreita. Huom: Verkkosuositukset vaativat Seerr-integraation.",
+    "recommendationSystemSubtitle": "Käytä Moonfin Recommends paikalliskirjastoalgoritmia, mediapalvelimesi Server Recommends -toimintoa tai online TMDb:n samankaltaisuusmittareita. Huomautus: Online suositukset vaativat Seerr integraation.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
@@ -7335,7 +7335,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Suosittelee suosituksia kohdemedian ikärajan mukaan",
+    "recommendationsApplyParentalRatingCapSubtitle": "Rajaa Moonfin Recommends ehdotuksia kohdemedian ikärajoituksen mukaan",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7363,7 +7363,7 @@
     "@glassQuality": {
         "description": "Label for the glass rendering quality setting"
     },
-    "glassQualitySubtitle": "Valitsee tälle laitteelle parhaan lasitehosteen. Täysi pakottaa aidon sumennuksen; Vähennetty käyttää kevyttä lasia, joka säästää grafiikkasuorittimen tehoa.",
+    "glassQualitySubtitle": "Automaattinen valitsee parhaan lasiefektin tälle laitteelle. Täysi pakottaa aidon sumennuksen; Vähennetty käyttää kevyttä lasia, joka säästää GPU tehoa.",
     "@glassQualitySubtitle": {
         "description": "Explanation under the glass quality setting"
     },
@@ -7439,7 +7439,7 @@
     "@gameHoldToOpenMenu": {
         "description": "Hint shown while holding the gamepad combo to open the in-game menu"
     },
-    "gamePlaybackUnsupported": "Pelien toistoa ei tueta tällä laitteella vielä.",
+    "gamePlaybackUnsupported": "Pelin toistoa ei tueta tällä laitteella vielä.",
     "@gamePlaybackUnsupported": {
         "description": "Shown when the device cannot run the retro-game emulator"
     },
@@ -7836,7 +7836,7 @@
     "@groupItemsIntoCollectionsDialogTitle": {
         "description": "Title of the alert dialog explaining server settings requirement"
     },
-    "groupItemsIntoCollectionsDialogMessage": "Jotta voit käyttää tätä asetusta, varmista, että kirjaston näyttöasetuksissa Jellyfin tai Emby palvelimellasi on käytössä \"Ryhmittele elokuvat kokoelmiin\" ja/tai \"Ryhmittele sarjat kokoelmiin\".",
+    "groupItemsIntoCollectionsDialogMessage": "Jotta tätä asetusta voidaan käyttää, varmista, että kirjaston Näyttöasetuksissa Jellyfin- tai Emby palvelimellasi on otettu käyttöön \"Ryhmittele elokuvat kokoelmiksi\" ja/tai \"Ryhmittele sarjat kokoelmiksi\" kirjastoasetukset.",
     "@groupItemsIntoCollectionsDialogMessage": {
         "description": "Message of the alert dialog explaining server settings requirement"
     },
@@ -8480,7 +8480,7 @@
     "@settingsAllowSelfSignedCerts": {
         "description": "Setting to trust self-signed TLS certificates"
     },
-    "settingsAllowSelfSignedCertsSubtitle": "Luota palvelimiin, jotka käyttävät itse allekirjoitettuja tai yksityisen CA:n TLS varmenteita. Ota käyttöön vain hallitsemillesi palvelimille. Tämä poistaa varmenteiden tarkistuksen kaikista yhteyksistä.",
+    "settingsAllowSelfSignedCertsSubtitle": "Luota palvelimiin, jotka käyttävät itseallekirjoitettuja tai yksityisen varmentajan TLS-varmenteita. Ota käyttöön vain hallitsemillesi palvelimille. Tämä poistaa varmenteiden varmentamisen käytöstä kaikissa yhteyksissä.",
     "@settingsAllowSelfSignedCertsSubtitle": {
         "description": "Description for the allow self-signed certificates setting"
     },
@@ -8517,7 +8517,7 @@
     "@enableTunnelingTitle": {
         "description": "Setting title: enable tunneled video playback (advanced)"
     },
-    "enableTunnelingSubtitle": "Lisäasetus. Reitittää äänen ja videon kytketyn laitteistopolun kautta. Oletuksena pois päältä, koska se aiheuttaa ääni ja kuvakatkoja joillakin laitteilla.",
+    "enableTunnelingSubtitle": "Edistynyt. Reitittää äänen ja videon kytketyn laitteistopolun kautta. Pois päältä oletuksena, koska se aiheuttaa ääni- ja videokatkoksia joillakin laitteilla.",
     "@enableTunnelingSubtitle": {
         "description": "Setting subtitle for enable tunneling"
     },
@@ -8801,7 +8801,7 @@
     "@libraryWriteAccessHowToFix": {
         "description": "Section header for write access troubleshooting"
     },
-    "libraryWriteAccessFixSteps": "1. Myönnä Jellyfin palvelun käyttäjälle (esim. jellyfin tai Dockerin PUID/PGID) kirjoitusoikeudet palvelimella oleviin mediakirjastokansioihisi.\n\n2. Tai siirry Jellyfinin hallintapaneeliin > Kirjastot, muokkaa tätä kirjastoa ja poista käytöstä 'Tallenna kuvitus mediakansioihin', jolloin kuvitus tallennetaan Jellyfinin sisäiseen tietokantaan.",
+    "libraryWriteAccessFixSteps": "1. Myönnä kirjoitusoikeudet Jellyfin palvelun käyttäjälle (esim. jellyfin tai Docker PUID/PGID) palvelimellasi oleville mediakirjastokansioille.\n\n2. Tai siirry Jellyfin Hallintapaneeli -> Kirjastot, muokkaa tätä kirjastoa ja poista käytöstä 'Tallenna kuvitukset mediakansioihin' tallentaaksesi kuvitukset Jellyfin sisäiseen tietokantaan.",
     "@libraryWriteAccessFixSteps": {
         "description": "Troubleshooting steps for write access issues"
     },
@@ -8809,7 +8809,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Kirjastosi \"{libraryName}\" on määritetty tallentamaan kuvitus suoraan mediakansioihin ('Tallenna kuvitus mediakansioihin' on käytössä). Jellyfin on kuitenkin testannut kirjoitusoikeudet, eikä sillä ole oikeutta kirjoittaa tiedostoja tähän hakemistoon:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "\"{libraryName}\" Kirjastosi on määritetty tallentamaan kuvitus suoraan mediakansioihin (\"Tallenna kuvitus mediakansioihin\" on käytössä). Jellyfin on kuitenkin testannut kirjoitusoikeutta eikä sillä ole lupaa kirjoittaa tiedostoja tähän hakemistoon:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -8821,7 +8821,7 @@
             }
         }
     },
-    "libraryWriteAccessReactiveBody": "Jellyfin ei ilmeisesti onnistunut päivittämään kuvitusta. Kirjastosi on määritetty tallentamaan kuvitus suoraan mediakansioihin ('Tallenna kuvitus mediakansioihin' on käytössä). Tämä virhe johtuu yleensä siitä, ettei Jellyfin palvelinprosessilla ole oikeutta kirjoittaa tiedostoja mediahakemistoihisi.",
+    "libraryWriteAccessReactiveBody": "Näyttää siltä, että Jellyfin ei onnistunut päivittämään kuvitusta. Kirjastosi on määritetty tallentamaan kuvitus suoraan mediakansioihin ('Save artwork into media folders' on käytössä). Tämä virhe ilmenee tyypillisesti silloin, kun Jellyfin palvelinprosessilla ei ole käyttöoikeuksia kirjoittaa tiedostoja mediakansioihisi.",
     "@libraryWriteAccessReactiveBody": {
         "description": "Reactive error warning message when artwork update fails"
     },
@@ -8892,7 +8892,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller on Flutterin moderni GPU renderöijä, joka tuo sulavammat animaatiot ja vähemmän nykimistä. Joissakin TV bokseissa ja vanhemmissa GPU:issa se voi aiheuttaa häiriöitä tai mustan kuvan; valitse silloin Ei käytössä. Automaattinen valitsee laitteellesi parhaan oletuksen. Ota muutos käyttöön käynnistämällä Moonfin uudelleen.",
+    "impellerRenderingSubtitle": "Impeller on Flutterin moderni GPU renderöijä tasaisempiin animaatioihin ja vähäisempään nykimiseen. Joissakin TV boxeissa ja vanhemmissa GPU:issa se voi aiheuttaa virheitä tai mustaa videota; kytke se pois päältä, jos havaitset sellaisia. Automaattinen valitsee laitteellesi parhaan oletuksen. Käynnistä Moonfin uudelleen ottaaksesi käyttöön.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8998,7 +8998,7 @@
     "@finalizingDownload": {
         "description": "Status label shown while a finished download is being moved to its final location and validated"
     },
-    "failedToDeleteItemWithError": "Poistotoiminto epäonnistui seuraavalla virheellä: {error}",
+    "failedToDeleteItemWithError": "Poisto epäonnistui seuraavalla virheellä: {error}",
     "@failedToDeleteItemWithError": {
         "description": "Error message when item deletion fails, including the specific error details",
         "placeholders": {
@@ -9028,7 +9028,7 @@
     "@osdButtonsDescription": {
         "description": "Subtitle for the player buttons settings tile"
     },
-    "osdButtonsSectionDescription": "Toistotoiminnot ovat aina näkyvissä. Kaikki alla oleva on sinun valintasi, ja jokaisella laitteella on oma luettelonsa.",
+    "osdButtonsSectionDescription": "Toiston säätimet näytetään aina. Kaikki sen alapuolella on sinusta kiinni, ja jokainen laitelaji pitää yllä omaa luetteloaan.",
     "@osdButtonsSectionDescription": {
         "description": "Explains that transport controls can't be hidden and that the list is per device kind"
     },
@@ -9040,7 +9040,7 @@
     "@detailButtonsDescription": {
         "description": "Subtitle for the details action buttons settings tile"
     },
-    "detailButtonsSectionDescription": "Toisto on aina etusijalla, ja lukitut painikkeet näkyvät aina. Kaikki muu on sinun päätettävissäsi, ja jokaisella laitteella on oma luettelonsa.",
+    "detailButtonsSectionDescription": "Toisto on aina ensin ja lukitut painikkeet näytetään aina. Kaikki muu on sinusta kiinni, ja jokainen laitelaji pitää yllä omaa luetteloaan.",
     "@detailButtonsSectionDescription": {
         "description": "Explains that the play buttons can't be hidden and that the list is per device kind"
     },
@@ -9052,7 +9052,7 @@
     "@moveDown": {
         "description": "Moves a button one place later in its row"
     },
-    "buttonOrderHint": "Vaihda järjestystä nuolinäppäimillä. Kaukosäätimellä vasen ja oikea nuoli siirtävät korostettua painiketta. Kun poistat jonkin painikkeen valinnasta, se siirtyy muiden alle.",
+    "buttonOrderHint": "Käytä nuolia järjestyksen vaihtamiseen. Kaukosäätimellä vasen ja oikea siirtävät korostettua painiketta. Yhden poistaminen käytöstä siirtää sen muiden alapuolelle.",
     "@buttonOrderHint": {
         "description": "Explains how to reorder the buttons in a row"
     },
@@ -9089,7 +9089,7 @@
             }
         }
     },
-    "resetProfileDescription": "Tämä poistaa {profile} profiilin palvelimelta ja palauttaa kaikki tämän laitteen synkronoidut asetukset oletusarvoihinsa.",
+    "resetProfileDescription": "Tämä poistaa {profile} profiilin palvelimelta ja palauttaa kaikki tämän laitteen synkronoidut asetukset takaisin oletuksiksi.",
     "@resetProfileDescription": {
         "description": "Body of the dialog confirming a device profile reset",
         "placeholders": {
@@ -9098,7 +9098,7 @@
             }
         }
     },
-    "resetGlobalProfileDescription": "Tämä poistaa kaikki palvelimelle tallennetut profiilit ja palauttaa kaikki tällä laitteella synkronoidut asetukset oletusarvoihinsa.",
+    "resetGlobalProfileDescription": "Tämä poistaa jokaisen tallennetun profiilin palvelimelta ja palauttaa jokaisen synkronoidun asetuksen tällä laitteella takaisin oletukseensa.",
     "@resetGlobalProfileDescription": {
         "description": "Body of the dialog confirming a global profile reset"
     },
@@ -9115,7 +9115,7 @@
     "@resetRatingsTitle": {
         "description": "Title of the dialog confirming a ratings reset"
     },
-    "resetRatingsDescription": "Tämä palauttaa kaikki asetukset oletusarvoihinsa, mukaan lukien näytettävät lähteet ja niiden näyttöjärjestyksen.",
+    "resetRatingsDescription": "Tämä palauttaa kaikki arvosteluasetukset oletusarvoihinsa, mukaan lukien sen, mitkä lähteet näkyvät ja missä järjestyksessä ne ilmestyvät.",
     "@resetRatingsDescription": {
         "description": "Body of the dialog confirming a ratings reset"
     },
@@ -9136,7 +9136,7 @@
     "@sdCard": {
         "description": "Download location option for a removable storage volume"
     },
-    "downloadLocationLimitedByAndroid": "Android sallii Moonfinin kirjoittaa vain niihin kansioihin, jotka se omistaa, eikä tässä laitteessa ole irrotettavaa tallennustilaa. Ota yllä oleva ”Tallenna Lataukset-kansioon” -vaihtoehto käyttöön, jotta lataukset tallennetaan paikkaan, johon muut sovellukset pääsevät käsiksi.",
+    "downloadLocationLimitedByAndroid": "Android antaa Moonfinin kirjoittaa vain omiin kansioihinsa, eikä tällä laitteella ole irrotettavaa tallennustilaa. Ota käyttöön yllä oleva Tallenna Lataukset kansioon asetus, jotta lataukset tallentuvat paikkaan, johon muut sovellukset pääsevät.",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -9260,7 +9260,7 @@
     },
     "emulatorCores": "Emulaattoriytimet",
     "emulatorCoresSubtitle": "Lataa järjestelmät, joilla pelejä voi pelata suoraan",
-    "emulatorCoresDescription": "Valitse, mitkä järjestelmät haluat asentaa. Libretro projekti tarjoaa ytimet, joiden avulla pelejä voidaan ajaa natiivisti selaimen näkymän sijaan.",
+    "emulatorCoresDescription": "Valitse asennettavat järjestelmät. Ytimet tarjoaa libretro projekti ja niiden avulla pelit toimivat natiivisti selaimessa katselun sijaan.",
     "emulatorCoreDownloading": "Lataaminen",
     "emulatorCoreUnavailable": "Ei saatavilla tälle laitteelle",
     "emulatorCoreDownloadFailed": "Ydintiedostoa ei voitu ladata. Tarkista verkkoyhteytesi ja yritä uudelleen.",
@@ -9272,7 +9272,7 @@
     "@downloadedGamesSubtitle": {
         "description": "Subtitle for the Downloaded Games settings entry"
     },
-    "downloadedGamesDescription": "Pelit kopioidaan tähän laitteeseen ennen pelaamista. Poista pelit, jotka olet pelannut loppuun, jotta saat lisää tilaa. Tallennukset säilytetään palvelimella, eikä niitä poisteta.",
+    "downloadedGamesDescription": "Pelit kopioidaan tälle laitteelle ennen niiden pelaamista. Poista läpipelaamasi pelit vapauttaaksesi tilaa. Tallennukset säilytetään palvelimella eikä niitä poisteta.",
     "@downloadedGamesDescription": {
         "description": "Explanation at the top of the Downloaded Games settings screen"
     },
@@ -10061,7 +10061,7 @@
     "@gamepadNavigation": {
         "description": "Settings label for the switch that lets a game controller move focus and select items"
     },
-    "gamepadNavigationDescription": "Anna yhdistetyn peliohjaimen siirtää kohdistusta ja valita kohteita",
+    "gamepadNavigationDescription": "Anna liitetyn peliohjaimen siirtää kohdistusta ja valita kohteita",
     "@gamepadNavigationDescription": {
         "description": "Settings subtitle for the gamepad navigation switch"
     },
@@ -10168,7 +10168,7 @@
     "@performanceMode": {
         "description": "Label for the device performance setting"
     },
-    "performanceModeSubtitle": "Automaattisesti mittaa tämän laitteen ja pidättelee niitä, joissa on vähän muistia, mikä pitää vähemmän kuvia muistissa ja jättää trailerit pysyviksi kuviksi. Tulee täysimääräisesti voimaan seuraavalla käynnistyksellä.",
+    "performanceModeSubtitle": "Automaattisesti mittaa tämän laitteen ja pidättelee muistiltaan vähäisiä, mikä pitää vähemmän kuvia muistissa ja jättää trailerit still kuviksi. Tulee täysimääräisesti voimaan seuraavalla käynnistyksellä.",
     "@performanceModeSubtitle": {
         "description": "Explanation under the device performance setting"
     },
@@ -10189,7 +10189,7 @@
         "description": "Shown under the trailer preview switch when the device tier suppresses trailers"
     },
     "adminRunNow": "Suorita nyt",
-    "showMpvStats": "Näytä mpv-tilastot (Shift+I)",
+    "showMpvStats": "Näytä mpv Tilastot (Shift+I)",
     "@showMpvStats": {
         "description": "Button in the stream info sheet that shows mpv's own statistics overlay; Shift+I is the keyboard shortcut"
     },
@@ -10540,7 +10540,7 @@
         "description": "Description shown when a books library has no items"
     },
     "settingsRedetectDisplay": "Näytä uudelleen-toiminto",
-    "settingsRedetectDisplayDescription": "Kysy televisiolta uudelleen, mitä HDR-formaatteja se tukee. Käytä tätä, jos Dolby Vision- tai HDR10-sisältöjä transkoodataan sen jälkeen, kun televisio tai vastaanotin on kytketty päälle myöhään.",
+    "settingsRedetectDisplayDescription": "Kysy televisiolta uudelleen, mitä HDR muotoja se tukee. Käytä tätä, jos Dolby Vision tai HDR10 nimikkeitä transkoodataan sen jälkeen, kun televisio tai vahvistin kytkettiin päälle myöhässä.",
     "settingsDisplayIsSdr": "Televisiossani ei ole HDR-tukea",
     "settingsDisplayIsSdrDescription": "Älä muistuta tämän näytön HDR-tukea.",
     "settingsDisplayRedetected": "Näyttö tunnistettu uudelleen: {formats}",
@@ -10571,7 +10571,7 @@
     "@autoDownloadStop": {
         "description": "Row in the download sheet of a series that is already subscribed; tapping removes the subscription"
     },
-    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Lataa jokainen uusi jakso} =1{Lataa uusia jaksoja, enintään yksi katsomaton kerrallaan} other{Lataa uudet jaksot, enintään {count} kerralla katsomatta}}",
+    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Lataa jokaisen uuden jakson} =1{Lataa uudet jaksot, enintään 1 katsomaton kerrallaan} other{Lataa uudet jaksot, enintään {count} katsomatonta kerrallaan}}",
     "@autoDownloadKeepUnwatchedSubtitle": {
         "description": "Subtitle under the auto-download row explaining the keep-unwatched rule",
         "placeholders": {
@@ -10889,7 +10889,7 @@
     "@trickplayPauseWhileScrubbing": {
         "description": "Setting for whether seeking pauses playback so the trickplay preview holds still"
     },
-    "trickplayPauseWhileScrubbingSubtitle": "Toisto keskeytyy, kun siirryt kohtaan, ja jatkuu, kun painat toistopainiketta. Poista tämä asetus käytöstä, jotta toisto jatkuu ja siirryt suoraan uuteen kohtaan",
+    "trickplayPauseWhileScrubbingSubtitle": "Toisto keskeytetään haettaessa ja sitä jatketaan, kun painat toistoa. Poista tämä käytöstä jatkaaksesi toistoa ja siirtyäksesi suoraan uuteen kohtaan",
     "@trickplayPauseWhileScrubbingSubtitle": {
         "description": "Description for the trickplay pause-while-scrubbing setting"
     },
@@ -11066,7 +11066,7 @@
     "@detailScreenStyleNouveau": {
         "description": "Detail screen style option: nouveau full-screen layout with integrated sections"
     },
-    "recommendationSystemJellyfin": "Palvelin suosittelee",
+    "recommendationSystemJellyfin": "Palvelin Suosittelee",
     "@recommendationSystemJellyfin": {
         "description": "Recommendation system option: Jellyfin Recommends"
     },
@@ -11078,7 +11078,7 @@
     "@keyboardShortcutsSubtitle": {
         "description": "Subtitle of the About tile that opens the keyboard shortcut list"
     },
-    "keyboardShortcutsPlayerHint": "Paina? tai F1 videon toiston aikana nähdäksesi tämän luettelon poistumatta soittimesta.",
+    "keyboardShortcutsPlayerHint": "Paina? tai F1 videon toiston aikana nähdäksesi tämän listan poistumatta soittimesta.",
     "@keyboardShortcutsPlayerHint": {
         "description": "Footnote on the keyboard shortcuts settings screen"
     },
@@ -11466,7 +11466,7 @@
     "@detailMetadataDescription": {
         "description": "Subtitle for the details metadata settings tile"
     },
-    "detailMetadataSectionDescription": "Voit ottaa metatietokohteet käyttöön tai poistaa ne käytöstä sekä määrittää niiden näkyvän järjestyksen tietonäytöllä. Jokaisella laitetyypillä on oma luettelonsa.",
+    "detailMetadataSectionDescription": "Ota metatietoalkioita käyttöön tai pois päältä ja järjestä niiden näkymäjärjestys tieto näytöllä. Jokainen laitelaji pitää yllä omaa listaansa.",
     "@detailMetadataSectionDescription": {
         "description": "Explains how to customize and reorder details screen metadata items"
     },
@@ -11629,7 +11629,7 @@
     "@settingsAudioPassthroughOutput": {
         "description": "Title of the RAW-vs-IEC passthrough packer selector (Android TV, Media3 engine)"
     },
-    "settingsAudioPassthroughOutputDescription": "Pakkaa bittivirrat HDMI-yhteyttä varten. Kokeile App Packer -sovellusta, jos signaalin läpivienti ei toimi tai toimii epävakaasti tällä laitteella.",
+    "settingsAudioPassthroughOutputDescription": "Pakkaa bittivirrat HDMI linkkiin. Kokeile sovelluspakkaajaa, jos siirtoääni on mykkä tai pätkii tällä laitteella.",
     "settingsAudioPassthroughOutputPlatform": "Automaattinen järjestelmäpakkaaja (AudioTrack RAW)",
     "settingsAudioPassthroughOutputIec": "Sovelluspakkaaja (AudioTrack IEC)",
     "settingsAudioPassthroughOutputIecLabel": "App (IEC)",
@@ -12406,7 +12406,7 @@
     "@keepVideoClearOfDynamicIsland": {
         "description": "iPhone playback setting that holds the picture back from the camera housing in landscape"
     },
-    "keepVideoClearOfDynamicIslandDescription": "Vaakakuvausasennossa kamerakotelo peittää näytön yhden reunan. Tämä rajoittaa kuvan ulottuvuutta, mikä vaikuttaa ainoastaan videoihin, jotka ovat riittävän leveitä ulottuakseen sinne asti.",
+    "keepVideoClearOfDynamicIslandDescription": "Vaakitilassa kamerakotelo peittää ruudun toisen reunan. Tämä pitää kuvan loitolla siitä, mikä muuttaa asiaa vain videoissa, jotka ovat tarpeeksi leveitä yltääkseen niin pitkälle.",
     "@keepVideoClearOfDynamicIslandDescription": {
         "description": "Description for the iPhone setting that keeps video clear of the Dynamic Island"
     },
@@ -12550,7 +12550,7 @@
     "@bottomNavbarSplitSearchNote": {
         "description": "Note on the bottom bar tabs screen about the Split style"
     },
-    "bottomNavbarButtonsNote": "Nämä määrittävät, mitä alareunan navigointipalkissa näkyy ja mitkä välilehdet voit kiinnittää alareunan palkkiin. Palkissa jo olevat välilehdet eivät näy tässä luettelossa.",
+    "bottomNavbarButtonsNote": "Nämä päättävät mitä alaosion navigointikeskuksessa näkyy ja mitkä välilehdet voit kiinnittää alariville. Välilehdet jotka ovat jo rivillä eivät näy tässä.",
     "@bottomNavbarButtonsNote": {
         "description": "Note under the navigation buttons section while the bottom bar is in use"
     },
@@ -12558,7 +12558,7 @@
     "@navYou": {
         "description": "Bottom bar tab that opens the user's own menu with their profile, extra destinations and settings"
     },
-    "uiScaleGreatGrandparents": "Isoisovanhemmat",
+    "uiScaleGreatGrandparents": "Isoisoisovanhemmat",
     "@uiScaleGreatGrandparents": {
         "description": "UI scaling option above Grandparents"
     },
@@ -12795,7 +12795,7 @@
     "@friendsUnblock": {
         "description": "Action that unblocks a user"
     },
-    "friendsBlockBody": "Estätkö {name}:n? Kumpikaan teistä ei voi lähettää viestejä suoraan toiselle. Yhteiset ryhmäkeskustelunne pysyvät auki.",
+    "friendsBlockBody": "Estäkö {name}? Kumpikaan teistä ei voi lähettää toisilleen viestejä suoraan. Yhteiset ryhmäkeskustelut pysyvät avoimina.",
     "@friendsBlockBody": {
         "description": "Body of the dialog blocking a user",
         "placeholders": {
@@ -13049,7 +13049,7 @@
     "@detailSectionsDescription": {
         "description": "Settings tile subtitle for the Details screen sections list"
     },
-    "detailSectionsScreenDescription": "Luettelossa näkyvät vain ne osiot, jotka nykyisessä ”Tiedot”-näytön tyylissä voidaan näyttää. Yhden osion piilottaminen piilottaa sen kaikissa tyyleissä, joissa se esiintyy.",
+    "detailSectionsScreenDescription": "Vain nykyisen Yksityiskohdat näytystyylin näyttämät osiot on lueteltu. Yhden piilottaminen piilottaa sen jokaisessa tyylissä, jossa se on.",
     "@detailSectionsScreenDescription": {
         "description": "Explanatory text at the top of the Details screen sections list"
     },
@@ -13221,7 +13221,7 @@
     "@libraryOrderSubtitle": {
         "description": "Subtitle of the Library Order entry in the libraries settings"
     },
-    "libraryOrderDescription": "Kirjastosi näkyvät tässä järjestyksessä kohdassa ”Omat mediat”, äskettäin lisättyjen rivien joukossa sekä navigointipalkissa. Järjestys tallennetaan palvelintilillesi, joten myös muut sovellukset, joihin kirjaudut sisään, käyttävät sitä.",
+    "libraryOrderDescription": "Kirjastosi näkyvät tässä järjestyksessä Oma Mediassa, äskettäin lisätyissä riveissä ja navigointipalkissa. Järjestys tallennetaan palvelintilillesi, joten muut sovellukset, joihin kirjaudut, käyttävät sitä myös.",
     "@libraryOrderDescription": {
         "description": "Explanation shown at the top of the Library Order settings screen"
     },
@@ -13233,7 +13233,7 @@
     "@libraryOrderSaveFailed": {
         "description": "Error shown when saving the library order to the server fails"
     },
-    "untrustedServerCertificate": "Tämän palvelimen varmennetta ei pidetä luotettavana. Jos kyseessä on oma palvelimesi ja se käyttää itse allekirjoitettua tai yksityistä varmennetta, voit sallia sen tässä.",
+    "untrustedServerCertificate": "Tämän palvelimen varmenne ei ole luotettu. Jos se on oma palvelimesi ja käyttää itse allekirjoitettua tai yksityistä varmennetta, voit sallia sen täällä.",
     "@untrustedServerCertificate": {
         "description": "Shown on the sign-in screens when a server's TLS certificate is rejected, above a button that turns on Allow self-signed certificates"
     },
@@ -13353,7 +13353,7 @@
     "@topShelf": {
         "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "Se, mitä Apple TV:n aloitusnäytössä näkyy Moonfin-kuvakkeen yläpuolella, kun se on valittuna. Tämä asetus säilyy tällä laitteella.",
+    "topShelfDescription": "Mitä Apple TV:n kotinäyttö näyttää Moonfin kuvakkeen yläpuolella, kun se on valittuna. Tämä asetus pysyy tällä laitteella.",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -13874,7 +13874,7 @@
     "@clientCertUploadFailed": {
         "description": "Shown when the TV can't open the page the phone sends the certificate to"
     },
-    "clientCertNoSecureStorage": "Tässä laitteessa ei ole suojattua tallennustilaa, joten varmennetta ei voi tallentaa. Asenna Linuxissa libsecret ja yritä uudelleen.",
+    "clientCertNoSecureStorage": "Tällä laitteella ei ole suojattua tallennustilaa, joten varmennetta ei voi tallentaa. Asenna Linuxissa libsecret ja yritä uudelleen.",
     "@clientCertNoSecureStorage": {
         "description": "Shown when there is no keychain or secret store to keep the certificate in"
     },
@@ -13948,7 +13948,7 @@
     "@subtitleDownloadLanguages": {
         "description": "Setting that picks which languages a subtitle download searches"
     },
-    "subtitleDownloadLanguagesDescription": "Kielet, joilla hakua suoritetaan tekstityksiä ladattaessa, enintään 5. Järjestelmä etsii automaattisesti yhtä kieltä, joka valitaan oletustekstityskielesi tai videon kielen joukosta.",
+    "subtitleDownloadLanguagesDescription": "Kielet, joista etsitään tekstityksiä ladattaessa, enintään 5. Hakee automaattisesti yhtä kieltä, joka on valittu oletustekstityskielestä tai videosta.",
     "@subtitleDownloadLanguagesDescription": {
         "description": "Description for the subtitle download languages setting"
     },
@@ -13956,11 +13956,11 @@
     "@libraryStyle": {
         "description": "Label for the setting that picks the library page header layout"
     },
-    "libraryStyleDescription": "”Classic” on alkuperäinen otsikkopalkki, jossa on kuvakepainikkeet. ”Modern”-tilassa haku sekä nimikoidut lajittelu-, ryhmittely- ja suodatuspainikkeet on sijoitettu yhteen palkkiin. ”Docked”-tilassa hallintapainikkeet ja kirjaimet siirretään sivupaneeliin.",
+    "libraryStyleDescription": "Klassinen on alkuperäinen ylätunniste kuvakepainikkeilla. Moderni sijoittaa haun sekä nimikoidut lajittelu-, ryhmittely- ja suodatinpainikkeet yhdelle riville. Kiinnitetty siirtää säätimet ja kirjaimet sivupaneeliin.",
     "@libraryStyleDescription": {
         "description": "Explanation under the library style setting on TV and desktop"
     },
-    "libraryStyleDescriptionPhone": "”Classic” on alkuperäinen otsikkopalkki, jossa on kuvakepainikkeet. ”Modern” lisää hakukentän alle nimikoidut lajittelu-, ryhmittely- ja suodatuspainikkeet. ”Docked” sijoittaa hallintapainikkeet palkkiin näytön alareunaan.",
+    "libraryStyleDescriptionPhone": "Classic on alkuperäinen ylätunniste kuvakepainikkeilla. Modern lisää nimikoidut lajittelu-, ryhmittely- ja suodatus sirut haun alle. Docked pitää säätimet näytön alareunassa olevassa palkissa.",
     "@libraryStyleDescriptionPhone": {
         "description": "Explanation under the library style setting on phones"
     },
@@ -14002,8 +14002,8 @@
     "adminExternalIdTypeOtherArtist": "Muu Artisti",
     "adminExternalIdTypeReleaseGroup": "Julkaisuryhmä",
     "adminExternalIdTypeBook": "Kirja",
-    "adminPlaybackHwAccelWarning": "Laitteistokiihdytys voi toimia epävakaasti joissakin järjestelmissä. Pidä käyttöjärjestelmä ja näytönohjaimen ajurit ajan tasalla, ja aseta tämä asetus takaisin arvoon ”Ei mitään”, jos videon toisto keskeytyy.",
-    "adminLibMetadataChangeHelp": "Metatietoasetusten muutokset koskevat uutta sisältöä. Jos haluat päivittää olemassa olevaa sisältöä, päivitä se sen tietosivulta tai päivitä kirjasto.",
+    "adminPlaybackHwAccelWarning": "Laitteistokiihdytys voi olla epävakaa joissakin järjestelmissä. Pidä käyttöjärjestelmä ja näytönohjaimen ajurit ajan tasalla, ja aseta tämä takaisin Ei mitään -asetukselle, jos videon toisto pysähtyy.",
+    "adminLibMetadataChangeHelp": "Metatietojen asetuksien muutokset koskevat uutta sisältöä. Päivittääksesi olemassa olevaa sisältöä, päivitä se sen tietosivulta tai päivitä kirjasto.",
     "adminLibFetcherSettings": "Fetcher-asetukset",
     "adminLibImageOptionsTitle": "{type}:n kuvavaihtoehdot",
     "@adminLibImageOptionsTitle": {
@@ -14111,7 +14111,7 @@
     "adminLiveTvRefreshGuide": "Päivitä oppaan tiedot",
     "adminLiveTvMapChannels": "Karttakanavat",
     "adminLiveTvNoTunerChannels": "Ei löytyneitä kanavia",
-    "adminLiveTvXmltvPathHelp": "XMLTV-tiedoston polku tai URL-osoite. Palvelin lukee tiedoston ja tarkistaa, onko siihen tullut päivityksiä. Tiedoston luominen ja päivittäminen on käyttäjän vastuulla.",
+    "adminLiveTvXmltvPathHelp": "Polku tai URL osoite XMLTV tiedostoon. Palvelin lukee sen ja tarkistaa päivitykset. Olet vastuussa tiedoston luomisesta ja päivittämisestä.",
     "adminLiveTvSdCreateAccount": "Luo tili osoitteessa {url}",
     "@adminLiveTvSdCreateAccount": {
         "placeholders": {
@@ -14124,7 +14124,7 @@
     "adminLiveTvSdLineup": "Kokoonpano",
     "adminLiveTvSdSelectLineup": "Valitse ohjelmatarjonta. Jos luettelossa ei ole yhtään vaihtoehtoa, tarkista käyttäjätunnuksesi, salasanasi ja postinumerosi.",
     "adminLiveTvGuideDays": "Ladattavien opastietojen päivien lukumäärä",
-    "adminLiveTvGuideDaysHelp": "Mitä enemmän päiviä valitset, sitä pidemmälle eteenpäin voit suunnitella aikataulusi ja nähdä enemmän ohjelmaluetteloita, mutta lataaminen kestää kauemmin. Automaattinen valinta määrittää arvon kanavien lukumäärän perusteella.",
+    "adminLiveTvGuideDaysHelp": "Useammat päivät antavat sinun ajoittaa pidemmälle eteenpäin ja nähdä enemmän listauksia, mutta lataus kestää kauemmin. Automaattinen valitsee arvon kanavien määrästä.",
     "adminLiveTvRecordingPath": "Oletus tallennuspolku",
     "adminLiveTvRecordingPathHelp": "Tallenteiden tallennuspaikka. Jos kenttä on tyhjä, käytetään palvelimen ohjelmatietokansiota.",
     "adminLiveTvStartWhenPossible": "Aloita heti, kun se on mahdollista",
@@ -14220,7 +14220,7 @@
     },
     "adminTimeLimitHours": "Aikaraja (tuntia)",
     "adminTranscodingDecodingFor": "Ota laitteistopohjainen dekoodaus käyttöön seuraaville",
-    "adminTranscodingThreadCountHelp": "Transkoodauksen enimmäissäikeiden määrä. Pienempi säikeiden määrä vähentää prosessorin kuormitusta, mutta voi hidastaa toistoa niin, ettei se suju jouhevasti.",
+    "adminTranscodingThreadCountHelp": "Suurin säikeiden määrä, jota transkoodaus voi käyttää. Vähemmän säikeitä vähentää prosessorin käyttöä, mutta saattaa olla liian hidas sujuvaan toistoon.",
     "adminTranscodingThreadMax": "Max",
     "adminTranscodingFfmpegPath": "FFmpeg-polku",
     "adminTranscodingFfmpegPathHelp": "FFmpeg, jota palvelin käyttää. Se määritetään palvelimella, ei täällä.",
@@ -14248,9 +14248,9 @@
     "adminNetworkingLocalHttpsPortHelp": "HTTPS-palvelimen TCP-portin numero.",
     "adminNetworkingBaseUrlHelp": "Lisää alihakemiston palvelimen URL-osoitteeseen, esimerkiksi https://example.com/jellyfin.",
     "adminNetworkingBindAddress": "Liitä paikalliseen verkko-osoitteeseen",
-    "adminNetworkingBindAddressHelp": "Korvaa HTTP-palvelimen paikallisen IP-osoitteen. Jätä kenttä tyhjäksi, jos haluat, että palvelin sitoutuu kaikkiin osoitteisiin. Muutoksen voimaantulo edellyttää uudelleenkäynnistystä.",
-    "adminNetworkingLanNetworksHelp": "IP-osoitteet tai IP- ja verkkonaamio-merkinnät verkoista, joita käsitellään paikallisina kaistanleveyden ja etäkäytön rajoitusten osalta. Jätä kenttä tyhjäksi, jos haluat, että kaikkia RFC1918-osoitteita käsitellään paikallisina.",
-    "adminNetworkingKnownProxiesHelp": "Tämän palvelimen edessä olevien välityspalvelimien IP-osoitteet tai isäntänimet. Tarvitaan X-Forwarded-For-otsikoiden lukemiseen. Muutoksen jälkeen palvelin on käynnistettävä uudelleen.",
+    "adminNetworkingBindAddressHelp": "Ylikirjoittaa HTTP palvelimen paikallisen IP osoitteen. Jätä tyhjäksi sitoaaksesi kaikkiin osoitteisiin. Muutos vaatii uudelleenkäynnistyksen.",
+    "adminNetworkingLanNetworksHelp": "IP osoitteet tai IP/verkkopeite merkinnät verkoille, joita kohdellaan paikallisina kaistanleveyden ja etäkäytön rajoitusten osalta. Jätä tyhjäksi kohdellaksesi kaikkia RFC1918 osoitteita paikallisina.",
+    "adminNetworkingKnownProxiesHelp": "IP osoitteet tai välityspalvelimien isäntänimet tämän palvelimen edessä. Tarvitaan X-Forwarded-For otsikoiden lukemiseen. Muutos vaatii uudelleenkäynnistyksen.",
     "adminNetworkingCustomCertPath": "Mukautetun SSL-varmenteen polku",
     "adminNetworkingCertPathHelp": "Polku PKCS #12 -tiedostoon, joka sisältää varmenteen ja yksityisen avaimen, TLS:ää varten mukautetulla verkkotunnuksella.",
     "adminNetworkingCertPasswordHelp": "Syötä salasana, jos varmenteesi sitä vaatii.",
@@ -14282,7 +14282,7 @@
     "adminLogWatch": "Katso",
     "adminLogStopWatching": "Lopeta katsominen",
     "adminPluginInstallConfirmTitle": "Vahvista laajennuksen asennus",
-    "adminPluginInstallDisclaimer": "Kolmannen osapuolen laajennuksen asentamiseen liittyy riskejä. Se voi sisältää epävakaata tai haitallista koodia, ja se voi muuttua milloin tahansa. Asenna vain sellaisten tekijöiden laajennuksia, joihin luotat, ja selvitä etukäteen, mitä ne voivat tehdä – esimerkiksi tehdä kyselyjä ulkoisiin palveluihin, hidastaa kirjastojen tarkistuksia tai lisätä taustatoimintoja.",
+    "adminPluginInstallDisclaimer": "Kolmannen osapuolen liitännäisen asentamiseen liittyy riskejä. Se saattaa sisältää epävakaa tai haitallista koodia, ja se voi muuttua milloin tahansa. Asenna liitännäisiä vain tekijöiltä, joihin luotat, ja tiedä mitä ne voivat tehdä, kuten kysellä ulkoisia palveluja, hidastaa kirjastojen tarkistuksia tai lisätä taustatyötä.",
     "adminGroupOverview": "Yleiskatsaus",
     "adminGroupLibrary": "Kirjasto",
     "adminGroupPlayback": "Toisto",
@@ -14380,7 +14380,7 @@
     "@bookLibraryStyle": {
         "description": "Label for the setting that picks the book and audiobook library layout"
     },
-    "bookLibraryStyleDescription": "”Classic” on alkuperäinen hyllyvalikoima, joka sijaitsee esillä olevan teoksen alla. ”Reading Room” näyttää etusivulla suuria kortteja, joissa on tiedot parhaillaan lukemastasi teoksesta. ”Bookstore” esittelee koko kirjaston ruudukkomuodossa.",
+    "bookLibraryStyleDescription": "Classic on alkuperäiset hyllyt esitellyn nimen alla. Reading Room johtaa sillä mitä luet suurilla korteilla. Bookstore selaa koko kirjastoa ruudukossa.",
     "@bookLibraryStyleDescription": {
         "description": "Explanation under the book library style setting"
     },
@@ -14472,7 +14472,7 @@
             }
         }
     },
-    "adminEmbyRestoreConfirm": "Palautetaanko {name}? Tämä korvaa tämän palvelimen kirjastot, asetukset, käyttäjät ja salasanat, ja palvelin sammuu, kun toimenpide on valmis. Saatat joutua käynnistämään sen uudelleen itse.",
+    "adminEmbyRestoreConfirm": "Palautetaanko {name}? Se korvaa tämän palvelimen kirjastot, asetukset, käyttäjät ja salasanat, ja palvelin sammuu kun se on valmis. Saatat joutua käynnistämään sen uudelleen itse.",
     "@adminEmbyRestoreConfirm": {
         "placeholders": {
             "name": {
@@ -14528,7 +14528,7 @@
     "adminLiveTvWakeServer": "Herätä palvelin tallennuksia varten",
     "adminDrawerLiveTvChannels": "Suorat TV-kanavat",
     "adminPageDescLiveTvChannels": "Kanavien kytkeminen päälle ja pois päältä sekä niiden järjestyksen määrittäminen",
-    "adminLiveTvChannelsEmpty": "Kanavia ei ole vielä näkyvissä. Ne näkyvät tässä, kun viritin on asennettu ja palvelin on tuonut kanavansa.",
+    "adminLiveTvChannelsEmpty": "Ei kanavia vielä. Ne näkyvät täällä heti, kun viritin on määritetty ja palvelin on tuonut sen kanavat.",
     "adminTranscodingHwaAdvanced": "Edistynyt",
     "adminTranscodingHwaHelp": "”Advanced”-asetuksissa voit valita ja järjestää laitteistokoodekit.",
     "adminTranscodingHwDecoders": "Suositellut laitteistopohjaiset dekooderit",
@@ -14546,7 +14546,7 @@
     "adminNetworkingLocalAddressHelp": "Paikallinen osoite, jonka palvelin antaa sovelluksille. Jätä kenttä tyhjäksi, jotta osoite tunnistetaan automaattisesti.",
     "adminNetworkingBehindProxy": "HTTPS-liikennettä hoitaa käänteisvälityspalvelin",
     "adminNetworkingExternalDomain": "Ulkoinen verkkotunnus",
-    "adminNetworkingExternalDomainHelp": "Etäyhteyksiä varten käytettävä verkkotunnus tai dynaaminen DNS-nimi ilman protokollaa tai porttia. Mukautettu varmenne tarvitsee tämän tiedon.",
+    "adminNetworkingExternalDomainHelp": "Verkkotunnus tai dynaaminen DNS nimi etäyhteyksiä varten, ilman protokollaa tai porttia. Mukautettu varmenne tarvitsee sitä.",
     "adminNetworkingUpnp": "Ota automaattinen porttien kartoitus käyttöön",
     "adminNetworkingUpnpHelp": "Yrittää yhdistää julkisen portin paikalliseen porttiin UPnP:n avulla. Jotkut reitittimet eivät tue tätä ominaisuutta.",
     "adminNetworkingProxyHeaders": "Lue välityspalvelimen otsikot asiakkaan osoitteiden selvittämiseksi",
@@ -14585,13 +14585,13 @@
     "adminPageDescDatabase": "Välimuistin koko ja ylläpito",
     "adminDatabaseWarning": "Nämä ovat lisäasetuksia. Jätä ne oletusasetuksiinsa, ellei sinulla ole syytä muuttaa niitä.",
     "adminDatabaseCacheSize": "Tietokannan välimuistin koko (MB)",
-    "adminDatabaseCacheSizeHelp": "Kuinka suuren osan kustakin tietokantatiedostosta palvelin säilyttää muistissa. Suurempi arvo voi nopeuttaa palvelinta. Muutos astuu voimaan uudelleenkäynnistyksen jälkeen.",
+    "adminDatabaseCacheSizeHelp": "Paljonko palvelinpitää kutakin tietokantatiedostoa muistissa. Enemmän voi tehdä palvelimesta nopeamman. Tulee voimaan uudelleenkäynnistyksen jälkeen.",
     "adminDatabaseOptimize": "Optimoi tietokanta palvelimen sammuttaessa",
     "adminDatabaseOptimizeHelp": "Yleensä tämä ei aiheuta mitään, mutta silloin tällöin se suorittaa analyysin, joka auttaa palvelimen kyselyjä. Sammuttaminen voi kestää kauemmin.",
     "adminDatabaseAnalysisLimit": "Analyysin riviraja",
-    "adminDatabaseAnalysisLimitHelp": "Kuinka monta riviä kustakin indeksistä optimointivaihe lukee. Suurempi rivimäärä parantaa suorituskykyä, mutta voi hidastaa järjestelmän sammuttamista.",
+    "adminDatabaseAnalysisLimitHelp": "Noin kuinka monta riviä kustakin indeksistä optimointivaihe lukee. Useammat rivit toimivat paremmin, mutta voivat hidastaa sammutuksia.",
     "adminDatabaseVacuum": "Tyhjennä tietokanta seuraavalla käynnistyksellä",
-    "adminDatabaseVacuumHelp": "Rakentaa tietokantatiedoston uudelleen niin, että se vie mahdollisimman vähän tilaa, mikä voi parantaa suorituskykyä. Palvelinta ei voi käyttää tämän prosessin aikana, eikä sen etenemistä näy, joten älä sulje sitä väkisin. Se sammuu itsestään kyseisen käynnistyksen jälkeen.",
+    "adminDatabaseVacuumHelp": "Rakentaa tietokantatiedoston uudelleen niin, että se vie mahdollisimman vähän tilaa, mikä voi auttaa suorituskyvyssä. Palvelinta ei voi käyttää sen suhteessa eikä se näytä edistymistä, joten älä pakota sitä sulkeutumaan. Se kytkeytyy itsestään takaisin pois päältä kyseisen käynnistyksen jälkeen.",
     "adminDrawerCinemaIntros": "Elokuvateatteri-introt",
     "adminPageDescCinemaIntros": "Trailerit ja johdanto-osuudet ennen toistoa",
     "adminCinemaIntrosPlayBefore": "Toista introt ennen",
@@ -14609,7 +14609,7 @@
     "adminCinemaIntrosCustomPath": "Mukautetut intro-tiedostot -kansio",
     "adminCinemaIntrosCustomPathHelp": "Kansio, jossa on videoita. Yksi niistä valitaan satunnaisesti ja se toistetaan mainosten jälkeen.",
     "adminCinemaIntrosCodecPath": "Codec intro kansio",
-    "adminCinemaIntrosCodecPathHelp": "Videokansio. Ennen pääelokuvaa toistetaan video, jonka tiedostonimi vastaa videokoodekkia, äänikoodekkia, ääniprofiilia tai tiettyä tunnistetta.",
+    "adminCinemaIntrosCodecPathHelp": "Videosisältöinen kansio. Sellainen, jonka tiedostonimi vastaa videokoodekkia, äänikoodekkia, ääniprofiilia tai tunnistetta, toistetaan ennen pääelokuvaa.",
     "adminDrawerDlna": "DLNA",
     "adminPageDescDlna": "Play To ja DLNA-palvelin",
     "adminDlnaPlayTo": "Ota DLNA Play To käyttöön",
@@ -14623,7 +14623,7 @@
     "adminDrawerCameraUpload": "Kameran lähetys",
     "adminPageDescCameraUpload": "Mihin puhelimista otetut valokuvat tallennetaan",
     "adminCameraUploadPath": "Kameran latauskansio",
-    "adminCameraUploadPathHelp": "Jätä kenttä tyhjäksi, jos haluat käyttää oletuskansiota. Mukautettu kansio on myös lisättävä kirjastoksi.",
+    "adminCameraUploadPathHelp": "Jätä tyhjäksi käyttääksesi oletuskansiota. Mukautettu kansio on lisättävä myös kirjastoksi.",
     "adminCameraUploadSubfolders": "Luo jokaiselle laitteelle oma alikansio",
     "adminDrawerConversions": "Muunnokset",
     "adminPageDescConversions": "Muunnetut mediatiedostot ja lataukset",
@@ -14673,7 +14673,7 @@
     "@musicLibraryStyle": {
         "description": "Label for the setting that picks the music library layout"
     },
-    "musicLibraryStyleDescription": "Classic-näkymässä näkyvät alkuperäiset rivit ”Jump Back In” -kortin alla. Quick Access -näkymä avautuu ruudukolla, jossa näkyvät viimeisimmät albumisi ja soittolistasi. Immersive-näkymä avautuu sillä albumilla, jota olet parhaillaan kuuntelemassa.",
+    "musicLibraryStyleDescription": "Classic on alkuperäiset rivit Hyppää takaisin kortin alla. Quick Access alkaa ruudukolla viimeaikaisista albumeistasi ja soittolistoistasi. Immersive johtaa albumilla jota kuuntelet.",
     "@musicLibraryStyleDescription": {
         "description": "Explanation under the music library style setting"
     },
@@ -14705,7 +14705,7 @@
     "@searchMusic": {
         "description": "Placeholder and label for the search control in a music library"
     },
-    "smartDownloadsEnableDescription": "Kun olet katsonut jakson loppuun millä tahansa laitteella, Moonfin lataa seuraavat jaksot. Ladatut jaksot poistetaan, kun ne on katsottu.",
+    "smartDownloadsEnableDescription": "Kun päätät jakson millä tahansa laitteella, Moonfin lataa seuraavat. Sen lataamat jaksot poistetaan katselun jälkeen.",
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
@@ -14717,7 +14717,7 @@
     "@removeWatchedDownloads": {
         "description": "Storage setting that picks how soon an episode or movie the user downloaded themselves is removed after it was watched"
     },
-    "removeWatchedDownloadsSubtitle": "Milloin itse ladatut jaksot ja elokuvat poistetaan. Vain ne, jotka katsot tämän toiminnon käyttöönoton jälkeen, poistetaan",
+    "removeWatchedDownloadsSubtitle": "Milloin poistaa itse lataamasi jaksot ja elokuvat. Vain ne, jotka katsot tämän ottamisen käyttöön jälkeen, poistetaan",
     "@removeWatchedDownloadsSubtitle": {
         "description": "Explains the remove-watched-downloads setting"
     },
@@ -14729,7 +14729,7 @@
     "@keepDownloadedSubtitle": {
         "description": "Explains the keep-downloaded toggle"
     },
-    "loginForbidden": "Tätä tiliä ei voi kirjata sisään tällä hetkellä. Se saattaa olla sallittujen käyttöaikojen ulkopuolella, lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai pyydä apua järjestelmänvalvojalta.",
+    "loginForbidden": "Tämä tili ei voi kirjautua sisään juuri nyt. Se saattaa olla sallittujen tuntiensa ulkopuolella, lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai pyydä apua järjestelmänvalvojalta.",
     "@loginForbidden": {
         "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
     },
@@ -14783,7 +14783,7 @@
     "@pinSynced": {
         "description": "Shown under the PIN switch when the PIN is kept on the server, so it applies on every device"
     },
-    "pinResetFailed": "Palvelimen PIN-koodia ei voitu poistaa. Jos se on edelleen asetettuna, pyydä palvelimen järjestelmänvalvojaa poistamaan se.",
+    "pinResetFailed": "Palvelimen PIN koodia ei voitu tyhjentää. Jos se on edelleen asetettu, pyydä palvelimen ylläpitöä poistamaan se.",
     "@pinResetFailed": {
         "description": "Shown on sign in when Forgot PIN could not clear a PIN kept on the server"
     },
@@ -15464,7 +15464,7 @@
     "@rommLinked": {
         "description": "Shown when the user's RomM account is linked and the server sent no user name"
     },
-    "rommUnlinkNote": "Linkityksen poistaminen estää Moonfinia käyttämästä RomM-avainta. Avain säilyy RomM:ssä, kunnes poistat sen sieltä API-tunnisteiden joukosta.",
+    "rommUnlinkNote": "Linkityksen poistaminen estää Moonfinia käyttämästä RomM avaintasi. Avain pysyy RomM järjestelmässä, kunnes poistat sen sieltä API tunnuksistasi.",
     "@rommUnlinkNote": {
         "description": "Explains what Unlink does on the RomM account screen"
     },
@@ -15529,7 +15529,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "Natiivi käyttää televisiosi omaa näppäimistöä. Klassinen on alkuperäinen Moonfin-näppäimistö. Lasi on huurrettu paneeli suuremmilla näppäimillä. Telakoitu täyttää ruudun alareunan ja näyttää kirjoittamasi tekstin näppäimien yläpuolella.",
+    "keyboardStyleDescription": "Natiivi käyttää televisiosi omaa näppäimistöä. Klassinen on alkuperäinen Moonfin näppäimistö. Lasi on huurrettu paneeli suuremmilla näppäimillä. Telakoitu täyttää ruudun alaosan ja näyttää kirjoittamasi asian näppäimien yläpuolella.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -15562,7 +15562,7 @@
         "description": "On-screen keyboard hint next to a Back button cap, lowercase like the hold for accents hint: Back closes the keyboard"
     },
     "hevcSoftwareDirectPlay": "HEVC:n suora toisto (ohjelmistopohjainen dekoodaus)",
-    "hevcSoftwareDirectPlaySubtitle": "Toista HEVC-tiedostoja jopa 1080p-tarkkuudella suoraan alkuperäisestä tiedostosta sen sijaan, että pyytäisit palvelinta koodaamaan sen uudelleen. Tämä Apple TV purkaa tiedoston ohjelmistollisesti, joten raskaat 10-bittiset tai korkean bittinopeuden tiedostot saattavat pätkiä.",
+    "hevcSoftwareDirectPlaySubtitle": "Toista HEVC jopa 1080p alkuperäisestä tiedostosta sen sijaan, että pyytäisit palvelinta koodaamaan sen uudelleen. Tämä Apple TV purkaa sen ohjelmistolla, joten raskaat 10-bit tai korkean bittinopeuden tiedostot saattavat pätkiä.",
     "sortCurrent": "Lajittele: {option}",
     "@sortCurrent": {
         "description": "Label beside a sort button showing the sort that is active",
@@ -15617,7 +15617,7 @@
     "@recordNowOnly": {
         "description": "Record prompt choice: only record the program that is airing now"
     },
-    "recordPromptStarted": "{minutes, plural, =1{Tämä esitys alkoi minuutti sitten, joten tallenteesta jää alku pois.} other{Tämä esitys alkoi {minutes} muutama minuutti sitten, joten tallenteesta jää alku pois.}}",
+    "recordPromptStarted": "{minutes, plural, =1{Tämä näytös alkoi 1 minuutti sitten, joten tallennus missaa alun.} other{Tämä näytös alkoi {minutes} minuuttia sitten, joten tallennus missaa alun.}}",
     "@recordPromptStarted": {
         "description": "First line of the Record prompt, saying how long ago the program started",
         "placeholders": {
@@ -15774,7 +15774,7 @@
     "externalRowSortRating": "Arvostelu",
     "externalRowSortPopularity": "Suosio",
     "externalRowSortShuffle": "Sekoita",
-    "secondarySubtitlesEnabledSubtitle": "Näytä toinen tekstitysraita samanaikaisesti. Tekstitysvalikossa kysytään tällöin ensin, kumman raidan haluat ensisijaiseksi ja kumman toissijaiseksi.",
+    "secondarySubtitlesEnabledSubtitle": "Näytä toinen tekstityskraita samanaikaisesti. Tekstityskorvake kysyy sen jälkeen ensisijaista tai toissijaista raitaa ensin",
     "@secondarySubtitlesEnabledSubtitle": {
         "description": "Subtitle of the setting that turns secondary subtitles on, explaining the extra step it adds to the subtitle menu"
     },
@@ -15791,7 +15791,7 @@
         "description": "Description of the Titles Under Posters setting"
     },
     "av1SoftwareUhdDirectPlay": "Suora 4K AV1 -toisto (ohjelmistopohjainen dekoodaus)",
-    "av1SoftwareUhdDirectPlaySubtitle": "Toista AV1-tiedostoja yli 1080p-tarkkuudella, mukaan lukien HDR10, suoraan alkuperäisestä tiedostosta sen sijaan, että pyydät palvelinta koodaamaan sen uudelleen. Tämä laite purkaa AV1-tiedostoja ohjelmistolla, joten raskaat 4K-tiedostot tai tiedostot, joiden bittinopeus on suuri, saattavat pätkiä.",
+    "av1SoftwareUhdDirectPlaySubtitle": "Toista AV1 yli 1080p, mukaan lukien HDR10, alkuperäisestä tiedostosta sen sijaan, että pyydät palvelinta transkoodaamaan sen. Tämä laite purkaa AV1 koodauksen ohjelmistolla, joten raskaat 4K- tai korkean bittinopeuden tiedostot saattavat nykiä.",
     "libraryFolderView": "Kansionäkymä",
     "@libraryFolderView": {
         "description": "Checkbox in a library's Sort and Filter options that lists the library one folder at a time instead of all its items at once"
@@ -15916,7 +15916,7 @@
     "@stripDolbyVisionHdr10PlusTitle": {
         "description": "Setting title: drop the Dolby Vision layer from videos that carry both Dolby Vision and HDR10+"
     },
-    "stripDolbyVisionHdr10PlusSubtitle": "Poista Dolby Vision -kerros videoista, joissa on myös HDR10+. Ota tämä käyttöön, jos kyseiset videot toistuvat äänellä, mutta näytöllä näkyy vain musta kuva.",
+    "stripDolbyVisionHdr10PlusSubtitle": "Poista Dolby Vision -taso videoista, joissa on myös HDR10+. Ota tämä käyttöön, jos kyseiset videot toistuvat äänellä mutta mustalla ruudulla.",
     "@stripDolbyVisionHdr10PlusSubtitle": {
         "description": "Setting subtitle for dropping Dolby Vision from Dolby Vision plus HDR10+ videos"
     },
@@ -16264,7 +16264,7 @@
     "@siloPasswordChangeFailed": {
         "description": "Error in the Silo change-password dialog when the request failed (network or server error)"
     },
-    "siloPasswordChangeUnavailable": "Tällä tilillä on väliaikainen salasana, eikä tätä palvelinta voi muuttaa täällä. Vaihda salasana Silon verkkosovelluksessa ja kirjaudu sitten uudelleen sisään.",
+    "siloPasswordChangeUnavailable": "Tällä tilillä on väliaikainen salasana, eikä tämä palvelin salli sen vaihtamista täällä. Vaihda se Silo verkkosovelluksessa ja kirjaudu sitten uudelleen sisään.",
     "@siloPasswordChangeUnavailable": {
         "description": "Sign-in error for a Silo account with a temporary password when the server has password changes switched off"
     },
@@ -16280,7 +16280,7 @@
     "@siloCodeSignIn": {
         "description": "Silo login screen: the toggle for signing in by approving a code from another device (Silo's name for what Jellyfin calls Quick Connect)"
     },
-    "siloCodeSignInInstruction": "Skannaa QR-koodi puhelimellasi tai siirry osoitteeseen {address} millä tahansa laitteella, johon olet kirjautunut sisään, ja syötä tämä koodi:",
+    "siloCodeSignInInstruction": "Skannaa QR koodi puhelimellasi tai siirry osoitteeseen {address} millä tahansa kirjautuneella laitteella ja syötä tämä koodi:",
     "@siloCodeSignInInstruction": {
         "description": "Silo login screen, sign in with a code: how to approve the code shown below",
         "placeholders": {
@@ -16338,7 +16338,7 @@
     "@siloNativeOfferTitle": {
         "description": "Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host"
     },
-    "siloNativeOfferMessage": "Tämä osoite on {serverName}:n Jellyfin-yhteensopiva palvelu. Moonfin voi muodostaa yhteyden Siloon suoraan osoitteessa {address} ja käyttää Silon omia ominaisuuksia.",
+    "siloNativeOfferMessage": "Tämä osoite on {serverName} Jellyfin yhteensopiva palvelu. Moonfin voi muodostaa yhteyden Siloon suoraan osoitteessa {address} Silon omilla ominaisuuksilla.",
     "@siloNativeOfferMessage": {
         "description": "Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service",
         "placeholders": {
@@ -16568,7 +16568,7 @@
     "@quickLookOpenFullPage": {
         "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
     },
-    "quickLookBackToClose": "Takaisin sulkemaan",
+    "quickLookBackToClose": "Takaisin suljettaessa",
     "@quickLookBackToClose": {
         "description": "Hint on the Quick Look drawer telling a TV viewer that the Back button closes it"
     },
@@ -16600,7 +16600,7 @@
     "@setupStyleQuickLook": {
         "description": "Name of the detail layout that opens a drawer over the current screen, offered in the setup wizard"
     },
-    "setupDetailQuickLookHint": "Auki avautuva valikko, jossa näkyy se näyttö, jolla olit, sekä toistopainike ja perustoiminnot, ja koko sivu avautuu yhdellä painalluksella.",
+    "setupDetailQuickLookHint": "Laatikko aiemmin katsomasi näytön päällä, jossa on toisto ja perusasiat, ja koko sivu yhden painalluksen päässä.",
     "@setupDetailQuickLookHint": {
         "description": "What the Quick Look detail screen style gives you"
     },
@@ -16825,7 +16825,7 @@
     "displaySinceYouWatchedRows": "Näytä rivit, jotka olet katsonut",
     "displaySinceYouWatchedRowsSubtitle": "Näytä ja muokkaa katsomiasi rivejä Etusivun osioissa.",
     "sinceYouWatchedSource": "Suosituksen lähde",
-    "sinceYouWatchedSourceDescription": "Valitse suosituslähde (Moonfinin suositukset mukautettu paikallinen algoritmi, palvelimen suositukset mediakoneeltasi tai TMDb:n samankaltaisuusmittarit. Huomautus: Verkkosuositukset edellyttävät Seerr-integraatiota).",
+    "sinceYouWatchedSourceDescription": "Valitse suosituslähde (Moonfin Recommends mukautettu paikallinen algoritmi, Palvelin Suosittelee medialaitteeltasi tai TMDb:n samankaltaisuusmittarit. Huomaa: Verkkosuositukset vaativat Seerr integraation).",
     "sinceYouWatchedSourceLocal": "Moonfin suosittelee",
     "sinceYouWatchedSourceServer": "Palvelin suosittelee",
     "sinceYouWatchedSourceOnline": "TMDb:n samankaltaisuus",
@@ -16839,10 +16839,10 @@
     "sinceYouWatchedIncludeWatched": "Sisällytä aiemmin katsotut",
     "sinceYouWatchedIncludeWatchedSubtitle": "Sisällytä katsotut kohteet suosituksiin",
     "cadenceSlowdown": "Tasainen 24 fps 60 Hz:n televisiossa",
-    "cadenceSlowdownSubtitle": "Kun ”Match Frame Rate” -asetus on pois päältä, 24 fps:n videota toistetaan 0,1 % hitaammin, jotta se sopii televisioon ilman kuvanpudotuksia. Tätä asetusta ei käytetä, kun ääni välitetään suoraan vahvistimeen.",
+    "cadenceSlowdownSubtitle": "Kun Match Frame Rate on pois päältä, toista 24 fps videota 0,1% hitaammin, jotta se sopii televisioon ilman pudotettuja ruutuja. Ei käytetä, kun ääni siirretään vahvistimeen.",
     "cadenceTipTitle": "Ota käyttöön kuvataajuuden täsmäys",
-    "cadenceTipMessage": "Tätä videota ei voi toistaa sujuvasti televisiosi nykyisellä virkistystaajuudella. Avaa Apple TV:ssä Asetukset > Video ja ääni > Sovita sisältö ja ota käyttöön Sovita kuvataajuus.",
-    "cadenceTipSlowdownHint": "Tai ota Moonfin-ohjelmassa käyttöön ”Smooth 24 fps on a 60 Hz TV” -asetus kohdassa Playback > Quality & Decoding.",
+    "cadenceTipMessage": "Tämä video ei toivu sujuvasti television nykyisellä virkistystaajuudella. Avaa Apple TV:ssä Asetukset > Video ja ääni > Sovita sisältö ja ota käyttöön Sovita kuvataajuus.",
+    "cadenceTipSlowdownHint": "Tai ota käyttöön Tasainen 24 fps 60 Hz televisiossa Moonfin sovelluksessa kohdassa Toisto > Laatu & Purku.",
     "watchPartyResumeAt": "Jatka {time}",
     "@watchPartyResumeAt": {
         "description": "Host button that starts the staged item for the whole Watch Party part way through, at the earliest point any member reached. The time is a position like 42:10",
@@ -17298,7 +17298,7 @@
     "@seerrSeriesNoMatch": {
         "description": "Shown in the Seerr request dialog when the series has no TVDB id and Sonarr found no series to match it with"
     },
-    "seerrSeriesMatchFailed": "Sonarr ei löytänyt tälle sarjalle vastaavuutta tai palvelua ei saatu yhteyttä. Yritä uudelleen tai tarkista sarja Seerr palvelusta.",
+    "seerrSeriesMatchFailed": "Sonarr ei löytänyt osumaa tälle sarjalle tai sitä ei tavoitettu. Yritä uudelleen tai tarkista sarja Seerrissä.",
     "@seerrSeriesMatchFailed": {
         "description": "Shown in the Seerr request dialog above a Retry button when looking up Sonarr's matches for a series with no TVDB id fails. Seerr reports a series Sonarr doesn't know and an unreachable Sonarr the same way, so the text covers both"
     },
@@ -17416,11 +17416,11 @@
     "@sleepAfterIdle": {
         "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
     },
-    "sleepAfterIdleDescriptionAndroid": "Sulje Moonfin, kun olet ollut näin kauan painamatta mitään painiketta, jotta television oma näytönsäästäjä ja lepotila voivat ottaa ohjat. Kaikki keskeytetyt toistot pysäytetään ensin, jolloin niiden jatkokohta säilyy.",
+    "sleepAfterIdleDescriptionAndroid": "Sulje Moonfin tämän pitkän ajan jälkeen ilman painikkeen painallusta, jotta television oma näytönsäästäjä ja uniajastin voivat käynnistyä. Kaikki keskeytetyt pysäytetään ensin, joten niiden jatkamiskohta säilyy.",
     "@sleepAfterIdleDescriptionAndroid": {
         "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
     },
-    "sleepAfterIdleDescriptionAppleTv": "Kun näytöllä ei ole tapahtunut mitään pitkään aikaan, näyttö palaa Apple TV:n omaan näytönsäästäjään ja lepotilaan. Moonfin pysyy auki, joten voit jatkaa juuri siitä, mihin jäit.",
+    "sleepAfterIdleDescriptionAppleTv": "Tämän pitkän napinpainalluksettoman ajan jälkeen palauta näyttö takaisin Apple TV:n omalle näytönsäästäjälle ja nukkumistoiminnolle. Moonfin pysyy avoimena, joten voit jatkaa suoraan siitä, mihin jäit.",
     "@sleepAfterIdleDescriptionAppleTv": {
         "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
     },
@@ -17674,7 +17674,7 @@
     "@afterHoursBufferRunGenre": {
         "description": "Kind of game Buffer Run is"
     },
-    "afterHoursBufferRunPitch": "Latausnäytön juoksija pääsee vihdoin jonnekin. Kaksinkertaisella hypyllä ja painovoimakäännöllä hän pääsee kattoon.",
+    "afterHoursBufferRunPitch": "Latausnäytön juoksija pääsee vihdoin jonnekin. Kaksoishyppy ja painovoima kääntävät sen kattoon.",
     "@afterHoursBufferRunPitch": {
         "description": "Two sentence description of the Buffer Run arcade game. The runner is the running figure of the app's loading animation"
     },
@@ -17694,7 +17694,7 @@
     "@afterHoursFastForwardGenre": {
         "description": "Kind of game Fast Forward is"
     },
-    "afterHoursFastForwardPitch": "Sprintti kolmen aulakäytävän läpi. Hyppää matalien esteiden yli ja muista, että popcorn-kärryt eivät väistä ketään.",
+    "afterHoursFastForwardPitch": "Sprintti kolmen aulakäytävän läpi. Hyppää matalan tavaran yli, ja muista, että popcorniautot eivät väistä ketään.",
     "@afterHoursFastForwardPitch": {
         "description": "Two sentence description of the Fast Forward arcade game, set in a cinema lobby"
     },
@@ -17714,7 +17714,7 @@
     "@afterHoursCableCrawlGenre": {
         "description": "Kind of game Cable Crawl is, a snake-like game on a grid"
     },
-    "afterHoursCableCrawlPitch": "Vie HDMI kaapeli televisiokaapin takapuolelle ja kytke se signaaliliitäntään. Jokainen palkki pidentää kaapelia.",
+    "afterHoursCableCrawlPitch": "Ohjaa HDMI kaapeli TV kaapin taakse ja kytke signaaliin. Jokainen palkki tekee siitä pidemmän.",
     "@afterHoursCableCrawlPitch": {
         "description": "Two sentence description of the Cable Crawl arcade game. A bar is one bar of signal strength"
     },
@@ -17734,7 +17734,7 @@
     "@afterHoursCaseStackGenre": {
         "description": "Kind of game Case Stack is"
     },
-    "afterHoursCaseStackPitch": "Rakenna hyllyn korkeinen torni Blu-ray-koteloista, joista jokainen on omaa kokoelmaasi kuuluva teos. Se, mikä ulottuu hyllyn reunan yli, leikataan pois, joten aseta ne täsmälleen paikoilleen.",
+    "afterHoursCaseStackPitch": "Rakenna hyllyn korkuinen torni Blu-ray-koteloista, joista jokainen on nimike omasta kirjastostasi. Mikä tahansa reunojen yli roikkuva leikataan pois, joten tähtää ne keskelle.",
     "@afterHoursCaseStackPitch": {
         "description": "Two sentence description of the Case Stack arcade game"
     },
@@ -17754,7 +17754,7 @@
     "@afterHoursPixelPurgeGenre": {
         "description": "Kind of game Pixel Purge is, a brick breaker with a paddle"
     },
-    "afterHoursPixelPurgePitch": "Huonon koodauksen vuoksi kuva on täynnä ruudullisia häiriöitä, jotka hiipivät hieman alaspäin joka sekunti. Napsauta toistopainiketta hakupalkin kohdalla poistaaksesi ne ennen kuin ne ehtivät sinne.",
+    "afterHoursPixelPurgePitch": "Huono enkoodaus jätti kuvaan runsaasti ruutumaisia artefakteja, ja ne valuvat alaspäin joka sekunti hieman. Pomppauta toistopainiketta hakupalkista poistaaksesi ne ennen kuin ne saavuttavat sen.",
     "@afterHoursPixelPurgePitch": {
         "description": "Two sentence description of the Pixel Purge arcade game. The ball is a play button and the paddle is the seek bar"
     },
@@ -18212,7 +18212,7 @@
     "@watchPartySendInvite": {
         "description": "TV lobby heading over the invite QR code"
     },
-    "watchPartyScanInvite": "Skannaa koodi puhelimellasi saadaksesi kutsulinkin ja lähetä se sitten sieltä. Tai jaa vain koodi.",
+    "watchPartyScanInvite": "Skannaa puhelimellasi saadaksesi kutsulinkin, ja lähetä se sitten sieltä. Tai jaa vain koodi.",
     "@watchPartyScanInvite": {
         "description": "TV lobby line next to the invite QR code"
     },
@@ -18556,7 +18556,7 @@
     "@favoritesSwitchViewSection": {
         "description": "Section header in the Favorites display options for choosing between Home and Library view"
     },
-    "settingsPreviewAudioRowsOffInHomeRows": "Albumit, artistit ja soittolistat on kaikki poistettu käytöstä. Jos haluat näyttää jonkin näistä, siirry kohtaan Rivit, avaa {group} kohdasta{disabled} ,ja ota se käyttöön.",
+    "settingsPreviewAudioRowsOffInHomeRows": "Albumit, Artistit ja Äänisoittolistat on poistettu käytöstä. Jos haluat näyttää jonkin niistä, siirry kohtaan Rivit, avaa {group} kohdasta {disabled} ja ota se käyttöön.",
     "@settingsPreviewAudioRowsOffInHomeRows": {
         "description": "Notice over the dimmed Settings live preview while an audio Row Options setting has focus, Display Audio Rows is on, and none of the audio sections is turned on in Settings > Appearance > Home Screen > Rows, so Home doesn't change. It says where on the Rows screen the turned-off audio rows are",
         "placeholders": {
@@ -18570,7 +18570,7 @@
             }
         }
     },
-    "settingsPreviewAudioRowsOffInHomeRowsSwitchOff": "Jos haluat nähdä albumit, artistit tai äänisoittolistat Etusivulla, ota ensin käyttöön {setting} Siirry sitten kohtaan Rivit, avaa {group} kohdassa {disabled} ja ota yksi niistä käyttöön.",
+    "settingsPreviewAudioRowsOffInHomeRowsSwitchOff": "Nähdäksesi Albumeja, Artisteja tai Äänisoittolistoja Etusivulla, kytke ensin päälle {setting}. Mene sitten Riveille, avaa {group} kohdasta {disabled} ja kytke yksi päälle.",
     "@settingsPreviewAudioRowsOffInHomeRowsSwitchOff": {
         "description": "Notice over the dimmed Settings live preview while an audio Row Options setting has focus, Display Audio Rows is off, and none of the audio sections is turned on in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the audio rows once the switch is on, so it gives the steps in that order",
         "placeholders": {
@@ -18588,7 +18588,7 @@
             }
         }
     },
-    "settingsPreviewCollectionsOffInHomeRows": "Kokoelmat rivi on poistettu käytöstä. Jos haluat tuoda sen näkyviin, siirry kohtaan Rivit, avaa {group} kohdassa {disabled} ja ota se käyttöön.",
+    "settingsPreviewCollectionsOffInHomeRows": "Kokoelmat rivi on poistettu käytöstä. Näyttääksesi sen siirry kohtaan Rivit, avaa {group} kohdan {disabled} alta ja ota se käyttöön.",
     "@settingsPreviewCollectionsOffInHomeRows": {
         "description": "Notice over the dimmed Settings live preview while a Collections Row Options setting has focus, Display Collections Rows is on, and the Collections section is turned off in Settings > Appearance > Home Screen > Rows, so Home doesn't change. It says where on the Rows screen the turned-off row is",
         "placeholders": {
@@ -18602,7 +18602,7 @@
             }
         }
     },
-    "settingsPreviewCollectionsOffInHomeRowsSwitchOff": "Jos haluat nähdä Kokoelmat-rivin Etusivulla, ota ensin käyttöön {setting}. Siirry sitten kohtaan Rivit, avaa {group} kohdassa {disabled} ja ota se käyttöön.",
+    "settingsPreviewCollectionsOffInHomeRowsSwitchOff": "Nähdäksesi Kokoelmat rivin Etusivulla, kytke ensin päälle {setting}. Mene sitten Rivit kohtaan, avaa {group} kohdasta {disabled}, ja kytke se päälle.",
     "@settingsPreviewCollectionsOffInHomeRowsSwitchOff": {
         "description": "Notice over the dimmed Settings live preview while a Collections Row Options setting has focus, Display Collections Rows is off, and the Collections section is turned off in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the Collections row once the switch is on, so it gives the steps in that order",
         "placeholders": {
@@ -18700,7 +18700,7 @@
     "@seerrGetDifferentRelease": {
         "description": "Admin-only button on a Seerr title's detail screen, and the title and confirm button of its dialog. It removes a stuck download, blocks that release, and has Radarr/Sonarr search for another one"
     },
-    "seerrGetDifferentReleaseConfirm": "{service} poistaa {release} latausohjelmasta, estää sen lataamisen uudelleen ja etsii toisen julkaisun.",
+    "seerrGetDifferentReleaseConfirm": "{service} poistaa julkaisun {release} latausasiakkaasta, estää sen, ettei sitä haeta uudelleen, ja etsii toista julkaisua.",
     "@seerrGetDifferentReleaseConfirm": {
         "description": "Body of the confirm dialog for Get a different release",
         "placeholders": {
@@ -18781,7 +18781,7 @@
     "@mergeLibrariesByType": {
         "description": "Setting that shows every server's movie libraries as one library, and every server's TV show libraries as another, when multi-server libraries are on. Use the same words for TV shows as the tvShows string, which names the merged library"
     },
-    "mergeLibrariesByTypeDescription": "Kun monipalvelinkirjastot ovat käytössä, näytetään yksi elokuvakirjasto ja yksi TV-sarjakirjasto kaikille palvelimille. Teos, jota on useilla palvelimilla, näkyy luettelossa vain kerran.",
+    "mergeLibrariesByTypeDescription": "Kun monipalvelinkirjastot ovat päällä, näytä yksi Elokuvat kirjasto ja yksi TV Sarjat kirjasto kaikille palvelimille. Usean palvelimen hallussa oleva nimike luetellaan kerran.",
     "@mergeLibrariesByTypeDescription": {
         "description": "Description for the setting that merges movie and series libraries across servers"
     },
@@ -18831,7 +18831,7 @@
     "@mediaBarNewMovieDays": {
         "description": "Setting for how many days after its release a movie counts as new in the media bar"
     },
-    "mediaBarNewMovieDaysDescription": "Kuinka kauan elokuva pysyy uutena sen julkaisun jälkeen. Elokuvat päätyvät palvelimille usein vasta jonkin aikaa julkaisunsa jälkeen, joten varaa niille enemmän aikaa kuin sarjojen jaksoille.",
+    "mediaBarNewMovieDaysDescription": "Kuinka kauan elokuva pysyy uutena sen julkaisun jälkeen. Teatterielokuvat saapuvat usein palvelimille jonkin aikaa julkaisunsa jälkeen, joten anna sille enemmän aikaa kuin jaksoille.",
     "@mediaBarNewMovieDaysDescription": {
         "description": "Description of the new movie window setting"
     },
@@ -19445,7 +19445,7 @@
     "@upscaleLowResolutionVideo": {
         "description": "Apple player setting that sharpens SD and 720p video up to the screen's resolution on the device"
     },
-    "upscaleLowResolutionVideoSubtitle": "Skaalaa SD- ja 720p-videot näytön kokoon sopiviksi. Vaatii iOS-, tvOS- tai macOS 26 -käyttöjärjestelmän ja kuluttaa enemmän virtaa. HDR- ja Dolby Vision -sisältö toistuu normaalisti.",
+    "upscaleLowResolutionVideoSubtitle": "Terävöittää SD ja 720p videot sopivaksi näytöllesi. Vaatii iOS, tvOS tai macOS 26 käyttöjärjestelmän ja kuluttaa enemmän virtaa. HDR ja Dolby Vision toistetaan tavalliseen tapaan.",
     "@upscaleLowResolutionVideoSubtitle": {
         "description": "Subtitle for the setting that upscales video below 1080p on Apple devices"
     },
@@ -19453,7 +19453,7 @@
     "@upscaleFullHdVideo": {
         "description": "Apple player setting that sharpens 1080p video up to the resolution of a larger screen, such as a 4K TV"
     },
-    "upscaleFullHdVideoSubtitle": "Terävöittää 1080p-videota yli 1080p-tarkkuudella varustetuilla näytöillä, kuten 4K-televisiossa. Vaatii iOS-, tvOS- tai macOS 26 -käyttöjärjestelmän ja kuluttaa enemmän virtaa. Apple TV:ssä Dolby Atmos -ääni Dolby Digital Plus -muodossa toistetaan tavallisena surround-ääninä.",
+    "upscaleFullHdVideoSubtitle": "Terävöittää 1080p videota yli 1080p näytöillä, kuten 4K televisiossa. Vaatii iOS, tvOS tai macOS 26 käyttöjärjestelmän ja kuluttaa enemmän virtaa. Apple TV:ssä Dolby Atmos Dolby Digital Plus muodossa toistetaan tavallisena tilaäänenä.",
     "@upscaleFullHdVideoSubtitle": {
         "description": "Subtitle for the setting that upscales 1080p video on Apple devices. Dolby Atmos and Dolby Digital Plus are product names"
     },
@@ -19461,7 +19461,7 @@
     "@upscaleAnimationLineArt": {
         "description": "Apple player setting that upscales anime and other drawn animation with a scaler made for line art"
     },
-    "upscaleAnimationLineArtSubtitle": "Käyttää piirrosanimaatioille suunniteltua skaalaajaa animaatiosarjoissa ja kaikissa anime-genren teoksissa, jopa 1080p-tarkkuudella. Vaatii iOS-, tvOS- tai macOS 26 -käyttöjärjestelmän ja kuluttaa enemmän virtaa.",
+    "upscaleAnimationLineArtSubtitle": "Käyttää piirrossaannoille piirretyissä sarjoissa ja kaikessa Anime genressä tehtyä skaalainta, jopa 1080p asti. Vaatii iOS, tvOS tai macOS 26 ja kuluttaa enemmän virtaa.",
     "@upscaleAnimationLineArtSubtitle": {
         "description": "Subtitle for the line art upscaling setting. Anime and Animation are genre names from the media library"
     },
@@ -19469,7 +19469,7 @@
     "@hdrToneMapping": {
         "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
     },
-    "hdrToneMappingDescription": "Aseta tämä asetukseksi näytön suurimmalle kirkkaudelle, jolloin kirkkaammin masteroidut HDR10-sisällöt sävymääritetään Moonfin-sovelluksessa tämän kirkkauden mukaan sen sijaan, että näytön omat asetukset hoitaisivat sen. Vaatii tvOS:n tai macOS 26:n. Dolby Vision ja HDR10+ toistuvat tavalliseen tapaan. Apple TV:ssä Dolby Digital Plus -formaatissa oleva Dolby Atmos toistuu tavallisena surround-ääninä.",
+    "hdrToneMappingDescription": "Aseta tämä näyttösi maksimikirkkaudelle, ja tätä kirkkaammin masteroidut HDR10 nimikkeet sävykartoitetaan siihen Moonfinissa näytön sijaan. Vaatii tvOS tai macOS 26 käyttöjärjestelmän. Dolby Vision ja HDR10+ toistuvat tavalliseen tapaan. Apple TV:ssä Dolby Atmos Dolby Digital Plus muodossa toistuu tavallisena tilaäänisenä.",
     "@hdrToneMappingDescription": {
         "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
     },
@@ -19477,7 +19477,7 @@
     "@binauralHeadphones": {
         "description": "iPhone, iPad and Apple TV audio setting that renders surround sound as 3D stereo for headphones"
     },
-    "binauralHeadphonesSubtitle": "Toistaa 5.1- ja 7.1-äänen 3D-stereona, jolloin surround-ääni kuuluu ympäriltäsi. Toiminto on käytössä vain, kun kuulokkeet on kytketty.",
+    "binauralHeadphonesSubtitle": "Toistaa 5.1- ja 7.1 äänen 3D stereona, joten tilaääni kuuluu ympäriltäsi. Käytössä vain silloin, kun kuulokkeet on kytketty.",
     "@binauralHeadphonesSubtitle": {
         "description": "Subtitle for the binaural headphones setting"
     },
@@ -19485,7 +19485,7 @@
     "@loudnessTarget": {
         "description": "Apple player setting that raises quietly mixed movies and shows to a chosen loudness"
     },
-    "loudnessTargetDescription": "Tasoittaa äänenvoimakkuuden hiljaisesti vaihtelevissa elokuvissa ja ohjelmissa tasaiseksi. Se ei koskaan vaimenna ääntä. Kun toiminto on päällä, Atmos toistaa äänen tavallisena surround-ääninä ja läpivienti on pois päältä.",
+    "loudnessTargetDescription": "Nostaa hiljaisesti sekaisin elokuvat ja sarjat tasaiselle voimakkuudelle. Se ei koskaan hiljennä mitään. Kun se on päällä, Atmos toistetaan tavallisena tilaäänena ja siirto tilassa on pois päältä.",
     "@loudnessTargetDescription": {
         "description": "Description for the loudness target setting. Atmos is a product name"
     },
@@ -19577,7 +19577,7 @@
     "@bufferAhead": {
         "description": "Setting for how far ahead a video loads while it plays"
     },
-    "bufferAheadDescription": "Kuinka pitkälle video ladataan etukäteen toiston aikana. Suurempi arvo auttaa heikossa verkkoyhteydessä, mutta vie enemmän tallennustilaa. Tämä ei vaikuta suoratoistettaviin TV-lähetyksiin eikä transkoodattuihin videoihin.",
+    "bufferAheadDescription": "Kuinka pitkälle video latautuu sen toiston aikana. Enemmän auttaa heikossa yhteydessä mutta käyttää enemmän tallennustilaa. Suora TV ja transkoodatut videota eivät vaikuta.",
     "@bufferAheadDescription": {
         "description": "Description for the buffer ahead setting"
     },
@@ -19753,7 +19753,7 @@
     "@sharedChangeForEveryone": {
         "description": "Button: change a shared series recording for all users"
     },
-    "settingsAudioPassthroughSystemNote": "Apple laitteesi päättää itse, mikä ääni välitetään vahvistimeesi muuttamattomana. DTS- ja TrueHD-ääniformaatit dekoodataan aina ensin laitteessa.",
+    "settingsAudioPassthroughSystemNote": "Apple laitteesi päättää itse, mikä ääni saapuu vastaanottimellesi koskemattomana. DTS ja TrueHD puretaan aina laitteessa ensin.",
     "@settingsAudioPassthroughSystemNote": {
         "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
     },
@@ -20002,7 +20002,7 @@
             }
         }
     },
-    "actionButtonsOnScreenCappedDescription": "Stage sovelluksessa on enintään 5 painiketta, Quick Lookissa 6 ja Frostissa 5 tai 6 näytöstä riippuen. Loput löytyvät lisää kohdasta.",
+    "actionButtonsOnScreenCappedDescription": "Stage näyttää enintään 5 painiketta, Quick Look 6 ja Frost 5 tai 6 näytöstä riippuen. Loput ovat Lisää alta.",
     "@actionButtonsOnScreenCappedDescription": {
         "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
     },
@@ -20014,7 +20014,7 @@
     "@themeStoreNetworkErrorMessage": {
         "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
     },
-    "savedThemesListDescription": "Palvelimeltasi peräisin olevat teemat sekä Teemakaupasta tallentamasi teemat. Täältä voi poistaa vain Teemakaupasta ladattuja teemoja.",
+    "savedThemesListDescription": "Palvelimeltasi peräisin olevat teemat ja ne, jotka tallensit Teemakaupasta. Vain Teemakaupan teemia voidaan poistaa täällä.",
     "@savedThemesListDescription": {
         "description": "Description at the top of the Saved Themes screen, which lists server and Theme Store themes"
     },
@@ -20056,7 +20056,7 @@
     "@atmosSpeakerLayout": {
         "description": "Apple TV setting for the Dolby Atmos speaker layout of the receiver or soundbar. Atmos is a product name"
     },
-    "atmosSpeakerLayoutDescription": "Säilyttää Dolby Atmos tuen videoissa, jotka Apple TV purkaa itse, kuten AV1-formaatissa. Valitse vastaanottimesi tai soundbarisi kaiutinjärjestys tai jätä asetus pois päältä, jos laitteessa ei ole Atmos-tukea.",
+    "atmosSpeakerLayoutDescription": "Pitää Dolby Atmosin päällä videoissa, jotka Apple TV purkaa itse, kuten AV1. Valitse vahvistimesi tai soundbarisi kaiutinasettelu, tai jätä pois päältä, jos siinä ei ole Atmosia.",
     "@atmosSpeakerLayoutDescription": {
         "description": "Description for the Atmos speaker layout setting. Atmos and AV1 are names and stay as is"
     },
@@ -20064,7 +20064,7 @@
     "@quickSubtitleToggle": {
         "description": "Setting title for one-press subtitle toggling"
     },
-    "quickSubtitleToggleDescriptionTv": "Paina Up-näppäintä, kun ohjauspainikkeet ovat piilossa, tai paina lyhyesti CC-kaukosäätimen painiketta kytkeäksesi tekstityksen päälle tai pois päältä. Paina CC-painiketta pitkään valitaksesi ääniraidan.",
+    "quickSubtitleToggleDescriptionTv": "Paina Ylös ohjainten ollessa piilossa tai paina lyhyesti CC-kaukosäätimen painiketta ottaaksesi tekstitykset käyttöön ja pois päältä. Paina pitkään CC valitaksesi raidan.",
     "@quickSubtitleToggleDescriptionTv": {
         "description": "Description for quick subtitle toggle on TV devices"
     },
@@ -20072,7 +20072,7 @@
     "@quickSubtitleToggleDescriptionMobile": {
         "description": "Description for quick subtitle toggle on mobile devices"
     },
-    "quickSubtitleToggleDescriptionDesktop": "Paina C-näppäintä tai napsauta tekstityspainiketta, jotta voit kytkeä tekstityksen päälle tai pois päältä. Paina painiketta pitkään, jotta voit valita ääniraidan.",
+    "quickSubtitleToggleDescriptionDesktop": "Paina C tai napsauta tekstityspainiketta ottaaksesi tekstitykset käyttöön tai pois päältä. Paina painiketta pitkään valitaksesi raidan.",
     "@quickSubtitleToggleDescriptionDesktop": {
         "description": "Description for quick subtitle toggle on desktop and web"
     },
@@ -20239,7 +20239,7 @@
     "@settingsAudioDelayPassthrough": {
         "description": "Title of the saved audio delay applied to passthrough audio (Media3 and mpv engines)"
     },
-    "settingsAudioDelayPassthroughDescription": "Tämä asetus koskee kaikkia videoita, joiden ääni välitetään televisioon tai vahvistimeen. Negatiivinen arvo aikaistaa äänen toistoa.",
+    "settingsAudioDelayPassthroughDescription": "Käytetään jokaiseen videoon, kun ääni siirretään televisioon tai vahvistimeen. Negatiivinen toistaa äänen aikaisemmin.",
     "homeRowsPaddingClassic": "Klassinen rivin täyttö",
     "@homeRowsPaddingClassic": {
         "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
@@ -20277,7 +20277,7 @@
     "@issueReportPrivate": {
         "description": "Note in Silo's Report Issue dialog"
     },
-    "issueReportSharedWithTracker": "Vain sinä ja järjestelmänvalvojat voivat nähdä ilmoituksesi Silossa. Se lähetetään myös nimesi kera järjestelmänvalvojien käyttämään vikaseurantajärjestelmään.",
+    "issueReportSharedWithTracker": "Vain sinä ja ylläpitäjät näette raporttisi Silossa. Se lähetetään nimesi kanssa myös ylläpitäjien käyttämään seurantajärjestelmään.",
     "@issueReportSharedWithTracker": {
         "description": "Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr"
     },
@@ -20391,7 +20391,7 @@
     "@homeRowMusicNote": {
         "description": "Note on a music row's settings page"
     },
-    "homeRowMyMediaNote": "Laitteissani kirjastoruudut näkyvät ilman yksityiskohtia. Siksi et voi valita tässä karusellia, kuvatyyppiä tai yksityiskohtia.",
+    "homeRowMyMediaNote": "Oma Media pitää kirjastolaatikkonsa eikä näytä koskaan tietoja, joten Karusellia, Kuvatyyppiä ja Tietoja ei tarjota täällä.",
     "@homeRowMyMediaNote": {
         "description": "Note on a My Media row's settings page"
     },
@@ -20403,7 +20403,7 @@
     "@setupStyleMarquee": {
         "description": "Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard"
     },
-    "setupDetailMarqueeHint": "Otsikon yläpuolella olevat valaistut välilehdet, elokuvalippu toiston käynnistämiseksi sekä oma välilehti sivun jokaiselle osalle.",
+    "setupDetailMarqueeHint": "Lit välilehdet otsikon yllä, lippu pelaamiseen, ja sivun jokainen osa oman välilehden taakse.",
     "@setupDetailMarqueeHint": {
         "description": "What the Marquee detail screen style gives you"
     },
@@ -20796,7 +20796,7 @@
     "@shufflePickClosest": {
         "description": "Help me pick shuffle: caption above a pick that ignores some answers"
     },
-    "shufflePickRelaxed": "{count, plural, =1{Mikään vaihtoehto ei vastannut kaikkia vastauksia, joten tässä valinnassa ei oteta huomioon {answers} answer.} other{Mikään vaihtoehto ei vastannut kaikkia vastauksia, joten tässä valinnassa ei oteta huomioon {answers} answers.}}",
+    "shufflePickRelaxed": "{count, plural, =1{Mikään ei vastannut jokaista vastausta, joten tämä valinta ohittaa {answers} vastauksesi.} other{Mikään ei vastannut jokaista vastausta, joten tämä valinta ohittaa {answers} vastauksesi.}}",
     "@shufflePickRelaxed": {
         "description": "Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'",
         "placeholders": {
@@ -20954,7 +20954,7 @@
     "@subtitleSyncOriginalTiming": {
         "description": "Silo subtitle sync: the subtitle's timing was never moved"
     },
-    "subtitleSyncHint": "Palvelin kuuntelee ääntä ja synkronoi tekstityksen sen mukaan. Pitkän videon kohdalla tämä voi kestää muutaman minuutin.",
+    "subtitleSyncHint": "Palvelin kuuntelee ääntä ja siirtää tekstityksiä vastaamaan sitä. Pitkässä videossa tämä voi viedä muutaman minuutin.",
     "@subtitleSyncHint": {
         "description": "Silo subtitle sync: explanation under the panel title"
     },
@@ -21027,7 +21027,7 @@
     "@appIconAurora": {
         "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
     },
-    "appIcon": "Sovelluksen kuvake",
+    "appIcon": "Sovelluskuvake",
     "@appIcon": {
         "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
     },
@@ -21512,7 +21512,7 @@
     "@avatarPickerUpdated": {
         "description": "Confirmation in the avatar picker after the new profile picture was saved"
     },
-    "avatarPickerUploadPhoto": "Lataa valokuva",
+    "avatarPickerUploadPhoto": "Lataa kuva",
     "@avatarPickerUploadPhoto": {
         "description": "Button in the avatar picker that opens a file picker to use a photo instead"
     },
@@ -21827,7 +21827,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Näytä Katso uudelleen -rivi aloitusnäytön osioissa",
+    "displayRewatchRowSubtitle": "Näytä Uudelleenkatselurivi Kotiosioissa.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21842,5 +21842,90 @@
     "audioRedetectSubtitle": "Suorita äänentunnistus uudelleen ja palauta suositellut asetukset.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "Paluu",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Suunniteltu",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "Tuotannossa",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Peruutettu",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Pilotti",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrReleasedDecade": "{year} t",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Ennen {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Alle {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "{from}, {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Yli {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsHide": "Piilota asetukset",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Näytä asetukset",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }
