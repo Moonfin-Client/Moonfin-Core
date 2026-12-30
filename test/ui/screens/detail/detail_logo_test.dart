@@ -20,11 +20,13 @@ import 'package:moonfin/preference/preference_constants.dart'
     show DetailScreenStyle, OriginalTitleDisplay;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
+import 'package:moonfin/ui/screens/detail/detail_logo.dart';
 import 'package:moonfin/ui/screens/detail/detail_screen_picker.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/kids/kids_detail_content.dart';
 import 'package:moonfin/ui/widgets/logo_view.dart';
 import 'package:moonfin/ui/widgets/offline_aware_image.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -198,6 +200,12 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(
+      size.width > 1000 ? InterfaceLayout.desktop : InterfaceLayout.phone,
+    );
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
 
     final keepWatching = FocusNode();
     addTearDown(keepWatching.dispose);
@@ -280,11 +288,6 @@ void main() {
         if (drawsLogo(style, type)) (style: style, type: type),
   ];
 
-  // Premiere sets its title in capitals.
-  Finder text(String value) => find.byWidgetPredicate(
-    (w) => w is Text && w.data?.toLowerCase() == value.toLowerCase(),
-  );
-
   final logoImage = find.descendant(
     of: find.byType(LogoView),
     matching: find.byType(Image),
@@ -319,7 +322,11 @@ void main() {
       testWidgets('${style.name} puts the title in place of a logo that fails '
           'on $device: $type', (tester) async {
         await failLogo(tester, itemData(type), style: style, size: size);
-        expect(text(title), findsOneWidget);
+        // Premiere sets its title in capitals.
+        final shown = style == DetailScreenStyle.premiere
+            ? title.toUpperCase()
+            : title;
+        expect(find.text(shown), findsOneWidget);
       });
     }
   }
@@ -334,10 +341,31 @@ void main() {
         style: style,
         size: const Size(600, 1000),
       );
-      expect(text(names['Movie']!), findsOneWidget);
+      expect(find.text(names['Movie']!), findsOneWidget);
       expect(find.text('Version 1'), findsOneWidget);
     });
   }
+
+  testWidgets('a long title leaves room for the version badge on a narrow '
+      'phone', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 280,
+            child: LogoWithBadge(
+              logo: LogoView(maxWidth: 260, title: Text(showName)),
+              badge: [
+                SizedBox(width: 16),
+                Flexible(child: SizedBox(key: ValueKey('badge'), width: 200)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byKey(const ValueKey('badge'))).width, 80);
+  });
 
   for (final mode in [
     OriginalTitleDisplay.replace,
@@ -352,7 +380,7 @@ void main() {
         style: DetailScreenStyle.stage,
         size: sizes['a desktop']!,
       );
-      expect(text(names['Movie']!), findsOneWidget);
+      expect(find.text(names['Movie']!), findsOneWidget);
       expect(find.textContaining('Los Backyardigans'), findsOneWidget);
     });
   }
@@ -441,7 +469,7 @@ void main() {
       style: DetailScreenStyle.marquee,
       size: sizes['a desktop']!,
     );
-    expect(text(names['BoxSet']!), findsOneWidget);
+    expect(find.text(names['BoxSet']!), findsOneWidget);
   });
 
   Future<void> pumpLoadedLogo(
@@ -488,6 +516,6 @@ void main() {
       size: sizes['a desktop']!,
       kids: true,
     );
-    expect(text(names['Movie']!), findsOneWidget);
+    expect(find.text(names['Movie']!), findsOneWidget);
   });
 }

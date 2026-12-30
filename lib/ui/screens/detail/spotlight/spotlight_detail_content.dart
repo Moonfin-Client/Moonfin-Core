@@ -689,26 +689,20 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     final logoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
     final logoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
 
-    Widget logoRow(Text title) {
-      final mark = LogoView(
+    Widget logoRow(Text title) => LogoWithBadge(
+      logo: LogoView(
         imageUrl: detailLogoUrl(_vm.imageApi, logo, maxWidth: 350),
         maxHeight: logoHeight,
         maxWidth: logoWidth,
         title: title,
-      );
-      if (!hasMultipleVersions) return mark;
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: logoWidth),
-            child: mark,
-          ),
+      ),
+      badge: [
+        if (hasMultipleVersions) ...[
           const SizedBox(width: 16),
           Flexible(child: versionBadge()),
         ],
-      );
-    }
+      ],
+    );
 
     if (isEpisode) {
       final seriesTitle = Text(

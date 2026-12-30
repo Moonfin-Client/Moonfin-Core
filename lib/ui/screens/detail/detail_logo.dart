@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../preference/detail_section_layout.dart';
+import '../../widgets/logo_view.dart';
 
 /// The logo to draw for [item]'s title, or null when it has none or the
 /// viewer hid logos. An item whose type is in [seriesLogoFor] borrows its
@@ -28,3 +32,36 @@ String? detailLogoUrl(
 }) => logo == null
     ? null
     : imageApi.getLogoImageUrl(logo.id, maxWidth: maxWidth, tag: logo.tag);
+
+/// A logo with the widgets of its version [badge] after it, if there is one.
+/// On a narrow phone the logo or its title leaves room to read the badge.
+class LogoWithBadge extends StatelessWidget {
+  final LogoView logo;
+  final List<Widget> badge;
+
+  const LogoWithBadge({super.key, required this.logo, required this.badge});
+
+  static const _badgeRoom = 96.0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (badge.isEmpty) return logo;
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.min(
+                logo.maxWidth,
+                constraints.maxWidth - _badgeRoom,
+              ),
+            ),
+            child: logo,
+          ),
+          ...badge,
+        ],
+      ),
+    );
+  }
+}

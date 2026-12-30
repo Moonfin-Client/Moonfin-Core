@@ -4134,31 +4134,21 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     required double maxHeight,
     required double maxWidth,
   }) {
-    final badge = _versionBadge(item, selectedSource, textTheme);
-    final mark = LogoView(
-      imageUrl: detailLogoUrl(_vm.imageApi, logo, maxWidth: 350),
-      maxHeight: maxHeight,
-      maxWidth: maxWidth,
-      title: Text(
-        item.type == 'Episode' ? (item.seriesName ?? item.name) : item.name,
-        style: (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
-            ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
-      ),
-    );
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: maxHeight),
-      child: badge.isEmpty
-          ? mark
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: mark,
-                ),
-                ...badge,
-              ],
-            ),
+      child: LogoWithBadge(
+        logo: LogoView(
+          imageUrl: detailLogoUrl(_vm.imageApi, logo, maxWidth: 350),
+          maxHeight: maxHeight,
+          maxWidth: maxWidth,
+          title: Text(
+            item.type == 'Episode' ? (item.seriesName ?? item.name) : item.name,
+            style: (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
+                ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
+          ),
+        ),
+        badge: _versionBadge(item, selectedSource, textTheme),
+      ),
     );
   }
 
