@@ -89,10 +89,10 @@ class PluginSyncService extends ChangeNotifier {
   bool _pluginAvailable = false;
   bool get pluginAvailable => _pluginAvailable;
 
-  /// Whether the last plugin check got no answer from the server, so whether
-  /// Moonbase is there is still unknown.
-  bool get pluginCheckUnanswered => _pluginCheckUnanswered;
-  bool _pluginCheckUnanswered = false;
+  /// Whether the last sign-in sync got no answer from the server, so its
+  /// settings are still unread.
+  bool _signInSyncUnanswered = false;
+  bool get signInSyncUnanswered => _signInSyncUnanswered;
 
   String? _pluginVersion;
   String? get pluginVersion => _pluginVersion;
@@ -392,7 +392,7 @@ class PluginSyncService extends ChangeNotifier {
     if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
     if (notify) {
-      _pluginCheckUnanswered = false;
+      _signInSyncUnanswered = false;
       _siloRequestsAvailable = false;
       _siloIssuesOnly = false;
       _setLocalSeerrEnabled(false);
@@ -422,15 +422,6 @@ class PluginSyncService extends ChangeNotifier {
   }
 
   Future<_PluginAvailabilityStatus> _refreshAvailabilityStatus(
-    MediaServerClient client,
-  ) async {
-    final status = await _checkAvailability(client);
-    _pluginCheckUnanswered =
-        status == _PluginAvailabilityStatus.unknown && !_lastPingNotFound;
-    return status;
-  }
-
-  Future<_PluginAvailabilityStatus> _checkAvailability(
     MediaServerClient client,
   ) async {
     // A re-ping of the same session keeps the incomplete recordings it has
@@ -698,6 +689,9 @@ class PluginSyncService extends ChangeNotifier {
       await _hydrateCachedThemes(client, serverId: serverId);
 
       final availability = await _refreshAvailabilityStatus(client);
+      _signInSyncUnanswered =
+          availability == _PluginAvailabilityStatus.unknown &&
+          !_lastPingNotFound;
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }

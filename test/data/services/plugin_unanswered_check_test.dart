@@ -117,7 +117,7 @@ void main() {
   test('a ping with no answer leaves the check unanswered', () async {
     await service.syncOnLogin(client, serverId: 'srv1');
 
-    expect(service.pluginCheckUnanswered, isTrue);
+    expect(service.signInSyncUnanswered, isTrue);
     expect(service.pluginAvailable, isFalse);
   });
 
@@ -129,16 +129,27 @@ void main() {
       server.state = _Server.plugin;
       await service.syncOnLogin(client, serverId: 'srv1');
 
-      expect(service.pluginCheckUnanswered, isFalse);
+      expect(service.signInSyncUnanswered, isFalse);
       expect(service.pluginAvailable, isTrue);
     },
   );
+
+  test('a later availability check leaves the sign-in sync unanswered',
+      () async {
+    await service.syncOnLogin(client, serverId: 'srv1');
+
+    server.state = _Server.plugin;
+    await service.refreshAvailability(client);
+
+    expect(service.pluginAvailable, isTrue);
+    expect(service.signInSyncUnanswered, isTrue);
+  });
 
   test('a server without the plugin is an answer', () async {
     server.state = _Server.noPlugin;
     await service.syncOnLogin(client, serverId: 'srv1');
 
-    expect(service.pluginCheckUnanswered, isFalse);
+    expect(service.signInSyncUnanswered, isFalse);
   });
 
   test('signing out forgets the unanswered check', () async {
@@ -146,7 +157,7 @@ void main() {
 
     service.resetState();
 
-    expect(service.pluginCheckUnanswered, isFalse);
+    expect(service.signInSyncUnanswered, isFalse);
   });
 
   test('each sign-in gets its own retries', () {

@@ -39,6 +39,11 @@ class ConnectivityService extends ChangeNotifier {
   DateTime? _troubleProbeAt;
   DateTime? _resumeProbeAt;
 
+  /// How long those probes wait first, like a network flip, so a radio that is
+  /// still waking doesn't read as the server being down.
+  final Duration _troubleDelay;
+  Timer? _troubleTimer;
+
   /// How long an answered probe stands in for a fresh one when startup asks
   /// again. The probe the server client's arrival starts usually answered a
   /// moment ago, and asking again behind the session's first requests could
@@ -109,10 +114,12 @@ class ConnectivityService extends ChangeNotifier {
     @visibleForTesting Duration retryBase = const Duration(seconds: 5),
     @visibleForTesting Duration troubleGap = const Duration(seconds: 15),
     @visibleForTesting Duration resumeGap = const Duration(seconds: 30),
+    @visibleForTesting Duration troubleDelay = const Duration(seconds: 2),
   }) : _connectivity = connectivity ?? Connectivity(),
        _retryBase = retryBase,
        _troubleGap = troubleGap,
-       _resumeGap = resumeGap;
+       _resumeGap = resumeGap,
+       _troubleDelay = troubleDelay;
 
   void initialize() {
     _subscription =
@@ -186,9 +193,13 @@ class ConnectivityService extends ChangeNotifier {
   }
 
   void _probeAndSyncOnReturn() {
-    final wasReachable = _serverReachable;
-    _checkServerReachability().then((_) {
-      if (_serverReachable && !wasReachable) _triggerSync();
+    _troubleTimer?.cancel();
+    _troubleTimer = Timer(_troubleDelay, () {
+      _troubleTimer = null;
+      final wasReachable = _serverReachable;
+      _checkServerReachability().then((_) {
+        if (_serverReachable && !wasReachable) _triggerSync();
+      });
     });
   }
 
@@ -207,8 +218,10 @@ class ConnectivityService extends ChangeNotifier {
   Future<void> onServerClientReady(String serverId) async {
     // An answer from the last server says nothing about this one, so startup
     // waits for this server's own probe.
-    if (serverId != _serverId) _answeredAt = null;
+    final switched = serverId != _serverId;
+    if (switched) _answeredAt = null;
     _serverId = serverId;
+    if (switched) await _inFlightProbe;
     await _checkServerReachability();
     if (_serverReachable) _triggerSync();
   }
@@ -325,12 +338,13 @@ class ConnectivityService extends ChangeNotifier {
         // Ping shouldn't throw, but a client that does still means no answer.
       }
     }
+    // Drop the result if the server was switched while the pings ran.
+    if (serverId != _serverId) return;
     // Read after the pings, since startup's budget can mark the server down
     // while they run.
     final wasReachable = _serverReachable;
     _serverReachable = reachable;
-    // The server may have been switched while the pings ran.
-    if (reachable && serverId == _serverId) _answeredAt = DateTime.now();
+    if (reachable) _answeredAt = DateTime.now();
     if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(
@@ -431,6 +445,7 @@ class ConnectivityService extends ChangeNotifier {
     _subscription?.cancel();
     _recheckDebounce?.cancel();
     _retryTimer?.cancel();
+    _troubleTimer?.cancel();
     super.dispose();
   }
 }

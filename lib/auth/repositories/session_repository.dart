@@ -308,6 +308,8 @@ class SessionRepository {
     _remoteNavigationGeneration++;
     _remoteSearch?.close();
     _pluginSyncService.resetState();
+    _pluginRetryQueued = false;
+    _pluginRetryAt = null;
     ItemMembershipService.instance.clearCache();
     forgetOpenedCopies();
     if (GetIt.instance.isRegistered<AchievementsService>()) {
@@ -565,10 +567,24 @@ class SessionRepository {
   /// The sign-in or recovery run of the Moonbase steps, if one is going.
   Future<void>? _pluginSyncInFlight;
 
+  /// Set when a retry was asked for while a run was going, so the run is
+  /// followed by another if its own check got no answer.
+  bool _pluginRetryQueued = false;
+
+  /// When the last retry started, so retries against a server whose Moonbase
+  /// keeps failing stay spaced out.
+  DateTime? _pluginRetryAt;
+  static const _pluginRetryGap = Duration(minutes: 1);
+
   void _trackPluginSync(Future<void> sync) {
     _pluginSyncInFlight = sync;
     sync.whenComplete(() {
-      if (identical(_pluginSyncInFlight, sync)) _pluginSyncInFlight = null;
+      if (!identical(_pluginSyncInFlight, sync)) return;
+      _pluginSyncInFlight = null;
+      if (_pluginRetryQueued) {
+        _pluginRetryQueued = false;
+        _retryUnansweredPluginSync(queued: true);
+      }
     });
   }
 
@@ -601,22 +617,32 @@ class SessionRepository {
     );
   }
 
-  /// Runs the Moonbase steps again if the sign-in check got no answer.
-  void _retryUnansweredPluginSync() {
-    if (_pluginSyncInFlight != null ||
-        !_pluginSyncService.pluginCheckUnanswered) {
+  /// Runs the Moonbase steps again if the sign-in sync got no answer.
+  void _retryUnansweredPluginSync({bool queued = false}) {
+    if (_pluginSyncInFlight != null) {
+      _pluginRetryQueued = true;
+      return;
+    }
+    if (!_pluginSyncService.signInSyncUnanswered) return;
+    final at = _pluginRetryAt;
+    if (!queued &&
+        at != null &&
+        DateTime.now().difference(at) < _pluginRetryGap) {
       return;
     }
     final serverId = _activeServerId;
+    final userId = _activeUserId;
     final user = _userRepository.currentUser;
-    if (serverId == null || user == null) return;
+    if (serverId == null || userId == null || user == null) return;
     final client = _clientFactory.getClientIfExists(serverId);
     if (client == null) return;
-    _logger.i('Server answers again, checking Moonbase');
+    _pluginRetryAt = DateTime.now();
+    _logger.i('Retrying the Moonbase sync');
     _trackPluginSync(
       _syncPlugin(client, serverId, username: user.name)
           .then((_) {
             if (_activeServerId != serverId ||
+                _activeUserId != userId ||
                 !_pluginSyncService.pluginAvailable) {
               return;
             }
@@ -754,9 +780,11 @@ class SessionRepository {
   }
 
   /// Called when the app returns to the foreground. Reconnects the websocket
-  /// if it was dropped while backgrounded.
+  /// if it was dropped while backgrounded, and retries an unanswered
+  /// Moonbase sync.
   void onAppResumed() {
     _cancelSocketIdleTimer();
+    _retryUnansweredPluginSync();
     if (!_socketSuspended) {
       // A socket that dropped while the app sat idle is waiting out its
       // backoff, and the user is here now, so do not make them wait for it.
@@ -1215,6 +1243,8 @@ class SessionRepository {
     _socketConnectionSubscription = null;
     _socketDropSubscription?.cancel();
     _socketDropSubscription = null;
+    _pluginRetryQueued = false;
+    _pluginRetryAt = null;
     userDataSync.reset();
     if (GetIt.instance.isRegistered<RemoteMediaNotificationService>()) {
       GetIt.instance<RemoteMediaNotificationService>().clearSessions();

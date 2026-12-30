@@ -95,6 +95,7 @@ void main() {
       retryBase: const Duration(milliseconds: 50),
       troubleGap: troubleGap,
       resumeGap: resumeGap,
+      troubleDelay: Duration.zero,
     );
   }
 
@@ -460,5 +461,23 @@ void main() {
 
       expect(probes, 1);
     });
+  });
+
+  test('a switch while a probe runs asks the new server itself', () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+    await service.onServerClientReady('a');
+    expect(service.canReachServer, isTrue);
+    probes = 0;
+
+    failuresLeft = 2;
+    answerDelay = const Duration(milliseconds: 100);
+    final stale = service.recheckNow();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await service.onServerClientReady('b');
+    await stale;
+
+    expect(service.canReachServer, isTrue);
+    expect(probes, 3);
   });
 }
