@@ -198,7 +198,7 @@ class MediaBarViewModel extends ChangeNotifier {
     bool force = false,
   }) async {
     if (_state is! MediaBarLoading && !force && !_refill) {
-      unawaited(dropMissing());
+      unawaited(_dropMissing());
       return;
     }
     if (_isLoading) {
@@ -233,11 +233,12 @@ class MediaBarViewModel extends ChangeNotifier {
           previousReady = MediaBarReady(cached);
           _state = previousReady;
           _shownKey = cacheKey;
+          _refill = false;
           fromCache = true;
           notifyListeners();
           _keepLookupsFor(cached);
           _loadRatings(cached);
-          if (_isRandomSource) unawaited(dropMissing());
+          if (_isRandomSource) unawaited(_dropMissing());
         }
       }
 
@@ -267,7 +268,7 @@ class MediaBarViewModel extends ChangeNotifier {
         _refill = nextState is MediaBarError && (_noneLeft || _refill);
         _noneLeft = false;
       } else if (fromCache) {
-        unawaited(dropMissing());
+        unawaited(_dropMissing());
       }
 
       notifyListeners();
@@ -287,12 +288,17 @@ class MediaBarViewModel extends ChangeNotifier {
         load(force: true);
       } else if (_checkAfterLoad) {
         _checkAfterLoad = false;
-        unawaited(dropMissing());
+        unawaited(_dropMissing());
       }
     }
   }
 
-  Future<void> dropMissing() async {
+  Future<void> dropMissing() {
+    _checkAfterLoad = _checkAfterLoad || _isLoading;
+    return _dropMissing();
+  }
+
+  Future<void> _dropMissing() async {
     if (_checkingMissing) {
       _checkMissingAgain = true;
       return;
@@ -301,10 +307,7 @@ class MediaBarViewModel extends ChangeNotifier {
       for (final item in items)
         if (!item.isExternal && item.itemId.isNotEmpty) item.itemId,
     ];
-    if (ids.isEmpty) {
-      _checkAfterLoad = _checkAfterLoad || _isLoading;
-      return;
-    }
+    if (ids.isEmpty) return;
     _checkingMissing = true;
     try {
       final missing = await _missingFrom(
@@ -334,7 +337,7 @@ class MediaBarViewModel extends ChangeNotifier {
       _checkingMissing = false;
       if (_checkMissingAgain) {
         _checkMissingAgain = false;
-        unawaited(dropMissing());
+        unawaited(_dropMissing());
       }
     }
   }

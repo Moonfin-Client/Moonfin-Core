@@ -289,7 +289,7 @@ void main() {
     });
 
     test('do not come back with a load that started before', () async {
-      answer = () async => held(['kept']);
+      answer = () async => held(['kept', 'fresh']);
       final viewModel = await ready(const [cached, kept]);
       unawaited(viewModel.load(force: true));
       await viewModel.dropMissing();
@@ -349,6 +349,23 @@ void main() {
       await pumpEventQueue();
 
       expect(shown(viewModel), ['kept']);
+      viewModel.dispose();
+    });
+
+    test('are looked for in the slides a running load brings', () async {
+      final gone = <String>{};
+      answer = () async => held([
+        for (final id in asked.last!)
+          if (!gone.contains(id)) id,
+      ]);
+      final viewModel = await ready(const [cached]);
+      unawaited(viewModel.load(force: true));
+      gone.add('kept');
+      await viewModel.dropMissing();
+      loads.single.complete(const MediaBarReady([kept, fresh]));
+      await pumpEventQueue();
+
+      expect(shown(viewModel), ['fresh']);
       viewModel.dispose();
     });
 
