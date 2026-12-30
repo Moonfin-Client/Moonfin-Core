@@ -690,6 +690,66 @@ void main() {
     expect(back.consumeBackPress(), isFalse);
   });
 
+  testWidgets('Now/Next Back can leave after returning to the tuned channel', (tester) async {
+    await useNowNext();
+    await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, 'ch0');
+    final back = LiveTvGuideBackController();
+    await pumpGuide(tester, size: phone, backController: back);
+    await focus(tester, 'GuideChannel:1');
+
+    expect(back.consumeBackPress(), isTrue);
+    await _pumpFrames(tester);
+    expect(_focusedLabel(), 'GuideChannel:0');
+    expect(back.consumeBackPress(), isFalse);
+  });
+
+  testWidgets('Now/Next Back scrolls to a tuned channel that is off screen', (tester) async {
+    await useNowNext();
+    channelCount = 40;
+    await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, 'ch0');
+    final back = LiveTvGuideBackController();
+    await pumpGuide(tester, size: phone, backController: back);
+    final home = find.widgetWithText(EpgNowNextCard, 'Channel 0');
+    await tester.drag(find.byType(EpgNowNextCard).first, const Offset(0, -3000));
+    await _pumpFrames(tester);
+    expect(home, findsNothing);
+
+    expect(back.consumeBackPress(), isTrue);
+    await _pumpFrames(tester);
+    expect(home.hitTestable(), findsOneWidget);
+    expect(_focusedLabel(), 'GuideChannel:0');
+  });
+
+  testWidgets('Back leaves when the tuned channel is not in the list', (tester) async {
+    await useNowNext();
+    await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, 'ch3');
+    final back = LiveTvGuideBackController();
+    await pumpGuide(tester, size: phone, backController: back);
+    await searchFor(tester, 'Channel 1');
+    await focus(tester, 'GuideChannel:0');
+
+    expect(back.consumeBackPress(), isFalse);
+  });
+
+  testWidgets('a second Back waits while the first is still loading', (tester) async {
+    await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, 'ch0');
+    final now = guideTime(10);
+    final back = LiveTvGuideBackController();
+    await pumpGuide(tester, now: () => now, backController: back);
+    await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:0');
+    final listings = Completer<void>();
+    stubListings((ids, _) async {
+      await listings.future;
+      return _schedule(ids);
+    });
+
+    expect(back.consumeBackPress(), isTrue);
+    await tester.pump();
+    expect(back.consumeBackPress(), isTrue);
+    await releasePage(tester, listings, focus: 'GuideChannel:0');
+    expect(back.consumeBackPress(), isFalse);
+  });
+
   testWidgets('phone Guide Back can leave Search after the keyboard closes', (tester) async {
     final back = await openNowNextForBack(tester);
     final search = await searchFor(tester, 'Channel');
@@ -4049,9 +4109,8 @@ void main() {
       expect(after, isNot(before), reason: 'window did not page');
 
       await tester.binding.handlePopRoute();
-      // The reset now schedules its own frames for both deferred
-      // postFrameCallbacks, so ordinary pumping settles it without waiting
-      // on the guide's periodic display-clock timer.
+      // The reset schedules its own frames, so ordinary pumping settles it
+      // without waiting on the guide's periodic display-clock timer.
       await tester.pumpAndSettle();
 
       // Back re-homed to the last-tuned channel (ch2), not the channel
@@ -4103,9 +4162,8 @@ void main() {
       expect(after, isNot(before), reason: 'window did not page');
 
       await tester.binding.handlePopRoute();
-      // The reset now schedules its own frames for both deferred
-      // postFrameCallbacks, so ordinary pumping settles it without waiting
-      // on the guide's periodic display-clock timer.
+      // The reset schedules its own frames, so ordinary pumping settles it
+      // without waiting on the guide's periodic display-clock timer.
       await tester.pumpAndSettle();
 
       // Back re-homed to row 0, not exited the guide -- even though no
