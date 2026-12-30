@@ -155,7 +155,14 @@ Map<String, dynamic> plexSectionToView(Map<String, dynamic> section) => {
   'Type': 'CollectionFolder',
   'CollectionType': _collectionTypes[section['type']] ?? 'mixed',
   'IsFolder': true,
-  'ImageTags': <String, dynamic>{},
+  'PrimaryImageAspectRatio': 16 / 9,
+  // Plex can draw a collage of a library's backdrops but doesn't list it with
+  // the library. An empty library answers 404.
+  'ImageTags': {
+    'Primary':
+        '/library/sections/${section['key']}/composite/'
+        '${section['updatedAt'] ?? 0}?width=1280&height=720&media=art',
+  },
 };
 
 /// Turns Plex metadata into the Jellyfin item shape the app reads.

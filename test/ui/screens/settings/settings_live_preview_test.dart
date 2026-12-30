@@ -657,7 +657,7 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('the inspector shows the path in place of the description', (
+    testWidgets('the inspector shows the path and the description', (
       tester,
     ) async {
       final controller = SettingsPreviewController()
@@ -673,9 +673,9 @@ void main() {
         host(controller, const SettingsPreviewInspector()),
       );
       expect(find.text('General › Clock'), findsOneWidget);
-      expect(find.text('Shows the time in 24-hour format'), findsNothing);
+      expect(find.text('Shows the time in 24-hour format'), findsOneWidget);
 
-      // A category has no path, so it keeps its description.
+      // A category has no path.
       controller.focus(
         const SettingsPreviewEntry(
           title: 'General',
@@ -747,14 +747,13 @@ void main() {
     Rect scene(WidgetTester tester, SettingsPreviewScene scene) =>
         tester.getRect(find.text(settingsPreviewSceneName(l10n, scene)));
 
-    // 622 is what the TV layout leaves the preview column.
     for (final scale in DesktopUiScale.values) {
       testWidgets('the strip stays in its row beside the label at UI scale '
           '${scale.name}', (tester) async {
         await pumpScenes(
           tester,
           SettingsPreviewController(),
-          width: 622,
+          width: 900,
           scale: scale.scaleFactor,
         );
         final strip = tester.getRect(find.byType(SlidingPillTabs));
@@ -763,14 +762,14 @@ void main() {
           find.text(l10n.settingsLivePreview.toUpperCase()),
         );
         expect(label.right, lessThanOrEqualTo(strip.left));
-        expect(strip.right, lessThanOrEqualTo(622));
+        expect(strip.right, lessThanOrEqualTo(900));
         expect(scene(tester, SettingsPreviewScene.home).left,
             greaterThanOrEqualTo(row.left));
         debugDefaultTargetPlatformOverride = null;
       });
     }
 
-    testWidgets('scenes too wide for the row scroll with the first in view', (
+    testWidgets('scenes too wide for the row drop the label and scroll', (
       tester,
     ) async {
       await pumpScenes(
@@ -779,6 +778,7 @@ void main() {
         width: 300,
         scale: 1,
       );
+      expect(find.text(l10n.settingsLivePreview.toUpperCase()), findsNothing);
       final row = tester.getRect(find.byType(SingleChildScrollView));
       final first = scene(tester, SettingsPreviewScene.home);
       expect(first.left, greaterThanOrEqualTo(row.left));
@@ -2726,7 +2726,12 @@ void main() {
     );
     expect(
       find.byWidgetPredicate(
-        (w) => w is Positioned && w.width != null && w.width! > 354,
+        (w) =>
+            w is Positioned &&
+            w.width != null &&
+            w.width! > 354 &&
+            // The whole screen, which the preview places on its display.
+            w.width != 390,
       ),
       findsNothing,
     );

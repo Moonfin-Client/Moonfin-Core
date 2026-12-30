@@ -10,6 +10,11 @@ import '../services/moonbase_endpoint.dart';
 import '../services/plugin_sync_service.dart';
 import 'tmdb_repository.dart';
 
+typedef _CachedRatings = ({
+  Map<String, double> scores,
+  Map<String, String> pages,
+});
+
 class MdbListRepository {
   static const _maxCacheEntries = 64;
 
@@ -30,7 +35,7 @@ class MdbListRepository {
     ),
   );
 
-  final _cache = <String, Map<String, double>>{};
+  final _cache = <String, _CachedRatings>{};
   final _pending = <String, Completer<Map<String, double>?>>{};
   final _negativeCache = <String, DateTime>{};
   final _tmdbIdByItemId = <String, String?>{};
@@ -76,6 +81,19 @@ class MdbListRepository {
     }
   }
 
+  /// The page of each rating [getRatings] found for [item], by source. MDBList
+  /// only sends the end of the address, like "/m/jaws".
+  Map<String, String> ratingPagesFor(AggregatedItem item) =>
+      _cache['${_ratingsType(item.type)}:${item.tmdbId}']?.pages ?? const {};
+
+  // MDBList only has movie and show level ratings. Episodes route through
+  // getRatingsForItem and everything else has nothing to fetch.
+  static String? _ratingsType(String? mediaType) => switch (mediaType) {
+    'Movie' || 'movie' => 'movie',
+    'Series' || 'show' => 'show',
+    _ => null,
+  };
+
   Future<Map<String, double>?> getRatings({
     required String tmdbId,
     required String mediaType,
@@ -88,13 +106,7 @@ class MdbListRepository {
       _unavailableSince = null;
     }
 
-    // MDBList only has movie and show level ratings. Episodes route through
-    // getRatingsForItem and everything else has nothing to fetch.
-    final type = switch (mediaType) {
-      'Movie' || 'movie' => 'movie',
-      'Series' || 'show' => 'show',
-      _ => null,
-    };
+    final type = _ratingsType(mediaType);
     if (type == null) return null;
 
     final cacheKey = '$type:$tmdbId';
@@ -154,6 +166,7 @@ class MdbListRepository {
       }
 
       lastError = null;
+      final pages = <String, String>{};
       final ratings = (data['ratings'] as List?)
           ?.cast<Map<String, dynamic>>()
           .where((r) => r['source'] != null)
@@ -162,6 +175,7 @@ class MdbListRepository {
             final source = rawSource == 'popcorn'
                 ? 'tomatoes_audience'
                 : rawSource;
+            if (r['url'] case final String page) pages[source] = page;
             final value = switch (source) {
               'metacriticuser' =>
                 (r['score'] as num?)?.toDouble() ??
@@ -176,7 +190,7 @@ class MdbListRepository {
           .whereType<MapEntry<String, double>>();
 
       final result = Map<String, double>.fromEntries(ratings ?? []);
-      _storeCacheEntry(cacheKey, result);
+      _storeCacheEntry(cacheKey, (scores: result, pages: pages));
       return completeWith(result);
     } on DioException catch (e) {
       final statusCode = e.response?.statusCode;
@@ -303,10 +317,10 @@ class MdbListRepository {
     if (cached != null) {
       _cache[cacheKey] = cached;
     }
-    return cached;
+    return cached?.scores;
   }
 
-  void _storeCacheEntry(String cacheKey, Map<String, double> result) {
+  void _storeCacheEntry(String cacheKey, _CachedRatings result) {
     _cache.remove(cacheKey);
     _cache[cacheKey] = result;
     while (_cache.length > _maxCacheEntries) {

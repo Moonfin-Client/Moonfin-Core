@@ -309,7 +309,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return '$themeName 레이아웃이 켜져 있을 때 음악, 도서, 재생목록에 적용됩니다';
   }
 
   @override
@@ -1900,10 +1900,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get downloadUnwatchedMovies => '시청하지 않은 모든 영화';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => '모든 항목';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => '모든 미시청 항목';
 
   @override
   String get downloadScopeLoading => '항목을 불러오는 중...';
@@ -2286,10 +2286,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unknown => '알 수 없음';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => '알 수 없는 크기';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => '알 수 없는 코덱';
 
   @override
   String get playbackInformation => '재생 정보';
@@ -2913,13 +2913,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => '스트림 불러오는 중...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => '이전 재생을 중지하는 중...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => '재생 위치를 복원하는 중...';
 
   @override
   String get failedToLoadRecordings => '녹화를 불러오지 못했습니다';
@@ -15738,12 +15738,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return '정렬: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return '필터: $filter';
   }
 
   @override
@@ -16090,6 +16090,51 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get seerrRuntime => '재생 시간';
+
+  @override
+  String get seerrStatusReturning => '방영 중';
+
+  @override
+  String get seerrStatusPlanned => '예정';
+
+  @override
+  String get seerrStatusInProduction => '제작 중';
+
+  @override
+  String get seerrStatusCanceled => '취소됨';
+
+  @override
+  String get seerrStatusPilot => '파일럿';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
 
   @override
   String get subtitleHdrSeparate => '별도 HDR 스타일';
@@ -17079,19 +17124,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get advancedPlaybackSubtitle => '플레이어 라우팅, 외부 플레이어 및 mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer => '외부 플레이어에서 열기';
 
   @override
-  String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+  String get advancedPlaybackTranscodeHigh => '트랜스코딩 스트림: 고화질 (1080p)';
 
   @override
-  String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+  String get advancedPlaybackTranscodeMedium => '트랜스코딩 스트림: 중화질 (720p)';
 
   @override
-  String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+  String get advancedPlaybackTranscodeLow => '트랜스코딩 스트림: 저화질 (480p)';
 
   @override
   String get settingsAccountSubtitle => '로그인, PIN 코드, 키즈 모드, 자녀 보호 및 설정 동기화';
@@ -18187,6 +18229,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLivePreview => '실시간 미리보기';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
@@ -19723,152 +19771,143 @@ class AppLocalizationsKo extends AppLocalizations {
       '서버에서 계속 싱크를 맞추고 있습니다. 다음에 자막을 불러올 때 새 타이밍이 적용됩니다.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => '즐겨찾기 영화';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => '즐겨찾기 시리즈';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => '즐겨찾기 에피소드';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => '즐겨찾기 인물';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => '즐겨찾기 아티스트';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => '즐겨찾기 뮤직비디오';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => '즐겨찾기 앨범';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => '즐겨찾기 곡';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb 목록';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'IMDb 차트 행을 정렬합니다.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB 목록';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'TMDB 차트 행을 정렬합니다.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      '이 기능을 사용하려면 Moonbase 설정에서 TMDB API 키를 구성해야 합니다.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr 행';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Seerr 탐색 행을 구성합니다.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => '사용자 지정 행';
 
   @override
-  String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+  String get customRowsSubtitle => '고급: 다양한 소스의 맞춤 홈 행을 구성합니다.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => '미디어 유형 배지';
 
   @override
-  String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+  String get mediaTypeBadgesSubtitle => '홈 화면 외부 행 카드에 영화 / 시리즈 라벨을 표시합니다';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => '맞춤 행 새로고침';
 
   @override
-  String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+  String get refreshCustomRowsSubtitle => '맞춤 행 캐시를 강제로 전체 업데이트합니다.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => '맞춤 행 새로고침 중';
 
   @override
-  String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+  String get refreshCustomRowsProgressBody => '맞춤 행을 새로고침하고 캐시를 업데이트하는 중...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => '맞춤 행을 새로고침했습니다.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return '맞춤 행 새로고침 실패: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => '다시 보기';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => '다시 보기 행 표시';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle => '홈 섹션에 다시 보기 행을 표시합니다.';
 
   @override
-  String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+  String get rewatchSortDescription => '시청 완료 항목의 정렬 방식을 선택합니다';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => '최근 시청한 항목';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => '무작위';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => '영화 포함';
 
   @override
-  String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+  String get rewatchIncludeMoviesSubtitle => '다시 보기 행에 시청 완료한 영화 표시';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => '시리즈 포함';
 
   @override
-  String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+  String get rewatchIncludeShowsSubtitle => '다시 보기 행에 시청 완료한 TV 시리즈 표시';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => '컬렉션 포함';
 
   @override
-  String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+  String get rewatchIncludeCollectionsSubtitle => '다시 보기 행에 시청 완료한 컬렉션 표시';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => '컬렉션 행';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return '$server의 컬렉션 행';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => '장르 행';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => '재생목록 행';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => '오디오 행';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      '연속으로 X편 시청한 후 이어 보기 확인 창을 표시합니다.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => '다시 감지 및 권장 설정 적용';
 
   @override
-  String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+  String get audioRedetectSubtitle => '오디오 감지를 다시 실행하고 권장 설정으로 초기화합니다.';
 }

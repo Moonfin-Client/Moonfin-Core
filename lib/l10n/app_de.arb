@@ -21620,7 +21620,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Zeile „Noch einmal ansehen“ in den Startseitenbereichen anzeigen",
+    "displayRewatchRowSubtitle": "Zeile „Noch einmal ansehen“ in den Startseitenbereichen anzeigen.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
