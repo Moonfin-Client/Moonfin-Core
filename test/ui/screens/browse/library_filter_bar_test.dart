@@ -326,6 +326,23 @@ void main() {
     expect(focused(), 'library_filter_chip:genres');
   });
 
+  testWidgets('a phone counts the filters where they stay in sight', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await keys.genres(['Comedy']);
+    await keys.years(['1922', '1924', '1925', '1926', '1927']);
+    await pumpLibrary(tester);
+    expect(chip('2'), findsOneWidget);
+    expect(tester.getRect(chip('2')).left, lessThan(40));
+  });
+
   testWidgets('Classic names its order in the bar instead of an icon', (
     tester,
   ) async {

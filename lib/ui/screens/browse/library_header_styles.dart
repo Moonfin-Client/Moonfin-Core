@@ -1159,7 +1159,8 @@ enum LibraryFilterChipKind {
   /// Opens a picker.
   picker,
 
-  /// Opens every filter there is. Only an icon on a phone.
+  /// Opens every filter there is. On a phone it's an icon, with a count while
+  /// filters are on.
   all,
 
   /// Names the order the grid is in, and opens the choices.
@@ -1261,7 +1262,7 @@ class LibraryFilterChip extends StatelessWidget {
       LibraryFilterChipKind.active => (null, Icons.close),
       LibraryFilterChipKind.clear => (Icons.filter_alt_off, null),
     };
-    final iconOnly = compact && kind == LibraryFilterChipKind.all;
+    final iconOnly = compact && kind == LibraryFilterChipKind.all && !on;
     return Semantics(
       selected: on,
       label: chip.semanticLabel ?? (iconOnly ? chip.label : null),

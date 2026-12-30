@@ -1309,13 +1309,26 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       selected: values.isNotEmpty,
       onTap: () => _showFilterPicker(group),
     );
+    final compact = _isCompact(context);
+    final genres = _vm.genreFilters.toList();
+    final years = _yearFilterLabels();
+    final unwatched = _vm.playedFilter == PlayedStatusFilter.unwatched;
+    // The chips a filter shows on can be past the edge of a phone, so there
+    // the one that stays in sight counts them.
+    final count = !compact
+        ? 0
+        : active.length +
+              (!_offersFilterBar
+                  ? 0
+                  : genres.length + years.length + (unwatched ? 1 : 0));
     final all = LibraryFilterChipModel(
       id: 'all',
-      label: l10n.filters,
+      label: count == 0 ? l10n.filters : '$count',
+      semanticLabel: count == 0 ? null : '${l10n.filters}: $count',
+      selected: count > 0,
       kind: LibraryFilterChipKind.all,
       onTap: () => _showFilterSortDialog(context),
     );
-    final compact = _isCompact(context);
     return [
       // First on a phone, where the end of the row is off the screen.
       if (compact) all,
@@ -1323,24 +1336,22 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         LibraryFilterChipModel(
           id: 'unwatched',
           label: l10n.unwatched,
-          selected: _vm.playedFilter == PlayedStatusFilter.unwatched,
+          selected: unwatched,
           onTap: () => _vm.setPlayedFilter(
-            _vm.playedFilter == PlayedStatusFilter.unwatched
-                ? PlayedStatusFilter.all
-                : PlayedStatusFilter.unwatched,
+            unwatched ? PlayedStatusFilter.all : PlayedStatusFilter.unwatched,
           ),
         ),
         if (!_vm.isGenreBrowse)
           picker(
             'genres',
             l10n.genres,
-            _vm.genreFilters.toList(),
+            genres,
             LibraryFilterGroup.genres,
           ),
         picker(
           'years',
           l10n.years,
-          _yearFilterLabels(),
+          years,
           LibraryFilterGroup.years,
         ),
       ],
