@@ -116,6 +116,8 @@ void main() {
       }
 
       const query = 'guide filters';
+      await tester.tap(find.byTooltip(l10n.settingsSearchHint));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, query);
       await tester.pumpAndSettle();
       expect(displayKey, expected);
