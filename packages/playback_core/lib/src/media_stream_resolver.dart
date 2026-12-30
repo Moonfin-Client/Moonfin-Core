@@ -51,6 +51,19 @@ abstract class MediaStreamResolver {
     return ticks is num ? Duration(microseconds: ticks.toInt() ~/ 10) : null;
   }
 
+  /// Whether servers take a stop at [position] as [mediaItem] played to its
+  /// end and drop the resume point. An audiobook keeps its own for longer.
+  static bool isPlayedToEnd(dynamic mediaItem, Duration position) {
+    final raw = _rawItem(mediaItem);
+    final ticks = raw?['RunTimeTicks'];
+    if (ticks is! num || ticks <= 0) return false;
+    final runtime = Duration(microseconds: ticks.toInt() ~/ 10);
+    return position >=
+        (raw?['Type'] == 'AudioBook'
+            ? runtime - const Duration(minutes: 5)
+            : runtime * 0.9);
+  }
+
   static Map? _rawItem(dynamic mediaItem) {
     if (mediaItem is Map) return mediaItem;
     try {

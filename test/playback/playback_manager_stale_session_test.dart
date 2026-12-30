@@ -6,6 +6,7 @@ import 'package:playback_core/playback_core.dart';
 class _TestBackend extends Fake implements PlayerBackend {
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
   final positions = StreamController<Duration>.broadcast();
+  final completions = StreamController<bool>.broadcast();
   Completer<void>? playGate;
   Completer<void>? pauseGate;
   Completer<void>? pauseStarted;
@@ -83,7 +84,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get bufferingStream => const Stream<bool>.empty();
 
   @override
-  Stream<bool> get completedStream => const Stream<bool>.empty();
+  Stream<bool> get completedStream => completions.stream;
 
   @override
   Stream<Map<String, dynamic>>? get errorStream => _errors.stream;
@@ -164,6 +165,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   void dispose() {
     _errors.close();
     positions.close();
+    completions.close();
   }
 }
 
@@ -1441,6 +1443,84 @@ void main() {
 
       expect(service.stoppedPositions, <Duration>[Duration.zero]);
     });
+  });
+
+  group('an item left and skipped again before it opens', () {
+    const start = Duration.zero;
+    const early = Duration(minutes: 3);
+    const halfway = Duration(minutes: 15);
+    const credits = Duration(minutes: 28);
+    const end = Duration(minutes: 29, seconds: 58);
+    const length = Duration(minutes: 30);
+    const unknown = Duration.zero;
+    const bookLength = Duration(hours: 5);
+    const late = Duration(hours: 4, minutes: 45);
+
+    for (final (type, saved, runtime, left, at, expected)
+        in <(String, Duration, Duration, String, Duration, Duration)>[
+          ('Audio', start, length, 'skipped', early, start),
+          ('Audio', start, length, 'finished', early, start),
+          ('Audio', start, length, 'ended', end, start),
+          ('Movie', early, length, 'finished', early, start),
+          ('Movie', early, unknown, 'finished', early, start),
+          ('Movie', early, length, 'ended', end, start),
+          ('Movie', early, length, 'skipped', credits, start),
+          ('Movie', halfway, length, 'skipped', early, early),
+          ('Movie', halfway, length, 'failed', early, early),
+          ('Movie', start, length, 'skipped', early, early),
+          ('AudioBook', early, bookLength, 'skipped', late, late),
+          ('AudioBook', early, length, 'ended', end, start),
+        ]) {
+      test('$type of $runtime saved at $saved, $left at $at', () async {
+        Map<String, dynamic> queued(String id) => <String, dynamic>{
+          'Id': id,
+          'Type': type,
+          'RunTimeTicks': runtime.inMicroseconds * 10,
+          'UserData': <String, dynamic>{
+            'PlaybackPositionTicks': saved.inMicroseconds * 10,
+          },
+        };
+        var now = DateTime(2026);
+        final backend = _TestBackend();
+        final resolver = _TestResolver();
+        final service = _TestService();
+        final manager = _manager(backend, resolver, service)
+          ..clock = (() => now);
+        addTearDown(manager.dispose);
+        await manager.playItems(<dynamic>[queued('a'), queued('b')]);
+        now = now.add(const Duration(minutes: 1));
+        backend.currentPosition = at;
+        backend.positions.add(at);
+        await pumpEventQueue(times: 6);
+        switch (left) {
+          case 'finished':
+            await manager.nextInQueueAsFinished();
+          case 'ended':
+            backend.completions.add(true);
+          case 'failed':
+            _failWith(backend, 'unsupported_video');
+            await pumpEventQueue(times: 20);
+            _failWith(backend, 'unsupported_video');
+          default:
+            await manager.next();
+        }
+        await pumpEventQueue(times: 20);
+        expect(service.stoppedPositions, isNotEmpty);
+        service.stoppedPositions.clear();
+
+        final gate = resolver.resolveGate = Completer<void>();
+        final back = manager.playFromQueue(0);
+        await pumpEventQueue(times: 10);
+        backend.currentPosition = Duration.zero;
+        final on = manager.next();
+        await pumpEventQueue(times: 10);
+        gate.complete();
+        await back;
+        await on;
+        await pumpEventQueue(times: 10);
+        expect(service.stoppedPositions.last, expected);
+      });
+    }
   });
 
   test('a download overtaken while resolving reports no stop', () async {

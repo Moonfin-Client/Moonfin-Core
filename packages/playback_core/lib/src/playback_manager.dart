@@ -253,7 +253,7 @@ class PlaybackManager implements AudioOwnable {
   Duration? _resumePointUntilPlaying;
 
   /// Where each item last stopped, which is newer than the resume point it was
-  /// fetched with.
+  /// fetched with. Zero for one that played to its end.
   final _stoppedAt = Expando<Duration>();
   Duration _itemKnownDuration = Duration.zero;
   int? _maxBitrateOverrideMbps;
@@ -4679,10 +4679,14 @@ class PlaybackManager implements AudioOwnable {
     if (position > Duration.zero) _resumePointUntilPlaying = null;
   }
 
-  /// Where the server has [item] resuming, or null when it has no user data.
+  /// Where the server has [item] resuming, or null for music and for an item
+  /// without user data.
   Duration? _resumePointOf(dynamic item) {
     final saved = MediaStreamResolver.savedResumePosition(item);
-    return saved == null ? null : _stoppedAt[item] ?? saved;
+    if (saved == null || (saved == Duration.zero && _isAudioLikeItem(item))) {
+      return null;
+    }
+    return _stoppedAt[item] ?? saved;
   }
 
   /// [position], or the resume point in place of a zero that never played. A
@@ -6138,7 +6142,12 @@ class PlaybackManager implements AudioOwnable {
                   : state.duration);
         if (end > pos) pos = end;
       }
-      if (_resumePointOf(reportItem) != null) _stoppedAt[reportItem] = pos;
+      if (_resumePointOf(reportItem) != null) {
+        _stoppedAt[reportItem] =
+            finished || MediaStreamResolver.isPlayedToEnd(reportItem, pos)
+            ? Duration.zero
+            : pos;
+      }
       final progressGeneration = _progressGeneration;
       if (progressGeneration != null) {
         _retireProgressGeneration(progressGeneration, pos);
