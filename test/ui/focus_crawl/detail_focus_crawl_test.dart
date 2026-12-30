@@ -25,6 +25,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/layout/layout_detail_content.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
@@ -266,8 +267,14 @@ void main() {
     Duration wait = const Duration(seconds: 3),
     ThemeSpec? spec,
     NavbarPosition navbar = NavbarPosition.top,
+    Locale? locale,
+    bool desktop = false,
   }) async {
     useTvView(tester);
+    if (desktop) {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+      tester.view.physicalSize = const Size(1600, 900);
+    }
     if (spec != null) {
       ThemeRegistry.setActiveSpec(spec);
       addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
@@ -309,9 +316,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         theme: AppTheme.buildTheme(ThemeRegistry.active),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: tvAppBuilder,
+        builder: desktop ? null : tvAppBuilder,
         routerConfig: router,
       ),
     );
@@ -325,11 +333,13 @@ void main() {
   Future<void> crawl(
     WidgetTester tester, {
     Future<void> Function()? repump,
+    bool arrowsFollowScreen = false,
   }) async {
     final problems = await crawlFocus(
       tester,
       screen: find.byType(ItemDetailScreen),
       repump: repump,
+      arrowsFollowScreen: arrowsFollowScreen,
     );
     expect(problems, isEmpty, reason: problems.join('\n'));
   }
@@ -362,6 +372,55 @@ void main() {
         );
       });
     }
+  }
+
+  // The arrow keys skip the ratings, so Tab is the only way to their links.
+  for (final style in DetailScreenStyle.values) {
+    testWidgets('Shift+Tab goes from Play to the ratings of ${style.name} '
+        'details on a desktop', (tester) async {
+      await pumpDetails(
+        tester,
+        ThemeRegistry.moonfinId,
+        style,
+        item: {
+          ..._fullMovie,
+          'ProviderIds': {'Imdb': 'tt0073195'},
+        },
+        desktop: true,
+      );
+      bool onRating() {
+        var found = false;
+        FocusManager.instance.primaryFocus?.context?.visitAncestorElements((e) {
+          final widget = e.widget;
+          found = widget is Tooltip && widget.message == 'imdb.com';
+          return !found;
+        });
+        return found;
+      }
+
+      for (var i = 0; i < 30 && !onRating(); i++) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await settleFocus(tester);
+      }
+      expect(onRating(), isTrue);
+    });
+  }
+
+  for (final navbar in NavbarPosition.values) {
+    testWidgets('right to left, Left and Right on Frost details go the way '
+        'they point with the navbar at the ${navbar.name}', (tester) async {
+      await pumpDetails(
+        tester,
+        ThemeRegistry.moonfinId,
+        DetailScreenStyle.frost,
+        item: _fullMovie,
+        navbar: navbar,
+        locale: const Locale('he'),
+      );
+      await crawl(tester, arrowsFollowScreen: true);
+    });
   }
 
   // A theme's tree lays the page out from Stage's parts, and focus moves

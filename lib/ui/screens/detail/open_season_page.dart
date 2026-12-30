@@ -10,11 +10,9 @@ import '../../navigation/destinations.dart';
 /// Does nothing on that season's own page.
 void openSeasonPage(BuildContext context, ItemDetailViewModel vm, int? number) {
   if (number == null) return;
-  final season = vm.seasons.firstWhereOrNull((s) => s.indexNumber == number);
+  final season = vm.seasonItem(number);
   final episodes = vm.item?.type == 'Season' ? vm.episodes : vm.seriesEpisodes;
-  final episode = episodes.firstWhereOrNull(
-    (e) => e.parentIndexNumber == number,
-  );
+  final episode = episodes.firstWhereOrNull((e) => vm.seasonOf(e) == number);
   final id = season?.id ?? episode?.seasonId;
   if (id == null || id == vm.item?.id) return;
   context.push(

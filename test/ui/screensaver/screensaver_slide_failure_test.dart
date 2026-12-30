@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moonfin/ui/screensaver/screensaver_content_service.dart';
 import 'package:moonfin/ui/screensaver/screensaver_view.dart';
 import 'package:server_core/server_core.dart';
 
@@ -60,10 +59,7 @@ void main() {
                 builder: (context, _) => Text('lines ${lines.length}'),
               ),
               const ScreensaverSlide(
-                item: ScreensaverItem(
-                  name: 'Broken',
-                  backdropUrl: 'http://server/Items/1/Images/Backdrop/0',
-                ),
+                url: 'http://server/Items/1/Images/Backdrop/0',
               ),
             ],
           ),

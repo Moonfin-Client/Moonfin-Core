@@ -415,7 +415,7 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              BidiText(
                                 widget.text,
                                 style: style,
                                 textAlign: widget.textAlign,
@@ -439,7 +439,7 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          BidiText(
                             widget.text,
                             style: style,
                             maxLines:
@@ -581,6 +581,7 @@ class FilmographyRow extends StatelessWidget {
             watchedBehavior: watchedBehavior,
             itemType: item.type,
             focusNode: index == 0 ? firstFocusNode : null,
+            playItem: item,
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),

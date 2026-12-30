@@ -103,8 +103,9 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route != null) routeLifecycleObserver.subscribe(this, route);
+    if (ModalRoute.of(context) case final route?) {
+      routeLifecycleObserver.subscribe(this, route);
+    }
   }
 
   // Seerr's row picker saves without telling anyone, so look again whenever

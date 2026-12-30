@@ -22,3 +22,17 @@ class AggregatedLibrary {
     this.imageItemId,
   });
 }
+
+/// Whether a reload brought back the same libraries, so nothing has to redraw.
+bool sameLibraries(List<AggregatedLibrary> a, List<AggregatedLibrary> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i].id != b[i].id ||
+        a[i].serverId != b[i].serverId ||
+        a[i].name != b[i].name ||
+        a[i].collectionType != b[i].collectionType) {
+      return false;
+    }
+  }
+  return true;
+}

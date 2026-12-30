@@ -155,7 +155,14 @@ Map<String, dynamic> plexSectionToView(Map<String, dynamic> section) => {
   'Type': 'CollectionFolder',
   'CollectionType': _collectionTypes[section['type']] ?? 'mixed',
   'IsFolder': true,
-  'ImageTags': <String, dynamic>{},
+  'PrimaryImageAspectRatio': 16 / 9,
+  // Plex can draw a collage of a library's backdrops but doesn't list it with
+  // the library. An empty library answers 404.
+  'ImageTags': {
+    'Primary':
+        '/library/sections/${section['key']}/composite/'
+        '${section['updatedAt'] ?? 0}?width=1280&height=720&media=art',
+  },
 };
 
 /// Turns Plex metadata into the Jellyfin item shape the app reads.
@@ -218,6 +225,7 @@ Map<String, dynamic> plexItemToJellyfin(Map<String, dynamic> m) {
     if (m['playlistItemID'] != null) 'PlaylistItemId': '${m['playlistItemID']}',
     // Removing either only drops the list, never the media in it.
     if (type == 'playlist' || type == 'collection') 'CanDelete': true,
+    if (type == 'collection' && _isSmart(m['smart'])) 'IsSmart': true,
     if (m['summary'] != null) 'Overview': m['summary'],
     if (m['year'] != null) 'ProductionYear': m['year'],
     'PremiereDate': ?_date(m['originallyAvailableAt']),
@@ -326,6 +334,8 @@ Map<String, dynamic> plexItemToJellyfin(Map<String, dynamic> m) {
   };
 }
 
+bool _isSmart(Object? value) => value == true || value == 1 || value == '1';
+
 List<String> _tags(Object? list) => [
   for (final tag in list as List? ?? const [])
     if (tag is Map && tag['tag'] is String) tag['tag'] as String,
@@ -400,6 +410,11 @@ Map<String, dynamic> _mediaSource(
   Map media,
   Map? part,
 ) {
+  // Plex marks the track it would start on. Its default flag is the file's.
+  final audio = (part?['Stream'] as List? ?? const [])
+      .whereType<Map>()
+      .where((s) => s['streamType'] == 2 && s['selected'] == true)
+      .firstOrNull;
   return {
     'Id': id,
     'ItemId': itemId,
@@ -412,6 +427,7 @@ Map<String, dynamic> _mediaSource(
     'Path': ?part?['file'],
     // The part's own address, which serves the original file.
     'DirectStreamUrl': ?part?['key'],
+    'DefaultAudioStreamIndex': ?(audio?['index'] ?? audio?['id']),
     'MediaStreams': _streams(part),
   };
 }

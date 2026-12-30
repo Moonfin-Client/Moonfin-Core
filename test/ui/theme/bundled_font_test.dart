@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -31,22 +32,28 @@ void main() {
     );
   });
 
-  test('every theme falls back to a bundled font', () {
-    for (final id in ThemeRegistry.builtInIds) {
-      final textTheme = AppTheme.buildTheme(
-        ThemeRegistry.availableThemes[id]!,
-      ).textTheme;
-      for (final style in [
-        textTheme.bodyMedium,
-        textTheme.titleLarge,
-        textTheme.labelSmall,
-      ]) {
-        expect(
-          style?.fontFamilyFallback,
-          contains('NotoSans'),
-          reason: '$id has a text style with no bundled fallback',
-        );
+  // Flutter's text styles differ by platform, and a test runs as Android
+  // unless told otherwise.
+  for (final platform in TargetPlatform.values) {
+    test('every theme falls back to a bundled font on ${platform.name}', () {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      for (final id in ThemeRegistry.builtInIds) {
+        final textTheme = AppTheme.buildTheme(
+          ThemeRegistry.availableThemes[id]!,
+        ).textTheme;
+        for (final style in [
+          textTheme.bodyMedium,
+          textTheme.titleLarge,
+          textTheme.labelSmall,
+        ]) {
+          expect(
+            style?.fontFamilyFallback?.first,
+            'NotoSans',
+            reason: '$id has a text style with another fallback',
+          );
+        }
       }
-    }
-  });
+    });
+  }
 }

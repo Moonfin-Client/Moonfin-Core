@@ -9,18 +9,17 @@ import 'package:server_core/server_core.dart' hide ImageType;
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/repositories/mdblist_repository.dart';
-import '../../../data/services/background_service.dart';
 import '../../../data/viewmodels/favorites_view_model.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
-import '../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -30,6 +29,7 @@ import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../detail/playlist_sort_filter_bar.dart';
+import 'browse_backdrop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 
@@ -60,10 +60,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   late final FavoritesViewModel _vm;
   final _scrollController = ScrollController();
   final _prefs = GetIt.instance<UserPreferences>();
-  final _backgroundService = GetIt.instance<BackgroundService>();
-  StreamSubscription<String?>? _backgroundSub;
-  String? _backdropUrl;
-  int _selectedTab = 0;
+  final _backdrop = BrowseBackdropController();
+  late var _pickedTab = _prefs.get(UserPreferences.lastFavoritesTab);
   final _tabsFocusNode = FocusNode(debugLabel: 'favorites_tabs');
 
   /// D-pad focus navigation applies on TV and desktop. Mobile is touch.
@@ -82,10 +80,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     _vm.load();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addObserver(this);
-    _backgroundSub = _backgroundService.backgroundStream.listen((url) {
-      if (mounted) setState(() => _backdropUrl = url);
-    });
-    _backdropUrl = _backgroundService.currentUrl;
+    _backdrop.share();
     _prefs.addListener(_onChanged);
   }
 
@@ -93,7 +88,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   void dispose() {
     _resizeCheckDebounce?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    _backgroundSub?.cancel();
+    _backdrop.dispose();
     _scrollController.dispose();
     _vm.removeListener(_onChanged);
     _prefs.removeListener(_onChanged);
@@ -120,11 +115,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   int _lastGridItemsLength = 0;
   Object? _lastGridFirstItemId;
 
-  List<AggregatedItem> _currentTabItems() {
-    final types = _visibleTypes();
-    if (_selectedTab < 0 || _selectedTab >= types.length) return const [];
-    return _vm.rowItems[types[_selectedTab]] ?? const [];
-  }
+  List<AggregatedItem> _currentTabItems() =>
+      _vm.rowItems[_shownTab] ?? const [];
 
   /// The list the grid focus nodes are keyed on.
   List<AggregatedItem> get _focusTrackedItems =>
@@ -163,8 +155,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   }
 
   void _onItemFocused(AggregatedItem item) {
-    _vm.setFocusedItem(item);
-    _backgroundService.setBackground(item, context: BlurContext.browsing);
+    _vm.focused.show(item);
+    _backdrop.show(item);
   }
 
   void _onScroll() {
@@ -174,10 +166,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     if (_vm.viewStyle == FavoritesViewStyle.library) {
       _vm.loadMoreGrid();
     } else {
-      final types = _visibleTypes();
-      if (_selectedTab >= 0 && _selectedTab < types.length) {
-        _vm.loadMoreForType(types[_selectedTab]);
-      }
+      final tab = _shownTab;
+      if (tab != null) _vm.loadMoreForType(tab);
     }
   }
 
@@ -224,6 +214,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     return result;
   }
 
+  /// The picked tab, or the first one while that has no favorites.
+  FavoriteTypeFilter? get _shownTab {
+    final types = _visibleTypes();
+    return types.contains(_pickedTab) ? _pickedTab : types.firstOrNull;
+  }
+
   String _typeLabel(FavoriteTypeFilter type, AppLocalizations l10n) =>
       switch (type) {
         FavoriteTypeFilter.all => l10n.all,
@@ -239,9 +235,10 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         FavoriteTypeFilter.watchlist => l10n.watchlist,
       };
 
-  void _selectTab(int index) {
-    if (index == _selectedTab) return;
-    setState(() => _selectedTab = index);
+  void _selectTab(FavoriteTypeFilter tab) {
+    if (tab == _shownTab) return;
+    setState(() => _pickedTab = tab);
+    unawaited(_prefs.setQuietly(UserPreferences.lastFavoritesTab, tab));
     final items = _currentTabItems();
     cleanupGridFocusNodes(items.length);
     gridContentVersion++;
@@ -422,35 +419,33 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
-    final hasBackdrop = !isMobile && !hideBackdrops && _backdropUrl != null;
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
         children: [
-          if (hasBackdrop)
-            Positioned.fill(
-              child: FullscreenBackdropSwitcher(
-                imageUrl: _backdropUrl!,
-                duration: BackgroundService.transitionDuration,
-              ),
-            ),
           Positioned.fill(
-            child: Container(
-              color: _navyBackground.withAlpha(hasBackdrop ? 115 : 191),
+            child: BrowseBackdrop(
+              url: _backdrop,
+              enabled: !isMobile && !hideBackdrops,
             ),
           ),
           Column(
             children: [
               _FavoritesHeader(
                 totalCount: _vm.totalCount,
-                focusedItem: _vm.focusedItem,
-                focusedRatings: _vm.focusedRatings,
-                enableAdditionalRatings: _prefs.get(
-                  UserPreferences.enableAdditionalRatings,
+                hud: ValueListenableBuilder(
+                  valueListenable: _vm.focused,
+                  builder: (context, focused, _) => _FocusedItemHud(
+                    item: focused.item,
+                    ratings: focused.ratings,
+                    enableAdditionalRatings: _prefs.get(
+                      UserPreferences.enableAdditionalRatings,
+                    ),
+                    enabledRatings: _prefs.get(UserPreferences.enabledRatings),
+                    showLabels: _prefs.get(UserPreferences.showRatingLabels),
+                    showBadges: _prefs.get(UserPreferences.showRatingBadges),
+                  ),
                 ),
-                enabledRatings: _prefs.get(UserPreferences.enabledRatings),
-                showLabels: _prefs.get(UserPreferences.showRatingLabels),
-                showBadges: _prefs.get(UserPreferences.showRatingBadges),
                 onHome: () => context.go(Destinations.home),
                 onSort: () => _showSortDialog(context),
                 onSettings: () => _showSettingsDialog(context),
@@ -495,7 +490,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
   Widget _buildTabs() {
     final visibleTypes = _visibleTypes();
-    if (visibleTypes.isEmpty) {
+    final shownTab = _shownTab;
+    if (shownTab == null) {
       return Center(
         child: Text(
           AppLocalizations.of(context).noFavoritesYet,
@@ -503,11 +499,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         ),
       );
     }
-
-    if (_selectedTab >= visibleTypes.length) {
-      _selectedTab = visibleTypes.length - 1;
-    }
-    if (_selectedTab < 0) _selectedTab = 0;
 
     final isMobile = _isCompact(context);
     final horizontalPadding = isMobile ? 16.0 : _horizontalPadding;
@@ -518,22 +509,18 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         '${_typeLabel(type, l10n)}: ${_vm.rowTotalCount(type)}',
     ];
 
-    final selectedType = visibleTypes[_selectedTab];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            12,
-            horizontalPadding,
-            4,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 4),
           ),
           child: SlidingPillTabs(
             labels: labels,
-            selectedIndex: _selectedTab,
-            onChanged: _selectTab,
+            selectedIndex: visibleTypes.indexOf(shownTab),
+            onChanged: (index) => _selectTab(visibleTypes[index]),
             focusNode: _tabsFocusNode,
             onExitLeft: _tryFocusSidebar,
             onVerticalNavigation: (isUp) {
@@ -552,7 +539,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             },
           ),
         ),
-        Expanded(child: _buildTabGrid(selectedType, horizontalPadding)),
+        Expanded(child: _buildTabGrid(shownTab, horizontalPadding)),
       ],
     );
   }
@@ -572,7 +559,11 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 12.0;
-        final available = constraints.maxWidth - horizontalPadding * 2;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: horizontalPadding),
+        );
+        final available = constraints.maxWidth - sides.horizontal;
         final minClamp = _vm.imageType == ImageType.banner
             ? (constraints.maxWidth < 600 ? 1 : 2)
             : 2;
@@ -598,12 +589,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
         return GridView.builder(
           controller: _scrollController,
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            topPadding,
-            horizontalPadding,
-            32,
-          ),
+          padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 32),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             mainAxisSpacing: rowSpacing,
@@ -658,6 +644,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       isBanner: _vm.imageType == ImageType.banner,
       focusColor: focusColor,
       focusNode: _usesDpad ? getGridItemFocusNode(index) : null,
+      playItem: item,
       cardFocusExpansion: focusExpansion,
       isPlayed: item.isPlayed,
       isFavorite: item.isFavorite,
@@ -667,7 +654,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       itemType: item.type,
       onFocus: isMobile ? null : () => _onItemFocused(item),
       onHoverStart: isMobile ? null : () => _onItemFocused(item),
-      onHoverEnd: isMobile ? null : () => _vm.setFocusedItem(null),
+      onHoverEnd: isMobile ? null : () => _vm.focused.show(null),
       onKeyEvent: _usesDpad
           ? (node, event) => _onTabGridKey(
               type: type,
@@ -723,18 +710,22 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       builder: (context, constraints) {
         final isMobile = _isCompact(context);
         final gridPadding = isMobile ? 16.0 : _horizontalPadding;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gridPadding),
+        );
         final minClamp = _vm.imageType == ImageType.banner
             ? (constraints.maxWidth < 600 ? 1 : 2)
             : 2;
         final crossAxisCount =
-            ((constraints.maxWidth - gridPadding * 2 + spacing) /
+            ((constraints.maxWidth - sides.horizontal + spacing) /
                     (cardWidth + spacing))
                 .floor()
                 .clamp(minClamp, 20);
 
         final cellWidth =
             (constraints.maxWidth -
-                gridPadding * 2 -
+                sides.horizontal -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
         final ar = _gridBaseAspectRatio();
@@ -761,7 +752,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
           controller: _scrollController,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(gridPadding, topPadding, gridPadding, 16),
+              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
@@ -788,6 +779,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                     isBanner: _vm.imageType == ImageType.banner,
                     focusColor: focusColor,
                     focusNode: getGridItemFocusNode(index),
+                    playItem: item,
                     cardFocusExpansion: focusExpansion,
                     isPlayed: item.isPlayed,
                     isFavorite: item.isFavorite,
@@ -803,7 +795,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                     onHoverStart: isMobile ? null : () => _onItemFocused(item),
                     onHoverEnd: isMobile
                         ? null
-                        : () => _vm.setFocusedItem(null),
+                        : () => _vm.focused.show(null),
                     onKeyEvent: (_, event) {
                       if (event.isActionable && event.logicalKey.isRightKey) {
                         final isLastColumn =
@@ -905,24 +897,14 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
 class _FavoritesHeader extends StatelessWidget {
   final int totalCount;
-  final AggregatedItem? focusedItem;
-  final Map<String, double> focusedRatings;
-  final bool enableAdditionalRatings;
-  final String enabledRatings;
-  final bool showLabels;
-  final bool showBadges;
+  final Widget hud;
   final VoidCallback onHome;
   final VoidCallback onSort;
   final VoidCallback onSettings;
 
   const _FavoritesHeader({
     required this.totalCount,
-    this.focusedItem,
-    this.focusedRatings = const {},
-    this.enableAdditionalRatings = false,
-    this.enabledRatings = 'tomatoes,stars',
-    this.showLabels = true,
-    this.showBadges = true,
+    required this.hud,
     required this.onHome,
     required this.onSort,
     required this.onSettings,
@@ -935,7 +917,10 @@ class _FavoritesHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -963,17 +948,7 @@ class _FavoritesHeader extends StatelessWidget {
               ],
             ],
           ),
-          if (!isMobile) ...[
-            const SizedBox(height: 6),
-            _FocusedItemHud(
-              item: focusedItem,
-              ratings: focusedRatings,
-              enableAdditionalRatings: enableAdditionalRatings,
-              enabledRatings: enabledRatings,
-              showLabels: showLabels,
-              showBadges: showBadges,
-            ),
-          ],
+          if (!isMobile) ...[const SizedBox(height: 6), hud],
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: isMobile

@@ -311,7 +311,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'בשימוש עבור מוזיקה, ספרים ופלייליסטים כשהפריסה של $themeName פעילה';
   }
 
   @override
@@ -1682,10 +1682,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get version => 'גרסה';
 
   @override
-  String get cast => 'שידור';
+  String get cast => 'שדר';
 
   @override
-  String get castMembers => 'שידור';
+  String get castMembers => 'שחקנים';
 
   @override
   String get trailer => 'טריילר';
@@ -1921,6 +1921,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get downloadUnwatchedMovies => 'כל הסרטים שלא נצפו';
+
+  @override
+  String get downloadAllItems => 'כל הפריטים';
+
+  @override
+  String get downloadUnwatchedItems => 'כל הפריטים שלא נצפו';
 
   @override
   String get downloadScopeLoading => 'טוען פריטים...';
@@ -2249,10 +2255,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get castingToGoogleCast => 'העברה ל-Google Cast';
 
   @override
-  String get castingViaAirPlay => 'ליהוק באמצעות AirPlay';
+  String get castingViaAirPlay => 'שידור באמצעות AirPlay';
 
   @override
-  String get castingViaDlna => 'ליהוק באמצעות DLNA';
+  String get castingViaDlna => 'שידור באמצעות DLNA';
 
   @override
   String secondsCount(int seconds) {
@@ -2306,10 +2312,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get unknown => 'לא ידוע';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'גודל לא ידוע';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'קודק לא ידוע';
 
   @override
   String get playbackInformation => 'מידע השמעה';
@@ -2940,6 +2946,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String playerMatchingDisplayRate(String fps) {
     return 'מתאים את המסך ל-$fps fps…';
   }
+
+  @override
+  String get playerLoadingStream => 'טוען הזרמה...';
+
+  @override
+  String get playerStoppingPrevious => 'עוצר את ההפעלה הקודמת...';
+
+  @override
+  String get playerRestoringPosition => 'חוזר לנקודת העצירה...';
 
   @override
   String get failedToLoadRecordings => 'טעינת ההקלטות נכשלה';
@@ -4001,7 +4016,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get detailSectionLyrics => 'מילות השיר';
 
   @override
-  String get detailSectionCast => 'שידור';
+  String get detailSectionCast => 'שחקנים';
 
   @override
   String get detailSectionCastSubtitle => 'גם בעמודי אוספים';
@@ -12227,7 +12242,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get playerTooltipPlaybackSpeed => 'מהירות השמעה';
 
   @override
-  String get playerTooltipCastControls => 'בקרות שחקנים';
+  String get playerTooltipCastControls => 'בקרות שידור';
 
   @override
   String get playerTooltipPlaybackQuality => 'קצב סיביות';
@@ -12287,7 +12302,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'הסר מהמועדפים';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'מעבר לעונה';
 
   @override
   String get contextMenuGoToSeries => 'לך לסדרה';
@@ -16009,12 +16024,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'מיון: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'סינון: $filter';
   }
 
   @override
@@ -16363,6 +16378,51 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get seerrRuntime => 'זמן צפייה';
+
+  @override
+  String get seerrStatusReturning => 'חוזרת לעונה נוספת';
+
+  @override
+  String get seerrStatusPlanned => 'מתוכנן';
+
+  @override
+  String get seerrStatusInProduction => 'בהפקה';
+
+  @override
+  String get seerrStatusCanceled => 'בוטל';
+
+  @override
+  String get seerrStatusPilot => 'פיילוט';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
 
   @override
   String get subtitleHdrSeparate => 'סגנון נפרד ל-HDR';
@@ -17380,19 +17440,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get advancedPlaybackSubtitle => 'ניתוב נגנים, נגנים חיצוניים ו-mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer => 'פתיחה בנגן חיצוני';
 
   @override
-  String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+  String get advancedPlaybackTranscodeHigh => 'המרת שידור: איכות גבוהה (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'המרת שידור: איכות בינונית (720p)';
 
   @override
-  String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+  String get advancedPlaybackTranscodeLow => 'המרת שידור: איכות נמוכה (480p)';
 
   @override
   String get settingsAccountSubtitle =>
@@ -17942,10 +18000,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'נגן וידאו';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'לנגן בסגנון Apple המובנה אין כפתור שידור או תמונה-בתוך-תמונה, ונעילת הסיבוב שלו זמינה רק בשידור חי';
 
   @override
   String get settingsApplePlayerUiStandard => 'רגיל';
@@ -18520,6 +18574,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settingsLivePreview => 'תצוגה מקדימה חיה';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
@@ -20092,26 +20152,152 @@ class AppLocalizationsHe extends AppLocalizations {
       'השרת עדיין מסנכרן. התזמון החדש יופיע בפעם הבאה שהכתוביות ייטענו.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'סרטים מועדפים';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'סדרות מועדפות';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'פרקים מועדפים';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'אנשים מועדפים';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'אמנים מועדפים';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'קליפים מועדפים';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'אלבומים מועדפים';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'שירים מועדפים';
+
+  @override
+  String get imdbListsTitle => 'רשימות IMDb';
+
+  @override
+  String get imdbListsSubtitle => 'מיין את שורות הדירוג של IMDb.';
+
+  @override
+  String get tmdbListsTitle => 'רשימות TMDB';
+
+  @override
+  String get tmdbListsSubtitle => 'מיין את שורות הדירוג של TMDB.';
+
+  @override
+  String get tmdbListsNeedsKey =>
+      'יש להגדיר מפתח API של TMDB בהגדרות Moonbase כדי להשתמש בתכונה זו.';
+
+  @override
+  String get seerrRowsTitle => 'שורות Seerr';
+
+  @override
+  String get seerrRowsSubtitle => 'הגדר את שורות הגילוי של Seerr.';
+
+  @override
+  String get customRowsTitle => 'שורות מותאמות אישית';
+
+  @override
+  String get customRowsSubtitle =>
+      'מתקדם: הגדרת שורות מותאמות אישית למסך הבית ממגוון מקורות.';
+
+  @override
+  String get mediaTypeBadgesTitle => 'תגיות סוג מדיה';
+
+  @override
+  String get mediaTypeBadgesSubtitle =>
+      'הצג תוויות סרט / סדרה על כרטיסיות משורות חיצוניות במסך הבית';
+
+  @override
+  String get refreshCustomRowsTitle => 'רענון שורות מותאמות אישית';
+
+  @override
+  String get refreshCustomRowsSubtitle =>
+      'אילוץ עדכון מלא למטמון של השורות המותאמות אישית.';
+
+  @override
+  String get refreshCustomRowsProgressTitle => 'מרענן שורות מותאמות אישית';
+
+  @override
+  String get refreshCustomRowsProgressBody =>
+      'מרענן את השורות המותאמות אישית שלך ומעדכן את המטמון שלהן...';
+
+  @override
+  String get refreshCustomRowsDone => 'השורות המותאמות אישית שלך רועננו.';
+
+  @override
+  String refreshCustomRowsFailed(String detail) {
+    return 'רענון השורות המותאמות אישית נכשל: $detail';
+  }
+
+  @override
+  String get rewatchRowTitle => 'צפייה חוזרת';
+
+  @override
+  String get displayRewatchRow => 'הצג שורת צפייה חוזרת';
+
+  @override
+  String get displayRewatchRowSubtitle =>
+      'הצג את שורת הצפייה החוזרת במקטעי מסך הבית.';
+
+  @override
+  String get rewatchSortDescription => 'בחר שיטת מיון לפריטים שהושלמו';
+
+  @override
+  String get rewatchSortRecentlyWatched => 'נצפו לאחרונה';
+
+  @override
+  String get rewatchSortRandom => 'אקראי';
+
+  @override
+  String get rewatchIncludeMovies => 'כלול סרטים';
+
+  @override
+  String get rewatchIncludeMoviesSubtitle =>
+      'הצג סרטים שנצפו בשורת הצפייה החוזרת';
+
+  @override
+  String get rewatchIncludeShows => 'כלול סדרות';
+
+  @override
+  String get rewatchIncludeShowsSubtitle =>
+      'הצג סדרות שנצפו בשורת הצפייה החוזרת';
+
+  @override
+  String get rewatchIncludeCollections => 'כלול אוספים';
+
+  @override
+  String get rewatchIncludeCollectionsSubtitle =>
+      'הצג אוספים שנצפו בשורת הצפייה החוזרת';
+
+  @override
+  String get homeRowKindCollections => 'שורת אוספים';
+
+  @override
+  String homeRowKindCollectionsFrom(String server) {
+    return 'שורת אוספים מ-$server';
+  }
+
+  @override
+  String get homeRowKindGenres => 'שורת ז\'אנרים';
+
+  @override
+  String get homeRowKindPlaylists => 'שורת פלייליסטים';
+
+  @override
+  String get homeRowKindAudio => 'שורת שמע';
+
+  @override
+  String get stillWatchingPromptDescription =>
+      'שאל אם להמשיך לצפות לאחר X פרקים רצופים.';
+
+  @override
+  String get audioRedetectTitle => 'זיהוי מחדש והחלת ההגדרות המומלצות';
+
+  @override
+  String get audioRedetectSubtitle =>
+      'ביצוע זיהוי שמע מחדש ואיפוס להגדרות המומלצות.';
 }

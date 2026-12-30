@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../ui/widgets/focus/can_claim_initial_focus.dart';
+
 mixin GridFocusNodeMixin<T extends StatefulWidget> on State<T> {
   final Map<int, FocusNode> gridItemFocusNodes = {};
   final Map<int, VoidCallback> _gridItemListeners = {};
@@ -49,7 +51,6 @@ mixin GridFocusNodeMixin<T extends StatefulWidget> on State<T> {
   }
 
   void restoreGridFocusIfNeeded() {
-    if (ModalRoute.of(context)?.isCurrent != true) return;
     if (lastFocusedGridContentVersion == gridContentVersion) return;
     final idx = lastFocusedGridIndex;
     if (idx == null) return;
@@ -59,6 +60,12 @@ mixin GridFocusNodeMixin<T extends StatefulWidget> on State<T> {
     if (node == null && gridItemFocusNodes.isNotEmpty) {
       final maxIndex = gridItemFocusNodes.keys.reduce((a, b) => a > b ? a : b);
       node = gridItemFocusNodes[maxIndex];
+    }
+    // Asked from the card, as asking from here could rebuild the whole screen
+    // whenever another one opens or closes on top.
+    final card = node?.context;
+    if (!canClaimInitialFocus(card != null && card.mounted ? card : context)) {
+      return;
     }
     if (node != null && node.canRequestFocus) {
       node.requestFocus();

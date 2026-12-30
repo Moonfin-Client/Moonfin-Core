@@ -149,6 +149,8 @@ jobs:
           gh api --paginate "repos/$repo/actions/workflows?per_page=100" \
             --jq '.workflows[] | select(.state | startswith("disabled")) | "The \(.name) workflow is turned off (\(.state))"' >> "$problems"
 
+          # GitHub starts the hourly schedule in the other repos hours late, nearly 20 at worst,
+          # so a watch only counts as stopped after a day without a run.
           now=$(date +%s)
           for other in $WATCHED_REPOS
           do
@@ -162,9 +164,9 @@ jobs:
             if [ "$state" != active ]
             then
               echo "The release watch in $other is $state" >> "$problems"
-            elif [ $(( now - $(date -d "$added" +%s) )) -gt 21600 ] && [ $(( now - $(last_run "$other" '"success", "failure"') )) -gt 21600 ]
+            elif [ $(( now - $(date -d "$added" +%s) )) -gt 86400 ] && [ $(( now - $(last_run "$other" '"success", "failure"') )) -gt 86400 ]
             then
-              echo "The release watch in $other hasn't run in 6 hours" >> "$problems"
+              echo "The release watch in $other hasn't run in a day" >> "$problems"
             fi
           done
 

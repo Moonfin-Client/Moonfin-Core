@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/image_source.dart';
 import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 
@@ -129,6 +130,18 @@ void main() {
     });
   });
 
+  testWidgets('a bounded image runs no animation once it has loaded', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(const BoundedNetworkImage(imageUrl: url)));
+      await settle(tester);
+
+      expect(imageCache.currentSize, 1);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
   testWidgets('a local file path decodes through the same bound', (
     tester,
   ) async {
@@ -146,6 +159,28 @@ void main() {
       expect(imageCache.containsKey(key), isTrue);
       expect(imageCache.currentSize, 1);
     });
+  });
+
+  testWidgets('a damaged local file shows the error widget while zooming', (
+    tester,
+  ) async {
+    png.writeAsStringSync('not an image');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        host(
+          OfflineAwareImage(
+            imageUrl: png.path,
+            zoom: const AlwaysStoppedAnimation(1.1),
+            errorWidget: (_, _, _) => const Text('broken'),
+          ),
+        ),
+      );
+      for (var i = 0; i < 20 && !tester.any(find.text('broken')); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    expect(find.text('broken'), findsOneWidget);
   });
 
   testWidgets('an explicit width keeps IntrinsicHeight rows working', (

@@ -7,6 +7,7 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/playback_time_label.dart';
 import '../book/book_see_all_button.dart';
+import '../focus/context_action.dart';
 import '../focus/focusable_wrapper.dart';
 import '../focus/locked_focus_row.dart';
 import '../horizontal_scroll_section.dart';
@@ -290,6 +291,7 @@ String? musicRunTime(AggregatedItem item) {
 class MusicGridCard extends StatefulWidget {
   final FocusNode focusNode;
   final VoidCallback onTap;
+  final AggregatedItem? playItem;
   final MusicGridEdges edges;
   final Widget Function(bool focused) builder;
   final VoidCallback? onFocus;
@@ -299,6 +301,7 @@ class MusicGridCard extends StatefulWidget {
     required this.focusNode,
     required this.onTap,
     required this.builder,
+    this.playItem,
     this.edges = const MusicGridEdges(),
     this.onFocus,
   });
@@ -312,6 +315,9 @@ class _MusicGridCardState extends State<MusicGridCard> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!event.isActionable) return KeyEventResult.ignored;
+    if (handlePlayKey(context, widget.playItem, event)) {
+      return KeyEventResult.handled;
+    }
     if (isActivateKey(event)) {
       widget.onTap();
       return KeyEventResult.handled;

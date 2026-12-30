@@ -314,6 +314,38 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     return _multiServerRepo.getImageApiForServer(serverId);
   }
 
+  Map<String, String> _serverNames = const {};
+  bool _disposed = false;
+
+  @override
+  Map<String, String> get serverNames => _serverNames;
+
+  /// Runs beside the rows' own loading, so they never wait for it.
+  Future<void> _loadServerNames() async {
+    var names = const <String, String>{};
+    if (_multiServerEnabled) {
+      try {
+        final sessions = await _multiServerRepo.getLoggedInServers();
+        // The setting can go off while the lookup runs.
+        if (_disposed || !_multiServerEnabled) return;
+        names = serverNamesOf(sessions);
+        if (names.isNotEmpty) {
+          // Rows only this server loads carry its address as their server id.
+          for (final s in sessions) {
+            if (_isThisServer(s.client.baseUrl)) {
+              names[_serverId] = s.server.name;
+            }
+          }
+        }
+      } catch (_) {
+        return;
+      }
+    }
+    if (mapEquals(names, _serverNames)) return;
+    _serverNames = names;
+    notifyListeners();
+  }
+
   HomeViewModel({
     required RowDataSource dataSource,
     required UserPreferences prefs,
@@ -394,6 +426,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     required bool newSectionsOnly,
   }) async {
     _checkAndTriggerDailyExternalRowsRefresh();
+    // Ahead of the early return, so names go as soon as the setting is off.
+    unawaited(_loadServerNames());
     if (_isLoading) {
       _reloadRequestedWhileLoading = true;
       _pendingReloadPreserveExisting =
@@ -872,11 +906,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
             (c) => c.isBuiltin && c.type == HomeSectionType.sonarrCalendar,
           );
     }
-    // The media bar matches recently released rows too, but it never builds
-    // a row of its own.
-    return configs.firstWhereOrNull(
-      (c) => c.type != HomeSectionType.mediaBar && _rowBelongsToConfig(row, c),
-    );
+    return configs.firstWhereOrNull((c) => _rowBelongsToConfig(row, c));
   }
 
   static bool _rowBelongsToConfig(HomeRow row, HomeSectionConfig cfg) {
@@ -1034,7 +1064,6 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return row.id == 'sonarr_calendar';
       case HomeSectionType.seasonal:
         return row.id == 'seasonal';
-      case HomeSectionType.mediaBar:
       case HomeSectionType.recentlyReleased:
         return row.rowType == HomeRowType.recentlyReleased;
       case HomeSectionType.sinceYouWatched1:
@@ -1046,6 +1075,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return row.rowType == HomeRowType.latestMedia && row.id == 'sinceYouWatched$idx';
       case HomeSectionType.rewatch:
         return row.rowType == HomeRowType.latestMedia && row.id == 'rewatch';
+      // The media bar builds no row of its own.
+      case HomeSectionType.mediaBar:
       case HomeSectionType.resumeBook:
       case HomeSectionType.none:
         return false;
@@ -1580,12 +1611,18 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     HomeSectionType section, {
     required LibrarySortBy sortBy,
     required SortDirection sortOrder,
-  }) => _loadSection(section, sort: (sortBy, sortOrder));
+    GenresRowItemFilter? genresFilter,
+  }) => _loadSection(
+    section,
+    sort: (sortBy, sortOrder),
+    genresFilter: genresFilter,
+  );
 
   Future<List<HomeRow>> _loadSection(
     HomeSectionType section, {
     bool forceRefresh = false,
     (LibrarySortBy, SortDirection)? sort,
+    GenresRowItemFilter? genresFilter,
   }) async {
     String sortBy(Preference<LibrarySortBy> saved) =>
         (sort?.$1 ?? _prefs.get<LibrarySortBy>(saved)).apiValue;
@@ -1600,9 +1637,12 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     );
     final genresSortBy = sortBy(UserPreferences.genresRowSortBy);
     final genresSortOrder = sortOrder(UserPreferences.genresRowSortOrder);
-    final genresItemFilter = _prefs
-        .get(UserPreferences.genresRowItemFilter)
-        .includeItemTypes;
+    final genresItemFilter =
+        (genresFilter ??
+                _prefs.get<GenresRowItemFilter>(
+                  UserPreferences.genresRowItemFilter,
+                ))
+            .includeItemTypes;
     switch (section) {
       case HomeSectionType.mdblistMostWatchedWeekMovies ||
           HomeSectionType.mdblistMostWatchedWeekShows ||
@@ -2511,8 +2551,12 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
           isLoading: true,
         );
       case HomeSectionType.liveTv:
-      case HomeSectionType.activeRecordings:
-      case HomeSectionType.mediaBar:
+        return HomeRow(
+          id: 'liveTv',
+          title: l10n.liveTv,
+          rowType: HomeRowType.liveTv,
+          isLoading: true,
+        );
       case HomeSectionType.recentlyReleased:
         return HomeRow(
           id: 'recentlyReleased',
@@ -2539,6 +2583,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
           rowType: HomeRowType.latestMedia,
           isLoading: true,
         );
+      case HomeSectionType.mediaBar:
+      case HomeSectionType.activeRecordings:
       case HomeSectionType.resumeBook:
       case HomeSectionType.none:
         return null;
@@ -2996,6 +3042,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
 
   @override
   void dispose() {
+    _disposed = true;
     _watchingNowTimer?.cancel();
     super.dispose();
   }

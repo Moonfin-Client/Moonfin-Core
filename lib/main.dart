@@ -51,6 +51,7 @@ import 'playback/display_hdr_probe.dart';
 import 'playback/media_browse_service.dart';
 import 'playback/mpris_service.dart';
 import 'playback/playback_lifecycle_handler.dart';
+import 'playback/smtc_service.dart';
 import 'playback/subtitle_fonts.dart';
 import 'platform/background_refresh.dart';
 import 'platform/flatpak_portals.dart';
@@ -195,7 +196,12 @@ void _captureCrash(Object error, StackTrace? stack) {
       'Uncaught: $errorLine',
       stack == null ? error : '$error\n$stack',
     );
-    unawaited(crashes.record(signature, logs.exportText(maxEntries: 300)));
+    unawaited(
+      crashes.record(
+        logs.redact(signature),
+        logs.exportText(maxEntries: 300),
+      ),
+    );
 
     // Debounced so a burst of errors settles before the upload, and so a
     // crash during startup waits for the session rather than racing it.
@@ -560,8 +566,8 @@ Future<void> _detectAndSetCodecCapabilities() async {
       build: build,
     );
     // A result saved before a key was added would hide that capability
-    // until the next firmware update.
-    if (cached != null && cached.containsKey('supportsAv1Hardware')) {
+    // until the next firmware update, so this looks for the newest key.
+    if (cached != null && cached.containsKey('mpeg4AspDropsBFrames')) {
       PlatformDetection.setMediaCodecCapabilities(cached);
       return;
     }
@@ -613,7 +619,7 @@ Future<void> _detectAndSetAetherCapabilities() async {
   final caps = await _queryAppleVideoCaps(channel);
 
   // Fallback mirrors AetherEngine's guaranteed baseline on the hardware the
-  // deployment floors allow (iOS 16, macOS 14).
+  // deployment floors allow (iOS 17.4, macOS 14.4).
   PlatformDetection.setMediaCodecCapabilities(
     caps ??
         const {
@@ -1144,6 +1150,13 @@ Future<void> _initDeferredStartupServices(UserPreferences prefs) async {
     } catch (e, st) {
       debugPrint('initMprisService failed (MPRIS controls disabled): $e\n$st');
     }
+  }
+
+  if (PlatformDetection.isWindows) {
+    SmtcService(
+      GetIt.instance<PlaybackManager>(),
+      GetIt.instance<MediaServerClientFactory>(),
+    ).start();
   }
 
   await _detectAndApplyAudioCapabilities(prefs);

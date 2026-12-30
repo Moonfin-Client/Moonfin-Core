@@ -31,7 +31,9 @@ class TimeSyncManager {
   int _roundTripTime = 0;
   int _offsetJitterMs = 0;
 
-  TimeSyncManager(this._api);
+  /// [initialOffsetMs] is used until the first measurement lands.
+  TimeSyncManager(this._api, {int initialOffsetMs = 0})
+    : _timeOffset = initialOffsetMs;
 
   int get timeOffset => _timeOffset;
   int get roundTripTime => _roundTripTime;

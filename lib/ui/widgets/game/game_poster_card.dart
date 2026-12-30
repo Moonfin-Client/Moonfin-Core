@@ -8,6 +8,7 @@ import '../../../util/game_artwork_cache.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/platform_detection.dart';
+import '../bidi_text.dart';
 import '../bounded_network_image.dart';
 import '../media_card.dart';
 import 'game_card_focus_frame.dart';
@@ -278,7 +279,7 @@ class _GamePosterCardState extends State<GamePosterCard> {
         const SizedBox(height: 6),
         SizedBox(
           width: widget.width,
-          child: Text(
+          child: BidiText(
             gameDisplayTitle(widget.title, widget.fileName),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

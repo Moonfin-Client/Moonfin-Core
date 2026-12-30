@@ -435,6 +435,15 @@ class SiloWatchPartyApi {
     _dio.post<dynamic>('/api/v2/watch-together/rooms/$roomId/playback/start'),
   );
 
+  /// Host only: play [contentId] for everyone from its start, from the lobby
+  /// or in place of what the room is playing.
+  Future<SiloRoom> select(String roomId, String contentId) => _room(
+    _dio.put<dynamic>(
+      '/api/v2/watch-together/rooms/$roomId/selection',
+      data: {'content_id': contentId},
+    ),
+  );
+
   /// Where the room could resume [contentId], from what each connected
   /// member has watched of it (`member-state`), or null when nobody is part
   /// way through.

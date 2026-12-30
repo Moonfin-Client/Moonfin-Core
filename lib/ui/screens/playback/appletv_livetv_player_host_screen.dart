@@ -15,7 +15,9 @@ import '../../../data/repositories/item_mutation_repository.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../../../playback/apple_player_ui.dart';
+import '../../../playback/live_captions.dart';
 import '../../../playback/native_apple_player_backend.dart';
+import '../../../playback/native_player_strings.dart';
 import '../../../playback/appletv_subtitles.dart';
 import '../../../playback/playback_info_sections.dart';
 import '../../../preference/preference_constants.dart';
@@ -31,6 +33,8 @@ import '../../theme/app_theme_controller.dart';
 import '../../widgets/live_tv/channel_carousel_overlay.dart';
 import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/live_tv_recording_dialog.dart';
+import '../../widgets/playback/native_player_picture.dart';
+import '../../widgets/playback/player_loading_overlay.dart';
 import 'osd_buttons.dart';
 
 class AppleTvLiveTvPlayerHostScreen extends StatefulWidget {
@@ -89,8 +93,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   // int, so caption rows ride above _ccMenuIndexBase to stay clear of every
   // real server stream index.
   static const _ccMenuIndexBase = 100000;
-  int? _captionTrackId;
-  bool _captionTrackApplied = false;
+  late final _captions = LiveCaptions(_manager);
   StreamSubscription<void>? _tracksChangedSub;
 
   GuideProgram? _currentProgram;
@@ -130,11 +133,11 @@ class _AppleTvLiveTvPlayerHostScreenState
     _currentIndex = widget.startIndex;
     _syncChannels();
     userDataSync.addListener(_onChannelUserDataChanged);
-    if (PlatformDetection.isIOS) {
-      unawaited(_applyOrientationLock());
-      // A phone only keeps its screen on while playback is marked active. The
-      // television follows the playing stream itself and lets its screensaver
-      // run while paused, so this stays on iOS.
+    if (PlatformDetection.isIOS) unawaited(_applyOrientationLock());
+    if (!PlatformDetection.isAppleTV) {
+      // A phone or a Mac only keeps its screen on while playback is marked
+      // active. The television follows the playing stream itself and lets its
+      // screensaver run while paused.
       _screensaverPlayingSub = _manager.state.playingStream.listen(
         (playing) => _screensaverController?.setPlaybackActive(playing),
       );
@@ -148,6 +151,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       _pushMetadata();
       if (state.phase == PlaybackBringupPhase.ready) {
         _pushSubtitleStyle(force: true);
+        _backend?.reportVolumeTo(_manager);
       }
       // A failure once the channel is playing means the manager's recovery
       // couldn't save the stream. The tune never sees it.
@@ -176,6 +180,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _pushSubtitleStyle();
       _pushThemeConfig();
+      _pushPromptStrings();
       _playCurrentChannel();
     });
   }
@@ -204,6 +209,15 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   void _onThemeChanged() => _pushThemeConfig();
+
+  void _pushPromptStrings() {
+    if (!mounted) return;
+    unawaited(
+      _backend?.setPromptStrings(
+        nativePlayerStrings(AppLocalizations.of(context)),
+      ),
+    );
+  }
 
   void _pushThemeConfig() {
     final backend = _backend;
@@ -234,6 +248,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     _actionSub?.cancel();
     _bringupSub?.cancel();
     _tracksChangedSub?.cancel();
+    _captions.dispose();
     _screensaverPlayingSub?.cancel();
     _liveRecoverySub?.cancel();
     _schedulePushDebounce?.cancel();
@@ -243,8 +258,10 @@ class _AppleTvLiveTvPlayerHostScreenState
     _themeController?.removeListener(_onThemeChanged);
     _prefs.removeListener(_onPrefsChanged);
     _guideTexture.dispose();
-    if (PlatformDetection.isIOS) {
+    if (!PlatformDetection.isAppleTV) {
       _screensaverController?.setPlaybackActive(false);
+    }
+    if (PlatformDetection.isIOS) {
       unawaited(SystemChrome.setPreferredOrientations([]));
     }
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
@@ -299,9 +316,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   Future<void> _playCurrentChannel() async {
-    // A channel change starts a new stream, so whatever caption choice is
-    // remembered has to be put back once this one reports its own captions.
-    _captionTrackApplied = false;
+    _captions.onNewStream();
     // Until the new channel is up, a failure belongs to the tune below.
     _channelIsUp = false;
     final channel = _currentChannel;
@@ -318,6 +333,8 @@ class _AppleTvLiveTvPlayerHostScreenState
       timeout: channelTuneTimeout,
       start: () => _manager.playItems(
         [item],
+        subtitleStreamIndex: _captions.picked ? -1 : null,
+        subtitleSelectionExplicit: _captions.picked,
         enableDirectPlay: allowDirect,
         // Always allowed, the same as the Flutter player. The remux keeps the
         // original codecs and arrives as HLS, which has the live window a raw
@@ -656,7 +673,6 @@ class _AppleTvLiveTvPlayerHostScreenState
     if (program == null) return null;
     return {
       'name': program.name,
-      'episodeTitle': program.episodeTitle ?? '',
       'startMs': program.startDate.millisecondsSinceEpoch,
       'endMs': program.endDate.millisecondsSinceEpoch,
       'hasTimer': program.hasTimer,
@@ -747,7 +763,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       mediaStreams: resolution?.mediaStreams ?? const <Map<String, dynamic>>[],
       audioStreamIndex: _manager.audioStreamIndex,
       // A caption track isn't a server stream, so it gets no Subtitles section.
-      subtitleStreamIndex: _captionTrackId == null
+      subtitleStreamIndex: _captions.activeId == null
           ? _manager.subtitleStreamIndex
           : -1,
       transcodeForced: transcodeForcedBySettings(_manager),
@@ -796,7 +812,7 @@ class _AppleTvLiveTvPlayerHostScreenState
           subtitleStreams,
           // A caption choice turns the server-stream selection off, so its
           // row must not stay marked as the active one.
-          _captionTrackId == null ? _manager.subtitleStreamIndex : null,
+          _captions.activeId == null ? _manager.subtitleStreamIndex : null,
         ),
         ..._captionTrackOptions(),
       ],
@@ -824,6 +840,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       streamStats: _streamStatsPayload(),
       osdButtons: visibleOsdButtonIds(_prefs),
       transportDocked: nativeTransportDocked(_prefs),
+      shortcuts: nativePlayerShortcuts(AppLocalizations.of(context)),
     );
   }
 
@@ -856,33 +873,19 @@ class _AppleTvLiveTvPlayerHostScreenState
   List<Map<String, dynamic>> _captionTrackOptions() {
     final l10n = AppLocalizations.of(context);
     return [
-      for (final track in _backend?.embeddedCaptionTracks ??
-          const <EmbeddedCaptionTrack>[])
+      for (final track in _captions.tracks)
         {
           'index': _ccMenuIndexBase + track.id,
           'label': track.label,
           'subtitle': track.language ?? l10n.embedded,
-          'selected': track.id == _captionTrackId,
+          'selected': track.id == _captions.activeId,
         },
     ];
   }
 
-  /// Refreshes the native menu once the player reports what it found, and
-  /// puts a caption choice back after a channel change, which starts a new
-  /// stream and drops every track selection with it.
   void _onPlayerTracksChanged() {
     if (!mounted) return;
-    final tracks = _backend?.embeddedCaptionTracks ?? const [];
-    if (tracks.isEmpty) {
-      _captionTrackApplied = false;
-    } else if (!_captionTrackApplied &&
-        tracks.any((track) => track.id == _captionTrackId)) {
-      _captionTrackApplied = true;
-      unawaited(
-        _backend?.setEmbeddedCaptionTrack(_captionTrackId!) ??
-            Future<void>.value(),
-      );
-    }
+    _captions.onTracksChanged();
     _pushMetadata();
   }
 
@@ -918,6 +921,9 @@ class _AppleTvLiveTvPlayerHostScreenState
       case 'messageAction':
         unawaited(_retryCurrentChannel());
         return;
+      case 'volumeChanged':
+        _backend?.reportVolumeTo(_manager);
+        return;
       case 'toggleOrientation':
         _orientationLocked = !_orientationLocked;
         unawaited(_applyOrientationLock());
@@ -939,18 +945,13 @@ class _AppleTvLiveTvPlayerHostScreenState
       case 'selectSubtitle':
         final index = (action['index'] as num?)?.toInt();
         if (index == null) break;
-        _captionTrackId = null;
-        _captionTrackApplied = false;
         if (index >= _ccMenuIndexBase) {
-          _captionTrackId = index - _ccMenuIndexBase;
-          _captionTrackApplied = true;
-          unawaited(
-            _backend?.setEmbeddedCaptionTrack(index - _ccMenuIndexBase) ??
-                Future<void>.value(),
-          );
+          unawaited(_captions.pick(index - _ccMenuIndexBase));
         } else if (index < 0) {
+          unawaited(_captions.pick(null));
           unawaited(_manager.disableSubtitles());
         } else {
+          _captions.release();
           unawaited(_manager.changeSubtitleTrack(index));
         }
     }
@@ -1033,13 +1034,15 @@ class _AppleTvLiveTvPlayerHostScreenState
     final texture = _recordingTexture;
     return Scaffold(
       backgroundColor: Colors.black,
-      body: texture == null
+      body: texture != null
+          ? NativePlayerPicture(texture)
+          : PlatformDetection.isAppleTV
           ? const SizedBox.expand()
-          : FittedBox(
-              child: SizedBox(
-                width: 1920,
-                height: 1080,
-                child: Texture(textureId: texture),
+          : StreamBuilder(
+              stream: _manager.bringupStateStream,
+              builder: (_, _) => NativePlayerLoadingOverlay(
+                preparing: _manager.bringupState.phase.isInProgress,
+                awaitingPicture: _backend?.awaitingPicture,
               ),
             ),
     );

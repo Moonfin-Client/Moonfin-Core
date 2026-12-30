@@ -27,6 +27,7 @@ import '../utils/bounded_concurrency.dart';
 import '../utils/genre_browse_utils.dart';
 import '../utils/merged_copies.dart';
 import '../utils/playlist_utils.dart';
+import 'focused_item_notifier.dart';
 
 enum LibraryBrowseState { loading, ready, error }
 
@@ -47,7 +48,6 @@ enum LibraryFilterGroup {
 class LibraryBrowseViewModel extends ChangeNotifier {
   final MediaServerClient _client;
   final UserPreferences _prefs;
-  final MdbListRepository _mdbListRepository;
   final String libraryId;
   final String? genreId;
   final String? studioName;
@@ -367,11 +367,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
 
   bool? _lastGroupCollectionsValue;
 
-  AggregatedItem? _focusedItem;
-  AggregatedItem? get focusedItem => _focusedItem;
-
-  Map<String, double> _focusedRatings = const {};
-  Map<String, double> get focusedRatings => _focusedRatings;
+  final FocusedItemNotifier focused;
 
   /// A merged browse shows each item from its own server.
   ImageApi imageApiFor(AggregatedItem item) => _clientFor(item).imageApi;
@@ -493,25 +489,6 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     return kept;
   }
 
-  void setFocusedItem(AggregatedItem? item) {
-    _focusedItem = item;
-    _focusedRatings = const {};
-    notifyListeners();
-    if (item != null) _loadFocusedRatings(item);
-  }
-
-  Future<void> _loadFocusedRatings(AggregatedItem item) async {
-    if (!_prefs.get(UserPreferences.enableAdditionalRatings)) return;
-    final ratings = await _mdbListRepository.getRatingsForItem(
-      item,
-      episodeRatingsEnabled: _prefs.canFetchEpisodeRatings,
-    );
-    if (ratings != null && ratings.isNotEmpty && _focusedItem?.id == item.id) {
-      _focusedRatings = ratings;
-      notifyListeners();
-    }
-  }
-
   LibraryBrowseViewModel({
     required this.libraryId,
     required MediaServerClient client,
@@ -525,7 +502,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     this.loadMergedLibrary,
   }) : _client = client,
        _prefs = prefs,
-       _mdbListRepository = mdbListRepository {
+       focused = FocusedItemNotifier(prefs, mdbListRepository) {
     _sortBy = _prefs.get(UserPreferences.librarySortBy(_prefKey));
     _sortDirection = _prefs.get(UserPreferences.librarySortDirection(_prefKey));
     _playedFilter = _prefs.get(UserPreferences.libraryPlayedFilter(_prefKey));
@@ -991,6 +968,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           break;
         case 'playlists':
           includeTypes = ['Playlist'];
+          break;
+        case 'musicvideos':
+          includeTypes = ['MusicVideo'];
           break;
         case 'boxsets':
           includeTypes = ['BoxSet'];
@@ -2034,6 +2014,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       switch (_collectionType) {
         'movies' => const ['Movie'],
         'tvshows' => const ['Series'],
+        'musicvideos' => const ['MusicVideo'],
         null || '' when isGenreBrowse || isStudioBrowse => const [
           'Movie',
           'Series',
@@ -2565,6 +2546,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     _pageWalkGeneration++;
     _prefs.removeListener(_onPrefsChanged);
     userDataSync.removeListener(_onUserDataChanged);
+    focused.dispose();
     super.dispose();
   }
 }

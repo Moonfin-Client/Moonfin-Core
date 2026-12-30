@@ -14,6 +14,7 @@ import '../../../../util/seerr_credits.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/navigation_layout.dart';
+import '../../../widgets/quick_return_wrapper.dart';
 import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
 import '../item_detail_screen.dart';
@@ -45,6 +46,7 @@ class NouveauDetailContent extends StatefulWidget {
   final void Function(Duration position)? onPlayFromChapter;
   final bool actionsExpanded;
   final ValueChanged<bool> onActionsExpandedChanged;
+  final ValueChanged<bool>? onToggleNavbar;
 
   const NouveauDetailContent({
     super.key,
@@ -59,6 +61,7 @@ class NouveauDetailContent extends StatefulWidget {
     this.onPlayFromChapter,
     required this.actionsExpanded,
     required this.onActionsExpandedChanged,
+    this.onToggleNavbar,
   });
 
   @override
@@ -882,7 +885,15 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => QuickReturnWrapper(
+    scrollController: _scrollController,
+    topFocusNode: widget.initialFocusNode,
+    hideNavbar: true,
+    onToggleNavbar: widget.onToggleNavbar,
+    child: _buildLayout(context),
+  );
+
+  Widget _buildLayout(BuildContext context) {
     final item = _vm.item;
 
     if (item == null) {

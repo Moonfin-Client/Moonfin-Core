@@ -5,6 +5,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../util/focus/dpad_keys.dart';
 import '../../util/idiom/glass_capability.dart';
+import '../../util/platform_detection.dart';
 import '../theme/focus_foreground.dart';
 import 'focus/glass_focus_halo.dart';
 import 'scroll_edge_arrows.dart';
@@ -32,17 +33,52 @@ const _kPanePadding = 5.0;
 /// The height of one segment.
 const _kSegmentHeight = 34.0;
 
+const _kSegmentPadding = EdgeInsets.symmetric(horizontal: 15, vertical: 7);
+
 /// How long the pill takes to settle onto a segment and to reshape its width.
 const _kSettleDuration = Duration(milliseconds: 350);
 
 /// Slightly quicker, so the pill reads as glass before it stops moving.
 const _kLiftDuration = Duration(milliseconds: 300);
 
+/// How wide [text] draws in [style], for a strip that sizes itself to whole
+/// labels before they're laid out.
+double pillTextWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  // A Text rounds its own box up to a whole pixel.
+  final width = painter.width.ceilToDouble();
+  painter.dispose();
+  return width;
+}
+
 class SlidingPillTabs extends StatefulWidget {
   /// How tall the strip lays out, for the layouts that reserve room for it
   /// before it's built. Fixed, so it doesn't grow with the user's scale the
   /// way the labels inside it do.
   static const double height = _kSegmentHeight + _kPanePadding * 2;
+
+  static const labelStyle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// How wide the strip is with room for all of [labels].
+  static double widthOf(BuildContext context, List<String> labels) =>
+      labels.fold(
+        _kPanePadding * 2,
+        (sum, label) =>
+            sum +
+            pillTextWidth(context, label, labelStyle) +
+            _kSegmentPadding.horizontal,
+      );
 
   final List<String> labels;
   final int selectedIndex;
@@ -66,6 +102,11 @@ class SlidingPillTabs extends StatefulWidget {
   /// under the field on the left, a panel centres it over its list.
   final Alignment alignment;
 
+  /// Whether only a flat color sits behind the strip. Glass has nothing to
+  /// blur there, so a TV draws its veil alone, which looks the same and saves a
+  /// blur on every frame. Apple TV is fast enough to keep the real glass.
+  final bool overFlatColor;
+
   const SlidingPillTabs({
     super.key,
     required this.labels,
@@ -77,6 +118,7 @@ class SlidingPillTabs extends StatefulWidget {
     this.onExitRight,
     this.onSelectCurrent,
     this.alignment = Alignment.centerLeft,
+    this.overFlatColor = false,
   });
 
   @override
@@ -196,19 +238,24 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
 
   double get _trackWidth => _widths.fold<double>(0, (sum, w) => sum + w);
 
+  bool get _isRtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// The segments are laid out from the reading direction's start, so right
+  /// to left the first one is at the right end of the track.
   double _leftOf(int index) {
-    var left = 0.0;
-    for (var i = 0; i < index && i < _widths.length; i++) {
-      left += _widths[i];
+    var before = 0.0;
+    for (var i = 0; i < index; i++) {
+      before += _widths[i];
     }
-    return left;
+    return _isRtl ? _trackWidth - before - _widths[index] : before;
   }
 
   int _indexAt(double x) {
-    var right = 0.0;
+    final fromStart = _isRtl ? _trackWidth - x : x;
+    var end = 0.0;
     for (var i = 0; i < _widths.length; i++) {
-      right += _widths[i];
-      if (x < right) return i;
+      end += _widths[i];
+      if (fromStart < end) return i;
     }
     return _widths.length - 1;
   }
@@ -237,9 +284,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       target = _indexAt(projected);
       // A flick always moves at least one segment in its direction.
       final last = _widths.length - 1;
-      if (velocity > 0 && target <= current) {
+      final towardsNext = (velocity > 0) != _isRtl;
+      if (towardsNext && target <= current) {
         target = (current + 1).clamp(0, last);
-      } else if (velocity < 0 && target >= current) {
+      } else if (!towardsNext && target >= current) {
         target = (current - 1).clamp(0, last);
       }
     }
@@ -273,7 +321,7 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       return KeyEventResult.handled;
     }
     if (key.isLeftKey || key.isRightKey) {
-      final isRtl = Directionality.of(context) == TextDirection.rtl;
+      final isRtl = _isRtl;
       final movesToNextIndex = key.isRightKey != isRtl;
       if (movesToNextIndex) {
         if (index < widget.labels.length - 1) {
@@ -358,7 +406,13 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
   @override
   Widget build(BuildContext context) {
     final glass = GlassCapability.glassLookActive;
-    final jelly = glass && GlassSettings.usePackageRenderer;
+    final veilOnly =
+        glass &&
+        widget.overFlatColor &&
+        GlassSettings.blursBackdrop &&
+        PlatformDetection.isTV &&
+        !PlatformDetection.isAppleTV;
+    final jelly = glass && GlassSettings.usePackageRenderer && !veilOnly;
     final onSurface = AppColorScheme.onSurface;
     final selectedIndex = widget.selectedIndex;
 
@@ -388,20 +442,14 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
               }
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 7,
-              ),
+              padding: _kSegmentPadding,
               child: Text(
                 widget.labels[i],
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: i == selectedIndex
-                      ? FontWeight.w600
-                      : FontWeight.w500,
+                style: SlidingPillTabs.labelStyle.copyWith(
+                  fontWeight: i == selectedIndex ? null : FontWeight.w500,
                   color: i == selectedIndex
                       ? selectedTextColor
                       : onSurface.withValues(alpha: 0.75),
@@ -492,8 +540,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
           }
 
           final pane = glassPane(
-            tier: glass ? GlassSettings.tier : GlassTier.solid,
-            fallbackColor: onSurface.withValues(alpha: 0.08),
+            tier: glass && !veilOnly ? GlassSettings.tier : GlassTier.solid,
+            fallbackColor: veilOnly
+                ? GlassRecipe.veil
+                : onSurface.withValues(alpha: 0.08),
             cornerRadius: 999,
             sigma: 12,
             context: context,

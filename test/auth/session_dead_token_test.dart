@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:moonfin/auth/models/server.dart';
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/server_repository.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
+import 'package:moonfin/auth/services/jellyfin_web_login.dart';
 import 'package:moonfin/auth/store/authentication_preferences.dart';
 import 'package:moonfin/auth/store/authentication_store.dart';
 import 'package:moonfin/auth/store/credential_store.dart';
@@ -15,6 +17,8 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/socket_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/syncplay/syncplay_manager.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
@@ -194,11 +198,32 @@ class _TestPluginSyncService extends Fake implements PluginSyncService {
   }) {}
 }
 
+class _SignedOutWebLogin extends Fake implements JellyfinWebLogin {
+  @override
+  Future<PrivateUser?> restore(Server server, PrivateUser user) async => null;
+}
+
+class _RecordingRouter extends Fake implements GoRouter {
+  final locations = <String>[];
+
+  @override
+  void go(String location, {Object? extra}) => locations.add(location);
+}
+
 class _RecordingManager extends PlaybackManager {
   int stops = 0;
 
   @override
   Future<void> stop({bool userInitiated = true}) async => stops++;
+}
+
+class _RecordingSyncPlay extends Fake implements SyncPlayManager {
+  /// Whether each session change told the server.
+  final List<bool> leaves = [];
+
+  @override
+  void leaveForSessionChange({bool notifyServer = true}) =>
+      leaves.add(notifyServer);
 }
 
 void main() {
@@ -207,6 +232,9 @@ void main() {
   test(
     'a rejected stored token costs one probe and no logout request',
     () async {
+      final syncPlay = _RecordingSyncPlay();
+      GetIt.instance.registerSingleton<SyncPlayManager>(syncPlay);
+      addTearDown(GetIt.instance.reset);
       final server = Server(
         id: 'server-1',
         name: 'Test',
@@ -253,8 +281,56 @@ void main() {
       expect(credentialStore.deletedTokens, 1);
       expect(authStore.removedUsers, 1);
       expect(clientFactory.removedClients, 1);
+      // Once for the account being left, then once for the rejected one.
+      expect(syncPlay.leaves, [true, false]);
     },
   );
+
+  test('a sign-out in Jellyfin Web removes the login and asks again', () async {
+    final clientFactory = _TestClientFactory();
+    final authStore = _TestAuthStore(
+      PrivateUser(
+        id: 'user-1',
+        name: 'kis',
+        serverId: 'server-1',
+        accessToken: 'token',
+        lastUsed: DateTime.utc(2026, 8, 21),
+      ),
+    );
+    final router = _RecordingRouter();
+    final repo = SessionRepository(
+      authStore,
+      _TestAuthPrefs(),
+      _TestCredentialStore(),
+      clientFactory,
+      _TestSocketHandler(),
+      _TestServerRepository(
+        Server(
+          id: 'server-1',
+          name: 'Test',
+          address: 'https://server.test',
+          version: '10.11.0',
+          serverType: ServerType.jellyfin,
+          dateAdded: DateTime.utc(2026, 8, 21),
+        ),
+      ),
+      _TestUserRepository(),
+      _TestPluginSyncService(),
+      router: router,
+      jellyfinWebLogin: _SignedOutWebLogin(),
+    );
+
+    final ok = await repo.switchCurrentSession(
+      serverId: 'server-1',
+      userId: 'user-1',
+      validateToken: true,
+    );
+
+    expect(ok, isFalse);
+    expect(authStore.removedUsers, 1);
+    expect(clientFactory.client.usersApiFake.calls, 0);
+    expect(router.locations, [Destinations.serverSelect]);
+  });
 
   // A link that reports up but routes nowhere would hold startup for the
   // client's whole connect timeout on the token check.
@@ -360,9 +436,11 @@ void main() {
 
   // Music left playing in the background belongs to the user signing out, and
   // the sign-in screen has nothing to stop it.
-  test('signing out stops music left playing', () async {
+  test('signing out stops music and leaves the SyncPlay group', () async {
     final manager = _RecordingManager();
+    final syncPlay = _RecordingSyncPlay();
     GetIt.instance.registerSingleton<PlaybackManager>(manager);
+    GetIt.instance.registerSingleton<SyncPlayManager>(syncPlay);
     addTearDown(() async {
       manager.dispose();
       await GetIt.instance.reset();
@@ -396,5 +474,6 @@ void main() {
     await repo.destroyCurrentSession();
 
     expect(manager.stops, 1);
+    expect(syncPlay.leaves, [true]);
   });
 }

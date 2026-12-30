@@ -28,6 +28,7 @@ class _SeasonalRowScreenState extends State<_SeasonalRowScreen> {
       UserPreferences.seasonalRowHiddenHolidays,
       UserPreferences.seasonalHolidayIds.where(hidden.contains).join(','),
     );
+    _reloadHomeRows();
     if (mounted) setState(() {});
   }
 
@@ -65,6 +66,7 @@ class _SeasonalRowScreenState extends State<_SeasonalRowScreen> {
                         for (final code in UserPreferences.seasonalRowCountryOptions)
                           code: _countryLabel(code, l10n),
                       },
+                      onChanged: _reloadHomeRows,
                     ),
                     // Silo picks its own seasonal row, so the switch would do nothing there.
                     if (GetIt.instance<MediaServerClient>().itemsApi is! ServerHomeSectionsApi)
@@ -89,6 +91,7 @@ class _SeasonalRowScreenState extends State<_SeasonalRowScreen> {
                         ),
                         title: Text(seasonalHolidayTitle(holiday, l10n)),
                         onTap: () => _toggleHoliday(prefs, holiday),
+                        previewKey: UserPreferences.seasonalRowHiddenHolidays.key,
                       ),
                   ],
                 ),
@@ -148,7 +151,7 @@ class _ImdbListsScreenState extends State<_ImdbListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('IMDb Lists'),
+            Text(AppLocalizations.of(context).imdbListsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -227,7 +230,7 @@ class _TmdbListsScreenState extends State<_TmdbListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('TMDB Lists'),
+            Text(AppLocalizations.of(context).tmdbListsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -539,7 +542,7 @@ class _SeerrListsScreenState extends State<_SeerrListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('Seerr Rows'),
+            Text(AppLocalizations.of(context).seerrRowsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -630,7 +633,12 @@ class _SeerrRowSwitchTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(title: title),
+    child: _buildTile(context),
+  );
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       enabled: true,
       builder: (context, focused) {
@@ -809,7 +817,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('Custom Rows'),
+            Text(AppLocalizations.of(context).customRowsTitle),
           ),
           body: FocusScope(
             node: _scope,

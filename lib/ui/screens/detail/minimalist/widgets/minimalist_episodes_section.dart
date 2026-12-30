@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +27,7 @@ import '../../detail_layout_metrics.dart';
 import '../../open_season_page.dart';
 import '../../play_item_on_screen.dart';
 import 'minimalist_episode_card.dart';
+import 'minimalist_rail_insets.dart';
 
 /// The gap between the season tabs and the rail under them.
 const double _kTabsToRail = 18;
@@ -152,16 +154,6 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
 
   List<AggregatedItem> get _allEpisodes =>
       _isSeason ? _vm.episodes : _vm.seriesEpisodes;
-
-  List<int> _seasonNumbers(List<AggregatedItem> episodes) => episodes
-      .map((episode) => episode.parentIndexNumber)
-      .whereType<int>()
-      .toSet()
-      .toList()
-    ..sort();
-
-  String _seasonLabel(AppLocalizations l10n, int number) =>
-      number == 0 ? l10n.specials : l10n.seasonNumber(number);
 
   /// Each season's rail remembers its own place.
   String _hubKey(int? season) =>
@@ -313,7 +305,10 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     bool showTabs,
   ) {
     double width({required bool description}) => minimalistEpisodeCardWidth(
-      constraints.maxWidth,
+      math.max(
+        0,
+        constraints.maxWidth - MinimalistRailInsets.of(context).horizontal,
+      ),
       landscape: widget.landscape,
       maxStillHeight: _stillBudget(
         context,
@@ -343,7 +338,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
       builder: (context, constraints) {
         final cardWidth = _cardWidth(context, constraints, false);
         final railHeight = _railHeight(context, cardWidth, description: false);
-        return SizedBox(
+        return _RailBox(
           key: const ValueKey('minimalist-seerr-seasons'),
           height: railHeight,
           child: ScrollEdgeArrows(
@@ -358,6 +353,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                 landscape: widget.landscape,
               ),
               height: railHeight,
+              padding: MinimalistRailInsets.of(context),
               controller: _railController,
               focusNode: widget.episodesFocusNode,
               onLeftEdge: widget.onLeftEdge,
@@ -426,10 +422,11 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
       );
     }
 
-    final seasons = _seasonNumbers(all);
+    final seasons = _vm.seasonsOf(all);
     // Landing on an episode opens its own season rather than the first one,
     // and a series opens the season of the episode up next.
-    final arrivedIn = _openedIn ?? _startEpisode?.parentIndexNumber;
+    final start = _startEpisode;
+    final arrivedIn = _openedIn ?? (start == null ? null : _vm.seasonOf(start));
     final fallback = arrivedIn != null && seasons.contains(arrivedIn)
         ? arrivedIn
         : (seasons.isEmpty ? null : seasons.first);
@@ -442,8 +439,8 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     // Specials tab would come out of number order without this.
     final episodes = selected == null
         ? all
-        : (all.where((e) => e.parentIndexNumber == selected).toList()
-            ..sort(ItemDetailViewModel.compareEpisodes));
+        : (all.where((e) => _vm.seasonOf(e) == selected).toList()
+            ..sort(_vm.compareEpisodes));
     final hubKey = _hubKey(selected);
 
     // OK on a show's tab opens that season's page, so a show with one season
@@ -474,26 +471,29 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (showTabs) ...[
-              SlidingPillTabs(
-                key: const ValueKey('minimalist-season-tabs'),
-                labels: [for (final n in seasons) _seasonLabel(l10n, n)],
-                selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
-                onChanged: (index) => _selectSeason(seasons[index]),
-                onSelectCurrent: () => openSeasonPage(context, _vm, selected),
-                focusNode: tabsNode,
-                onExitLeft: widget.onLeftEdge,
-                onExitRight: widget.onRightEdge,
-                onVerticalNavigation: (isUp) {
-                  if (!isUp) {
-                    _railKey.currentState?.requestFocusFromMemory();
-                    return true;
-                  }
-                  return widget.onVerticalNavigation?.call(true) ?? false;
-                },
+              Padding(
+                padding: MinimalistRailInsets.of(context),
+                child: SlidingPillTabs(
+                  key: const ValueKey('minimalist-season-tabs'),
+                  labels: [for (final n in seasons) _vm.seasonLabel(l10n, n)],
+                  selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
+                  onChanged: (index) => _selectSeason(seasons[index]),
+                  onSelectCurrent: () => openSeasonPage(context, _vm, selected),
+                  focusNode: tabsNode,
+                  onExitLeft: widget.onLeftEdge,
+                  onExitRight: widget.onRightEdge,
+                  onVerticalNavigation: (isUp) {
+                    if (!isUp) {
+                      _railKey.currentState?.requestFocusFromMemory();
+                      return true;
+                    }
+                    return widget.onVerticalNavigation?.call(true) ?? false;
+                  },
+                ),
               ),
               const SizedBox(height: _kTabsToRail),
             ],
-            SizedBox(
+            _RailBox(
               key: const ValueKey('minimalist-episode-rail'),
               height: railHeight,
               child: ScrollEdgeArrows(
@@ -508,6 +508,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                     landscape: widget.landscape,
                   ),
                   height: railHeight,
+                  padding: MinimalistRailInsets.of(context),
                   controller: _railController,
                   focusNode: tabsLead ? null : widget.episodesFocusNode,
                   // Once the viewer is in the rail, a late next up leaves it
@@ -613,4 +614,37 @@ String? minimalistEpisodeImageUrl(
     imageApi,
     maxWidth: maxWidth,
   );
+}
+
+/// The rail's box. A rail that spans the page clips at its sides only, so a
+/// focused card can still grow past its top and bottom while a card scrolled
+/// past the page's edge draws nothing.
+class _RailBox extends StatelessWidget {
+  const _RailBox({super.key, required this.height, required this.child});
+
+  final double height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: height,
+    child: ClipRect(
+      clipper: const _HorizontalClip(),
+      clipBehavior: MinimalistRailInsets.of(context).horizontal > 0
+          ? Clip.hardEdge
+          : Clip.none,
+      child: child,
+    ),
+  );
+}
+
+class _HorizontalClip extends CustomClipper<Rect> {
+  const _HorizontalClip();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, -size.height, size.width, size.height * 2);
+
+  @override
+  bool shouldReclip(_HorizontalClip oldClipper) => false;
 }

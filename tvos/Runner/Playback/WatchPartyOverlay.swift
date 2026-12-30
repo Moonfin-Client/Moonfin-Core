@@ -1,77 +1,11 @@
 import UIKit
 
-/// The watch party the native player follows, as the host screen sends it.
-/// Every word in it comes from the app, already translated.
-struct WatchPartyState {
-    struct Member {
-        let name: String
-        let initial: String
-        let status: String
-        let statusColor: UIColor
-    }
-
-    struct Face {
-        let initial: String
-        let ready: Bool
-    }
-
-    let title: String
-    let subtitle: String
-    let chat: Bool
-    let reactions: Bool
-    let members: [Member]
-    let waitingTitle: String?
-    let waitingDetail: String?
-    let waitingFaces: [Face]
-    let countdownTo: Date?
-    let leaveLabel: String
-    let endLabel: String?
-    let strings: [String: String]
-    let replies: [String]
-    let reactionNames: [String: String]
-
-    init(_ args: [String: Any]) {
-        title = (args["title"] as? String) ?? ""
-        subtitle = (args["subtitle"] as? String) ?? ""
-        chat = (args["chat"] as? Bool) ?? false
-        reactions = (args["reactions"] as? Bool) ?? false
-        members = ((args["members"] as? [[String: Any]]) ?? []).map {
-            Member(
-                name: ($0["name"] as? String) ?? "",
-                initial: ($0["initial"] as? String) ?? "?",
-                status: ($0["status"] as? String) ?? "",
-                statusColor: NativeApplePlayerViewController.color(
-                    fromARGB: ($0["statusColor"] as? NSNumber)?.intValue ?? 0xFF8A8A8A))
-        }
-        waitingTitle = args["waitingTitle"] as? String
-        waitingDetail = args["waitingDetail"] as? String
-        waitingFaces = ((args["waitingFaces"] as? [[String: Any]]) ?? []).map {
-            Face(initial: ($0["initial"] as? String) ?? "?", ready: ($0["ready"] as? Bool) ?? false)
-        }
-        countdownTo = (args["countdownTo"] as? NSNumber).map {
-            Date(timeIntervalSince1970: $0.doubleValue / 1000)
-        }
-        leaveLabel = (args["leaveLabel"] as? String) ?? "Leave"
-        endLabel = args["endLabel"] as? String
-        strings = (args["strings"] as? [String: String]) ?? [:]
-        replies = (args["replies"] as? [String]) ?? []
-        reactionNames = (args["reactionNames"] as? [String: String]) ?? [:]
-    }
-
-    func string(_ key: String, _ fallback: String) -> String { strings[key] ?? fallback }
-}
-
-/// The six reactions, drawn by the app so they look the same everywhere.
-enum WatchPartyGlyphs {
-    static let kinds = ["love", "haha", "wow", "sad", "fire", "popcorn"]
-    static var images: [String: UIImage] = [:]
-
+extension WatchPartyGlyphs {
     /// The app draws each one 128 pixels square, which shows at 48 points.
-    static func store(_ glyphs: [String: Data]) {
-        for (kind, data) in glyphs {
-            if let image = UIImage(data: data, scale: 128.0 / 48.0) {
-                images[kind] = image.withRenderingMode(.alwaysOriginal)
-            }
+    static func image(_ kind: String) -> UIImage? {
+        images[kind].map {
+            UIImage(cgImage: $0, scale: 128.0 / 48.0, orientation: .up)
+                .withRenderingMode(.alwaysOriginal)
         }
     }
 }
@@ -259,7 +193,8 @@ final class WatchPartyOverlayView: UIView {
         }
     }
 
-    func showToast(text: String, icon: String) {
+    /// A message that isn't about the party carries no icon.
+    func showToast(text: String, icon: String?) {
         let pill = UIView()
         pill.backgroundColor = UIColor(white: 0.1, alpha: 0.9)
         pill.layer.cornerRadius = 32
@@ -269,7 +204,8 @@ final class WatchPartyOverlayView: UIView {
         badge.translatesAutoresizingMaskIntoConstraints = false
         badge.backgroundColor = accent.withAlphaComponent(0.25)
         badge.layer.cornerRadius = 22
-        let symbol = UIImageView(image: UIImage(systemName: Self.toastSymbol(icon)))
+        badge.isHidden = icon == nil
+        let symbol = UIImageView(image: icon.flatMap { UIImage(systemName: watchPartyToastSymbol($0)) })
         symbol.translatesAutoresizingMaskIntoConstraints = false
         symbol.tintColor = accent
         symbol.contentMode = .scaleAspectFit
@@ -290,7 +226,9 @@ final class WatchPartyOverlayView: UIView {
             symbol.centerYAnchor.constraint(equalTo: badge.centerYAnchor),
             symbol.widthAnchor.constraint(equalToConstant: 26),
             symbol.heightAnchor.constraint(equalToConstant: 26),
-            label.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 14),
+            icon == nil
+                ? label.leadingAnchor.constraint(equalTo: pill.leadingAnchor, constant: 26)
+                : label.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 14),
             label.trailingAnchor.constraint(equalTo: pill.trailingAnchor, constant: -26),
             label.topAnchor.constraint(equalTo: pill.topAnchor, constant: 14),
             label.bottomAnchor.constraint(equalTo: pill.bottomAnchor, constant: -14),
@@ -340,7 +278,7 @@ final class WatchPartyOverlayView: UIView {
     func showReaction(kind: String, name: String) {
         guard risingCount < 12 else { return }
         risingCount += 1
-        let glyph = UIImageView(image: WatchPartyGlyphs.images[kind])
+        let glyph = UIImageView(image: WatchPartyGlyphs.image(kind))
         glyph.contentMode = .scaleAspectFit
         glyph.frame = CGRect(x: 0, y: 0, width: 72, height: 72)
         let label = UILabel()
@@ -383,25 +321,6 @@ final class WatchPartyOverlayView: UIView {
             } completion: { _ in
                 view.removeFromSuperview()
             }
-        }
-    }
-
-    private static func toastSymbol(_ kind: String) -> String {
-        switch kind {
-        case "paused": return "pause.fill"
-        case "resumed": return "play.fill"
-        case "skipped": return "forward.fill"
-        case "joined": return "person.badge.plus"
-        case "left": return "person.badge.minus"
-        case "youAreHost", "newHost": return "crown.fill"
-        case "policyChanged": return "person.3.fill"
-        case "switched": return "film"
-        case "noAccess": return "nosign"
-        case "reconnecting": return "wifi"
-        case "reconnected": return "checkmark"
-        case "ended": return "xmark"
-        case "hostOnly": return "lock.fill"
-        default: return "person.2.fill"
         }
     }
 }
@@ -570,7 +489,7 @@ final class WatchPartyPanelViewController: UIViewController, RemotePlayerNavigab
 
         if state.reactions {
             let buttons = WatchPartyGlyphs.kinds.map { kind -> PartyPanelButton in
-                let button = makeButton(image: WatchPartyGlyphs.images[kind]) { [weak self] in
+                let button = makeButton(image: WatchPartyGlyphs.image(kind)) { [weak self] in
                     self?.onAction(["event": "partyReaction", "kind": kind])
                 }
                 button.accessibilityLabel = state.reactionNames[kind]
@@ -639,7 +558,7 @@ final class WatchPartyPanelViewController: UIViewController, RemotePlayerNavigab
             name.textColor = .white
             let dot = UIView()
             dot.translatesAutoresizingMaskIntoConstraints = false
-            dot.backgroundColor = member.statusColor
+            dot.backgroundColor = NativeApplePlayerViewController.color(fromARGB: member.statusARGB)
             dot.layer.cornerRadius = 7
             let status = UILabel()
             status.text = member.status

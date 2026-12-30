@@ -39,6 +39,10 @@ class StreamResolutionResult {
   final StreamPlayMethod playMethod;
   final String? container;
   final String? videoRangeType;
+
+  /// The video codec the server says the stream carries, for a file whose
+  /// [mediaStreams] aren't known (a local Silo extra).
+  final String? videoCodec;
   final String mediaType;
   final double? normalizationGainDb;
   final List<ExternalSubtitle> externalSubtitles;
@@ -106,6 +110,7 @@ class StreamResolutionResult {
     required this.playMethod,
     this.container,
     this.videoRangeType,
+    this.videoCodec,
     this.mediaType = 'video',
     this.normalizationGainDb,
     this.externalSubtitles = const [],
@@ -179,4 +184,12 @@ class StreamResolutionResult {
 
   /// Bits per second on the wire, or null when that is the source figure.
   int? get deliveredBitrate => deliveredFormat?.totalBitrate;
+
+  /// What the server sends at. The URL only names a cap, which says nothing
+  /// once it's at or above the file's own rate.
+  int? get servedBitrate {
+    final cap = deliveredBitrate;
+    final source = sourceBitrate;
+    return cap != null && (source == null || cap < source) ? cap : source;
+  }
 }
