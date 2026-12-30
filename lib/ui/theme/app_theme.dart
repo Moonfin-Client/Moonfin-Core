@@ -27,6 +27,17 @@ class AppTheme {
     'Jersey10',
   };
 
+  // Roboto stops at about 900 codepoints and the pixel font at fewer, so
+  // NotoSans stands behind every theme for the wider Latin, Greek and
+  // Cyrillic a title can carry. The emoji fonts come after it, one per
+  // platform, since an emoji typed next to text otherwise shows as a box.
+  static const _fontFallback = [
+    'NotoSans',
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Noto Color Emoji',
+  ];
+
   static String? _font(String? name) =>
       _bundledFonts.contains(name) ? name : null;
 
@@ -36,6 +47,9 @@ class AppTheme {
     final base = ThemeData(
       brightness: Brightness.dark,
       fontFamily: font,
+      // Flutter's text styles for Linux name fallback fonts of their own,
+      // which would win over the ones buildTheme sets.
+      fontFamilyFallback: _fontFallback,
     ).textTheme;
     final titles = spec.accentTitles;
     final glow = spec.textGlow;
@@ -110,16 +124,7 @@ class AppTheme {
       },
       brightness: Brightness.dark,
       fontFamily: _font(spec.fontFamily),
-      // Roboto stops at about 900 codepoints and the pixel font at fewer, so
-      // NotoSans stands behind every theme for the wider Latin, Greek and
-      // Cyrillic a title can carry. The emoji fonts come after it, one per
-      // platform, since an emoji typed next to text otherwise shows as a box.
-      fontFamilyFallback: const [
-        'NotoSans',
-        'Apple Color Emoji',
-        'Segoe UI Emoji',
-        'Noto Color Emoji',
-      ],
+      fontFamilyFallback: _fontFallback,
       colorScheme: ColorScheme.dark(
         primary: c.accent,
         secondary: JellyfinTokens.colors.secondary,

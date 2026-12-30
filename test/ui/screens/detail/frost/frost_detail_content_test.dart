@@ -358,6 +358,39 @@ void main() {
     expect(find.text('Season 1'), findsOneWidget);
   });
 
+  testWidgets('an episode with no season number has a season to pick', (
+    tester,
+  ) async {
+    final vm = viewModel('Series');
+    addTearDown(vm.dispose);
+    when(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (final (id, season) in [('stray', null), ('numbered', 1)])
+            {
+              'Id': id,
+              'Name': id,
+              'Type': 'Episode',
+              'ParentIndexNumber': season,
+            },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.tap(find.text('Episodes'));
+    await tester.pumpAndSettle();
+    expect(find.text('numbered'), findsOneWidget);
+    expect(find.text('stray'), findsNothing);
+
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+    expect(find.text('numbered'), findsNothing);
+    expect(find.text('stray'), findsOneWidget);
+  });
+
   testWidgets('the Extras tab adds the extras of the season it opens on before '
       'the Episodes tab loads anything', (tester) async {
     final vm = viewModel('Series');
@@ -617,6 +650,34 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Movie title'), findsOneWidget);
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+  });
+
+  testWidgets('the German phone tab uses the cast members label', (
+    tester,
+  ) async {
+    final dispatcher = tester.platformDispatcher;
+    dispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(dispatcher.clearLocalesTestValue);
+    final data = {
+      ...movieWithTracks(),
+      'People': const [
+        {'Id': 'person-1', 'Name': 'Lead', 'Type': 'Actor', 'Role': 'Hero'},
+      ],
+    };
+    await pumpContent(
+      tester,
+      viewModel('Movie', data: data),
+      size: const Size(390, 844),
+    );
+    await tester.pump();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(FrostDetailContent)),
+    );
+    expect(l10n.castMembers, isNot(l10n.cast));
+    await tester.tap(find.widgetWithText(FittedBox, l10n.castMembers));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Hero'), findsOneWidget);
   });
 
   testWidgets('a Seerr title on the Similar tab shows its TMDb poster and '

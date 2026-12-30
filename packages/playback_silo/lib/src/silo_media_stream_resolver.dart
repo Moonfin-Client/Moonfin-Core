@@ -70,28 +70,12 @@ class SiloMediaStreamResolver
     final file = await _file(mediaItem, itemId, mediaSourceId);
 
     final api = client.playbackApi;
-    final server = await _playable(api);
+    var server = await _playable(api);
 
     final environment = _environment();
     // Built from the features [playable] advertises, so a retry under a new
     // installation asks only for what that server reads.
     Map<String, dynamic> body(SiloPlaybackCapabilities playable) {
-      final capabilities = siloCapabilitiesFromDeviceProfile(
-        deviceProfile ?? const {},
-        // Silo plans no differently for enableDirectPlay, but the player's
-        // own profile 7 conversion or profile 8 base layer would win it the
-        // original file, so a start that asks for a server stream (a Dolby
-        // Vision transcode the viewer picked) offers neither.
-        traits: enableDirectPlay
-            ? environment.traits
-            : environment.traits.withoutOwnDolbyVisionHandling(),
-        channelCeilingsByCodec: playable.has('codec_channel_ceilings_v1'),
-      );
-      final context = siloPlaybackContext(
-        environment: environment,
-        appVersion: client.deviceInfo.appVersion,
-        capabilities: capabilities,
-      );
       // A version the viewer picked plays as that version, on a server that
       // can keep an attempt on one file.
       final pinned =
@@ -101,7 +85,18 @@ class SiloMediaStreamResolver
           playable.has('fixed_media_file_v1');
       return {
         'protocol_version': 3,
-        'client_features': capabilities.clientFeatures,
+        ..._playerParts(
+          deviceProfile ?? const {},
+          environment: environment,
+          // Silo plans no differently for enableDirectPlay, but the player's
+          // own profile 7 conversion or profile 8 base layer would win it the
+          // original file, so a start that asks for a server stream (a Dolby
+          // Vision transcode the viewer picked) offers neither.
+          traits: enableDirectPlay
+              ? environment.traits
+              : environment.traits.withoutOwnDolbyVisionHandling(),
+          channelCeilingsByCodec: playable.has(_channelCeilingsByCodec),
+        ),
         'file_id': file.fileId,
         'profile_id': profileId,
         'playback_attempt_id': siloNewUuid(),
@@ -111,8 +106,6 @@ class SiloMediaStreamResolver
         // simplified rendering is acceptable.
         'subtitle_fidelity_preference': 'compatible',
         'metered': false,
-        'client_capabilities': capabilities.clientCapabilities,
-        'client_playback_context': context,
         'start_position': siloStartPosition(startTimeTicks),
         'audio_track_index': ?_audioOrdinal(file.source, audioStreamIndex),
         // Off (-1) or no choice sends none, which plays without.
@@ -125,7 +118,6 @@ class SiloMediaStreamResolver
       };
     }
 
-    var installation = server.installationId;
     var request = body(server);
     Map<String, dynamic> decision;
     try {
@@ -134,9 +126,8 @@ class SiloMediaStreamResolver
       if (!SiloPlaybackApi.isInstallationChanged(error)) rethrow;
       // The server was reset or replaced since the capabilities were read:
       // read them again and start a new attempt under the new installation.
-      final replaced = await _playable(api, refresh: true);
-      installation = replaced.installationId;
-      request = body(replaced);
+      server = await _playable(api, refresh: true);
+      request = body(server);
       decision = await _startOrRefuse(api, request);
     }
 
@@ -170,15 +161,41 @@ class SiloMediaStreamResolver
       SiloPlaybackSession(
         sessionId: sessionId,
         attemptId: request['playback_attempt_id'] as String,
-        installationId: installation,
+        installationId: server.installationId,
         itemId: itemId,
         plan: plan,
         startBody: request,
         mediaSource: source,
+        channelCeilingsByCodec: server.has(_channelCeilingsByCodec),
       )..resolution = resolution,
     );
     _notePlaying(client, itemId, resolution, source);
     return resolution;
+  }
+
+  static const _channelCeilingsByCodec = 'codec_channel_ceilings_v1';
+
+  /// The parts of a playback request that describe the player.
+  Map<String, dynamic> _playerParts(
+    Map<String, dynamic> profile, {
+    required SiloPlaybackEnvironment environment,
+    required SiloPlayerTraits traits,
+    required bool channelCeilingsByCodec,
+  }) {
+    final capabilities = siloCapabilitiesFromDeviceProfile(
+      profile,
+      traits: traits,
+      channelCeilingsByCodec: channelCeilingsByCodec,
+    );
+    return {
+      'client_features': capabilities.clientFeatures,
+      'client_capabilities': capabilities.clientCapabilities,
+      'client_playback_context': siloPlaybackContext(
+        environment: environment,
+        appVersion: _silo.deviceInfo.appVersion,
+        capabilities: capabilities,
+      ),
+    };
   }
 
   /// Tells the items API which file [itemId] plays, so the player's extras
@@ -228,8 +245,11 @@ class SiloMediaStreamResolver
   /// The request echoes the session's identity and the current plan
   /// (`failed_plan_id`, `plan_attempt_key`, `selected_tracks` exactly as the
   /// plan has them) and resends the start's capabilities and context. A
-  /// version the viewer picked stays picked: Silo keeps the start's
-  /// `allow_alternate_versions: false` for every replan.
+  /// failure replan reads those again from [ReplanRequest.deviceProfile]
+  /// first, for itself and the replans after it, so a codec the player has
+  /// since failed to decode is no longer offered. A version the viewer picked
+  /// stays picked: Silo keeps the start's `allow_alternate_versions: false`
+  /// for every replan.
   /// Interrupted requests are resent with the same id. A terminal answer is
   /// a [PlaybackRefusedException], as is a session an administrator ended
   /// (`410`), which must not be started again. Other refusals (`404`: the
@@ -263,6 +283,19 @@ class SiloMediaStreamResolver
     if (request.reason == ReplanReason.qualityChange) {
       session.bandwidthCapKbps = _kbps(request.maxStreamingBitrate);
       session.manualQuality = !request.enableDirectPlay;
+    }
+    final profile = request.deviceProfile;
+    if (failure && profile != null) {
+      final environment = _environment();
+      session.startBody = {
+        ...session.startBody,
+        ..._playerParts(
+          profile,
+          environment: environment,
+          traits: environment.traits,
+          channelCeilingsByCodec: session.channelCeilingsByCodec,
+        ),
+      };
     }
     final start = session.startBody;
     // As at the start: a replan that asks for a server stream (a quality

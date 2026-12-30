@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:server_core/server_core.dart';
 
 import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
@@ -37,7 +38,7 @@ class MediaKitThemeAudioPlayer implements ThemeAudioPlayer {
   @override
   Future<void> open(String url) async {
     await applyMpvClientCertificate(_player, url);
-    return _player.open(Media(url));
+    return _player.open(Media(url, httpHeaders: serverStreamHeaders));
   }
 
   @override

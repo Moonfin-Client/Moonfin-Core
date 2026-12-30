@@ -44,7 +44,7 @@ class WebYouTubeTrailer extends StatefulWidget {
   final VoidCallback? onEmbeddedUnavailable;
 
   /// Exists for API parity with the io implementation. A browser already
-  /// opens the player's YouTube links in a new tab.
+  /// opens the player's YouTube links in a new tab, and doesn't tell this page.
   final VoidCallback? onOpenedOutside;
 
   /// Lets the page pause and seek the trailer, for a remote or a keyboard.
@@ -81,6 +81,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
   static const int _stateEnded = 0;
   static const int _statePlaying = 1;
   static const int _statePaused = 2;
+  static const int _stateBuffering = 3;
 
   // Rendered at this fixed size and CSS-scaled to the box; YouTube picks quality
   // from the player's pixel size, so a 1080p stage yields 1080p trailers.
@@ -156,14 +157,23 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       owner: this,
       togglePause: _togglePause,
       seekBy: _seekBy,
+      stop: _stop,
     );
+  }
+
+  void _stop() {
+    try {
+      _player?.pauseVideo();
+    } catch (_) {}
   }
 
   void _togglePause() {
     final player = _player;
     if (player == null) return;
     try {
-      if (player.getPlayerState() == _statePlaying) {
+      // A playing trailer reports that it buffers after a seek.
+      final state = player.getPlayerState();
+      if (state == _statePlaying || state == _stateBuffering) {
         player.pauseVideo();
       } else {
         player.playVideo();

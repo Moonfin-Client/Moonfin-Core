@@ -11,6 +11,15 @@ import '../../util/platform_detection.dart';
 import 'web_youtube_trailer_controller.dart';
 import 'web_youtube_trailer_link.dart';
 
+bool _isNoCookieHost(String host) =>
+    host == 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com');
+
+bool _isYouTubeHost(String host) =>
+    host == 'youtu.be' ||
+    host == 'youtube.com' ||
+    host.endsWith('.youtube.com') ||
+    _isNoCookieHost(host);
+
 /// Where a tap in the embedded player is taking the viewer away from it, such
 /// as the YouTube logo or the video's title, or null for a load the player
 /// needs. [pageOrigin] is what the player page was loaded under.
@@ -35,20 +44,16 @@ Uri? youTubeLinkLeavingPlayer(
   } else {
     // A link meant for a new window can arrive as a frame load. Only one
     // that points at a video or a channel is a tap, not the embed itself.
-    final isYouTube =
-        host == 'youtube.com' ||
-        host.endsWith('.youtube.com') ||
-        host.endsWith('youtube-nocookie.com');
     final leaves =
         host == 'youtu.be' ||
-        (isYouTube &&
+        (_isYouTubeHost(host) &&
             ['/watch', '/shorts/', '/channel/', '/@'].any(uri.path.startsWith));
     if (!leaves) return null;
     link = uri;
   }
   // The YouTube app only claims youtube.com links, not the no-cookie host the
   // embed runs on.
-  return host.endsWith('youtube-nocookie.com')
+  return _isNoCookieHost(host)
       ? link.replace(host: 'www.youtube.com')
       : link;
 }
@@ -136,6 +141,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
   bool _autoplayFailureReported = false;
   bool _embeddedUnavailableReported = false;
   bool _startupChromeMaskVisible = false;
+  bool _openingLink = false;
 
   _EmbeddedPlayerMode get _playerMode {
     // Any platform with a system WebView renders through our own HTML; those
@@ -160,6 +166,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       owner: this,
       togglePause: () => _runBridge('togglePause()'),
       seekBy: (offset) => _runBridge('seekBy(${offset.inMilliseconds / 1000})'),
+      stop: () => _runBridge('stop()'),
     );
   }
 
@@ -340,6 +347,9 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       } on UnimplementedError {
         _startupChromeMaskVisible = !widget.ignorePointer;
       }
+      // Left while the WebView was starting: loading the trailer now would play
+      // it with no page around it.
+      if (!mounted) return;
       _controller = controller;
 
       await _loadHtml(controller);
@@ -349,6 +359,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       }
       setState(() {});
     } catch (_) {
+      if (!mounted) return;
       _reportEmbeddedUnavailable();
     }
   }
@@ -360,8 +371,15 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       pageOrigin: _origin,
     );
     if (link == null) return NavigationDecision.navigate;
+    // Only YouTube is worth leaving for. Any other site stays closed, as it
+    // would take the player's place with no way back.
+    if (_openingLink || !_isYouTubeHost(link.host)) {
+      return NavigationDecision.prevent;
+    }
+    _openingLink = true;
     unawaited(() async {
       final opened = await openYouTubeLink(link).catchError((_) => false);
+      _openingLink = false;
       if (opened && mounted) widget.onOpenedOutside?.call();
     }());
     return NavigationDecision.prevent;
@@ -369,7 +387,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
 
   Future<void> _loadHtml(WebViewController controller) async {
     await controller.loadHtmlString(_playerHtml, baseUrl: _origin);
-    _restartAutoplayTimer();
+    if (mounted) _restartAutoplayTimer();
   }
 
   Future<void> _loadVideoById(
@@ -776,7 +794,9 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
         return;
       }
       try {
-        if (player.getPlayerState() === 1) {
+        // A playing trailer reports 3 while it buffers.
+        const state = player.getPlayerState();
+        if (state === 1 || state === 3) {
           player.pauseVideo();
         } else {
           player.playVideo();

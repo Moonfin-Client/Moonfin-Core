@@ -151,24 +151,55 @@ TrackOption _optionFor(
   );
 }
 
-/// The badge on a card whose title several servers hold, saying how many.
-List<Widget> mergedServerCountOverlays(
+/// What a card says about its server: how many hold its title, or
+/// [serverName] when only one does.
+Widget? serverBadge(
   BuildContext context,
-  AggregatedItem item,
-) {
+  AggregatedItem item, {
+  String? serverName,
+}) {
   final count = serverCountOf(item);
-  if (count < 2) return const [];
-  return [
-    Positioned(
-      left: 6,
-      bottom: 8,
-      child: Semantics(
-        label: AppLocalizations.of(context).mergedServerCount(count),
-        excludeSemantics: true,
-        child: _ServerCountBadge(count: count),
+  if (count > 1) {
+    return Semantics(
+      label: AppLocalizations.of(context).mergedServerCount(count),
+      excludeSemantics: true,
+      child: _ServerCountBadge(count: count),
+    );
+  }
+  // A person's round portrait would clip the name.
+  if (serverName == null || item.type == 'Person') return null;
+  return _ServerBadge(name: serverName);
+}
+
+class _ServerBadge extends StatelessWidget {
+  const _ServerBadge({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    context.dependOnInheritedWidgetOfExactType<AppThemeScope>();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColorScheme.scrim.withValues(alpha: 0.75),
+        borderRadius: AppRadius.circular(4),
+        boxShadow: kMediaBadgeShadow,
       ),
-    ),
-  ];
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: AppColorScheme.onBadge,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ServerCountBadge extends StatelessWidget {

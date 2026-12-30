@@ -37,6 +37,7 @@ import '../../../../util/playback_time_label.dart';
 import '../../../screensaver/bouncing_box.dart';
 import '../../../screensaver/screensaver_gradient_backdrops.dart';
 import '../../../screensaver/screensaver_view.dart';
+import '../../../theme/focus_foreground.dart';
 import '../../../theme/oled_mode_tuning.dart';
 import '../../../theme/vibrance.dart';
 import '../../../widgets/adaptive/sf_symbol.dart';
@@ -54,6 +55,7 @@ import '../../../widgets/playback/skip_segment_overlay.dart';
 import '../../../widgets/playback/trickplay.dart';
 import '../../../widgets/player_volume_control.dart';
 import '../../../widgets/seasonal/seasonal_effects.dart';
+import '../../../widgets/settings/preview_run_out.dart';
 import '../../../widgets/settings/settings_preview_scope.dart';
 import '../../../widgets/sliding_pill_tabs.dart';
 import '../../../widgets/video_mini_player.dart';
@@ -256,9 +258,9 @@ Size get _playerDesignSize {
 }
 
 /// Skia keeps a picture of a layer that isn't quite opaque for as long as
-/// nothing in it changes, so on a TV the list can move without the preview
-/// being drawn again every frame. Impeller doesn't, so there it would only
-/// cost an extra layer.
+/// nothing in it changes. One per scene, so on a TV the list can move and the
+/// scenes can fade without being drawn again every frame. Impeller doesn't, so
+/// there it would only cost an extra layer.
 Widget _heldPicture(Widget child) =>
     PlatformDetection.isAndroid &&
         PlatformDetection.isTV &&
@@ -266,10 +268,14 @@ Widget _heldPicture(Widget child) =>
     ? Opacity(opacity: 254 / 255, child: child)
     : child;
 
-double settingsPreviewAspect(SettingsPreviewScene scene) =>
+/// The size [scene]'s screen lays out at.
+Size settingsPreviewSize(SettingsPreviewScene scene) =>
     scene == SettingsPreviewScene.player
-    ? _playerDesignSize.aspectRatio
-    : setupPreviewAspect();
+    ? _playerDesignSize
+    : setupPreviewSize();
+
+double settingsPreviewAspect(SettingsPreviewScene scene) =>
+    settingsPreviewSize(scene).aspectRatio;
 
 Listenable _previewListenable(SettingsPreviewController controller) =>
     Listenable.merge([
@@ -280,28 +286,16 @@ Listenable _previewListenable(SettingsPreviewController controller) =>
         GetIt.instance<PosterBadgeRepository>().available,
     ]);
 
-/// The live preview: the scenes over a mock of the screen the focused setting
-/// changes, drawn with the saved values or the option a picker is trying.
+/// The live preview: a mock of the screen the focused setting changes, drawn
+/// with the saved values or the option a picker is trying. The screen keeps
+/// its true proportions inside [room] and its scenery runs on to every edge of
+/// the preview, so the settings lying over it cover no part of the screen.
 class SettingsLivePreview extends StatefulWidget {
-  /// Hides the header so a phone can lay the scenes out itself.
-  final bool showHeader;
+  /// The part of a preview [display] big that nothing covers, which can run on
+  /// past it. All of it when null.
+  final Rect Function(Size display, SettingsPreviewScene scene)? room;
 
-  /// Lets the D-pad reach the scenes, see [SettingsPreviewScenes].
-  final FocusNode? sceneFocus;
-
-  /// Left off the first scene.
-  final VoidCallback? onLeaveScenes;
-
-  /// Up or Down off the scenes, true when it was used.
-  final bool Function(bool isUp)? onScenesVertical;
-
-  const SettingsLivePreview({
-    super.key,
-    this.showHeader = true,
-    this.sceneFocus,
-    this.onLeaveScenes,
-    this.onScenesVertical,
-  });
+  const SettingsLivePreview({super.key, this.room});
 
   @override
   State<SettingsLivePreview> createState() => _SettingsLivePreviewState();
@@ -326,59 +320,68 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
       builder: (context, _) {
         controller.markDrawn();
         final scene = controller.scene;
-        final frame = AspectRatio(
-          aspectRatio: settingsPreviewAspect(scene),
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-            ),
-            child: ClipRRect(
-              borderRadius: AppRadius.circular(14),
+        final screen = settingsPreviewSize(scene);
+        return LayoutBuilder(
+          builder: (context, box) {
+            final display = Offset.zero & box.biggest;
+            final room = widget.room?.call(box.biggest, scene) ?? display;
+            final fitted = applyBoxFit(BoxFit.contain, screen, room.size);
+            final place = Alignment.center.inscribe(fitted.destination, room);
+            if (place.isEmpty) return const SizedBox.shrink();
+            final unit = screen.width / place.width;
+            return ClipRect(
               child: ColoredBox(
-                color: AppColorScheme.background,
+                color: AppColorScheme.background.withValues(alpha: 1),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
-                  child: KeyedSubtree(
+                  layoutBuilder: (current, previous) => Stack(
+                    fit: StackFit.expand,
+                    children: [...previous, ?current],
+                  ),
+                  child: PreviewBleed(
                     key: ValueKey(scene),
-                    child: ExcludeFocus(
-                      child: IgnorePointer(
-                        child: VibranceScope(
-                          filter: Vibrance.filterFor(
-                            previewValue(
-                              context,
-                              UserPreferences.oledMode,
-                            ).tuning,
+                    screen: screen,
+                    insets: EdgeInsets.fromLTRB(
+                      place.left * unit,
+                      place.top * unit,
+                      (display.right - place.right) * unit,
+                      (display.bottom - place.bottom) * unit,
+                    ),
+                    child: _heldPicture(
+                      Stack(
+                        children: [
+                          if (scene == SettingsPreviewScene.player)
+                            const Positioned.fill(
+                              child: ColoredBox(color: Colors.black),
+                            ),
+                          Positioned.fromRect(
+                            rect: place,
+                            child: ExcludeFocus(
+                              child: IgnorePointer(
+                                child: VibranceScope(
+                                  filter: Vibrance.filterFor(
+                                    previewValue(
+                                      context,
+                                      UserPreferences.oledMode,
+                                    ).tuning,
+                                  ),
+                                  child: _atTriedUiScale(
+                                    context,
+                                    controller,
+                                    _sceneWidget(controller, scene),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          child: _atTriedUiScale(
-                            context,
-                            controller,
-                            _sceneWidget(controller, scene),
-                          ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-        );
-        if (!widget.showHeader) return frame;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SettingsPreviewScenes(
-              controller: controller,
-              focusNode: widget.sceneFocus,
-              onExitLeft: widget.onLeaveScenes,
-              onVerticalNavigation: widget.onScenesVertical,
-            ),
-            const SizedBox(height: 10),
-            Flexible(child: Center(child: _heldPicture(frame))),
-          ],
+            );
+          },
         );
       },
     );
@@ -448,8 +451,12 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
   }
 }
 
-/// The "Live preview" label and the scenes, in the same pill strip as the
-/// categories, to switch scenes by hand.
+/// The largest text scale a strip's labels fit its fixed height at. Past Large
+/// their descenders get cut off.
+final settingsStripMaxTextScale = DesktopUiScale.large.scaleFactor;
+
+/// The scenes in the app's pill tabs, to switch between them by hand, after
+/// the "Live preview" label when there's room for both.
 class SettingsPreviewScenes extends StatelessWidget {
   final SettingsPreviewController controller;
 
@@ -457,86 +464,90 @@ class SettingsPreviewScenes extends StatelessWidget {
   /// focus and the preview just follows the focused setting.
   final FocusNode? focusNode;
 
-  /// Left off the first scene.
-  final VoidCallback? onExitLeft;
+  /// Off the first scene, which is Left reading left to right and Right
+  /// reading right to left.
+  final VoidCallback? onExitStart;
+
+  /// Off the last scene.
+  final VoidCallback? onExitEnd;
 
   /// Up or Down off the scenes, true when it was used.
   final bool Function(bool isUp)? onVerticalNavigation;
-
-  /// Sits before the scenes in place of the label, like the phone's show/hide
-  /// toggle, so it's in reach however many scenes there are.
-  final Widget? leading;
-
-  /// Runs after a scene is picked, so a hidden phone preview can open.
-  final VoidCallback? onSceneTap;
 
   const SettingsPreviewScenes({
     super.key,
     required this.controller,
     this.focusNode,
-    this.onExitLeft,
+    this.onExitStart,
+    this.onExitEnd,
     this.onVerticalNavigation,
-    this.leading,
-    this.onSceneTap,
   });
 
+  static const _labelStyle = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.2,
+  );
+  static const _labelGap = 12.0;
+
+  static List<String> _names(BuildContext context) => [
+    for (final scene in settingsPreviewScenes)
+      settingsPreviewSceneName(AppLocalizations.of(context), scene),
+  ];
+
+  static double _labelWidth(BuildContext context) =>
+      pillTextWidth(
+        context,
+        AppLocalizations.of(context).settingsLivePreview.toUpperCase(),
+        _labelStyle,
+      ) +
+      _labelGap;
+
+  /// How wide the label and every scene are together.
+  static double widthOf(BuildContext context) =>
+      _labelWidth(context) + SlidingPillTabs.widthOf(context, _names(context));
+
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: settingsStripMaxTextScale,
+    child: ListenableBuilder(
+      listenable: Listenable.merge([
+        controller,
+        // The scenes on offer wait on the libraries and the server.
+        ?SetupPreviewData.listenable,
+      ]),
+      builder: (context, _) =>
+          LayoutBuilder(builder: (context, box) => _row(context, box.maxWidth)),
+    ),
+  );
+
+  Widget _row(BuildContext context, double room) {
     final scenes = settingsPreviewScenes;
-    // The strip keeps a fixed height and measures its labels once, so the
-    // scale is capped the way the category strip's is and a new one gets a
-    // fresh strip.
-    Widget pills = MediaQuery.withClampedTextScaling(
-      maxScaleFactor: DesktopUiScale.large.scaleFactor,
-      child: SlidingPillTabs(
-        key: ValueKey(MediaQuery.textScalerOf(context)),
-        labels: [
-          for (final scene in scenes) settingsPreviewSceneName(l10n, scene),
-        ],
-        selectedIndex: scenes.indexOf(controller.scene),
-        onChanged: (index) {
-          controller.showScene(scenes[index]);
-          onSceneTap?.call();
-        },
-        focusNode: focusNode,
-        overFlatColor: true,
-        onExitLeft: onExitLeft,
-        onVerticalNavigation: onVerticalNavigation,
-        alignment: leading == null
-            ? Alignment.centerRight
-            : Alignment.centerLeft,
-      ),
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // The strip measures its labels once, so a new scale gets a fresh one.
+    Widget pills = SlidingPillTabs(
+      key: ValueKey(MediaQuery.textScalerOf(context)),
+      labels: _names(context),
+      selectedIndex: scenes.indexOf(controller.scene),
+      onChanged: (index) => controller.showScene(scenes[index]),
+      focusNode: focusNode,
+      overFlatColor: true,
+      onExitLeft: rtl ? onExitEnd : onExitStart,
+      onExitRight: rtl ? onExitStart : onExitEnd,
+      onVerticalNavigation: onVerticalNavigation,
     );
     if (PlatformDetection.useLeanbackUi && focusNode == null) {
       pills = ExcludeFocus(child: pills);
     }
     return Row(
       children: [
-        if (leading case final leading?) ...[
-          leading,
-          const SizedBox(width: 6),
-        ] else ...[
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColorScheme.accent,
-            ),
-          ),
-          const SizedBox(width: 8),
+        if (widthOf(context) <= room) ...[
           Text(
-            l10n.settingsLivePreview.toUpperCase(),
+            AppLocalizations.of(context).settingsLivePreview.toUpperCase(),
             maxLines: 1,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-              color: AppColorScheme.onSurface.withValues(alpha: 0.6),
-            ),
+            style: _labelStyle.copyWith(color: AppColorScheme.accent),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: _labelGap),
         ],
         Expanded(child: pills),
       ],
@@ -544,12 +555,92 @@ class SettingsPreviewScenes extends StatelessWidget {
   }
 }
 
-/// The focused setting spelled out under the preview: its name, where it
-/// lives in Settings, whether the preview shows it, and every choice a picker
-/// offers with the saved one and the one being tried. A category has no place
-/// of its own, so it gets its description instead.
+/// Everything the preview knows about the focused setting, ready to draw.
+class _Inspected {
+  final SettingsPreviewEntry entry;
+
+  /// Whether the preview shows it, or what it needs first. Null for a category
+  /// or a link, which have nothing to show.
+  final ({String text, bool shown, bool blocked})? status;
+  final int live;
+  final int saved;
+
+  const _Inspected._(this.entry, this.status, this.live, this.saved);
+
+  factory _Inspected.of(
+    BuildContext context,
+    SettingsPreviewController controller,
+    SettingsPreviewEntry entry,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final key = entry.prefKey;
+    final scene = SettingsPreviewController.sceneForKey(key);
+    // A Row Options setting whose rows are all off can't change Home, so the
+    // line says what it needs rather than that it shows.
+    final blocked = rowOptionsBlockedReason(context, key);
+    final saved = entry.currentIndex?.call() ?? -1;
+    return _Inspected._(
+      entry,
+      key == null
+          ? null
+          : (
+              text:
+                  blocked ??
+                  (scene != null
+                      ? l10n.settingsPreviewShowsOn(
+                          settingsPreviewSceneName(l10n, scene),
+                        )
+                      : l10n.settingsPreviewNotShown),
+              shown: scene != null,
+              blocked: blocked != null,
+            ),
+      (key == null ? null : controller.tryingIndex(key)) ?? saved,
+      saved,
+    );
+  }
+
+  Widget? get statusLine => switch (status) {
+    null => null,
+    (:final text, :final shown, :final blocked) => Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
+        color: blocked
+            ? Colors.amber
+            : shown
+            ? AppColorScheme.accent
+            : AppColorScheme.onSurface.withValues(alpha: 0.6),
+      ),
+    ),
+  };
+
+  /// Every choice, with the saved one and the one being tried marked. Touch
+  /// picks from them when the setting can be set from here.
+  List<Widget> chips(BuildContext context, {bool touch = false}) => [
+    if (entry.options.length <= SettingsPreviewEntry.maxChips)
+      for (final (i, option) in entry.options.indexed)
+        _OptionChip(
+          label: option,
+          live: i == live,
+          savedTag: live != saved && i == saved
+              ? AppLocalizations.of(context).settingsPreviewSaved
+              : null,
+          onTap: touch && entry.pick != null ? () => entry.pick!(i) : null,
+        ),
+  ];
+}
+
+/// The focused setting spelled out: its name, where it lives in Settings, what
+/// it does, whether the preview shows it, and every choice a picker offers.
 class SettingsPreviewInspector extends StatelessWidget {
-  const SettingsPreviewInspector({super.key});
+  /// Lays the choices out under the setting for a finger to pick from, the way
+  /// a phone's lowered sheet has them. Otherwise they sit beside it.
+  final bool compact;
+
+  const SettingsPreviewInspector({super.key, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -567,153 +658,177 @@ class SettingsPreviewInspector extends StatelessWidget {
   Widget _build(BuildContext context, SettingsPreviewController controller) {
     final entry = controller.focused;
     if (entry == null) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final scene = SettingsPreviewController.sceneForKey(entry.prefKey);
-    final muted = AppColorScheme.onSurface.withValues(alpha: 0.6);
-    final key = entry.prefKey;
-    final saved = entry.currentIndex?.call() ?? -1;
-    final live = (key == null ? null : controller.tryingIndex(key)) ?? saved;
-    final trying = key != null && controller.isTrying(key) && live != saved;
-    final path = controller.focusedPath;
-    final detail = path == null ? entry.description : path.join(' › ');
-    // A Row Options setting whose rows are all off can't change Home, so the
-    // line says what it needs rather than that it shows.
-    final blocked = rowOptionsBlockedReason(context, key);
+    final inspected = _Inspected.of(context, controller, entry);
+    final muted = AppColorScheme.onSurface.withValues(alpha: 0.7);
+    final path = controller.focusedPath?.join(' › ') ?? '';
+    final description = entry.description ?? '';
+    final chips = inspected.chips(context, touch: compact);
 
-    return Column(
+    final about = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
+      spacing: 3,
       children: [
-        // A link opens a screen of its own settings, so it has no status to
-        // report.
-        if (key != null) ...[
-          Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: blocked != null
-                      ? Colors.amber
-                      : scene != null
-                      ? AppColorScheme.accent
-                      : muted,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  blocked ??
-                      (scene != null
-                          ? l10n.settingsPreviewShowsOn(
-                              settingsPreviewSceneName(l10n, scene),
-                            )
-                          : l10n.settingsPreviewNotShown),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: scene != null ? AppColorScheme.onSurface : muted,
-                  ),
-                ),
-              ),
-            ],
+        if (path.isNotEmpty)
+          Text(
+            path,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, color: muted),
           ),
-          const SizedBox(height: 8),
-        ],
         Text(
           entry.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 19,
+            fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColorScheme.onSurface,
           ),
         ),
-        if (detail != null && detail.isNotEmpty) ...[
-          const SizedBox(height: 4),
+        if (description.isNotEmpty)
           Text(
-            detail,
+            description,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13.5, height: 1.4, color: muted),
+            style: TextStyle(fontSize: 13, height: 1.3, color: muted),
           ),
-        ],
-        if (entry.options.isNotEmpty && entry.options.length <= 8) ...[
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (var i = 0; i < entry.options.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  _OptionChip(
-                    label: entry.options[i],
-                    live: i == live,
-                    savedTag: trying && i == saved
-                        ? l10n.settingsPreviewSaved
-                        : null,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
+        ?inspected.statusLine,
       ],
     );
-  }
-}
-
-class _OptionChip extends StatelessWidget {
-  final String label;
-  final bool live;
-  final String? savedTag;
-
-  const _OptionChip({required this.label, required this.live, this.savedTag});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(
-        color: live ? Colors.white : Colors.white.withValues(alpha: 0.06),
-        borderRadius: AppRadius.circular(999),
-        border: Border.all(
-          color: live
-              ? Colors.white
-              : savedTag != null
-              ? AppColorScheme.accent
-              : Colors.white.withValues(alpha: 0.14),
-        ),
-      ),
-      child: Row(
+    if (compact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: live ? AppColors.black : AppColorScheme.onSurface,
+          about,
+          if (chips.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(spacing: 8, children: chips),
             ),
-          ),
-          if (savedTag != null) ...[
-            const SizedBox(width: 6),
-            Text(
-              savedTag!.toUpperCase(),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+          ],
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(child: about),
+          if (chips.isNotEmpty) ...[
+            const SizedBox(width: 16),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.55),
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 6,
+                runSpacing: 6,
+                children: chips,
               ),
             ),
           ],
         ],
       ),
     );
+  }
+}
+
+/// What a touched setting shows under itself on a phone, where nothing else on
+/// screen has room to spell it out.
+Widget settingsPreviewInlineDetail(
+  BuildContext context,
+  SettingsPreviewController controller,
+  SettingsPreviewEntry entry,
+) => ListenableBuilder(
+  listenable: _previewListenable(controller),
+  builder: (context, _) {
+    final inspected = _Inspected.of(context, controller, entry);
+    final chips = inspected.chips(context, touch: true);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(26, 2, 16, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          ?inspected.statusLine,
+          if (entry.pick != null && chips.isNotEmpty)
+            Wrap(spacing: 8, runSpacing: 8, children: chips),
+        ],
+      ),
+    );
+  },
+);
+
+class _OptionChip extends StatelessWidget {
+  final String label;
+  final bool live;
+  final String? savedTag;
+  final VoidCallback? onTap;
+
+  const _OptionChip({
+    required this.label,
+    required this.live,
+    this.savedTag,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = live ? inkOnButtonActive() : AppColorScheme.onSurface;
+    final touch = onTap != null;
+    final shape = RoundedRectangleBorder(
+      borderRadius: AppRadius.circular(999),
+    );
+    final chip = Material(
+      color: live
+          ? AppColorScheme.buttonActive
+          : AppColorScheme.onSurface.withValues(alpha: 0.08),
+      shape: shape.copyWith(
+        side: BorderSide(
+          color: savedTag != null
+              ? AppColorScheme.accent
+              : AppColorScheme.onSurface.withValues(alpha: live ? 0 : 0.18),
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: shape,
+        child: Padding(
+          padding: touch
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+              : const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: touch ? 14 : 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+              ),
+              if (savedTag != null)
+                Text(
+                  savedTag!.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: ink.withValues(alpha: 0.7),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return touch ? Semantics(button: true, selected: live, child: chip) : chip;
   }
 }
 
@@ -1820,7 +1935,7 @@ class _PlayerLoadingPreview extends StatelessWidget {
       UserPreferences.showLoadingAnimationText,
     );
     Widget overlay({bool? movingLeft}) => PlayerLoadingOverlay(
-      label: streamLoadingLabel,
+      label: AppLocalizations.of(context).playerLoadingStream,
       customImage: image,
       customSize: size,
       customPosition: position,
@@ -1907,9 +2022,13 @@ class SettingsScreensaverPreview extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          backdropLayer,
+          PreviewRunOut(child: backdropLayer),
           if (dimming > 0)
-            ColoredBox(color: Colors.black.withValues(alpha: dimming / 100)),
+            PreviewRunOut(
+              child: ColoredBox(
+                color: Colors.black.withValues(alpha: dimming / 100),
+              ),
+            ),
           if (component != ScreensaverComponent.none)
             movement.isBouncing
                 ? BouncingBox(
@@ -1986,19 +2105,28 @@ class _SettingsSeasonalPreviewState extends State<SettingsSeasonalPreview> {
   Widget build(BuildContext context) {
     final prefs = GetIt.instance<UserPreferences>();
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         settingsHomePreview(),
         Positioned.fill(
           child: _designCanvas(
             setupPreviewSize(),
-            TickerMode(
-              enabled: _hold == null,
-              child: SeasonalEffectsHost(
-                effect: previewValue(context, UserPreferences.seasonalSurprise),
-                density: previewValue(context, UserPreferences.seasonalDensity),
-                reducedFrameRate:
-                    prefs.resolveDevicePerformanceTier() ==
-                    DevicePerformanceTier.reduced,
+            PreviewRunOut(
+              child: TickerMode(
+                enabled: _hold == null,
+                child: SeasonalEffectsHost(
+                  effect: previewValue(
+                    context,
+                    UserPreferences.seasonalSurprise,
+                  ),
+                  density: previewValue(
+                    context,
+                    UserPreferences.seasonalDensity,
+                  ),
+                  reducedFrameRate:
+                      prefs.resolveDevicePerformanceTier() ==
+                      DevicePerformanceTier.reduced,
+                ),
               ),
             ),
           ),
@@ -2232,8 +2360,10 @@ class _SettingsSearchPreviewState extends State<SettingsSearchPreview> {
             ),
           ),
           if (style == KeyboardStyle.native)
-            const Align(
-              alignment: Alignment.bottomCenter,
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
               child: _SystemKeyboard(),
             )
           else
@@ -2264,46 +2394,54 @@ class _SystemKeyboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(80, 18, 80, 22),
-      color: const Color(0xFFE8EAED),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final row in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final key in row.split(''))
-                    Container(
-                      width: 56,
-                      height: 42,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: key == 'n'
-                            ? const Color(0xFF1A73E8)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        key,
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: key == 'n'
-                              ? Colors.white
-                              : const Color(0xFF202124),
+    return Stack(
+      children: [
+        const Positioned.fill(
+          child: PreviewRunOut(
+            top: false,
+            child: ColoredBox(color: Color(0xFFE8EAED)),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(80, 18, 80, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final row in rows)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final key in row.split(''))
+                        Container(
+                          width: 56,
+                          height: 42,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: key == 'n'
+                                ? const Color(0xFF1A73E8)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            key,
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: key == 'n'
+                                  ? Colors.white
+                                  : const Color(0xFF202124),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

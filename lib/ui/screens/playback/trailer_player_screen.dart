@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/sponsorblock_service.dart';
@@ -17,6 +18,7 @@ import '../../../playback/appletv_preview_player.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/device_hinge.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/system_ui.dart';
@@ -36,9 +38,8 @@ class TrailerPlayerScreen extends StatefulWidget {
 }
 
 class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
-    with ImmersiveSystemUi {
+    with ImmersiveSystemUi, HingeAware {
   static const _openTimeout = Duration(seconds: 12);
-  static const _resolveTimeout = Duration(seconds: 10);
   static const _seekStep = Duration(seconds: 10);
   // A seek stops this far short of the end, which would close the trailer.
   static const _endMargin = Duration(seconds: 1);
@@ -52,6 +53,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
   final _sponsorBlockSession = SponsorBlockSkipSession();
   bool _loading = true;
   String? _error;
+  final _videoKey = GlobalKey<VideoState>();
   String? _webVideoId;
   bool _useEmbeddedYouTube = false;
   bool _embedFallbackTriggered = false;
@@ -63,6 +65,8 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
   final _backFocus = FocusNode(debugLabel: 'trailer back');
   final _youTubeFocus = FocusNode(debugLabel: 'trailer YouTube');
   bool _paused = false;
+  bool _openingYouTube = false;
+  bool _closed = false;
   Duration? _seekHint;
   Timer? _seekHintTimer;
   final _showCaptions = GetIt.instance<UserPreferences>().get(
@@ -85,12 +89,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     // it turns sideways and drops the bars, like the video player.
     if (PlatformDetection.isMobile) {
       setImmersive(true);
-      unawaited(
-        SystemChrome.setPreferredOrientations([
-          DeviceOrientation.landscapeLeft,
-          DeviceOrientation.landscapeRight,
-        ]),
-      );
+      _applyOrientationLock();
     }
     // Background music would otherwise keep playing under the trailer.
     final manager = GetIt.instance<PlaybackManager>();
@@ -120,6 +119,24 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     }
 
     _startStreamPlaybackPath();
+  }
+
+  /// A folding phone held half open may stand upright too, with the trailer
+  /// on its upper half, as in the video player.
+  void _applyOrientationLock() {
+    unawaited(
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+        if (DeviceHinge.status.value == HingeStatus.partiallyOpen)
+          DeviceOrientation.portraitUp,
+      ]),
+    );
+  }
+
+  @override
+  void didChangeHinge() {
+    if (PlatformDetection.isMobile) _applyOrientationLock();
   }
 
   String? _resolvedVideoId() {
@@ -158,8 +175,31 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     setState(() => _loading = false);
   }
 
+  /// mpv's open returns before anything has loaded, so a link it can't play
+  /// only shows by mpv going idle. The video goes too, since its controls would
+  /// keep their buffering spinner over the error.
+  Future<void> _showErrorOnceIdle(Player player) async {
+    final platform = player.platform;
+    if (platform is! NativePlayer) return;
+    final dynamic native = platform;
+    await native.observeProperty('idle-active', (String idle) async {
+      if (idle != 'yes' || !mounted) return;
+      // Leaving the screen stops mpv too.
+      if (ModalRoute.of(context)?.isActive != true) return;
+      await _videoKey.currentState?.exitFullscreen();
+      if (!mounted) return;
+      setState(() {
+        _controller = null;
+        _error = AppLocalizations.of(context).playbackFailedForTrailer;
+      });
+    });
+  }
+
   void _fallBackToStreamPlayback() {
-    if (!mounted || _embedFallbackTriggered || !_useEmbeddedYouTube) {
+    if (!mounted ||
+        _closed ||
+        _embedFallbackTriggered ||
+        !_useEmbeddedYouTube) {
       return;
     }
     _embedFallbackTriggered = true;
@@ -201,46 +241,29 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     })
   >
   _resolveStreamUrl() async {
-    String? streamUrl;
-    String? sponsorBlockVideoId;
-    bool useYouTubeHeaders = false;
-    String? audioLanguage;
-
-    if (widget.videoId != null && widget.videoId!.isNotEmpty) {
-      sponsorBlockVideoId = widget.videoId;
-      final stream = await YouTubeStreamResolver.resolve(
-        widget.videoId!,
-      ).timeout(_resolveTimeout, onTimeout: () => null);
-      streamUrl = stream?.url;
-      audioLanguage = stream?.audioLanguage;
-      if (streamUrl != null && streamUrl.isNotEmpty) {
-        useYouTubeHeaders = true;
-      } else {
-        streamUrl = 'https://www.youtube.com/watch?v=${widget.videoId!}';
-        useYouTubeHeaders = false;
-      }
-    } else if (widget.trailerUrl != null && widget.trailerUrl!.isNotEmpty) {
-      final trailerUrl = widget.trailerUrl!;
-      final youtubeVideoId = YouTubeStreamResolver.extractVideoId(trailerUrl);
-      sponsorBlockVideoId = youtubeVideoId;
-      final stream = await YouTubeStreamResolver.resolveFromUrl(
-        trailerUrl,
-      ).timeout(_resolveTimeout, onTimeout: () => null);
-      streamUrl = stream?.url;
-      audioLanguage = stream?.audioLanguage;
-      if (streamUrl != null && streamUrl.isNotEmpty) {
-        useYouTubeHeaders = youtubeVideoId != null;
-      } else {
-        streamUrl = trailerUrl;
-        useYouTubeHeaders = false;
-      }
+    final videoId = _resolvedVideoId();
+    if (videoId == null) {
+      return (
+        streamUrl: widget.trailerUrl,
+        sponsorBlockVideoId: null,
+        useYouTubeHeaders: false,
+        audioLanguage: null,
+      );
     }
-
+    final stream = await YouTubeStreamResolver.resolve(videoId);
+    // Only mpv on a computer can play the page itself, and only with yt-dlp
+    // installed.
+    final playsYouTubePages =
+        PlatformDetection.isLinux || PlatformDetection.isWindows;
     return (
-      streamUrl: streamUrl,
-      sponsorBlockVideoId: sponsorBlockVideoId,
-      useYouTubeHeaders: useYouTubeHeaders,
-      audioLanguage: audioLanguage,
+      streamUrl:
+          stream?.url ??
+          (playsYouTubePages
+              ? 'https://www.youtube.com/watch?v=$videoId'
+              : null),
+      sponsorBlockVideoId: videoId,
+      useYouTubeHeaders: stream != null,
+      audioLanguage: stream?.audioLanguage,
     );
   }
 
@@ -348,6 +371,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
       await applyMpvClientCertificate(_player!, streamUrl);
       await _player!.open(media).timeout(_openTimeout);
       if (!mounted) return;
+      unawaited(_showErrorOnceIdle(_player!));
       setState(() {
         _loading = false;
       });
@@ -434,7 +458,14 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     }());
   }
 
+  /// Stops the trailer and leaves, once: the page stays mounted while it
+  /// slides away, and a second pop then would take the page below with it.
   void _close() {
+    if (_closed) return;
+    _closed = true;
+    // The app may be in the background by now, behind YouTube, where the page
+    // isn't disposed of until the viewer comes back.
+    _embeddedController.stop();
     _player?.stop();
     unawaited(_appleTvPlayer?.stop());
     if (mounted) Navigator.of(context).pop();
@@ -450,25 +481,46 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
   /// Hands the trailer to the YouTube app, or the browser where there's none,
   /// and leaves the page so it doesn't play on behind.
   Future<void> _openOnYouTube(String videoId) async {
+    if (_openingYouTube) return;
+    _openingYouTube = true;
     final opened = await openYouTubeLink(
       Uri.https('www.youtube.com', '/watch', {'v': videoId}),
     ).catchError((_) => false);
+    _openingYouTube = false;
     if (opened && mounted) _close();
   }
 
   bool get _showsEmbeddedPlayer =>
       (kIsWeb || _useEmbeddedYouTube) && _webVideoId != null;
 
+  /// Whether Apple's preview player shows the trailer. It can pause, but has no
+  /// way to seek.
+  bool get _showsApplePlayer =>
+      !kIsWeb &&
+      !_showsEmbeddedPlayer &&
+      PlatformDetection.useApplePreviewPlayer;
+
   /// Whether the page answers the remote and the keyboard itself. The
   /// embedded player has no controls they can reach, and neither has the
   /// stream player on a TV, whose controls are for a finger. A computer's
   /// stream player brings its own keys.
   bool get _handlesKeys =>
-      _showsEmbeddedPlayer || (_player != null && PlatformDetection.isTV);
+      _showsEmbeddedPlayer ||
+      _showsApplePlayer ||
+      (_player != null && PlatformDetection.isTV);
 
   void _togglePause() {
+    // Nothing plays yet, so there is nothing to pause.
+    if (_loading) return;
     if (_showsEmbeddedPlayer) {
       _embeddedController.togglePause();
+      return;
+    }
+    if (_showsApplePlayer) {
+      final player = _appleTvPlayer;
+      if (player == null || _error != null) return;
+      setState(() => _paused = !_paused);
+      unawaited(_paused ? player.pause() : player.resume());
       return;
     }
     final player = _player;
@@ -480,6 +532,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
   }
 
   void _seekBy(Duration offset) {
+    if (_loading || _showsApplePlayer) return;
     if (_showsEmbeddedPlayer) {
       _embeddedController.seekBy(offset);
     } else {
@@ -539,13 +592,24 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     return KeyEventResult.handled;
   }
 
+  /// In a browser the player's frame takes the clicks meant for a button drawn
+  /// over it.
+  Widget _overPlayer(Widget button) =>
+      kIsWeb ? PointerInterceptor(child: button) : button;
+
   @override
   Widget build(BuildContext context) {
+    final foldY = DeviceHinge.laptopFoldY(context);
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          Positioned.fill(
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            // Half open, the lower half of a folding phone lies flat.
+            bottom: foldY == null ? 0 : foldY + DeviceHinge.creaseGap / 2,
             child: Focus(
               focusNode: _videoFocus,
               // A remote starts on the video, so OK pauses it rather than
@@ -598,6 +662,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
                           : const SizedBox.shrink())
                     : (_controller != null
                           ? Video(
+                              key: _videoKey,
                               controller: _controller!,
                               wakelock: false,
                               controls: AdaptiveVideoControls,
@@ -642,13 +707,15 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
                     alignment: AlignmentDirectional.topStart,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: IconButton(
-                        focusNode: _backFocus,
-                        icon: const AdaptiveIcon(
-                          Icons.arrow_back,
-                          color: Colors.white,
+                      child: _overPlayer(
+                        IconButton(
+                          focusNode: _backFocus,
+                          icon: const AdaptiveIcon(
+                            Icons.arrow_back,
+                            color: Colors.white,
+                          ),
+                          onPressed: _close,
                         ),
-                        onPressed: _close,
                       ),
                     ),
                   ),
@@ -657,9 +724,11 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
                       alignment: AlignmentDirectional.topEnd,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-                        child: _WatchOnYouTubeButton(
-                          focusNode: _youTubeFocus,
-                          onPressed: () => _openOnYouTube(videoId),
+                        child: _overPlayer(
+                          _WatchOnYouTubeButton(
+                            focusNode: _youTubeFocus,
+                            onPressed: () => _openOnYouTube(videoId),
+                          ),
                         ),
                       ),
                     ),

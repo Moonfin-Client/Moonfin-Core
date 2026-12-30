@@ -314,6 +314,58 @@ class _FrostedButtonFaceState extends State<_FrostedButtonFace> {
 /// Width of a phone action tile: its circle plus the label underneath.
 const double _kMobileActionTileWidth = 66;
 
+/// The label under a phone action tile. One slightly too long shrinks to stay
+/// on one line, and a longer one, as many translations are, takes a second.
+class _MobileTileLabel extends StatelessWidget {
+  final String label;
+  final TextStyle? style;
+
+  const _MobileTileLabel(this.label, {required this.style});
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: _wrapWidth(context)),
+      child: Text(label, style: style, textAlign: TextAlign.center),
+    ),
+  );
+
+  /// The least width that holds [label] in two lines, so it shrinks as little
+  /// as possible, or no limit when one line reads well enough. The text engine
+  /// picks the break, as not every language puts spaces between words.
+  double _wrapWidth(BuildContext context) {
+    var textStyle = DefaultTextStyle.of(context).style.merge(style);
+    if (MediaQuery.boldTextOf(context)) {
+      textStyle = textStyle.copyWith(fontWeight: FontWeight.bold);
+    }
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: textStyle),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 2,
+    )..layout();
+    final oneLine = painter.width;
+    var width = double.infinity;
+    if (oneLine > _kMobileActionTileWidth * 1.25) {
+      // Any narrower than the longest word would split it.
+      width = [
+        _kMobileActionTileWidth,
+        painter.minIntrinsicWidth.ceilToDouble(),
+        oneLine / 2,
+      ].reduce(math.max);
+      painter.layout(maxWidth: width);
+      while (painter.didExceedMaxLines && width < oneLine) {
+        width += 4;
+        painter.layout(maxWidth: width);
+      }
+    }
+    painter.dispose();
+    return width;
+  }
+}
+
 class _DetailActionButton extends StatefulWidget {
   final String label;
   final IconData? icon;
@@ -419,14 +471,14 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     // back.
     final isExpanded = labeledPlay || (focusShown && !labelUnder);
     final scale = _modernButtonScale(context);
-    final double height = widget.isPrimary
-        ? (isMobile ? 50.0 : 54.0 * scale)
-        : (isMobile ? 48.0 : 52.0 * scale);
 
     // Portrait spans the primary Play full width, with the circular secondary
     // actions wrapping beneath. Landscape keeps it content-width, inline with
     // them.
     final fullWidth = widget.isPrimary && (host?.fullWidthPrimary ?? false);
+    final double height = isMobile
+        ? (fullWidth ? 50.0 : 48.0)
+        : (widget.isPrimary ? 54.0 : 52.0) * scale;
 
     // Only a compact layout, which has no focus to show, keeps Play filled
     // with the accent. Everywhere else it looks like the buttons beside it
@@ -548,20 +600,12 @@ class _DetailActionButtonState extends State<_DetailActionButton>
               child: Center(child: iconWidget),
             ),
             const SizedBox(height: 6),
-            // Shrink long labels (e.g. "Unwatched") to fit the tile on one line
-            // instead of wrapping a lone letter into the row below.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                widget.label,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: labelColor,
-                  fontWeight: FontWeight.w600,
-                  height: 1.1,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                softWrap: false,
+            _MobileTileLabel(
+              widget.label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: labelColor,
+                fontWeight: FontWeight.w600,
+                height: 1.1,
               ),
             ),
           ],

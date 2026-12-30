@@ -30,11 +30,17 @@ class _Cache implements MediaBarCacheStore {
   final saved = <String, List<MediaBarSlideItem>>{};
 
   @override
-  Future<List<MediaBarSlideItem>?> read(String cacheKey) async =>
-      saved[cacheKey];
+  Future<List<MediaBarSlideItem>?> read(
+    String cacheKey,
+    String? token,
+  ) async => saved[cacheKey];
 
   @override
-  Future<void> write(String cacheKey, List<MediaBarSlideItem> slides) async {
+  Future<void> write(
+    String cacheKey,
+    List<MediaBarSlideItem> slides,
+    String? token,
+  ) async {
     saved[cacheKey] = slides;
   }
 }

@@ -56,6 +56,12 @@ class ServerUserSession {
   });
 }
 
+/// Each server's name by its id, empty unless several servers are signed in.
+Map<String, String> serverNamesOf(List<ServerUserSession> sessions) =>
+    sessions.length > 1
+    ? {for (final s in sessions) s.server.id: s.server.name}
+    : const {};
+
 class MultiServerRepository {
   final AuthenticationStore _authStore;
   final CredentialStore _credentialStore;
@@ -72,7 +78,8 @@ class MultiServerRepository {
       'ParentIndexNumber,IndexNumber,Status,ImageTags,BackdropImageTags,'
       'ParentBackdropItemId,ParentBackdropImageTags,ParentThumbItemId,'
       'ParentThumbImageTag,SeriesId,SeriesPrimaryImageTag,'
-      'ParentLogoItemId,ParentLogoImageTag,PrimaryImageTag,PrimaryImageAspectRatio';
+      'ParentLogoItemId,ParentLogoImageTag,PrimaryImageTag,PrimaryImageAspectRatio,'
+      'Path';
   // With the provider ids that match a title across servers.
   static const _latestFields = '$_fields,ProviderIds';
 

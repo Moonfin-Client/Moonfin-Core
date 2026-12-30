@@ -185,7 +185,8 @@ class PosterBadgeCorners extends StatelessWidget {
   final double top;
 
   /// Where the bottom labels start, above the card's progress bar when it has one.
-  final double bottom;
+  /// Null leaves them out.
+  final double? bottom;
 
   const PosterBadgeCorners({
     super.key,
@@ -202,10 +203,12 @@ class PosterBadgeCorners extends StatelessWidget {
         itemId: itemId,
         builder: (badges) => Stack(
           children: [
-            for (final corner in const [
+            for (final corner in [
               PosterBadgeCorner.topRight,
-              PosterBadgeCorner.bottomLeft,
-              PosterBadgeCorner.bottomRight,
+              if (bottom != null) ...[
+                PosterBadgeCorner.bottomLeft,
+                PosterBadgeCorner.bottomRight,
+              ],
             ])
               if (_cornerColumn(badges, corner, scale) case final column?)
                 Positioned(

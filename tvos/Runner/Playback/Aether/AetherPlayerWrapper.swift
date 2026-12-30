@@ -52,6 +52,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     var isPlaying: Bool { state == .playing }
 
+    /// Whether the app last asked to play. The picture in picture window moves
+    /// the player without asking.
+    private(set) var wantsPlayback = false
+
     /// True while the primary or secondary subtitle file is loading.
     var isSubtitleLoading: Bool {
         guard let engine = Self._sharedEngine else { return false }
@@ -1196,6 +1200,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 Self.engineOwner = self
             }
         #endif
+        wantsPlayback = sourceConfiguration.autoPlay
         endNativePrimaryBridge(restoreNative: false)
         nativePrimaryBridgeFailure = nil
         // A load from a healthy or just ended session goes straight to
@@ -1266,6 +1271,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         #else
             let preserveASS = false
         #endif
+        // An AirPlay TV only shows subtitles the system player selects, and
+        // an Apple TV can't send video to one.
+        #if os(iOS) || os(macOS)
+            let nativeSubtitles = true
+        #else
+            let nativeSubtitles = false
+        #endif
         let options = LoadOptions(
             httpHeaders: sourceConfiguration.headers,
             dolbyVisionHandling: sourceConfiguration.dolbyVisionBaseLayerOnly
@@ -1286,6 +1298,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             liveJoinProfile: .fastZap,
             nativeRemoteHLS: isLiveSession && isRemotePlaylist,
             preserveASSMarkup: preserveASS,
+            prepareNativeSubtitles: nativeSubtitles,
             declaredDurationSeconds: sourceConfiguration.declaredDuration,
             probesize: isLiveSession ? Self.liveProbeBytes : nil,
             maxAnalyzeDuration: isLiveSession ? Self.liveProbeMicroseconds : nil,
@@ -1380,12 +1393,14 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 return ("unsupported_video", message)
             case .noAudioStream:
                 return ("unsupported_audio", message)
-            case .noVideoStream, .hlsPlaylistOnRawLivePath:
+            case .noVideoStream, .hlsPlaylistOnRawLivePath, .encryptedWithoutKey,
+                .decryptionFailed, .proxiedOriginRelayUnavailable:
                 return ("unsupported_container", message)
-            // Both come from a reload rather than a load, so neither reaches
-            // this classifier. They are here because the switch has to be
-            // exhaustive.
-            case .loadIdentityNotCorrectable, .sessionNotReloadable:
+            // The first two come from a reload and the others need an option
+            // this app never sets, so none reaches this classifier. They are
+            // here because the switch has to be exhaustive.
+            case .loadIdentityNotCorrectable, .sessionNotReloadable,
+                .timelineOriginNeedsRemoteHLS, .timelineOriginRelayUnavailable:
                 return ("unsupported_container", message)
             }
         }
@@ -1438,11 +1453,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     }
 
     func pause() {
+        wantsPlayback = false
         pendingPlayGeneration = nil
         Self.sharedEngine()?.pause()
     }
 
     func resume() {
+        wantsPlayback = true
         guard let engine = Self.sharedEngine() else { return }
         guard foregroundRestore != nil || needsForegroundRestore(engine) else {
             engine.play()

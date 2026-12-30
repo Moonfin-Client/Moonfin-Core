@@ -47,4 +47,33 @@ void main() {
 
     expect(profile, _profile());
   });
+
+  test('a vetoed video codec leaves the video lists, audio untouched', () {
+    final profile = <String, dynamic>{
+      'DirectPlayProfiles': [
+        {'Container': 'mkv', 'VideoCodec': 'h264,HEVC', 'AudioCodec': 'aac'},
+        {'Container': 'mp4', 'VideoCodec': 'hevc'},
+      ],
+      'TranscodingProfiles': [
+        {'Container': 'ts', 'VideoCodec': 'h264,hevc', 'AudioCodec': 'aac'},
+      ],
+      'CodecProfiles': [
+        {'Type': 'Video', 'Codec': 'hevc'},
+        {'Type': 'Video', 'Codec': 'h264,hevc'},
+        {'Type': 'VideoAudio', 'Codec': 'hevc'},
+      ],
+    };
+    stripVetoedVideoCodecs(profile, {'hevc'});
+    expect(profile['CodecProfiles'], [
+      {'Type': 'Video', 'Codec': 'h264'},
+      {'Type': 'VideoAudio', 'Codec': 'hevc'},
+    ]);
+
+    final direct = profile['DirectPlayProfiles'] as List;
+    expect(direct, hasLength(1));
+    expect((direct.single as Map)['VideoCodec'], 'h264');
+    expect((direct.single as Map)['AudioCodec'], 'aac');
+    final transcoding = profile['TranscodingProfiles'] as List;
+    expect((transcoding.single as Map)['VideoCodec'], 'h264');
+  });
 }

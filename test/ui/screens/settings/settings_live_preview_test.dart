@@ -657,7 +657,7 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('the inspector shows the path in place of the description', (
+    testWidgets('the inspector shows the path and the description', (
       tester,
     ) async {
       final controller = SettingsPreviewController()
@@ -673,9 +673,9 @@ void main() {
         host(controller, const SettingsPreviewInspector()),
       );
       expect(find.text('General › Clock'), findsOneWidget);
-      expect(find.text('Shows the time in 24-hour format'), findsNothing);
+      expect(find.text('Shows the time in 24-hour format'), findsOneWidget);
 
-      // A category has no path, so it keeps its description.
+      // A category has no path.
       controller.focus(
         const SettingsPreviewEntry(
           title: 'General',
@@ -702,7 +702,8 @@ void main() {
       SettingsPreviewController controller, {
       required double width,
       required double scale,
-      VoidCallback? onExitLeft,
+      VoidCallback? onExitStart,
+      TextDirection direction = TextDirection.ltr,
     }) async {
       final node = FocusNode();
       addTearDown(node.dispose);
@@ -721,10 +722,13 @@ void main() {
                   // The preview rebuilds the strip as the scene changes.
                   child: ListenableBuilder(
                     listenable: controller,
-                    builder: (context, _) => SettingsPreviewScenes(
-                      controller: controller,
-                      focusNode: node,
-                      onExitLeft: onExitLeft,
+                    builder: (context, _) => Directionality(
+                      textDirection: direction,
+                      child: SettingsPreviewScenes(
+                        controller: controller,
+                        focusNode: node,
+                        onExitStart: onExitStart,
+                      ),
                     ),
                   ),
                 ),
@@ -743,14 +747,13 @@ void main() {
     Rect scene(WidgetTester tester, SettingsPreviewScene scene) =>
         tester.getRect(find.text(settingsPreviewSceneName(l10n, scene)));
 
-    // 622 is what the TV layout leaves the preview column.
     for (final scale in DesktopUiScale.values) {
       testWidgets('the strip stays in its row beside the label at UI scale '
           '${scale.name}', (tester) async {
         await pumpScenes(
           tester,
           SettingsPreviewController(),
-          width: 622,
+          width: 900,
           scale: scale.scaleFactor,
         );
         final strip = tester.getRect(find.byType(SlidingPillTabs));
@@ -759,14 +762,14 @@ void main() {
           find.text(l10n.settingsLivePreview.toUpperCase()),
         );
         expect(label.right, lessThanOrEqualTo(strip.left));
-        expect(strip.right, lessThanOrEqualTo(622));
+        expect(strip.right, lessThanOrEqualTo(900));
         expect(scene(tester, SettingsPreviewScene.home).left,
             greaterThanOrEqualTo(row.left));
         debugDefaultTargetPlatformOverride = null;
       });
     }
 
-    testWidgets('scenes too wide for the row scroll with the first in view', (
+    testWidgets('scenes too wide for the row drop the label and scroll', (
       tester,
     ) async {
       await pumpScenes(
@@ -775,6 +778,7 @@ void main() {
         width: 300,
         scale: 1,
       );
+      expect(find.text(l10n.settingsLivePreview.toUpperCase()), findsNothing);
       final row = tester.getRect(find.byType(SingleChildScrollView));
       final first = scene(tester, SettingsPreviewScene.home);
       expect(first.left, greaterThanOrEqualTo(row.left));
@@ -796,7 +800,7 @@ void main() {
         controller,
         width: 622,
         scale: 1,
-        onExitLeft: () => left++,
+        onExitStart: () => left++,
       );
       node.requestFocus();
       await tester.pump();
@@ -816,6 +820,34 @@ void main() {
         const SettingsPreviewEntry(title: 'Card Size', prefKey: 'poster_size'),
       );
       expect(controller.scene, SettingsPreviewScene.home);
+      debugDefaultTargetPlatformOverride = null;
+      controller.dispose();
+    });
+
+    testWidgets('right to left, Right off the first scene leaves', (
+      tester,
+    ) async {
+      final controller = SettingsPreviewController();
+      var exits = 0;
+      final node = await pumpScenes(
+        tester,
+        controller,
+        width: 622,
+        scale: 1,
+        onExitStart: () => exits++,
+        direction: TextDirection.rtl,
+      );
+      node.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(controller.scene, SettingsPreviewScene.details);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(controller.scene, SettingsPreviewScene.home);
+      expect(exits, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(exits, 1);
       debugDefaultTargetPlatformOverride = null;
       controller.dispose();
     });
@@ -1548,11 +1580,18 @@ void main() {
       await pumpPreview(tester, controller);
       expect(find.text(l10n.letterboxd), findsNothing);
 
-      // With the extra ratings off only the server's own ones are left.
-      controller.clearTry('mediaBarEnableAdditionalRatings');
+      // With the extra ratings off only the server's own ones are left, and
+      // of those only the checked ones.
+      controller
+        ..clearTry('mediaBarEnableAdditionalRatings')
+        ..tryValue('mediaBarEnabledRatings', 'letterboxd,tomatoes');
       await pumpPreview(tester, controller);
       expect(find.text('87%'), findsOneWidget);
       expect(find.text('3.9/5'), findsNothing);
+
+      controller.tryValue('mediaBarEnabledRatings', 'letterboxd,imdb');
+      await pumpPreview(tester, controller);
+      expect(find.text('87%'), findsNothing);
 
       controller
         ..focus(
@@ -2687,7 +2726,12 @@ void main() {
     );
     expect(
       find.byWidgetPredicate(
-        (w) => w is Positioned && w.width != null && w.width! > 354,
+        (w) =>
+            w is Positioned &&
+            w.width != null &&
+            w.width! > 354 &&
+            // The whole screen, which the preview places on its display.
+            w.width != 390,
       ),
       findsNothing,
     );

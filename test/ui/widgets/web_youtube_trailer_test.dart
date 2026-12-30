@@ -201,6 +201,17 @@ void main() {
       NavigationDecision.prevent,
     );
     expect(opened, [Uri.parse('https://www.youtube.com/watch?v=Way9Dexny3w')]);
+
+    // Another site neither opens nor takes the player's place, even one named
+    // to look like YouTube.
+    await tester.pump();
+    for (final other in [
+      'https://example.com/',
+      'https://evilyoutube-nocookie.com/watch?v=Way9Dexny3w',
+    ]) {
+      expect(await navigation.request(other), NavigationDecision.prevent);
+    }
+    expect(opened, hasLength(1));
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('loads the player page on macOS', (tester) async {

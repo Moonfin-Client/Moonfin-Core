@@ -19,6 +19,7 @@ class SiloPlaybackSession {
     required this.plan,
     required this.startBody,
     this.mediaSource,
+    this.channelCeilingsByCodec = false,
   });
 
   final String sessionId;
@@ -29,8 +30,14 @@ class SiloPlaybackSession {
   final String itemId;
 
   /// The start request, kept for what a replan resends (capabilities,
-  /// context, features, quality).
-  final Map<String, dynamic> startBody;
+  /// context, features, quality). A failure replan reads the first three
+  /// again.
+  Map<String, dynamic> startBody;
+
+  /// Whether the server took per-codec channel limits at the start
+  /// (`codec_channel_ceilings_v1`), so capabilities read again for a replan
+  /// send them the same way.
+  final bool channelCeilingsByCodec;
 
   /// The plan Silo serves now (`PlaybackPlan`).
   Map<String, dynamic> plan;
