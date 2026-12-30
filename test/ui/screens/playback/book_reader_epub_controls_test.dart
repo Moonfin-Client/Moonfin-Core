@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -15,6 +16,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/screens/playback/book_reader_screen.dart';
 import 'package:moonfin/ui/widgets/reader/epub_js_view.dart';
 import 'package:moonfin/ui/widgets/reader/reader_chrome_bar.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -281,6 +283,50 @@ void main() {
     expectBars(tester, shown: false);
     await close(tester);
   }, variant: _webViewPlatforms);
+
+  for (final panel in ['Contents', 'Reading settings']) {
+    testWidgets('the bars stay under the $panel panel', (tester) async {
+      await openBook(tester);
+      await tester.tap(find.byTooltip(panel));
+      await waitForHide(tester);
+      await waitForHide(tester);
+      expectBars(tester, shown: true);
+
+      Navigator.of(tester.element(find.byType(ReaderTopBar))).pop();
+      await waitForHide(tester);
+      await waitForHide(tester);
+      expectBars(tester, shown: false);
+      await close(tester);
+    }, variant: _webViewPlatforms);
+  }
+
+  testWidgets('on TV the remote keeps the bars up, and gets the page back once '
+      'they hide', (tester) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    bool remoteIsOnBars() =>
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<ReaderTopBar>() !=
+        null;
+
+    await openBook(tester);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 3));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+    }
+    expectBars(tester, shown: true);
+    expect(remoteIsOnBars(), isTrue);
+
+    await waitForHide(tester);
+    expectBars(tester, shown: false);
+    expect(remoteIsOnBars(), isFalse);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    expectBars(tester, shown: true);
+    await close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('keeping the comic bars up leaves books alone', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{

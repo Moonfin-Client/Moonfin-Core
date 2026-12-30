@@ -1891,8 +1891,8 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
   /// The eye button that keeps the bars up is only in the comic and PDF
   /// controls, so books don't follow it. epub.js shows the page a while after
-  /// the bars, which wait for it. The chapter reader keeps its bars, since a
-  /// tap on its text can't bring them back.
+  /// the bars, which wait for it. The chapter reader keeps its bars, since on
+  /// desktop a tap on its text can't bring them back.
   bool get _overlayHidesItself => switch (_mode) {
     _ReaderMode.epub => _useEpubJs && _epubSectionCount > 0,
     _ReaderMode.comic || _ReaderMode.pdf => _overlayAutoHide,
