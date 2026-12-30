@@ -6,5 +6,6 @@ Future<void> setPreviewVolume(Player player, double level) =>
 Future<void> openPreview(
   Player player,
   Media media, {
+  required Duration openTimeout,
   required void Function() onAudioBlocked,
-}) => player.open(media);
+}) => player.open(media).timeout(openTimeout);

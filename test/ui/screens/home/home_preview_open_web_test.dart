@@ -32,7 +32,25 @@ void main() {
     player = Player(platformPlayer: backend);
   });
 
-  test('a new video can reject a prior gesture and start muted', () async {
+  test('a stalled player open still times out before playback', () async {
+    final opening = Completer<void>();
+    when(() => backend.open(media, play: false))
+        .thenAnswer((_) => opening.future);
+    await expectLater(
+      openPreview(
+        player,
+        media,
+        openTimeout: Duration.zero,
+        onAudioBlocked: () => fail('player has not opened'),
+      ),
+      throwsA(isA<TimeoutException>()),
+    );
+    opening.complete();
+    await Future<void>.delayed(Duration.zero);
+    verifyNever(() => backend.element);
+  });
+
+  test('muted playback can buffer past the player open timeout', () async {
     final attempts = <bool>[];
     final started = Completer<void>();
     video.setProperty(
@@ -51,9 +69,10 @@ void main() {
     final open = openPreview(
       player,
       media,
+      openTimeout: const Duration(milliseconds: 1),
       onAudioBlocked: () => blocked = true,
     ).then((_) => ready = true);
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(attempts, [false, true]);
     expect(blocked, isTrue);
     expect(ready, isFalse);
@@ -73,7 +92,12 @@ void main() {
       }).toJS,
     );
     await expectLater(
-      openPreview(player, media, onAudioBlocked: () => fail('wrong error')),
+      openPreview(
+        player,
+        media,
+        openTimeout: const Duration(seconds: 10),
+        onAudioBlocked: () => fail('wrong error'),
+      ),
       throwsA(same(error)),
     );
     expect(attempts, 1);
@@ -91,7 +115,12 @@ void main() {
       }).toJS,
     );
     await expectLater(
-      openPreview(player, media, onAudioBlocked: () => fail('obsolete player')),
+      openPreview(
+        player,
+        media,
+        openTimeout: const Duration(seconds: 10),
+        onAudioBlocked: () => fail('obsolete player'),
+      ),
       throwsA(same(error)),
     );
     expect(attempts, 1);

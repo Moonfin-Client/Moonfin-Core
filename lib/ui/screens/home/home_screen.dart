@@ -2143,8 +2143,9 @@ class HomeRowListState extends State<HomeRowList>
         await openPreview(
           player,
           media,
+          openTimeout: _previewOpenTimeout,
           onAudioBlocked: _previewAudio.blockAudio,
-        ).timeout(_previewOpenTimeout);
+        );
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           await player.stop();
           return;

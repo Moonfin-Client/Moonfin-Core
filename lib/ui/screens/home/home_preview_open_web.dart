@@ -20,11 +20,24 @@ Future<void> setPreviewVolume(Player player, double level) async {
 Future<void> openPreview(
   Player player,
   Media media, {
+  required Duration openTimeout,
   required void Function() onAudioBlocked,
 }) async {
   // media_kit sends play failures to its error stream after open returns.
   // Wait for this element to start before replacing the card artwork.
-  await player.open(media, play: false);
+  await player.open(media, play: false).timeout(openTimeout);
+  // A progressive transcode can take longer to buffer than opening the player.
+  // Bound the wait for playback separately, including any muted retry.
+  await _startPlayback(
+    player,
+    onAudioBlocked,
+  ).timeout(const Duration(seconds: 30));
+}
+
+Future<void> _startPlayback(
+  Player player,
+  void Function() onAudioBlocked,
+) async {
   final backend = player.platform! as WebPlayer;
   if (backend.disposed) return;
   final video = backend.element;
