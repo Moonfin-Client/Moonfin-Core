@@ -77,4 +77,23 @@ void main() {
     }
     expect(find.text(l10n.hardwareDecoding), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('settings only mpv follows on Linux go when the engine is picked', (
+    tester,
+  ) async {
+    final screens = {
+      l10n.cropBlackBars: playerSettingsScreenForTesting,
+      l10n.enableCustomMpvConf: advancedSettingsScreenForTesting,
+    };
+    for (final MapEntry(key: title, value: screen) in screens.entries) {
+      await show(tester, screen());
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+
+    await pickPrismatic();
+    for (final MapEntry(key: title, value: screen) in screens.entries) {
+      await show(tester, screen());
+      expect(find.text(title), findsNothing, reason: title);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

@@ -7,6 +7,7 @@ import '../../../util/remote_subtitle_labels.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../playback/prismatic_backend.dart';
 import '../../../util/platform_detection.dart';
 import '../../widgets/adaptive/adaptive_list_section.dart';
 import '../../widgets/settings/settings_section_header.dart';
@@ -212,7 +213,9 @@ class SubtitleSettingsScreen extends StatelessWidget {
                           },
                         ),
                       ),
-                      if (PlatformDetection.isAndroid) ...[
+                      // Only Media3 reads these two.
+                      if (PlatformDetection.isAndroid &&
+                          !PrismaticBackend.pickedIn(prefs)) ...[
                         SwitchPreferenceTile(
                           preference:
                               UserPreferences.subtitlesUseEmbeddedStyles,

@@ -37,8 +37,12 @@ bool letterboxCropAvailable() =>
     PlatformDetection.isWeb &&
         PrismaticBackend.pickedIn(GetIt.instance<UserPreferences>());
 
-/// Settings / search-index gate. Same as [letterboxCropAvailable].
-bool letterboxCropSettingVisible() => letterboxCropAvailable();
+/// Settings / search-index gate. The Prismatic Engine only crops on Windows
+/// and the web.
+bool letterboxCropSettingVisible() =>
+    PrismaticBackend.pickedIn(GetIt.instance<UserPreferences>())
+    ? PlatformDetection.isWindows || PlatformDetection.isWeb
+    : letterboxCropAvailable();
 
 /// iOS/macOS Aether. Sample via AVPlayerItemVideoOutput, crop with
 /// AVVideoComposition. HDR / Dolby Vision make a composition path painful.

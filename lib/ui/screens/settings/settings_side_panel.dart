@@ -195,6 +195,9 @@ Widget playerSettingsScreenForTesting() => const _VideoPlaybackScreen();
 Widget qualitySettingsScreenForTesting() => const _QualityDecodingScreen();
 
 @visibleForTesting
+Widget advancedSettingsScreenForTesting() => const _AdvancedOptionsScreen();
+
+@visibleForTesting
 Widget detailsScreenSettingsScreenForTesting() =>
     const _DetailsScreenSettingsScreen();
 

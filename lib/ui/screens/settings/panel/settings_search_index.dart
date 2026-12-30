@@ -2497,12 +2497,9 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['notifications', 'banner'],
     ),
 
-    if (PlatformDetection.isAndroid ||
-        (!PlatformDetection.isTV &&
-            !PlatformDetection.isIOS &&
-            !PlatformDetection.isWeb))
+    if (PlatformDetection.isAndroid || _offersMpvConfiguration(prefs))
       advanced.screen(keywords: ['mpv', 'tuning', 'external player']),
-    if (isAndroidTv) ...[
+    if (isAndroidTv && !prismatic) ...[
       advanced.leaf(
         'media3_tunneling_disabled',
         l10n.enableTunnelingTitle,
@@ -2523,9 +2520,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         keywords: ['vlc', 'channel'],
       ),
     ],
-    if (!PlatformDetection.isTV &&
-        !PlatformDetection.isIOS &&
-        !PlatformDetection.isWeb)
+    if (_offersMpvConfiguration(prefs))
       advanced.leaf(
         'custom_mpv_conf_enabled',
         l10n.enableCustomMpvConf,

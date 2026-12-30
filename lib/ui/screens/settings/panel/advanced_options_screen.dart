@@ -1,5 +1,12 @@
 part of '../settings_side_panel.dart';
 
+/// Only mpv reads its configuration file.
+bool _offersMpvConfiguration(UserPreferences prefs) =>
+    !PlatformDetection.isTV &&
+    !PlatformDetection.isIOS &&
+    !PlatformDetection.isWeb &&
+    !PrismaticBackend.pickedIn(prefs);
+
 class _AdvancedOptionsScreen extends StatefulWidget {
   const _AdvancedOptionsScreen();
 
@@ -22,6 +29,7 @@ class _AdvancedOptionsScreenState extends State<_AdvancedOptionsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final prefs = GetIt.instance<UserPreferences>();
     return Scaffold(
       appBar: buildSettingsAppBar(context, Text(l10n.advancedPlayback)),
       body: FocusScope(
@@ -33,7 +41,8 @@ class _AdvancedOptionsScreenState extends State<_AdvancedOptionsScreen> {
               _SectionHeader(l10n.playerRouting),
               adaptiveListSection(
                 children: [
-                  if (PlatformDetection.isTV) ...[
+                  if (PlatformDetection.isTV &&
+                      !PrismaticBackend.pickedIn(prefs)) ...[
                     SwitchPreferenceTile(
                       preference: UserPreferences.media3SkipSilence,
                       title: l10n.skipSilenceTitle,
@@ -70,9 +79,7 @@ class _AdvancedOptionsScreenState extends State<_AdvancedOptionsScreen> {
                 ],
               ),
             ],
-            if (!PlatformDetection.isTV &&
-                !PlatformDetection.isIOS &&
-                !PlatformDetection.isWeb) ...[
+            if (_offersMpvConfiguration(prefs)) ...[
               _SectionHeader(l10n.mpvConfiguration),
               adaptiveListSection(
                 children: [

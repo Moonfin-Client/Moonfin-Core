@@ -134,9 +134,9 @@ class _PlaybackCategoryScreen extends StatelessWidget {
               // Everything left on Advanced Playback is either Android player
               // routing or mpv, so other platforms would open an empty screen.
               if (PlatformDetection.isAndroid ||
-                  (!PlatformDetection.isTV &&
-                      !PlatformDetection.isIOS &&
-                      !PlatformDetection.isWeb)) ...[
+                  _offersMpvConfiguration(
+                    GetIt.instance<UserPreferences>(),
+                  )) ...[
                 _SectionHeader(l10n.settingsAdvancedSection),
                 adaptiveListSection(
                   children: [

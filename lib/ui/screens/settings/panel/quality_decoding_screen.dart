@@ -242,14 +242,15 @@ class _QualityDecodingScreen extends StatelessWidget {
                       l10n.settingsDisabledPreferTranscode,
                   },
                 ),
-                SwitchPreferenceTile(
-                  preference:
-                      UserPreferences.media3MapDolbyVisionProfile7ToHevc,
-                  title: l10n.mapDolbyVisionP7Title,
-                  subtitle: l10n.mapDolbyVisionP7Subtitle,
-                  icon: Icons.hdr_strong,
-                ),
-                if (KnownDefects.hevcDoviHdr10PlusBug)
+                if (!prismatic)
+                  SwitchPreferenceTile(
+                    preference:
+                        UserPreferences.media3MapDolbyVisionProfile7ToHevc,
+                    title: l10n.mapDolbyVisionP7Title,
+                    subtitle: l10n.mapDolbyVisionP7Subtitle,
+                    icon: Icons.hdr_strong,
+                  ),
+                if (!prismatic && KnownDefects.hevcDoviHdr10PlusBug)
                   SwitchPreferenceTile(
                     preference:
                         UserPreferences.media3StripDolbyVisionWithHdr10Plus,
