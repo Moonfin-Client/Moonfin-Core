@@ -396,7 +396,7 @@
             }
         }
     },
-    "continuing": "Tęsinys",
+    "continuing": "Tęsiamas",
     "@continuing": {
         "description": "Series status badge for ongoing series"
     },
