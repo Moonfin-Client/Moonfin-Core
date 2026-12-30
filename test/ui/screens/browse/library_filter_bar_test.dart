@@ -56,13 +56,16 @@ const _movies = [
 class _LibraryItemsApi extends Fake implements ItemsApi {
   String collectionType = 'movies';
   int pages = 0;
+  bool fail = false;
+  List<String> moreGenres = const [];
 
   @override
   Future<QueryFilterValues> getQueryFilters({
     String? parentId,
     List<String>? includeItemTypes,
   }) async => QueryFilterValues(
-    genres: {for (final movie in _movies) ...movie.$3}.toList()..sort(),
+    genres: {for (final movie in _movies) ...movie.$3, ...moreGenres}.toList()
+      ..sort(),
     years: {for (final movie in _movies) movie.$2}.toList()..sort(),
   );
 
@@ -77,6 +80,7 @@ class _LibraryItemsApi extends Fake implements ItemsApi {
       });
     }
     pages++;
+    if (fail) return Future<Map<String, dynamic>>.error(Exception('offline'));
     final args = invocation.namedArguments;
     final genres = args[#genres] as List<String>?;
     final years = args[#years] as List<int>?;
@@ -352,6 +356,109 @@ void main() {
     expect(chip('Name'), findsOneWidget);
     await tap(tester, chip('Name'));
     expect(find.text('Date Added'), findsOneWidget);
+  });
+
+  Future<void> focusChip(WidgetTester tester, String label) async {
+    tester.widget<LibraryFilterChip>(chip(label)).focusNode!.requestFocus();
+    await settleFocus(tester);
+  }
+
+  testWidgets('taking a filter off keeps a remote on the filters', (
+    tester,
+  ) async {
+    useTvView(tester);
+    await prefs.set(UserPreferences.libraryFavoriteFilter('lib-1'), true);
+    await pumpLibrary(tester);
+    await focusChip(tester, 'Filters');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await settleFocus(tester);
+    expect(focused(), startsWith('grid_item'));
+
+    await focusChip(tester, 'Favorites');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(seconds: 1));
+    await settleFocus(tester);
+    expect(focused(), 'library_filter_chip:all');
+  });
+
+  testWidgets('focus outlives a bar that goes with its last filter', (
+    tester,
+  ) async {
+    useTvView(tester);
+    items.collectionType = 'homevideos';
+    await prefs.set(UserPreferences.libraryFavoriteFilter('lib-1'), true);
+    await pumpLibrary(tester);
+    await focusChip(tester, 'Favorites');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(seconds: 1));
+    await settleFocus(tester);
+    expect(find.byType(LibraryFilterChip), findsNothing);
+    expect(focused(), anyOf('library_home_button', 'alpha_all_letter'));
+  });
+
+  testWidgets('a saved decade is whole only when the library agrees', (
+    tester,
+  ) async {
+    useTvView(tester);
+    await prefs.set(UserPreferences.libraryYearFilters('lib-1'), [
+      '1922',
+      '1924',
+    ]);
+    await pumpLibrary(tester);
+    expect(chip('1920s (2)'), findsOneWidget);
+    await prefs.set(UserPreferences.libraryYearFilters('lib-1'), [
+      for (final (_, year, _, _) in _movies)
+        if (year < 1930) '$year',
+    ]);
+    await tester.pumpWidget(const SizedBox());
+    await pumpLibrary(tester);
+    expect(chip('1920s'), findsOneWidget);
+  });
+
+  testWidgets('a long picker opens where its value is', (tester) async {
+    useTvView(tester);
+    items.moreGenres = [for (var i = 0; i < 120; i++) 'Genre ${1000 + i}'];
+    await keys.genres(['Genre 1119']);
+    await pumpLibrary(tester);
+    await tap(tester, chip('Genre 1119'));
+    final list = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(Dialog),
+            matching: find.byType(SingleChildScrollView),
+          )
+          .first,
+    );
+    final value = tester.getRect(chip('Genre 1119').last);
+    expect(list.contains(value.center), isTrue);
+  });
+
+  testWidgets('Down from the bar reaches Retry', (tester) async {
+    useTvView(tester);
+    items.fail = true;
+    await pumpLibrary(tester);
+    expect(find.text('Retry'), findsOneWidget);
+    await focusChip(tester, 'Unwatched');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await settleFocus(tester);
+    expect(focused(), isNot(startsWith('library_filter_chip')));
+  });
+
+  testWidgets('Right moves back along the bar when it reads right to left', (
+    tester,
+  ) async {
+    useTvView(tester);
+    tester.platformDispatcher.localesTestValue = const [Locale('ar')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpLibrary(tester);
+    final chips = tester
+        .widgetList<LibraryFilterChip>(find.byType(LibraryFilterChip))
+        .toList();
+    chips.last.focusNode!.requestFocus();
+    await settleFocus(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settleFocus(tester);
+    expect(focused(), chips[chips.length - 2].focusNode!.debugLabel);
   });
 
   testWidgets('a library of another type only shows the bar when filtered', (

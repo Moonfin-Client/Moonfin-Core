@@ -355,7 +355,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       gridContentVersion++;
       cleanupGridFocusNodes(length);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) restoreGridFocusIfNeeded();
+        // Picking several filters in a row keeps the remote on them.
+        final filtering = _filterChipFocusNodes.values.any((n) => n.hasFocus);
+        if (mounted && !filtering) restoreGridFocusIfNeeded();
       });
     }
   }
@@ -372,6 +374,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       // A new list that starts like the old one still needs the grid's focus
       // nodes and fill count reset.
       _lastGridItemsLength = -1;
+      // Whether saved years make up a whole decade takes knowing what it holds.
+      if (_vm.yearFilters.length > 1) unawaited(_vm.ensureFacetValuesLoaded());
     }
     _lastState = _vm.state;
     _hasSubtitlesCache = null;
@@ -1226,7 +1230,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// Movies, series and the pages listing them get the common filters. Other
   /// libraries only show the bar for the filters that are on.
   bool get _offersFilterBar =>
-      (_vm.isMovieOrSeriesLibrary || _vm.isFilterBrowse) && !_vm.folderView;
+      (_vm.isMovieOrSeriesLibrary ||
+          (_vm.isFilterBrowse &&
+              _vm.includeItemTypes == null &&
+              !_vm.isMusicBrowse &&
+              !_vm.isBookLibrary)) &&
+      !_vm.folderView;
 
   FocusNode _filterChipNode(String id) => _filterChipFocusNodes.putIfAbsent(
     id,
@@ -1249,13 +1258,19 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (!event.isActionable) return KeyEventResult.ignored;
     _lastFilterChip = id;
     final key = event.logicalKey;
-    if (key.isLeftKey && index == 0 && _usesDockedPanel) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final back = rtl ? key.isRightKey : key.isLeftKey;
+    final onward = rtl ? key.isLeftKey : key.isRightKey;
+    if (back && index == 0 && _usesDockedPanel) {
       _focusDockedPanel();
-    } else if (PlatformDetection.isTV && key.isRightKey && index == count - 1) {
+    } else if (PlatformDetection.isTV && onward && index == count - 1) {
       // Nothing further along, and the nearest card would be a row down.
     } else if (PlatformDetection.isTV && key.isUpKey) {
       _focusAboveFilterBar();
-    } else if (PlatformDetection.isTV && key.isDownKey) {
+    } else if (PlatformDetection.isTV &&
+        key.isDownKey &&
+        // Only Retry is under the bar then, and Down finds it by itself.
+        _vm.state != LibraryBrowseState.error) {
       if (!_focusGroupChips()) _focusGrid();
     } else {
       return KeyEventResult.ignored;
@@ -1264,18 +1279,23 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }
 
   /// A chip that takes a filter off goes away with it, so focus moves to one
-  /// that stays before it does.
-  void _leaveFilterChip() {
+  /// that stays before it does. The whole bar goes with the last filter where
+  /// it only shows for what is on.
+  void _leaveFilterChip({required bool barStays}) {
     if (!_filterChipFocusNodes.values.any((node) => node.hasFocus) &&
         !_nothingFoundFocusNode.hasFocus) {
       return;
     }
     final stays = _filterChipFocusNodes['all'];
-    if (_isShown(stays)) stays!.requestFocus();
+    if (barStays && _isShown(stays)) {
+      stays!.requestFocus();
+    } else {
+      _focusAboveFilterBar();
+    }
   }
 
   void _clearFilters() {
-    _leaveFilterChip();
+    _leaveFilterChip(barStays: _offersFilterBar);
     unawaited(_vm.clearFilters());
   }
 
@@ -1320,7 +1340,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         : active.length +
               (!_offersFilterBar
                   ? 0
-                  : genres.length + years.length + (unwatched ? 1 : 0));
+                  // A genre page shows its genres among the active chips.
+                  : (_vm.isGenreBrowse ? 0 : genres.length) +
+                        years.length +
+                        (unwatched ? 1 : 0));
     final all = LibraryFilterChipModel(
       id: 'all',
       label: count == 0 ? l10n.filters : '$count',
@@ -1394,10 +1417,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       for (final MapEntry(key: decade, value: years) in picked.entries)
         if (years.length == 1 && known[decade]?.length != 1)
           years.single
-        else if (years.length < (known[decade]?.length ?? 0))
-          '$decade (${years.length})'
+        else if (known[decade]?.length == years.length)
+          decade
         else
-          decade,
+          '$decade (${years.length})',
     ];
   }
 
@@ -1413,7 +1436,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       label: label,
       kind: LibraryFilterChipKind.active,
       onTap: () {
-        _leaveFilterChip();
+        _leaveFilterChip(
+          barStays: _offersFilterBar || _activeFilterChips(l10n).length > 1,
+        );
         unawaited(remove());
       },
     );
@@ -1482,18 +1507,21 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         ),
       for (final tag in vm.tagFilters)
         chip('tag:$tag', tag, () => vm.toggleTagFilter(tag)),
-      for (final value in vm.audioLanguageFilters)
-        chip(
-          'audio:$value',
-          '${l10n.audioLanguage}: ${audioNames[value] ?? value}',
-          () => vm.toggleAudioLanguageFilter(value),
-        ),
-      for (final value in vm.subtitleLanguageFilters)
-        chip(
-          'subtitle:$value',
-          '${l10n.subtitleLanguage}: ${subtitleNames[value] ?? value}',
-          () => vm.toggleSubtitleLanguageFilter(value),
-        ),
+      // Left out of the query where the server can't filter on them.
+      if (vm.supportsLanguageFilters)
+        for (final value in vm.audioLanguageFilters)
+          chip(
+            'audio:$value',
+            '${l10n.audioLanguage}: ${audioNames[value] ?? value}',
+            () => vm.toggleAudioLanguageFilter(value),
+          ),
+      if (vm.supportsLanguageFilters)
+        for (final value in vm.subtitleLanguageFilters)
+          chip(
+            'subtitle:$value',
+            '${l10n.subtitleLanguage}: ${subtitleNames[value] ?? value}',
+            () => vm.toggleSubtitleLanguageFilter(value),
+          ),
     ];
   }
 
@@ -3169,6 +3197,7 @@ class _FilterPickerDialogState extends State<_FilterPickerDialog> {
   void initState() {
     super.initState();
     widget.vm.addListener(_rebuild);
+    widget.vm.retryFailedFacets();
     unawaited(widget.vm.ensureFacetValuesLoaded());
     _focusFirst();
   }
@@ -3183,6 +3212,8 @@ class _FilterPickerDialogState extends State<_FilterPickerDialog> {
 
   void _rebuild() {
     if (!mounted) return;
+    // A merged library only knows which servers to ask once it has loaded.
+    unawaited(widget.vm.ensureFacetValuesLoaded());
     setState(() {});
     _focusFirst();
   }
@@ -3190,7 +3221,8 @@ class _FilterPickerDialogState extends State<_FilterPickerDialog> {
   bool _landed = false;
   int? _landing;
 
-  /// Lands on the first value that is on, or the first, which may still be on its way from the server.
+  /// Lands on the first value that is on, or the first, which may still be on
+  /// its way from the server.
   void _focusFirst() {
     if (_landed) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -3198,6 +3230,10 @@ class _FilterPickerDialogState extends State<_FilterPickerDialog> {
       if (_firstFocus.context?.mounted ?? false) {
         _landed = true;
         _firstFocus.requestFocus();
+        // Every value is built, so the one that is on may be out of sight.
+        unawaited(
+          Scrollable.ensureVisible(_firstFocus.context!, alignment: 0.5),
+        );
       } else {
         _doneFocus.requestFocus();
       }
@@ -3390,6 +3426,7 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
   void initState() {
     super.initState();
     widget.vm.addListener(_rebuild);
+    widget.vm.retryFailedFacets();
     unawaited(widget.vm.ensureFacetValuesLoaded());
   }
 
