@@ -47,11 +47,12 @@ void main() {
       tester.view.physicalSize = const Size(1000, 6000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      const locale = Locale('en', 'GB');
-      final l10n = lookupAppLocalizations(locale);
+      final dispatcher = tester.binding.platformDispatcher;
+      dispatcher.localesTestValue = const [Locale('en', 'GB')];
+      addTearDown(dispatcher.clearLocalesTestValue);
+      final l10n = lookupAppLocalizations(const Locale('en', 'GB'));
       await tester.pumpWidget(
         MaterialApp(
-          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: detailsScreenSettingsScreenForTesting(),
@@ -73,14 +74,23 @@ void main() {
         DetailScreenStyle.spotlight,
       );
       await tester.pumpAndSettle();
-      expect(find.text(l10n.detailUseSeriesThumbnails), findsNothing);
-      expect(find.text(l10n.detailUseSeriesThumbnailsSubtitle), findsNothing);
-      expect(
-        find.text('${l10n.player} · ${l10n.seriesThumbnails}'),
-        findsOneWidget,
-      );
-      expect(find.text(l10n.seriesThumbnailsDescription), findsOneWidget);
+      for (final locale in [const Locale('en', 'GB'), const Locale('hr')]) {
+        dispatcher.localesTestValue = [locale];
+        await tester.pumpAndSettle();
+        final labels = lookupAppLocalizations(locale);
+        expect(find.text(labels.seriesThumbnailsDescription), findsNothing);
+        expect(
+          find.text(labels.detailUseSeriesThumbnailsSubtitle),
+          findsNothing,
+        );
+        expect(find.text(labels.seriesThumbnails), findsOneWidget);
+        expect(
+          find.text('${labels.player} › ${labels.episodes}'),
+          findsOneWidget,
+        );
+      }
 
+      dispatcher.localesTestValue = const [Locale('en', 'GB')];
       await prefs.set(
         UserPreferences.detailScreenStyle,
         DetailScreenStyle.classic,
