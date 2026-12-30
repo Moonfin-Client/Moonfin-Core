@@ -463,6 +463,22 @@ void main() {
       viewModel.dispose();
     });
 
+    test('leave the saved slides of a bar turned off meanwhile', () async {
+      final reply = Completer<Map<String, dynamic>>();
+      answer = () => reply.future;
+      final viewModel = await ready(const [cached, kept]);
+      unawaited(viewModel.dropMissing());
+      await prefs.set(UserPreferences.mediaBarLibraryIds, 'lib');
+      loads.single.complete(const MediaBarDisabled());
+      await pumpEventQueue();
+      reply.complete(held(['kept']));
+      await pumpEventQueue();
+
+      expect(viewModel.state, isA<MediaBarDisabled>());
+      expect(cache.saved.values.single.map((s) => s.itemId), ['kept']);
+      viewModel.dispose();
+    });
+
     test('leave the saved slides of the source they came from', () async {
       final reply = Completer<Map<String, dynamic>>();
       answer = () => reply.future;

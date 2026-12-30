@@ -309,6 +309,7 @@ class MediaBarViewModel extends ChangeNotifier {
     ];
     if (ids.isEmpty) return;
     _checkingMissing = true;
+    final checkedKey = _shownKey ?? _cacheKey();
     try {
       final missing = await _missingFrom(
         ids,
@@ -316,7 +317,9 @@ class MediaBarViewModel extends ChangeNotifier {
       if (missing.isEmpty) return;
       _dropped.addAll(missing);
       final cacheKey = _shownKey ?? _cacheKey();
-      unawaited(_cache.drop(cacheKey, missing));
+      for (final key in {checkedKey, cacheKey}) {
+        unawaited(_cache.drop(key, missing));
+      }
       final current = items;
       final kept = [
         for (final item in current)
