@@ -1346,6 +1346,18 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       ],
       ...active,
       if (!compact) all,
+      if (_sortsFromFilterBar)
+        LibraryFilterChipModel(
+          id: 'sort',
+          label: _librarySortLabel(_vm, _vm.sortBy, l10n),
+          semanticLabel:
+              '${l10n.sortBy}: ${_librarySortLabel(_vm, _vm.sortBy, l10n)}, '
+              '${_vm.sortDirection == SortDirection.ascending ? l10n.ascending : l10n.descending}',
+          kind: _vm.sortDirection == SortDirection.ascending
+              ? LibraryFilterChipKind.sortAscending
+              : LibraryFilterChipKind.sortDescending,
+          onTap: () => _showFilterSortDialog(context, initialSection: 'sort'),
+        ),
       if (_vm.hasActiveFilters)
         LibraryFilterChipModel(
           id: 'clear',
@@ -1355,6 +1367,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         ),
     ];
   }
+
+  /// Classic only has an icon for sorting, so where there's room the bar names
+  /// the order instead. The other styles name it in their own header.
+  bool get _sortsFromFilterBar =>
+      _offersFilterBar &&
+      _libraryStyle == LibraryStyle.classic &&
+      !_isCompact(context);
 
   /// The years filtered on, a decade at a time where there is more than one.
   List<String> _yearFilterLabels() {
@@ -1583,7 +1602,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             searchFocusNode: _searchFocusNode,
             onSearchChanged: (query) => _vm.setSearchQuery(query),
             onBack: _onBack,
-            onSort: () => _showFilterSortDialog(context, initialSection: 'sort'),
+            onSort: _sortsFromFilterBar
+                ? null
+                : () => _showFilterSortDialog(context, initialSection: 'sort'),
             onGroupBy: () => _showGroupByDialog(),
             canGroup: _vm.canGroup,
             onSettings: () => _showSettingsDialog(context),
@@ -2726,7 +2747,9 @@ class _LibraryHeader extends StatelessWidget {
   final VoidCallback? onGroupBy;
   final bool canGroup;
   final VoidCallback onBack;
-  final VoidCallback onSort;
+
+  /// Null where the filter bar has the sort.
+  final VoidCallback? onSort;
   final VoidCallback onSettings;
   final VoidCallback? onShuffle;
   final ValueChanged<String> onLetterChanged;
@@ -2807,15 +2830,17 @@ class _LibraryHeader extends StatelessWidget {
                   onTap: onBack,
                   onUpKey: _focusSearch,
                 ),
-              SizedBox(width: 2 * desktopScale),
-              FocusableToolbarButton(
-                icon: Icons.sort,
-                size: 30 * desktopScale,
-                iconSize: 20 * desktopScale,
-                unfocusedIconAlpha: 128,
-                onTap: onSort,
-                onUpKey: _focusSearch,
-              ),
+              if (onSort case final onSort?) ...[
+                SizedBox(width: 2 * desktopScale),
+                FocusableToolbarButton(
+                  icon: Icons.sort,
+                  size: 30 * desktopScale,
+                  iconSize: 20 * desktopScale,
+                  unfocusedIconAlpha: 128,
+                  onTap: onSort,
+                  onUpKey: _focusSearch,
+                ),
+              ],
               if (canGroup && onGroupBy != null) ...[
                 SizedBox(width: 2 * desktopScale),
                 FocusableToolbarButton(

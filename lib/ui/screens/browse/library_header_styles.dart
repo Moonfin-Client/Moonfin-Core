@@ -1162,6 +1162,10 @@ enum LibraryFilterChipKind {
   /// Opens every filter there is. Only an icon on a phone.
   all,
 
+  /// Names the order the grid is in, and opens the choices.
+  sortAscending,
+  sortDescending,
+
   /// Shows a filter that is on, and takes it off.
   active,
 
@@ -1249,6 +1253,11 @@ class LibraryFilterChip extends StatelessWidget {
       LibraryFilterChipKind.toggle => (on ? Icons.check : null, null),
       LibraryFilterChipKind.picker => (null, Icons.expand_more),
       LibraryFilterChipKind.all => (Icons.tune, null),
+      LibraryFilterChipKind.sortAscending => (Icons.sort, Icons.arrow_upward),
+      LibraryFilterChipKind.sortDescending => (
+        Icons.sort,
+        Icons.arrow_downward,
+      ),
       LibraryFilterChipKind.active => (null, Icons.close),
       LibraryFilterChipKind.clear => (Icons.filter_alt_off, null),
     };

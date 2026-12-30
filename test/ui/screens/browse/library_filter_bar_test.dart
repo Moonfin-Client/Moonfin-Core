@@ -326,6 +326,17 @@ void main() {
     expect(focused(), 'library_filter_chip:genres');
   });
 
+  testWidgets('Classic names its order in the bar instead of an icon', (
+    tester,
+  ) async {
+    useTvView(tester);
+    await pumpLibrary(tester);
+    expect(find.byIcon(Icons.sort), findsOneWidget);
+    expect(chip('Name'), findsOneWidget);
+    await tap(tester, chip('Name'));
+    expect(find.text('Date Added'), findsOneWidget);
+  });
+
   testWidgets('a library of another type only shows the bar when filtered', (
     tester,
   ) async {
