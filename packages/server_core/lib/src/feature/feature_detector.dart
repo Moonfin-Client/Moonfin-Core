@@ -98,10 +98,14 @@ class FeatureDetector {
   /// Moonbase's retro games, which Moonbase for Plex serves too.
   bool get supportsRetroGames => supportsFullMoonfinPlugin || _isPlex;
 
-  /// Remote control: listing the account's other sessions and sending them
-  /// play, pause and navigation commands (the Jellyfin/Emby Sessions API).
-  /// Silo has no equivalent, and its Watch Together is a separate protocol.
-  bool get supportsRemoteControl => !_isSilo;
+  /// Remote control: listing other sessions and sending them play, pause and
+  /// navigation commands (the Jellyfin/Emby Sessions API). Silo's is its
+  /// administrators' playback commands, see [remoteControlNeedsAdmin].
+  bool get supportsRemoteControl => true;
+
+  /// Whether only a server administrator can use remote control. Silo lists
+  /// and commands other devices' playback for administrators only.
+  bool get remoteControlNeedsAdmin => _isSilo;
 
   /// Hiding a library from the Latest rows (`UserConfiguration`'s
   /// `LatestItemsExcludes`, "Show in Latest Media" in the library settings).

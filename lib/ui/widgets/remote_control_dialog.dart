@@ -870,13 +870,19 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
 
     return [
       ...navigation,
-      _buildNowPlayingCard(theme, nowPlaying, positionTicks, runtimeTicks),
+      _buildNowPlayingCard(
+        theme,
+        nowPlaying,
+        positionTicks,
+        runtimeTicks,
+        canSeek: _supportsPlayState(session, 'Seek'),
+      ),
       const SizedBox(height: 18),
-      _buildTransportRow(theme, isPaused),
+      ?_buildTransportRow(theme, session, isPaused),
       const SizedBox(height: 18),
       _buildVolumeRow(theme, l10n, isMuted, volumeLevel, supportsSetVolume),
       const SizedBox(height: 14),
-      _buildStopButton(theme, l10n),
+      if (_supportsPlayState(session, 'Stop')) _buildStopButton(theme, l10n),
     ];
   }
 
@@ -911,8 +917,9 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     ThemeData theme,
     Map<String, dynamic> nowPlaying,
     int? positionTicks,
-    int? runtimeTicks,
-  ) {
+    int? runtimeTicks, {
+    required bool canSeek,
+  }) {
     final title = nowPlaying['Name'] as String? ?? '';
     final series = nowPlaying['SeriesName'] as String?;
     final year = (nowPlaying['ProductionYear'] as num?)?.toInt();
@@ -970,7 +977,13 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
                   ),
                 ],
                 const SizedBox(height: 10),
-                if (hasSeek) _buildSeekBar(theme, positionTicks, runtimeTicks),
+                if (hasSeek)
+                  _buildSeekBar(
+                    theme,
+                    positionTicks,
+                    runtimeTicks,
+                    canSeek: canSeek,
+                  ),
               ],
             ),
           ),
@@ -991,7 +1004,12 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     );
   }
 
-  Widget _buildSeekBar(ThemeData theme, int positionTicks, int runtimeTicks) {
+  Widget _buildSeekBar(
+    ThemeData theme,
+    int positionTicks,
+    int runtimeTicks, {
+    required bool canSeek,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1007,12 +1025,16 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
               0.0,
               1.0,
             ),
-            onChanged: (v) => setState(() => _seekPosition = v),
-            onChangeEnd: (v) {
-              final target = (v * runtimeTicks).round();
-              _seekPosition = null;
-              _sendPlayState('Seek', seekTicks: target);
-            },
+            onChanged: canSeek
+                ? (v) => setState(() => _seekPosition = v)
+                : null,
+            onChangeEnd: canSeek
+                ? (v) {
+                    final target = (v * runtimeTicks).round();
+                    _seekPosition = null;
+                    _sendPlayState('Seek', seekTicks: target);
+                  }
+                : null,
           ),
         ),
         Row(
@@ -1029,34 +1051,54 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     );
   }
 
-  Widget _buildTransportRow(ThemeData theme, bool isPaused) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
+  /// The transport buttons [session] takes, or null when it takes none.
+  Widget? _buildTransportRow(
+    ThemeData theme,
+    Map<String, dynamic> session,
+    bool isPaused,
+  ) {
+    bool supports(String command) => _supportsPlayState(session, command);
+    // A server without a toggle takes pause and resume on their own.
+    final playPause = supports('PlayPause')
+        ? 'PlayPause'
+        : isPaused
+        ? (supports('Unpause') ? 'Unpause' : null)
+        : (supports('Pause') ? 'Pause' : null);
+    final buttons = <Widget>[
+      if (supports('PreviousTrack'))
         _TransportButton(
           icon: Icons.skip_previous_rounded,
           onTap: () => _sendPlayState('PreviousTrack'),
         ),
-        const SizedBox(width: 18),
+      if (supports('Rewind'))
         _TransportButton(
           icon: Icons.replay_10_rounded,
           onTap: () => _sendPlayState('Rewind'),
         ),
-        const SizedBox(width: 18),
+      if (playPause != null)
         _PrimaryTransportButton(
           icon: isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-          onTap: () => _sendPlayState('PlayPause'),
+          onTap: () => _sendPlayState(playPause),
         ),
-        const SizedBox(width: 18),
+      if (supports('FastForward'))
         _TransportButton(
           icon: Icons.forward_10_rounded,
           onTap: () => _sendPlayState('FastForward'),
         ),
-        const SizedBox(width: 18),
+      if (supports('NextTrack'))
         _TransportButton(
           icon: Icons.skip_next_rounded,
           onTap: () => _sendPlayState('NextTrack'),
         ),
+    ];
+    if (buttons.isEmpty) return null;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (final (i, button) in buttons.indexed) ...[
+          if (i > 0) const SizedBox(width: 18),
+          button,
+        ],
       ],
     );
   }
@@ -1203,6 +1245,13 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
+  /// Whether [session] takes the playstate [command]. A server that doesn't
+  /// list them ([sessionPlaystateCommandsKey]) is offered every one.
+  bool _supportsPlayState(Map<String, dynamic> session, String command) {
+    final commands = session[sessionPlaystateCommandsKey];
+    return commands is! List || commands.whereType<String>().contains(command);
+  }
+
   bool _supportsCommand(Map<String, dynamic> session, String command) {
     final capabilities = session['Capabilities'];
     final commands =
@@ -1212,6 +1261,8 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
   }
 
   String? _posterUrlFor(Map<String, dynamic> nowPlaying) {
+    final url = nowPlaying[sessionNowPlayingImageUrlKey];
+    if (url is String && url.isNotEmpty) return url;
     final id = nowPlaying['Id']?.toString();
     if (id == null || id.isEmpty) return null;
     return GetIt.instance<MediaServerClient>().imageApi.getPrimaryImageUrl(

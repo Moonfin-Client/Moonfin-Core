@@ -151,10 +151,16 @@ void main() {
     expect(f.supportsAdmin, isFalse);
     expect(f.supportsFullMoonfinPlugin, isFalse);
     expect(f.supportsRetroGames, isFalse);
-    expect(f.supportsRemoteControl, isFalse);
     expect(f.supportsSyncPlay, isFalse);
     expect(f.supportsBifTrickplay, isFalse);
     expect(f.supportsLatestItemsExcludes, isFalse);
+  });
+
+  test('Silo remote control is for administrators', () {
+    final silo = _for(ServerType.silo);
+    expect(silo.supportsRemoteControl, isTrue);
+    expect(silo.remoteControlNeedsAdmin, isTrue);
+    expect(_for(ServerType.jellyfin).remoteControlNeedsAdmin, isFalse);
   });
 
   test('Silo features left out stay off', () {

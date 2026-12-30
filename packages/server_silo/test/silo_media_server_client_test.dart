@@ -75,19 +75,6 @@ void main() {
     });
   });
 
-  test('sessions are not supported, and say so', () {
-    expect(
-      () => newClient().sessionApi.getSessions(),
-      throwsA(
-        isA<UnsupportedError>().having(
-          (e) => e.message,
-          'message',
-          'SessionApi.getSessions is not supported on Silo',
-        ),
-      ),
-    );
-  });
-
   test('an image of an unseen item is a placeholder its client resolves', () {
     final client = newClient();
     final url = client.imageApi.getPrimaryImageUrl(
