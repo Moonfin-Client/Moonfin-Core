@@ -1128,3 +1128,187 @@ class _BarButton extends StatelessWidget {
     );
   }
 }
+
+/// One chip of the [LibraryFilterBar].
+@immutable
+class LibraryFilterChipModel {
+  const LibraryFilterChipModel({
+    required this.id,
+    required this.label,
+    required this.onTap,
+    this.kind = LibraryFilterChipKind.toggle,
+    this.selected = false,
+    this.semanticLabel,
+  });
+
+  /// Names the chip's focus node, so focus stays on a chip that moves along.
+  final String id;
+  final String label;
+  final VoidCallback onTap;
+  final LibraryFilterChipKind kind;
+  final bool selected;
+
+  /// Read out in place of [label] when that leaves something out.
+  final String? semanticLabel;
+}
+
+enum LibraryFilterChipKind {
+  /// Turns one filter on and off.
+  toggle,
+
+  /// Opens a picker.
+  picker,
+
+  /// Opens every filter there is. Only an icon on a phone.
+  all,
+
+  /// Shows a filter that is on, and takes it off.
+  active,
+
+  /// Takes every filter off.
+  clear,
+}
+
+/// The filters over a library's grid: the common ones first, then every filter
+/// that is on, so none can hide titles without showing.
+class LibraryFilterBar extends StatelessWidget {
+  const LibraryFilterBar({
+    super.key,
+    required this.chips,
+    required this.compact,
+    required this.focusNodeFor,
+    required this.onKey,
+  });
+
+  final List<LibraryFilterChipModel> chips;
+  final bool compact;
+  final FocusNode Function(String id) focusNodeFor;
+  final KeyEventResult Function(KeyEvent event, int index) onKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = compact ? 1.0 : _uiScale();
+    final gutter = compact ? 16.0 : _kHorizontalPadding * scale;
+    // Every chip stays built, so Left and Right always find the next one.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gutter, vertical: 4),
+        ),
+        child: FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(),
+          child: Row(
+            children: [
+              for (final (index, chip) in chips.indexed) ...[
+                if (index > 0) SizedBox(width: 8 * scale),
+                Focus(
+                  key: ValueKey(chip.id),
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: (_, event) => onKey(event, index),
+                  child: LibraryFilterChip(
+                    chip: chip,
+                    compact: compact,
+                    focusNode: focusNodeFor(chip.id),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LibraryFilterChip extends StatelessWidget {
+  const LibraryFilterChip({
+    super.key,
+    required this.chip,
+    required this.compact,
+    this.focusNode,
+    this.expand = false,
+  });
+
+  final LibraryFilterChipModel chip;
+  final bool compact;
+  final FocusNode? focusNode;
+
+  /// Fills the width it's given, for the pickers' columns.
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = compact ? 1.0 : _uiScale();
+    final kind = chip.kind;
+    final on = chip.selected || kind == LibraryFilterChipKind.active;
+    final (leading, trailing) = switch (kind) {
+      LibraryFilterChipKind.toggle => (on ? Icons.check : null, null),
+      LibraryFilterChipKind.picker => (null, Icons.expand_more),
+      LibraryFilterChipKind.all => (Icons.tune, null),
+      LibraryFilterChipKind.active => (null, Icons.close),
+      LibraryFilterChipKind.clear => (Icons.filter_alt_off, null),
+    };
+    final iconOnly = compact && kind == LibraryFilterChipKind.all;
+    return Semantics(
+      selected: on,
+      label: chip.semanticLabel ?? (iconOnly ? chip.label : null),
+      excludeSemantics: chip.semanticLabel != null || iconOnly,
+      onTap: chip.semanticLabel != null || iconOnly ? chip.onTap : null,
+      child: _Pressable(
+        focusNode: focusNode,
+        onTap: chip.onTap,
+        builder: (focused, highlighted, focusColor) {
+          final fg = _foreground(focused);
+          final label = Text(
+            chip.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14 * scale,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+              color: fg,
+            ),
+          );
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            height: (compact ? 40 : 36) * scale,
+            padding: EdgeInsets.symmetric(horizontal: 12 * scale),
+            decoration: _controlDecoration(
+              focused: focused,
+              highlighted: highlighted,
+              focusColor: focusColor,
+              radius: expand ? 10 : 20,
+              idle: on
+                  ? AppColorScheme.accent.withValues(alpha: 0.42)
+                  : AppColorScheme.onSurface.withValues(alpha: 0.09),
+            ),
+            child: Row(
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+              children: [
+                if (leading != null) ...[
+                  Icon(leading, size: 16 * scale, color: fg),
+                  if (!iconOnly) SizedBox(width: 6 * scale),
+                ],
+                if (expand)
+                  Expanded(child: label)
+                else if (!iconOnly)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 200 * scale),
+                    child: label,
+                  ),
+                if (trailing != null) ...[
+                  SizedBox(width: 4 * scale),
+                  Icon(trailing, size: 16 * scale, color: fg),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
