@@ -3059,7 +3059,7 @@ class RowDataSource {
               enableImageTypes: _imageTypes,
               imageTypeLimit: _imageTypeLimit,
               enableTotalRecordCount: false,
-            );
+            ).timeout(const Duration(seconds: 6));
             for (final item in _parseItems(response, serverId)) {
               series[item.id] = item;
             }

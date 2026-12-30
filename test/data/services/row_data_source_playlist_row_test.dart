@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
@@ -169,6 +172,26 @@ void main() {
     expect(items[1].name, 'Severance');
     expect(items[1].overview, isNull);
     verify(() => seriesRead(['s1'])).called(1);
+  });
+
+  test('a folded series card stays as built when the series read never answers', () {
+    fakeAsync((async) {
+      stubPlaylist([
+        {'Id': 'm1', 'Name': 'Heat', 'Type': 'Movie'},
+        _episode('e1', 's1', 'Severance'),
+      ]);
+      when(() => seriesRead(['s1']))
+          .thenAnswer((_) => Completer<Map<String, dynamic>>().future);
+
+      List<AggregatedItem>? items;
+      playlistRow().then((row) => items = row);
+      async.elapse(const Duration(seconds: 6));
+
+      expect(items, isNotNull, reason: 'the row is still waiting on the series');
+      expect(items!.map((i) => i.id), ['m1', 's1']);
+      expect(items![1].name, 'Severance');
+      expect(items![1].overview, isNull);
+    });
   });
 
   test('a series the read leaves out keeps the card built from its episode', () async {
