@@ -21875,5 +21875,13 @@
                 "type": "String"
             }
         }
+    },
+    "settingsHide": "Ayarları gizle",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Ayarları göster",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }
