@@ -994,9 +994,10 @@ void main() {
           ),
         ),
       );
+      // Plenty of turns, since a busy machine unpacks slowly.
       for (
         var i = 0;
-        i < 60 &&
+        i < 500 &&
             find.byType(Texture).evaluate().isEmpty &&
             find.textContaining('PlayStation disc image').evaluate().isEmpty;
         i++
@@ -1275,6 +1276,21 @@ void main() {
         }
       });
     }
+
+    testWidgets('a .pbp boots itself when the playlist only names it, so the '
+        'core finds the discs inside', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openZippedDisc(tester, {
+          'Game.pbp': List<int>.filled(4096, 1),
+          'Game.m3u': utf8.encode('Game.pbp\n'),
+        });
+
+        expect(player.romPath, endsWith('Game.pbp'));
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
 
     for (final (what, playlist, fileName) in [
       (

@@ -1502,7 +1502,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   /// a disc image in [names]. The core resolves the lines next to the playlist,
   /// and extraction flattens folders, so a playlist pointing into subfolders
   /// would leave it with no disc to load. The core also keeps stray spaces and
-  /// a byte order mark as part of the name, so neither is forgiven here.
+  /// a byte order mark as part of the name, so neither is forgiven here. A list
+  /// of one offers nothing to change to, and hides the discs inside a .pbp.
   static List<String> _playlistDiscs(List<int> bytes, Set<String> names) {
     final hasByteOrderMark =
         bytes.length >= 3 &&
@@ -1521,7 +1522,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           (isPlayStationDiscFile(line) || _isHiddenCueSheet(line)) &&
           !_isPlaylist(line),
     );
-    return usable ? lines : const [];
+    return usable && lines.length > 1 ? lines : const [];
   }
 
   /// A .cue renamed to .cd1, .cd2 and so on, to keep the discs of a playlist
