@@ -46,6 +46,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   }
 
   @override
+  Future<void> seekTo(Duration position) async => currentPosition = position;
+
+  @override
   Duration get position => currentPosition;
 
   @override
@@ -250,6 +253,7 @@ class _TestService implements PlayerService {
   final List<StreamResolutionResult> stoppedResolutions =
       <StreamResolutionResult>[];
   final List<Duration> stoppedPositions = <Duration>[];
+  final List<Duration> progressPositions = <Duration>[];
   final List<StreamResolutionResult> transcodingStops =
       <StreamResolutionResult>[];
 
@@ -276,6 +280,7 @@ class _TestService implements PlayerService {
     bool? isMuted,
   }) {
     reportedVolumes.add((volumeLevel, isMuted));
+    progressPositions.add(position);
     if (!stallProgress) {
       events.add('progress:${resolution.playSessionId}:immediate');
       return Future<void>.value();
@@ -1275,114 +1280,167 @@ void main() {
     }
   });
 
-  test(
-    'a restart overtaken while resolving stops at the saved resume point',
-    () async {
-      final backend = _TestBackend();
-      final resolver = _TestResolver();
-      final service = _TestService();
-      final manager = _manager(backend, resolver, service);
-      final resolveGate = Completer<void>();
-      const savedAt = Duration(minutes: 47, seconds: 12);
-
-      try {
-        resolver.resolveGate = resolveGate;
-        final starting = manager.playItems(<dynamic>[
-          <String, dynamic>{
-            'Id': 'part-watched',
-            'Type': 'Movie',
-            'UserData': <String, dynamic>{
-              'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
-            },
-          },
-        ], startPosition: Duration.zero);
-        await pumpEventQueue(times: 4);
-        expect(resolver.calls, 1);
-
-        await manager.stop();
-        resolveGate.complete();
-        await starting;
-        await pumpEventQueue(times: 10);
-
-        expect(backend.playedUrls, isEmpty);
-        expect(service.events, <String>['stop:session-1']);
-        expect(service.stoppedPositions, <Duration>[savedAt]);
-      } finally {
-        if (!resolveGate.isCompleted) resolveGate.complete();
-        manager.dispose();
-      }
-    },
-  );
-
-  test(
-    'a restart stopped while waiting for media stops at the saved resume point',
-    () async {
-      final backend = _TestBackend();
-      final resolver = _TestResolver();
-      final service = _TestService();
-      final manager = _manager(backend, resolver, service);
-      final playGate = Completer<void>();
-      const savedAt = Duration(minutes: 47, seconds: 12);
-
-      try {
-        backend.playGate = playGate;
-        final starting = manager.playItems(<dynamic>[
-          <String, dynamic>{
-            'Id': 'part-watched',
-            'Type': 'Movie',
-            'UserData': <String, dynamic>{
-              'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
-            },
-          },
-        ], startPosition: Duration.zero);
-        await pumpEventQueue(times: 10);
-        expect(backend.playedUrls, hasLength(1));
-
-        await manager.stop();
-        playGate.complete();
-        await starting;
-        await pumpEventQueue(times: 10);
-
-        // The stop and the overtaken start each report one.
-        expect(service.stoppedPositions, isNotEmpty);
-        expect(service.stoppedPositions, everyElement(savedAt));
-      } finally {
-        if (!playGate.isCompleted) playGate.complete();
-        manager.dispose();
-      }
-    },
-  );
-
-  test('a restart that has played stops where it got to', () async {
-    final backend = _TestBackend();
-    final resolver = _TestResolver();
-    final service = _TestService();
-    final manager = _manager(backend, resolver, service);
+  group('a restart', () {
     const savedAt = Duration(minutes: 47, seconds: 12);
     const playedTo = Duration(minutes: 3);
+    late Map<String, dynamic> movie;
+    late _TestBackend backend;
+    late _TestResolver resolver;
+    late _TestService service;
+    late PlaybackManager manager;
 
-    try {
-      await manager.playItems(<dynamic>[
-        <String, dynamic>{
-          'Id': 'part-watched',
-          'Type': 'Movie',
-          'UserData': <String, dynamic>{
-            'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
-          },
+    setUp(() {
+      movie = <String, dynamic>{
+        'Id': 'part-watched',
+        'Type': 'Movie',
+        'UserData': <String, dynamic>{
+          'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
         },
-      ], startPosition: Duration.zero);
-      await pumpEventQueue(times: 10);
-      backend.currentPosition = playedTo;
-      backend.positions.add(playedTo);
-      await pumpEventQueue(times: 4);
+      };
+      backend = _TestBackend();
+      resolver = _TestResolver();
+      service = _TestService();
+      manager = _manager(backend, resolver, service);
+    });
+    tearDown(() => manager.dispose());
 
-      await manager.stop();
+    Future<void> moveTo(Duration position) async {
+      backend.currentPosition = position;
+      backend.positions.add(position);
+      await pumpEventQueue(times: 4);
+    }
+
+    /// Stops while the stream is still being found, then lets it be found.
+    Future<void> stopWhileResolving(Future<void> Function() start) async {
+      final gate = resolver.resolveGate = Completer<void>();
+      final starting = start();
       await pumpEventQueue(times: 10);
+      backend.currentPosition = Duration.zero;
+      await manager.stop();
+      gate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+    }
+
+    /// Stops while the player is still opening the stream.
+    Future<void> stopWhileOpening({Duration? seekTo}) async {
+      final gate = backend.playGate = Completer<void>();
+      final starting = manager.playItems(<dynamic>[movie]);
+      await pumpEventQueue(times: 10);
+      expect(backend.playedUrls, hasLength(1));
+      if (seekTo != null) await manager.seekTo(seekTo);
+      await manager.stop();
+      gate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+    }
+
+    test('stopped while resolving keeps the resume point', () async {
+      await stopWhileResolving(() => manager.playItems(<dynamic>[movie]));
+
+      expect(backend.playedUrls, isEmpty);
+      expect(service.stoppedPositions, <Duration>[savedAt]);
+    });
+
+    test('stopped while opening keeps the resume point', () async {
+      await stopWhileOpening();
+
+      // The stop and the overtaken start each report one.
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(savedAt));
+    });
+
+    test('stopped after a seek while opening stops at the seek', () async {
+      await stopWhileOpening(seekTo: playedTo);
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(playedTo));
+    });
+
+    test('that has played stops where it got to', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await manager.stop();
 
       expect(service.stoppedPositions, <Duration>[playedTo]);
-    } finally {
-      manager.dispose();
-    }
+    });
+
+    test('that just began moving stops where the player is', () async {
+      await manager.playItems(<dynamic>[movie]);
+      backend.currentPosition = playedTo;
+      await manager.stop();
+
+      expect(service.stoppedPositions, <Duration>[playedTo]);
+    });
+
+    test('taken back to the start after playing stops there', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await manager.seekTo(Duration.zero);
+      await moveTo(Duration.zero);
+      await manager.stop();
+
+      expect(service.stoppedPositions, <Duration>[Duration.zero]);
+    });
+
+    testWidgets('reports the resume point as progress until it plays', (
+      tester,
+    ) async {
+      await manager.playItems(<dynamic>[movie]);
+      await tester.pump(const Duration(seconds: 6));
+      backend.currentPosition = playedTo;
+      backend.positions.add(playedTo);
+      await tester.pump(const Duration(seconds: 5));
+      await manager.stop();
+
+      expect(service.progressPositions, <Duration>[savedAt, playedTo]);
+    });
+
+    test('reopened before it plays keeps the resume point', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await manager.changeBitrate(4);
+      await pumpEventQueue(times: 10);
+      await manager.stop();
+
+      expect(backend.startPositions, <Duration>[Duration.zero, Duration.zero]);
+      expect(service.stoppedPositions, <Duration>[savedAt, savedAt]);
+    });
+
+    test('reopened after it played stops where it got to', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await stopWhileResolving(() => manager.changeBitrate(4));
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(playedTo));
+    });
+
+    test('reopened at the start after it played stops there', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await manager.seekTo(Duration.zero);
+      await moveTo(Duration.zero);
+      await stopWhileResolving(() => manager.changeBitrate(4));
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(Duration.zero));
+    });
+
+    test('of a movie already played goes back to where that stopped', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await stopWhileResolving(() => manager.playFromQueue(0));
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(playedTo));
+    });
+
+    test('of a download leaves its own resume point alone', () async {
+      resolver.isLocalMedia = true;
+      await stopWhileOpening();
+
+      expect(service.stoppedPositions, <Duration>[Duration.zero]);
+    });
   });
 
   test('a download overtaken while resolving reports no stop', () async {
