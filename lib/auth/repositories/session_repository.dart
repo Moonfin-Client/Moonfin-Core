@@ -276,18 +276,21 @@ class SessionRepository {
     String? username,
     String? password,
     bool validateToken = false,
-  }) => _whileChangingAccount(() async {
-    final switched = await _switchCurrentSession(
-      serverId: serverId,
-      userId: userId,
-      username: username,
-      password: password,
-      validateToken: validateToken,
-    );
-    // Widgets kept for this account would outlive a failed sign-in.
-    if (!switched && PlatformDetection.isIOS) await IosWidgetService.clear();
-    return switched;
-  }, keepWidgetsOf: (serverId: serverId, userId: userId));
+  }) => _whileChangingAccount(
+    () async {
+      final switched = await _switchCurrentSession(
+        serverId: serverId,
+        userId: userId,
+        username: username,
+        password: password,
+        validateToken: validateToken,
+      );
+      // Widgets kept for this account would outlive a failed sign-in.
+      if (!switched && PlatformDetection.isIOS) await IosWidgetService.clear();
+      return switched;
+    },
+    keepWidgetsOf: (serverId: serverId, userId: userId),
+  );
 
   Future<bool> _switchCurrentSession({
     required String serverId,
@@ -837,13 +840,11 @@ class SessionRepository {
 
   bool _hasOtherSignedInUser(String? serverId, String? userId) =>
       _authStore.getServers().any(
-        (server) => _authStore
-            .getUsers(server.id)
-            .any(
-              (u) =>
-                  u.accessToken.isNotEmpty &&
-                  !(u.serverId == serverId && u.id == userId),
-            ),
+        (server) => _authStore.getUsers(server.id).any(
+          (u) =>
+              u.accessToken.isNotEmpty &&
+              !(u.serverId == serverId && u.id == userId),
+        ),
       );
 
   /// The other stored profiles of [userId]'s Silo account on [serverId].
@@ -1109,7 +1110,9 @@ class SessionRepository {
     ItemMembershipService.instance.clearCache();
     forgetOpenedCopies();
     if (GetIt.instance.isRegistered<SiloWatchPartyManager>()) {
-      GetIt.instance<SiloWatchPartyManager>().onSessionChanged(signedOut: true);
+      GetIt.instance<SiloWatchPartyManager>().onSessionChanged(
+        signedOut: true,
+      );
     }
     if (GetIt.instance.isRegistered<AchievementsService>()) {
       GetIt.instance<AchievementsService>().reset();
@@ -1215,9 +1218,7 @@ class SessionRepository {
         GetIt.instance<MoonfinAudioHandler>().notifyChildrenChanged();
       }
       if (GetIt.instance.isRegistered<CarPlayService>()) {
-        GetIt.instance<CarPlayService>().notifySignInChanged(
-          signedIn: signedIn,
-        );
+        GetIt.instance<CarPlayService>().notifySignInChanged(signedIn: signedIn);
       }
     } catch (_) {}
   }
@@ -1690,7 +1691,9 @@ class SessionRepository {
         item.type == 'AudioBook' ||
         mediaType == 'Audio';
 
-    _router.push(isAudio ? Destinations.audioPlayer : Destinations.videoPlayer);
+    _router.push(
+      isAudio ? Destinations.audioPlayer : Destinations.videoPlayer,
+    );
     return true;
   }
 
@@ -1926,7 +1929,8 @@ class SessionRepository {
           // Another controller's text has no Search to land in yet, so it
           // opens one. Edits from a phone whose input session ended stay
           // dropped.
-          final opened = RemoteSearchSession(null)..receive(message.arguments);
+          final opened = RemoteSearchSession(null)
+            ..receive(message.arguments);
           await _openRemoteSearch(manager, opened);
         }
       default:
@@ -1993,8 +1997,8 @@ class SessionRepository {
     final backend = GetIt.instance.isRegistered<PlaybackManager>()
         ? GetIt.instance<PlaybackManager>().backend
         : null;
-    final nativePlayer =
-        backend is NativeApplePlayerBackend && backend.isPlayerOnScreen
+    final nativePlayer = backend is NativeApplePlayerBackend &&
+            backend.isPlayerOnScreen
         ? backend
         : null;
     final background = switch (WidgetsBinding.instance.lifecycleState) {
@@ -2008,18 +2012,19 @@ class SessionRepository {
         ? header.trim()
         : l10n.serverMessagesNotificationTitle;
     Future<void> showOnPlayer(NativeApplePlayerBackend player) =>
-        player.showMessage(text.trim(), title: title, closeLabel: l10n.close);
+        player.showMessage(
+          text.trim(),
+          title: title,
+          closeLabel: l10n.close,
+        );
 
     if (nativePlayer != null && !background) {
       await showOnPlayer(nativePlayer);
       return;
     }
-    final delivered =
-        !(inAppInForeground && !background) &&
-        await GetIt.instance<DownloadNotificationService>().showRemoteMessage(
-          text: text,
-          header: header,
-        );
+    final delivered = !(inAppInForeground && !background) &&
+        await GetIt.instance<DownloadNotificationService>()
+            .showRemoteMessage(text: text, header: header);
     if (delivered) return;
     if (nativePlayer != null) {
       await showOnPlayer(nativePlayer);
