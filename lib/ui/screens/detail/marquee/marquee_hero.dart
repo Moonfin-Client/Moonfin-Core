@@ -272,32 +272,28 @@ class MarqueeHero extends StatelessWidget {
     final m = metrics;
     final align = m.isPhone ? Alignment.bottomCenter : Alignment.bottomLeft;
     final logo = _logo;
-    final child = logo != null
-        ? LogoView(
-            imageUrl: vm.imageApi.getLogoImageUrl(
-              logo.id,
-              maxWidth: 700,
-              tag: logo.tag,
+    final name = _partOfShow ? item.seriesName : null;
+    // [_titleLineOf] already names a collection under its logo.
+    final namedBelow = hug && logo != null && item.type == 'BoxSet';
+    final child = LogoView(
+      imageUrl: detailLogoUrl(vm.imageApi, logo, maxWidth: 700),
+      maxWidth: size.width,
+      maxHeight: size.height,
+      title: namedBelow
+          ? null
+          : Text(
+              detailHeading(prefs, item, title: name, hasLogo: logo != null),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: m.isPhone ? TextAlign.center : TextAlign.start,
+              style: TextStyle(
+                fontSize: size.height * 0.36,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: MarqueeTheme.text,
+              ),
             ),
-            maxWidth: size.width,
-            maxHeight: size.height,
-          )
-        : Text(
-            detailHeading(
-              prefs,
-              item,
-              title: _partOfShow ? item.seriesName ?? item.name : null,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: m.isPhone ? TextAlign.center : TextAlign.start,
-            style: TextStyle(
-              fontSize: size.height * 0.36,
-              height: 1.1,
-              fontWeight: FontWeight.w700,
-              color: MarqueeTheme.text,
-            ),
-          );
+    );
     if (hug) {
       return SizedBox(
         width: size.width,

@@ -4124,6 +4124,55 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     ];
   }
 
+  /// The logo with the version badge after it. The title takes the logo's
+  /// place when it fails to load, and can grow taller than [maxHeight].
+  Widget _logoRow(
+    AggregatedItem item,
+    ({String id, String tag}) logo,
+    Map<String, dynamic>? selectedSource,
+    TextTheme textTheme, {
+    required double maxHeight,
+    required double maxWidth,
+  }) {
+    final badge = _versionBadge(item, selectedSource, textTheme);
+    final mark = LogoView(
+      imageUrl: detailLogoUrl(_vm.imageApi, logo, maxWidth: 350),
+      maxHeight: maxHeight,
+      maxWidth: maxWidth,
+      title: Text(
+        item.type == 'Episode' ? (item.seriesName ?? item.name) : item.name,
+        style: (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
+            ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
+      ),
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: maxHeight),
+      child: badge.isEmpty
+          ? mark
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  child: mark,
+                ),
+                ...badge,
+              ],
+            ),
+    );
+  }
+
+  /// The show's name above an episode or beside a season.
+  Text _seriesTitle(AggregatedItem item, TextTheme textTheme) => Text(
+    item.seriesName ?? '',
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: textTheme.labelLarge?.copyWith(
+      color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+      letterSpacing: 1.2,
+    ),
+  );
+
   /// A season's heading: the show's logo with the season's name beside it.
   /// Null when it isn't a season, logos are hidden or the show has none.
   Widget? _seasonLogoHeading(
@@ -4139,16 +4188,21 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         id == null) {
       return null;
     }
+    final logoWidth = 150 * logoScaleFactor;
     return Row(
       children: [
-        LogoView(
-          imageUrl: _vm.imageApi.getLogoImageUrl(
-            id,
-            maxWidth: 200,
-            tag: tag,
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: logoWidth),
+          child: LogoView(
+            imageUrl: _vm.imageApi.getLogoImageUrl(
+              id,
+              maxWidth: 200,
+              tag: tag,
+            ),
+            maxHeight: 50 * logoScaleFactor,
+            maxWidth: logoWidth,
+            title: _seriesTitle(item, textTheme),
           ),
-          maxHeight: 50 * logoScaleFactor,
-          maxWidth: 150 * logoScaleFactor,
         ),
         const SizedBox(width: 16),
         Flexible(
@@ -4556,9 +4610,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final itemLogoWidth = (_landscape ? 300.0 : 260.0) * logoScaleFactor;
     final seriesLogoTag = item.seriesLogoImageTag;
     final seriesLogoId = item.parentLogoItemId ?? item.seriesId;
-    final hasSeriesLogo = showLogo &&
-        seriesLogoTag != null &&
-        seriesLogoId != null;
+    final seriesLogo =
+        showLogo && seriesLogoTag != null && seriesLogoId != null
+        ? (id: seriesLogoId, tag: seriesLogoTag)
+        : null;
     final tagline = detailTagline(item, _sections) ?? '';
 
     final Column childrenCol = Column(
@@ -4572,29 +4627,21 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           else if (isEpisode) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: SizedBox(
-                height: seriesLogoHeight,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: seriesLogoHeight),
                 child: Align(
                   alignment: Alignment.bottomLeft,
-                  child: hasSeriesLogo
-                      ? LogoView(
-                          imageUrl: _vm.imageApi.getLogoImageUrl(
-                            seriesLogoId,
-                            maxWidth: 350,
-                            tag: seriesLogoTag,
-                          ),
-                          maxHeight: seriesLogoHeight,
-                          maxWidth: seriesLogoWidth,
-                        )
-                      : (item.seriesName != null
-                          ? Text(
-                              item.seriesName!,
-                              style: textTheme.labelLarge?.copyWith(
-                                color: AppColorScheme.onSurface.withValues(alpha: 0.7),
-                                letterSpacing: 1.2,
-                              ),
-                            )
-                          : const SizedBox.shrink()),
+                  heightFactor: 1,
+                  child: LogoView(
+                    imageUrl: detailLogoUrl(
+                      _vm.imageApi,
+                      seriesLogo,
+                      maxWidth: 350,
+                    ),
+                    maxHeight: seriesLogoHeight,
+                    maxWidth: seriesLogoWidth,
+                    title: _seriesTitle(item, textTheme),
+                  ),
                 ),
               ),
             ),
@@ -4608,21 +4655,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           ] else if (logo != null) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: SizedBox(
-                height: itemLogoHeight,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    LogoView(
-                      imageUrl: _vm.imageApi
-                          .getLogoImageUrl(logo.id, maxWidth: 350, tag: logo.tag),
-                      maxHeight: itemLogoHeight,
-                      maxWidth: itemLogoWidth,
-                    ),
-                    ..._versionBadge(item, selectedSource, textTheme),
-                  ],
-                ),
+              child: _logoRow(
+                item,
+                logo,
+                selectedSource,
+                textTheme,
+                maxHeight: itemLogoHeight,
+                maxWidth: itemLogoWidth,
               ),
             ),
             if (detailOriginalTitleLine(widget.prefs, item, hasLogo: true)
@@ -5235,21 +5274,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 seasonHeading,
                 const SizedBox(height: 6),
               ] else if (logo != null) ...[
-                SizedBox(
-                  height: 75 * logoScaleFactor,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      LogoView(
-                        imageUrl: _vm.imageApi
-                            .getLogoImageUrl(logo.id, maxWidth: 350, tag: logo.tag),
-                        maxHeight: 75 * logoScaleFactor,
-                        maxWidth: 300 * logoScaleFactor,
-                      ),
-                      ..._versionBadge(item, selectedSource, textTheme),
-                    ],
-                  ),
+                _logoRow(
+                  item,
+                  logo,
+                  selectedSource,
+                  textTheme,
+                  maxHeight: 75 * logoScaleFactor,
+                  maxWidth: 300 * logoScaleFactor,
                 ),
                 if (detailOriginalTitleLine(widget.prefs, item, hasLogo: true)
                     case final origSubtitle?) ...[

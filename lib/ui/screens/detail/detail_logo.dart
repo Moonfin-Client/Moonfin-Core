@@ -1,3 +1,5 @@
+import 'package:server_core/server_core.dart';
+
 import '../../../data/models/aggregated_item.dart';
 import '../../../preference/detail_section_layout.dart';
 
@@ -17,3 +19,12 @@ import '../../../preference/detail_section_layout.dart';
   if (tag == null || id == null || id.isEmpty) return null;
   return (id: id, tag: tag);
 }
+
+/// The address of [logo], or null when there's none.
+String? detailLogoUrl(
+  ImageApi imageApi,
+  ({String id, String tag})? logo, {
+  required int maxWidth,
+}) => logo == null
+    ? null
+    : imageApi.getLogoImageUrl(logo.id, maxWidth: maxWidth, tag: logo.tag);
