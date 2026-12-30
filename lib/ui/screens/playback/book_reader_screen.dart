@@ -1889,21 +1889,30 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     }
   }
 
-  /// The comic reader's bars hide after a few seconds, like the photo
-  /// player's, so they don't cover the bottom of the page. They stay while the
+  /// The eye button that keeps the bars up is only in the comic and PDF
+  /// controls, so books don't follow it. epub.js shows the page a while after
+  /// the bars, which wait for it. The chapter reader keeps its bars, since a
+  /// tap on its text can't bring them back.
+  bool get _overlayHidesItself => switch (_mode) {
+    _ReaderMode.epub => _useEpubJs && _epubSectionCount > 0,
+    _ReaderMode.comic || _ReaderMode.pdf => _overlayAutoHide,
+    _ => false,
+  };
+
+  /// The reader's bars hide after a few seconds, like the photo player's, so
+  /// they don't cover the top and bottom of the page. They stay while the
   /// mouse is over them or a finger is down on them, and the eye button in the
-  /// controls bar keeps them up for good.
+  /// comic and PDF controls keeps them up for good.
   void _scheduleOverlayHide() {
     _overlayHideTimer?.cancel();
-    if ((_mode != _ReaderMode.comic && _mode != _ReaderMode.pdf) ||
-        !_overlayAutoHide ||
+    if (!_overlayHidesItself ||
         !_overlayVisible ||
         _overlayHovered ||
         _searchVisible) {
       return;
     }
     _overlayHideTimer = Timer(const Duration(seconds: 4), () {
-      if (!mounted || !_overlayVisible || !_overlayAutoHide) return;
+      if (!mounted || !_overlayVisible || !_overlayHidesItself) return;
       // Leave the bars up under the contents sheet, and try again later.
       if (ModalRoute.of(context)?.isCurrent == false) {
         _scheduleOverlayHide();
@@ -4440,30 +4449,32 @@ class _BookReaderScreenState extends State<BookReaderScreen>
               top: 0,
               left: 0,
               right: 0,
-              child: IgnorePointer(
-                ignoring: !_overlayVisible,
-                child: AnimatedOpacity(
-                  opacity: _overlayVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ReaderTopBar(
-                        title: title,
-                        subtitle: _currentEpubTitle(),
-                        contentsFocusNode: _epubContentsFocusNode,
-                        pageColors: chromeColors,
-                        onBack: () => Navigator.of(context).pop(),
-                        onContents: _openContentsHub,
-                        onSettings: _openReaderSettings,
-                        onBookmark: _addCurrentBookmark,
-                        hasBookmarks: _bookmarks.isNotEmpty,
-                        showSettings: true,
-                        onSearch: _toggleSearch,
-                      ),
-                      if (_searchVisible) _buildSearchBar(chromeColors),
-                    ],
+              child: _holdOverlayWhileUsed(
+                IgnorePointer(
+                  ignoring: !_overlayVisible,
+                  child: AnimatedOpacity(
+                    opacity: _overlayVisible ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 250),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ReaderTopBar(
+                          title: title,
+                          subtitle: _currentEpubTitle(),
+                          contentsFocusNode: _epubContentsFocusNode,
+                          pageColors: chromeColors,
+                          onBack: () => Navigator.of(context).pop(),
+                          onContents: _openContentsHub,
+                          onSettings: _openReaderSettings,
+                          onBookmark: _addCurrentBookmark,
+                          hasBookmarks: _bookmarks.isNotEmpty,
+                          showSettings: true,
+                          onSearch: _toggleSearch,
+                        ),
+                        if (_searchVisible) _buildSearchBar(chromeColors),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -4473,39 +4484,42 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                 bottom: 0,
                 left: 0,
                 right: 0,
-                child: IgnorePointer(
-                  ignoring: !_overlayVisible,
-                  child: AnimatedOpacity(
-                    opacity: _overlayVisible ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 250),
-                    // The slider runs through the whole book, so a book that
-                    // is one long chapter gets one too.
-                    child: ReaderBottomBar(
-                      pageColors: chromeColors,
-                      accent: _readerAccent,
-                      leftLabel: _currentEpubTitle() ?? '',
-                      rightLabel: epubMinutes > 0
-                          ? '~${l10n.minutesShort(epubMinutes)}'
-                          : null,
-                      captionLabel: fraction == null
-                          ? null
-                          : '${(fraction * 100).round()}%',
-                      value: (fraction ?? 0) * 100,
-                      min: 0,
-                      max: 100,
-                      onPrev: _currentEpubChapter > 0
-                          ? () => _loadEpubChapter(_currentEpubChapter - 1)
-                          : null,
-                      onNext: _currentEpubChapter < chapterCount - 1
-                          ? () => _loadEpubChapter(_currentEpubChapter + 1)
-                          : null,
-                      onChanged: fraction == null
-                          ? null
-                          : (value) =>
-                                setState(() => _epubScrubFraction = value / 100),
-                      onChangeEnd: fraction == null
-                          ? null
-                          : (value) => _goToEpubFraction(value / 100),
+                child: _holdOverlayWhileUsed(
+                  IgnorePointer(
+                    ignoring: !_overlayVisible,
+                    child: AnimatedOpacity(
+                      opacity: _overlayVisible ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 250),
+                      // The slider runs through the whole book, so a book that
+                      // is one long chapter gets one too.
+                      child: ReaderBottomBar(
+                        pageColors: chromeColors,
+                        accent: _readerAccent,
+                        leftLabel: _currentEpubTitle() ?? '',
+                        rightLabel: epubMinutes > 0
+                            ? '~${l10n.minutesShort(epubMinutes)}'
+                            : null,
+                        captionLabel: fraction == null
+                            ? null
+                            : '${(fraction * 100).round()}%',
+                        value: (fraction ?? 0) * 100,
+                        min: 0,
+                        max: 100,
+                        onPrev: _currentEpubChapter > 0
+                            ? () => _loadEpubChapter(_currentEpubChapter - 1)
+                            : null,
+                        onNext: _currentEpubChapter < chapterCount - 1
+                            ? () => _loadEpubChapter(_currentEpubChapter + 1)
+                            : null,
+                        onChanged: fraction == null
+                            ? null
+                            : (value) => setState(
+                                () => _epubScrubFraction = value / 100,
+                              ),
+                        onChangeEnd: fraction == null
+                            ? null
+                            : (value) => _goToEpubFraction(value / 100),
+                      ),
                     ),
                   ),
                 ),
@@ -4583,8 +4597,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       _searchField.clear();
       _pdfSearcher?.resetTextSearch();
       if (_useEpubJs) _epubJs.clearHit();
-      _scheduleOverlayHide();
     }
+    // Opening search stops the timer that the press on its button started.
+    _scheduleOverlayHide();
   }
 
   void _runPdfSearch(String query) {
@@ -5008,6 +5023,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
               _epubSectionCount = sections;
               _epubBookRtl = rtl;
             });
+            _scheduleOverlayHide();
             _showEpubMarks();
           },
           onRelocated: _onEpubRelocated,
