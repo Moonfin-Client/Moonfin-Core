@@ -211,6 +211,9 @@ class SeerrDiscoverViewModel extends ChangeNotifier implements HomeRowSource {
       GetIt.instance<HomeViewModel>().imageApiForServer(serverId);
 
   @override
+  Map<String, String> get serverNames => const {};
+
+  @override
   bool get hasDeferredSections => false;
 
   @override

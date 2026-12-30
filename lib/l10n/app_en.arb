@@ -18954,6 +18954,14 @@
     "@settingsLivePreview": {
         "description": "Label over the preview in Settings that redraws a screen of the app as settings change"
     },
+    "settingsHide": "Hide settings",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Show settings",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
+    },
     "settingsPreviewShowsOn": "Shows on the {screen} preview",
     "@settingsPreviewShowsOn": {
         "description": "Under the Settings live preview, says the focused setting changes the named preview screen",

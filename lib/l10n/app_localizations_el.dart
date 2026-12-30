@@ -16,7 +16,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get animeMarkerFiller => 'Filler';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => 'Μεικτό';
 
   @override
   String get animeMarkerAnimeCanon => 'Anime Canon';
@@ -25,13 +25,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get animeMarkerMangaCanon => 'Manga Canon';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => 'Υποτιτλισμένο';
 
   @override
-  String get animeMarkerDubbed => 'Dubbed';
+  String get animeMarkerDubbed => 'Μεταγλωττισμένο';
 
   @override
-  String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
+  String get animeMarkerSubbedAndDubbed => 'Υποτιτλισμένο/Μεταγλωττισμένο';
 
   @override
   String get animeMarkerSubbedShort => 'Sub';
@@ -46,7 +46,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get animeMarkerPending => 'Εκκρεμής';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => 'Ανασκόπηση';
 
   @override
   String get interfaceLanguage => 'Γλώσσα περιβάλλοντος';
@@ -58,7 +58,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get signIn => 'Είσοδος';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Γίνεται είσοδος...';
 
   @override
   String get empty => 'Κενό';
@@ -86,21 +86,22 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Ή σαρώστε το με ένα τηλέφωνο που είναι συνδεδεμένο στον διακομιστή σας';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Πατήστε για έγκριση στο πρόγραμμα περιήγησης ή σαρώστε το με άλλη συσκευή';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Ο χρόνος έληξε';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage =>
+      'Αυτός ο λογαριασμός δεν είναι διαθέσιμος αυτή τη στιγμή.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Ο λογαριασμός του χρήστη $name δεν είναι διαθέσιμος αυτή τη στιγμή.';
   }
 
   @override
@@ -108,25 +109,25 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Επιστροφή σε $minutes λεπτά',
+      one: 'Επιστροφή σε 1 λεπτό',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Μπορείτε να έχετε ξανά πρόσβαση σήμερα στις $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Μπορείτε να έχετε ξανά πρόσβαση αύριο στις $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Μπορείτε να έχετε ξανά πρόσβαση: $day στις $time.';
   }
 
   @override
@@ -143,7 +144,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Δεν είναι δυνατή η είσοδος σε αυτόν τον λογαριασμό αυτή τη στιγμή. Ενδέχεται να βρίσκεται εκτός επιτρεπόμενων ωρών, να είναι κλειδωμένος ή απενεργοποιημένος. Δοκιμάστε ξανά αργότερα ή απευθυνθείτε σε έναν διαχειριστή.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +160,83 @@ class AppLocalizationsEl extends AppLocalizations {
   String get whosWatching => 'Ποιος παρακολουθεί;';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Ενεργή σύνδεση σε αυτή τη συσκευή';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'Απαιτείται PIN';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Απαιτείται κωδικός πρόσβασης';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Συνέχεια ως $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Εναλλαγή σε $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Έχετε συνδεθεί ως $user στον διακομιστή $server';
   }
 
   @override
   String get accountActive => 'Ενεργός';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Αλλαγή εικόνας';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Αφαίρεση εικόνας';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Αλλαγή εικόνας προφίλ';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Αυτή η εικόνα δεν μπορεί να χρησιμοποιηθεί ως εικόνα προφίλ στο $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed =>
+      'Δεν ήταν δυνατή η ενημέρωση της εικόνας προφίλ';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Επιλογή άβαταρ';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Αυτή θα είναι η εικόνα προφίλ σας σε αυτόν τον διακομιστή.';
 
   @override
   String get avatarPickerPeople => 'Ανθρωποι';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Ζώα';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Χρήση αυτού του άβαταρ';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Η εικόνα προφίλ ενημερώθηκε';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Μεταφόρτωση φωτογραφίας';
 
   @override
   String get avatarPickerNow => 'Τώρα';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Νέο';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Η τρέχουσα εικόνα σας';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Διατήρηση τρέχουσας εικόνας';
 
   @override
   String get addUser => 'Προσθήκη χρήστη';
@@ -315,7 +317,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Χρησιμοποιείται για μουσική, βιβλία και λίστες αναπαραγωγής όσο είναι ενεργή η διάταξη του θέματος $themeName';
   }
 
   @override
@@ -325,54 +327,54 @@ class AppLocalizationsEl extends AppLocalizations {
   String get detailScreenStyleModern => 'Μοντέρνο';
 
   @override
-  String get detailScreenStyleSpotlight => 'Spotlight';
+  String get detailScreenStyleSpotlight => 'Επίκεντρο';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Περισσότερες ενέργειες';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'Ηθοποιοί, συντελεστές και στούντιο';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'Κεφάλαια και πρόσθετα';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Λεπτομέρειες αρχείου';
 
   @override
-  String get spotlightSimilarRecommendations => 'Similar and Recommendations';
+  String get spotlightSimilarRecommendations => 'Παρόμοια και προτάσεις';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'Κύκλοι και επεισόδια';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Περισσότερα επεισόδια';
 
   @override
-  String get spotlightFilmography => 'Filmography';
+  String get spotlightFilmography => 'Φιλμογραφία';
 
   @override
   String get spotlightCollectionsCard => 'Συλλογές';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'Σειρά λίστας αναπαραγωγής';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Ταινίες και σειρές';
 
   @override
-  String get spotlightSimilarSeerr => 'Similar (Seerr)';
+  String get spotlightSimilarSeerr => 'Παρόμοια (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'Προτάσεις (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count άτομα',
+      one: '1 άτομο',
     );
     return '$_temp0';
   }
@@ -382,8 +384,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count πληροφορίες',
+      one: '1 πληροφορία',
     );
     return '$_temp0';
   }
@@ -393,8 +395,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count ετικέτες',
+      one: '1 ετικέτα',
     );
     return '$_temp0';
   }
@@ -404,8 +406,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: '$count στούντιο',
+      one: '1 στούντιο',
     );
     return '$_temp0';
   }
@@ -415,8 +417,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count κεφάλαια',
+      one: '1 κεφάλαιο',
     );
     return '$_temp0';
   }
@@ -426,8 +428,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count έξτρα',
+      one: '1 έξτρα',
     );
     return '$_temp0';
   }
@@ -437,8 +439,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count κύκλοι',
+      one: '1 κύκλος',
     );
     return '$_temp0';
   }
@@ -448,8 +450,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count επεισόδια',
+      one: '1 επεισόδιο',
     );
     return '$_temp0';
   }
@@ -459,8 +461,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count ταινίες',
+      one: '1 ταινία',
     );
     return '$_temp0';
   }
@@ -470,8 +472,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count σειρές',
+      one: '1 σειρά',
     );
     return '$_temp0';
   }
@@ -481,8 +483,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count κομμάτια',
+      one: '1 κομμάτι',
     );
     return '$_temp0';
   }
@@ -492,8 +494,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count στοιχεία',
+      one: '1 στοιχείο',
     );
     return '$_temp0';
   }
@@ -503,8 +505,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
-      one: '1 album',
+      other: '$count άλμπουμ',
+      one: '1 άλμπουμ',
     );
     return '$_temp0';
   }
@@ -514,8 +516,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count συλλογές',
+      one: '1 συλλογή',
     );
     return '$_temp0';
   }
@@ -525,8 +527,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count τίτλοι',
+      one: '1 τίτλος',
     );
     return '$_temp0';
   }
@@ -535,32 +537,32 @@ class AppLocalizationsEl extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMinimalist => 'Minimalist';
+  String get detailScreenStyleMinimalist => 'Μινιμαλιστικό';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Σκηνή';
 
   @override
   String get detailScreenStylePremiere => 'Πρεμιέρα';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Γρήγορη προβολή';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'Παγωμένο γυαλί';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
+  String get detailScreenStyleMarquee => 'Μαρκίζα';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Άνοιγμα πλήρους σελίδας';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => '«Πίσω» για κλείσιμο';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played από $total';
   }
 
   @override
@@ -578,11 +580,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εμφάνιση κωδικοποιητή, ανάλυσης και πληροφοριών ροής στη σύνοψη του banner';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Εμφάνιση πλήρους ημερομηνίας';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Εμφάνιση της πλήρους ημερομηνίας κυκλοφορίας ή προβολής αντί μόνο του έτους στις σελίδες λεπτομερειών';
 
   @override
   String get recommendationSystem => 'Σύστημα προτάσεων';
@@ -595,13 +597,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Προτάσεις Moonfin';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Προτάσεις διακομιστή';
 
   @override
   String get recommendationSystemTmdb => 'Ομοιότητα TMDb';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Υβριδικό';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -619,47 +621,47 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το Αυτόματο προσαρμόζεται στη συσκευή σας. Επιλέξτε Apple ή Material για να επιβάλετε μια εμφάνιση.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Εικονίδιο εφαρμογής';
 
   @override
   String get appIconClassic => 'Κλασικό';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Βαθιά θάλασσα';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Μαργαριτάρι';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Σέλας';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Λυκόφως';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Θράκα';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Λιμνοθάλασσα';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Επίχρυσο';
 
   @override
-  String get appIconNeon => 'Neon';
+  String get appIconNeon => 'Νέον';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Γραφίτης';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Άνθος';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Αστροφεγγιά';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Το Moonfin θα κλείσει για να αλλάξει το εικονίδιό του. Ανοίξτε το ξανά από το νέο εικονίδιο.';
 
   @override
   String get interfaceStyleAutomatic => 'Αυτόματο';
@@ -671,11 +673,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get interfaceStyleMaterial => 'Material';
 
   @override
-  String get interfaceLayout => 'Interface Layout';
+  String get interfaceLayout => 'Διάταξη περιβάλλοντος';
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
+      'Παρακάμψτε τη διάταξη που εντοπίστηκε αν η συσκευή δεν αναγνωρίζεται σωστά. Επανεκκινήστε το Moonfin για να εφαρμοστούν οι αλλαγές.';
 
   @override
   String get interfaceLayoutAutomatic => 'Αυτόματο';
@@ -687,23 +689,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get interfaceLayoutDesktop => 'Επιτραπέζιος υπολογιστής';
 
   @override
-  String get interfaceLayoutPhone => 'Phone';
+  String get interfaceLayoutPhone => 'Τηλέφωνο';
 
   @override
   String get glassQuality => 'Ποιότητα γυαλιού';
 
   @override
-  String get oledMode => 'OLED Mode';
+  String get oledMode => 'Λειτουργία OLED';
 
   @override
   String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+      'Πιο βαθύ μαύρο και πιο ζωντανά χρώματα στις εικόνες. Ιδανικό για οθόνες OLED.';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => 'Διακριτικό';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Ζωντανό';
 
   @override
   String get glassQualitySubtitle =>
@@ -723,23 +725,23 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Η επιλογή «Αυτόματη» αξιολογεί αυτή τη συσκευή και περιορίζει τους πόρους σε όσες έχουν λίγη μνήμη, κρατώντας λιγότερες εικόνες και αφήνοντας τα τρέιλερ ως στατικές εικόνες. Εφαρμόζεται πλήρως στην επόμενη εκκίνηση.';
 
   @override
   String get performanceModeAuto => 'Αυτόματο';
 
   @override
-  String get performanceModeStandard => 'Standard';
+  String get performanceModeStandard => 'Τυπική';
 
   @override
-  String get performanceModeReduced => 'Reduced';
+  String get performanceModeReduced => 'Μειωμένο';
 
   @override
-  String get rendererMode => 'Renderer';
+  String get rendererMode => 'Μηχανή απόδοσης';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Η επιλογή «Αυτόματη» χρησιμοποιεί το Impeller σε συσκευές με γραφικά που το εκτελούν ομαλά και το Skia σε όλες τις υπόλοιπες. Επιλέξτε Skia αν τα κινούμενα γραφικά ή το βίντεο δεν εμφανίζονται σωστά. Εφαρμόζεται στην επόμενη εκκίνηση.';
 
   @override
   String get rendererModeAuto => 'Αυτόματο';
@@ -749,7 +751,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'Ανενεργή επειδή η «Απόδοση» έχει οριστεί σε «Μειωμένη» για αυτή τη συσκευή';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
@@ -763,14 +765,14 @@ class AppLocalizationsEl extends AppLocalizations {
       'Τα προσαρμοσμένα θέματα αλλάζουν τα οπτικά στοιχεία σε όλο το Moonfin. Επιλέξτε μία από αυτές τις επιλογές που ταιριάζει στο στυλ σας.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Στυλ πληκτρολογίου';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      'Το «Εγγενές» χρησιμοποιεί το πληκτρολόγιο της τηλεόρασής σας. Το «Κλασικό» είναι το αρχικό πληκτρολόγιο του Moonfin. Το «Γυάλινο» είναι ένα θαμπό ημιδιαφανές πλαίσιο με μεγαλύτερα πλήκτρα. Το «Προσαρτημένο» γεμίζει το κάτω μέρος της οθόνης και εμφανίζει όσα πληκτρολογείτε πάνω από τα πλήκτρα.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Εγγενές';
 
   @override
   String get keyboardStyleClassic => 'Κλασικό';
@@ -779,26 +781,26 @@ class AppLocalizationsEl extends AppLocalizations {
   String get keyboardStyleGlass => 'Γυαλί';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Προσαρτημένο';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'διάστημα';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'παρατεταμένα για τόνους';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'κλείσιμο';
 
   @override
-  String get controller => 'Controller';
+  String get controller => 'Χειριστήριο';
 
   @override
-  String get gamepadNavigation => 'Gamepad Navigation';
+  String get gamepadNavigation => 'Πλοήγηση με χειριστήριο';
 
   @override
   String get gamepadNavigationDescription =>
-      'Let a connected game controller move focus and select items';
+      'Επιτρέπει σε συνδεδεμένο χειριστήριο να μετακινεί την εστίαση και να επιλέγει στοιχεία';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -862,26 +864,27 @@ class AppLocalizationsEl extends AppLocalizations {
       'Σφάλμα δικτύου κατά την επικοινωνία με τον Emby Σύνδεση ή τον επιλεγμένο διακομιστή';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Είσοδος με Plex';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Μεταβείτε στο plex.tv/link από οποιαδήποτε συσκευή και εισαγάγετε αυτόν τον κωδικό';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'Άνοιγμα plex.tv/link';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval => 'Αναμονή για έγκριση του κωδικού...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Είσοδος με κωδικό πρόσβασης';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Κωδικός επαλήθευσης';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers =>
+      'Δεν βρέθηκαν διακομιστές Plex σε αυτόν τον λογαριασμό';
 
   @override
   String get loadingLinkedServers => 'Φόρτωση συνδεδεμένων διακομιστών...';
@@ -929,17 +932,17 @@ class AppLocalizationsEl extends AppLocalizations {
   String get gameFastForward => 'Γρήγορη προώθηση';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Προσανατολισμός παιχνιδιού';
 
   @override
   String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+      'Προσανατολισμός οθόνης κατά το παιχνίδι';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => 'Οριζόντιος';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => 'Κατακόρυφος';
 
   @override
   String get gameEmulatorSettings => 'Ρυθμίσεις εξομοιωτή';
@@ -952,20 +955,20 @@ class AppLocalizationsEl extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Κρατήστε πατημένο για άνοιγμα του μενού';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Συνέχεια παιχνιδιού';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'Αποθήκευση και έξοδος';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Έξοδος από το παιχνίδι';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Αποθήκευση…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Δεν ήταν δυνατή η αποθήκευση της κατάστασης. Το παιχνίδι συνεχίζεται.';
 
   @override
   String get gamePlaybackUnsupported =>
@@ -1078,7 +1081,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get ended => 'Τελείωσε';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Ακυκλοφόρητη';
 
   @override
   String get sortAndFilter => 'Ταξινόμηση & Φιλτράρισμα';
@@ -1111,19 +1114,19 @@ class AppLocalizationsEl extends AppLocalizations {
   String get extraLarge => 'Πολύ μεγάλο';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Παππούδες';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => 'Προπαππούδες';
 
   @override
-  String get scrollDirection => 'Scroll Direction';
+  String get scrollDirection => 'Κατεύθυνση κύλισης';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => 'Κατακόρυφη';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => 'Οριζόντια';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1201,7 +1204,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get scrollRight => 'Κάντε κύλιση προς τα δεξιά';
 
   @override
-  String get scrollToTop => 'Scroll to top';
+  String get scrollToTop => 'Κύλιση στην κορυφή';
 
   @override
   String get couldNotLoadGenre =>
@@ -1385,10 +1388,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get latestAudiobooks => 'Πρόσφατα ηχητικά βιβλία';
 
   @override
-  String get latestComics => 'Latest Comics';
+  String get latestComics => 'Πρόσφατα κόμικς';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'Κόμικς';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1408,14 +1411,14 @@ class AppLocalizationsEl extends AppLocalizations {
   String get bookFormatAudiobook => 'Ηχητικό βιβλίο';
 
   @override
-  String get bookFormatComic => 'Comic';
+  String get bookFormatComic => 'Κόμικ';
 
   @override
   String get noBooksFound => 'Δεν βρέθηκαν βιβλία για αυτόν τον συγγραφέα.';
 
   @override
   String get noBooksFoundDescription =>
-      'This library does not contain any books, audiobooks, or comics yet.';
+      'Αυτή η βιβλιοθήκη δεν περιέχει ακόμη βιβλία, ηχητικά βιβλία ή κόμικς.';
 
   @override
   String bookPercentRead(int percent) {
@@ -1629,7 +1632,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get extras => 'Πρόσθετα';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Επιπλέον μέρη';
 
   @override
   String get behindTheScenes => 'Παρασκήνια';
@@ -1728,15 +1731,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get finalizingDownload => 'Ολοκλήρωση…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => 'Στην ουρά';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: '$count ακόμα στην ουρά',
+      one: '1 ακόμα στην ουρά',
     );
     return '$_temp0';
   }
@@ -1760,7 +1763,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get goToArtist => 'Μεταβείτε στον Καλλιτέχνη';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Μετάβαση στο άλμπουμ ή στον καλλιτέχνη';
 
   @override
   String get editMetadata => 'Επεξεργασία Μεταδεδομένων';
@@ -1852,7 +1855,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get audioTrack => 'Κομμάτι ήχου';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Δεν υπάρχουν άλλα κομμάτια ήχου';
 
   @override
   String get subtitleTrack => 'Κομμάτι υπότιτλων';
@@ -1871,13 +1874,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get downloadSubtitles => 'Κατεβάστε υπότιτλους';
 
   @override
-  String get searchingSubtitles => 'Searching for subtitles…';
+  String get searchingSubtitles => 'Αναζήτηση υποτίτλων…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => 'Λήψη υποτίτλων';
 
   @override
-  String get downloadingSubtitle => 'Downloading subtitle…';
+  String get downloadingSubtitle => 'Λήψη υπότιτλου…';
 
   @override
   String get selectedSubtitleInvalid =>
@@ -1912,13 +1915,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get downloadQuality => 'Ποιότητα λήψης';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Ψηλά';
 
   @override
   String get downloadQualityMedium => 'Μέσον';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Χαμηλός';
 
   @override
   String get downloadQualityMobile => 'Κινητός';
@@ -1935,40 +1938,41 @@ class AppLocalizationsEl extends AppLocalizations {
   String get noEpisodesLoaded => 'Δεν φορτώθηκαν επεισόδια';
 
   @override
-  String get downloadScopeTitle => 'What to download';
+  String get downloadScopeTitle => 'Επιλογή λήψης';
 
   @override
-  String get downloadAllEpisodes => 'All episodes';
+  String get downloadAllEpisodes => 'Όλα τα επεισόδια';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes => 'Όλα τα μη προβληθέντα επεισόδια';
 
   @override
-  String get downloadAllMovies => 'All movies';
+  String get downloadAllMovies => 'Όλες οι ταινίες';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'Όλες οι μη προβληθείσες ταινίες';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Όλα τα στοιχεία';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Όλα τα μη προβληθέντα στοιχεία';
 
   @override
-  String get downloadScopeLoading => 'Loading items...';
+  String get downloadScopeLoading => 'Φόρτωση στοιχείων...';
 
   @override
-  String get downloadScopeLoadFailed => 'Could not load items to download';
+  String get downloadScopeLoadFailed =>
+      'Δεν ήταν δυνατή η φόρτωση των στοιχείων προς λήψη';
 
   @override
   String downloadEstimateTotal(String size) {
-    return '~$size total';
+    return '~$size συνολικά';
   }
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received από $total';
   }
 
   @override
@@ -1978,12 +1982,12 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String downloadSizeTotal(String size) {
-    return '$size total';
+    return '$size συνολικά';
   }
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return 'άγνωστα: $count';
   }
 
   @override
@@ -2012,7 +2016,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get director => 'ΔΙΕΥΘΥΝΤΗΣ';
 
   @override
-  String get starring => 'STARRING';
+  String get starring => 'ΠΡΩΤΑΓΩΝΙΣΤΟΥΝ';
 
   @override
   String get directors => 'ΣΚΗΝΟΘΕΣΙΑ';
@@ -2024,27 +2028,27 @@ class AppLocalizationsEl extends AppLocalizations {
   String get writers => 'ΣΕΝΑΡΙΟΓΡΑΦΟΙ';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Σκηνοθέτης επεισοδίου';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (Σκηνοθέτης επεισοδίου)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Σεναριογράφος επεισοδίου';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (Σεναριογράφος επεισοδίου)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Έκτακτη συμμετοχή';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (Έκτακτη συμμετοχή)';
   }
 
   @override
@@ -2135,13 +2139,13 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν είναι δυνατή η σύνδεση με τον διακομιστή σας';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Ακούστε τώρα';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Πρόσφατες ακροάσεις';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Άμεση μίξη';
 
   @override
   String downloadsCount(int count) {
@@ -2152,10 +2156,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get perfectMatch => 'Τέλειο ταίρι';
 
   @override
-  String get aiTranslated => 'AI Translated';
+  String get aiTranslated => 'Μετάφραση AI';
 
   @override
-  String get machineTranslated => 'Machine Translated';
+  String get machineTranslated => 'Μηχανική μετάφραση';
 
   @override
   String get hearingImpaired => 'SDH';
@@ -2261,13 +2265,13 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Ουρά αναπαραγωγής';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Προηγούμενο στοιχείο ουράς';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Επόμενο στοιχείο ουράς';
 
   @override
   String get queueIsEmpty => 'Η ουρά είναι άδεια';
@@ -2341,71 +2345,71 @@ class AppLocalizationsEl extends AppLocalizations {
   String get unknown => 'Αγνωστος';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Άγνωστο μέγεθος';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Άγνωστος κωδικοποιητής';
 
   @override
   String get playbackInformation => 'Πληροφορίες αναπαραγωγής';
 
   @override
-  String get showMpvStats => 'Show mpv Statistics (Shift+I)';
+  String get showMpvStats => 'Εμφάνιση στατιστικών mpv (Shift+I)';
 
   @override
-  String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
+  String get hideMpvStats => 'Απόκρυψη στατιστικών mpv (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Εμφάνιση στατιστικών αναπαραγωγής';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Απόκρυψη στατιστικών αναπαραγωγής';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Δραστηριότητα δικτύου';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Κατάσταση buffer';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Μνήμη προσωρινής αποθήκευσης';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Επαναφορτώσεις buffer';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTitle => 'Συντομεύσεις πληκτρολογίου';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Πλήκτρα για την εφαρμογή, το πρόγραμμα αναπαραγωγής βίντεο και τον αναγνώστη';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Πατήστε ? ή F1 κατά την αναπαραγωγή βίντεο για να δείτε αυτή τη λίστα χωρίς να βγείτε από το πρόγραμμα αναπαραγωγής.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Παντού';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Σε κάθε οθόνη';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => 'Πρόγραμμα αναπαραγωγής βίντεο';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Όσο είναι ανοιχτό ένα βίντεο, σε αναπαραγωγή ή παύση';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Αναγνώστης βιβλίων και κόμικς';
 
   @override
   String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+      'Κατά την ανάγνωση βιβλίου ή κόμικ';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => 'Πλήκτρα βελών';
 
   @override
   String get keyNameSpace => 'Space';
@@ -2417,7 +2421,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get keyNameEsc => 'Esc';
 
   @override
-  String get keyNameBackspace => 'Backspace';
+  String get keyNameBackspace => 'Διαγραφή';
 
   @override
   String get keyNameDelete => 'Διαγραφή';
@@ -2432,7 +2436,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get keyNameHome => 'Αρχική';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => 'Λήξη';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2444,105 +2448,109 @@ class AppLocalizationsEl extends AppLocalizations {
   String get keyNameAlt => 'Alt';
 
   @override
-  String get keyNameScrollWheel => 'Scroll wheel';
+  String get keyNameScrollWheel => 'Τροχός κύλισης';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Μετακίνηση μεταξύ στοιχείων';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => 'Άνοιγμα επιλεγμένου στοιχείου';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Επιστροφή';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'Εναλλαγή πλήρους οθόνης';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Έξοδος από το Moonfin';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'Αναπαραγωγή ή παύση';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+      'Εμφάνιση χειριστηρίων ή αναπαραγωγή/παύση αν εμφανίζονται';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack =>
+      'Μετάβαση προς τα πίσω (πατήστε παρατεταμένα για μεγαλύτερα άλματα)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward =>
+      'Μετάβαση προς τα εμπρός (πατήστε παρατεταμένα για μεγαλύτερα άλματα)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Αύξηση έντασης';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Μείωση έντασης';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'Σίγαση ή κατάργηση σίγασης';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles =>
+      'Ενεργοποίηση ή απενεργοποίηση υποτίτλων';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Μείωση ταχύτητας';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => 'Επιτάχυνση';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Εμφάνιση πληροφοριών αναπαραγωγής';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'Εμφάνιση ή απόκρυψη στατιστικών mpv';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => 'Νέα περικοπή μαύρων λωρίδων';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+      'Έξοδος από πλήρη οθόνη ή διακοπή αν δεν είναι σε πλήρη οθόνη';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Απόκρυψη στοιχείων ελέγχου';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Διακοπή αναπαραγωγής';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Επόμενο στοιχείο';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => 'Προηγούμενο στοιχείο';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment =>
+      'Παράλειψη εισαγωγής ή τίτλων τέλους όταν εμφανίζεται';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'Εμφάνιση αυτής της λίστας';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Επόμενη σελίδα';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => 'Προηγούμενη σελίδα';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'Κύλιση σελίδας (ηλεκτρονικά βιβλία)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => 'Πρώτη σελίδα ή αρχή κεφαλαίου';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => 'Τελευταία σελίδα ή τέλος κεφαλαίου';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => 'Μεγέθυνση ή σμίκρυνση (κόμικς)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'Επαναφορά ζουμ (κόμικς)';
 
   @override
   String get playback => 'Αναπαραγωγή';
@@ -2581,20 +2589,20 @@ class AppLocalizationsEl extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'Μηχανή απόδοσης βίντεο';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'Το εγγενές παράθυρο προσφέρει την πιο ομαλή κίνηση και στέλνει το HDR ανέπαφο στην οθόνη. Δοκιμάστε άλλη επιλογή αν το βίντεο δεν λειτουργεί σωστά.';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'Εγγενές παράθυρο (προτείνεται)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly => 'Εγγενές παράθυρο μόνο για HDR';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'Εντός εφαρμογής (παλαιού τύπου)';
 
   @override
   String get track => 'Κομμάτι';
@@ -2626,11 +2634,12 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η απόδοση EPUB εντός εφαρμογής δεν είναι ακόμη διαθέσιμη σε αυτήν την πλατφόρμα.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle =>
+      'Δεν είναι δυνατή η ανάγνωση βιβλίων στο Apple TV';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Ανοίξτε το στο Moonfin σε τηλέφωνο, tablet ή υπολογιστή για να το διαβάσετε. Τα ηχητικά βιβλία εξακολουθούν να αναπαράγονται εδώ.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2816,13 +2825,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get noChannelsFound => 'Δεν βρέθηκαν κανάλια';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => 'Χωρίς δεδομένα προγράμματος';
 
   @override
   String get liveBadge => 'ΖΩ';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Μετάβαση σε ζωντανή μετάδοση';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2869,61 +2878,61 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Επόμενη εγγραφή σειράς: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Έχει προγραμματιστεί εγγραφή σειράς, αλλά ο οδηγός προγράμματος δεν έχει επερχόμενα επεισόδια';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Η εγγραφή σειράς θα παραλείψει αυτή την προβολή';
 
   @override
   String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+      'Ποια επεισόδια θέλετε να εγγραφούν;';
 
   @override
   String get seriesRecordingAllEpisodes => 'Όλα τα επεισόδια';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Κάθε προβολή, συμπεριλαμβανομένων των επαναλήψεων';
 
   @override
   String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+      'Επεισόδια που δεν έχουν ήδη εγγραφεί';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Παραλείπει επεισόδια που υπάρχουν ήδη στη βιβλιοθήκη σας και εγγράφει κάθε επεισόδιο μία φορά';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Μόνο νέα επεισόδια';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Μόνο πρώτες προβολές, χωρίς επαναλήψεις';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Ρυθμίσεις σειράς';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Η εγγραφή σειράς ενημερώθηκε';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Αδυναμία ενημέρωσης εγγραφής σειράς';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Εγγραφή αυτού του επεισοδίου';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'Εγγραφή αυτού του προγράμματος';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Ακύρωση αυτής της εγγραφής';
 
   @override
   String get cancelRecordingAction => 'Ακύρωση εγγραφής';
@@ -2939,30 +2948,30 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν είναι δυνατή η δημιουργία εγγραφής';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'Εγγραφή σειράς';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'Η σειρά ορίστηκε για εγγραφή';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'Η εγγραφή της σειράς ακυρώθηκε';
 
   @override
   String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+      'Αδυναμία δημιουργίας εγγραφής σειράς';
 
   @override
   String get watch => 'Παρακολούθηση';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'Ζωντανή παρακολούθηση καναλιού';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Παρακολούθηση από την αρχή';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Αυτό το πρόγραμμα εγγράφεται αυτή τη στιγμή, οπότε μπορείτε να το παρακολουθήσετε από την αρχή.';
 
   @override
   String get close => 'Κλείσιμο';
@@ -2974,30 +2983,30 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+      'Η αναπαραγωγή διακόπηκε και δεν ήταν δυνατή η επαναφορά της.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Αυτή η συσκευή δεν μπορεί να αναπαράγει τη μορφή αυτού του βίντεο. Δοκιμάστε ένα εξωτερικό πρόγραμμα αναπαραγωγής.';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return 'Επανασύνδεση… ($attempt από $total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Προσαρμογή οθόνης στα $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Φόρτωση ροής...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Διακοπή προηγούμενης αναπαραγωγής...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Επαναφορά θέσης...';
 
   @override
   String get failedToLoadRecordings => 'Αποτυχία φόρτωσης εγγραφών';
@@ -3074,7 +3083,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Συνεχίζεται η αναζήτηση σε $sources';
   }
 
   @override
@@ -3168,7 +3177,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season:E$first-$last';
+    return 'Κ$season:Ε$first-$last';
   }
 
   @override
@@ -3178,7 +3187,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Επεισόδια $first-$last';
   }
 
   @override
@@ -3232,52 +3241,54 @@ class AppLocalizationsEl extends AppLocalizations {
   String get downloadedItems => 'Λήψη αντικειμένων';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'Ενεργές λήψεις';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count στοιχεία',
+      one: '1 στοιχείο',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used από $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => 'Επιλογή στοιχείων';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'Δεν έχει αποθηκευτεί τίποτα ακόμα';
 
   @override
   String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+      'Οι λήψεις που ξεκινάτε εμφανίζονται εδώ και αναπαράγονται χωρίς σύνδεση.';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads =>
+      'Δεν γίνεται καμία λήψη αυτή τη στιγμή';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults =>
+      'Καμία λήψη δεν ταιριάζει με αυτή την αναζήτηση';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => 'Αναπαραγωγή από την αρχή';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => 'Προβολή λεπτομερειών';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'Διαγραφή λήψης';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return 'Διαγραφή: $season';
   }
 
   @override
@@ -3285,32 +3296,33 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Διαγραφή $count επεισοδίων',
+      one: 'Διαγραφή 1 επεισοδίου',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'Άνοιγμα σειράς';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched =>
+      'Αναπαραγωγή επόμενου μη προβληθέντος';
 
   @override
   String get savedMediaRead => 'Ανάγνωση';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'Ακύρωση λήψης';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Μέγεθος';
 
   @override
   String get sortByName => 'Ονομα';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Ημερομηνία προσθήκης';
 
   @override
   String get storageLimit => 'Όριο αποθήκευσης';
@@ -3438,23 +3450,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get focusBorderColor => 'Εστίαση χρώματος περιγράμματος';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Προεπιλογή θέματος';
 
   @override
   String get watchedIndicators => 'Παρακολούθησαν δείκτες';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Ετικέτες αφισών';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Εμφάνιση ετικετών στις αφίσες, όπως 4K ή HDR.';
 
   @override
   String get always => 'Πάντοτε';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => 'Μόνο σε μικτές γραμμές';
 
   @override
   String get hideUnwatched => 'Απόκρυψη Unwatched';
@@ -3507,38 +3519,39 @@ class AppLocalizationsEl extends AppLocalizations {
       'Οπτικά εφέ και εποχιακές διακοσμήσεις';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Κινούμενη εικόνα φόρτωσης';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Προσαρμόστε τα εφέ φόρτωσης που χρησιμοποιούνται σε όλο το Moonfin';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration =>
+      'Ρύθμιση κινούμενης εικόνας φόρτωσης';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Εικόνα';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Λογότυπο Moonfin';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'Περιστρεφόμενος δείκτης';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Δρομέας';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Φάσεις της σελήνης';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
+  String get loadingAnimationImageMoonfinPhases => 'Φάσεις Moonfin';
 
   @override
-  String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
+  String get loadingAnimationImageNeonfinPhases => 'Φάσεις Neonfin';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Μέγεθος εφέ κίνησης';
 
   @override
   String get loadingAnimationSizeThumbnail => 'Μικρογραφία';
@@ -3553,58 +3566,58 @@ class AppLocalizationsEl extends AppLocalizations {
   String get loadingAnimationSizeLarge => 'Μεγάλο';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Θέση εφέ κίνησης';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Επάνω αριστερά';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Επάνω κέντρο';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'Επάνω δεξιά';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Μέση αριστερά';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Κέντρο';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Μέση δεξιά';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'Κάτω αριστερά';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'Κάτω κέντρο';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'Κάτω δεξιά';
 
   @override
   String get loadingAnimationPositionBouncing => 'Αναπηδώμενο';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Ταχύτητα εφέ κίνησης';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Αργή';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Μέτρια';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Γρήγορη';
 
   @override
-  String get loadingAnimationSpeedUltra => 'Ultra';
+  String get loadingAnimationSpeedUltra => 'Υπεργρήγορη';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Εμφάνιση κειμένου';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'Προεπισκόπηση';
 
   @override
   String get snow => 'Χιόνι';
@@ -3619,49 +3632,49 @@ class AppLocalizationsEl extends AppLocalizations {
   String get fallingLeaves => 'Πτώση Φύλλων';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Χριστούγεννα';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Ανοιξιάτικα πέταλα';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Πυγολαμπίδες';
 
   @override
   String get seasonalHalloween => 'Halloween';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Πυκνότητα';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Ελαφρύ';
 
   @override
   String get seasonalDensityNormal => 'Κανονικός';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Έντονο';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Δείκτης εστίασης';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Ένα εορταστικό στοιχείο, όπως η πλανσέτα του Halloween, ακολουθεί ό,τι επιλέγετε στην Αρχική';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Ένα εορταστικό στοιχείο, όπως η πλανσέτα του Halloween, αντικαθιστά τον δείκτη του ποντικιού στην Αρχική';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => 'Εποχική γραμμή';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'Εμφάνιση γραμμής με εορταστικές ταινίες από τη βιβλιοθήκη σας, με προτάσεις από το Seerr όταν είναι διαθέσιμες.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Εποχικό';
 
   @override
   String get seasonalRowCountry => 'Χώρα';
@@ -3670,35 +3683,36 @@ class AppLocalizationsEl extends AppLocalizations {
   String get seasonalRowCountryAuto => 'Αυτόματο';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'Ηνωμένες Πολιτείες';
 
   @override
-  String get countryCanada => 'Canada';
+  String get countryCanada => 'Καναδάς';
 
   @override
   String get seasonalRowCountryOther => 'Αλλος';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Γιορτές';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint =>
+      'Καταργήστε την επιλογή μιας γιορτής για να αποκρύψετε τη γραμμή της.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Εμφάνιση όλο τον χρόνο';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Εμφάνιση γραμμής γιορτής και εκτός των ημερομηνιών της, με διαφορετική επιλεγμένη γιορτή κάθε μέρα.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => 'Πρωτοχρονιά';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'Ημέρα του Αγίου Βαλεντίνου';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'Πάσχα';
 
   @override
   String get holidayPride => 'Pride';
@@ -3707,16 +3721,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get holidayHalloween => 'Halloween';
 
   @override
-  String get holidayThanksgiving => 'Thanksgiving';
+  String get holidayThanksgiving => 'Ημέρα των Ευχαριστιών';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'Χριστουγεννιάτικες ταινίες';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => 'Σεληνιακή Πρωτοχρονιά';
 
   @override
-  String get holidayDiwali => 'Diwali';
+  String get holidayDiwali => 'Ντιβάλι';
 
   @override
   String get themeMusic => 'Θεματική Μουσική';
@@ -3797,37 +3811,37 @@ class AppLocalizationsEl extends AppLocalizations {
   String get autoCrop => 'Αυτόματη περικοπή';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => 'Περικοπή μαύρων λωρίδων';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Εντοπισμός ενσωματωμένων μαύρων λωρίδων (letterbox) μετά την έναρξη της αναπαραγωγής, περικοπή τους και πλήρωση της οθόνης. Κάντε νέα περικοπή από το κουμπί ζουμ του προγράμματος αναπαραγωγής.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => 'Διάστημα νέας περικοπής';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => 'Μία φορά στην έναρξη';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => 'Κάθε δευτερόλεπτο';
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Προσαρμογή στις αλλαγές αναλογίας εικόνας κατά την αναπαραγωγή.';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => 'Γίνεται νέα περικοπή μαύρων λωρίδων';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Οι μαύρες λωρίδες περικόπηκαν';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Δεν βρέθηκαν μαύρες λωρίδες';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Δεν ήταν δυνατός ο εντοπισμός μαύρων λωρίδων. Δοκιμάστε ξανά σε πιο φωτεινή σκηνή';
 
   @override
   String get stretch => 'Τέντωμα';
@@ -3839,10 +3853,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get disabled => 'Απενεργοποιημένο';
 
   @override
-  String get manual => 'Manual';
+  String get manual => 'Χειροκίνητο';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Αυτόματος εντοπισμός';
 
   @override
   String get scaleOnTv => 'Κλίμακα στην τηλεόραση';
@@ -3858,37 +3872,37 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εμφάνιση μικρογραφιών προεπισκόπησης κατά την αναζήτηση';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Μία μικρογραφία';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'Λωρίδα καρέ';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Πλήρης οθόνη';
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+      'Σύρετε το ρυθμιστικό για προεπισκόπηση της γρήγορης μετακίνησης';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'Μέγεθος προεπισκόπησης';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Απόσταση από τη γραμμή προόδου';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'Παρακολούθηση θέσης δείκτη';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Η προεπισκόπηση κινείται κατά μήκος της γραμμής προόδου καθώς μετακινείστε, αντί να παραμένει στο κέντρο';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'Παύση κατά τη μετακίνηση';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Η αναπαραγωγή τίθεται σε παύση όσο μετακινείστε στη γραμμή χρόνου και συνεχίζεται όταν πατήσετε αναπαραγωγή. Απενεργοποιήστε το για να συνεχίζεται η αναπαραγωγή και να μεταβαίνετε απευθείας στο νέο σημείο';
 
   @override
   String get showDescriptionOnPause => 'Εμφάνιση Περιγραφής σε Παύση';
@@ -3898,11 +3912,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Χαμηλώστε το βίντεο και εμφανίστε κείμενο επισκόπησης κατά την παύση';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'Δείκτες κεφαλαίων';
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Σήμανση της έναρξης κάθε κεφαλαίου στη γραμμή προόδου';
 
   @override
   String get osdLockButton => 'Κουμπί κλειδώματος OSD';
@@ -3912,31 +3926,31 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εμφάνιση ενός κουμπιού κλειδώματος που εμποδίζει την είσοδο αφής μέχρι να πατηθεί παρατεταμένα';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => 'Σάρωση για ένταση και φωτεινότητα';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'Σύρετε προς τα πάνω ή κάτω στο πρόγραμμα αναπαραγωγής για να αλλάξετε τη φωτεινότητα αριστερά και την ένταση δεξιά';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Σάρωση για μετακίνηση στον χρόνο';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Σύρετε αριστερά ή δεξιά στο πρόγραμμα αναπαραγωγής για να μετακινηθείτε πίσω ή μπροστά όταν τα στοιχεία ελέγχου είναι κρυφά';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Αντιστροφή ενδείξεων χειρονομιών';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Εμφάνιση των οπτικών ενδείξεων φωτεινότητας και έντασης στην ίδια ή στην αντίθετη πλευρά της οθόνης από τη σάρωση';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Ίδια';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Αντεστραμμένη';
 
   @override
   String get osdButtons => 'Κουμπιά Αναπαραγωγής';
@@ -3961,91 +3975,91 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η αναπαραγωγή είναι πάντα στην πρώτη θέση και τα κλειδωμένα κουμπιά εμφανίζονται πάντα. Όλα τα υπόλοιπα εξαρτώνται από εσάς, και κάθε τύπος συσκευής διατηρεί τη δική της λίστα.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Κουμπιά ενεργειών στην οθόνη';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      'Προσαρμόστε πόσα κουμπιά ενεργειών εμφανίζονται πριν μεταφερθούν στο μενού «Περισσότερες ενέργειες».';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Το Stage εμφανίζει το πολύ 5 κουμπιά, το Quick Look 6 και το Frost 5 ή 6 ανάλογα με την οθόνη. Τα υπόλοιπα βρίσκονται στο «Περισσότερα».';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => 'Αυτόματο (Προεπιλογή θέματος)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (Μόνο αναπαραγωγή)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'Όλα (Οριζόντια κύλιση)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Γραμμή μεταδεδομένων';
 
   @override
   String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+      'Επιλέξτε και αναδιατάξτε τα μεταδεδομένα που εμφανίζονται στην οθόνη λεπτομερειών';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      'Ενεργοποιήστε ή απενεργοποιήστε στοιχεία μεταδεδομένων και ορίστε τη σειρά εμφάνισής τους στην οθόνη λεπτομερειών. Κάθε τύπος συσκευής διατηρεί τη δική του λίστα.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Έτος κυκλοφορίας';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Καταλληλότητα';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => 'Διάρκεια και κύκλοι';
 
   @override
   String get detailMetadataStatus => 'Κατάσταση σειράς';
 
   @override
   String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+      'Εμφανίζει αν η σειρά συνεχίζεται, έχει ολοκληρωθεί ή επιστρέφει';
 
   @override
   String get detailMetadataGenres => 'Είδη';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Διαθεσιμότητα Seerr';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Εμφανίζει την κατάσταση αιτημάτων και διαθεσιμότητας πολυμέσων από το Seerr';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Επερχόμενα επεισόδια';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Χρησιμοποιεί το Sonarr και το TMDB για εμφάνιση επερχόμενων ημερομηνιών κυκλοφορίας';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Ενότητες';
 
   @override
   String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+      'Επιλέξτε ποιες ενότητες της οθόνης λεπτομερειών θα εμφανίζονται';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      'Εμφανίζονται μόνο οι ενότητες που υποστηρίζει το τρέχον στιλ της οθόνης λεπτομερειών. Αν αποκρύψετε μία, αποκρύπτεται σε κάθε στιλ που τη διαθέτει.';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'Κεφαλίδα';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Ενότητες';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => 'Σελίδες προσώπων';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'Σελίδες συλλογών';
 
   @override
   String get detailSectionGroupOther => 'Αλλος';
@@ -4054,7 +4068,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get detailSectionLogo => 'Λογότυπο';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle =>
+      'Εμφανίζει τον τίτλο ως κείμενο όταν είναι απενεργοποιημένο';
 
   @override
   String get detailSectionTagline => 'Περιγραφή';
@@ -4063,7 +4078,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get detailSectionPoster => 'Αφίσα';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'Σήμα έκδοσης';
 
   @override
   String get detailSectionUpNext => 'Επόμενο';
@@ -4075,10 +4090,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get detailSectionCast => 'Μετάδοση';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Επίσης στις σελίδες συλλογών';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Σκηνοθεσία & σενάριο';
 
   @override
   String get detailSectionStudios => 'Στούντιο';
@@ -4097,164 +4112,170 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Επίσης παρόμοια άλμπουμ και καλλιτέχνες';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Περισσότερα επεισόδια';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Στις σελίδες επεισοδίων';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Πληροφορίες πολυμέσων';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+      'Αρχείο, ροές και έλεγχος άμεσης αναπαραγωγής';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'Είδη & ετικέτες';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => 'Στατιστικά';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Υπηρεσίες streaming';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Διαθέσιμο σε';
 
   @override
   String get detailSectionSeerrRecommendations => 'συστάσεις';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => 'Παρόμοιοι τίτλοι';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'Μπάνερ συλλογής';
 
   @override
   String get detailSectionSeerrPersonAppearances => 'Εμφανίσεις';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Συμμετοχές ως συντελεστής';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => 'Στις σελίδες προσώπων';
 
   @override
   String get detailSectionBiography => 'Βιογραφία';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Τόπος γέννησης';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Σύνδεσμοι';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle =>
+      'IMDb, TMDB και μέσα κοινωνικής δικτύωσης';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Εμφανίζεται στις σελίδες που το Minimalist παραχωρεί στο Spotlight';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'Έκτακτες συμμετοχές';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'Μουσικά βίντεο';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'Σειρά λίστας αναπαραγωγής';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => 'Είδη βιβλίων';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => 'Λεπτομέρειες φωτογραφίας';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Επόμενο: $date (Κ$season:Ε$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => 'Σήμερα';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Αύριο';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Προσεχείς ταινίες (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Προσεχείς σειρές (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Επερχόμενες κυκλοφορίες';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Ημερολόγια Radarr και Sonarr';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Ημερολόγιο Radarr';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Ημερολόγιο Sonarr';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: 'Σε $days ημέρες',
+      one: 'Αύριο',
+      zero: 'Σήμερα',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Κινηματογράφος';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'Ψηφιακή';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Φυσική έκδοση';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Ημερολόγια επερχόμενων';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Επιλέξτε τι εμφανίζουν οι γραμμές Radarr και Sonarr.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema =>
+      'Εμφάνιση επερχόμενων κινηματογραφικών κυκλοφοριών';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital =>
+      'Εμφάνιση επερχόμενων ψηφιακών κυκλοφοριών';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical =>
+      'Εμφάνιση επερχόμενων κυκλοφοριών σε φυσική μορφή';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate =>
+      'Εμφάνιση ημερομηνίας κυκλοφορίας στην αρχική οθόνη';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'Απόκρυψη ταινιών που υπάρχουν ήδη στον διακομιστή';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Εμφάνιση πληροφοριών επεισοδίου';
 
   @override
   String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+      'Απόκρυψη επεισοδίων που υπάρχουν ήδη στον διακομιστή';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars =>
+      'Συγχώνευση ημερολογίων Sonarr και Radarr';
 
   @override
   String get moveUp => 'Μετακίνηση προς τα πάνω';
@@ -4268,7 +4289,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Εμφανίζεται μόνο όσο βρίσκεστε σε ομαδική προβολή';
 
   @override
   String get orientationLock => 'Κλείδωμα Προσανατολισμού';
@@ -4294,7 +4315,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Επιλογή του κομματιού που το αρχείο ορίζει ως προεπιλεγμένο πριν από την αντιστοίχιση γλωσσών.';
 
   @override
   String get preferAudioDescription =>
@@ -4382,11 +4403,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Επιλέξτε τη μορφή προορισμού για τη διακωδικοποίηση πολυκάναλου ήχου όταν η ροή προέλευσης δεν μπορεί να αναπαραχθεί απευθείας ή να περάσει με διέλευση.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Κωδικοποιητές ήχου για μετακωδικοποίηση';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Ο διακομιστής μετατρέπει τον ήχο αυτών των μορφών αντί να τον αποστέλλει αυτούσιο.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4470,97 +4491,100 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      'Πώς φτάνει ο συμπιεσμένος ήχος surround στην τηλεόραση ή στον ενισχυτή σας.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded =>
+      'Καθυστέρηση ήχου (αποκωδικοποιημένος)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Εφαρμόζεται σε κάθε βίντεο όταν αυτή η συσκευή αποκωδικοποιεί τον ήχο. Οι αρνητικές τιμές αναπαράγουν τον ήχο νωρίτερα.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Καθυστέρηση ήχου (διέλευση)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Εφαρμόζεται σε κάθε βίντεο όταν ο ήχος αποστέλλεται με διέλευση στην τηλεόραση ή στον ενισχυτή σας. Οι αρνητικές τιμές αναπαράγουν τον ήχο νωρίτερα.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+      'Απενεργοποιημένο (πάντα αποκωδικοποίηση σε αυτή τη συσκευή)';
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Αυτόματο (βάσει υποστήριξης συσκευής)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+      'Χειροκίνητα (επιλέξτε μορφές παρακάτω)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Η συσκευή σας Apple αποφασίζει μόνη της ποιος ήχος φτάνει ανέπαφος στον ενισχυτή σας. Τα DTS και TrueHD αποκωδικοποιούνται πάντα πρώτα στη συσκευή.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput => 'Έξοδος διέλευσης ήχου';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'Ο μηχανισμός που συσκευάζει το bitstream για τη σύνδεση HDMI. Δοκιμάστε τον μηχανισμό εφαρμογής αν δεν ακούγεται ήχος ή παρουσιάζονται διακοπές κατά τη διέλευση σε αυτή τη συσκευή.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      'Αυτόματα, μηχανισμός συστήματος (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec =>
+      'Μηχανισμός εφαρμογής (AudioTrack IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+  String get settingsAudioPassthroughOutputIecLabel => 'Εφαρμογή (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Μηχανισμός εφαρμογής μόνο για TrueHD';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Εφαρμογή (μόνο TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Λειτουργεί με τις περισσότερες τηλεοράσεις και τους περισσότερους ενισχυτές. Ξεκινήστε από εδώ.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Δοκιμάστε το αν δεν ακούγεται ήχος ή παρουσιάζονται διακοπές κατά τη διέλευση με την επιλογή «Αυτόματα».';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Δοκιμάστε το αν το TrueHD αναπαράγεται χωρίς Atmos με την επιλογή «Αυτόματα», αλλά άλλες μορφές δεν ξεκινούν με τον μηχανισμό εφαρμογής.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback =>
+      'Αποκωδικοποίηση αθόρυβης διέλευσης ήχου';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Αν η έξοδος δεν μπορεί να αναπαράγει ένα κομμάτι διέλευσης ήχου και παραμένει αθόρυβη, να γίνεται αποκωδικοποίηση σε αυτή τη συσκευή.';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'Μίξη όλου του αποκωδικοποιημένου ήχου σε δύο κανάλια.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Διέλευση ήχου E-AC-3, συμπεριλαμβανομένου του Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'Διέλευση ήχου DTS-HD, συμπεριλαμβανομένου του DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Διέλευση ήχου TrueHD, συμπεριλαμβανομένου του Dolby Atmos.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'Διέλευση TrueHD';
@@ -4720,19 +4744,19 @@ class AppLocalizationsEl extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Προεπιλεγμένη γλώσσα υπότιτλων';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => 'Γλώσσες λήψης υποτίτλων';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Γλώσσες αναζήτησης κατά τη λήψη υποτίτλων, έως 5. Η επιλογή «Αυτόματα» αναζητά μία γλώσσα με βάση την προεπιλεγμένη γλώσσα υποτίτλων σας ή το βίντεο.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Προτιμώμενη δευτερεύουσα γλώσσα υποτίτλων';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Ταυτόχρονη εμφάνιση δεύτερου κομματιού υποτίτλων. Το μενού υποτίτλων θα σας ζητά πρώτα να επιλέξετε το κύριο ή το δευτερεύον κομμάτι';
 
   @override
   String get defaultToNoSubtitles => 'Προεπιλογή σε Χωρίς υπότιτλους';
@@ -4745,25 +4769,26 @@ class AppLocalizationsEl extends AppLocalizations {
   String get subtitleSize => 'Μέγεθος υπότιτλων';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Κύριο κομμάτι';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Δευτερεύον κομμάτι';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Δευτερεύοντες υπότιτλοι';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment =>
+      'Προσαρμογή δευτερεύουσας καθυστέρησης';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Μείωση: $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Αύξηση: $setting';
   }
 
   @override
@@ -4868,19 +4893,19 @@ class AppLocalizationsEl extends AppLocalizations {
   String get semiTransparentBlack => 'Ημιδιάφανο Μαύρο';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => 'Ημιδιαφανές λευκό';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'Ανοιχτό γκρι';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'Σκούρο γκρι';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Μπλε';
 
   @override
-  String get magenta => 'Magenta';
+  String get magenta => 'Ματζέντα';
 
   @override
   String get global => 'Καθολικός';
@@ -4914,36 +4939,37 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return 'Επαναφορά του προφίλ $profile;';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'Αυτό διαγράφει το προφίλ $profile από τον διακομιστή και επαναφέρει όλες τις συγχρονισμένες ρυθμίσεις αυτής της συσκευής στις προεπιλογές τους.';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'Αυτό διαγράφει κάθε αποθηκευμένο προφίλ από τον διακομιστή και επαναφέρει όλες τις συγχρονισμένες ρυθμίσεις αυτής της συσκευής στις προεπιλογές τους.';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return 'Έγινε επαναφορά του προφίλ $profile στις προεπιλογές.';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle => 'Επαναφορά βαθμολογιών;';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      'Αυτό επαναφέρει όλες τις ρυθμίσεις βαθμολογιών στις προεπιλεγμένες τιμές τους, συμπεριλαμβανομένων των πηγών που εμφανίζονται και της σειράς εμφάνισής τους.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset =>
+      'Οι ρυθμίσεις βαθμολογιών επαναφέρθηκαν στις προεπιλογές.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Αποτυχία επαναφοράς του προφίλ $profile.';
   }
 
   @override
@@ -4966,11 +4992,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get wifiOnlyDownloads => 'Λήψεις μόνο με WiFi';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'Ενεργοποίηση λήψεων εκτός σύνδεσης';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Εμφάνιση ενεργειών λήψης στις σελίδες στοιχείων';
 
   @override
   String get reportDownloadsActivity => 'Εμφάνιση λήψεων στον διακομιστή';
@@ -5001,11 +5027,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get defaultLabel => 'Αθέτηση';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'Κάρτα SD';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Το Android επιτρέπει στο Moonfin να γράφει μόνο στους φακέλους που του ανήκουν και αυτή η συσκευή δεν διαθέτει αφαιρούμενο αποθηκευτικό χώρο. Ενεργοποιήστε την επιλογή «Αποθήκευση στον φάκελο Λήψεις» παραπάνω για να αποθηκεύετε τις λήψεις σε σημείο προσβάσιμο από άλλες εφαρμογές.';
 
   @override
   String get saveToDownloadsFolder => 'Αποθήκευση στο φάκελο Λήψεις';
@@ -5078,20 +5104,20 @@ class AppLocalizationsEl extends AppLocalizations {
   String get showFavoritesButton => 'Εμφάνιση κουμπιού αγαπημένων';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Εμφάνιση κουμπιού ζωντανής τηλεόρασης';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Εμφάνιση κουμπιού λήψεων';
 
   @override
   String get showLibrariesInButton => 'Εμφάνιση βιβλιοθηκών στο Toolbar';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Εμφάνιση βιβλιοθηκών ξεχωριστά';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Εμφάνιση κάθε βιβλιοθήκης ως ξεχωριστού κουμπιού στη γραμμή πλοήγησης αντί για το μενού «Βιβλιοθήκες»';
 
   @override
   String get navbarAlwaysExpanded => 'Πάντα αναπτυγμένες ετικέτες πλοήγησης';
@@ -5106,10 +5132,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get navbarColor => 'Χρώμα γραμμής πλοήγησης';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Χρώμα επικάλυψης';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Αδιαφάνεια επικάλυψης';
 
   @override
   String get gray => 'Γκρί';
@@ -5172,57 +5198,58 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εμφάνιση βιβλιοθηκών από όλους τους συνδεδεμένους διακομιστές';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType =>
+      'Συγχώνευση βιβλιοθηκών ταινιών και σειρών';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Όταν είναι ενεργές οι βιβλιοθήκες πολλαπλών διακομιστών, εμφανίζεται μία βιβλιοθήκη «Ταινίες» και μία βιβλιοθήκη «Σειρές» για όλους τους διακομιστές. Κάθε τίτλος που υπάρχει σε πολλούς διακομιστές εμφανίζεται μία φορά.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: 'Σε $count διακομιστές',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Δεν άλλαξε σε: $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Πρόσφατες προσθήκες και κυκλοφορίες';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Απόκρυψη προβληθέντων';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Κρύβει το προβληθέν περιεχόμενο από τις γραμμές «Πρόσφατες προσθήκες» και «Πρόσφατες κυκλοφορίες» της Αρχικής.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => 'Συγχώνευση πρόσφατων γραμμών ανά τύπο';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Συνδυάστε ξεχωριστές βιβλιοθήκες του ίδιου τύπου για τις γραμμές «Πρόσφατες προσθήκες» και «Πρόσφατες κυκλοφορίες» στην Αρχική.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'Προβολή βιβλιοθήκης';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Στιλ βιβλιοθήκης βίντεο';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'Το «Κλασικό» είναι η αρχική κεφαλίδα με κουμπιά εικονιδίων. Το «Μοντέρνο» τοποθετεί την αναζήτηση και τα κουμπιά με ετικέτες για ταξινόμηση, ομαδοποίηση και φιλτράρισμα σε μία γραμμή. Το «Προσαρτημένο» μεταφέρει τα στοιχεία ελέγχου και τα γράμματα σε πλαϊνό πλαίσιο.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'Το «Κλασικό» είναι η αρχική κεφαλίδα με κουμπιά εικονιδίων. Το «Μοντέρνο» προσθέτει επιλογές με ετικέτες για ταξινόμηση, ομαδοποίηση και φιλτράρισμα κάτω από την αναζήτηση. Το «Προσαρτημένο» κρατά τα στοιχεία ελέγχου σε μια γραμμή στο κάτω μέρος της οθόνης.';
 
   @override
   String get libraryStyleClassic => 'Κλασικό';
@@ -5231,66 +5258,66 @@ class AppLocalizationsEl extends AppLocalizations {
   String get libraryStyleModern => 'Μοντέρνο';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Προσαρτημένο';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Στιλ βιβλιοθήκης βιβλίων';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'Η Κλασική εμφανίζει τα αρχικά ράφια κάτω από έναν προτεινόμενο τίτλο. Το Αναγνωστήριο προβάλλει πρώτα όσα διαβάζετε σε μεγάλες κάρτες. Στο Βιβλιοπωλείο περιηγείστε σε ολόκληρη τη βιβλιοθήκη σε μορφή πλέγματος.';
 
   @override
   String get bookLibraryStyleClassic => 'Κλασικό';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Αναγνωστήριο';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Βιβλιοπωλείο';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Στιλ βιβλιοθήκης μουσικής';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'Η Κλασική εμφανίζει τις αρχικές γραμμές κάτω από μια κάρτα «Γρήγορη επιστροφή». Η Γρήγορη πρόσβαση ξεκινά με ένα πλέγμα των πρόσφατων άλμπουμ και λιστών αναπαραγωγής σας. Η Καθηλωτική προβάλλει πρώτο το άλμπουμ που ακούτε.';
 
   @override
   String get musicLibraryStyleClassic => 'Κλασικό';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Γρήγορη πρόσβαση';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Καθηλωτικό';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Συνεχίστε την ακρόαση';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Οι λίστες αναπαραγωγής σας';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Από αυτό το άλμπουμ';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Αναζήτηση μουσικής';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count σειρές',
+      one: '1 σειρά',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count σε εξέλιξη';
   }
 
   @override
@@ -5298,23 +5325,23 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Περιήγηση σε όλους τους $count τίτλους',
+      one: 'Περιήγηση σε 1 τίτλο',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Αναζήτηση βιβλίων';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => 'Εμφάνιση';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'Α έως Ω';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Μετάβαση σε γράμμα';
 
   @override
   String get groupItemsIntoCollections => 'Ομαδοποίηση στοιχείων σε συλλογές';
@@ -5346,21 +5373,22 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εμφάνιση στα πρόσφατα προστεθέντα/κυκλοφορηθέντα μέσα';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Σειρά βιβλιοθηκών';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'Επιλέξτε τη σειρά των βιβλιοθηκών σας';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'Οι βιβλιοθήκες σας εμφανίζονται με αυτή τη σειρά στην ενότητα «Τα πολυμέσα μου», στις γραμμές πρόσφατων προσθηκών και στη γραμμή πλοήγησης. Η σειρά αποθηκεύεται στον λογαριασμό σας στον διακομιστή, οπότε τη χρησιμοποιούν και άλλες εφαρμογές στις οποίες συνδέεστε.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Πατήστε αριστερά ή δεξιά για να μετακινήσετε την επισημασμένη βιβλιοθήκη.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση της σειράς των βιβλιοθηκών';
 
   @override
   String get sourceLibraries => 'Βιβλιοθήκες Πηγών';
@@ -5399,11 +5427,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Επιλέξτε ανάμεσα σε διάφορα στυλ γραμμής πολυμέσων ή απενεργοποιήστε τη γραμμή πολυμέσων';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Μερική εμφάνιση γραμμών Αρχικής';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Εμφάνιση του επάνω μισού της πρώτης γραμμής στο κάτω μέρος της γραμμής πολυμέσων';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5415,10 +5443,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get mediaBarModeOff => 'Ανενεργό';
 
   @override
-  String get mediaBarModeBookshelf => 'Bookshelf';
+  String get mediaBarModeBookshelf => 'Ράφι βιβλίων';
 
   @override
-  String get mediaBarModeGallery => 'Gallery';
+  String get mediaBarModeGallery => 'Γκαλερί';
 
   @override
   String get mediaBarModeBanner => 'Σημαία';
@@ -5437,23 +5465,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contentType => 'Τύπος περιεχομένου';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Πηγή';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'Τυχαίο';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Σειρά ταξινόμησης';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Σειρά εμφάνισης των επιλεγμένων διαφανειών της γραμμής πολυμέσων';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Προεπιλογή πηγής';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Τυχαίο';
 
   @override
   String get mediaBarSortDateAddedNewest =>
@@ -5464,69 +5492,71 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ημερομηνία προσθήκης (παλαιότερα πρώτα)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest =>
+      'Ημερομηνία κυκλοφορίας (νεότερα πρώτα)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest =>
+      'Ημερομηνία κυκλοφορίας (παλαιότερα πρώτα)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Μπάνερ νέας κυκλοφορίας';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Πόσο καιρό μετά την προβολή ενός επεισοδίου εξακολουθεί να θεωρείται νέο.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Νέα σειρά';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Νέος κύκλος';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Νέο επεισόδιο';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Νέα επεισόδια';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Νέα ταινία';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Νέες κυκλοφορίες';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Νέες κυκλοφορίες';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Επισήμανση νέων σειρών, κύκλων, επεισοδίων και ταινιών.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Ετικέτες';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Χρονικό διάστημα νέου επεισοδίου';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Χρονικό διάστημα νέας ταινίας';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Πόσο καιρό παραμένει μια ταινία ως νέα μετά την κυκλοφορία της. Οι κινηματογραφικές ταινίες φτάνουν συχνά στους διακομιστές αρκετά μετά την κυκλοφορία τους, οπότε ορίστε μεγαλύτερο διάστημα σε σχέση με τα επεισόδια.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Εμφάνιση σλόγκαν';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'Κάτω από το «Νέα ταινία» εμφανίζεται το σλόγκαν της ταινίας. Αν δεν υπάρχει, η ετικέτα εμφανίζεται μόνη της.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Πρώτα οι σειρές που παρακολουθείτε';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Οι σειρές που έχετε ξεκινήσει ή προσθέσει στα αγαπημένα εμφανίζονται πρώτες.';
 
   @override
   String get moviesAndTvShows => 'Ταινίες & τηλεοπτικές εκπομπές';
@@ -5570,10 +5600,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ενεργοποίηση ήχου για τα τρέιλερ στη γραμμή πολυμέσων';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Ένταση τρέιλερ';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Ένταση ήχου των τρέιλερ στη γραμμή πολυμέσων';
 
   @override
   String get trailerCaptions => 'Υπότιτλοι Τρέιλερ';
@@ -5604,11 +5635,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ενεργοποίηση ήχου για προεπισκοπήσεις πολυμέσων';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Ένταση προεπισκόπησης';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Ένταση αναπαραγωγής των προεπισκοπήσεων πολυμέσων στις κάρτες';
 
   @override
   String get latestMedia => 'Πρόσφατα Προστεθέντα Πολυμέσα';
@@ -5617,11 +5648,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get recentlyReleased => 'Πρόσφατα κυκλοφόρησε';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType =>
+      'Ταξινόμηση σειρών πρόσφατης κυκλοφορίας κατά';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Ταξινόμηση των γραμμών «Πρόσφατες κυκλοφορίες σειρών» στην Αρχική κατά ημερομηνία προβολής σειράς, τελευταίου κύκλου ή τελευταίου επεισοδίου';
 
   @override
   String get myMedia => 'Τα Μέσα μου';
@@ -5648,7 +5680,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get liveTV => 'Ζωντανή τηλεόραση';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Αγαπημένα κανάλια';
 
   @override
   String get resetToDefaults => 'Επαναφορά στις προεπιλογές';
@@ -5669,17 +5701,17 @@ class AppLocalizationsEl extends AppLocalizations {
       'Συνδυάστε και τις δύο σειρές σε ένα ενιαίο αρχικό τμήμα';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Προεπιλεγμένη ενέργεια';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Τι συμβαίνει όταν επιλέγετε ένα στοιχείο από τη «Συνέχεια παρακολούθησης» ή το «Επόμενο»';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Μετάβαση στις λεπτομέρειες';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Αναπαραγωγή αμέσως';
 
   @override
   String get nextUpMaxDays => 'Μέγιστος αριθμός ημερών στο Next Up';
@@ -5701,26 +5733,26 @@ class AppLocalizationsEl extends AppLocalizations {
       'Περιορισμός των σειρών της αρχικής σε 1 σειρά ανά οθόνη';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Απόσταση γραμμών';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'Προσαρμόστε την απόσταση μεταξύ των γραμμών της Αρχικής';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Απόσταση κλασικών γραμμών';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Απόσταση μοντέρνων γραμμών';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Είδη και στούντιο';
 
   @override
   String get homeRowsExternalLists => 'Εξωτερικές λίστες';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Υπηρεσίες streaming';
 
   @override
   String get perRowSettings => 'Ρυθμίσεις ανά σειρά';
@@ -5768,11 +5800,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get enablePinCode => 'Ενεργοποίηση κωδικού PIN';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'Το PIN συγχρονίστηκε';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'Δεν ήταν δυνατή η εκκαθάριση του PIN στον διακομιστή. Αν παραμένει ορισμένο, ζητήστε από έναν διαχειριστή του διακομιστή να το αφαιρέσει.';
 
   @override
   String get requirePinToAccess =>
@@ -5824,22 +5856,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get dimmingLevel => 'Επίπεδο θαμπώματος';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio =>
+      'Εμφάνιση κατά τη μουσική και τα ηχητικά βιβλία';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Επιτρέπει στην προφύλαξη οθόνης να ξεκινά όσο παίζει ήχος, ώστε το εξώφυλλο να μη μένει στην οθόνη για ώρες.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'Αναστολή τηλεόρασης μετά από';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Κλείνει το Moonfin μετά από αυτό το διάστημα χωρίς πάτημα κουμπιού, ώστε να ενεργοποιηθούν η προφύλαξη οθόνης και ο χρονοδιακόπτης ύπνου της τηλεόρασής σας. Ό,τι βρίσκεται σε παύση διακόπτεται πρώτα, ώστε να διατηρείται το σημείο συνέχισης.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Μετά από αυτό το διάστημα χωρίς πάτημα κουμπιού, ο έλεγχος της οθόνης επιστρέφει στην προφύλαξη οθόνης και τη ρύθμιση αναστολής λειτουργίας του Apple TV σας. Το Moonfin παραμένει ανοιχτό, ώστε να συνεχίζετε ακριβώς από εκεί που μείνατε.';
 
   @override
   String get maxAgeRating => 'Μέγιστη βαθμολογία ηλικίας';
@@ -5873,10 +5906,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screensaverGeneralSettings => 'Γενικές Ρυθμίσεις';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Οπτικά στοιχεία';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Περιεχόμενο βιβλιοθήκης';
 
   @override
   String get screensaverBackdrop => 'σκηνικό';
@@ -5888,34 +5921,34 @@ class AppLocalizationsEl extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Ήρεμο';
 
   @override
   String get screensaverBackdropNeonPulse => 'Neon Pulse';
 
   @override
-  String get screensaverBackdropAurora => 'Aurora';
+  String get screensaverBackdropAurora => 'Σέλας';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Επιπλέον στοιχείο';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Λογότυπο Moonfin';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Δρομέας';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Κίνηση στοιχείων';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Θέση στοιχείων';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Μέγεθος στοιχείων';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Όλα (Προεπιλογή)';
 
   @override
   String get rottenTomatoesCritics => 'Rotten Tomatoes (Κριτικοί)';
@@ -5957,16 +5990,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get additionalRatings => 'Πρόσθετες αξιολογήσεις';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Παρακολουθούν στο MDBList';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count βλέπουν';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users παρακολουθούν τώρα · $movies ταινίες · $shows σειρές';
   }
 
   @override
@@ -5975,7 +6008,7 @@ class AppLocalizationsEl extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '$users παρακολούθησαν σήμερα · $movies ταινίες · $shows σειρές';
   }
 
   @override
@@ -6021,47 +6054,47 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η προσθήκη διακομιστή δεν έχει εντοπιστεί αυτήν τη στιγμή. Οι τοπικές ρυθμίσεις εξακολουθούν να χρησιμοποιούν τις αποθηκευμένες τιμές ή τις ενσωματωμένες προεπιλογές τους.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Διεύθυνση Moonbase';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Συνδεδεμένο';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Συνδεδεμένο, έκδοση $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Συγχρονισμός ενεργός';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Συγχρονισμός ανενεργός';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Αυτή η συσκευή συγχρονίζεται με το προφίλ που επιλέγετε μέχρι να επιλέξετε κάποιο άλλο.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Ισχύει παντού';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Παρακάμπτει τις καθολικές ρυθμίσεις';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Αυτή η συσκευή';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Φόρτωση';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'Από τον διακομιστή σε αυτή τη συσκευή';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Από αυτή τη συσκευή στον διακομιστή';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Επαναφορά προφίλ $profile';
   }
 
   @override
@@ -6101,13 +6134,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get tags => 'Ετικέτες';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'Είδη και ετικέτες';
 
   @override
   String get seerrDiscoveryRows => 'Σειρές ανακάλυψης Seerr';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Καρουζέλ ανακάλυψης Seerr';
 
   @override
   String get yourWatchlist => 'Η λίστα παρακολούθησής σας';
@@ -6134,28 +6167,30 @@ class AppLocalizationsEl extends AppLocalizations {
       'Απόκρυψη περιεχομένου για ενηλίκους στα αποτελέσματα';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems =>
+      'Εμφάνιση στοιχείων συλλογής που λείπουν';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Συμπερίληψη των στοιχείων που λείπουν στις σελίδες συλλογών';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges =>
+      'Εμφάνιση σημάτων διαθεσιμότητας Seerr';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'Εμφάνιση της κατάστασης Seerr στις αφίσες και στους κύκλους σε όλη την εφαρμογή';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Στιλ σήματος';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Το σήμα τοποθετεί την κουκκίδα του Seerr σε μια γωνία. Το μπάνερ εμφανίζει την κατάσταση σε όλο το πάνω μέρος της αφίσας.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Σήμα';
 
   @override
   String get seerrNotificationsSection => 'Ειδοποιήσεις';
@@ -6189,11 +6224,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Οτιδήποτε νέο έχει προστεθεί στη βιβλιοθήκη του διακομιστή';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Αποστολή δοκιμαστικής ειδοποίησης';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Επαλήθευση παράδοσης ειδοποιήσεων push εντός εφαρμογής και στο παρασκήνιο';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6205,83 +6240,84 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString συσκευές',
+      one: '1 συσκευή',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Απεστάλη σε $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Η ειδοποίηση εντός εφαρμογής στάλθηκε. Οι ειδοποιήσεις push του διακομιστή δεν είναι ενεργοποιημένες.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed =>
+      'Αποτυχία αποστολής δοκιμαστικής ειδοποίησης';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Push διακομιστή';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Push συσκευής';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Εγγεγραμμένη';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Μη εγγεγραμμένη';
 
   @override
   String get notificationsTitle => 'Ειδοποιήσεις';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Ειδοποιήσεις από τον διακομιστή σας, ώρες ησυχίας και ιστορικό';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Επιλέξτε ποιες ειδοποιήσεις για αιτήματα, προβλήματα και τη βιβλιοθήκη θα λαμβάνετε';
 
   @override
   String get notificationsLibrarySection => 'Βιβλιοθήκη';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Νέα επεισόδια';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Για τις ταινίες λαμβάνετε πάντα ειδοποιήσεις. Ως σειρές που παρακολουθείτε θεωρούνται όσες έχετε στα Αγαπημένα ή έχετε ξεκινήσει.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Όλες οι σειρές';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => 'Μόνο σειρές που παρακολουθώ';
 
   @override
   String get notificationsRecordings => 'Εγγραφές';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Όταν μια προγραμματισμένη εγγραφή ολοκληρωθεί ή αποτύχει';
 
   @override
   String get notificationsOtherSection => 'Αλλος';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Ώρες ησυχίας';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Αναστολή ειδοποιήσεων τηλεφώνου και αποστολή μίας σύνοψης όταν ολοκληρωθούν';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Έναρξη';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Λήξη';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Ιστορικό ειδοποιήσεων';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6293,15 +6329,15 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString μη αναγνωσμένες',
+      one: '1 μη αναγνωσμένη',
+      zero: 'Καμία μη αναγνωσμένη',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Δεν υπάρχουν ακόμη ειδοποιήσεις';
 
   @override
   String testNotificationSent(num count) {
@@ -6313,10 +6349,10 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString συσκευές',
+      one: '1 συσκευή',
     );
-    return 'Sent to $_temp0.';
+    return 'Στάλθηκε σε $_temp0.';
   }
 
   @override
@@ -6329,8 +6365,9 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other:
+          '$countString συσκευές δεν είναι πλέον καταχωρισμένες και αφαιρέθηκαν.',
+      one: '1 συσκευή δεν είναι πλέον καταχωρισμένη και αφαιρέθηκε.',
     );
     return '$_temp0';
   }
@@ -6345,39 +6382,39 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: 'Δεν ήταν δυνατή η επικοινωνία με $countString συσκευές.',
+      one: 'Δεν ήταν δυνατή η επικοινωνία με 1 συσκευή.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Η ειδοποίηση εντός εφαρμογής στάλθηκε. Δεν υπάρχουν συσκευές εγγεγραμμένες για ειδοποιήσεις push.';
 
   @override
   String get notificationChannelGeneral => 'Γενικά';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Νέα αιτήματα';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Ενημερώσεις αιτημάτων';
 
   @override
   String get notificationChannelIssues => 'Ζητήματα';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Νέο περιεχόμενο';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Υπενθυμίσεις';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Μηνύματα διακομιστή';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Ομαδικές προβολές';
 
   @override
   String get notificationChannelRecordings => 'Εγγραφές';
@@ -6543,7 +6580,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Λήψη · $done / $total';
   }
 
   @override
@@ -6565,56 +6602,57 @@ class AppLocalizationsEl extends AppLocalizations {
   String get seerrImportingStatus => 'Εισαγωγή';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Έγινε λήψη, αναμονή εισαγωγής';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Στάσιμο';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Αποτυχία λήψης';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Η εισαγωγή αποκλείστηκε';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Δεν βρέθηκε ακόμα';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Αναζήτηση σε ευρετήρια';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Δεν βρέθηκε ακόμη · αναζήτηση $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Δεν είναι ακόμη διαθέσιμο';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Διαθέσιμο: $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Επόμενο επεισόδιο: $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Λήψη άλλης έκδοσης';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return 'Η υπηρεσία $service θα αφαιρέσει την έκδοση $release από το πρόγραμμα λήψεων, θα την αποκλείσει ώστε να μη ληφθεί ξανά και θα αναζητήσει άλλη.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Αφαιρέθηκε. Η υπηρεσία $service αναζητά άλλη έκδοση.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed =>
+      'Δεν ήταν δυνατή η αφαίρεση της λήψης';
 
   @override
   String itemsCount(int count) {
@@ -6628,28 +6666,28 @@ class AppLocalizationsEl extends AppLocalizations {
   String get requestMore => 'Ζητήστε περισσότερα';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Αίτημα για περισσότερα σε 4K';
 
   @override
   String get request => 'Αίτηση';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => 'Αίτημα 4K';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => 'Ζητήθηκε σε 4K';
 
   @override
   String get cancelRequest => 'Ακύρωση αιτήματος';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => 'Ακύρωση αιτήματος 4K';
 
   @override
   String get playInMoonfin => 'Αναπαραγωγή στο Moonfin';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Αίτημα από';
 
   @override
   String requestedByName(String name) {
@@ -6657,13 +6695,13 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Διαχείριση αιτημάτων';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'Λίστα παρακολούθησης';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'Στη λίστα παρακολούθησης';
 
   @override
   String get approve => 'Εγκρίνω';
@@ -6691,25 +6729,25 @@ class AppLocalizationsEl extends AppLocalizations {
   String get keep => 'Διατήρηση';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Αφαίρεση αιτήματος';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Το αποτυχημένο αίτημά σας για «$title» θα διαγραφεί. Μπορείτε να το ζητήσετε ξανά αργότερα.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Το αίτημα δεν αφαιρέθηκε. Έγινε νέα προσπάθεια ή έφτασε μέρος του.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Το αποτυχημένο αίτημα του χρήστη $name για «$title» θα διαγραφεί. Μπορεί να το ζητήσει ξανά αργότερα.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Δεν ήταν δυνατή η αφαίρεση του αιτήματος. Δοκιμάστε ξανά.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6740,7 +6778,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return 'Αίτημα για $type σε 4K';
   }
 
   @override
@@ -6751,19 +6789,19 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'Η σειρά συνεχίζεται · Μπορείτε να ζητήσετε μελλοντικούς κύκλους';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Δεν μπορέσαμε να αντιστοιχίσουμε αυτόματα αυτή τη σειρά. Επιλέξτε τη σωστή παρακάτω.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Δεν μπορέσαμε να βρούμε αντιστοίχιση για αυτή τη σειρά, οπότε δεν είναι δυνατή η αποστολή αιτήματος.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Το Sonarr δεν μπόρεσε να βρει αντιστοίχιση για αυτή τη σειρά ή δεν ήταν δυνατή η σύνδεση μαζί του. Δοκιμάστε ξανά ή ελέγξτε τη σειρά στο Seerr.';
 
   @override
   String get advancedOptions => 'Προηγμένες Επιλογές';
@@ -6914,88 +6952,91 @@ class AppLocalizationsEl extends AppLocalizations {
   String get issueTypeAudio => 'Ήχος';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Λεπτομέρειες ή εικαστικά';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Λάθος έκδοση';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Λεπτομέρειες (προαιρετικό)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Περιγράψτε το πρόβλημα για να το αναφέρετε στην κατηγορία «Άλλο».';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Χρησιμοποιήστε έως $max χαρακτήρες.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Μόνο εσείς και οι διαχειριστές μπορείτε να δείτε την αναφορά σας.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Μόνο εσείς και οι διαχειριστές μπορείτε να δείτε την αναφορά σας στο Silo. Αποστέλλεται επίσης, με το όνομά σας, στο σύστημα παρακολούθησης προβλημάτων που χρησιμοποιούν οι διαχειριστές.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Το πρόβλημα αναφέρθηκε';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Απορρίφθηκε';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count αναφορές',
+      one: '1 αναφορά',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Αναφορά από $name και $count ακόμα';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Τα σχόλια αποστέλλονται επίσης στο σύστημα παρακολούθησης προβλημάτων που χρησιμοποιούν οι διαχειριστές του διακομιστή σας.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Απόσυρση προβλήματος';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Απόσυρση αυτού του προβλήματος; Η αναφορά και τα σχόλιά σας θα διαγραφούν.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Διαγραφή αυτού του προβλήματος; Οι αναφορές και το χρονολόγιό του θα διαγραφούν. Τυχόν αντίγραφο στο σύστημα παρακολούθησης προβλημάτων παραμένει.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Η αναφορά προβλημάτων είναι απενεργοποιημένη σε αυτόν τον διακομιστή.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Αυτός ο τίτλος δεν είναι πλέον διαθέσιμος για εσάς.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Έχετε πάρα πολλά ανοιχτά προβλήματα. Μπορείτε να αναφέρετε περισσότερα μόλις επιλυθούν ορισμένα.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Δεν μπορείτε να αναφέρετε άλλα προβλήματα αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Δεν ήταν δυνατή η αναφορά αυτού του προβλήματος. Δοκιμάστε ξανά.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Δεν ήταν δυνατή η ενημέρωση αυτού του προβλήματος. Δοκιμάστε ξανά.';
 
   @override
   String get whatsWrong => 'Τι πρόβλημα υπάρχει;';
@@ -7294,83 +7335,84 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Η ζωντανή τηλεόραση απαιτεί Emby Premiere. Χωρίς αυτό, ο διακομιστής δεν εισάγει κανάλια και δεν πραγματοποιεί εγγραφές.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'Η λειτουργία «Αντίγραφα ασφαλείας και επαναφορά» απαιτεί Emby Premiere μετά τη λήξη της δοκιμαστικής περιόδου.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup =>
+      'Εκτέλεση του διακομιστή κατά την εκκίνηση';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Άνοιγμα της εφαρμογής web σε πρόγραμμα περιήγησης κατά την εκκίνηση του διακομιστή';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Κείμενο μπάνερ αρχικής οθόνης';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Εμφανίζεται σε κάθε χρήστη στην αρχική του οθόνη';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Λειτουργία συντήρησης';
 
   @override
   String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+      'Ενεργοποίηση λειτουργίας συντήρησης στον διακομιστή';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Οι χρήστες βλέπουν μόνο το μήνυμα συντήρησης.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Μήνυμα συντήρησης';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Αφήστε το κενό για να εμφανίζεται ένα γενικό μήνυμα στη γλώσσα κάθε χρήστη.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Αυτόματες ενημερώσεις';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Αυτόματη ενημέρωση του διακομιστή';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Αυτόματη επανεκκίνηση για εφαρμογή ενημερώσεων';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Ο διακομιστής επανεκκινείται μόνο όταν δεν υπάρχουν ενεργοί χρήστες.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Μετά από συμβάν συστήματος ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'Απαιτεί Emby Premiere μετά από δωρεάν δοκιμή 14 ημερών';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Το Emby δημιουργεί αντίγραφα ασφαλείας μέσω του πρόσθετου «Αντίγραφα ασφαλείας και επαναφορά».';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Το πρόσθετο «Αντίγραφα ασφαλείας και επαναφορά» δεν είναι εγκατεστημένο. Εγκαταστήστε το από τον κατάλογο πρόσθετων για να δημιουργήσετε αντίγραφα ασφαλείας αυτού του διακομιστή.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Δημιουργία αντιγράφου ασφαλείας τώρα';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Πλήρες αντίγραφο ασφαλείας';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Αντίγραφα ασφαλείας βάσης δεδομένων';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7379,944 +7421,975 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Επαναφορά του «$name»; Θα αντικαταστήσει τις βιβλιοθήκες, τις ρυθμίσεις, τους χρήστες και τους κωδικούς πρόσβασης αυτού του διακομιστή και θα τον τερματίσει μόλις ολοκληρωθεί. Ίσως χρειαστεί να τον εκκινήσετε ξανά μόνοι σας.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId =>
+      'Επαναφορά του αναγνωριστικού διακομιστή';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Απενεργοποιήστε το όταν επαναφέρετε το ίδιο αντίγραφο ασφαλείας σε περισσότερους από έναν διακομιστές.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Η επαναφορά ολοκληρώθηκε και ο διακομιστής τερματίζεται. Εκκινήστε τον ξανά αν δεν επανεκκινηθεί μόνος του.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Απόκρυψη από τις οθόνες εισόδου σε απομακρυσμένη σύνδεση';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Απόκρυψη από τις οθόνες εισόδου σε συσκευές όπου δεν έχει συνδεθεί ποτέ';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Περιορίζει πόσα βίντεο μπορεί να αναπαράγει ταυτόχρονα αυτός ο χρήστης.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Χωρίς όριο';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Αυτόματη απομακρυσμένη ποιότητα (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Χρησιμοποιείται απομακρυσμένα όταν το πρόγραμμα αναπαραγωγής είναι ρυθμισμένο σε αυτόματη ποιότητα. Αφήστε το κενό για αυτόματο εντοπισμό.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload =>
+      'Να επιτρέπεται η μεταφόρτωση από κάμερα';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => 'Να επιτρέπεται η λήψη υποτίτλων';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion =>
+      'Να επιτρέπεται η μετατροπή πολυμέσων';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Να επιτρέπονται οι λήψεις που απαιτούν μετακωδικοποίηση';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Να επιτρέπεται η κοινή χρήση λιστών αναπαραγωγής με άλλους χρήστες';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Να επιτρέπεται η αλλαγή του κωδικού πρόσβασης και της εικόνας προφίλ';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Λειτουργία ετικετών';
 
   @override
   String get adminEmbyConnect => 'Emby Συνδεθείτε';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser => 'Όνομα χρήστη ή email του Emby Connect';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Επιτρέπει σε αυτόν τον χρήστη να συνδεθεί από οποιαδήποτε εφαρμογή Emby χωρίς να γνωρίζει τη διεύθυνση του διακομιστή.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Σύνδεση';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Αποσύνδεση';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Συνδεδεμένο με Emby Connect';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Η πρόσκληση στάλθηκε. Η σύνδεση θα πραγματοποιηθεί μόλις γίνει αποδεκτή.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked =>
+      'Η σύνδεση με το Emby Connect αφαιρέθηκε';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Δεν υπάρχει λογαριασμός Emby Connect με αυτό το όνομα χρήστη ή email.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Εισαγωγή αρχείων λίστας αναπαραγωγής';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Εξαίρεση από την καθολική αναζήτηση';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly => 'Λήψη μόνο υποχρεωτικών υποτίτλων';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Εισαγωγή συλλογών από υπηρεσίες λήψης μεταδεδομένων';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval =>
+      'Χρονικό διάστημα μικρογραφιών προεπισκόπησης';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return 'Κάθε $count δευτερόλεπτα';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'Στους δείκτες κεφαλαίων';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Αποθήκευση μικρογραφιών προεπισκόπησης στους φακέλους πολυμέσων';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Δείκτες εισαγωγής';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Εντοπισμός εισαγωγών';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Εντοπισμός εισαγωγών κατά τη σάρωση της βιβλιοθήκης';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Δεδομένα οδηγού Emby';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Επιλέξτε μια λίστα καναλιών. Αν δεν εμφανίζεται καμία, ελέγξτε τον ταχυδρομικό κώδικα. Οι λίστες καναλιών απαιτούν Emby Premiere.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Αφύπνιση του διακομιστή για εγγραφές';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Κανάλια ζωντανής τηλεόρασης';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Ενεργοποιήστε ή απενεργοποιήστε κανάλια και ορίστε τη σειρά τους';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Δεν υπάρχουν ακόμη κανάλια. Θα εμφανιστούν εδώ μόλις ρυθμιστεί ένας δέκτης και ο διακομιστής εισαγάγει τα κανάλια του.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Προχωρημένος';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Η επιλογή «Για προχωρημένους» σας επιτρέπει να επιλέξετε και να ορίσετε τη σειρά των κωδικοποιητών υλικού.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders =>
+      'Προτιμώμενοι αποκωδικοποιητές υλικού';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => 'Προτιμώμενοι κωδικοποιητές υλικού';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Πού αποθηκεύει ο μετακωδικοποιητής τα αρχεία εργασίας του. Αφήστε το κενό για να χρησιμοποιηθεί ο φάκελος δεδομένων του διακομιστή.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Επιβραδύνει τη μετακωδικοποίηση μόλις αποθηκευτεί επαρκές υλικό στην προσωρινή μνήμη, για μείωση της χρήσης CPU.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Αυξάνει την ένταση όταν γίνεται μίξη ήχου σε λιγότερα κανάλια. Η τιμή 1 διατηρεί την αρχική ένταση.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Να επιτρέπεται η εξαγωγή γραμματοσειρών σε πραγματικό χρόνο';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution =>
+      'Μέγιστη ανάλυση μετακωδικοποίησης';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Όριο για κάθε μετακωδικοποίηση, ανεξάρτητα από την ποιότητα που ζητά η εφαρμογή.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Χαρτογράφηση τόνων σε μετακωδικοποιήσεις λογισμικού';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Χαρτογράφηση τόνων σε μετακωδικοποιήσεις υλικού';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Αποτρέπει τη σκοτεινή και ξεθωριασμένη εμφάνιση των βίντεο HDR κατά τη μετακωδικοποίηση.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Τοπική διεύθυνση IP';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Η τοπική διεύθυνση που παρέχει ο διακομιστής στις εφαρμογές. Αφήστε το κενό για αυτόματο εντοπισμό.';
 
   @override
   String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+      'Η διαχείριση του HTTPS γίνεται από αντίστροφο διακομιστή μεσολάβησης';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Εξωτερικός τομέας';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Ένας τομέας ή όνομα δυναμικού DNS για απομακρυσμένες συνδέσεις, χωρίς πρωτόκολλο ή θύρα. Απαιτείται για προσαρμοσμένο πιστοποιητικό.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp =>
+      'Ενεργοποίηση αυτόματης αντιστοίχισης θυρών';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Προσπαθεί να αντιστοιχίσει τη δημόσια θύρα στην τοπική μέσω UPnP. Ορισμένοι δρομολογητές δεν το υποστηρίζουν.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Ανάγνωση κεφαλίδων διακομιστή μεσολάβησης για διευθύνσεις πελατών';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Χρησιμοποιεί κεφαλίδες όπως X-Forwarded-For για τον εντοπισμό της διεύθυνσης κάθε πελάτη. Ενεργοποιήστε το μόνο πίσω από αντίστροφο διακομιστή μεσολάβησης.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Μόνο όταν περιέχουν απομακρυσμένες διευθύνσεις';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only => 'Χρήση IPv4 για εξερχόμενα αιτήματα';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Για περιπτώσεις όπου οι πάροχοι μεταδεδομένων και άλλες υπηρεσίες δεν είναι προσβάσιμοι μέσω IPv6.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Ένα ανά γραμμή';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit => 'Μέγιστες ταυτόχρονες ροές βίντεο';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Πόσα βίντεο μπορούν να αναπαράγονται ταυτόχρονα στον διακομιστή. Το 0 σημαίνει χωρίς όριο.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Εργασίες μετατροπής';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Εργασίες λήψης';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Δεν υπάρχουν εργασίες';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Ακύρωση εργασίας';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Να ακυρωθεί η εργασία $name και να αφαιρεθεί από τη λίστα;';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Μετατρέπεται';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Έτοιμο για μεταφορά';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Μεταφέρεται';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Ολοκληρώθηκε με σφάλματα';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count στοιχεία',
+      one: '1 στοιχείο',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Βάση δεδομένων';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Μέγεθος και συντήρηση κρυφής μνήμης';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Αυτές είναι επιλογές για προχωρημένους. Αφήστε τις στις προεπιλεγμένες τιμές, εκτός αν έχετε λόγο να τις αλλάξετε.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize =>
+      'Μέγεθος κρυφής μνήμης βάσης δεδομένων (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Πόσο μέρος κάθε αρχείου της βάσης δεδομένων διατηρεί ο διακομιστής στη μνήμη. Μεγαλύτερη τιμή μπορεί να επιταχύνει τον διακομιστή. Ισχύει μετά από επανεκκίνηση.';
 
   @override
   String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+      'Βελτιστοποίηση της βάσης δεδομένων κατά τον τερματισμό του διακομιστή';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Συνήθως δεν κάνει τίποτα, αλλά κατά διαστήματα εκτελεί μια ανάλυση που βοηθά τα ερωτήματα του διακομιστή. Ο τερματισμός μπορεί να διαρκεί περισσότερο.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Όριο γραμμών ανάλυσης';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Περίπου πόσες γραμμές από κάθε ευρετήριο διαβάζει το βήμα βελτιστοποίησης. Περισσότερες γραμμές αποδίδουν καλύτερα, αλλά μπορεί να καθυστερούν τον τερματισμό.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'Αναδόμηση και συμπίεση της βάσης δεδομένων στην επόμενη εκκίνηση';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Αναδομεί το αρχείο της βάσης δεδομένων ώστε να καταλαμβάνει τον ελάχιστο δυνατό χώρο, κάτι που μπορεί να βελτιώσει την απόδοση. Ο διακομιστής δεν μπορεί να χρησιμοποιηθεί όσο εκτελείται και δεν εμφανίζεται πρόοδος, γι\' αυτό μην τον κλείσετε αναγκαστικά. Απενεργοποιείται αυτόματα μετά από εκείνη την εκκίνηση.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Κινηματογραφικές εισαγωγές';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros =>
+      'Τρέιλερ και εισαγωγές πριν από την αναπαραγωγή';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Αναπαραγωγή εισαγωγών πριν από';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Συμπερίληψη τρέιλερ από νέες και επερχόμενες ταινίες';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder =>
+      'Συμπερίληψη τρέιλερ από παλαιότερες ταινίες';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Συμπερίληψη τρέιλερ από ταινίες στις βιβλιοθήκες μου';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp => 'Απαιτεί ρύθμιση τοπικών τρέιλερ.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Αριθμός τρέιλερ προς αναπαραγωγή';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Έξυπνος γονικός έλεγχος';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Επιλέγει μόνο τρέιλερ με την ίδια ή χαμηλότερη καταλληλότητα από το περιεχόμενο που παρακολουθείτε.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Αναπαραγωγή εισαγωγών μόνο πριν από μη προβληθέν περιεχόμενο';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Αναπαραγωγή μόνο τρέιλερ παρόμοιων με το περιεχόμενο που παρακολουθείτε';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Με βάση κοινά είδη, ετικέτες, στούντιο και άλλα.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Προσαρμοσμένες εισαγωγές';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Φάκελος προσαρμοσμένων εισαγωγών';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Ένας φάκελος με βίντεο. Επιλέγεται ένα τυχαία και αναπαράγεται μετά τα τρέιλερ.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Φάκελος εισαγωγών κωδικοποιητή';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Ένας φάκελος με βίντεο. Όποιο έχει όνομα αρχείου που ταιριάζει με τον κωδικοποιητή βίντεο, τον κωδικοποιητή ήχου, το προφίλ ήχου ή μια ετικέτα αναπαράγεται πριν από το κύριο περιεχόμενο.';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To και διακομιστής DLNA';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'Ενεργοποίηση DLNA Play To';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Το Emby μπορεί να εντοπίζει συσκευές στο δίκτυό σας και να τις ελέγχει απομακρυσμένα.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'Ενεργοποίηση διακομιστή DLNA';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Επιτρέπει στον διακομιστή να μεταδίδει πολυμέσα σε συσκευές DLNA.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Προεπιλεγμένος χρήστης';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Ο χρήστης του οποίου τις βιβλιοθήκες βλέπουν οι συνδεδεμένες συσκευές. Ένα προφίλ συσκευής μπορεί να το παρακάμψει.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'Ενεργοποίηση καταγραφής αποσφαλμάτωσης DLNA';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Δημιουργεί μεγάλα αρχεία καταγραφής. Ενεργοποιήστε το μόνο κατά την αντιμετώπιση προβλημάτων.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Μεταφόρτωση από κάμερα';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload =>
+      'Πού αποθηκεύονται οι φωτογραφίες από τηλέφωνα';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Φάκελος μεταφόρτωσης από κάμερα';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Αφήστε το κενό για χρήση του προεπιλεγμένου φακέλου. Ένας προσαρμοσμένος φάκελος πρέπει επίσης να προστεθεί ως βιβλιοθήκη.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders =>
+      'Δημιουργία υποφακέλου για κάθε συσκευή';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Μετατροπές';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions => 'Μετατραπέντα πολυμέσα και λήψεις';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Φάκελος προσωρινών αρχείων';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Πού αποθηκεύονται τα πολυμέσα όσο διαρκεί η μετατροπή.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Μετατροπή σε πλήρη ταχύτητα';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Οι μετατροπές εκτελούνται αργά από προεπιλογή για χαμηλότερο φόρτο.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Κατάσταση άδειας και κλειδί';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive =>
+      'Το Premiere είναι ενεργό σε αυτόν τον διακομιστή.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive =>
+      'Αυτός ο διακομιστής δεν έχει κλειδί Premiere.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Έχει οριστεί κλειδί, αλλά δεν είναι ενεργό. Ενδέχεται να έχει πληκτρολογηθεί λάθος ή να έχει λήξει.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Τρέχον κλειδί';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Νέο κλειδί';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Επικολλήστε το κλειδί από το email του Emby Premiere.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Αποθήκευση κλειδιού';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Αφαίρεση κλειδιού';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Το Emby αποθήκευσε το κλειδί, αλλά δεν το αποδέχτηκε.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed =>
+      'Δεν ήταν δυνατή η φόρτωση της κατάστασης Premiere';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Απαιτείται Emby Premiere';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'Απαιτείται ενεργή συνδρομή Emby Premiere στον διακομιστή.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'Απαιτείται ενεργή συνδρομή Emby Premiere. Το Emby διατηρεί τη ρύθμιση, αλλά δεν θα τη χρησιμοποιήσει μέχρι να ενεργοποιηθεί το Premiere.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Μάθετε περισσότερα';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Αποθήκευση ούτως ή άλλως';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Εισαγωγή κλειδιού';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Απαιτείται Emby Premiere. Ο διακομιστής διατηρεί αυτή τη ρύθμιση, αλλά δεν θα τη χρησιμοποιήσει μέχρι να ενεργοποιηθεί το Premiere.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return 'Αναγνωριστικό $name';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Άτομο';
 
   @override
-  String get adminExternalIdTypeArtist => 'Artist';
+  String get adminExternalIdTypeArtist => 'Καλλιτέχνης';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Καλλιτέχνης άλμπουμ';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Άλλος καλλιτέχνης';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Ομάδα κυκλοφορίας';
 
   @override
   String get adminExternalIdTypeBook => 'Βιβλίο';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Η επιτάχυνση υλικού μπορεί να είναι ασταθής σε ορισμένα συστήματα. Διατηρείτε το λειτουργικό σύστημα και τα προγράμματα οδήγησης βίντεο ενημερωμένα και επαναφέρετε αυτή την επιλογή σε «Κανένα» αν σταματήσει η αναπαραγωγή βίντεο.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Οι αλλαγές στις ρυθμίσεις μεταδεδομένων εφαρμόζονται σε νέο περιεχόμενο. Για να ενημερώσετε το υπάρχον περιεχόμενο, ανανεώστε το από τη σελίδα λεπτομερειών του ή ανανεώστε τη βιβλιοθήκη.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Ρυθμίσεις ανάκτησης';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Επιλογές εικόνων για $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Ανάκτηση εικόνων';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops =>
+      'Μέγιστος αριθμός εικόνων φόντου ανά στοιχείο';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth => 'Ελάχιστο πλάτος λήψης εικόνας φόντου';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Κουτί';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Κουτί (οπισθόφυλλο)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Δίσκος';
 
   @override
   String get adminImageTypeMenu => 'Μενού';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Λεπτομέρειες πολυμέσων';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'π.χ. 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Αρχική γλώσσα';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Ημερομηνία προσθήκης';
 
   @override
   String get adminMetadataFieldArtists => 'Καλλιτέχνες';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Καλλιτέχνες άλμπουμ';
 
   @override
   String get adminMetadataFieldAlbum => 'Αλμπουμ';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Όνομα σειράς';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Αριθμός επεισοδίου';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Αριθμός κύκλου';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Αριθμός κομματιού';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Αριθμός δίσκου';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Ώρα προβολής';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Διάρκεια σε λεπτά';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Τόπος γέννησης';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Ημερομηνία γέννησης';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Έτος γέννησης';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Ημερομηνία θανάτου';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Αρχική αναλογία εικόνας';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason =>
+      'Προβάλλεται πριν από τον κύκλο';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Προβάλλεται μετά τον κύκλο';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode =>
+      'Προβάλλεται πριν από το επεισόδιο';
 
   @override
   String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+      'Διαχωρίστε πολλά ονόματα με ερωτηματικό (;).';
 
   @override
   String get adminMetadataSectionRatings => 'Ακροαματικότητα';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Τα μεταδεδομένα αυτού του στοιχείου είναι κλειδωμένα. Ξεκλειδώστε τα πριν το ταυτοποιήσετε.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired =>
+      'Εισαγάγετε όνομα ή εξωτερικό ID.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Αναγνώστες μεταδεδομένων';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Πάροχοι παρόμοιων στοιχείων: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'Πάροχοι τμημάτων πολυμέσων';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Ενεργοποίηση βιβλιοθήκης';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Η απενεργοποίηση της βιβλιοθήκης την αποκρύπτει από όλες τις προβολές χρηστών.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Αποθήκευση στίχων στους φακέλους πολυμέσων';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Χρήση προσαρμοσμένου διαχωριστή ετικετών';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters =>
+      'Προσαρμοσμένος διαχωριστής ετικετών';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Χαρακτήρες που χρησιμοποιούνται ως διαχωριστές ετικετών.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Λίστα εξαιρέσεων διαχωριστών';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Στοιχεία που εξαιρούνται από τον διαχωρισμό ετικετών, ένα ανά γραμμή.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Γλώσσες λήψης';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Προσθέστε τουλάχιστον έναν φάκελο σε αυτή τη βιβλιοθήκη.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Με τη μετονομασία μιας βιβλιοθήκης χάνονται όλα τα μεταδεδομένα της. Προχωρήστε με προσοχή.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Να αφαιρεθεί η βιβλιοθήκη «$name»; Τα αρχεία στον δίσκο δεν διαγράφονται.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Αυτές οι τοποθεσίες πολυμέσων θα αφαιρεθούν από τη βιβλιοθήκη:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Λειτουργία ανανέωσης';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => 'Σάρωση για νέα και ενημερωμένα αρχεία';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Αναζήτηση μεταδεδομένων που λείπουν';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages =>
+      'Αντικατάσταση υπαρχουσών εικόνων trickplay';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Τα μεταδεδομένα ανανεώνονται βάσει των ρυθμίσεων και των διαδικτυακών υπηρεσιών που είναι ενεργοποιημένες στον πίνακα ελέγχου.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown από $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Δέκτες και οδηγός προγράμματος';
 
   @override
   String get adminLiveTvTabRecordings => 'Εγγραφές';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Προσθήκη συσκευής δέκτη';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Επεξεργασία συσκευής δέκτη';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Τύπος δέκτη';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Εντοπισμός συσκευών';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Δεν βρέθηκαν νέες συσκευές';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote => 'Τα κανάλια με DRM δεν θα εισαχθούν.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Ο δέκτης αποθηκεύτηκε';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Διαγραφή συσκευής δέκτη';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Θέλετε σίγουρα να διαγράψετε αυτή τη συσκευή δέκτη;';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider =>
+      'Διαγραφή παρόχου οδηγού προγράμματος';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Θέλετε σίγουρα να διαγράψετε αυτόν τον πάροχο οδηγού προγράμματος;';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved =>
+      'Ο πάροχος οδηγού προγράμματος αποθηκεύτηκε';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Προσθήκη παρόχου';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Ανανέωση δεδομένων οδηγού';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Αντιστοίχιση καναλιών';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'Δεν βρέθηκαν κανάλια δέκτη';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'Διαδρομή ή URL προς ένα αρχείο XMLTV. Ο διακομιστής το διαβάζει και ελέγχει για ενημερώσεις. Είστε υπεύθυνοι για τη δημιουργία και την ενημέρωση του αρχείου.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Δημιουργήστε λογαριασμό στο $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Είσοδος';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Λίστα καναλιών';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Επιλέξτε μια λίστα καναλιών. Αν δεν εμφανίζεται καμία, ελέγξτε το όνομα χρήστη, τον κωδικό πρόσβασης και τον ταχυδρομικό κώδικα.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays =>
+      'Αριθμός ημερών για λήψη δεδομένων οδηγού προγράμματος';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Περισσότερες ημέρες σάς επιτρέπουν να προγραμματίζετε σε μεγαλύτερο βάθος χρόνου και να βλέπετε περισσότερες εκπομπές, αλλά η λήψη διαρκεί περισσότερο. Η επιλογή «Αυτόματα» ορίζει μια τιμή με βάση τον αριθμό των καναλιών.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Προεπιλεγμένη διαδρομή εγγραφών';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Τοποθεσία αποθήκευσης των εγγραφών. Αν είναι κενή, χρησιμοποιείται ο φάκελος δεδομένων προγράμματος του διακομιστή.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Έναρξη όταν είναι δυνατό';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Διακοπή όταν είναι δυνατό';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'λεπτά πριν';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'λεπτά μετά';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Δεδομένα οδηγού προγράμματος';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording =>
+      'Προεπιλεγμένες ρυθμίσεις εγγραφής';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Μεταδεδομένα εγγραφής';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Τελευταία δραστηριότητα $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Τρέχων κωδικός πρόσβασης';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Πρόσβαση σε κανάλια';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Πρόσβαση σε συσκευές';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Όλες οι βιβλιοθήκες';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Αυτός ο χρήστης είναι απενεργοποιημένος. Απενεργοποιήστε την επιλογή «Απενεργοποιημένος» στα Δικαιώματα για να μπορέσει να συνδεθεί ξανά.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty =>
+      'Ο νέος κωδικός πρόσβασης δεν μπορεί να είναι κενός';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'Η ώρα έναρξης πρέπει να είναι πριν από την ώρα λήξης';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Ειδοποιήσεις';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Μετάβαση στην αρχική οθόνη';
 
   @override
   String get adminPlayMethodRemux => 'Remuxing';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Άμεση ροή';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Άμεση αναπαραγωγή';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Ανίχνευση';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Αποσφαλμάτωση';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Πληροφορίες';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Προειδοποίηση';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Σφάλμα';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Κρίσιμο';
 
   @override
   String get adminLogLevelNone => 'Κανένα';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Όλοι οι χρήστες';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Τελευταία εκτέλεση $time, διάρκεια $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Απέτυχε';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Ακυρώθηκε';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted =>
+      'Διακόπηκε λόγω τερματισμού του διακομιστή';
 
   @override
   String adminDurationSecondsShort(String seconds) {
@@ -8324,261 +8397,270 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Διαγραφή εναύσματος εργασίας';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Θέλετε σίγουρα να διαγράψετε αυτό το έναυσμα εργασίας;';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return 'Κάθε $minutes λεπτά';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return 'Κάθε $hours ώρες';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes λεπτά';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours ώρες';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Χρονικό όριο (ώρες)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor =>
+      'Ενεργοποίηση αποκωδικοποίησης υλικού για';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Ο μέγιστος αριθμός νημάτων που μπορεί να χρησιμοποιήσει μια μετακωδικοποίηση. Λιγότερα νήματα μειώνουν τη χρήση CPU, αλλά μπορεί να μην επαρκούν για ομαλή αναπαραγωγή.';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => 'Μέγιστο';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'Διαδρομή FFmpeg';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'Το FFmpeg που εκτελεί ο διακομιστής. Ορίζεται στον διακομιστή, όχι εδώ.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Στρατηγική μετάβασης ήχου';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Ο τρόπος με τον οποίο ο διακομιστής χειρίζεται τον ήχο κατά τη μετάβαση σε διαφορετικό σημείο μιας ροής HLS.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Περικοπή αντιγραμμένου ήχου';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Μετακωδικοποίηση ήχου';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Ελάχιστος χρόνος για συνέχιση ηχητικού βιβλίου (λεπτά)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Τα ηχητικά βιβλία που διακόπτονται πριν από αυτόν τον χρόνο θεωρούνται ότι δεν έχουν αναπαραχθεί.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Υπολειπόμενα λεπτά ηχητικού βιβλίου για συνέχιση';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Τα ηχητικά βιβλία που διακόπτονται ενώ απομένουν λιγότερα από αυτά τα λεπτά θεωρούνται ότι έχουν αναπαραχθεί.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Οθόνη έναρξης';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Εφαρμογή ιστού';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Οι προσαρμοσμένες εικόνες πρέπει να έχουν αναλογία εικόνας 16x9 και ελάχιστο μέγεθος 1920x1080.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress =>
+      'Ρυθμίσεις διεύθυνσης διακομιστή';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'Ρυθμίσεις HTTPS';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess =>
+      'Ρυθμίσεις απομακρυσμένης πρόσβασης';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'Πρωτόκολλα IP';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Εντοπισμός δικτύου';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall =>
+      'Ρυθμίσεις τείχους προστασίας και διακομιστή μεσολάβησης';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Αριθμός τοπικής θύρας HTTP';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'Ο αριθμός θύρας TCP για τον διακομιστή HTTP.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Αναμονή συνδέσεων στη θύρα HTTPS. Πρέπει επίσης να έχει οριστεί έγκυρο πιστοποιητικό για να τεθεί σε ισχύ.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Αριθμός τοπικής θύρας HTTPS';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'Ο αριθμός θύρας TCP για τον διακομιστή HTTPS.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Προσθέτει έναν υποκατάλογο στο URL του διακομιστή, για παράδειγμα https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress =>
+      'Δέσμευση σε διεύθυνση τοπικού δικτύου';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Παρακάμπτει την τοπική διεύθυνση IP του διακομιστή HTTP. Αφήστε το πεδίο κενό για δέσμευση σε όλες τις διευθύνσεις. Η αλλαγή απαιτεί επανεκκίνηση.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'Διευθύνσεις IP ή καταχωρίσεις IP/μάσκας δικτύου για δίκτυα που θεωρούνται τοπικά όσον αφορά τα όρια εύρους ζώνης και απομακρυσμένης πρόσβασης. Αφήστε το πεδίο κενό για να θεωρούνται τοπικές όλες οι διευθύνσεις RFC1918.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'Διευθύνσεις IP ή ονόματα κεντρικού υπολογιστή των διακομιστών μεσολάβησης μπροστά από αυτόν τον διακομιστή. Απαιτούνται για την ανάγνωση των κεφαλίδων X-Forwarded-For. Η αλλαγή απαιτεί επανεκκίνηση.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath =>
+      'Διαδρομή προσαρμοσμένου πιστοποιητικού SSL';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Διαδρομή προς ένα αρχείο PKCS #12 με πιστοποιητικό και ιδιωτικό κλειδί, για TLS σε προσαρμοσμένο τομέα.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Εισαγάγετε τον κωδικό πρόσβασης, αν απαιτείται από το πιστοποιητικό σας.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Να επιτρέπονται απομακρυσμένες συνδέσεις σε αυτόν τον διακομιστή';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Όταν είναι απενεργοποιημένο, όλες οι απομακρυσμένες συνδέσεις αποκλείονται.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'Διευθύνσεις IP ή καταχωρίσεις IP/μάσκας δικτύου απομακρυσμένων δικτύων. Αφήστε το πεδίο κενό για να επιτρέπεται κάθε απομακρυσμένη διεύθυνση.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Λειτουργία φίλτρου απομακρυσμένων διευθύνσεων IP';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Η δημόσια θύρα που αντιστοιχίζεται στην τοπική θύρα HTTP.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Η δημόσια θύρα που αντιστοιχίζεται στην τοπική θύρα HTTPS.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel =>
+      'Ενεργοποίηση αυτόματου εντοπισμού';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Επιτρέπει στις εφαρμογές να εντοπίζουν αυτόν τον διακομιστή στη θύρα UDP 7359.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Χρήση του ίδιου δημοσιευμένου URI διακομιστή για εσωτερική και εξωτερική πρόσβαση';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'Δημοσιευμένο URI διακομιστή';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Παρακάμπτει το URI που παρέχει ο διακομιστής, ανάλογα με τη διεπαφή ή τη διεύθυνση IP του πελάτη.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'Εσωτερικό URI';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'Δημοσιευμένο URI διακομιστή για εσωτερική πρόσβαση.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'Εξωτερικό URI';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'Δημοσιευμένο URI διακομιστή για εξωτερική πρόσβαση.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'Άλλα δημοσιευμένα URI';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'URI για ένα υποδίκτυο ή μία διεπαφή, στη μορφή subnet=URI.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Δημιουργήστε και επαναφέρετε στιγμιότυπα του διακομιστή σας. Μπορούν να περιλαμβάνουν τη βάση δεδομένων, τα μεταδεδομένα, τους υπότιτλους και τις εικόνες trickplay.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'Ανάλογα με το μέγεθος της βιβλιοθήκης σας, η δημιουργία αντιγράφου ασφαλείας μπορεί να διαρκέσει λίγο.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle =>
+      'Εκτελούνται προγραμματισμένες εργασίες';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Διακόψτε αυτές τις εργασίες ή περιμένετε να ολοκληρωθούν πριν δημιουργήσετε αντίγραφο ασφαλείας.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Ο διακομιστής δεν μπόρεσε να βρει αυτό το αρχείο αντιγράφου ασφαλείας.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Επαναφορά σε εξέλιξη';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Αναμονή να επανέλθει ο διακομιστής σε λειτουργία.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Η επαναφορά ολοκληρώθηκε';
 
   @override
   String get adminLogWatch => 'Παρακολούθηση';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Διακοπή παρακολούθησης';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle =>
+      'Επιβεβαίωση εγκατάστασης προσθέτου';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Η εγκατάσταση ενός προσθέτου τρίτων ενέχει κινδύνους. Ενδέχεται να περιέχει ασταθή ή κακόβουλο κώδικα και να αλλάξει ανά πάσα στιγμή. Να εγκαθιστάτε πρόσθετα μόνο από δημιουργούς που εμπιστεύεστε και να γνωρίζετε τι μπορούν να κάνουν, όπως να στέλνουν αιτήματα σε εξωτερικές υπηρεσίες, να επιβραδύνουν τις σαρώσεις της βιβλιοθήκης ή να προσθέτουν εργασίες παρασκηνίου.';
 
   @override
   String get adminGroupOverview => 'Επισκόπηση';
@@ -8593,114 +8675,125 @@ class AppLocalizationsEl extends AppLocalizations {
   String get adminGroupPeople => 'Ανθρωποι';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'Σύστημα';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Ενότητες διαχείρισης';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Σελίδες';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Κατάσταση διακομιστή, συνεδρίες και πρόσφατη δραστηριότητα';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics =>
+      'Μεγέθη βιβλιοθηκών, κωδικοποιητές και μορφές';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Όλα όσα συνέβησαν στον διακομιστή';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks =>
+      'Σαρώσεις, εκκαθαρίσεις και οι ενεργοποιητές τους';
 
   @override
   String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+      'Φάκελοι, σαρωτές και πηγές μεταδεδομένων';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay =>
+      'Τρόπος εμφάνισης των βιβλιοθηκών στους χρήστες';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Προεπιλεγμένη γλώσσα, χώρα και εικόνες';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Ανάγνωση και αποθήκευση Kodi NFO';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv =>
+      'Δέκτες, δεδομένα οδηγού προγράμματος και εγγραφές';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Επιτάχυνση υλικού, κωδικοποιητές, αντιστοίχιση τόνων';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Πότε τα στοιχεία θεωρούνται ότι ξεκίνησαν ή αναπαράχθηκαν';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming =>
+      'Όριο ρυθμού bit για απομακρυσμένη πρόσβαση';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay =>
+      'Μικρογραφίες προεπισκόπησης μετακίνησης';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Λογαριασμοί, πρόσβαση και γονικός έλεγχος';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices =>
+      'Συνδεδεμένες συσκευές και τα ονόματά τους';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys =>
+      'Κλειδιά για εφαρμογές και δέσμες ενεργειών';
 
   @override
   String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+      'Όνομα διακομιστή, γλώσσα, διαδρομές, επιδόσεις';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Μήνυμα εισόδου, προσαρμοσμένο CSS, οθόνη έναρξης';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking =>
+      'Θύρες, HTTPS, LAN και απομακρυσμένη πρόσβαση';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Εγκατεστημένα πρόσθετα και κατάλογος';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Προέλευση προσθέτων';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups =>
+      'Δημιουργία και επαναφορά αντιγράφων ασφαλείας διακομιστή';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Αρχεία καταγραφής διακομιστή';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Αναζήτηση σε $count ρυθμίσεις';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Δεν βρέθηκαν αντίστοιχες ρυθμίσεις';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Εκκαθάριση αναζήτησης';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Μη αποθηκευμένες αλλαγές';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Απόρριψη';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Απόρριψη μη αποθηκευμένων αλλαγών;';
 
   @override
   String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+      'Οι αλλαγές σε αυτή τη σελίδα δεν έχουν αποθηκευτεί ακόμα.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Συνέχεια επεξεργασίας';
 
   @override
   String get adminDashboardLoadFailed => 'Η φόρτωση του πίνακα ελέγχου απέτυχε';
@@ -10696,7 +10789,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Αξιολόγηση της κριτικής';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Προσαρμοσμένη καταλληλότητα';
 
   @override
   String get adminMetadataFieldTagline => 'Περιγραφή';
@@ -10705,154 +10798,155 @@ class AppLocalizationsEl extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Επισκόπηση';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Σειρά εμφάνισης';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Προβολής';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate =>
+      'Αρχική ημερομηνία προβολής';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => 'Απόλυτη';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Ψηφιακή';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'Αφηγηματικό τόξο';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Παραγωγής';
 
   @override
   String get adminMetadataDisplayOrderTv => 'τηλεόραση';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Εναλλακτική';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Περιφερειακή';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'Εναλλακτική DVD';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Ημερομηνία τροποποίησης';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Όνομα ταξινόμησης';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Ημερομηνία κυκλοφορίας';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Ρυθμίσεις μεταδεδομένων';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage => 'Προτιμώμενη γλώσσα λήψης';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Χώρα/Περιοχή';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Αφήστε αυτή την επιλογή στο «Προεπιλογή» για να κληρονομηθεί η ρύθμιση από το γονικό στοιχείο ή από την προεπιλογή του διακομιστή.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => 'Μορφή 3D';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Ηθοποιός';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Σκηνοθέτης';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Συνθέτης';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Σεναριογράφος';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'Έκτακτη συμμετοχή';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'Παραγωγός';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => 'Διευθυντής ορχήστρας';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Στιχουργός';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => 'Ενορχηστρωτής';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'Μηχανικός ήχου';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Μηχανικός μίξης';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'Δημιουργός remix';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Δημιουργός';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Artist';
+  String get adminMetadataPersonKindArtist => 'Καλλιτέχνης';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Καλλιτέχνης άλμπουμ';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Συγγραφέας';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Εικονογράφος';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'Σχεδιαστής (μολύβι)';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'Μελανωτής';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'Χρωματιστής';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'Γραμματογράφος';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Καλλιτέχνης εξωφύλλου';
 
   @override
-  String get adminMetadataPersonKindEditor => 'Editor';
+  String get adminMetadataPersonKindEditor => 'Επιμελητής';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Μεταφραστής';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Αφηγητής';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Ημέρες προβολής';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'Κλείδωμα αυτού του στοιχείου για αποτροπή μελλοντικών αλλαγών στα μεταδεδομένα';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Ενεργοποιημένα πεδία';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'Αποεπιλέξτε ένα πεδίο για να το κλειδώσετε και να αποτρέψετε την αλλαγή των δεδομένων του.';
 
   @override
   String get adminMetadataLockFieldName => 'Ονομα';
@@ -10864,17 +10958,17 @@ class AppLocalizationsEl extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Είδη';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Ηλικιακή διαβάθμιση';
 
   @override
   String get adminMetadataLockFieldCast => 'Ανθρωποι';
 
   @override
   String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+      'Τοποθεσίες παραγωγής';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Τόπος γέννησης';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Χρόνος εκτέλεσης';
@@ -11003,7 +11097,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get adminPluginsRestart => 'Επανεκκίνηση';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Απαιτείται επανεκκίνηση';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -11013,11 +11107,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Δεν έχουν εγκατασταθεί πρόσθετα';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Δεν υπάρχουν ενεργά πρόσθετα';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Κανένα πρόσθετο δεν απαιτεί επανεκκίνηση του διακομιστή';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11841,13 +11935,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get syncPlayRepeat => 'Επαναλαμβάνω';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle =>
+      'Επανάληψη ενός στοιχείου ή όλης της ουράς αναπαραγωγής';
 
   @override
   String get syncPlayRepeatOne => 'Ενας';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle =>
+      'Αναπαραγωγή της ουράς με τη σειρά ή τυχαία';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Ανακατεμένα';
@@ -11856,7 +11952,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Ταξινομημένο';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Εσείς';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11864,11 +11960,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'τίποτα στην ουρά ακόμα';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Οι υπόλοιποι μπορούν να συμμετάσχουν από την οθόνη SyncPlay όσο υπάρχει αυτή η ομάδα.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11897,7 +11993,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+      'Παρακολουθήστε μαζί με όσους συμμετέχουν';
 
   @override
   String get syncPlayGroupName => 'Όνομα ομάδας';
@@ -11913,7 +12009,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Διαθέσιμες ομάδες · $count';
   }
 
   @override
@@ -11921,7 +12017,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Οι ομάδες που δημιουργούν άλλοι χρήστες σε αυτόν τον διακομιστή θα εμφανίζονται εδώ.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Εγγραφείτε στην ομάδα SyncPlay;';
@@ -11932,7 +12028,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Η συμμετοχή σε μια ομάδα ενδέχεται να αντικαταστήσει την τρέχουσα ουρά αναπαραγωγής σας.';
 
   @override
   String get syncPlayJoin => 'Ενώνω';
@@ -12125,146 +12221,149 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Παιδική λειτουργία';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Απλοποίηση της εφαρμογής και κλείδωμα της εξόδου με PIN';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Έξοδος από την παιδική λειτουργία';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle =>
+      'Εισαγάγετε το PIN σας για να επαναφέρετε την πλήρη εφαρμογή';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Δεν υπάρχει PIN για την Παιδική λειτουργία σε αυτή τη συσκευή, οπότε η Παιδική λειτουργία παραμένει ενεργή. Για να την απενεργοποιήσετε, κάντε εκκαθάριση των δεδομένων της εφαρμογής.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Οι σειρές μου';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Πες το';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Γράψε το';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Δεν υπάρχουν σειρές εδώ ακόμα';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Διάλεξε ένα γράμμα';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Τίποτα δεν λέγεται «$letters»';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Δοκίμασε άλλο γράμμα ή διάλεξε ένα από αυτά';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Οι ταινίες μου';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Δεν υπάρχουν ταινίες εδώ ακόμα';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Τα παιχνίδια μου';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Δεν υπάρχουν παιχνίδια εδώ ακόμα';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Γεια σου, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Ρώτησε $names';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Τους στέλνει μήνυμα για να κλείσουν την Παιδική λειτουργία';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first ή $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Περιμένουμε απάντηση από $names';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title είπε ναι';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title είπε όχι τώρα';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded =>
+      'Δεν απάντησε κανείς. Μπορείς να ξαναρωτήσεις αργότερα.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Το μήνυμα δεν στάλθηκε. Δοκίμασε ξανά.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return 'Το προφίλ $name θέλει να βγει από την Παιδική λειτουργία';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Η έγκριση απενεργοποιεί την Παιδική λειτουργία στη συσκευή που χρησιμοποιεί το προφίλ $name.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Η Παιδική λειτουργία απενεργοποιείται για το προφίλ $name';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Η Παιδική λειτουργία παραμένει ενεργή για το προφίλ $name';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return 'Δόθηκε ήδη απάντηση ($title)';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Αυτό το αίτημα έχει λήξει';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Αυτή η συσκευή βρίσκεται σε Παιδική λειτουργία, οπότε ένας ενήλικας πρέπει να απαντήσει από τη δική του συσκευή.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Εισαγάγετε το PIN της Παιδικής λειτουργίας για εναλλαγή στο προφίλ $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Λέξεις στην οθόνη';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Σχεδόν τελείωσε!';
 
   @override
   String get pinIncorrect => 'Λανθασμένο PIN';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε $wait.';
   }
 
   @override
@@ -12454,15 +12553,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get addToPlaylist => 'Προσθήκη στη λίστα αναπαραγωγής';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Αφαίρεση από τη λίστα αναπαραγωγής';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Αφαίρεση του στοιχείου «$item» από τη λίστα αναπαραγωγής «$playlist»;';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed =>
+      'Αποτυχία αφαίρεσης από τη λίστα αναπαραγωγής';
 
   @override
   String get lyricsNotAvailable => 'Δεν υπάρχουν διαθέσιμοι στίχοι';
@@ -12534,13 +12634,14 @@ class AppLocalizationsEl extends AppLocalizations {
       'Απενεργοποιήστε το float στην κορυφή';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Εικόνα σε εικόνα';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'Έξοδος από εικόνα σε εικόνα';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Αναπαραγωγή σε εικόνα σε εικόνα';
 
   @override
   String get playerTooltipLockLandscape => 'Τοπίο κλειδαριάς';
@@ -12558,10 +12659,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get playerTooltipSeekForward => 'Αναζητήστε μπροστά';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize =>
+      'Ελαχιστοποίηση προγράμματος αναπαραγωγής';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Άνοιγμα προγράμματος αναπαραγωγής';
 
   @override
   String get contextMenuMarkWatched => 'Επισήμανση ως παρακολούθησης';
@@ -12576,7 +12678,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Αφαίρεση από τα Αγαπημένα';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Μετάβαση στον κύκλο';
 
   @override
   String get contextMenuGoToSeries => 'Μεταβείτε στη σειρά';
@@ -12592,15 +12694,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contextMenuAddToCollection => 'Προσθήκη σε συλλογή';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Αφαίρεση από τη συλλογή';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return 'Θέλετε να αφαιρέσετε το «$item» από τη συλλογή «$collection»; Το στοιχείο παραμένει στη βιβλιοθήκη σας.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'Αποτυχία αφαίρεσης από τη συλλογή';
 
   @override
   String get settingsAdministrationSubtitle =>
@@ -12636,100 +12738,102 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'Το πιστοποιητικό αυτού του διακομιστή δεν είναι αξιόπιστο. Αν πρόκειται για δικό σας διακομιστή με αυτοϋπογεγραμμένο ή ιδιωτικό πιστοποιητικό, μπορείτε να το επιτρέψετε εδώ.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Πιστοποιητικό πελάτη';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Πιστοποιητικό για $host';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Επιλογή αρχείου';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Κωδικός πρόσβασης πιστοποιητικού';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Αποστολή από τηλέφωνο';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Σαρώστε αυτόν τον κωδικό με το τηλέφωνό σας ή ανοίξτε τη διεύθυνση στο πρόγραμμα περιήγησής του και, στη συνέχεια, επιλέξτε το αρχείο και εισαγάγετε τον κωδικό πρόσβασής του.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Διακοπή αναμονής';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData =>
+      'Δεν ήταν δυνατή η ανάγνωση του αρχείου. Δοκιμάστε ξανά.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed =>
+      'Δεν ήταν δυνατό το άνοιγμα του επιλογέα αρχείων.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Δεν ήταν δυνατή η έναρξη της σελίδας μεταφόρτωσης. Δοκιμάστε ξανά.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Αυτή η συσκευή δεν διαθέτει ασφαλή χώρο αποθήκευσης, οπότε το πιστοποιητικό δεν μπορεί να αποθηκευτεί. Σε Linux, εγκαταστήστε το libsecret και δοκιμάστε ξανά.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου ως πιστοποιητικού. Βεβαιωθείτε ότι έχει μορφή .p12 ή .pfx.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Αυτός ο κωδικός πρόσβασης δεν ξεκλειδώνει αυτό το πιστοποιητικό.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Αυτός ο διακομιστής απαιτεί πιστοποιητικό πελάτη (mTLS). Προσθέστε ένα για αυτόν τον κεντρικό υπολογιστή για να συνεχίσετε.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Το πιστοποιητικό για αυτόν τον διακομιστή έληξε στις $date. Αντικαταστήστε το για να συνεχίσετε.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Προσθήκη πιστοποιητικού πελάτη';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Πιστοποιητικά πελάτη';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Πιστοποιητικά που παρουσιάζει αυτή η εφαρμογή σε διακομιστές που το απαιτούν (mTLS)';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Θέμα';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Λήγει στις $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Αντικατάσταση';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Προσθήκη πιστοποιητικού';
 
   @override
   String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+      'Ποιος κεντρικός υπολογιστής διακομιστή χρειάζεται πιστοποιητικό;';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'Αυτό δεν είναι διαθέσιμο';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Ο αποκλεισμός μιας ηλικιακής διαβάθμισης αποκλείει και όλες τις αυστηρότερες από αυτήν.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Αποκλείει μόνο τη συγκεκριμένη';
 
   @override
   String get settingsHomePage => 'Αρχική Σελίδα';
@@ -12742,20 +12846,20 @@ class AppLocalizationsEl extends AppLocalizations {
       'Χρησιμοποιήστε τη μορφοποίηση ώρας 24 ωρών όπου κι αν εμφανίζεται το ρολόι';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Μορφή ημερομηνίας';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Επιλέξτε μήνα-ημέρα, ημέρα-μήνα ή την προεπιλογή τοπικών ρυθμίσεων για το ημερολόγιο και τις ημερομηνίες κυκλοφορίας';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Προεπιλογή τοπικών ρυθμίσεων';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Μήνας / ημέρα (Νοε 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Ημέρα / μήνας (10 Νοε)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12771,7 +12875,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Εμφάνιση του κουμπιού ζωντανής τηλεόρασης στη γραμμή πλοήγησης όταν ο διακομιστής διαθέτει βιβλιοθήκη ζωντανής τηλεόρασης';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12800,7 +12904,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsSeasonalSurprise => 'Εποχιακή Έκπληξη';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'Εγγενής εξομοίωση';
 
   @override
   String get useNativeEmulatorSubtitle =>
@@ -12830,15 +12934,16 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return 'Επαναφορά των ρυθμίσεων για $system στις προεπιλογές';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset =>
+      'Οι ρυθμίσεις επαναφέρθηκαν στις προεπιλογές.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Δεν ήταν δυνατή η επαναφορά των ρυθμίσεων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.';
 
   @override
   String get downloadedGames => 'Ληφθέντα Παιχνίδια';
@@ -12966,7 +13071,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return 'Τμήματα $segment';
   }
 
   @override
@@ -12983,11 +13088,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsNone => 'Κανένα';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide =>
+      'Αυτόματη απόκρυψη κουμπιού παράλειψης';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Αυτόματη απόκρυψη του κουμπιού παράλειψης εισαγωγής και τίτλων τέλους μετά από λίγα δευτερόλεπτα.';
 
   @override
   String get settingsPromptUser => 'Προτροπή χρήστη';
@@ -13025,29 +13131,29 @@ class AppLocalizationsEl extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (παλαιού τύπου)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Επανανίχνευση οθόνης';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'Ζητήστε ξανά από την τηλεόραση να αναφέρει ποιες μορφές HDR υποστηρίζει. Χρησιμοποιήστε αυτή την επιλογή αν τίτλοι Dolby Vision ή HDR10 μετακωδικοποιούνται επειδή η τηλεόραση ή ο ενισχυτής ενεργοποιήθηκε αργότερα.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'Η τηλεόρασή μου δεν είναι HDR';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'Διακοπή δήλωσης υποστήριξης HDR για αυτή την οθόνη. Χρησιμοποιήστε αυτή την επιλογή μόνο αν η ανίχνευση συνεχίζει να αναφέρει HDR που η τηλεόρασή σας δεν μπορεί πραγματικά να εμφανίσει.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Έγινε επανανίχνευση οθόνης: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected => 'Δεν ανιχνεύτηκαν μορφές HDR';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Η οθόνη αποθηκεύτηκε ως SDR';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Vision Επιστροφή';
@@ -13112,18 +13218,19 @@ class AppLocalizationsEl extends AppLocalizations {
       'Πόσα δευτερόλεπτα να μεταπηδήσετε προς τα εμπρός αφού πατήσετε το κουμπί γρήγορης προώθησης.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Απόκρυψη χειριστηρίων μετά από';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Πόσο χρόνο παραμένουν στην οθόνη τα στοιχεία ελέγχου αναπαραγωγής μετά το τελευταίο πάτημα κουμπιού, άγγιγμα ή κίνηση του ποντικιού.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming =>
+      'Μείωση φωτεινότητας χειριστηρίων σε HDR';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'Το λευκό φαίνεται πολύ πιο φωτεινό δίπλα σε βίντεο HDR, οπότε η φωτεινότητα των χειριστηρίων μειώνεται τόσο κατά την αναπαραγωγή.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13137,11 +13244,12 @@ class AppLocalizationsEl extends AppLocalizations {
       'Αναπαραγωγή τρέιλερ/προ-διαφημίσεων πριν από την κύρια προβολή';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes =>
+      'Λειτουργία κινηματογράφου για επεισόδια';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Αναπαραγωγή εισαγωγικών βίντεο και πριν από επεισόδια σειρών';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13309,11 +13417,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Αναπαραγωγή Dolby Vision με HDR10+ ως HDR10+';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'Παράλειψη του επιπέδου Dolby Vision σε βίντεο που διαθέτουν επίσης HDR10+. Ενεργοποιήστε αυτή την επιλογή αν αυτά τα βίντεο παίζουν με ήχο αλλά μαύρη οθόνη.';
 
   @override
   String get subtitlesUseEmbeddedStyles =>
@@ -13339,11 +13447,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εμφάνιση των λεπτομερειών του επιλεγμένου στοιχείου στο επάνω μέρος των σελίδων της Βιβλιοθήκης.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Τίτλοι κάτω από τις αφίσες';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Εμφάνιση του τίτλου και των λεπτομερειών κάθε στοιχείου κάτω από την εικόνα του στα πλέγματα βιβλιοθήκης.';
 
   @override
   String get useDetailedSubHeadings =>
@@ -13395,7 +13503,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Δεν ήταν δυνατή η λήψη αυτού του θέματος. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13421,7 +13529,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Θέματα από τον διακομιστή σας και όσα αποθηκεύσατε από το κατάστημα θεμάτων. Εδώ μπορούν να διαγραφούν μόνο θέματα από το κατάστημα θεμάτων.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13436,50 +13544,50 @@ class AppLocalizationsEl extends AppLocalizations {
       'Διαχειριστείτε τα ληφθέντα θέματα προσθηκών σε αυτήν τη συσκευή';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Προεπισκόπηση';
 
   @override
   String get themePreviewKeep => 'Διατήρηση';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Επαναφορά';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return 'Το θέμα «$themeName» έχει δική του διάταξη';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Να χρησιμοποιηθεί η διάταξή του και σε αυτή τη συσκευή; Αλλάζει: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Χρήση της διάταξής του';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Διατήρηση των δικών μου';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Επαναφορά προηγούμενης διάταξης';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Διάταξη σελίδας λεπτομερειών';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Διάταξη γραμμής πολυμέσων';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Χρήση διάταξης θέματος';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'Το θέμα «$themeName» διαμορφώνει τη γραμμή πολυμέσων με τον δικό του τρόπο, αντί για την παραπάνω λειτουργία';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Το θέμα «$themeName» διαμορφώνει αυτή τη σελίδα με τον δικό του τρόπο, αντί για το παραπάνω στυλ';
   }
 
   @override
@@ -13502,7 +13610,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get homeRowsStyleModern => 'Σύγχρονος';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Καρουζέλ';
 
   @override
   String get homeRowsSection => 'Αρχικές Σειρές';
@@ -13515,97 +13623,100 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το Classic διατηρεί τον τύπο εικόνας ανά σειρά και την επικάλυψη πληροφοριών. Το Modern χρησιμοποιεί σειρές από πορτραίτο σε φόντο.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow =>
+      'Σύγχρονες κάρτες στη γραμμή «Τα πολυμέσα μου»';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Εμφάνιση προσαρμόσιμων αφισών που μεγεθύνονται κατά την εστίαση. Απενεργοποιήστε την επιλογή για να εμφανίζεται πάντα οριζόντια μικρογραφία.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Όλες οι γραμμές';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Οι γραμμές με ρύθμιση «Όπως όλες οι γραμμές» χρησιμοποιούν αυτή την επιλογή';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Εικόνα κάρτας για τις γραμμές με ρύθμιση «Όπως όλες οι γραμμές»';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription =>
+      'Πλαίσιο λεπτομερειών κάτω από τη γραμμή';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Σύντομη γραμμή πληροφοριών κάτω από την κάρτα';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Επιλέξτε τύπο εικόνας, λεπτομέρειες στο επάνω μέρος της Αρχικής';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Οι κάρτες διατηρούν το σχήμα τους, χωρίς λεπτομέρειες';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Όπως όλες οι γραμμές';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return '$type αυτή τη στιγμή';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Όπως όλες οι γραμμές ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Λεπτομέρειες ενεργές';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Λεπτομέρειες ανενεργές';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Εμφάνιση των λεπτομερειών του επιλεγμένου στοιχείου στο πλαίσιο κάτω από τη γραμμή';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Εμφάνιση των βαθμολογιών και της σύνοψης του επιλεγμένου στοιχείου κάτω από την κάρτα του';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Εμφάνιση των λεπτομερειών του επιλεγμένου στοιχείου στο επάνω μέρος της Αρχικής';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Εικόνα κάρτας για αυτή τη γραμμή';
 
   @override
   String get homeRowOptions => 'Επιλογές';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Εμφάνιση στην Αρχική';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Οι γραμμές μουσικής διατηρούν τετράγωνα εξώφυλλα και δεν εμφανίζουν ποτέ λεπτομέρειες, οπότε δεν διατίθενται οι επιλογές Καρουζέλ, Τύπος εικόνας και Λεπτομέρειες.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Η ενότητα «Τα πολυμέσα μου» διατηρεί τα πλακίδια βιβλιοθηκών της και δεν εμφανίζει ποτέ λεπτομέρειες, οπότε δεν διατίθενται οι επιλογές Καρουζέλ, Τύπος εικόνας και Λεπτομέρειες.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Έχει συγχωνευτεί με τη «Συνέχεια παρακολούθησης», η οποία καθορίζει την εμφάνιση αυτής της γραμμής.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Σειρά ταξινόμησης';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Αύξουσα';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Φθίνουσα';
 
   @override
   String get displayFavoritesRows => 'Εμφάνιση αγαπημένων σειρών';
@@ -13623,7 +13734,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών αγαπημένων σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
   String get displayCollectionsRows => 'Εμφάνιση σειρών συλλογών';
@@ -13641,14 +13752,14 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών συλλογών σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Εμφάνιση μεμονωμένων επεισοδίων';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Ανάπτυξη των σειρών ώστε κάθε επεισόδιο να εμφανίζεται ξεχωριστά.';
 
   @override
   String get displayGenresRows => 'Εμφάνιση σειρών ειδών';
@@ -13666,7 +13777,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών ειδών σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
   String get genresRowItems => 'Είδη Στοιχείων σειρών';
@@ -13676,122 +13787,125 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εμφάνιση Ταινιών, Σειρών ή και των δύο στις σειρές Ειδών.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Εμφάνιση γραμμής στούντιο';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'Εμφάνιση της γραμμής «Στούντιο» στις ενότητες της Αρχικής.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Επειδή παρακολουθήσατε';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Επειδή είδατε';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Επειδή παρακολουθήσατε «$title»';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Γραμμή «Επειδή παρακολουθήσατε» $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows =>
+      'Εμφάνιση γραμμών «Επειδή παρακολουθήσατε»';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Εμφάνιση και προσαρμογή των γραμμών «Επειδή παρακολουθήσατε» στις ενότητες της Αρχικής.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Πηγή προτάσεων';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Επιλέξτε πηγή προτάσεων (προσαρμοσμένος τοπικός αλγόριθμος «Προτάσεις Moonfin», «Προτάσεις διακομιστή» από τον διακομιστή πολυμέσων σας ή μετρικές ομοιότητας του TMDb. Σημείωση: Οι διαδικτυακές προτάσεις απαιτούν ενσωμάτωση με το Seerr).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Προτάσεις Moonfin';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Προτάσεις διακομιστή';
 
   @override
   String get sinceYouWatchedSourceOnline => 'Ομοιότητα TMDb';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Τύπος πηγής';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Επιλέξτε τύπο στοιχείων για προτάσεις';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Στοιχείο πηγής';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Επιλέξτε το στοιχείο πηγής στο οποίο θα βασίζονται οι προτάσεις';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Πρόσφατα προβληθέντα';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Αριθμός γραμμών προς προσθήκη';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Επιλέξτε πόσες γραμμές «Επειδή παρακολουθήσατε» θα εμφανίζονται (1-5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched =>
+      'Συμπερίληψη προηγουμένως προβληθέντων';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Συμπερίληψη προβληθέντων στοιχείων στις προτάσεις';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Ταξινόμηση γραμμής στούντιο';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Γραμμή στούντιο ανά όνομα, πρόσφατες προσθήκες και άλλα.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Επιλέξτε αύξουσα ή φθίνουσα σειρά ταξινόμησης.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Επιλογή στούντιο προς συμπερίληψη';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Επιλέξτε ποια στούντιο θα περιλαμβάνονται στη γραμμή της Αρχικής.';
 
   @override
   String get selectAllStudios => 'Επιλέξτε Όλα';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'Αποεπιλογή όλων';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'Τηλεοπτικά στούντιο';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Κινηματογραφικά στούντιο';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Επιλεγμένα στούντιο';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Μη επιλεγμένα στούντιο';
 
   @override
   String get filtersHeader => 'Φίλτρα';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => 'Εμφάνιση';
 
   @override
   String get displayPlaylistsRows => 'Εμφάνιση σειρών λιστών αναπαραγωγής';
@@ -13809,14 +13923,14 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών λιστών αναπαραγωγής σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Εμφάνιση μεμονωμένων επεισοδίων';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Ανάπτυξη των σειρών ώστε κάθε επεισόδιο να εμφανίζεται ξεχωριστά.';
 
   @override
   String get displayAudioRows => 'Εμφάνιση σειρών ήχου';
@@ -13834,46 +13948,46 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών ήχου σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Ταξινόμηση';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'Ταξινόμηση γραμμών IMDb';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'Ταξινόμηση των γραμμών IMDb κατά όνομα, ημερομηνία κυκλοφορίας, βαθμολογία και άλλα.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών IMDb σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'Ταξινόμηση γραμμών TMDB';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'Ταξινόμηση των γραμμών TMDB κατά όνομα, ημερομηνία κυκλοφορίας, βαθμολογία και άλλα.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών TMDB σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Ταξινόμηση γραμμών Seerr';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Ταξινόμηση των γραμμών Seerr κατά όνομα, ημερομηνία κυκλοφορίας, βαθμολογία και άλλα.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Ταξινόμηση των γραμμών Seerr σε αύξουσα ή φθίνουσα σειρά.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Προεπιλογή (σειρά λίστας)';
 
   @override
   String get externalRowSortName => 'Ονομα';
@@ -13882,10 +13996,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get externalRowSortReleaseDate => 'Ημερομηνία κυκλοφορίας';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => 'Βαθμολογία';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Δημοτικότητα';
 
   @override
   String get externalRowSortShuffle => 'Τυχαία αναπαραγωγή';
@@ -13935,10 +14049,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get connection => 'Σύνδεση';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Κωδικοποιητές τοπικής αποκωδικοποίησης';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs =>
+      'Κωδικοποιητές προορισμού μετακωδικοποίησης';
 
   @override
   String get passthrough => 'Διέλευση';
@@ -13979,101 +14094,105 @@ class AppLocalizationsEl extends AppLocalizations {
       'Χρησιμοποιήστε FFmpeg (ήχος) και libgav1 (AV1) πριν από αποκωδικοποιητές υλικού. Απενεργοποιήστε εάν διακοπεί η μετάδοση ήχου HDMI.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'Άμεση αναπαραγωγή HEVC (αποκωδικοποίηση λογισμικού)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Αναπαραγωγή HEVC έως 1080p από το αρχικό αρχείο αντί να ζητείται μετακωδικοποίηση από τον διακομιστή. Αυτό το Apple TV το αποκωδικοποιεί μέσω λογισμικού, οπότε βαριά αρχεία 10-bit ή υψηλού ρυθμού bit ενδέχεται να παρουσιάζουν διακοπές.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      'Άμεση αναπαραγωγή 4K AV1 (αποκωδικοποίηση λογισμικού)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'Αναπαραγωγή AV1 άνω των 1080p, συμπεριλαμβανομένου του HDR10, από το αρχικό αρχείο αντί να ζητείται μετακωδικοποίηση από τον διακομιστή. Αυτή η συσκευή αποκωδικοποιεί το AV1 μέσω λογισμικού, οπότε βαριά αρχεία 4K ή υψηλού ρυθμού bit ενδέχεται να παρουσιάζουν διακοπές.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => 'Ομαλή κίνηση 24 fps σε τηλεόραση 60 Hz';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Όταν η «Αντιστοίχιση ρυθμού καρέ» είναι απενεργοποιημένη, τα βίντεο 24 fps αναπαράγονται 0,1% πιο αργά ώστε να προσαρμόζονται στην τηλεόραση χωρίς απώλεια καρέ. Δεν χρησιμοποιείται όταν υπάρχει διέλευση ήχου προς ενισχυτή.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo =>
+      'Αναβάθμιση ανάλυσης βίντεο κάτω των 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Βελτιώνει την ευκρίνεια βίντεο SD και 720p για να ταιριάζουν στην οθόνη σας. Απαιτεί iOS, tvOS ή macOS 26 και καταναλώνει περισσότερη ενέργεια. Τα HDR και Dolby Vision αναπαράγονται κανονικά.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'Αναβάθμιση ανάλυσης βίντεο 1080p';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Βελτιώνει την ευκρίνεια βίντεο 1080p σε οθόνες άνω των 1080p, όπως σε τηλεόραση 4K. Απαιτεί iOS, tvOS ή macOS 26 και καταναλώνει περισσότερη ενέργεια. Στο Apple TV, ο ήχος Dolby Atmos σε Dolby Digital Plus αναπαράγεται ως απλός ήχος surround.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt =>
+      'Αναβάθμιση ανάλυσης anime με γραμμικό σχέδιο';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Χρησιμοποιεί αλγόριθμο αναβάθμισης ειδικά για σχεδιασμένα κινούμενα σχέδια σε σειρές κινουμένων σχεδίων και σε ό,τι ανήκει στο είδος Anime, έως 1080p. Απαιτεί iOS, tvOS ή macOS 26 και καταναλώνει περισσότερη ενέργεια.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'Χαρτογράφηση τόνων HDR';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Ορίστε αυτή την τιμή στη μέγιστη φωτεινότητα της οθόνης σας, ώστε οι τίτλοι HDR10 με υψηλότερη φωτεινότητα να προσαρμόζονται μέσω χαρτογράφησης τόνων από το Moonfin αντί από την οθόνη. Απαιτεί tvOS ή macOS 26. Τα Dolby Vision και HDR10+ αναπαράγονται κανονικά. Στο Apple TV, ο ήχος Dolby Atmos σε Dolby Digital Plus αναπαράγεται ως απλός ήχος surround.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Διωτικός ήχος για ακουστικά';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Αναπαράγει τον ήχο 5.1 και 7.1 ως τρισδιάστατο στερεοφωνικό (3D), ώστε ο ήχος surround να σας περιβάλλει. Χρησιμοποιείται μόνο όταν είναι συνδεδεμένα ακουστικά.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Διάταξη ηχείων Atmos';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Διατηρεί τον ήχο Dolby Atmos σε βίντεο που αποκωδικοποιεί το ίδιο το Apple TV, όπως AV1. Επιλέξτε τη διάταξη ηχείων του ενισχυτή ή της ηχομπάρας σας ή αφήστε την επιλογή ανενεργή αν δεν υποστηρίζεται Atmos.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Στόχος έντασης ήχου';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Αυξάνει την ένταση σε ταινίες και σειρές με χαμηλή μίξη ώστε να ακούγονται ομοιόμορφα. Δεν μειώνει ποτέ την ένταση. Όσο η επιλογή είναι ενεργή, ο ήχος Atmos αναπαράγεται ως απλός ήχος surround και η διέλευση ήχου είναι απενεργοποιημένη.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Τυπικό (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Δυνατό (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Προφόρτωση';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Πόσο εκ των προτέρων φορτώνεται ένα βίντεο κατά την αναπαραγωγή. Μεγαλύτερη τιμή βοηθά σε αδύναμη σύνδεση, αλλά χρησιμοποιεί περισσότερο αποθηκευτικό χώρο. Η ζωντανή τηλεόραση και τα μετακωδικοποιημένα βίντεο δεν επηρεάζονται.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Ολόκληρο το βίντεο';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Ενεργοποίηση αντιστοίχισης ρυθμού καρέ';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Αυτό το βίντεο δεν μπορεί να αναπαραχθεί ομαλά με τον τρέχοντα ρυθμό ανανέωσης της τηλεόρασής σας. Στο Apple TV σας, ανοίξτε Ρυθμίσεις > Βίντεο και ήχος > Αντιστοίχιση περιεχομένου και ενεργοποιήστε την Αντιστοίχιση ρυθμού καρέ.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Ή ενεργοποιήστε το «Ομαλά 24 fps» σε τηλεόραση 60 Hz στο Moonfin, στην ενότητα Αναπαραγωγή > Ποιότητα και αποκωδικοποίηση.';
 
   @override
   String get useExternalPlayer =>
@@ -14084,11 +14203,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ανοίξτε την αναπαραγωγή βίντεο στην επιλεγμένη εξωτερική εφαρμογή στο Android TV.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Μόνο ζωντανή τηλεόραση';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Χρησιμοποιήστε το εξωτερικό πρόγραμμα αναπαραγωγής για τη ζωντανή τηλεόραση και κρατήστε όλα τα υπόλοιπα στο ενσωματωμένο.';
 
   @override
   String get automaticQueuing => 'Αυτόματη ουρά';
@@ -14101,58 +14220,58 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δώστε προτεραιότητα στα κομμάτια υποτίτλων SDH/CC κατά την αυτόματη επιλογή.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Προτίμηση υποτίτλων κειμένου';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Δώστε προτεραιότητα στους υπότιτλους κειμένου (SRT, VTT) έναντι των μορφών εικόνας (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Προτίμηση εξωτερικών υποτίτλων';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Δώστε προτεραιότητα στα εξωτερικά αρχεία υποτίτλων έναντι των ενσωματωμένων κομματιών.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Υπότιτλοι σε σύντομη επαναφορά';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Όταν οι υπότιτλοι είναι απενεργοποιημένοι, η επιστροφή κατά 30 δευτερόλεπτα ή λιγότερο τους εμφανίζει μέχρι η αναπαραγωγή να φτάσει στο προηγούμενο σημείο.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Γρήγορη εναλλαγή υποτίτλων';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Πατήστε Πάνω ενώ τα στοιχεία ελέγχου είναι κρυμμένα ή πατήστε σύντομα το κουμπί CC στο τηλεχειριστήριο για ενεργοποίηση ή απενεργοποίηση των υποτίτλων. Πατήστε παρατεταμένα το CC για επιλογή κομματιού.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Πατήστε το κουμπί υποτίτλων για να τους ενεργοποιήσετε ή να τους απενεργοποιήσετε. Πατήστε το παρατεταμένα για επιλογή κομματιού.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Πατήστε C ή κάντε κλικ στο κουμπί υποτίτλων για να τους ενεργοποιήσετε ή να τους απενεργοποιήσετε. Πατήστε το παρατεταμένα για επιλογή κομματιού.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Ειδοποίηση εναλλαγής υποτίτλων';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Εμφάνιση σύντομης ειδοποίησης κατά τη γρήγορη εναλλαγή υποτίτλων.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Υπότιτλοι: Ανενεργοί';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Υπότιτλοι: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Δεν υπάρχουν διαθέσιμοι υπότιτλοι';
 
   @override
   String get webDiagnostics => 'Διαγνωστικά Web';
@@ -14350,62 +14469,63 @@ class AppLocalizationsEl extends AppLocalizations {
   String get crewContributionsSeerr => 'Συμμετοχές συντελεστών (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Επίσημος ιστότοπος';
 
   @override
   String get watchWithGroup => 'Παρακολουθήστε με ομάδα';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Υπότιτλοι για όλους';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Επιλογή κάθε μέλους';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'Στο λόμπι';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Επόμενο';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Ρυθμίσεις δωματίου';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Κωδικός δωματίου ή σύνδεσμος πρόσκλησης';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Αντιγραφή συνδέσμου πρόσκλησης';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Ο σύνδεσμος πρόσκλησης αντιγράφηκε';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => 'Ψηφοφορία ταινιών από όλους';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Προσθέστε ταινίες για να ψηφίσουν όλοι και μετά ξεκινήστε όποια θέλετε. Τα επεισόδια σειρών εξακολουθείτε να τα επιλέγετε εσείς.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Ψηφίστε τι θέλετε να δείτε. Ο διοργανωτής ξεκινά την αναπαραγωγή.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Αναζήτηση ταινιών';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions =>
+      'Δεν υπάρχουν ακόμα ταινίες για ψηφοφορία.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Προστέθηκε στην ψηφοφορία του Watch Party';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count ψήφοι',
+      one: '$count ψήφος',
     );
     return '$_temp0';
   }
@@ -14414,236 +14534,240 @@ class AppLocalizationsEl extends AppLocalizations {
   String get watchParty => 'Watch Party';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable =>
+      'Αυτός ο διακομιστής δεν διαθέτει Watch Party.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Κωδικός δωματίου';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Έναρξη κοινής προβολής';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Ανοίξτε έναν τίτλο και επιλέξτε «Παρακολούθηση με ομάδα» για να διαλέξετε τι θα δουν όλοι.';
 
   @override
-  String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+  String get watchPartyWaitingForHost => 'Αναμονή επιλογής από τον διοργανωτή.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Οι υπόλοιποι συνδέονται με αυτόν τον κωδικό από την οθόνη Watch Party.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Επανασύνδεση...';
 
   @override
-  String get watchPartyOffline => 'offline';
+  String get watchPartyOffline => 'εκτός σύνδεσης';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Έναρξη για όλους';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Συνέχιση από $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Έναρξη από την αρχή';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Εκεί που σταμάτησε ($name), το πιο αρχικό σημείο από όσους βρίσκονται εδώ.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Το νωρίτερο σημείο που έχει φτάσει κάποιος εδώ.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Από εκεί που σταματήσατε. Όλοι ξεκινούν από αυτό το σημείο.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count άτομα δεν το έχουν ξεκινήσει ακόμα.',
+      one: '1 άτομο δεν το έχει ξεκινήσει ακόμα.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Επιστροφή στο λόμπι';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause =>
+      'Οι καλεσμένοι μπορούν να κάνουν αναπαραγωγή και παύση';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Λήξη για όλους';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Το Watch Party έληξε.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Επιλέχθηκε για το Watch Party';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Επόμενο: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'SyncPlay Ενεργοποιήθηκε';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Έναρξη κοινών προβολών με';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Συνομιλία, αντιδράσεις και ψηφοφορία. Λειτουργεί μέσω Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Η ενσωματωμένη λειτουργία του Jellyfin. Μπορούν να συμμετάσχουν φίλοι από άλλες εφαρμογές Jellyfin.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Μπορείτε να συμμετέχετε σε δωμάτια και των δύο τύπων. Αυτό ορίζει μόνο ποιον τύπο ξεκινάτε.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Κατά τη διάρκεια ομαδικής προβολής';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Εμφάνιση συνομιλίας πάνω από το βίντεο';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Τα νέα μηνύματα εμφανίζονται για λίγα δευτερόλεπτα';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Ειδοποιήσεις ομαδικής προβολής';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Ειδοποιήστε με όταν κάποιος σε αυτόν τον διακομιστή ξεκινήσει μία';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Συμμετοχή με κωδικό';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Σε αυτόν τον διακομιστή';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '$count σε αυτόν τον διακομιστή';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'Χρειάζεστε πρόσβαση στο στοιχείο για να συμμετάσχετε. Το δωμάτιο κλείνει όταν αποχωρήσει και το τελευταίο άτομο.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Εδώ εμφανίζονται οι ομαδικές προβολές που μπορείτε να παρακολουθήσετε. Έχετε κωδικό από κάποιον; Επιλέξτε «Συμμετοχή με κωδικό».';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Μπορείτε επίσης να επικολλήσετε εδώ έναν σύνδεσμο πρόσκλησης. Σε κινητό, ο σύνδεσμος ανοίγει το Moonfin απευθείας στην ομαδική προβολή.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count παρακολουθούν',
+      one: '$count παρακολουθεί',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Ομαδική προβολή: $name';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Έλεγχος από όλους';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Ψηφοφορία για το τι θα δείτε';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'Οι ομαδικές προβολές απαιτούν το Moonbase σε αυτόν τον διακομιστή';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Ζητήστε από τον διαχειριστή του διακομιστή να εγκαταστήσει το πρόσθετο Moonbase. Στο Jellyfin, το SyncPlay λειτουργεί και χωρίς αυτό.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin =>
+      'Αυτό το PIN δεν είναι σωστό. Δοκιμάστε ξανά.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries =>
+      'Πάρα πολλές προσπάθειες. Περιμένετε ένα λεπτό.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Αυτή η κοινή προβολή είναι γεμάτη.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Δεν υπάρχει δωμάτιο με αυτόν τον κωδικό.';
 
   @override
   String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+      'Δεν έχετε πρόσβαση σε αυτό που παρακολουθούν.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved =>
+      'Ο οικοδεσπότης σάς αφαίρεσε από την κοινή προβολή.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Η ομαδική σας προβολή';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Επικολλήστε τον σε οποιαδήποτε συνομιλία. Ανοίγει μια σελίδα σε αυτόν τον διακομιστή με κουμπί «Άνοιγμα στο Moonfin».';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Αποστολή πρόσκλησης';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Σαρώστε με το τηλέφωνό σας για να λάβετε τον σύνδεσμο πρόσκλησης και στείλτε τον από εκεί. Ή απλώς μοιραστείτε τον κωδικό.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Η αναπαραγωγή περιμένει να είναι όλοι έτοιμοι, το πολύ 10 δευτερόλεπτα, και μετά μετρά αντίστροφα 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Σε συγχρονισμό';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Συγχρονίζεται';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Φόρτωση';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Δεν παρακολουθεί';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Έτοιμος';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Συνδέεται';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Οικοδεσπότης';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Αναμονή για το πρόγραμμα αναπαραγωγής ($name)';
   }
 
   @override
@@ -14651,156 +14775,158 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Αναμονή για $count προγράμματα αναπαραγωγής',
+      one: 'Αναμονή για $count πρόγραμμα αναπαραγωγής',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Έναρξη ούτως ή άλλως σε $seconds s';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Ξεκινάμε μαζί';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return 'Ο/Η $name έκανε παύση';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return 'Ο/Η $name συνέχισε';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return 'Ο/Η $name μετέβη στο $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return 'Ο/Η $name μπήκε';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return 'Ο/Η $name αποχώρησε';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return 'Ο/Η $name άλλαξε σε «$title»';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Είστε πλέον οικοδεσπότης';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return 'Νέος οικοδεσπότης: $name';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Πλέον όλοι μπορούν να ελέγχουν την αναπαραγωγή';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Πλέον μόνο ο οικοδεσπότης ελέγχει την αναπαραγωγή';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Μόνο ο οικοδεσπότης μπορεί να ελέγχει την αναπαραγωγή.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting =>
+      'Επανασύνδεση στην κοινή προβολή...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Ξανά στο πάρτι';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name τερμάτισε την ομαδική προβολή';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'Συνομιλία';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Αποστολή στην κοινή προβολή';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => '«Πίσω» για κλείσιμο';
 
   @override
   String get watchPartyType => 'Τύπος';
 
   @override
-  String get watchPartyReplyHaha => 'Haha';
+  String get watchPartyReplyHaha => 'Χαχα';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Αποκλείεται';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Παύση, παρακαλώ';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Επιστρέφω σε λίγο';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Ξανά!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Αγάπη';
 
   @override
-  String get watchPartyReactionHaha => 'Haha';
+  String get watchPartyReactionHaha => 'Χαχα';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Ουάου';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Λύπη';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Φωτιά';
 
   @override
-  String get watchPartyReactionPopcorn => 'Popcorn';
+  String get watchPartyReactionPopcorn => 'Ποπ κορν';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Ορισμός ως διοργανωτή';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls =>
+      'Όλοι μπορούν να ελέγχουν την αναπαραγωγή';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Οποιοσδήποτε μπορεί να κάνει αναπαραγωγή, παύση και παράλειψη';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'PIN δωματίου';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'Απαίτηση PIN πριν από τη συμμετοχή';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4 έως 8 ψηφία';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Αποχώρηση';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Αποχώρηση · Αναλαμβάνει: $name';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return 'Ο/Η $name ξεκίνησε μια ομαδική προβολή';
   }
 
   @override
@@ -14808,18 +14934,19 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count στον χώρο αναμονής',
+      one: '$title · $count στον χώρο αναμονής',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'Εμφανίζεται πρώτο στις Ομαδικές προβολές στην Αρχική';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Αυτή η πρόσκληση αφορά έναν διακομιστή που δεν έχετε προσθέσει ακόμη ($address). Προσθέστε τον και συνδεθείτε για να συμμετάσχετε.';
   }
 
   @override
@@ -14829,37 +14956,37 @@ class AppLocalizationsEl extends AppLocalizations {
   String get openInBrowser => 'Άνοιγμα στο πρόγραμμα περιήγησης';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Σήματα επιτευγμάτων';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Σήματα, κατατάξεις και αποστολές που κερδίζετε από όσα παρακολουθείτε';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Σήματα';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$unlocked από $total σήματα';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Ειδοποιήσεις ξεκλειδώματος';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Εμφάνιση ειδοποίησης όταν ξεκλειδώνετε ένα σήμα';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Ξεκλειδώθηκε επίτευγμα';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count επιτεύγματα ξεκλειδώθηκαν',
+      one: '$count επίτευγμα ξεκλειδώθηκε',
     );
     return '$_temp0';
   }
@@ -14870,83 +14997,83 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Αποστολές';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count ολοκληρώθηκαν';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'Πίνακας κατάταξης';
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Πώς συγκρίνεστε με άλλους χρήστες σε αυτόν τον διακομιστή';
 
   @override
-  String get achievementsRecap => 'Recap';
+  String get achievementsRecap => 'Ανασκόπηση';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => 'Τι παρακολουθήσατε πρόσφατα';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Ολοκλήρωση βιβλιοθήκης';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$count βιβλιοθήκες';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score πόντοι';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Σκορ';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Φτάσατε στην κορυφαία κατάταξη';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points πόντοι για το επίπεδο $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return 'Σερί $days ημερών';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Καλύτερο: $days ημέρες';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'Βιτρίνα';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Ξεκλειδωμένα';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Κλειδωμένα';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Δεν υπάρχει τίποτα εδώ ακόμα.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Κρυφό επίτευγμα';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Ξεκλειδώθηκε: $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points πόντοι';
   }
 
   @override
@@ -14961,200 +15088,205 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'Νέα κλήρωση ημερήσιων αποστολών';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'Νέα κλήρωση εβδομαδιαίων αποστολών';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer =>
+      'Αντικαταστήστε αυτό το σετ με ένα άλλο';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Χρησιμοποιήθηκε σήμερα, επανέρχεται τα μεσάνυχτα UTC';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'Χρησιμοποιήθηκε αυτή την εβδομάδα, επανέρχεται τη Δευτέρα UTC';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'Νέα κλήρωση αυτών των αποστολών;';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Δικαιούστε μία ημερήσια και μία εβδομαδιαία αλλαγή και αυτή η ενέργεια θα τη χρησιμοποιήσει.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed =>
+      'Δεν ήταν δυνατή η ανανέωση αυτών των αποστολών.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Προτεινόμενα για παρακολούθηση';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions =>
+      'Δεν υπάρχουν προτάσεις για αυτό το σήμα.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Πρόοδος';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'Εξοπλισμός';
 
   @override
   String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+      'Διαθέσιμο σκορ και οι ενισχύσεις σας';
 
   @override
   String get achievementsAppearance => 'Εμφάνιση';
 
   @override
   String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+      'Το άβαταρ και ο τίτλος στο προφίλ σας';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Άβαταρ';
 
   @override
   String get achievementsTitles => 'Τίτλοι';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Σε χρήση';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Σε κατοχή';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Αποκτάται με συνολική βαθμολογία $score';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Αυτός ο διακομιστής δεν διαθέτει άβαταρ ή τίτλους για χρήση.';
 
   @override
   String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+      'Δεν ήταν δυνατή η αλλαγή της εμφάνισης του προφίλ.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Ενισχυτικά';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => 'Στατιστικά';
 
   @override
   String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+      'Τα ρεκόρ σας και η κατάσταση του διακομιστή';
 
   @override
   String get achievementsStatsWatched => 'Παρακολουθημένα';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Ρεκόρ';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Συνήθειες';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Ποικιλία';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'Αυτός ο διακομιστής';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Πότε παρακολουθείτε';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Προβληθέντα στοιχεία';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Ταινίες που παρακολουθήσατε';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Ολοκληρωμένες σειρές';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Ώρες παρακολούθησης';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Ημέρες παρακολούθησης';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Επαναπροβολές';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Καλύτερο σερί παρακολούθησης';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => 'Καλύτερο σερί συνδέσεων';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes =>
+      'Περισσότερα επεισόδια σε μία ημέρα';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Περισσότερες ταινίες σε μία ημέρα';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Μεγαλύτερο μεμονωμένο στοιχείο';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Καλύτερος συνδυασμός';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Νυχτερινές προβολές';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Πολύ πρωινές προβολές';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Προβολές Σαββατοκύριακου';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Ημέρες σύνδεσης';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Βιβλιοθήκες που επισκεφθήκατε';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Είδη που προβλήθηκαν';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Δεκαετίες που παρακολουθήσατε';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Χώρες που παρακολουθήσατε';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Γλώσσες παρακολούθησης';
 
   @override
   String get achievementsStatUsers => 'Χρήστες';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Ξεκλειδωμένα σήματα';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Κερδισμένο σκορ';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Συχνότερο σήμα';
 
   @override
   String get achievementsActivity => 'Δραστηριότητα';
 
   @override
   String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+      'Τι ξεκλείδωσε πρόσφατα ο διακομιστής';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user ξεκλείδωσε το σήμα «$badge»';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Κατάστημα';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle =>
+      'Ξοδέψτε πόντους για περισσότερες ενισχύσεις';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15162,380 +15294,384 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty =>
+      'Δεν υπάρχει τίποτα προς πώληση αυτή τη στιγμή.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Θέλετε να το αγοράσετε;';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+      'Αφαιρείται απευθείας από το υπόλοιπο των πόντων σας.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Δεν ήταν δυνατή η αγορά.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Διαθέσιμο σκορ';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'Ενίσχυση XP';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Διπλασιάζει τη βαθμολογία για μία ώρα. Αν το χρησιμοποιήσετε ξανά, η ώρα ξεκινά από την αρχή.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Διπλή καταμέτρηση';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Ό,τι ολοκληρώσετε στη συνέχεια μετράει διπλά για τα σήματα.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Πάγωμα σερί';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Καλύπτει μία χαμένη ημέρα. Μπορείτε να αποθηκεύσετε μόνο ένα.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: 'Έχετε $count',
+      one: 'Έχετε 1',
+      zero: 'Δεν έχετε κανένα',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Ενεργό τώρα';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Χρήση αυτής της ενίσχυσης;';
 
   @override
-  String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+  String get achievementsUsePowerUpBody => 'Καταναλώνεται μόλις επιβεβαιώσετε.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed =>
+      'Δεν ήταν δυνατή η χρήση αυτής της ενίσχυσης.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Ώρες';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Σερί';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Εβδομάδα';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Μήνας';
 
   @override
   String get achievementsPeriodYear => 'Έτος';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '$count ημέρες παρακολούθησης';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return '$count σήματα αποκτήθηκαν';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Κορυφαίοι σκηνοθέτες';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Κορυφαίοι ηθοποιοί';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed =>
+      'Δεν ήταν δυνατή η φόρτωση των επιτευγμάτων σας.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Φίλοι';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Δείτε ποιοι είναι συνδεδεμένοι και συνομιλήστε με άτομα σε αυτόν τον διακομιστή';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Εμφάνιση κουμπιού φίλων';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Φίλοι και συνομιλία από το πρόσθετο Achievement Badges';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Μηνύματα';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count μη αναγνωσμένα μηνύματα',
+      one: '1 μη αναγνωσμένο μήνυμα',
+      zero: 'Κανένα μη αναγνωσμένο μήνυμα',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Αιτήματα φιλίας';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count σας περιμένουν',
+      one: '1 σας περιμένει',
+      zero: 'Κανένα σε αναμονή',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Προσθήκη φίλων';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Βρείτε άτομα σε αυτόν τον διακομιστή';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'Απόρρητο';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'Τι μπορούν να βλέπουν οι φίλοι σας';
 
   @override
-  String get friendsOnline => 'Online';
+  String get friendsOnline => 'Σε σύνδεση';
 
   @override
-  String get friendsOffline => 'Offline';
+  String get friendsOffline => 'Εκτός σύνδεσης';
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Δεν έχετε φίλους ακόμα. Προσθέστε άτομα από αυτόν τον διακομιστή για να τα δείτε εδώ.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return 'Παρακολουθεί: «$title»';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Παρακολούθησε τελευταία $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Τελευταία εμφάνιση $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Δεν ήταν δυνατή η φόρτωση. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'Κάτι δεν πήγε καλά. Δοκιμάστε ξανά σε λίγο.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Σας περιμένουν';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Απεσταλμένα από εσάς';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Δεν υπάρχουν αιτήματα φιλίας.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Αποδοχή';
 
   @override
   String get friendsDecline => 'Πτώση';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Ακύρωση αιτήματος';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return 'Ο χρήστης $name θέλει να γίνετε φίλοι';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return 'Θέλετε να ανακαλέσετε το αίτημα που στείλατε στον χρήστη $name;';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Αναζήτηση ανθρώπων';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Δεν βρέθηκε κανείς με αυτό το όνομα.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return 'Το αίτημα στάλθηκε στον χρήστη $name';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Προσθήκη στους φίλους';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Αποστολή μηνύματος';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Άνοιγμα «$title»';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Αφαίρεση φίλου';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return 'Θέλετε να αφαιρέσετε τον χρήστη $name από τους φίλους σας; Μπορείτε να τον προσθέσετε ξανά αργότερα.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Αποκλεισμός';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'Άρση αποκλεισμού';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return 'Αποκλεισμός του χρήστη $name; Κανείς από τους δύο σας δεν θα μπορεί να στείλει απευθείας μήνυμα στον άλλον. Οι κοινές ομαδικές συνομιλίες παραμένουν ανοιχτές.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return 'Να αρθεί ο αποκλεισμός του χρήστη $name;';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Αποκλεισμένοι χρήστες';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return 'Ο χρήστης $name έχει ιδιωτικό προφίλ.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Εμφάνιση εκτός σύνδεσης';
 
   @override
   String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+      'Οι φίλοι σας σάς βλέπουν πάντα εκτός σύνδεσης';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Απόκρυψη όσων παρακολουθώ';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'Οι φίλοι σας σάς βλέπουν ακόμα σε σύνδεση, αλλά όχι τι αναπαράγεται';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => 'Απόκρυψη τελευταίας προβολής';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Οι φίλοι σας δεν θα βλέπουν τι παρακολουθήσατε τελευταία όσο είστε εκτός σύνδεσης';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Ειδοποιήσεις μηνυμάτων';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Εμφάνιση μπάνερ όταν σας στέλνει μήνυμα ένας φίλος';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'Σίγαση κατά την αναπαραγωγή';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Χωρίς μπάνερ μηνυμάτων κατά την αναπαραγωγή βίντεο ή παιχνιδιού';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεών σας.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Νέο μήνυμα';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Έναρξη συνομιλίας με φίλο';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Νέα ομάδα';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => 'Συνομιλήστε με πολλούς φίλους ταυτόχρονα';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Δεν υπάρχουν μηνύματα ακόμα.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Εσείς';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Εσείς: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Φωτογραφία';
 
   @override
   String get chatEmoji => 'Emoji';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Αναζήτηση emoji';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Δεν υπάρχουν πρόσφατα emoji';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Προβολή φωτογραφίας';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Γράψτε ένα μήνυμα';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Αποστολή φωτογραφίας';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'επεξεργάστηκε';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Διαβάστηκε';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Απεστάλη';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Επεξεργασία μηνύματος';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Επιλογές μηνύματος';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Να διαγραφεί αυτό το μήνυμα για όλους;';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'Εκκαθάριση συνομιλίας';
 
   @override
   String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+      'Να διαγραφούν όλα τα μηνύματα αυτής της συνομιλίας για όλους τους συμμετέχοντες;';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Πληροφορίες ομάδας';
 
   @override
   String get chatGroupName => 'Όνομα ομάδας';
@@ -15545,57 +15681,57 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count μέλη',
+      one: '1 μέλος',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'Κάτοχος';
 
   @override
   String get chatAdmin => 'Διαχειρ';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Ορισμός ως διαχειριστή';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Αφαίρεση ρόλου διαχειριστή';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Αφαίρεση από την ομάδα';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Προσθήκη ατόμων';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Δεν έμεινε κανείς για προσθήκη.';
 
   @override
   String get chatLeave => 'Αποχώρηση από την ομάδα';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Θέλετε να αποχωρήσετε από αυτήν την ομάδα; Κάποιος θα πρέπει να σας προσθέσει ξανά για να επιστρέψετε.';
 
   @override
   String get chatCreate => 'Δημιουργία ομάδας';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Επιλέξτε τουλάχιστον δύο φίλους';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Νέο μήνυμα από $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'Αυτή η εικόνα ξεπερνά τα 8 MB.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Μπορούν να σταλούν μόνο εικόνες PNG, JPEG, GIF και WebP.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15681,17 +15817,17 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν υπάρχουν διαθέσιμες βιβλιοθήκες.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Ποσοστό στοιχείων ανά βιβλιοθήκη';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Συχνότερη βαθμολογία';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Τυπική διάρκεια';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '$percent% των στοιχείων';
   }
 
   @override
@@ -15976,7 +16112,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Εστιασμένο χρονολόγιο';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Πλήρες χρονολόγιο';
 
   @override
   String get audiobookExportBookmarks => 'Εξαγωγή σελιδοδεικτών';
@@ -16162,7 +16298,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Ημερομηνία προσθήκης: $date';
   }
 
   @override
@@ -16243,42 +16379,42 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Ο κωδικοποιητής ήχου ($codec) δεν υποστηρίζεται άμεσα.';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Συμβουλή: Αν ο δέκτης ήχου ή το soundbar σας υποστηρίζει $codec, ενεργοποιήστε τη διέλευση ήχου στις ρυθμίσεις ήχου.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Ο αριθμός καναλιών ήχου (${channels}ch) υπερβαίνει το όριο του προγράμματος αναπαραγωγής.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Συμβουλή: Προσαρμόστε τα «Μέγιστα κανάλια ήχου» ή τη μίξη πολυκαναλικού ήχου στις ρυθμίσεις ήχου.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'Οι υπότιτλοι ASS/SSA απαιτούν μετακωδικοποίηση, επειδή η άμεση αναπαραγωγή είναι απενεργοποιημένη.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Συμβουλή: Ενεργοποιήστε την επιλογή «Άμεση αναπαραγωγή ASS/SSA» στις ρυθμίσεις αναπαραγωγής για άμεση αναπαραγωγή χωρίς μετακωδικοποίηση.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'Οι υπότιτλοι PGS απαιτούν μετακωδικοποίηση επειδή η άμεση αναπαραγωγή είναι απενεργοποιημένη.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Συμβουλή: Ενεργοποιήστε την επιλογή «Άμεση αναπαραγωγή PGS» στις ρυθμίσεις αναπαραγωγής για άμεση αναπαραγωγή χωρίς μετακωδικοποίηση.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'Η μορφή υποτίτλων ($codec) δεν υποστηρίζεται άμεσα και πρέπει να ενσωματωθεί στην εικόνα.';
   }
 
   @override
@@ -16286,7 +16422,7 @@ class AppLocalizationsEl extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'Ο ρυθμός bit του αρχείου ($fileBitrate) υπερβαίνει το καθορισμένο όριο ροής ($maxBitrate).';
   }
 
   @override
@@ -16294,75 +16430,75 @@ class AppLocalizationsEl extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Ο ρυθμός bit του αρχείου ($fileBitrate) υπερβαίνει το όριο ροής που έχει οριστεί στον διακομιστή ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Συμβουλή: Αυξήστε τον «Μέγιστο ρυθμό bit ροής» στις ρυθμίσεις αναπαραγωγής για να επιτραπεί η άμεση ροή.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Συμβουλή: Αυξήστε τη «Μέγιστη ανάλυση» στις ρυθμίσεις αναπαραγωγής για να επιτραπεί η άμεση ροή.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'Το δυναμικό εύρος βίντεο (π.χ. Dolby Vision / HDR) δεν υποστηρίζεται από αυτή την οθόνη.';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Η άμεση αναπαραγωγή του επιπέδου βελτίωσης Dolby Vision Profile 7 είναι απενεργοποιημένη.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Συμβουλή: Ενεργοποιήστε την επιλογή «Άμεση αναπαραγωγή Dolby Vision Profile 7» στις ρυθμίσεις αναπαραγωγής αν την υποστηρίζει η οθόνη σας.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Προτιμάται η μετακωδικοποίηση ως εναλλακτική για το Dolby Vision βάσει των ρυθμίσεων χρήστη.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Συμβουλή: Ορίστε την «Εναλλακτική λειτουργία Dolby Vision» σε «Αναπαραγωγή ως HDR10» στις ρυθμίσεις αναπαραγωγής για να αποφύγετε τη μετακωδικοποίηση.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'Η συνδεδεμένη οθόνη δεν αναφέρει υποστήριξη για HDR ή Dolby Vision.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'Η συνδεδεμένη οθόνη δεν διαθέτει υποστήριξη HDR10, η οποία απαιτείται ως εναλλακτική για το Dolby Vision.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Ο ρυθμός δειγματοληψίας ήχου δεν υποστηρίζεται.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Το βάθος bit του ήχου δεν υποστηρίζεται.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'Τα καρέ αναφοράς βίντεο υπερβαίνουν τα όρια του προγράμματος αναπαραγωγής.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Το αναμορφικό βίντεο δεν υποστηρίζεται.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'Το πεπλεγμένο βίντεο (interlaced) δεν υποστηρίζεται.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'Η δευτερεύουσα ροή ήχου απαιτεί μετακωδικοποίηση.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'Η άμεση αναπαραγωγή δεν υποστηρίζεται για αυτή τη μορφή πολυμέσων.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Σειρά διακομιστή';
 
   @override
   String get sortAlphabetical => 'Αλφαβητικά';
@@ -16378,7 +16514,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Ταξινόμηση: $option';
   }
 
   @override
@@ -16386,12 +16522,12 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Ταξινόμηση: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Φίλτρο: $filter';
   }
 
   @override
@@ -16510,22 +16646,22 @@ class AppLocalizationsEl extends AppLocalizations {
   String get adminBackToSearch => 'Επιστροφή στα Κριτήρια Αναζήτησης';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Ομαδοποίηση';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Ομαδοποίηση κατά τύπο';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Τύποι λιστών αναπαραγωγής';
 
   @override
   String get playlistTypeVideo => 'Βίντεο';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'Μουσικό βίντεο';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Ήχος (Μουσική)';
 
   @override
   String get playlistTypeAudiobook => 'Ηχητικό βιβλίο';
@@ -16534,154 +16670,157 @@ class AppLocalizationsEl extends AppLocalizations {
   String get playlistTypeBook => 'Βιβλίο';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Φωτογραφία';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => 'Μεικτό';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Λίστες αναπαραγωγής βίντεο';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection =>
+      'Λίστες αναπαραγωγής μουσικών βίντεο';
 
   @override
   String get audioPlaylistsSection => 'Λίστες αναπαραγωγής ήχου';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection =>
+      'Λίστες αναπαραγωγής ηχητικών βιβλίων';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Λίστες αναπαραγωγής βιβλίων';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Λίστες αναπαραγωγής φωτογραφιών';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Μικτές λίστες αναπαραγωγής';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Τρέχουσα ώρα';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Χρόνος γραμμής προόδου';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Επιλέξτε ποιες ενδείξεις χρόνου εμφανίζονται γύρω από τη γραμμή προόδου αναπαραγωγής.';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => 'Συνολική διάρκεια';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => 'Υπολειπόμενος χρόνος';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => 'Λήξη στις';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => 'Χρόνος που έχει παρέλθει';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => 'Πρόγραμμα αναπαραγωγής βίντεο';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'Αναπαραγωγή μουσικής';
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Επιλέξτε τι εμφανίζεται εδώ ή αποκρύψτε το.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Πάνω από τη γραμμή, αριστερά';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Πάνω από τη γραμμή, κέντρο';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Πάνω από τη γραμμή, δεξιά';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'Κάτω από τη γραμμή, αριστερά';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'Κάτω από τη γραμμή, κέντρο';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'Κάτω από τη γραμμή, δεξιά';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Επιλέξτε τι εμφανίζεται στη δεξιά πλευρά της γραμμής προόδου μουσικής.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Ομαδοποίηση κατά';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Δεκαετία (έτος)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Καταλληλότητα';
 
   @override
-  String get groupByStudio => 'Studio';
+  String get groupByStudio => 'Στούντιο';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Εμφάνιση αλφαβήτου';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Προβολή φακέλων';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Στιλ προσωπικής βαθμολογίας';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Μου αρέσει / Δεν μου αρέσει';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 αστέρια';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => 'Αριθμητική βαθμολογία με άριστα το 10';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Βήμα βαθμολογίας';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Ακέραιο (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Μισό (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Τέταρτο (0,25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'Βαθμολόγηση';
 
   @override
-  String get like => 'Like';
+  String get like => 'Μου αρέσει';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Δεν μου αρέσει';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'Εκκαθάριση βαθμολογίας';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Βαθμολογημένο';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Η βαθμολογία μου';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση της βαθμολογίας';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Αύξηση';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Μείωση';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16694,10 +16833,10 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Σε εξέλιξη';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Ακυκλοφόρητη';
 
   @override
   String get filterTrailers => 'Τρέιλερ';
@@ -16706,37 +16845,37 @@ class AppLocalizationsEl extends AppLocalizations {
   String get filterExtras => 'Πρόσθετα';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Τραγούδια θέματος';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Βίντεο θέματος';
 
   @override
-  String get source => 'Source';
+  String get source => 'Πηγή';
 
   @override
-  String get years => 'Years';
+  String get years => 'Έτη';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Γλώσσα ήχου';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Γλώσσα υποτίτλων';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'Εκκαθάριση φίλτρων';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Περιήγηση Seerr';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Κυκλοφορία';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Ελάχιστη βαθμολογία';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Ελάχιστες ψήφοι';
 
   @override
   String get seerrOriginalLanguage => 'Γλώσσα Πρωτότυπου';
@@ -16745,175 +16884,224 @@ class AppLocalizationsEl extends AppLocalizations {
   String get seerrRuntime => 'Χρόνος εκτέλεσης';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Επιστρέφει';
 
   @override
-  String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+  String get seerrStatusPlanned => 'Προγραμματισμένο';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get seerrStatusInProduction => 'Σε παραγωγή';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get seerrStatusCanceled => 'Ακυρώθηκε';
 
   @override
-  String get subtitleFont => 'Font';
+  String get seerrStatusPilot => 'Πιλοτικό';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
-
-  @override
-  String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Ξεχωριστό στιλ HDR';
+
+  @override
+  String get subtitleHdrSeparateSubtitle =>
+      'Το λευκό είναι πολύ πιο φωτεινό σε HDR από ό,τι σε SDR, οπότε ένα πιο απαλό στιλ εδώ αποφεύγει την εκτυφλωτική λάμψη';
+
+  @override
+  String get subtitleBold => 'Έντονο κείμενο';
+
+  @override
+  String get subtitleStrokeWidth => 'Πάχος περιγράμματος κειμένου';
+
+  @override
+  String get subtitleFont => 'Γραμματοσειρά';
+
+  @override
+  String get subtitleFontDescription =>
+      'Οι γραμματοσειρές λαμβάνονται από το Google Fonts την πρώτη φορά που τις επιλέγετε';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return 'Δεν ήταν δυνατή η λήψη της γραμματοσειράς $font';
+  }
+
+  @override
+  String get subtitleShadow => 'Σκιά κειμένου';
+
+  @override
+  String get subtitleShadowIntensity => 'Ένταση σκιάς';
+
+  @override
+  String get subtitleShadowOffset => 'Μετατόπιση σκιάς';
+
+  @override
+  String get subtitleShadowBlur => 'Θόλωμα σκιάς';
+
+  @override
+  String get scrollSensitivity => 'Ευαισθησία κύλισης';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'Απόσταση κύλισης για κάθε βήμα του τροχού του ποντικιού';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Λεπτομέρειες πολυμέσων και spoilers';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally => 'Άνοιγμα τρέιλερ σε εξωτερική εφαρμογή';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Τα τρέιλερ ανοίγουν στην εφαρμογή YouTube ή στο πρόγραμμα περιήγησης αντί για το ενσωματωμένο πρόγραμμα αναπαραγωγής';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Απόκρυψη περιγραφής πολυμέσων';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Απόκρυψη της περιγραφής της ταινίας ή του επεισοδίου.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Εμφάνιση/απόκρυψη περιγραφών πολυμέσων';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Απόκρυψη περιγραφών πολυμέσων από διάφορες σελίδες λεπτομερειών.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle =>
+      'Ορατότητα περιγραφών πολυμέσων';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Σελίδες ταινιών';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Απόκρυψη περιγραφών στις σελίδες λεπτομερειών ταινιών';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Σελίδες σειρών';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Απόκρυψη περιγραφών στις σελίδες λεπτομερειών σειρών';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Σελίδες κύκλων';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Απόκρυψη περιγραφών στις σελίδες λεπτομερειών κύκλων';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Σελίδες επεισοδίων';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Απόκρυψη περιγραφών στις σελίδες λεπτομερειών επεισοδίων, στις λίστες επεισοδίων κύκλου και στο μενού αναπαραγωγής';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Σελίδες συλλογών';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Απόκρυψη περιγραφών στις σελίδες συλλογών και box set';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Χρήση μικρογραφιών σειράς';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'Αντικατάσταση όλων των μικρογραφιών στην κλασική σελίδα λεπτομερειών με τη μικρογραφία της σειράς';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails =>
+      'Λεπτομέρειες επεισοδίων (Μινιμαλιστικό)';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Εμφάνιση της περιγραφής, της διάρκειας και της προόδου κάθε επεισοδίου στις κάρτες επεισοδίων του στυλ Μινιμαλιστικό.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Απόκρυψη περιγραφής πολυμέσων';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Απόκρυψη της περιγραφής της ταινίας ή του επεισοδίου.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Απόκρυψη προόδου παρακολούθησης';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Κρύβει την μπάρα προόδου στις αφίσες που έχετε αρχίσει να παρακολουθείτε.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Απόκρυψη αριθμού μη προβληθέντων';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Κρύβει το σήμα που δείχνει πόσα επεισόδια απομένουν για παρακολούθηση.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader =>
+      'Συνέχεια παρακολούθησης και Επόμενα';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Παράλειψη ρύθμισης';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Πού θέλετε να βρίσκεται η πλοήγηση;';
 
   @override
   String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+      'Πώς θέλετε να εμφανίζεται το επάνω μέρος της αρχικής σας οθόνης;';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion =>
+      'Πώς θέλετε να εμφανίζονται οι γραμμές σας;';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Πώς θέλετε να εμφανίζεται μια ταινία ή σειρά όταν την ανοίγετε;';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion => 'Όλα έτοιμα. Δείτε τι άλλο θα βρείτε εδώ.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Γλώσσες αναπαραγωγής';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Προαιρετικό';
 
   @override
   String get setupStyleClassic => 'Κλασικό';
@@ -16922,90 +17110,92 @@ class AppLocalizationsEl extends AppLocalizations {
   String get setupStyleModern => 'Μοντέρνο';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint =>
+      'Συμπαγής. Περισσότερες γραμμές ταυτόχρονα στην οθόνη.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint => 'Μεγαλύτερες κάρτες με τίτλους από κάτω.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Αφίσες με μεγάλο πλαίσιο λεπτομερειών από κάτω.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint =>
+      'Όλα στοιχισμένα στο κέντρο σε μία στήλη.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Κινηματογραφική εμφάνιση, με καρτέλες για ηθοποιούς και πρόσθετα.';
 
   @override
-  String get setupStyleSpotlight => 'Spotlight';
+  String get setupStyleSpotlight => 'Επίκεντρο';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Με έμφαση στην κεντρική εικόνα και αναδυόμενες κάρτες για ηθοποιούς και πρόσθετο υλικό.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
 
   @override
   String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+      'Πλήρης οθόνη, με τις ενότητες σε κατακόρυφη διάταξη αντί για καρτέλες.';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'Μινιμαλιστικό';
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Εικόνες, ένα κουμπί αναπαραγωγής και τα επεισόδια.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Σκηνή';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Η αφίσα σε πρώτο πλάνο, με το κουμπί αναπαραγωγής από κάτω και τις λεπτομέρειες δίπλα.';
 
   @override
   String get setupStylePremiere => 'Πρεμιέρα';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Ο τίτλος στο κέντρο πάνω σε φόντο πλήρους οθόνης, με όλα τα υπόλοιπα πιο κάτω στη σελίδα.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Γρήγορη προβολή';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Ένα συρόμενο πλαίσιο πάνω από την τρέχουσα οθόνη, με την αναπαραγωγή και τα βασικά στοιχεία, και την πλήρη σελίδα διαθέσιμη με ένα πάτημα.';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'Παγωμένο γυαλί';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Ο τίτλος σε ένα γυάλινο πλαίσιο πάνω από το θολωμένο εικαστικό του, με καρτέλες κάτω από τα κουμπιά.';
 
   @override
-  String get setupStyleMarquee => 'Marquee';
+  String get setupStyleMarquee => 'Μαρκίζα';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Φωτιζόμενες καρτέλες πάνω από τον τίτλο, εισιτήριο αναπαραγωγής και κάθε ενότητα της σελίδας στη δική της καρτέλα.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Προβάλλεται τώρα';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Σκηνοθέτες και σεναριογράφοι';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Ανήκει σε';
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return 'Ε$episode';
   }
 
   @override
@@ -17014,62 +17204,62 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Άμεση αναπαραγωγή σε αυτήν τη συσκευή';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Λεπτομέρειες επεισοδίου';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Άνοιγμα κύκλου';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Διαβάζεται τώρα';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, βιβλίο $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Κεφάλαιο $number από $count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Άτομο';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'Σε $count τίτλους',
+      one: 'Σε 1 τίτλο',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Προσεχώς';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Δεν υπάρχει στη βιβλιοθήκη σας';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Ζητήθηκε στις $date';
   }
 
   @override
-  String get marqueeArtist => 'Artist';
+  String get marqueeArtist => 'Καλλιτέχνης';
 
   @override
   String marqueeItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count στοιχεία',
+      one: '1 στοιχείο',
     );
     return '$_temp0';
   }
@@ -17079,404 +17269,417 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count ταινίες',
+      one: '1 ταινία',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position από $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count στη βιβλιοθήκη σας';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Μετακωδικοποιείται σε αυτήν τη συσκευή';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion =>
+      'Πώς θέλετε να φαίνεται η κάτω γραμμή;';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion =>
+      'Πώς θέλετε να εμφανίζεται η επάνω γραμμή;';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion =>
+      'Πώς θέλετε να εμφανίζεται η πλαϊνή γραμμή;';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Ένα αιωρούμενο πλαίσιο με ετικέτες κάτω από κάθε καρτέλα.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'Η αναζήτηση αποκτά δικό της κουμπί και η γραμμή μικραίνει καθώς κάνετε κύλιση.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Γραμμή πλήρους πλάτους κατά μήκος του κάτω άκρου.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Επιλέξτε εμφάνιση';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Σας περιμένουν κι άλλα στις Ρυθμίσεις';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Αιτήματα Seerr';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Προσαρμοσμένα θέματα';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Λήψεις εκτός σύνδεσης';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'Και πολλά άλλα';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Βήμα $current από $total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Τρέχον';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Προσθήκη του Moonbase στον διακομιστή σας';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Δωρεάν πρόσθετο διακομιστή που ξεκλειδώνει περισσότερες δυνατότητες του Moonfin';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Το Moonbase είναι δωρεάν και εκτελείται στον διακομιστή σας. Με αυτό, το Moonfin αποκτά:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Μόνο ένας διαχειριστής του διακομιστή μπορεί να το εγκαταστήσει. Στείλτε του αυτόν τον σύνδεσμο.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'Η εγκατάσταση απαιτεί λίγα βήματα στον διακομιστή σας. Θα τα βρείτε όλα σε αυτόν τον σύνδεσμο.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Εγκατάσταση του Moonbase...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Το Moonbase εγκαταστάθηκε. Θα ενεργοποιηθεί με την επανεκκίνηση του διακομιστή, η οποία θα διακόψει ό,τι αναπαράγεται αυτή τη στιγμή.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Ο διακομιστής επανεκκινείται. Το Moonbase θα ενεργοποιηθεί μόλις επανέλθει.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync =>
+      'Συγχρονισμός ρυθμίσεων σε όλες τις συσκευές σας';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => 'Επιπλέον βαθμολογίες και κριτικές TMDB';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows =>
+      'Προσαρμοσμένες γραμμές από τις αγαπημένες σας λίστες';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames =>
+      'Ρετρό παιχνίδια με συγχρονισμό αποθηκεύσεων';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Ημερολόγιο με όσα έρχονται';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections => 'Η δική σας σειρά για κάθε συλλογή';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages =>
+      'Μηνύματα από τον διαχειριστή του διακομιστή σας';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Δεν ήταν δυνατή η εγκατάσταση του Moonbase. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Πάνω και κάτω για προεπισκόπηση · OK για επιλογή · Πίσω δύο φορές για παράλειψη';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Καρτέλες στο επάνω μέρος της οθόνης.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint =>
+      'Μια λεπτή στήλη εικονιδίων στην αριστερή πλευρά.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Καρτέλες στο κάτω μέρος, εύκολα προσβάσιμες με τον αντίχειρα.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Μεγάλη εικόνα με τον τίτλο, τις λεπτομέρειες και τη σύνοψη επάνω της.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Μεγάλη εικόνα με κυρίαρχο το λογότυπο του τίτλου.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Οι τίτλοι σε ράφι σαν ράχες βιβλίων, με τον προβεβλημένο στραμμένο προς τα εμπρός.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Ο προβεβλημένος τίτλος σε ανάπτυξη, με τους αμέσως επόμενους σε σειρά δίπλα του.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Ένα μπάνερ μικρότερου ύψους πάνω από τις γραμμές σας, ώστε να χωρούν περισσότερες στην οθόνη.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Εικόνες σε πρώτο πλάνο μέσα σε πλαίσιο, με τις γραμμές σας ακριβώς από κάτω.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Χωρίς περιοχή προτεινόμενων. Η Αρχική ανοίγει κατευθείαν στις γραμμές σας.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Επανάληψη αρχικής ρύθμισης';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Μηνύματα';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty =>
+      'Δεν υπάρχουν ακόμη μηνύματα από τον διακομιστή σας';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Σήμανση όλων ως αναγνωσμένων';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Εμφάνιση κουμπιού μηνυμάτων';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Προσθέτει ένα κουμπί στο μενού για μηνύματα από τον διαχειριστή του διακομιστή σας';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab =>
+      'Εμφάνιση ανακάλυψης στη βιβλιοθήκη βιβλίων';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Περιηγηθείτε σε τίτλους από το Open Library και το LibriVox στις βιβλιοθήκες βιβλίων και ηχητικών βιβλίων σας';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Αντιμετώπιση φακέλων βιβλίων ως σειρών';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Αντιμετωπίζει τους φακέλους με βιβλία ως σειρές αντί να βασίζεται στα μεταδεδομένα των επιμέρους βιβλίων';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes => 'Αυτόματη λήψη νέων επεισοδίων';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Διακοπή αυτόματης λήψης';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other:
+          'Κάνει λήψη νέων επεισοδίων, κρατώντας ταυτόχρονα έως $count επεισόδια που δεν έχετε δει',
+      one: 'Κάνει λήψη νέων επεισοδίων, κρατώντας ταυτόχρονα έως 1 επεισόδιο που δεν έχετε δει',
+      zero: 'Κάνει λήψη κάθε νέου επεισοδίου',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Ενεργή • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Οι μετακωδικοποιημένες ποιότητες λαμβάνονται μόνο όσο το Moonfin είναι ανοιχτό. Η αρχική ποιότητα λαμβάνεται και στο παρασκήνιο.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Οι μετακωδικοποιημένες λήψεις δεν μπορούν να συνεχιστούν μετά από διακοπή και ξεκινούν από την αρχή. Η αρχική ποιότητα μπορεί να συνεχιστεί.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Λήψη μόνο όσο το Moonfin είναι ανοιχτό';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Ποιότητα αυτόματης λήψης';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Η αυτόματη λήψη ενεργοποιήθηκε για: $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Η αυτόματη λήψη διακόπηκε για: $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Έξυπνες λήψεις';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Λήψη επόμενων επεισοδίων';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Όταν ολοκληρώνετε ένα επεισόδιο σε οποιαδήποτε συσκευή, το Moonfin λαμβάνει τα επόμενα. Τα επεισόδια που λαμβάνει διαγράφονται μόλις προβληθούν.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Ληφθέντα επεισόδια προς διατήρηση';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Διατηρεί τα επόμενα $count επεισόδια κατεβασμένα',
+      one: 'Διατηρεί το επόμενο επεισόδιο κατεβασμένο',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Τα επεισόδια που έχουν ήδη ληφθεί παραμένουν στη συσκευή σας. Ο νέος αριθμός ισχύει για μελλοντικές λήψεις.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Αυτόματες λήψεις';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Ενεργοποίηση αυτόματων λήψεων';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Λαμβάνει νέα επεισόδια των σειρών που ακολουθείτε. Τα υπάρχοντα επεισόδια εξακολουθούν να μπορούν να ληφθούν χειροκίνητα.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched =>
+      'Διατήρηση μη προβληθέντων επεισοδίων';
 
   @override
   String get autoDownloadKeepAll => 'Ολοι';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Διαγραφή ληφθέντων επεισοδίων';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Πότε να αφαιρούνται τα επεισόδια που λήφθηκαν για τις σειρές που ακολουθείτε, αφού τα παρακολουθήσετε';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Αφαίρεση λήψεων που προβλήθηκαν';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Πότε να αφαιρούνται τα επεισόδια και οι ταινίες που λάβατε οι ίδιοι. Αφαιρούνται μόνο όσα παρακολουθήσετε αφού ενεργοποιήσετε αυτήν τη ρύθμιση';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Ερώτηση';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Διαγραφή αυτής της λήψης;';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Ολοκληρώσατε την προβολή του «$title». Διαγράψτε τη λήψη για να ελευθερώσετε χώρο ή διατηρήστε την για να μη σας ξαναρωτήσουμε.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Όχι τώρα';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Διατήρηση λήψης';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Να μην αφαιρείται αυτόματα μετά την προβολή';
 
   @override
   String get autoDownloadDeleteNever => 'Ποτέ';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Αμέσως μετά την προβολή';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 ημέρα μετά την προβολή';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '1 εβδομάδα μετά την προβολή';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Έλεγχος στο παρασκήνιο';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Να επιτρέπεται στο σύστημα να ελέγχει περιοδικά για νέα επεισόδια όσο το Moonfin είναι κλειστό';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Η ανανέωση εφαρμογών στο παρασκήνιο είναι απενεργοποιημένη για το Moonfin. Ενεργοποιήστε την στις Ρυθμίσεις του iOS.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Η χρήση στο παρασκήνιο είναι περιορισμένη για το Moonfin στις Ρυθμίσεις του Android.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Έλεγχος τώρα';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Έλεγχος...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Δεν έχει γίνει ακόμα έλεγχος';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued επεισόδια στην ουρά',
+      one: '1 επεισόδιο στην ουρά',
+      zero: 'τίποτα νέο',
     );
-    return 'Last check $when: $_temp0';
+    return 'Τελευταίος έλεγχος $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Ο τελευταίος έλεγχος ($when) απέτυχε: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Σειρές που ακολουθείτε';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Ανοίξτε μια σειρά και επιλέξτε «Αυτόματη λήψη νέων επεισοδίων» από το μενού λήψεων';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Να μην ακολουθείται';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Ανεπαρκής αποθηκευτικός χώρος';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Αναμονή για Wi-Fi';
 
   @override
   String get downloadNotificationRunning => 'Λήψη';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Λήψη ($done/$total)';
   }
 
   @override
@@ -17503,15 +17706,15 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Οι λήψεις ολοκληρώθηκαν',
+      one: 'Η λήψη ολοκληρώθηκε',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return '$name — αποθηκεύτηκε για προβολή εκτός σύνδεσης';
   }
 
   @override
@@ -17519,8 +17722,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count στοιχεία αποθηκεύτηκαν για χρήση εκτός σύνδεσης',
+      one: '1 στοιχείο αποθηκεύτηκε για χρήση εκτός σύνδεσης',
     );
     return '$_temp0';
   }
@@ -17530,14 +17733,14 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count επεισόδια',
+      one: '1 επεισόδιο',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Αποτυχία λήψης';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17545,402 +17748,410 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Απομακρυσμένο μήνυμα';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Λήφθηκε μήνυμα';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Φτάσατε στο όριο αποθηκευτικού χώρου. Ελευθερώστε χώρο ή αυξήστε το όριο.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Ανεπαρκής αποθηκευτικός χώρος: απαιτούνται $needed, διαθέσιμα $free';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Ανεπαρκής αποθηκευτικός χώρος για νέα επεισόδια';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count επεισόδια περιμένουν ελεύθερο χώρο.',
+      one: 'Το επεισόδιο $name χρειάζεται $size.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Αποδεσμεύστε χώρο ή αυξήστε το όριο λήψεων.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Μεταβάσεις σελίδων';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Ρυθμίζει τη διάρκεια της εξασθένισης κατά την πλοήγηση μεταξύ σελίδων';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Ταχύτητα πλοήγησης';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Ρυθμίζει πόσο γρήγορα μετακινείται η ένδειξη εστίασης ανάμεσα σε στοιχεία και γραμμές';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed =>
+      'Ταχύτητα μετάβασης μοντέρνων καρτών';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Ρυθμίζει την ταχύτητα εφέ κίνησης όταν επεκτείνονται οι μοντέρνες κάρτες σε εστίαση';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Εξαιρετικά αργή';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Αργή';
 
   @override
   String get animationSpeedMedium => 'Μέσον';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Γρήγορη';
 
   @override
   String get animationSpeedOff => 'Ανενεργό';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Χωρίς εξασθένιση';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Σύντομη εξασθένιση';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Μέτρια εξασθένιση';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Μεγάλη εξασθένιση';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'Ευαισθησία σάρωσης επιφάνειας αφής';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Πόσο μετακινείται η εστίαση με κάθε σάρωση στην επιφάνεια αφής του Siri Remote';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Αρχική οθόνη Apple TV';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Τι εμφανίζει η αρχική οθόνη του Apple TV πάνω από το εικονίδιο του Moonfin όταν είναι επιλεγμένο. Αυτή η ρύθμιση παραμένει σε αυτή τη συσκευή.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Πιο πρόσφατο περιεχόμενο';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Μπάνερ Moonfin';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Διατήρηση βίντεο εκτός Dynamic Island';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'Σε οριζόντιο προσανατολισμό, η κάμερα καλύπτει τη μία άκρη της οθόνης. Αυτή η επιλογή κρατά την εικόνα μακριά της, κάτι που επηρεάζει μόνο βίντεο αρκετά ευρεία ώστε να φτάνουν ως εκεί.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Στιλ κάτω γραμμής';
 
   @override
   String get bottomNavbarStyleDock => 'Dock';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Διαχωρισμένη';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Λωρίδα';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Καρτέλες κάτω γραμμής';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Καρφιτσώστε έως 3 καρτέλες ανάμεσα σε Αρχική και Εσείς. Όλα τα υπόλοιπα βρίσκονται στο μενού της κάτω γραμμής.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Αυτόματο';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Καρφιτσωμένες';
 
   @override
   String get bottomNavbarTabsAvailable => 'Διαθέσιμος';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Επαναφορά σε αυτόματη επιλογή';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Μπορείτε να καρφιτσώσετε έως 3 καρτέλες. Αφαιρέστε μία για να καρφιτσώσετε άλλη.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff =>
+      'Απενεργοποιημένη στην ενότητα «Κουμπιά»';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Στο στιλ «Διαχωρισμένη», η Αναζήτηση έχει πάντα δικό της κουμπί.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Αυτές οι ρυθμίσεις καθορίζουν τι εμφανίζεται στο μενού της κάτω γραμμής και ποιες καρτέλες μπορείτε να καρφιτσώσετε σε αυτή. Οι καρτέλες που βρίσκονται ήδη στη γραμμή δεν εμφανίζονται εδώ.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Εσείς';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls =>
+      'Κουμπί παράλειψης λειτουργίας κινηματογράφου';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Εμφάνιση κουμπιού «Παράλειψη» κατά τα τρέιλερ, τις διαφημίσεις και άλλα εισαγωγικά βίντεο στη λειτουργία κινηματογράφου.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Σελίδα λεπτομερειών';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Αποθηκευτικός χώρος & λήψεις';
 
   @override
   String get integrations => 'Ενσωματώσεις';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Συγχρονισμός ρυθμίσεων';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Συγχρονισμός προσθέτου Moonbase και προφίλ προσαρμογής';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Γραμμή πλοήγησης';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Γραμμές';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Διάταξη γραμμών';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Ενεργοποιήστε ή απενεργοποιήστε γραμμές και μετακινήστε τες με Αριστερά και Δεξιά';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Ενεργοποιήστε ή απενεργοποιήστε γραμμές και αλλάξτε τη σειρά τους';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Επιλογές γραμμών';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Ταξινόμηση και περιεχόμενο για κάθε γραμμή';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Τύπος εικόνας ανά γραμμή';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Εξωτερικές πηγές';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Ποιότητα & αποκωδικοποίηση';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Ρυθμός bit, ανάλυση, αποκωδικοποίηση, HDR και Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Παράλειψη και αυτόματη αναπαραγωγή';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Προηγμένη αναπαραγωγή';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Δρομολόγηση προγράμματος αναπαραγωγής, εξωτερικές εφαρμογές και mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'Άνοιγμα σε εξωτερικό πρόγραμμα αναπαραγωγής';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Μετακωδικοποίηση ροής: Υψηλή ποιότητα (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Μετακωδικοποίηση ροής: Μέτρια ποιότητα (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Μετακωδικοποίηση ροής: Χαμηλή ποιότητα (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Είσοδος, κωδικός PIN, Παιδική λειτουργία, γονικός έλεγχος και συγχρονισμός ρυθμίσεων';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Γλώσσα, ρολόι, χειρισμός και απόδοση';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Πλοήγηση, αρχική οθόνη, βιβλιοθήκες, σελίδα λεπτομερειών και θέματα';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Γραμμές, μπάρα πολυμέσων, εμφάνιση και εξωτερικές πηγές';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Ορατότητα, σειρά και σελίδες βιβλιοθηκών';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Διάταξη, κουμπιά, ενότητες, βαθμολογίες και μουσική θέματος';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Πρόγραμμα αναπαραγωγής, ποιότητα, ήχος, υπότιτλοι, παράλειψη και ομαδική προβολή';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Λήψεις, τοποθεσία αποθήκευσης και κρυφή μνήμη εικόνων';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr και σήματα επιτευγμάτων';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Είσοδος';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Οικογένεια';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Διακομιστές';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Γλώσσα';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Χειρισμός';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Κίνηση';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Περιεχόμενα';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Εμφάνιση';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Ήχος και υπότιτλοι';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection =>
+      'Παράλειψη και ουρά αναπαραγωγής';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'SyncPlay Ενεργοποιήθηκε';
 
   @override
   String get settingsAdvancedSection => 'Προχωρημένος';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Αποκωδικοποίηση & απόδοση';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Ροή ήχου';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Έξοδος ήχου';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => 'Ρυθμίσεις διέλευσης ήχου';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection => 'Γραμμές Seerr στην αρχική';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Αποθηκευμένες προσαρμοσμένες γραμμές αρχικής';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Δείτε ξανά';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Εναλλαγή προβολής';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Χειριστήρια, μετάβαση, κουμπιά αναπαραγωγής και προεπισκόπηση κύλισης';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Επιλογή νέου κωδικού πρόσβασης';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Αυτός ο λογαριασμός διαθέτει προσωρινό κωδικό πρόσβασης. Επιλέξτε έναν νέο για να ολοκληρώσετε την είσοδο.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Νέος κωδικός πρόσβασης';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Επιβεβαίωση νέου κωδικού πρόσβασης';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Αλλαγή κωδικού πρόσβασης';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Χρησιμοποιήστε τουλάχιστον $count χαρακτήρες',
+      one: 'Χρησιμοποιήστε τουλάχιστον 1 χαρακτήρα',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong =>
+      'Ο κωδικός πρόσβασης είναι πολύ μεγάλος';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch =>
+      'Οι κωδικοί πρόσβασης δεν ταιριάζουν';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Επιλέξτε έναν κωδικό πρόσβασης διαφορετικό από τον προσωρινό';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Δεν ήταν δυνατή η αλλαγή του κωδικού πρόσβασης. Δοκιμάστε ξανά.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Αυτός ο λογαριασμός διαθέτει προσωρινό κωδικό πρόσβασης και ο διακομιστής δεν επιτρέπει την αλλαγή του εδώ. Αλλάξτε τον στην εφαρμογή ιστού του Silo και συνδεθείτε ξανά.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Ο κωδικός πρόσβασής σας άλλαξε. Συνδεθείτε με τον νέο κωδικό πρόσβασης.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'Από τον διακομιστή σας';
 
   @override
   String get playlistSortReleaseDate => 'Ημερομηνία κυκλοφορίας';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Βαθμολογία κριτικών';
 
   @override
   String get playlistSortRuntime => 'Χρόνος εκτέλεσης';
@@ -17949,134 +18160,135 @@ class AppLocalizationsEl extends AppLocalizations {
   String get playlistSortLastPlayed => 'Τελευταία αναπαραγωγή';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Αριθμός αναπαραγωγών';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'Τυχαίο';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count ενεργά',
+      one: '1 ενεργό',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Κανένα κομμάτι δεν ταιριάζει με τα ενεργά φίλτρα';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'Σειρά λίστας αναπαραγωγής';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Ημερομηνία προσθήκης';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Ημερομηνία προσθήκης επεισοδίου';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Καταλληλότητα';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Η βαθμολογία μου';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Καλλιτέχνης άλμπουμ';
 
   @override
   String get librarySortAlbum => 'Αλμπουμ';
 
   @override
-  String get librarySortArtist => 'Artist';
+  String get librarySortArtist => 'Καλλιτέχνης';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Αριθμός κομματιού';
 
   @override
   String get librarySortGenre => 'Είδος';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Πρώτα οι φάκελοι';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Διάρκεια';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Φόντο αρχικής οθόνης';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => 'Πλήρης οθόνη';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Γωνία';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Επάνω';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Φόντο οθόνης λεπτομερειών';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Τυχαία σειρά φόντου';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Εμφάνιση εικόνων φόντου με τη σειρά του διακομιστή ή σε τυχαία σειρά';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Διάρκεια φόντου';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Μέγεθος εικόνας φόντου';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => 'Πλήρης οθόνη';
 
   @override
   String get detailsBackdropFit => 'Κατάλληλος';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Εικόνες φόντου βιβλιοθήκης';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Κανάλι';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Πρόγραμμα';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Λόγος';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Έλεγχος συμβατότητας διακομιστή';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Μη διαθέσιμος ρυθμός bit';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Όριο ποιότητας';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Ρυθμός καρέ';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Τρόπος παράδοσης';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Αρχείο';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Τεχνικά';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'Συσκευή';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Διαδρομή ήχου';
 
   @override
   String get playbackInfoSurround51 => '5.1 surround';
@@ -18086,20 +18298,21 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count κανάλια';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn =>
+      'Ενσωματωμένοι στην εικόνα από τον διακομιστή';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (αρχικά $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value (μετατροπή από $source)';
   }
 
   @override
@@ -18108,19 +18321,20 @@ class AppLocalizationsEl extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, μετατροπή από $source)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Αναπαραγωγή του αρχικού αρχείου ως έχει.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Ο διακομιστής ανασυσκευάζει το αρχείο χωρίς να το μετατρέπει.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'Ο διακομιστής αναμεταδίδει το κανάλι χωρίς μετατροπή.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -18128,31 +18342,31 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'κεφαλίδα ροής';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'μέτρηση';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => 'διακομιστής';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Ρυθμός καρέ διακομιστή';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Σάρωση';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Προοδευτική';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Πεπλεγμένη';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Telecine (επαναλαμβανόμενα πεδία)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'Έξοδος HDMI';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18160,242 +18374,245 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Διορθώσεις ρυθμού';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Έξοδος';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'Διέλευση ήχου ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Αποκωδικοποίηση ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Ο διακομιστής μετατρέπει το βίντεο ώστε να μπορεί να αναπαραχθεί σε αυτή τη συσκευή.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Ο διακομιστής μετατρέπει τον ήχο ώστε να μπορεί να αναπαραχθεί σε αυτή τη συσκευή.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Ο διακομιστής μετατρέπει το βίντεο και τον ήχο ώστε να μπορούν να αναπαραχθούν σε αυτή τη συσκευή.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Ο διακομιστής μετατρέπει αυτό το αρχείο ώστε να μπορεί να αναπαραχθεί σε αυτή τη συσκευή.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Ο διακομιστής μετατρέπει το βίντεο για να παραμείνει κάτω από το όριο ροής.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Ο διακομιστής μετατρέπει τον ήχο για να παραμείνει κάτω από το όριο ροής.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Ο διακομιστής μετατρέπει το βίντεο και τον ήχο για να παραμείνουν κάτω από το όριο ροής.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Ο διακομιστής μετατρέπει αυτό το αρχείο ώστε να παραμείνει εντός του ορίου ροής.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Αναπαραγωγή αποθηκευμένου αντιγράφου.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced =>
+      'Η μετακωδικοποίηση επιβάλλεται από τις ρυθμίσεις';
 
   @override
-  String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+  String get playbackInfoWhyBitrate => 'Ο ρυθμός bit υπερβαίνει το όριο ροής';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Αυτή η συσκευή δεν μπορεί να αναπαράγει αυτόν τον τύπο αρχείου';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Αυτή η συσκευή δεν μπορεί να αναπαράγει αυτή τη μορφή βίντεο';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Αυτή η συσκευή δεν μπορεί να προβάλει αυτή τη μορφή HDR';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Αυτή η συσκευή δεν μπορεί να αναπαράγει αυτή τη μορφή ήχου';
 
   @override
   String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+      'Οι υπότιτλοι ενσωματώνονται μόνιμα στο βίντεο';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther =>
+      'Δεν ήταν δυνατή η άμεση αναπαραγωγή του αρχείου';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return 'Ο ρυθμός bit ($bitrate) υπερβαίνει το όριο ροής ($limit)';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Αυτή η συσκευή δεν μπορεί να ανοίξει αρχεία $container';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει βίντεο $codec';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Ο διακομιστής δεν μπόρεσε να επαληθεύσει το προφίλ $codec αυτής της ροής.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει βίντεο $codec $profile';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει βίντεο $codec επιπέδου $level';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει βίντεο $bits-bit';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει βίντεο $resolution';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει βίντεο $fps fps';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Αυτή η συσκευή δεν μπορεί να αναπαράγει πεπλεγμένο βίντεο';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Αυτή η συσκευή δεν μπορεί να αναπαράγει αναμορφικό βίντεο';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Αυτή η συσκευή δεν μπορεί να προβάλει $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει ήχο $format';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει ήχο $channels';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει ήχο $rate kHz';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Αυτή η συσκευή δεν μπορεί να αναπαράγει ήχο $bits-bit';
   }
 
   @override
   String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+      'Το κομμάτι ήχου βρίσκεται σε ξεχωριστό αρχείο';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Αυτή η συσκευή μπορεί να αναπαράγει μόνο το πρώτο κομμάτι ήχου';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return 'Οι υπότιτλοι $format ενσωματώνονται μόνιμα στο βίντεο';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Χαμένα καρέ';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Αναπαραγωγή από τον διακομιστή';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Πρόγραμμα αναπαραγωγής βίντεο';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Τυπική';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Εγγενές στιλ Apple';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Κουμπιά αναπαραγωγής';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Εμφάνιση των κουμπιών αναπαραγωγής, παράλειψης και μετακίνησης στο κέντρο του βίντεο ή στην κάτω γραμμή';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Στην οθόνη';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Προσαρτημένο';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Ημιτελής';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded από $expected λεπτά';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Προγραμματίστηκε πλήρης προβολή ($dateTime)';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Εγγράφηκε πλήρες αντίγραφο ($dateTime)';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Δεν βρέθηκε ολοκληρωμένη προβολή';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Διατήρηση ως ολοκληρωμένη';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Σημάνθηκε ως ολοκληρωμένο';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete =>
+      'Δεν ήταν δυνατή η σήμανση ως ολοκληρωμένο';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Εγγραφή: $name';
   }
 
   @override
@@ -18404,175 +18621,176 @@ class AppLocalizationsEl extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'Αυτή η προβολή ξεκίνησε πριν από $minutes λεπτά, οπότε η εγγραφή δεν θα περιλαμβάνει την αρχή.',
+      one: 'Αυτή η προβολή ξεκίνησε πριν από 1 λεπτό, οπότε η εγγραφή δεν θα περιλαμβάνει την αρχή.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Να εγγραφεί και η μελλοντική προβολή για πλήρη εγγραφή;';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Να εγγραφεί αυτόματα και μια μελλοντική προβολή μόλις βρεθεί, για πλήρη εγγραφή;';
 
   @override
   String get recordPromptNow => 'Τώρα';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Μελλοντική προβολή';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes λεπ. έχουν ήδη προβληθεί',
+      one: '1 λεπ. έχει ήδη προβληθεί',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Αντιστοίχιση μόνο βάσει τίτλου και περιγραφής. Βεβαιωθείτε ότι πρόκειται για το ίδιο πρόγραμμα.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Οι περιγραφές διαφέρουν, οπότε ενδέχεται να πρόκειται για διαφορετικό πρόγραμμα.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Ίδιο επεισόδιο (Κ$season:Ε$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Έχει ήδη προγραμματιστεί εγγραφή';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => 'Αύριο';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Εγγραφή μόνο τώρα';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Εγγραφή τώρα και $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Εγγραφή τώρα και μελλοντικής προβολής';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Εγγραφή μόνο $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Εγγραφή μόνο μελλοντικής προβολής';
 
   @override
-  String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+  String get laterShowingOnlyRequested => 'Η μελλοντική προβολή θα εγγραφεί.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Δεν ήταν δυνατό το αίτημα για τη μελλοντική προβολή, οπότε δεν θα γίνει εγγραφή.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Η εγγραφή ξεκίνησε. Θα γίνει εγγραφή και σε μελλοντική προβολή.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Η εγγραφή ξεκίνησε, αλλά δεν ήταν δυνατό να ζητηθεί μελλοντική προβολή.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Είσοδος με κωδικό';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Σαρώστε τον κωδικό QR με το τηλέφωνό σας ή μεταβείτε στη διεύθυνση $address σε οποιαδήποτε συνδεδεμένη συσκευή και εισαγάγετε αυτόν τον κωδικό:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Εισαγάγετε αυτόν τον κωδικό στο Silo σε μια συσκευή όπου είστε συνδεδεμένοι:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Ο κωδικός βρέθηκε. Εγκρίνετε την είσοδο στην άλλη συσκευή σας.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Αυτή η είσοδος απορρίφθηκε.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Λήψη νέου κωδικού';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Η είσοδος με κωδικό είναι απενεργοποιημένη σε αυτόν τον διακομιστή.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Αυτός ο λογαριασμός διαθέτει προσωρινό κωδικό πρόσβασης. Συνδεθείτε μία φορά με τον κωδικό πρόσβασης για να τον αντικαταστήσετε.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Έγκριση εισόδου';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint =>
+      'Κωδικός που εμφανίζεται στην άλλη συσκευή';
 
   @override
   String get siloApproveSignInApprove => 'Εγκρίνω';
 
   @override
   String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+      'Εγκρίθηκε. Η άλλη συσκευή πραγματοποιεί είσοδο.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Δεν εκκρεμεί καμία είσοδος με αυτόν τον κωδικό. Ελέγξτε τον ή ζητήστε νέο κωδικό στην άλλη συσκευή.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Άμεση σύνδεση στο Silo;';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Αυτή η διεύθυνση είναι η υπηρεσία του $serverName συμβατή με Jellyfin. Το Moonfin μπορεί να συνδεθεί απευθείας στο Silo στη διεύθυνση $address, με τις λειτουργίες του ίδιου του Silo.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Χρήση Silo';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Διατήρηση Jellyfin';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Αυτός ο διακομιστής Silo απαιτεί νεότερη έκδοση του Moonfin. Ενημερώστε το Moonfin για να τον χρησιμοποιήσετε.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Αυτός ο διακομιστής Silo είναι πολύ παλιός για αυτή την έκδοση του Moonfin. Ενημερώστε το Silo για να τον χρησιμοποιήσετε.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts =>
+      'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά αργότερα.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε $wait.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Ο διακομιστής είναι απασχολημένος ή ξεκινά ακόμα. Δοκιμάστε ξανά αργότερα.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Ο διακομιστής είναι απασχολημένος ή ξεκινά ακόμα. Δοκιμάστε ξανά σε $wait.';
   }
 
   @override
@@ -18580,8 +18798,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count δευτερόλεπτα',
+      one: '1 δευτερόλεπτο',
     );
     return '$_temp0';
   }
@@ -18591,200 +18809,205 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count λεπτά',
+      one: '1 λεπτό',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Η αναπαραγωγή δεν είναι διαθέσιμη σε αυτόν τον διακομιστή Silo.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'Αυτός ο διακομιστής Silo χρειάζεται νεότερη έκδοση του Moonfin για αναπαραγωγή.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'Η αναπαραγωγή τερματίστηκε στον διακομιστή Silo.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Η αναπαραγωγή διακόπηκε στον διακομιστή Silo.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'PIN για $name';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'Ξεκλείδωμα';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Απομνημόνευση PIN σε αυτή τη συσκευή';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Το PIN δεν είναι σωστό.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked => 'Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά αργότερα.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά σε $wait.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed =>
+      'Δεν ήταν δυνατός ο έλεγχος του PIN. Δοκιμάστε ξανά.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count τρέιλερ',
+      one: '1 τρέιλερ',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return 'Τρέιλερ $number';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'Με υπότιτλους';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'Λογαριασμός RomM';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Συνδέστε τον λογαριασμό σας στο RomM για να παίζετε από τη δική σας βιβλιοθήκη RomM και να διατηρείτε τις αποθηκεύσεις σας στο RomM.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'Σύνδεση λογαριασμού RomM';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Συνδεθείτε στο RomM και εισαγάγετε αυτόν τον κωδικό για να συνδέσετε τον λογαριασμό σας.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Σαρώστε τον κωδικό QR με το τηλέφωνό σας ή μεταβείτε στο $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'Άνοιγμα RomM';
 
   @override
   String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+      'Αναμονή έγκρισης του κωδικού στο RomM...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Συνδεδεμένος λογαριασμός: $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Ο λογαριασμός σας στο RomM είναι συνδεδεμένος.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Με την αποσύνδεση, το Moonfin σταματά να χρησιμοποιεί το κλειδί σας για το RomM. Το κλειδί παραμένει στο RomM μέχρι να το αφαιρέσετε από τα διακριτικά API σας εκεί.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Αποσύνδεση';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Ο κωδικός έληξε πριν εγκριθεί. Επαναλάβετε τη σύνδεση για να λάβετε νέο.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied => 'Η σύνδεση απορρίφθηκε στο RomM.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Το Moonfin δεν μπόρεσε να επικοινωνήσει με το RomM. Δοκιμάστε ξανά σε λίγο.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable =>
+      'Αυτός ο διακομιστής δεν διαθέτει βιβλιοθήκη RomM.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed =>
+      'Δεν ήταν δυνατή η φόρτωση του λογαριασμού σας στο RomM.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Κριτικές';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Κριτικές';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count κριτικές',
+      one: '1 κριτική',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Ανάγνωση στο TMDB';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Με διεύθυνση ή με λογαριασμό Plex ή Emby Connect';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Επιλέξτε πώς θέλετε να συνδεθείτε.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin, Emby ή Silo στο δίκτυό σας ή στο διαδίκτυο';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice =>
+      'Χρησιμοποιήστε τον λογαριασμό σας Plex για να βρείτε τους διακομιστές του';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Η ίδια διεύθυνση που θα ανοίγατε σε πρόγραμμα περιήγησης, συμπεριλαμβανομένης της θύρας.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Λειτουργεί με Jellyfin, Emby και Silo. Μια διεύθυνση Plex ανοίγει την είσοδο στο Plex.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Έλεγχος της διεύθυνσης $address';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Ελέγξτε τη διεύθυνση και τη θύρα και βεβαιωθείτε ότι ο διακομιστής εκτελείται.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Βρέθηκε διακομιστής';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote =>
+      'Συνεχίστε για να επιλέξετε ποιος συνδέεται.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Χρήση διαφορετικής διεύθυνσης';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count καλλιτέχνες',
+      one: '1 καλλιτέχνης',
     );
     return '$_temp0';
   }
@@ -18794,8 +19017,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count τραγούδια',
+      one: '1 τραγούδι',
     );
     return '$_temp0';
   }
@@ -18805,8 +19028,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count λίστες αναπαραγωγής',
+      one: '1 λίστα αναπαραγωγής',
     );
     return '$_temp0';
   }
@@ -18816,70 +19039,70 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count αναπαραγωγές',
+      one: '1 αναπαραγωγή',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Όλοι οι καλλιτέχνες';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Ω έως Α';
 
   @override
   String get musicSortYear => 'Έτος';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'Φίλτρο';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Φιλτράρισμα κατά είδος';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Άνοιγμα άλμπουμ';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Άνοιγμα λίστας αναπαραγωγής';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Όλα τα τραγούδια Α έως Ω';
 
   @override
   String get musicMix => 'Mix';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Όλα';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 τραγούδια σε τυχαία σειρά';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Περισσότερες αναπαραγωγές';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Τα κορυφαία 100 σας';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Νέες αφίξεις';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => 'Τα 100 πιο πρόσφατα τραγούδια';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Ανακαλύψτε ξανά';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Αγαπημένα που δεν έχετε ακούσει πρόσφατα';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Περισσότερα άλμπουμ';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Βιβλίο $index από $total';
   }
 
   @override
@@ -18887,59 +19110,65 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count αγαπημένα',
+      one: '1 αγαπημένο',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Ω έως Α';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Περισσότεροι τίτλοι';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Εκπλήξτε με';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Τυχαία αναπαραγωγή ηχητικών βιβλίων';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Έναρξη ανάγνωσης';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Άλλα βιβλία';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Αναζήτηση στο Open Library';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Αναζήτηση στο LibriVox';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Προτεινόμενο';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'Τα χειριστήρια κρύβονται αυτόματα';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'Τα χειριστήρια παραμένουν ορατά';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Ζωντανή προεπισκόπηση';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Εμφανίζεται στην προεπισκόπηση «$screen»';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Δεν εμφανίζεται στην προεπισκόπηση';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Τα Άλμπουμ, οι Καλλιτέχνες και οι Λίστες αναπαραγωγής ήχου είναι όλα απενεργοποιημένα. Για να εμφανίσετε κάποιο από αυτά, μεταβείτε στις Γραμμές, ανοίξτε το «$group» στην ενότητα «$disabled» και ενεργοποιήστε το.';
   }
 
   @override
@@ -18948,7 +19177,7 @@ class AppLocalizationsEl extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Για να βλέπετε Άλμπουμ, Καλλιτέχνες ή Λίστες αναπαραγωγής ήχου στην Αρχική, ενεργοποιήστε πρώτα την επιλογή «$setting». Έπειτα, μεταβείτε στις Γραμμές, ανοίξτε το «$group» στην ενότητα «$disabled» και ενεργοποιήστε κάποιο από αυτά.';
   }
 
   @override
@@ -18956,7 +19185,7 @@ class AppLocalizationsEl extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Η γραμμή «Συλλογές» είναι απενεργοποιημένη. Για να την εμφανίσετε, μεταβείτε στις Γραμμές, ανοίξτε την ομάδα $group στην ενότητα $disabled και ενεργοποιήστε την.';
   }
 
   @override
@@ -18965,300 +19194,303 @@ class AppLocalizationsEl extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Για να βλέπετε τη γραμμή «Συλλογές» στην Αρχική, ενεργοποιήστε πρώτα τη ρύθμιση $setting. Στη συνέχεια, μεταβείτε στις Γραμμές, ανοίξτε την ομάδα $group στην ενότητα $disabled και ενεργοποιήστε την.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Η Παιδική λειτουργία αποκρύπτει αυτές τις γραμμές από την Αρχική, οπότε αυτές οι ρυθμίσεις δεν την επηρεάζουν.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Ενεργοποιήστε μια γραμμή στις «Γραμμές», στην ενότητα «$disabled»';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'Ενεργοποιήστε τη ρύθμιση $setting και μετά ενεργοποιήστε μια γραμμή στις Γραμμές';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Η Παιδική λειτουργία το αποκρύπτει από την Αρχική';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Δεν υπάρχει μουσική για εμφάνιση, οπότε η Αρχική παραλείπει αυτές τις γραμμές.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'Δεν υπάρχει περιεχόμενο για εμφάνιση σε αυτές τις γραμμές, οπότε η Αρχική τις παραλείπει.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Δεν υπάρχουν συλλογές για εμφάνιση, οπότε η Αρχική παραλείπει αυτή τη γραμμή.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Αυτό αλλάζει μόνο τις γραμμές για μια μεμονωμένη συλλογή που έχει προστεθεί στις Γραμμές. Η γραμμή «Συλλογές» παραμένει ίδια.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Αποθηκεύτηκε';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Έξυπνη αναζήτηση';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Έξυπνη αναζήτηση στο $seerr';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Ημερολόγιο';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Εμφάνιση κουμπιού ημερολογίου';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Εμφάνιση του ημερολογίου με τα επερχόμενα επεισόδια και τις ταινίες στη γραμμή πλοήγησης';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Πλήρες ημερολόγιο';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Προσεχώς';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Πρόσφατες κυκλοφορίες';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Υπενθύμισέ μου';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Ορίστηκε υπενθύμιση';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση της υπενθύμισης';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Έτοιμα για προβολή';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Επερχόμενα αυτή την εβδομάδα';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Δεν υπάρχει τίποτα προσεχώς';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Δεν προβλήθηκε τίποτα πρόσφατα';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Τίποτα αυτήν την ημέρα';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Ξεκινά σε';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'ημέρες';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'ώρ';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => 'λεπ';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day στις $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Ολοήμερο';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Πρεμιέρα σειράς';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Νέος κύκλος';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Φινάλε';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Φινάλε μέσου κύκλου';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Φινάλε σειράς';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'ΝΕΟ';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'Στη βιβλιοθήκη';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Δεν παρακολουθείται';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Λεπτομέρειες ταινίας';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Το ημερολόγιο είναι διαθέσιμο μόνο στους διαχειριστές αυτού του διακομιστή.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Ένας διαχειριστής πρέπει να συνδεθεί στο Seerr μέσω του Moonfin για να φορτώσει το ημερολόγιο.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Δεν έχει συνδεθεί ακόμα διακομιστής Sonarr ή Radarr.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed =>
+      'Δεν ήταν δυνατή η φόρτωση του ημερολογίου.';
 
   @override
   String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+      'Στιλ, φίλτρα και ενέργειες για το ημερολόγιο';
 
   @override
   String get calendarSettingsView => 'Θέα';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Στιλ ημερολογίου';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Τι ανοίγει το κουμπί «Ημερολόγιο». Ο πλήρης μήνας απέχει ένα πάτημα και στις δύο περιπτώσεις.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Ατζέντα';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Αντίστροφη μέτρηση';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Έναρξη εβδομάδας';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Τι εμφανίζεται';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => 'Εμφάνιση';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      'Η επιλογή «Οι σειρές μου» κρατά τις σειρές που προσθέσατε στα αγαπημένα ή αρχίσατε να παρακολουθείτε';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Όλα';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Οι σειρές μου';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Συμπερίληψη μη παρακολουθούμενων';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Εμφανίζει επίσης επεισόδια και ταινίες που δεν έχουν οριστεί για λήψη στο Sonarr και το Radarr';
 
   @override
   String get calendarSettingsSpecials => 'Ειδικά';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      'Επεισόδια κύκλου 0, όπως έξτρα και εορταστικά αφιερώματα';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Ετικέτες πρεμιέρας και φινάλε';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Επισήμανση πρεμιερών, φινάλε και νέων κύκλων';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Χρωματισμός κατά';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'Ο τύπος ξεχωρίζει τα επεισόδια από τις ταινίες. Η κατάσταση δείχνει τι υπάρχει στη βιβλιοθήκη σας, τι έρχεται ή τι λείπει.';
 
   @override
   String get calendarSettingsColorByType => 'Τύπος';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Εικόνα κάρτας';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Η εικόνα στις γραμμές αντίστροφης μέτρησης';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Χωρίς spoiler';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Απόκρυψη τίτλων και στιγμιοτύπων επεισοδίων για σειρές στις οποίες έχετε μείνει πίσω';
 
   @override
   String get calendarSettingsActions => 'Δράσεις';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Επιλογή στοιχείου';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Τι κάνει το πάτημα του OK ή το άγγιγμα σε κάτι που υπάρχει ήδη στη βιβλιοθήκη σας';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Άνοιγμα λεπτομερειών';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay =>
+      'Αναπαραγωγή αν υπάρχει στη βιβλιοθήκη';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Κουμπί αιτήματος';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Εμφάνιση του κουμπιού αιτήματος Seerr σε ταινίες και κύκλους που λείπουν';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Υπενθυμίσεις';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Εμφάνιση του «Υπενθύμισέ μου», που στέλνει ειδοποίηση όταν ένας τίτλος προστεθεί στη βιβλιοθήκη σας';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => 'Κάρτα «Προβολή όλων»';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Προσθήκη κάρτας στο τέλος των γραμμών επερχομένων που ανοίγει το ημερολόγιο';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Ημερομηνία επόμενης προβολής στο τέλος';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Όταν το επόμενο επεισόδιο δεν υπάρχει ακόμη στη βιβλιοθήκη σας, η κάρτα τέλους επεισοδίου δείχνει πότε προβάλλεται';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'Το After Hours ξεκλειδώθηκε';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: '$count ακόμα πατήματα',
+      one: '1 ακόμα πάτημα',
     );
     return '$_temp0';
   }
@@ -19268,8 +19500,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: '$count ακόμα αγγίγματα',
+      one: '1 ακόμα άγγιγμα',
     );
     return '$_temp0';
   }
@@ -19278,681 +19510,715 @@ class AppLocalizationsEl extends AppLocalizations {
   String get afterHoursPlay => 'Αναπαραγωγή';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Πίνακες κατάταξης';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => 'Κορυφαία 3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Σκορ από $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Σκορ σε αυτή τη συσκευή';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Τέλος παιχνιδιού';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Νέα θέση #$rank στον πίνακα';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Παίξτε ξανά';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Επιστροφή στο arcade';
 
   @override
   String get afterHoursArcade => 'Arcade';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote =>
+      'Περιστρέφεται σε οριζόντια προβολή όσο παίζετε';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Αφή';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'ΝΕΟ';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Δεν υπάρχουν σκορ ακόμα';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'ΤΕΛΕΙΟ';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'ΚΑΣΕΤΙΝΑ';
 
   @override
   String get afterHoursBufferRun => 'Buffer Run';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Endless runner με αναστροφή βαρύτητας';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'Ο δρομέας της οθόνης φόρτωσης έχει επιτέλους πού να τρέξει. Με διπλό άλμα, η βαρύτητα τον αναποδογυρίζει στο ταβάνι.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK: άλμα, ξανά στον αέρα για αναστροφή. Κάτω: ολίσθηση. Στο ταβάνι, Πάνω/Κάτω αλλάζουν.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Αγγίξτε για άλμα, ξανά στον αέρα για αναστροφή. Σύρετε προς την πλευρά σας για ολίσθηση.';
 
   @override
   String get afterHoursFastForward => 'Fast Forward';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Runner τριών λωρίδων';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Ένα σπριντ σε τρεις διαδρόμους του φουαγιέ. Πηδήξτε τα χαμηλά εμπόδια και θυμηθείτε πως τα καρότσια ποπ κορν δεν κάνουν στην άκρη για κανέναν.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'Πάνω και Κάτω αλλάζουν λωρίδα. OK για άλμα.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Σύρετε πάνω ή κάτω για αλλαγή λωρίδας. Αγγίξτε για άλμα.';
 
   @override
   String get afterHoursCableCrawl => 'Cable Crawl';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Φιδάκι σε πλέγμα';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Οδηγήστε ένα καλώδιο HDMI πίσω από το έπιπλο της τηλεόρασης και συνδέστε το στο σήμα. Κάθε γραμμή σήματος το μεγαλώνει.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Τα βέλη στρίβουν. Το καλώδιο δεν σταματά ποτέ.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Σύρετε για στροφή.';
 
   @override
   String get afterHoursCaseStack => 'Case Stack';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Παιχνίδι στοίβαξης με ένα κουμπί';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Χτίστε έναν πύργο μέχρι το ράφι από θήκες Blu-ray, καθεμία με έναν τίτλο από τη βιβλιοθήκη σας. Ό,τι προεξέχει κόβεται, οπότε προσγειώστε τες με ακρίβεια.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'Το OK ρίχνει τη θήκη.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch =>
+      'Αγγίξτε οπουδήποτε για να την αφήσετε.';
 
   @override
   String get afterHoursPixelPurge => 'Pixel Purge';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Brick breaker με ρακέτα';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Μια κακή κωδικοποίηση γέμισε την εικόνα με πιξελιασμένα τετράγωνα που κατεβαίνουν λίγο κάθε δευτερόλεπτο. Κάντε το κουμπί αναπαραγωγής να αναπηδά στη γραμμή προόδου για να τα καθαρίσετε προτού τη φτάσουν.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Με Αριστερά και Δεξιά κινείτε τη μπάρα. Η μπάλα ξεκινά μόνη της.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch =>
+      'Σύρετε για να μετακινήσετε τη μπάρα.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Πώς παίζεται';
 
   @override
   String get afterHoursStart => 'Έναρξη';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Επιστροφή στο παιχνίδι';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Εχθροί';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Εμπόδια';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Ενισχύσεις';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Ασπίδα που αντέχει ένα χτύπημα.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 πόντοι το καθένα.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Νυχτερίδα Lag';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Εφορμά στο ύψος του κεφαλιού. Γλιστρήστε από κάτω.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Γκρέμλιν παρασίτων';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Χοροπηδά στο πάτωμα ή το ταβάνι προς εσάς. Πηδήξτε το.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Κουλούρα καλωδίου';
 
   @override
   String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+      'Χαμηλά στο πάτωμα ή το ταβάνι. Πηδήξτε την.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Μπάνερ buffering';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Γλιστρήστε από κάτω. Από την άλλη, ο στύλος είναι τοίχος.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Παράλειψη εισαγωγής';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Τρία δευτερόλεπτα εφόρμησης που διαλύουν τα πάντα.';
 
   @override
-  String get afterHoursCastPopcorn => 'Popcorn';
+  String get afterHoursCastPopcorn => 'Ποπ κορν';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Αδέσποτη μπομπίνα';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Κυλά στη λωρίδα σας πιο γρήγορα από εσάς. Πηδήξτε την.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Ταξιθέτης';
 
   @override
   String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+      'Έρχεται προς εσάς και αλλάζει λωρίδα μία φορά.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Βελούδινο σκοινί';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Χαμηλό. Πηδήξτε το ή αλλάξτε λωρίδα.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Καρότσι ποπ κορν';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Πολύ ψηλό για άλμα. Αλλάξτε λωρίδα.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Πάσο πρώτης σειράς';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => 'Μαγνήτης';
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      'Τραβά εισιτήρια από κάθε λωρίδα για οκτώ δευτερόλεπτα.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Εισιτήριο';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Έντομο παρεμβολών';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Περιπλανιέται τυχαία.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Κουβάρι';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Κυνηγά αργά το βύσμα σας.';
 
   @override
   String get afterHoursCastStatic => 'Στατικό';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Νεκρό κελί. Εμφανίζεται ένα ανά τρία σήματα.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Τροφοδοτικό';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => 'Ένα μπλοκ 2×2 ανά πέντε σήματα.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Φάντασμα';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Διαπερνάτε τα πάντα για 5 δευτ., εκτός από το όριο.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Ψαλίδισμα';
 
   @override
   String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+      'Κόβει το καλώδιο στη μέση για επιπλέον πόντους.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'Σήμα';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Πόντοι και δύο επιπλέον τμήματα.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Γάτα ραφιού';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Χτυπά μια θήκη καθώς μπαίνει και την επιταχύνει.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Θήκη Blu-ray';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Τίτλος της βιβλιοθήκης σας. Ό,τι προεξέχει κόβεται.';
 
   @override
   String get afterHoursCastSteelbook => 'Steelbook';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Κάθε δέκατη θήκη. Γλιστράει πολύ πιο γρήγορα.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Τέλεια πτώση';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Αν πέσει ακριβώς στη θέση της, η στοίβα φαρδαίνει λίγο.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Κασετίνα';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Τρεις τέλειες πτώσεις στη σειρά φαρδαίνουν πολύ τη στοίβα.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Νεκρό pixel';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Πέφτει από σπασμένα μπλοκ. Αν το πιάσετε, μικραίνει η μπάρα.';
 
   @override
   String get afterHoursCastMacroblock => 'Macroblock';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Καθαρίζει με ένα χτύπημα.';
 
   @override
   String get afterHoursCastKeyframe => 'Keyframe';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+      'Αντέχει τρία χτυπήματα και ρίχνει ενίσχυση.';
 
   @override
   String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+      'Διπλά φαρδιά μπάρα προόδου για 8 δευτερόλεπτα.';
 
   @override
   String get afterHoursCastBufferNet => 'Buffer';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Δίχτυ κάτω από την μπάρα που σώζει μία αστοχία.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Άλμα: άγγιγμα (ξανά για αναστροφή). Ολίσθηση: σύρσιμο προς την πλευρά σας.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Αριστερά και Δεξιά μετακινούν την μπάρα προόδου.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle =>
+      'Ειδοποίηση απομακρυσμένης αναπαραγωγής';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Εμφάνιση στοιχείων ελέγχου πολυμέσων συστήματος όταν παρακολουθείτε σε άλλη συσκευή';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Παρακολουθείτε στο Moonfin';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Ακούτε στο Moonfin';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Μεταπήδηση με clickpad';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Πότε το Αριστερά, το Δεξιά και το σύρσιμο στο touchpad μπορούν να μετακινούν τη θέση αναπαραγωγής. Διαφορετικά, το πρώτο πάτημα εμφανίζει τα στοιχεία ελέγχου.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible =>
+      'Όταν εμφανίζονται τα στοιχεία ελέγχου';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Μόνο σε παύση';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Στιλ επάνω γραμμής';
 
   @override
   String get topNavbarStyleClassic => 'Κλασικό';
 
   @override
-  String get topNavbarStyleTabline => 'Tabline';
+  String get topNavbarStyleTabline => 'Γραμμή καρτελών';
 
   @override
-  String get topNavbarStyleAtlas => 'Atlas';
+  String get topNavbarStyleAtlas => 'Άτλας';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Η τυπική γραμμή';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Καρτέλες κειμένου με υπογράμμιση, χωρίς πλαίσιο';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Οι καρτέλες ανοίγουν πλαίσιο με συντομεύσεις και εικόνες';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Στιλ πλευρικής γραμμής';
 
   @override
   String get sidebarStyleClassic => 'Κλασικό';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'Τροχός';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'Μωσαϊκό';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Η τυπική πλευρική γραμμή';
 
   @override
   String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+      'Τροχός που περιστρέφεται ανάμεσα στους προορισμούς';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint =>
+      'Πλαίσιο πλακιδίων με εικόνες βιβλιοθηκών';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Συνέχεια σε: $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Προτεινόμενο: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Άνοιγμα μενού';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint =>
+      'Σύρετε για περιστροφή, αγγίξτε στο κέντρο για επιλογή';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Επειδή απολαμβάνετε: $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Επειδή παρακολουθήσατε';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Επειδή παρακολουθήσατε «$title»';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'Για εσάς';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Κρυμμένα διαμάντια';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Με υψηλή βαθμολογία στη βιβλιοθήκη σας';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Επόμενο στις σειρές σας';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory =>
+      'Επιλεγμένα από το ιστορικό σας';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Δημοφιλή σε αυτόν τον διακομιστή';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Άρεσε σε προφίλ σαν το δικό σας';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Τυχαίες επιλογές';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Πρόσφατες προσθήκες ηχητικών βιβλίων';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks =>
+      'Πρόσφατες προσθήκες ηλεκτρονικών βιβλίων';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Πρόσφατες προσθήκες: $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Πρόσφατες προσθήκες μάνγκα';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Πρόσφατες προσθήκες ταινιών';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Πρόσφατες προσθήκες σειρών';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Πρόσφατες κυκλοφορίες ηχητικών βιβλίων';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks =>
+      'Πρόσφατες κυκλοφορίες ηλεκτρονικών βιβλίων';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Πρόσφατες κυκλοφορίες επεισοδίων: $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Πρόσφατες κυκλοφορίες: $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Πρόσφατες κυκλοφορίες μάνγκα';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies =>
+      'Πρόσφατες κυκλοφορίες ταινιών';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Προτεινόμενα για εσάς';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Σειρές που επιστρέφουν';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics =>
+      'Κλασικά χριστουγεννιάτικα';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies =>
+      'Χριστουγεννιάτικες κωμωδίες';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Οικογενειακά Χριστούγεννα';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites =>
+      'Αγαπημένα των Χριστουγέννων';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark =>
+      'Χριστουγεννιάτικες ταινίες Hallmark';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Χριστουγεννιάτικες ρομαντικές κωμωδίες';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Πασχαλινές ιστορίες';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'Πασχαλινές ταινίες';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Οικογενειακά αγαπημένα';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight =>
+      'Οικογενειακή βραδιά ταινιών';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated =>
+      'Κινούμενα σχέδια Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Οικογενειακό Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => 'Αγαπημένα Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Τρόμος Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'Σειρές Halloween';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Πρωτοχρονιάτικες ταινίες';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Πρωινά κινούμενα σχέδια Σαββάτου';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Αγαπημένα τα πρωινά του Σαββάτου';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      'Σαββατιάτικα πρωινά των 90s';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm =>
+      'Ιρλανδικός κινηματογράφος';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Ιρλανδική τηλεόραση';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters =>
+      'Καλοκαιρινές υπερπαραγωγές';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer =>
+      'Κλασικές καλοκαιρινές ταινίες';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Καλοκαιρινή νοσταλγία';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Ταινίες για την Ημέρα των Ευχαριστιών';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Αγαπημένα που φτιάχνουν τη διάθεση';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Αγαπημένα Αγίου Βαλεντίνου';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Κλασικές ιστορίες αγάπης';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Ρομαντικά δράματα';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Ρομαντικές κομεντί Αγίου Βαλεντίνου';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Εποχικές επιλογές';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return 'Κορυφαία: $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Κορυφαίες επιλογές σήμερα';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Κορυφαία βαθμολογία';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Ταινίες με κορυφαία βαθμολογία';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Σειρές με κορυφαία βαθμολογία';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Δημοφιλή στον διακομιστή';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Δημοφιλή αυτή την εβδομάδα';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Δικές μου';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Όλων';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Οι εγγραφές μου';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty =>
+      'Οι εγγραφές που προγραμματίζετε θα εμφανίζονται εδώ.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Προσθήκη στις εγγραφές μου';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Προστέθηκε στις εγγραφές μου';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Προσθήκη σειράς στις εγγραφές μου';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return 'Ο χρήστης $name κάνει αυτή την εγγραφή';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return 'Οι χρήστες $first και $second κάνουν αυτή την εγγραφή';
   }
 
   @override
@@ -19960,19 +20226,19 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count άλλοι χρήστες το εγγράφουν',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return 'Ο/Η $name το περιμένει επίσης';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first και $second το περιμένουν επίσης';
   }
 
   @override
@@ -19980,19 +20246,19 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '$count άλλοι χρήστες το περιμένουν επίσης',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'Ο/Η $name το έχει επίσης στις «Εγγραφές μου». Η ακύρωση το σταματά για όλους.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return '$first και $second το έχουν επίσης στις «Εγγραφές μου». Η ακύρωση το σταματά για όλους.';
   }
 
   @override
@@ -20001,19 +20267,19 @@ class AppLocalizationsEl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          '$count άλλοι χρήστες το έχουν επίσης στις «Εγγραφές μου». Η ακύρωση θα διακόψει την εγγραφή για όλους.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return 'Ο χρήστης $name το έχει επίσης στη λίστα «Οι εγγραφές μου». Η διαγραφή το αφαιρεί για όλους.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return 'Οι χρήστες $first και $second το έχουν επίσης στη λίστα «Οι εγγραφές μου». Η διαγραφή το αφαιρεί για όλους.';
   }
 
   @override
@@ -20022,7 +20288,7 @@ class AppLocalizationsEl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          '$count άλλοι χρήστες το έχουν επίσης στις «Εγγραφές μου». Η διαγραφή θα αφαιρέσει την εγγραφή για όλους.',
     );
     return '$_temp0';
   }
@@ -20031,103 +20297,103 @@ class AppLocalizationsEl extends AppLocalizations {
   String get sharedKeep => 'Διατήρηση';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Ακύρωση για όλους';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Διαγραφή για όλους';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Και άλλοι χρήστες κάνουν εγγραφή αυτής της σειράς. Οι αλλαγές ισχύουν για όλους.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Διατήρηση ως έχει';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Αλλαγή για όλους';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Εμφάνιση πρωτότυπου τίτλου';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Εμφάνιση του πρωτότυπου τίτλου στις σελίδες λεπτομερειών όταν διαφέρει από τον μεταφρασμένο τίτλο';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Εμφάνιση του πρωτότυπου τίτλου στα στοιχεία βιβλιοθήκης όταν διαφέρει από τον μεταφρασμένο τίτλο';
 
   @override
   String get originalTitleModeOff => 'Ανενεργό';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Εμφάνιση πρωτότυπου τίτλου';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Εμφάνιση ως δευτερεύοντος τίτλου';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Εμφάνιση σε παρένθεση';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Μονή σελίδα';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Διπλή σελίδα';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Κατακόρυφη';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Από δεξιά προς αριστερά (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Από αριστερά προς τα δεξιά';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Μικρογραφίες';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Επισήμανση';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Η επισήμανση αποθηκεύτηκε';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Επιλεγμένο κείμενο';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Αναζήτηση στο έγγραφο';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Περιεχόμενα';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Επισημάνσεις';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Δεν υπάρχουν ακόμη επισημάνσεις';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Ρυθμίσεις ανάγνωσης';
 
   @override
   String get readerThemeOriginal => 'Πρωτότυπο';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Χαρτί';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Ήρεμο';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Ήρεμο';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Νύχτα';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Σύστημα';
 
   @override
   String get readerFontSerif => 'Serif';
@@ -20139,91 +20405,93 @@ class AppLocalizationsEl extends AppLocalizations {
   String get readerFontMono => 'Μονοφωνικό';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Πλήρης στοίχιση';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Έντονα';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Κύλιση';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Αντιστροφή χρωμάτων';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Σήμανση ως αναγνωσμένο';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Επαναφόρτωση';
 
   @override
   String get readerFontBook => 'Βιβλίο';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed =>
+      'Δεν ήταν δυνατό το άνοιγμα αυτού του συνδέσμου';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Προσαρμογή στη σελίδα';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Προσαρμογή στο πλάτος';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Προσαρμογή στο ύψος';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Ζουμ';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Ανάγνωση επόμενου τεύχους';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword =>
+      'Αυτός ο κωδικός πρόσβασης δεν ανοίγει αυτό το PDF';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'ΒΟΗΘΕΙΑ ΕΠΙΛΟΓΗΣ';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Ερώτηση $current από $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current από $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'ΟΙ ΑΠΑΝΤΗΣΕΙΣ ΣΑΣ';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Αλλαγή';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'ΕΡΩΤΗΣΗ $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Ταινία ή σειρά;';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Επιλέξτε ένα ή αφήστε και τα δύο.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Ταινία';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Σειρά';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Οποιοδήποτε';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Όλα δεκτά';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Ταινία ή σειρά';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20234,8 +20502,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString ταινίες',
+      one: '1 ταινία',
     );
     return '$_temp0';
   }
@@ -20249,8 +20517,8 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString σειρές',
+      one: '1 σειρά',
     );
     return '$_temp0';
   }
@@ -20264,120 +20532,122 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString τίτλοι',
+      one: '1 τίτλος',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Ποια βιβλιοθήκη;';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Εμφανίζονται μόνο βιβλιοθήκες με ταινίες.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Εμφανίζονται μόνο βιβλιοθήκες με σειρές.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Εμφανίζονται μόνο βιβλιοθήκες με ταινίες ή σειρές.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Όλες οι βιβλιοθήκες';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Έχετε κάποιο είδος κατά νου;';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Επιλέξτε ένα ή αφήστε το ανοιχτό.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Οποιοδήποτε είδος';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Πόσο χρόνο έχετε;';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub =>
+      'Θα επιλέξουμε μόνο ταινίες ανάλογης διάρκειας.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Κάτω από 90 λεπτά';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Κάτι σύντομο';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Περίπου 2 ώρες';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Μια κλασική βραδιά ταινίας';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Κάτι επικό';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Και οι μεγάλες ευπρόσδεκτες';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Δεν έχει σημασία';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Οποιαδήποτε διάρκεια';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Το έχετε ξαναδεί;';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Επιλέξτε κάτι νέο ή ξαναδείτε ένα παλιό αγαπημένο.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Κάτι νέο';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Δεν το έχετε δει';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Προβολή ξανά';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Ένα παλιό αγαπημένο';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Προβληθέν ή μη';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Κάτι νέο ή συνέχεια παρακολούθησης;';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Ξεκινήστε μια νέα σειρά ή συνεχίστε κάποια που αρχίσατε.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Ξεκινήστε κάτι νέο';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Σειρές που δεν έχετε ξεκινήσει';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Συνέχεια παρακολούθησης';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Συνεχίστε από εκεί που μείνατε';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Νέο ή σε εξέλιξη';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Εκπλήξτε με';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'ΕΠΙΛΟΓΗ ΓΙΑ ΕΣΑΣ';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'ΠΛΗΣΙΕΣΤΕΡΗ ΑΝΤΙΣΤΟΙΧΙΑ';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20385,44 +20655,44 @@ class AppLocalizationsEl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Δεν βρέθηκε κάτι που να ταιριάζει με όλες τις απαντήσεις, οπότε αυτή η επιλογή αγνοεί τις απαντήσεις σας ($answers).',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Δεν βρέθηκε κάτι που να ταιριάζει με όλες τις απαντήσεις, οπότε αυτή η επιλογή αγνοεί την απάντησή σας ($answers).',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'προηγούμενη προβολή';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'νέο ή σε εξέλιξη';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'διάρκεια';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'είδος';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'βιβλιοθήκη';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first και $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Περισσότερες πληροφορίες';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Όχι αυτό';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Νέα τυχαία επιλογή';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Από την αρχή';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20433,238 +20703,245 @@ class AppLocalizationsEl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Επιλογή $current από $totalString αποτελέσματα',
+      one: 'Επιλογή $current από 1 αποτέλεσμα',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'ΕΠΙΣΗΣ ΤΑΙΡΙΑΖΟΥΝ';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Σε εξέλιξη';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Δεν υπάρχουν διαθέσιμοι τίτλοι';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed =>
+      'Δεν ήταν δυνατή η φόρτωση από τον διακομιστή.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Συγχρονισμός με τον ήχο';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Συγχρονισμός';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Επαναφορά συγχρονισμού';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Αρχικός συγχρονισμός';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Ο διακομιστής αναλύει τον ήχο και μετατοπίζει τους υπότιτλους ώστε να ταιριάζουν. Σε ένα μεγάλο βίντεο αυτό μπορεί να διαρκέσει λίγα λεπτά.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Αναμονή για τον διακομιστή';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Ανάλυση του ήχου';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Αντιστοίχιση των υποτίτλων';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'Οι υπότιτλοι είναι ήδη συγχρονισμένοι με τον ήχο.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Αυτοί οι υπότιτλοι δεν ταιριάζουν με τον ήχο. Πιθανώς προορίζονται για άλλη έκδοση.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Ο διακομιστής δεν μπορεί να διαβάσει τον ήχο αυτού του βίντεο.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Ο διακομιστής δεν μπορεί να συγχρονίσει τους υπότιτλους αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Οι υπότιτλοι άλλαξαν κατά τη διάρκεια του συγχρονισμού. Δοκιμάστε ξανά.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed =>
+      'Δεν ήταν δυνατός ο συγχρονισμός των υποτίτλων.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Επαναφέρθηκε ο αρχικός συγχρονισμός.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Δεν ήταν δυνατή η επικοινωνία με τον συγχρονισμό υποτίτλων του διακομιστή.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Αυτός ο λογαριασμός δεν μπορεί να συγχρονίσει υπότιτλους.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Συγχρονίστηκαν ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Ο διακομιστής εξακολουθεί να συγχρονίζει. Ο νέος χρονισμός θα εμφανιστεί την επόμενη φορά που θα φορτωθούν οι υπότιτλοι.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Αγαπημένες ταινίες';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Αγαπημένες σειρές';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Αγαπημένα επεισόδια';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Αγαπημένοι άνθρωποι';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Αγαπημένοι καλλιτέχνες';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Αγαπημένα μουσικά βίντεο';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Αγαπημένα άλμπουμ';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Αγαπημένα τραγούδια';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'Λίστες IMDb';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Ταξινομήστε τις γραμμές κατάταξης του IMDb.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'Λίστες TMDB';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Ταξινομήστε τις γραμμές κατάταξης του TMDB.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Για να χρησιμοποιήσετε αυτή τη λειτουργία, πρέπει να ρυθμίσετε το κλειδί API του TMDB στις ρυθμίσεις του Moonbase.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Γραμμές Seerr';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle =>
+      'Διαμορφώστε τις γραμμές ανακάλυψης του Seerr.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Προσαρμοσμένες γραμμές';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'ΓΙΑ ΠΡΟΧΩΡΗΜΕΝΟΥΣ: Ρυθμίστε προσαρμοσμένες γραμμές για την Αρχική από διάφορες πηγές.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Σήματα τύπου πολυμέσων';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Εμφάνιση ετικετών ΤΑΙΝΙΑ / ΣΕΙΡΑ στις κάρτες εξωτερικών γραμμών της αρχικής οθόνης';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Ανανέωση προσαρμοσμένων γραμμών';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Επιβολή πλήρους ενημέρωσης της κρυφής μνήμης των προσαρμοσμένων γραμμών.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle =>
+      'Ανανέωση προσαρμοσμένων γραμμών';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Ανανέωση των προσαρμοσμένων γραμμών σας και ενημέρωση της κρυφής μνήμης τους...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone =>
+      'Οι προσαρμοσμένες γραμμές σας ανανεώθηκαν.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Αποτυχία ανανέωσης προσαρμοσμένων γραμμών: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Δείτε ξανά';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Εμφάνιση γραμμής επαναπροβολής';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Εμφάνιση της γραμμής «Ξαναδείτε» στις ενότητες της Αρχικής.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Επιλέξτε τη μέθοδο ταξινόμησης για τα ολοκληρωμένα στοιχεία';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Πρόσφατα προβληθέντα';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Τυχαίο';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Συμπερίληψη ταινιών';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Εμφάνιση ταινιών που έχετε δει στη γραμμή «Ξαναδείτε»';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Συμπερίληψη σειρών';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Εμφάνιση σειρών που έχετε δει στη γραμμή «Ξαναδείτε»';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Συμπερίληψη συλλογών';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Εμφάνιση συλλογών που έχετε δει στη γραμμή «Ξαναδείτε»';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Γραμμή συλλογών';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Γραμμή συλλογών από $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Γραμμή ειδών';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Γραμμή λιστών αναπαραγωγής';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Γραμμή ήχου';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Ερώτηση για συνέχεια παρακολούθησης μετά από X διαδοχικά επεισόδια.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Επανεντοπισμός και εφαρμογή προτεινόμενων';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Εκ νέου εντοπισμός ήχου και επαναφορά στις προτεινόμενες ρυθμίσεις.';
 }

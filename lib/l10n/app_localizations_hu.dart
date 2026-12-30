@@ -34,13 +34,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get animeMarkerSubbedAndDubbed => 'Feliratos/Szinkronos';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'Felirat';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Szinkron';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Felirat/Szinkron';
 
   @override
   String get animeMarkerPending => 'Függő';
@@ -86,21 +86,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Vagy olvasd be egy olyan telefonnal, amely be van jelentkezve a szerveredre';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Koppints ide a jóváhagyáshoz a böngészőben, vagy olvasd be egy másik eszközzel';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Lejárt az idő';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'Ez a fiók jelenleg nem elérhető.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return '$name fiókja jelenleg nem elérhető.';
   }
 
   @override
@@ -108,25 +108,25 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Újra elérhető $minutes perc múlva',
+      one: 'Újra elérhető 1 perc múlva',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Ma újra használhatod ekkor: $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Holnap újra használhatod ekkor: $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Újra használhatod ekkor: $day, $time.';
   }
 
   @override
@@ -143,7 +143,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Ezzel a fiókkal jelenleg nem lehet bejelentkezni. Lehet, hogy az engedélyezett időszakon kívül van, zárolva lett vagy le van tiltva. Próbáld újra később, vagy fordulj a rendszergazdához.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +159,81 @@ class AppLocalizationsHu extends AppLocalizations {
   String get whosWatching => 'Ki nézi?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Bejelentkezve ezen az eszközön';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'PIN szükséges';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Jelszó szükséges';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Folytatás: $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Váltás: $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Bejelentkezve: $user ($server)';
   }
 
   @override
   String get accountActive => 'Aktív';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Kép cseréje';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Kép eltávolítása';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Profilkép cseréje';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Ez a kép nem használható profilképként ezen a szerveren: $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Nem sikerült frissíteni a profilképet';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Avatár kiválasztása';
 
   @override
-  String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+  String get avatarPickerSubtitle => 'Ez lesz a profilképed ezen a szerveren.';
 
   @override
   String get avatarPickerPeople => 'Személyek';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Állatok';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Avatár használata';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Profilkép frissítve';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Fotó feltöltése';
 
   @override
   String get avatarPickerNow => 'Most';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Új';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Jelenlegi képed';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Jelenlegi kép megtartása';
 
   @override
   String get addUser => 'Felhasználó hozzáadása';
@@ -313,7 +312,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Zenéhez, könyvekhez és lejátszási listákhoz használatos, amíg a téma elrendezése aktív ($themeName)';
   }
 
   @override
@@ -536,13 +535,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get detailScreenStyleMinimalist => 'Minimalista';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Színpad';
 
   @override
   String get detailScreenStylePremiere => 'Bemutató';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Gyorsnézet';
 
   @override
   String get detailScreenStyleFrost => 'Frost';
@@ -551,14 +550,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Teljes oldal megnyitása';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Vissza a bezáráshoz';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played / $total';
   }
 
   @override
@@ -576,11 +575,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Kodek-, felbontás- és stream-információk megjelenítése a banner-összefoglalóban';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Teljes dátum megjelenítése';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'A részletoldalakon a teljes megjelenési vagy adási dátum megjelenítése az évszám helyett';
 
   @override
   String get recommendationSystem => 'Ajánlórendszer';
@@ -599,7 +598,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb hasonlóság';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Hibrid';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -617,47 +616,47 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az automatikus igazodik az eszközödhöz. Válaszd az Apple vagy a Material stílust a kinézet rögzítéséhez.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Alkalmazásikon';
 
   @override
   String get appIconClassic => 'Klasszikus';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Mélytenger';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Gyöngy';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Sarki fény';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Alkony';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Parázs';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Lagúna';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Aranyozott';
 
   @override
   String get appIconNeon => 'Neon';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Grafit';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Virágzás';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Csillagfény';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'A Moonfin bezárul az ikonváltáshoz. Nyisd meg újra az új ikonról.';
 
   @override
   String get interfaceStyleAutomatic => 'Automatikus';
@@ -761,14 +760,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az egyedi témák módosítják a Moonfin vizuális elemeit. Válassz egyet a stílusodhoz illő lehetőségek közül.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Billentyűzet stílusa';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      'A Rendszer a TV saját billentyűzetét használja. A Klasszikus az eredeti Moonfin-billentyűzet. Az Üveg egy mattüveg hatású panel nagyobb gombokkal. A Dokkolt a képernyő alját tölti ki, és a gombok felett mutatja, amit beírsz.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Rendszer';
 
   @override
   String get keyboardStyleClassic => 'Klasszikus';
@@ -777,16 +776,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get keyboardStyleGlass => 'Üveg';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Rögzített';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'szóköz';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'tartsd nyomva az ékezetekhez';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'bezárás';
 
   @override
   String get controller => 'Kontroller';
@@ -860,26 +859,26 @@ class AppLocalizationsHu extends AppLocalizations {
       'Hálózati hiba az Emby Connecttel vagy a kiválasztott szerverrel való kapcsolatfelvétel során';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Bejelentkezés Plex-fiókkal';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Nyisd meg a plex.tv/link címet bármilyen eszközön, és add meg ezt a kódot';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'plex.tv/link megnyitása';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval => 'Várakozás a kód jóváhagyására...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Bejelentkezés jelszóval';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Ellenőrző kód';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers => 'Nem találhatók Plex-szerverek ezen a fiókon';
 
   @override
   String get loadingLinkedServers => 'Összekapcsolt szerverek betöltése...';
@@ -1073,7 +1072,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get ended => 'Véget ért';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Még nem jelent meg';
 
   @override
   String get sortAndFilter => 'Rendezés és szűrés';
@@ -1754,7 +1753,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get goToArtist => 'Ugrás az előadóhoz';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Ugrás az albumhoz vagy előadóhoz';
 
   @override
   String get editMetadata => 'Metaadatok szerkesztése';
@@ -1844,7 +1843,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get audioTrack => 'Hangsáv';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Nincs más hangsáv';
 
   @override
   String get subtitleTrack => 'Feliratsáv';
@@ -1903,13 +1902,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get downloadQuality => 'Letöltés minősége';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Magas';
 
   @override
   String get downloadQualityMedium => 'Közepes';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Alacsony';
 
   @override
   String get downloadQualityMobile => 'Mobil';
@@ -1939,10 +1938,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Összes megtekintetlen film';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Összes elem';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Összes megtekintetlen elem';
 
   @override
   String get downloadScopeLoading => 'Elemek betöltése...';
@@ -2014,27 +2013,27 @@ class AppLocalizationsHu extends AppLocalizations {
   String get writers => 'ÍRÓK';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Epizódrendező';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (epizódrendező)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Epizódíró';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (epizódíró)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Vendégszereplő';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (vendégszereplő)';
   }
 
   @override
@@ -2124,13 +2123,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get carServerUnreachable => 'A szervered nem érhető el';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Hallgatás most';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Nemrég lejátszott';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Azonnali mix';
 
   @override
   String downloadsCount(int count) {
@@ -2250,13 +2249,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Lejátszási sor';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Előző elem a lejátszási sorban';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Következő elem a lejátszási sorban';
 
   @override
   String get queueIsEmpty => 'A sor üres';
@@ -2330,10 +2329,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unknown => 'Ismeretlen';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Ismeretlen méret';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Ismeretlen kodek';
 
   @override
   String get playbackInformation => 'Lejátszási információk';
@@ -2345,22 +2344,22 @@ class AppLocalizationsHu extends AppLocalizations {
   String get hideMpvStats => 'mpv statisztikák elrejtése (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Lejátszási statisztikák megjelenítése';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Lejátszási statisztikák elrejtése';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Hálózati forgalom';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Puffer állapota';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Puffermemória';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Újrapufferelések';
 
   @override
   String get keyboardShortcutsTitle => 'Gyorsbillentyűk';
@@ -2497,7 +2496,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Teljesképernyő kikapcsolása vagy megállítás, ha teljesképernyős mód aktív';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Vezérlők elrejtése';
 
   @override
   String get shortcutStopPlayback => 'Lejátszás megállítása';
@@ -2619,11 +2618,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az alkalmazáson belüli EPUB-megjelenítés még nem érhető el ezen a platformon.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle =>
+      'A könyvek nem olvashatók Apple TV-n';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Az olvasáshoz nyisd meg a Moonfin alkalmazásban telefonon, táblagépen vagy számítógépen. A hangoskönyvek itt továbbra is lejátszhatók.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2870,43 +2870,42 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'A sorozatfelvétel kihagyja ezt az adást';
 
   @override
   String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+      'Melyik epizódokat szeretnéd rögzíteni?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Összes epizód';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Minden adás, az ismétlésekkel együtt';
 
   @override
-  String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+  String get seriesRecordingNotRecordedEpisodes => 'Még nem rögzített epizódok';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Kihagyja a könyvtáradban már meglévő epizódokat, és minden epizódot csak egyszer rögzít';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Csak új epizódok';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Csak első vetítések, ismétlés nélkül';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Sorozatfelvétel beállításai';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Sorozatfelvétel frissítve';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Nem sikerült frissíteni a sorozatfelvételt';
 
   @override
   String get recordCurrentEpisode => 'Epizód felvétele';
@@ -2949,11 +2948,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get watchChannelLive => 'Csatorna nézése élőben';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Megtekintés az elejétől';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Ennek a műsornak éppen zajlik a felvétele, így az elejétől nézheted.';
 
   @override
   String get close => 'Bezárás';
@@ -2978,17 +2977,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Kijelző igazítása: $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Adatfolyam betöltése...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Előző lejátszás leállítása...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Pozíció visszaállítása...';
 
   @override
   String get failedToLoadRecordings => 'Nem sikerült betölteni a felvételeket';
@@ -3065,7 +3064,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Keresés folyamatban: $sources';
   }
 
   @override
@@ -3169,7 +3168,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return '$first–$last. epizód';
   }
 
   @override
@@ -3435,11 +3434,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get watchedIndicators => 'Megtekintési jelölők';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Posztercímkék';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Címkék megjelenítése a posztereken, például 4K vagy HDR.';
 
   @override
   String get always => 'Mindig';
@@ -3633,15 +3632,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get seasonalDensityHeavy => 'Sok';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Fókuszkövető';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Egy ünnepi dísz, például a halloweeni planchette, követi a Főoldalon kijelölt elemet';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Ünnepi figura (például a halloweeni planchette) helyettesíti az egérmutatót a Főoldalon';
 
   @override
   String get seasonalRow => 'Ünnepi sor';
@@ -3676,11 +3675,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Vedd ki a pipát az ünnep mellől a hozzá tartozó sor elrejtéséhez.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Megjelenítés egész évben';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Ünnepi sor megjelenítése az ünnepi dátumokon kívül is, naponta egy másik bejelölt ünneppel.';
 
   @override
   String get holidayNewYear => 'Újév';
@@ -3810,14 +3809,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playerRecroppingBlackBars => 'Fekete sávok újravágása';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Fekete sávok levágva';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Nem találhatók fekete sávok';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Nem sikerült felismerni a fekete sávokat. Próbáld újra egy világosabb jelenetnél';
 
   @override
   String get stretch => 'Nyújtás';
@@ -3911,24 +3910,24 @@ class AppLocalizationsHu extends AppLocalizations {
       'Húzd az ujjad felfelé vagy lefelé a lejátszó bal oldalán a fényerő, a jobb oldalán pedig a hangerő szabályozásához';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Tekerés csúsztatással';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Csúsztass balra vagy jobbra a lejátszón a vissza- vagy előretekeréshez, amíg a vezérlők rejtve vannak';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Gesztusjelzők megfordítása';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'A fényerő- és hangerőjelzők elhelyezése a csúsztatással azonos vagy ellentétes oldalon';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Azonos';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Megfordított';
 
   @override
   String get osdButtons => 'Lejátszó gombok';
@@ -3961,7 +3960,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'A „Színpad” legfeljebb 5 gombot jelenít meg, a „Gyorsnézet” 6-ot, a „Fagy” pedig képernyőtől függően 5-öt vagy 6-ot. A többi a „Továbbiak” alatt található.';
 
   @override
   String get actionButtonsOnScreenAuto => 'Auto (Téma alapbeállítás)';
@@ -4112,10 +4111,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get detailSectionSeerrStats => 'Statisztikák';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Streamingszolgáltatók';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Elérhető itt';
 
   @override
   String get detailSectionSeerrRecommendations => 'Ajánlások';
@@ -4142,14 +4141,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get detailSectionBirthplace => 'Születési hely';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Hivatkozások';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle =>
+      'IMDb, TMDB és közösségi média';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Azokon az oldalakon jelenik meg, amelyeket a „Minimalista” a „Reflektorfény” stílusnak ad át';
 
   @override
   String get detailSectionGuestAppearances => 'Vendégszereplések';
@@ -4178,76 +4178,80 @@ class AppLocalizationsHu extends AppLocalizations {
   String get upcomingEpisodeTomorrow => 'Holnap';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Közelgő filmek (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Közelgő sorozatok (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Közelgő megjelenések';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Radarr- és Sonarr-naptárak';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Radarr-naptár';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Sonarr-naptár';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: '$days nap múlva',
+      one: 'Holnap',
+      zero: 'Ma',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Mozi';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'Digitális';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Fizikai kiadás';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Megjelenési naptárak';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Válaszd ki, mit jelenítsenek meg a Radarr és Sonarr sorok.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema => 'Közelgő mozibemutatók megjelenítése';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital =>
+      'Közelgő digitális premierek megjelenítése';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical =>
+      'Közelgő fizikai kiadások megjelenítése';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate =>
+      'Megjelenési dátum mutatása a Főoldalon';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'A szerveren már meglévő filmek elrejtése';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Epizódadatok megjelenítése';
 
   @override
   String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+      'Már a szerveren lévő epizódok elrejtése';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars =>
+      'Sonarr- és Radarr-naptárak egyesítése';
 
   @override
   String get moveUp => 'Feljebb';
@@ -4287,7 +4291,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'A nyelvi egyeztetés előtt a fájlban alapértelmezettként jelölt hangsáv kiválasztása.';
 
   @override
   String get preferAudioDescription =>
@@ -4375,11 +4379,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válaszd ki a célformátumot a többcsatornás hang átkódolásához, ha a forrás-adatfolyam nem játszható le közvetlen lejátszással, vagy nem engedhető át.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Átkódolandó hangkodekek';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'A szerver átkódolja az ilyen formátumú hangot, ahelyett hogy változatlanul továbbítaná.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4465,18 +4469,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'A tömörített térhatású hang televízióra vagy vevőegységre történő továbbításának módja.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Hangkésleltetés (dekódolt)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Minden videónál érvényes, amikor ez az eszköz dekódolja a hangot. A negatív érték előrébb hozza a hangot.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Hangkésleltetés (átengedés)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Minden videónál érvényes, amikor a hang átengedve jut el a TV-hez vagy az erősítőhöz. A negatív érték előrébb hozza a hangot.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -4492,7 +4496,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Az Apple-eszközöd saját maga dönti el, mely hangformátumok jutnak el érintetlenül az erősítődhöz. A DTS és a TrueHD formátumot az eszköz mindig először dekódolja.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Hangtovábbítás kimenete';
@@ -4514,30 +4518,30 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Alkalmazás általi csomagolás csak TrueHD esetén';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Alkalmazás (csak TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'A legtöbb TV-vel és erősítővel működik. Kezdd ezzel.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Próbáld ki ezt, ha az „Automatikus” beállítással az átengedés néma vagy akadozó.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Próbáld ki ezt, ha az „Automatikus” beállítással a TrueHD Atmos nélkül szól, de más formátumok nem indulnak el az alkalmazás általi csomagolással.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback => 'Néma átengedés dekódolása';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Ha a kimenet nem tudja lejátszani az átengedett hangsávot és néma marad, inkább ez az eszköz dekódolja.';
 
   @override
   String get settingsDownmixToStereoDescription =>
@@ -4726,7 +4730,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Második feliratsáv egyidejű megjelenítése. Ezután a feliratmenü először az elsődleges vagy másodlagos sáv kiválasztását kéri';
 
   @override
   String get defaultToNoSubtitles => 'Alapértelmezés szerint nincs felirat';
@@ -4748,7 +4752,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get secondarySubtitleTrack => 'Másodlagos feliratsáv';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Másodlagos késleltetés beállítása';
 
   @override
   String decreaseValue(String setting) {
@@ -4932,11 +4936,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez visszaállítja az értékelések összes beállítását az alapértelmezett értékére, beleértve a megjelenített forrásokat és azok sorrendjét is.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => 'Az értékelések visszaállítva az alapértékekre.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Nem sikerült visszaállítani a profilt: $profile.';
   }
 
   @override
@@ -4959,11 +4963,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get wifiOnlyDownloads => 'Csak WiFi letöltések';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'Offline letöltések engedélyezése';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Letöltési lehetőségek mutatása az elemek adatlapján';
 
   @override
   String get reportDownloadsActivity => 'Letöltések megjelenítése a szerveren';
@@ -4994,11 +4998,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get defaultLabel => 'Alapértelmezett';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'SD-kártya';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Az Android csak a saját mappáiba engedi írni a Moonfint, ezen az eszközön pedig nincs cserélhető tárhely. Kapcsold be fent a „Mentés a Letöltések mappába” opciót, hogy más alkalmazások is elérjék a letöltéseket.';
 
   @override
   String get saveToDownloadsFolder => 'Mentés a Letöltések mappába';
@@ -5039,7 +5043,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+      'Átkódolás: a hátralévő idő nem elérhető';
 
   @override
   String get enable => 'Engedélyezés';
@@ -5070,21 +5074,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get showFavoritesButton => 'Kedvencek gomb megjelenítése';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Élő TV gomb megjelenítése';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Letöltések gomb megjelenítése';
 
   @override
   String get showLibrariesInButton =>
       'Könyvtárak megjelenítése az eszköztárban';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Könyvtárak külön megjelenítése';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Minden könyvtár külön gombként jelenik meg a navigációs sávban a Könyvtárak menü helyett';
 
   @override
   String get navbarAlwaysExpanded =>
@@ -5100,10 +5104,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get navbarColor => 'Navigációs sáv színe';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Átfedés színe';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Átfedés átlátszatlansága';
 
   @override
   String get gray => 'Szürke';
@@ -5166,57 +5170,58 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az összes csatlakoztatott szerver könyvtárainak megjelenítése';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => 'Film- és sorozatkönyvtárak egyesítése';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Többszerveres könyvtárak esetén minden szerverről egyetlen „Filmek” és egyetlen „Sorozatok” könyvtár jelenik meg. A több szerveren is tárolt címek csak egyszer szerepelnek.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: '$count szerveren',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Nem módosult: $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Nemrég hozzáadott és megjelent';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Megtekintettek elrejtése';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Elrejti a megtekintett tartalmakat a Nemrég hozzáadott és a Nemrég megjelent főoldali sorokból.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType =>
+      'Legutóbbi sorok összevonása típus szerint';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Azonos típusú könyvtárak összevonása a „Nemrég hozzáadott” és a „Nemrég megjelent” főoldali sorokban.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'Könyvtári nézet';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Videókönyvtár stílusa';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'A „Klasszikus” az eredeti, ikongombos fejléc. A „Modern” egy sávban jeleníti meg a keresést, valamint a szöveges rendezési, csoportosítási és szűrési gombokat. A „Dokkolt” egy oldalsó panelre helyezi a vezérlőket és a betűket.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'A „Klasszikus” az eredeti, ikongombos fejléc. A „Modern” szöveges rendezési, csoportosítási és szűrési gombokat ad a keresés alá. A „Dokkolt” a képernyő alján lévő sávban tartja a vezérlőket.';
 
   @override
   String get libraryStyleClassic => 'Klasszikus';
@@ -5225,66 +5230,66 @@ class AppLocalizationsHu extends AppLocalizations {
   String get libraryStyleModern => 'Modern';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Rögzített';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Könyvkönyvtár stílusa';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'A Klasszikus az eredeti polcokat mutatja egy kiemelt cím alatt. Az Olvasószoba nagy kártyákon emeli ki az éppen olvasott könyveket. A Könyvesbolt rácsos nézetben jeleníti meg a teljes könyvtárat.';
 
   @override
   String get bookLibraryStyleClassic => 'Klasszikus';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Olvasószoba';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Könyvesbolt';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Zenei könyvtár stílusa';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'A Klasszikus az eredeti sorokat jeleníti meg a „Folytasd, ahol abbahagytad” kártya alatt. A Gyorselérés a legutóbbi albumok és lejátszási listák rácsával indul. A Magával ragadó az éppen hallgatott albummal nyit.';
 
   @override
   String get musicLibraryStyleClassic => 'Klasszikus';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Gyorselérés';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Magával ragadó';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Hallgatás folytatása';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Lejátszási listáid';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Erről az albumról';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Zene keresése';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count sorozat',
+      one: '1 sorozat',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count folyamatban';
   }
 
   @override
@@ -5292,23 +5297,23 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Az összes cím böngészése ($count)',
+      one: '1 cím böngészése',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Könyvek keresése';
 
   @override
   String get libraryShowLabel => 'Megjelenítés';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'A–Z';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Ugrás betűhöz';
 
   @override
   String get groupItemsIntoCollections =>
@@ -5341,21 +5346,22 @@ class AppLocalizationsHu extends AppLocalizations {
       'Megjelenítés a legutóbb hozzáadott/megjelent médiában';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Könyvtárak sorrendje';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'Állítsd be a könyvtáraid sorrendjét';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'A könyvtáraid ebben a sorrendben jelennek meg a Saját média szakaszban, a nemrég hozzáadott sorokban és a navigációs sávon. A sorrendet a szerverfiókod tárolja, így más alkalmazások is ezt használják, amelyekbe bejelentkezel.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Nyomd meg a bal vagy jobb iránygombot a kiemelt könyvtár mozgatásához.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed =>
+      'Nem sikerült menteni a könyvtárak sorrendjét';
 
   @override
   String get sourceLibraries => 'Forráskönyvtárak';
@@ -5394,11 +5400,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válassz a különböző médiasáv-stílusok közül, vagy kapcsold ki a médiasávot';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Főoldali sorok részleges mutatása';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Az első sor felső felének megjelenítése a médiasáv alján';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5438,14 +5444,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get mediaBarSourceRandom => 'Véletlenszerű';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Rendezési sorrend';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'A kiválasztott médiasáv-diák megjelenítési sorrendje';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Forrás alapértelmezése';
 
   @override
   String get mediaBarSortRandom => 'Véletlenszerű';
@@ -5458,69 +5464,71 @@ class AppLocalizationsHu extends AppLocalizations {
       'Hozzáadás dátuma (legrégebbi elöl)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest =>
+      'Megjelenés dátuma (legújabb elöl)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest =>
+      'Megjelenés dátuma (legrégebbi elöl)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Új megjelenések bannere';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Mennyi ideig számít újnak egy epizód a megjelenése után.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Új sorozat';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Új évad';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Új epizód';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Új epizódok';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Új film';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Új megjelenések';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Új megjelenések';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Új sorozatok, évadok, epizódok és filmek megjelölése.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Címkék';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Új epizód időszaka';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Új film időszaka';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Mennyi ideig számít újnak egy film a megjelenése után. A mozifilmek gyakran csak jóval a premier után kerülnek fel a szerverekre, ezért adj meg hosszabb időszakot, mint az epizódoknál.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Szlogen megjelenítése';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'Az „Új film” címke alatt a film szlogenje is megjelenik. Ha nincs ilyen, a címke önmagában marad.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Követett sorozatok elöl';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Az elkezdett vagy kedvencnek jelölt sorozatok kerülnek előre.';
 
   @override
   String get moviesAndTvShows => 'Filmek és tévéműsorok';
@@ -5564,16 +5572,17 @@ class AppLocalizationsHu extends AppLocalizations {
       'Előzetesek hangjának engedélyezése a médiasávban';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Előzetesek hangereje';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription => 'A médiasáv előzeteseinek hangereje';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => 'Előzetesek feliratai';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription =>
+      'Feliratok megjelenítése a YouTube-előzeteseken';
 
   @override
   String get episodePreview => 'Epizód-előnézet';
@@ -5597,11 +5606,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Hang engedélyezése az előzetes és az epizód előnézetéhez';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Előnézet hangereje';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'A kártyákon megjelenő médiaelőnézetek hangereje';
 
   @override
   String get latestMedia => 'Legutóbb hozzáadott média';
@@ -5610,11 +5619,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get recentlyReleased => 'Nemrég megjelent';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType =>
+      'Nemrég megjelent sorozatok rendezése';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'A „Nemrég megjelent sorozatok” főoldali sorok rendezése a sorozat, a legújabb évad vagy a legutóbbi epizód sugárzási dátuma alapján';
 
   @override
   String get myMedia => 'Saját médiám';
@@ -5641,7 +5651,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get liveTV => 'Élő TV';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Kedvenc csatornák';
 
   @override
   String get resetToDefaults => 'Alapértelmezett értékek visszaállítása';
@@ -5662,28 +5672,28 @@ class AppLocalizationsHu extends AppLocalizations {
       'Mindkét sor egyesítése egyetlen kezdőlapszakaszba';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Alapértelmezett művelet';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'A Megtekintés folytatása vagy a Következő egyik elemének kiválasztásakor végrehajtott művelet';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Részletek megnyitása';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Azonnali lejátszás';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Max. napok száma a Következő sorban';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Mennyi ideig maradjon a sorozat a Következő sorban az utolsó megtekintés után';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days nap';
   }
 
   @override
@@ -5694,26 +5704,26 @@ class AppLocalizationsHu extends AppLocalizations {
       'Korlátozd a kezdőképernyő sorait képernyőnként 1 sorra';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Sorok térköze';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'A főoldali sorok közötti térköz testreszabása';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Klasszikus sorok térköze';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Modern sorok térköze';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Műfajok és stúdiók';
 
   @override
   String get homeRowsExternalLists => 'Külső listák';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Streamingszolgáltatások';
 
   @override
   String get perRowSettings => 'Soronkénti beállítások';
@@ -5760,11 +5770,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enablePinCode => 'PIN-kód engedélyezése';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'PIN szinkronizálva';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'A szerveren tárolt PIN-kód törlése nem sikerült. Ha továbbra is be van állítva, kérd meg a szerver adminisztrátorát, hogy távolítsa el.';
 
   @override
   String get requirePinToAccess => 'A fiók eléréséhez PIN-kód szükséges';
@@ -5815,22 +5825,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dimmingLevel => 'Tompítási szint';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio =>
+      'Megjelenítés zene és hangoskönyvek alatt';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Engedélyezi a képernyővédő elindulását hanglejátszás közben, hogy a borítókép ne maradjon órákig a képernyőn.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'TV elalvása ennyi idő után';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Ennyi idő tétlenség után bezárja a Moonfin alkalmazást, hogy a TV saját képernyővédője és elalváskapcsolója átvehesse az irányítást. A szüneteltetett lejátszást előbb leállítja, így megmarad a folytatási pont.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Ennyi gombnyomás nélküli idő után átadja a képernyőt az Apple TV saját képernyővédőjének és alvási beállításainak. A Moonfin nyitva marad, így ott folytathatod, ahol abbahagytad.';
 
   @override
   String get maxAgeRating => 'Maximális korhatár';
@@ -5864,10 +5875,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get screensaverGeneralSettings => 'Általános beállítások';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Vizuális elemek';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Könyvtári tartalom';
 
   @override
   String get screensaverBackdrop => 'Háttérkép';
@@ -5879,16 +5890,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Nyugodt';
 
   @override
   String get screensaverBackdropNeonPulse => 'Neon Pulse';
 
   @override
-  String get screensaverBackdropAurora => 'Aurora';
+  String get screensaverBackdropAurora => 'Sarki fény';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Kiegészítő elem';
 
   @override
   String get screensaverComponentMoonfinLogo => 'Moonfin logo';
@@ -5897,16 +5908,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get screensaverComponentRunner => 'Futó';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Elem mozgása';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Elem pozíciója';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Elem mérete';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Összes (alapértelmezett)';
 
   @override
   String get rottenTomatoesCritics => 'Rotten Tomatoes (kritikusok)';
@@ -5948,16 +5959,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get additionalRatings => 'További értékelések';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Most nézik az MDBList-en';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count néző';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users néző most · $movies film · $shows sorozat';
   }
 
   @override
@@ -5966,7 +5977,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '$users néző ma · $movies film · $shows sorozat';
   }
 
   @override
@@ -6012,47 +6023,47 @@ class AppLocalizationsHu extends AppLocalizations {
       'A szerver beépülő modul jelenleg nem észlelhető. A helyi beállítások továbbra is a mentett értékeket vagy a beépített alapértelmezett értékeket használják.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Moonbase címe';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Csatlakoztatva';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Csatlakoztatva, verzió: $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Szinkronizálás bekapcsolva';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Szinkronizálás kikapcsolva';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Ez az eszköz a kiválasztott profillal szinkronizál, amíg egy másikat nem választasz.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Mindenhol érvényes';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Felülírja a globális beállítást';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Ez az eszköz';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Betöltés';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'A szerverről erre az eszközre';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Erről az eszközről a szerverre';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Profil visszaállítása: $profile';
   }
 
   @override
@@ -6092,16 +6103,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tags => 'Címkék';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'Műfajok és címkék';
 
   @override
   String get seerrDiscoveryRows => 'Seerr felfedezési sorok';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Seerr Felfedezés-csúszkák';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'Megtekintési listád';
 
   @override
   String get resetRowsToDefaults =>
@@ -6126,28 +6137,30 @@ class AppLocalizationsHu extends AppLocalizations {
       'A felnőtteknek szánt tartalom elrejtése a találatok között';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems =>
+      'Hiányzó gyűjteményelemek megjelenítése';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Hiányzó elemek megjelenítése a gyűjteményoldalakon';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges =>
+      'Seerr-elérhetőségi jelvények megjelenítése';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'A Seerr-állapot megjelenítése a posztereken és az évadoknál az egész alkalmazásban';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Jelvény stílusa';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'A jelvény a Seerr állapotpontját egy sarokba helyezi. A banner a poszter tetején jeleníti meg az állapotot.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Jelvény';
 
   @override
   String get seerrNotificationsSection => 'Értesítések';
@@ -6174,18 +6187,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'Új problémák, válaszok és megoldások';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Új tartalom hozzáadva';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Bármilyen új tartalom a szerver könyvtárában';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Tesztértesítés küldése';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Alkalmazáson belüli és háttérbeli push értesítések ellenőrzése';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6197,83 +6210,85 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString eszközre',
+      one: '1 eszközre',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Kiküldve $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Alkalmazáson belüli értesítés elküldve. A push értesítések nincsenek engedélyezve a szerveren.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed =>
+      'Nem sikerült elküldeni a tesztértesítést';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Szerveroldali push';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Eszközoldali push';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Regisztrálva';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Nincs regisztrálva';
 
   @override
   String get notificationsTitle => 'Értesítések';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Szerverértesítések, csendes időszak és előzmények';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Válaszd ki, milyen kérési, hibajelentési és könyvtárértesítéseket szeretnél kapni';
 
   @override
   String get notificationsLibrarySection => 'Könyvtár';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Új epizódok';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'A filmekről mindig kapsz értesítést. Ide azok a sorozatok tartoznak, amelyeket kedvencnek jelöltél vagy már elkezdtél.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Minden sorozat';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching =>
+      'Csak a sorozatok, amiket nézek';
 
   @override
   String get notificationsRecordings => 'Felvételek';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Amikor egy ütemezett felvétel befejeződik vagy meghiúsul';
 
   @override
   String get notificationsOtherSection => 'Egyéb';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Csendes időszak';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Telefonos értesítések visszatartása és egyetlen összefoglaló küldése az időszak végén';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Kezdés';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Befejezés';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Értesítési előzmények';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6285,15 +6300,15 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString olvasatlan',
+      one: '1 olvasatlan',
+      zero: 'Nincs olvasatlan',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Még nincsenek értesítések';
 
   @override
   String testNotificationSent(num count) {
@@ -6305,10 +6320,10 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString eszközre',
+      one: '1 eszközre',
     );
-    return 'Sent to $_temp0.';
+    return 'Elküldve $_temp0.';
   }
 
   @override
@@ -6321,8 +6336,9 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other:
+          '$countString eszköz már nincs regisztrálva, ezért eltávolítottuk.',
+      one: '1 eszköz már nincs regisztrálva, ezért eltávolítottuk.',
     );
     return '$_temp0';
   }
@@ -6337,39 +6353,39 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '$countString eszközt nem sikerült elérni.',
+      one: '1 eszközt nem sikerült elérni.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Alkalmazáson belüli értesítés elküldve. Nincs push értesítésre regisztrált eszköz.';
 
   @override
   String get notificationChannelGeneral => 'Általános';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Új kérések';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Kérések frissítései';
 
   @override
   String get notificationChannelIssues => 'Problémák';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Új tartalmak';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Emlékeztetők';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Szerverüzenetek';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Közös vetítések';
 
   @override
   String get notificationChannelRecordings => 'Felvételek';
@@ -6535,7 +6551,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Letöltés · $done / $total';
   }
 
   @override
@@ -6557,56 +6573,57 @@ class AppLocalizationsHu extends AppLocalizations {
   String get seerrImportingStatus => 'Importálás';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Letöltve, importálásra vár';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Elakadt';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Sikertelen letöltés';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Importálás blokkolva';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Még nincs találat';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Keresés az indexerekben';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Még nem található · utolsó keresés: $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Még nem elérhető';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Elérhető: $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Következő epizód: $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Másik kiadás keresése';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return 'A(z) $service eltávolítja a letöltőkliensből a(z) $release kiadást, letiltja, hogy ne töltődjön le újra, és másik kiadást keres.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Eltávolítva. A(z) $service másik kiadást keres.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed =>
+      'Nem sikerült eltávolítani a letöltést';
 
   @override
   String itemsCount(int count) {
@@ -6620,7 +6637,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get requestMore => 'Továbbiak igénylése';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Továbbiak kérése 4K-ban';
 
   @override
   String get request => 'Igénylés';
@@ -6629,19 +6646,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get request4k => 'Igénylés 4K-ban';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => '4K kérve';
 
   @override
   String get cancelRequest => 'Igénylés visszavonása';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => '4K-kérés visszavonása';
 
   @override
   String get playInMoonfin => 'Lejátszás a Moonfinben';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Kérte';
 
   @override
   String requestedByName(String name) {
@@ -6649,13 +6666,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Kérések kezelése';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'Megtekintési lista';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'A megtekintési listán';
 
   @override
   String get approve => 'Jóváhagyás';
@@ -6683,25 +6700,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get keep => 'Megtartás';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Kérés eltávolítása';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'A sikertelen kérésed törölve lesz: „$title”. Később újra kérheted.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'A kérést nem sikerült eltávolítani. Újrapróbálták, vagy egy része megérkezett.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'A sikertelen kérés törölve lesz: „$title” (kérő: $name). Később újra kérheti.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Nem sikerült eltávolítani a kérést. Próbáld újra.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6732,7 +6749,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return 'Kérés 4K minőségben: $type';
   }
 
   @override
@@ -6743,19 +6760,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'A sorozat folytatódik · A jövőbeli évadok kérhetők';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Nem sikerült automatikusan párosítani ezt a sorozatot. Válaszd ki a megfelelőt alább.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Nem találtunk egyezést ehhez a sorozathoz, ezért nem kérhető.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'A Sonarr nem talált egyezést ehhez a sorozathoz, vagy nem volt elérhető. Próbáld újra, vagy ellenőrizd a sorozatot a Seerr felületén.';
 
   @override
   String get advancedOptions => 'Speciális beállítások';
@@ -6905,88 +6922,91 @@ class AppLocalizationsHu extends AppLocalizations {
   String get issueTypeAudio => 'Hang';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Adatok vagy képek';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Hibás verzió vagy kiadás';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Részletek (nem kötelező)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Írd le a problémát az „Egyéb” kategóriás bejelentéshez.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Legfeljebb $max karaktert adj meg.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'A bejelentésedet csak te és az adminok látjátok.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'A bejelentésedet a Silo felületén csak te és az adminok látjátok. A neveddel együtt az adminok által használt hibakövetőbe is elküldjük.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Probléma bejelentve';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Elvetve';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count bejelentés',
+      one: '1 bejelentés',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Bejelentette: $name és még $count fő';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'A hozzászólásokat a szerver adminjai által használt hibakövetőbe is elküldjük.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Hibajelentés visszavonása';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Visszavonod ezt a hibajelentést? A jelentésed és a hozzászólásaid törlődnek.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Törlöd ezt a hibajelentést? A jelentések és az idővonal törlődnek. A hibakövetőben szereplő másolat megmarad.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'A problémabejelentés ki van kapcsolva ezen a szerveren.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Ez a tartalom már nem érhető el számodra.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Túl sok nyitott bejelentésed van. Újakat akkor küldhetsz, ha néhányat megoldanak.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Most nem tudsz több problémát bejelenteni. Próbáld újra később.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Nem sikerült bejelenteni a problémát. Próbáld újra.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Nem sikerült frissíteni a bejelentést. Próbáld újra.';
 
   @override
   String get whatsWrong => 'Mi a probléma?';
@@ -7285,83 +7305,83 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Az Élő TV használatához Emby Premiere szükséges. Enélkül a szerver nem importál csatornákat és nem rögzít semmit.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'A Backup & Restore használatához a próbaidőszak lejárta után Emby Premiere szükséges.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Szerver futtatása indításkor';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Webes alkalmazás megnyitása böngészőben a szerver indulásakor';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Főoldali banner szövege';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Minden felhasználó főoldalán megjelenik';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Karbantartási mód';
 
   @override
   String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+      'Szerver karbantartási módba állítása';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'A felhasználók csak a karbantartási üzenetet látják.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Karbantartási üzenet';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Üresen hagyva minden felhasználó a saját nyelvén látja az általános üzenetet.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Automatikus frissítések';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Szerver automatikus frissítése';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Automatikus újraindítás a frissítések alkalmazásához';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'A szerver csak akkor indul újra, ha nincs aktív felhasználó.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Rendszeresemény után ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'A 14 napos ingyenes próbaidőszak után Emby Premiere szükséges';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Az Emby a Backup & Restore bővítménnyel készít biztonsági mentést.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'A Backup & Restore bővítmény nincs telepítve. A szerver biztonsági mentéséhez telepítsd a bővítménykatalógusból.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Biztonsági mentés most';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Teljes biztonsági mentés';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Adatbázis-mentések';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7370,534 +7390,546 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Biztosan visszaállítod: $name? Ez lecseréli a szerver könyvtárait, beállításait, felhasználóit és jelszavait, a művelet végén pedig a szerver leáll. Előfordulhat, hogy manuálisan kell újra elindítanod.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'Szerverazonosító visszaállítása';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Kapcsold ki, ha ugyanazt a biztonsági mentést több szerverre állítod vissza.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'A visszaállítás kész, a szerver leáll. Ha nem indul újra magától, indítsd el manuálisan.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Elrejtés a bejelentkezési képernyőkön távoli kapcsolódáskor';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Elrejtés a bejelentkezési képernyőkön azokon az eszközökön, amelyeken még nem jelentkezett be';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Korlátozza, hogy a felhasználó egyszerre hány videót játszhat le.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Korlátlan';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Automatikus távoli minőség (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Távoli kapcsolat esetén használatos, ha a lejátszó automatikus minőségre van állítva. Hagyd üresen az automatikus felismeréshez.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Kamerafeltöltés engedélyezése';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => 'Feliratletöltés engedélyezése';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Médiakonvertálás engedélyezése';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Átkódolást igénylő letöltések engedélyezése';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Lejátszási listák megosztásának engedélyezése más felhasználókkal';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Saját jelszó és profilkép módosításának engedélyezése';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Címkemód';
 
   @override
   String get adminEmbyConnect => 'Emby Connect';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser =>
+      'Emby Connect-felhasználónév vagy e-mail-cím';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Lehetővé teszi, hogy a felhasználó bármelyik Emby-alkalmazásból bejelentkezzen a szervercím ismerete nélkül.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Összekapcsolás';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Leválasztás';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Összekapcsolva az Emby Connect-fiókkal';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Meghívó elküldve. Az összekapcsolás az elfogadás után jön létre.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked => 'Emby Connect-kapcsolat eltávolítva';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Nincs ilyen felhasználónévvel vagy e-mail-címmel rendelkező Emby Connect-fiók.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Lejátszásilista-fájlok importálása';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Kizárás a globális keresésből';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly =>
+      'Csak kényszerített feliratok letöltése';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Gyűjtemények importálása metaadat-letöltőkből';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'Előnézeti bélyegképek időköze';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return '$count másodpercenként';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'Fejezetjelölőknél';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Előnézeti bélyegképek mentése a médiamappákba';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Bevezetőjelölők';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Bevezetők felismerése';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Bevezetők felismerése a könyvtár beolvasása közben';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Emby műsorújság-adatok';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Válassz csatornakiosztást. Ha egy sem jelenik meg, ellenőrizd az irányítószámot. A csatornakiosztásokhoz Emby Premiere szükséges.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Szerver felébresztése felvételekhez';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Élő TV-csatornák';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Csatornák be- és kikapcsolása, valamint sorrendjük beállítása';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Még nincsenek csatornák. Miután beállítottál egy tunert, és a szerver importálta a csatornáit, itt jelennek meg.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Speciális';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'A Haladó módban kiválaszthatod és sorrendbe állíthatod a hardveres kodekeket.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders =>
+      'Előnyben részesített hardveres dekódolók';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders =>
+      'Előnyben részesített hardveres kódolók';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Az átkódoló munkafájljainak helye. Hagyd üresen a szerver adatmappájának használatához.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Lelassítja az átkódolást, ha elég adat került a pufferbe, így csökkenti a CPU-használatot.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Megemeli a hangerőt a hang lekeverésekor. Az 1 az eredeti hangerőt tartja meg.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Betűtípusok menet közbeni kinyerésének engedélyezése';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution => 'Maximális átkódolási felbontás';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Minden átkódolásra érvényes korlát, függetlenül attól, milyen minőséget kér az alkalmazás.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Tónusleképezés szoftveres átkódolásnál';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Tónusleképezés hardveres átkódolásnál';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Megakadályozza, hogy a HDR-videók sötétnek és fakónak tűnjenek átkódoláskor.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Helyi IP-cím';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Az alkalmazásoknak megadott helyi szervercím. Hagyd üresen az automatikus felismeréshez.';
 
   @override
-  String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+  String get adminNetworkingBehindProxy => 'A HTTPS-t fordított proxy kezeli';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Külső domain';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Domain vagy dinamikus DNS-név távoli kapcsolatokhoz, protokoll és port nélkül. Egyéni tanúsítványhoz szükséges.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Automatikus portleképezés engedélyezése';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Megpróbálja a nyilvános portot a helyi portra leképezni UPnP segítségével. Egyes routerek nem támogatják.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Proxyfejlécek kiolvasása a klienscímekhez';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Az egyes kliensek címének meghatározásához olyan fejléceket használ, mint az X-Forwarded-For. Csak fordított proxy mögött kapcsold be.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Csak akkor, ha távoli címeket tartalmaznak';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only => 'IPv4 használata kimenő kérésekhez';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Akkor hasznos, ha a metaadat-szolgáltatók és más szolgáltatások nem érhetők el IPv6-on.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Soronként egy';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit =>
+      'Egyidejű videóstreamek maximális száma';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Hány videó játszható le egyszerre a szerveren. A 0 azt jelenti, hogy nincs korlát.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Konvertálási feladatok';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Letöltési feladatok';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Nincs feladat';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Feladat megszakítása';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Megszakítod a feladatot ($name), és eltávolítod a listáról?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Konvertálás';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Átvitelre kész';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Átvitel';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Hibákkal befejezve';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count elem',
+      one: '1 elem',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Adatbázis';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Gyorsítótár mérete és karbantartása';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Ezek haladó beállítások. Hagyd őket az alapértelmezett értéken, hacsak nincs okod megváltoztatni őket.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize => 'Adatbázis-gyorsítótár mérete (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Az egyes adatbázisfájlok memóriában tartott részének mérete. A nagyobb érték gyorsíthatja a szervert. Újraindítás után lép érvénybe.';
 
   @override
   String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+      'Adatbázis optimalizálása a szerver leállásakor';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Általában nem csinál semmit, de időnként futtat egy elemzést, amely segíti a szerver lekérdezéseit. A leállás így hosszabb ideig tarthat.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Elemzési sorkorlát';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Körülbelül hány sort olvas be az optimalizálás az egyes indexekből. A több sor jobb eredményt ad, de lassíthatja a leállást.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'Adatbázis tömörítése a következő indításkor';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Újraépíti az adatbázisfájlt, hogy a lehető legkevesebb helyet foglalja el, ami javíthatja a teljesítményt. Futtatás közben a szerver nem használható, és nem mutat előrehaladást, ezért ne zárd be kényszerítve. Az indítás befejezése után automatikusan kikapcsol.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Mozis bevezetők';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros =>
+      'Előzetesek és bevezetők lejátszás előtt';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Bevezetők lejátszása ezek előtt';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Új és hamarosan érkező filmek előzetesei';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => 'Régebbi filmek előzetesei';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'A könyvtáraimban lévő filmek előzetesei';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp =>
+      'Helyi előzetesek beállítása szükséges.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Lejátszandó előzetesek száma';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Intelligens szülői felügyelet';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Csak olyan előzeteseket választ, amelyek korhatár-besorolása megegyezik a nézett tartaloméval, vagy annál alacsonyabb.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Bevezetők lejátszása csak megtekintetlen tartalom előtt';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Csak a nézett tartalomhoz hasonló előzetesek lejátszása';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Közös műfajok, címkék, stúdiók és hasonlók alapján.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Egyéni bevezetők';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Egyéni bevezetők mappája';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Videókat tartalmazó mappa. A rendszer véletlenszerűen kiválaszt egyet, és az előzetesek után lejátssza.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Kodekbevezetők mappája';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Videókat tartalmazó mappa. A főfilm előtt az a videó játszódik le, amelynek fájlneve egyezik a videókodekkel, a hangkodekkel, a hangprofillal vagy egy címkével.';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To és a DLNA-szerver';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'DLNA Play To engedélyezése';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Az Emby megkeresheti a hálózatodon lévő eszközöket, és távolról vezérelheti őket.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'DLNA-szerver engedélyezése';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Lehetővé teszi, hogy a szerver médiatartalmakat közvetítsen DLNA-eszközökre.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Alapértelmezett felhasználó';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Meghatározza, kinek a könyvtárait látják a csatlakoztatott eszközök. Egy eszközprofil ezt felülbírálhatja.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'DLNA-hibakeresési naplózás engedélyezése';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Nagy méretű naplófájlokat hoz létre. Csak hibakereséshez kapcsold be.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Kamerafeltöltés';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload =>
+      'A telefonokról származó fotók mentési helye';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Kamerafeltöltési mappa';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Hagyd üresen az alapértelmezett mappa használatához. Az egyéni mappát könyvtárként is hozzá kell adni.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders =>
+      'Almappa létrehozása minden eszközhöz';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Konvertálások';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions =>
+      'Konvertált médiatartalmak és letöltések';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Ideiglenes fájlok mappája';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'A médiatartalmak tárolási helye konvertálás közben.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Konvertálás teljes sebességgel';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'A terhelés csökkentése érdekében a konvertálások alapértelmezetten lassan futnak.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Licencállapot és kulcs';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'A Premiere aktív ezen a szerveren.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive =>
+      'Ehhez a szerverhez nincs Premiere-kulcs beállítva.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Van beállított kulcs, de nem aktív. Lehet, hogy elgépelted, vagy lejárt.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Jelenlegi kulcs';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Új kulcs';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Illeszd be az Emby Premiere e-mailben kapott kulcsot.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Kulcs mentése';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Kulcs eltávolítása';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Az Emby elmentette a kulcsot, de nem fogadta el.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed =>
+      'Nem sikerült betölteni a Premiere állapotát';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Emby Premiere szükséges';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'Ehhez aktív Emby Premiere-előfizetés szükséges a szerveren.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'Ehhez aktív Emby Premiere-előfizetés szükséges. Az Emby megőrzi a beállítást, de nem használja, amíg a Premiere nem aktív.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'További információ';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Mentés mindenképp';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Kulcs megadása';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Emby Premiere szükséges hozzá. A szerver megőrzi ezt a beállítást, de nem használja, amíg a Premiere nem aktív.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return '$name azonosító';
   }
 
   @override
@@ -7907,669 +7939,680 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminExternalIdTypeArtist => 'Előadó';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Album előadója';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Egyéb előadó';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Kiadási csoport';
 
   @override
   String get adminExternalIdTypeBook => 'Könyv';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'A hardveres gyorsítás egyes rendszereken instabil lehet. Tartsd naprakészen az operációs rendszert és a grafikus illesztőprogramokat, és ha a videók lejátszása leáll, állítsd vissza „Nincs” értékre.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'A metaadat-beállítások módosításai az új tartalmakra vonatkoznak. A meglévő tartalmak frissítéséhez frissítsd őket az adatlapjukon, vagy frissítsd a könyvtárat.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Lekérdezők beállításai';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Képbeállítások: $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Képek lekérése';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops => 'Háttérképek maximális száma elemenként';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth =>
+      'Letöltött háttérkép minimális szélessége';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Tok';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Tok (hátlap)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Lemez';
 
   @override
   String get adminImageTypeMenu => 'Menü';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Média részletei';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'pl. 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Eredeti nyelv';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Hozzáadás dátuma';
 
   @override
   String get adminMetadataFieldArtists => 'Előadók';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Albumelőadók';
 
   @override
   String get adminMetadataFieldAlbum => 'Album';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Sorozat címe';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Epizódszám';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Évadszám';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Szám sorszáma';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Lemez sorszáma';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Adásidő';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Játékidő percben';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Születési hely';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Születési dátum';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Születési év';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Halálozási dátum';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Eredeti képarány';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason =>
+      'Ezen évad előtt kerül adásba';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Ezen évad után kerül adásba';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode =>
+      'Ezen epizód előtt kerül adásba';
 
   @override
-  String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+  String get adminMetadataNamesHelp => 'Több nevet pontosvesszővel válassz el.';
 
   @override
   String get adminMetadataSectionRatings => 'Értékelések';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Ennek az elemnek a metaadatai zárolva vannak. Azonosítás előtt oldd fel a zárolást.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired =>
+      'Adj meg egy nevet vagy külső azonosítót.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Metaadat-olvasók';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Hasonló elemek szolgáltatói: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'Médiaszegmens-szolgáltatók';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Könyvtár engedélyezése';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Ha letiltod a könyvtárat, minden felhasználói nézetből eltűnik.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Dalszövegek mentése a médiamappákba';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Egyéni címkeelválasztó használata';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Egyéni címkeelválasztó';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'A címkék elválasztására szolgáló karakterek.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Elválasztók engedélyezési listája';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'A címkék szétválasztásából kihagyandó elemek, soronként egy.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Letöltési nyelvek';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Adj hozzá legalább egy mappát ehhez a könyvtárhoz.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'A könyvtár átnevezése az összes metaadat elvesztésével jár. Csak óvatosan folytasd.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Eltávolítod a következő könyvtárat: „$name”? A lemezen lévő fájlok nem törlődnek.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Az alábbi médiahelyeket távolítjuk el a könyvtárból:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Frissítési mód';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => 'Új és frissített fájlok keresése';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Hiányzó metaadatok keresése';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages => 'Meglévő trickplay-képek cseréje';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'A metaadatok frissítése az irányítópulton engedélyezett beállítások és internetes szolgáltatások alapján történik.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown / $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Tunerek és műsorújság';
 
   @override
   String get adminLiveTvTabRecordings => 'Felvételek';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Tunereszköz hozzáadása';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Tunereszköz szerkesztése';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Tunertípus';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Eszközeim észlelése';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Nem találhatók új eszközök';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote =>
+      'A DRM-védett csatornákat nem importálja a szerver.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Tuner mentve';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Tunereszköz törlése';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Biztosan törölni szeretnéd ezt a tunereszközt?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Műsorújság-szolgáltató törlése';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Biztosan törölni szeretnéd ezt a műsorújság-szolgáltatót?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Műsorújság-szolgáltató mentve';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Szolgáltató hozzáadása';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Műsorújság-adatok frissítése';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Csatornák hozzárendelése';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'Nem találhatók tunercsatornák';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'Egy XMLTV-fájl elérési útja vagy URL-címe. A szerver beolvassa és ellenőrzi a frissítéseit. A fájl létrehozása és frissítése a te feladatod.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Fiók létrehozása itt: $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Bejelentkezés';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Csatornakiosztás';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Válassz csatornakiosztást. Ha a lista üres, ellenőrizd a felhasználónevet, a jelszót és az irányítószámot.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays =>
+      'Letöltendő műsorújság-adatok (napok száma)';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Ha több napot adsz meg, távolabbi időpontokra is ütemezhetsz, és több műsort láthatsz, de a letöltés tovább tart. Az automatikus beállítás a csatornák száma alapján választ értéket.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Alapértelmezett felvételi útvonal';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'A felvételek mentési helye. Ha üresen hagyod, a szerver programadat-mappáját használja.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Indítás, amint lehetséges';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Leállítás, amint lehetséges';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'perccel előtte';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'perccel utána';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Műsorújság-adatok';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording =>
+      'Alapértelmezett felvételi beállítások';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Felvételek metaadatai';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Utolsó tevékenység: $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Jelenlegi jelszó';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Csatornahozzáférés';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Eszközhozzáférés';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Minden könyvtár';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Ez a felhasználó le van tiltva. A bejelentkezéshez kapcsold ki a „Letiltva” opciót a Jogosultságok alatt.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Az új jelszó nem lehet üres';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'A kezdésnek korábbinak kell lennie a befejezésnél';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Riasztások';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Ugrás a főoldalra';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Átcsomagolás';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Közvetlen streamelés';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Közvetlen lejátszás';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Nyomkövetés';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Hibakeresés';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Információ';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Figyelmeztetés';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Hiba';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Kritikus';
 
   @override
   String get adminLogLevelNone => 'Nincs';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Minden felhasználó';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Utolsó futás: $time, időtartam: $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Sikertelen';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Megszakítva';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Szerverleállítás miatt megszakadt';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$seconds mp';
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Feladatindító törlése';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Biztosan törölni szeretnéd ezt a feladatindítót?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return '$minutes percenként';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return '$hours óránként';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes perc';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours óra';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Időkorlát (óra)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor =>
+      'Hardveres dekódolás engedélyezése ezekhez';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Egy átkódolás legfeljebb ennyi szálat használhat. A kevesebb szál csökkenti a CPU-használatot, de túl lassú lehet a zökkenőmentes lejátszáshoz.';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => 'Maximum';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'FFmpeg elérési útja';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'A szerver által használt FFmpeg. Ezt a szerveren kell beállítani, nem itt.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Hangpozicionálási stratégia';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Így kezeli a szerver a hangot, amikor egy HLS-adatfolyamban ugrasz.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Másolt hang vágása';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Hang átkódolása';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Hangoskönyv folytatásának alsó határa (perc)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Az ennél rövidebb ideig hallgatott hangoskönyvek lejátszatlannak számítanak.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Hátralévő percek a hangoskönyv folytatásához';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Az ennél kevesebb hátralévő perccel leállított hangoskönyvek lejátszottnak számítanak.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Indítóképernyő';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Webkliens';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Az egyéni képek képaránya legyen 16:9, minimális mérete pedig 1920×1080.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress => 'Szervercím beállításai';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'HTTPS-beállítások';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess => 'Távoli elérés beállításai';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'IP-protokollok';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Hálózati felderítés';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall => 'Tűzfal- és proxybeállítások';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Helyi HTTP-portszám';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'A HTTP-szerver TCP-portszáma.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Figyelés a HTTPS-porton. Ehhez érvényes tanúsítványt is be kell állítani.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Helyi HTTPS-portszám';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'A HTTPS-szerver TCP-portszáma.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Alkönyvtárat ad hozzá a szerver URL-címéhez, például: https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'Kötés helyi hálózati címhez';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Felülírja a HTTP-szerver helyi IP-címét. Hagyd üresen, hogy minden címhez kapcsolódjon. A módosítás újraindítást igényel.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'Helyinek tekintett hálózatok IP-címei vagy IP/alhálózati maszk bejegyzései a sávszélesség- és távoli elérési korlátozásokhoz. Hagyd üresen, hogy minden RFC1918-cím helyinek számítson.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'A szerver előtti proxyk IP-címei vagy hosztnevei. Az X-Forwarded-For fejlécek beolvasásához szükséges. A módosítás újraindítást igényel.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath => 'Egyéni SSL-tanúsítvány útvonala';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Egy tanúsítványt és privát kulcsot tartalmazó PKCS #12 fájl elérési útja egyéni domainen használt TLS-hez.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Add meg a jelszót, ha a tanúsítványhoz szükséges.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Távoli kapcsolatok engedélyezése a szerverhez';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Kikapcsolt állapotban minden távoli kapcsolat blokkolva van.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'Távoli hálózatok IP-címei vagy IP/alhálózati maszk bejegyzései. Hagyd üresen, hogy minden távoli cím engedélyezve legyen.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Távoli IP-címek szűrési módja';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'A helyi HTTP-porthoz rendelt nyilvános port.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'A helyi HTTPS-porthoz rendelt nyilvános port.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel =>
+      'Automatikus felderítés engedélyezése';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Lehetővé teszi, hogy az alkalmazások megtalálják ezt a szervert a 7359-es UDP-porton.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Azonos közzétett szerver-URI használata belső és külső eléréshez';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'Közzétett szerver-URI';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Felülírja a szerver által kiadott URI-t a hálózati interfész vagy a kliens IP-címe alapján.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'Belső URI';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'Közzétett szerver-URI belső eléréshez.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'Külső URI';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'Közzétett szerver-URI külső eléréshez.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'Egyéb közzétett URI-k';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'Egy alhálózathoz vagy interfészhez tartozó URI-k, alhálózat=URI formátumban.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Pillanatképek létrehozása és visszaállítása a szerverről. Tartalmazhatják az adatbázist, a metaadatokat, a feliratokat és a trickplay-képeket.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'A könyvtár méretétől függően a biztonsági mentés eltarthat egy ideig.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle => 'Ütemezett feladatok futnak';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Állítsd le ezeket a feladatokat, vagy várd meg a befejezésüket a biztonsági mentés létrehozása előtt.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'A szerver nem találja ezt a biztonsági mentési archívumot.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Visszaállítás folyamatban';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Várakozás, amíg a szerver újra elérhető lesz.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Visszaállítás befejezve';
 
   @override
   String get adminLogWatch => 'Megtekintés';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Figyelés leállítása';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle =>
+      'Bővítmény telepítésének megerősítése';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Harmadik féltől származó bővítmény telepítése kockázattal jár. Instabil vagy kártékony kódot tartalmazhat, és bármikor megváltozhat. Csak megbízható fejlesztők bővítményeit telepítsd, és légy tisztában azzal, mit tehetnek – például külső szolgáltatásokat kérdezhetnek le, lassíthatják a könyvtárvizsgálatot, vagy háttérfeladatokat adhatnak hozzá.';
 
   @override
   String get adminGroupOverview => 'Áttekintés';
@@ -8584,114 +8627,118 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminGroupPeople => 'Személyek';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'Rendszer';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Adminisztrációs területek';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Oldalak';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Szerverállapot, munkamenetek és legutóbbi tevékenységek';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics => 'Könyvtárméretek, kodekek és formátumok';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Minden, ami a szerveren történt';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks =>
+      'Vizsgálatok, tisztítások és kiváltó eseményeik';
 
   @override
-  String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+  String get adminPageDescLibraries => 'Mappák, vizsgálók és metaadat-letöltők';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay =>
+      'Hogyan jelennek meg a könyvtárak a felhasználóknak';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Alapértelmezett nyelv, ország és képek';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Kodi NFO-fájlok olvasása és mentése';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'Tunerek, műsorújság-adatok és felvételek';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Hardveres gyorsítás, kódolók, tónusleképezés';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Mikor számít egy elem elkezdettnek vagy megtekintettnek';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'Távoli bitrátakorlát';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Tekerés közbeni előnézeti bélyegképek';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Fiókok, hozzáférés és szülői felügyelet';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices => 'Bejelentkezett eszközök és neveik';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Kulcsok alkalmazásokhoz és szkriptekhez';
 
   @override
   String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+      'Szervernév, nyelv, elérési utak, teljesítmény';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Bejelentkezési üzenet, egyéni CSS, indítóképernyő';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking =>
+      'Portok, HTTPS, LAN és távoli hozzáférés';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Telepített bővítmények és a katalógus';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Honnan származnak a bővítmények';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups =>
+      'Szerver biztonsági mentéseinek készítése és visszaállítása';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'A szerver naplófájljai';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Keresés $count beállítás között';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Nincs egyező beállítás';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Keresés törlése';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Mentetlen módosítások';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Elvetés';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Elveted a mentetlen módosításokat?';
 
   @override
   String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+      'Az ezen az oldalon végzett módosítások még nincsenek elmentve.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Szerkesztés folytatása';
 
   @override
   String get adminDashboardLoadFailed =>
@@ -10671,7 +10718,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Kritikus értékelés';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Egyéni értékelés';
 
   @override
   String get adminMetadataFieldTagline => 'Címsor';
@@ -10680,13 +10727,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Áttekintés';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Megjelenítési sorrend';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Sugárzási';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate =>
+      'Eredeti sugárzási dátum';
 
   @override
   String get adminMetadataDisplayOrderAbsolute => 'Abszolút';
@@ -10695,139 +10743,140 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Digitális';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'Történetív';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Gyártási';
 
   @override
   String get adminMetadataDisplayOrderTv => 'TV';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Alternatív';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Regionális';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'Alternatív DVD';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Módosítás dátuma';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Rendezési név';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Megjelenés dátuma';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Metaadat-beállítások';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage =>
+      'Előnyben részesített letöltési nyelv';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Ország/régió';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Hagyd „Alapértelmezett” értéken, hogy a szülőelemtől vagy a szerver alapbeállításától örökölje.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => '3D formátum';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Színész';
 
   @override
   String get adminMetadataPersonKindDirector => 'Rendező';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Zeneszerző';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Forgatókönyvíró';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'Vendégszereplő';
 
   @override
   String get adminMetadataPersonKindProducer => 'Producer';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => 'Karmester';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Dalszövegíró';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => 'Hangszerelő';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'Hangmérnök';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Keverőmérnök';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'Remixelő';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Alkotó';
 
   @override
   String get adminMetadataPersonKindArtist => 'Előadó';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Album előadója';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Szerző';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Illusztrátor';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'Ceruzarajzoló';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'Tuskihúzó';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'Színező';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'Szövegbeíró';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Borítótervező';
 
   @override
-  String get adminMetadataPersonKindEditor => 'Editor';
+  String get adminMetadataPersonKindEditor => 'Szerkesztő';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Fordító';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Narrátor';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Sugárzási napok';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'Elem zárolása a jövőbeni metaadat-módosítások megakadályozására';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Engedélyezett mezők';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'Vedd ki a pipát egy mező elől a zárolásához, hogy az adatai ne változhassanak meg.';
 
   @override
   String get adminMetadataLockFieldName => 'Név';
@@ -10839,17 +10888,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Műfajok';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Korhatár-besorolás';
 
   @override
   String get adminMetadataLockFieldCast => 'Személyek';
 
   @override
-  String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+  String get adminMetadataLockFieldProductionLocations => 'Gyártási helyszínek';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Születési hely';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Játékidő';
@@ -10978,7 +11026,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminPluginsRestart => 'Újraindítás';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Újraindítás szükséges';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -10988,11 +11036,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Nincs telepítve beépülő modul';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Nincs aktív bővítmény';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Egyik bővítmény miatt sem kell újraindítani a szervert';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11811,13 +11859,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncPlayRepeat => 'Ismétlés';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle =>
+      'Egy elem vagy a teljes lejátszási sor ismétlése';
 
   @override
   String get syncPlayRepeatOne => 'Egy';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle =>
+      'A lejátszási sor lejátszása sorrendben vagy keverve';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Megkeverve';
@@ -11826,7 +11876,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Rendezett';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Te';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11834,11 +11884,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'még nincs semmi a lejátszási sorban';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Amíg ez a csoport létezik, mások a saját SyncPlay-képernyőjükről csatlakozhatnak.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11867,7 +11917,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+      'Nézzétek együtt mindenkivel, aki csatlakozik';
 
   @override
   String get syncPlayGroupName => 'Csoport neve';
@@ -11883,7 +11933,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Elérhető csoportok · $count';
   }
 
   @override
@@ -11891,7 +11941,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Itt jelennek meg a mások által ezen a szerveren létrehozott csoportok.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Csatlakozol a SyncPlay-csoporthoz?';
@@ -11902,7 +11952,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Csoportba lépéskor a jelenlegi lejátszási sor lecserélődhet.';
 
   @override
   String get syncPlayJoin => 'Csatlakozás';
@@ -12092,146 +12142,149 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Gyerekmód';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Egyszerűsíti az alkalmazást és PIN-kóddal zárja le a kilépést';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Kilépés a gyerekmódból';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle =>
+      'Add meg a PIN-kódot a teljes alkalmazás visszaállításához';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Nincs PIN beállítva a Gyerekmódhoz ezen az eszközön, ezért a Gyerekmód bekapcsolva marad. Az alkalmazás adatainak törlésével kapcsolható ki.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Sorozataim';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Mondd ki';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Betűzd le';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Még nincs itt sorozat';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Válassz egy betűt';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Nincs semmi „$letters” néven';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Próbálj meg egy másik betűt, vagy válassz ezek közül';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Filmjeim';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Még nincs itt film';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Játékaim';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Még nincs itt játék';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Szia, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Kérd $names segítségét';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Üzenetet küld nekik a Gyerekmód kikapcsolásához';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first vagy $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Várjuk $names válaszát';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title igent mondott';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title azt mondta, most nem';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded =>
+      'Senki nem válaszolt. Később újra megpróbálhatod.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Nem ment el az üzenet. Próbáld újra.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name ki szeretne lépni a Gyerekmódból';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'A jóváhagyással kikapcsolod a Gyerekmódot azon az eszközön, amelyet $name használ.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'A Gyerekmód kikapcsolása folyamatban: $name';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'A Gyerekmód bekapcsolva marad: $name';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title már válaszolt';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Ez a kérés már nem érvényes';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Ez az eszköz Gyerekmódban van, ezért egy felnőttnek a saját eszközén kell válaszolnia.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Add meg a Gyerekmód PIN-kódját a váltáshoz: $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Szöveg a képernyőn';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Mindjárt vége!';
 
   @override
   String get pinIncorrect => 'Helytelen PIN-kód';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Túl sok próbálkozás. Próbáld újra ennyi idő múlva: $wait.';
   }
 
   @override
@@ -12425,15 +12478,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get addToPlaylist => 'Lejátszási listához adás';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Eltávolítás a lejátszási listáról';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Eltávolítod ezt az elemet ($item) erről a lejátszási listáról ($playlist)?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed =>
+      'Nem sikerült eltávolítani a lejátszási listából';
 
   @override
   String get lyricsNotAvailable => 'Nincs elérhető dalszöveg';
@@ -12502,13 +12556,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => 'Lebegtetés felül kikapcsolása';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Kép a képben';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture =>
+      'Kilépés a kép a képben módból';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture => 'Lejátszás kép a képben módban';
 
   @override
   String get playerTooltipLockLandscape => 'Fekvő tájolás rögzítése';
@@ -12526,10 +12581,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playerTooltipSeekForward => 'Előretekerés';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'Lejátszó minimalizálása';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Lejátszó megnyitása';
 
   @override
   String get contextMenuMarkWatched => 'Megjelölés megtekintettként';
@@ -12544,7 +12599,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Eltávolítás a kedvencek közül';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Ugrás az évadhoz';
 
   @override
   String get contextMenuGoToSeries => 'Ugrás a sorozathoz';
@@ -12559,15 +12614,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get contextMenuAddToCollection => 'Hozzáadás gyűjteményhez';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Eltávolítás a gyűjteményből';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return 'Eltávolítod a(z) „$item” elemet a(z) „$collection” gyűjteményből? Az elem megmarad a könyvtáradban.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed =>
+      'Nem sikerült eltávolítani a gyűjteményből';
 
   @override
   String get settingsAdministrationSubtitle =>
@@ -12602,100 +12658,101 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'A szerver tanúsítványa nem megbízható. Ha a saját szervered, és önaláírt vagy privát tanúsítványt használ, itt engedélyezheted.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Ügyféltanúsítvány';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Tanúsítvány ehhez a szerverhez: $host';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Fájl kiválasztása';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Tanúsítvány jelszava';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Küldés telefonról';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Olvasd be ezt a kódot a telefonoddal, vagy nyisd meg a címet a böngészőjében, majd válaszd ki a fájlt, és add meg a jelszavát.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Várakozás leállítása';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData =>
+      'Nem sikerült beolvasni a fájlt. Próbáld újra.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Nem sikerült megnyitni a fájlválasztót.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Nem sikerült elindítani a feltöltési oldalt. Próbáld újra.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Ezen az eszközön nincs biztonságos tárhely, ezért a tanúsítvány nem menthető el. Linux alatt telepítsd a libsecret csomagot, majd próbáld újra.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'A fájl nem olvasható be tanúsítványként. Győződj meg róla, hogy .p12 vagy .pfx formátumú.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Ez a jelszó nem oldja fel a tanúsítványt.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Ehhez a szerverhez ügyféltanúsítvány szükséges (mTLS). A folytatáshoz adj hozzá egyet ehhez a címhez.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'A szerver tanúsítványa ekkor járt le: $date. A folytatáshoz cseréld le.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Ügyféltanúsítvány hozzáadása';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Ügyféltanúsítványok';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Tanúsítványok, amelyeket az alkalmazás bemutat az ezt megkövetelő szervereknek (mTLS)';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Tulajdonos';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Lejárat: $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Csere';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Tanúsítvány hozzáadása';
 
   @override
   String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+      'Melyik szervercímhez kell tanúsítvány?';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'Ez nem elérhető';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Egy korhatár-besorolás letiltása az annál szigorúbbakat is letiltja.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Csak önmagát tiltja';
 
   @override
   String get settingsHomePage => 'Kezdőképernyő';
@@ -12708,20 +12765,20 @@ class AppLocalizationsHu extends AppLocalizations {
       '24 órás időformátum használata, ahol az óra látható';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Dátumformátum';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Válassz a hónap-nap, nap-hónap vagy a nyelvi alapértelmezés közül a naptári és megjelenési dátumokhoz';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Nyelvi alapértelmezés';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Hónap / nap (nov. 10.)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Nap / hónap (10. nov.)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12737,7 +12794,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Az Élő TV gomb megjelenítése a navigációs sávban, ha a szerver rendelkezik Élő TV könyvtárral';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12765,74 +12822,76 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsSeasonalSurprise => 'Szezonális meglepetés';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'Natív emuláció';
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'Játékok futtatása natív magokkal az EmulatorJS weblejátszó helyett';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'Emulátormagok';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle => 'Rendszerek letöltése a natív játékhoz';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Válaszd ki a telepíteni kívánt rendszereket. A magokat a libretro projekt biztosítja, és lehetővé teszik, hogy a játékok böngészőnézet helyett natívan fussanak.';
 
   @override
   String get emulatorCoreDownloading => 'Letöltés';
 
   @override
-  String get emulatorCoreUnavailable => 'Not available for this device';
+  String get emulatorCoreUnavailable => 'Nem érhető el ezen az eszközön';
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'Nem sikerült letölteni a magot. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return 'Beállítások visszaállítása alapértelmezettre: $system';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset =>
+      'Beállítások visszaállítva alapértelmezettre.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Nem sikerült visszaállítani a beállításokat. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Letöltött játékok';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle =>
+      'A játékfájlok által foglalt tárhely felszabadítása';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'A játékok indítás előtt erre az eszközre kerülnek. A helyfelszabadítás érdekében távolítsd el azokat, amelyeket már befejeztél. A mentések a szerveren maradnak, és nem törlődnek.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Még nincs letöltött játék ezen az eszközön.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return '$count játék, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Összes eltávolítása';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Eltávolítod ezt a játékot erről az eszközről: $title? A következő indításkor újra letöltődik.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Eltávolítod az összes letöltött játékot erről az eszközről? A következő indításkor újra letöltődnek.';
 
   @override
   String get settingsHigh => 'Magas';
@@ -12929,7 +12988,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return '$segment szegmensek';
   }
 
   @override
@@ -12945,11 +13004,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsNone => 'Nincs';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide => 'Átugrás gomb automatikus elrejtése';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Néhány másodperc után automatikusan elrejti a bevezető és a stáblista átugrása gombot.';
 
   @override
   String get settingsPromptUser => 'Felhasználó megkérdezése';
@@ -12986,29 +13045,29 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (korábbi)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Kijelző újbóli felismerése';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'Újra lekérdezi a TV-től, milyen HDR-formátumokat támogat. Akkor használd, ha a Dolby Vision vagy HDR10 formátumú tartalmakat átkódolja a szerver, mert a TV-t vagy az erősítőt később kapcsoltad be.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'A TV-m nem HDR-képes';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'A HDR-támogatás jelzésének leállítása ezen a kijelzőn. Csak akkor használd, ha a felismerés továbbra is olyan HDR-t jelez, amelyet a TV valójában nem tud megjeleníteni.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Kijelző újra felismerve: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected => 'Nem található HDR-formátum';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Kijelző SDR-ként mentve';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Vision-tartalék';
@@ -13074,18 +13133,19 @@ class AppLocalizationsHu extends AppLocalizations {
       'Hány másodpercet ugorjon előre a lejátszó a gyors előretekerés gomb megnyomása után.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Vezérlők elrejtése ennyi idő után';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Mennyi ideig maradnak láthatók a lejátszó vezérlői az utolsó gombnyomás, koppintás vagy egérmozdulat után.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming =>
+      'Vezérlők halványítása HDR-tartalomnál';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'A fehér szín sokkal világosabbnak tűnik a HDR-videó mellett, ezért a lejátszó vezérlői ennyivel elhalványulnak lejátszás közben.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13103,7 +13163,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Felvezető videók lejátszása sorozatepizódok előtt is';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13270,11 +13330,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Dolby Vision és HDR10+ tartalmak lejátszása HDR10+-ként';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'A Dolby Vision réteg elhagyása azoknál a videóknál, amelyekben HDR10+ is van. Kapcsold be, ha ezek a videók hanggal, de fekete képernyővel indulnak.';
 
   @override
   String get subtitlesUseEmbeddedStyles =>
@@ -13301,11 +13361,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kijelölt elem részleteinek megjelenítése a könyvtároldalak tetején.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Címek a poszterek alatt';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Az egyes elemek címének és adatainak megjelenítése a borítókép alatt a könyvtárrácsokban.';
 
   @override
   String get useDetailedSubHeadings => 'Részletes alcímek használata';
@@ -13353,7 +13413,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Nem sikerült letölteni ezt a témát. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13379,7 +13439,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'A szerveredről származó és a Témaáruházból mentett témák. Itt csak a Témaáruházból származó témák törölhetők.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13400,44 +13460,44 @@ class AppLocalizationsHu extends AppLocalizations {
   String get themePreviewKeep => 'Megtartás';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Visszaállítás';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '„$themeName” saját elrendezést használ';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Használod az elrendezését ezen az eszközön is? Ezt módosítja: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Elrendezés alkalmazása';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Saját megtartása';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Előző elrendezésem visszaállítása';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Részletek oldal elrendezése';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Médiasáv elrendezése';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'A téma elrendezésének használata';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'A médiasáv a fenti mód helyett a téma saját elrendezését használja ($themeName)';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Ez az oldal a fenti stílus helyett a téma saját elrendezését használja ($themeName)';
   }
 
   @override
@@ -13460,7 +13520,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get homeRowsStyleModern => 'Modern';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Körhinta';
 
   @override
   String get homeRowsSection => 'Kezdőképernyő sorai';
@@ -13473,97 +13533,98 @@ class AppLocalizationsHu extends AppLocalizations {
       'A klasszikus megtartja a soronkénti képtípust és az információs fedvényt. A modern állóképről háttérképre váltó sorokat használ.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow => 'Modern kártyák a Saját média sorban';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Testreszabható, kijelöléskor kibővülő poszterek megjelenítése. Kapcsold ki, ha mindig fekvő tájolású bélyegképet szeretnél látni.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Minden sor';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'A „Minden sor követése” beállítású sorok ezt használják';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Kártyakép a „Minden sor követése” beállítású sorokhoz';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Részletpanel a sor alatt';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Rövid információs sor a kártya alatt';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Képtípus választása, részletek a Főoldal tetején';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'A kártyák megtartják az alakjukat, részletek nélkül';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Minden sor követése';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Jelenleg: $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Minden sor követése ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Részletek bekapcsolva';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Részletek kikapcsolva';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'A kijelölt elem részleteinek megjelenítése a sor alatti panelen';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'A kijelölt elem értékeléseinek és leírásának megjelenítése a kártya alatt';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'A kijelölt elem részleteinek megjelenítése a Főoldal tetején';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Kártyakép ehhez a sorhoz';
 
   @override
   String get homeRowOptions => 'Opciók';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Megjelenítés a Főoldalon';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'A zenei sorok megtartják a négyzetes borítókat, és sosem jelenítenek meg részleteket, ezért a Körhinta, a Képtípus és a Részletek itt nem érhetők el.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'A Saját média megtartja a könyvtárcsempéit, és sosem jelenít meg részleteket, ezért a Körhinta, a Képtípus és a Részletek itt nem érhetők el.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Összevonva a „Megtekintés folytatása” sorral, amely meghatározza ennek a sornak a megjelenését.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Rendezési sorrend';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Növekvő';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Csökkenő';
 
   @override
   String get displayFavoritesRows => 'Kedvencek sorainak megjelenítése';
@@ -13581,7 +13642,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'A Kedvencek sorok rendezése növekvő vagy csökkenő sorrendbe.';
 
   @override
   String get displayCollectionsRows => 'Gyűjtemények sorainak megjelenítése';
@@ -13599,14 +13660,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'A Gyűjtemények sorok rendezése növekvő vagy csökkenő sorrendbe.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Epizódok egyenkénti megjelenítése';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Sorozatok kibontása az egyes epizódok külön megjelenítéséhez.';
 
   @override
   String get displayGenresRows => 'Műfajok sorainak megjelenítése';
@@ -13624,7 +13685,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'A Műfajok sorok rendezése növekvő vagy csökkenő sorrendbe.';
 
   @override
   String get genresRowItems => 'Műfajsorok elemei';
@@ -13634,40 +13695,42 @@ class AppLocalizationsHu extends AppLocalizations {
       'Filmek, sorozatok vagy mindkettő megjelenítése a műfajsorokban.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Stúdió sor megjelenítése';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'A Stúdió sor megjelenítése a Főoldal szakaszaiban.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Mivel megnézted';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Mert megnézted';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Mivel megnézted: „$title”';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Mivel megnézted – $number. sor';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows =>
+      '„Mivel megnézted” sorok megjelenítése';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'A „Mivel megnézted” sorok megjelenítése és testreszabása a Főoldal szekcióiban.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Ajánlások forrása';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Válaszd ki az ajánlások forrását (a Moonfin ajánlásai egyéni helyi algoritmussal, a Szerverajánlások a médiaszerveredről, vagy a TMDb hasonlósági adatai. Megjegyzés: az online ajánlásokhoz Seerr-integráció szükséges).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin ajánlásai';
@@ -13679,71 +13742,72 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sinceYouWatchedSourceOnline => 'TMDb hasonlóság';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Forrástípus';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Válaszd ki az ajánlandó elemek típusát';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Forráselem';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Válaszd ki, melyik forráselemen alapuljanak az ajánlások';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Nemrég megtekintett';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Hozzáadandó sorok száma';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Válaszd ki, hány „Mivel megnézted” sor jelenjen meg (1–5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched =>
+      'Korábban megtekintettek bevonása';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Megtekintett elemek bevonása az ajánlásokba';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Stúdió sor rendezése';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Stúdiósor név, nemrég hozzáadottak és egyebek alapján.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Válassz növekvő vagy csökkenő rendezési sorrendet.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Megjelenítendő stúdiók kiválasztása';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Válaszd ki, mely stúdiók jelenjenek meg a Főoldal sorában.';
 
   @override
   String get selectAllStudios => 'Összes kijelölése';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'Kijelölés törlése';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'TV-stúdiók';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Filmstúdiók';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Kiválasztott stúdiók';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Nem kiválasztott stúdiók';
 
   @override
   String get filtersHeader => 'Szűrők';
@@ -13767,14 +13831,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'A Lejátszási lista sorok rendezése növekvő vagy csökkenő sorrendbe.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Epizódok egyenkénti megjelenítése';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Sorozatok kibontása az egyes epizódok külön megjelenítéséhez.';
 
   @override
   String get displayAudioRows => 'Audiósorok megjelenítése';
@@ -13792,46 +13856,46 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'A Hang sorok rendezése növekvő vagy csökkenő sorrendbe.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Rendezés';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'IMDb-sorok rendezése';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'IMDb-sorok rendezése név, megjelenési dátum, értékelés és más szempontok alapján.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'IMDb-sorok rendezése növekvő vagy csökkenő sorrendben.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'TMDB-sorok rendezése';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'TMDB-sorok rendezése név, megjelenési dátum, értékelés és más szempontok alapján.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'TMDB-sorok rendezése növekvő vagy csökkenő sorrendben.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Seerr-sorok rendezése';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Seerr-sorok rendezése név, megjelenési dátum, értékelés és más szempontok alapján.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Seerr-sorok rendezése növekvő vagy csökkenő sorrendben.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Alapértelmezett (listasorrend)';
 
   @override
   String get externalRowSortName => 'Név';
@@ -13843,7 +13907,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get externalRowSortRating => 'Értékelés';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Népszerűség';
 
   @override
   String get externalRowSortShuffle => 'Keverés';
@@ -13893,10 +13957,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connection => 'Kapcsolat';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Helyileg dekódolt kodekek';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'Átkódolási célkodekek';
 
   @override
   String get passthrough => 'Átengedés';
@@ -13936,101 +14000,103 @@ class AppLocalizationsHu extends AppLocalizations {
       'Használd az FFmpeg-et (audió) és a libgav1-et (AV1) a hardveres dekódolók előtt. Tiltsd le, ha a HDMI-hangátengedés elromlik.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'HEVC közvetlen lejátszása (szoftveres dekódolás)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Legfeljebb 1080p felbontású HEVC-videók lejátszása az eredeti fájlból átkódolás kérése helyett. Ez az Apple TV szoftveresen dekódolja, így a nagyobb 10 bites vagy magas bitrátájú fájlok szaggathatnak.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      '4K AV1 közvetlen lejátszása (szoftveres dekódolás)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      '1080p feletti – beleértve a HDR10-es – AV1-videók lejátszása az eredeti fájlból átkódolás kérése helyett. Ez az eszköz szoftveresen dekódolja az AV1-et, így a nagyobb 4K-s vagy magas bitrátájú fájlok szaggathatnak.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => 'Gördülékeny 24 FPS 60 Hz-es TV-n';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Ha a Képkockasebesség illesztése ki van kapcsolva, a 24 FPS-es videót 0,1%-kal lassabban játssza le, így képkockavesztés nélkül illeszkedik a TV-hez. Nem aktív, ha a hang átengedéssel jut az erősítőhöz.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo => '1080p alatti videók felskálázása';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Élesíti az SD- és 720p-videókat a kijelződhöz igazítva. iOS, tvOS vagy macOS 26 szükséges hozzá, és több energiát fogyaszt. A HDR és a Dolby Vision a megszokott módon játszódik le.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => '1080p videók felskálázása';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Élesíti az 1080p videókat az 1080p-nél nagyobb kijelzőkön, például 4K TV-n. iOS, tvOS vagy macOS 26 szükséges hozzá, és több energiát fogyaszt. Apple TV-n a Dolby Digital Plus alapú Dolby Atmos egyszerű térhangzásként szól.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => 'Vonalrajzos felskálázás animéhez';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Rajzolt animációhoz készült skálázót használ az animációs sorozatoknál és az Anime műfajú tartalmaknál, legfeljebb 1080p felbontásig. iOS, tvOS vagy macOS 26 szükséges hozzá, és több energiát fogyaszt.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR-tónusleképezés';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Állítsd be a kijelződ csúcsfényerejére, így az ennél fényesebbre készített HDR10-tartalmakat a kijelző helyett a Moonfin képezi le. tvOS vagy macOS 26 szükséges hozzá. A Dolby Vision és a HDR10+ a megszokott módon játszódik le. Apple TV-n a Dolby Digital Plus alapú Dolby Atmos egyszerű térhangzásként szól.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Binaurális hang fejhallgatóhoz';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Az 5.1-es és 7.1-es hangot 3D sztereóként szólaltatja meg, így a térhangzás minden irányból körülvesz. Csak csatlakoztatott fejhallgatóval működik.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos hangszóró-elrendezés';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Megtartja a Dolby Atmos hangot azoknál a videóknál, amelyeket az Apple TV maga dekódol, például AV1 esetén. Válaszd ki az erősítőd vagy hangprojektorod hangszóró-elrendezését, vagy hagyd kikapcsolva, ha nincs Atmos-támogatása.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Célhangosság';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'A halkan kevert filmeket és sorozatokat egyenletes hangosságra emeli. Soha nem halkít le semmit. Bekapcsolt állapotban az Atmos egyszerű térhangzásként szól, és az átengedés ki van kapcsolva.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Szabványos (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Hangos (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Előrepufferelés';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Mennyire töltsön előre a videó lejátszás közben. A nagyobb érték segít gyenge kapcsolat esetén, de több tárhelyet foglal. Az Élő TV-t és az átkódolt videókat nem érinti.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Teljes videó';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Képkockasebesség illesztésének bekapcsolása';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Ez a videó nem játszható le gördülékenyen a TV jelenlegi képfrissítési frekvenciáján. Az Apple TV-n nyisd meg a Beállítások > Videó és hang > Tartalomillesztés menüpontot, és kapcsold be a Képkockasebesség illesztése opciót.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Vagy kapcsold be a Gördülékeny 24 FPS 60 Hz-es TV-n beállítást a Moonfin alkalmazásban a Lejátszás > Minőség és dekódolás alatt.';
 
   @override
   String get useExternalPlayer => 'Mindig külső lejátszó használata';
@@ -14040,11 +14106,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nyisd meg a videólejátszást a kiválasztott külső alkalmazásban Android TV-n.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Csak Élő TV';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Külső lejátszó használata az Élő TV-hez, minden más pedig a beépített lejátszóban marad.';
 
   @override
   String get automaticQueuing => 'Automatikus sorba állítás';
@@ -14057,58 +14123,58 @@ class AppLocalizationsHu extends AppLocalizations {
       'Sorold előre az SDH/CC feliratsávokat az automatikus kiválasztás során.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Szöveges feliratok előnyben részesítése';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Szöveges feliratok (SRT, VTT) előnyben részesítése a kép alapú formátumokkal (PGS, VobSub) szemben.';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Külső feliratok előnyben részesítése';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Külső feliratfájlok előnyben részesítése a beágyazott sávokkal szemben.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Feliratok rövid visszatekeréskor';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Kikapcsolt feliratoknál 30 másodperc vagy annál rövidebb visszatekeréskor megjelennek, amíg a lejátszás el nem éri a korábbi pozíciót.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Gyors feliratkapcsoló';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'A feliratok be- és kikapcsolásához nyomd meg a Felfelé gombot elrejtett vezérlőknél, vagy röviden a távirányító CC gombját. Sávválasztáshoz tartsd nyomva a CC gombot.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'A feliratok be- és kikapcsolásához koppints a felirat gombra. Sávválasztáshoz tartsd nyomva.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'A feliratok be- és kikapcsolásához nyomd meg a C gombot, vagy kattints a felirat gombra. Sávválasztáshoz tartsd nyomva a gombot.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Feliratkapcsolási értesítés';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Rövid értesítés megjelenítése a feliratok gyors be- és kikapcsolásakor.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Feliratok: Kikapcsolva';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Feliratok: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Nincs elérhető felirat';
 
   @override
   String get webDiagnostics => 'Webes diagnosztika';
@@ -14303,62 +14369,62 @@ class AppLocalizationsHu extends AppLocalizations {
   String get crewContributionsSeerr => 'Stábtag közreműködések (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Hivatalos weboldal';
 
   @override
   String get watchWithGroup => 'Nézés csoporttal';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Feliratok mindenkinek';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Mindenki saját választása';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'A váróban';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Következik';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Szobabeállítások';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Szobakód vagy meghívólink';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Meghívólink másolása';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Meghívólink másolva';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => 'Mindenki szavazhat a filmekre';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Adj hozzá filmeket, amelyekre mindenki szavazhat, majd indítsd el, amelyiket szeretnéd. A sorozatepizódokat továbbra is te választod ki.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Szavazz arra, amit nézni szeretnél. A házigazda elindítja az egyiket.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Filmek keresése';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions => 'Még nincsenek filmek a szavazáson.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Hozzáadva a Watch Party szavazásához';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count szavazat',
+      one: '$count szavazat',
     );
     return '$_temp0';
   }
@@ -14367,236 +14433,235 @@ class AppLocalizationsHu extends AppLocalizations {
   String get watchParty => 'Watch Party';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable =>
+      'Ez a szerver nem támogatja a Watch Party funkciót.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Szobakód';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Közös nézés indítása';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Nyiss meg egy címet, és a „Közös nézés” lehetőséggel állítsd be, mit nézzen mindenki.';
 
   @override
-  String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+  String get watchPartyWaitingForHost => 'Várakozás a házigazda választására.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Mások ezzel a kóddal csatlakozhatnak a Watch Party képernyőről.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Újracsatlakozás...';
 
   @override
   String get watchPartyOffline => 'offline';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Indítás mindenkinek';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Folytatás innen: $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Indítás elölről';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Ahol $name abbahagyta – a legkorábbi pont, ameddig itt bárki eljutott.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'A legkorábbi pont, ameddig itt bárki eljutott.';
 
   @override
-  String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+  String get watchPartyResumeYours => 'Ahol abbahagytad. Mindenki innen indul.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count személy még nem kezdte el.',
+      one: '1 személy még nem kezdte el.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Vissza a váróba';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause =>
+      'A vendégek indíthatják és szüneteltethetik a lejátszást';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Befejezés mindenkinek';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'A Watch Party véget ért.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Kiválasztva a Watch Party számára';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Következő: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'SyncPlay engedélyezve';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Közös nézés típusa';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Csevegés, reakciók és szavazás. A Moonbase működteti.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'A Jellyfin saját megoldása. Barátaid más Jellyfin-alkalmazásokból is csatlakozhatnak.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Mindkét típusú szobához csatlakozhatsz. Ez csak azt határozza meg, hogy mit indítasz.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Közös nézés közben';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Csevegés megjelenítése a videó felett';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Az új üzenetek néhány másodpercig láthatók';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Közös nézés értesítései';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Értesítés, ha valaki indít egyet ezen a szerveren';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Csatlakozás kóddal';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Ezen a szerveren';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '$count szoba ezen a szerveren';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'A csatlakozáshoz hozzá kell férned az elemhez. A szoba bezárul, amikor az utolsó résztvevő is kilép.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Itt jelennek meg a közös nézések, amelyekhez csatlakozhatsz. Kaptál valakitől kódot? Válaszd a „Csatlakozás kóddal” lehetőséget.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Meghívólink beillesztése is működik itt. Telefonon a link közvetlenül a közös nézésbe nyitja meg a Moonfin alkalmazást.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count néző',
+      one: '$count néző',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return '$name közös nézése';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Közös vezérlés';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Szavazás a néznivalóról';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'A közös nézésekhez Moonbase szükséges ezen a szerveren';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Kérd meg a szerver üzemeltetőjét, hogy telepítse a Moonbase-bővítményt. Jellyfin esetén a SyncPlay enélkül is működik.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'Ez a PIN nem megfelelő. Próbáld újra.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => 'Túl sok próbálkozás. Várj egy percet.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Ez a közös nézés megtelt.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Nincs szoba ezzel a kóddal.';
 
   @override
-  String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+  String get watchPartyNoAccess => 'Nincs hozzáférésed ahhoz, amit néznek.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved => 'A házigazda eltávolított a közös nézésből.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'A közös nézésed';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Illeszd be bármelyik csevegésbe. Olyan oldalt nyit meg ezen a szerveren, amelyen egy „Megnyitás a Moonfinban” gomb szerepel.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Meghívó elküldése';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Olvasd be a telefonoddal a meghívó linkjét, és küldd el onnan. Vagy csak oszd meg a kódot.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'A lejátszás megvárja mindenki lejátszóját (legfeljebb 10 másodpercig), majd visszaszámol: 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Szinkronban';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Felzárkózás';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Pufferelés';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Nem nézi';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Készen áll';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Csatlakozik';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Házigazda';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Várakozás $name lejátszójára';
   }
 
   @override
@@ -14604,89 +14669,90 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Várakozás $count lejátszóra',
+      one: 'Várakozás $count lejátszóra',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Indítás mindenképp $seconds mp múlva';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Közös indítás';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return '$name szüneteltette';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return '$name folytatta';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return '$name ide ugrott: $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return '$name csatlakozott';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return '$name kilépett';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return '$name erre váltott: $title';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Most te vagy a házigazda';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return 'Most $name a házigazda';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Mostantól mindenki vezérelheti a lejátszást';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Mostantól csak a szervező vezérli a lejátszást';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Csak a szervező vezérelheti a lejátszást.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting =>
+      'Újracsatlakozás a közös nézéshez...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Újra a szobában';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name befejezte a közös nézést';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'Csevegés';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Üzenet a többieknek';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Vissza a bezáráshoz';
 
   @override
   String get watchPartyType => 'Típus';
@@ -14695,65 +14761,65 @@ class AppLocalizationsHu extends AppLocalizations {
   String get watchPartyReplyHaha => 'Haha';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Ne már';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Szünetet kérek';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Mindjárt jövök';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Még egyszer!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Imádom';
 
   @override
   String get watchPartyReactionHaha => 'Haha';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Hűha';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Szomorú';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Tűz';
 
   @override
   String get watchPartyReactionPopcorn => 'Popcorn';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Kinevezés házigazdává';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls => 'Mindenki vezérelheti a lejátszást';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Bárki indíthat, szüneteltethet és léptethet';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'Szoba PIN-kódja';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'PIN-kód kérése csatlakozás előtt';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4–8 számjegy';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Kilépés';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Kilépés · új házigazda: $name';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return '$name közös nézést indított';
   }
 
   @override
@@ -14761,18 +14827,19 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count fő a váróban',
+      one: '$title · $count fő a váróban',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'Elsőként jelenik meg a Főoldal Közös nézések részében';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Ez a meghívó egy még hozzá nem adott szerverre szól: $address. Add hozzá, és jelentkezz be a csatlakozáshoz.';
   }
 
   @override
@@ -14782,37 +14849,37 @@ class AppLocalizationsHu extends AppLocalizations {
   String get openInBrowser => 'Megnyitás böngészőben';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Eredményjelvények';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Megtekintésekért szerezhető jelvények, rangok és küldetések';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Jelvények';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$unlocked / $total jelvény';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Feloldási értesítések';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Értesítés megjelenítése jelvény feloldásakor';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Eredmény feloldva';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count jelvény feloldva',
+      one: '$count jelvény feloldva',
     );
     return '$_temp0';
   }
@@ -14823,83 +14890,83 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Küldetések';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count teljesítve';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'Ranglista';
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Hogyan állsz a szerver többi felhasználójához képest';
 
   @override
   String get achievementsRecap => 'Összefoglaló';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => 'Amiket nemrég néztél';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Könyvtár teljesítése';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$count könyvtár';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score pont';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Pontszám';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Elérted a legmagasabb rangot';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points pont a következő rangig: $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return '$days napos széria';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Legjobb: $days nap';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'Kirakat';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Feloldott';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Zárolt';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Még nincs itt semmi.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Rejtett eredmény';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Feloldva: $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points pont';
   }
 
   @override
@@ -14914,200 +14981,200 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'Napi küldetések újrasorsolása';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'Heti küldetések újrasorsolása';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer =>
+      'Cseréld le ezt a készletet egy másikra';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Ma felhasználva, éjfélkor (UTC) újra elérhető';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'A héten felhasználva, hétfőn (UTC) újra elérhető';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'Újrasorsolod ezeket a küldetéseket?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Naponta egy és hetente egy újrasorsolás jár, és ez most felhasználja.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed =>
+      'Nem sikerült újrasorsolni ezeket a küldetéseket.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Megtekintésre javasolt tartalmak';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions => 'Ehhez a jelvényhez nincs ajánlás.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Haladás';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'Felszerelés';
 
   @override
   String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+      'Elkölthető pontszám és a meglévő bónuszok';
 
   @override
   String get achievementsAppearance => 'Megjelenés';
 
   @override
   String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+      'A profilodon látható avatar és titulus';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Avatárok';
 
   @override
   String get achievementsTitles => 'Címek';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Használatban';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Birtokodban';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Elérhető $score összpontszámnál';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Ezen a szerveren nincsenek elérhető avatarok vagy titulusok.';
 
   @override
   String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+      'Nem sikerült módosítani a profil megjelenését.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Erősítők';
 
   @override
   String get achievementsStats => 'Statisztikák';
 
   @override
-  String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+  String get achievementsStatsSubtitle => 'A rekordjaid és a szerver állapota';
 
   @override
   String get achievementsStatsWatched => 'Megtekintett';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Rekordok';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Szokások';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Változatosság';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'Ez a szerver';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Nézési időpontok';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Megtekintett elemek';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Megtekintett filmek';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Befejezett sorozatok';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Nézéssel töltött órák';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Megtekintési napok';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Újranézések';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Legjobb megtekintési széria';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => 'Legjobb bejelentkezési széria';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => 'Legtöbb epizód egy nap alatt';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Legtöbb film egy nap alatt';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Leghosszabb egyedi elem';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Legjobb kombó';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Késő esti megtekintések';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Kora reggeli alkalmak';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Hétvégi alkalmak';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Bejelentkezési napok';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Meglátogatott könyvtárak';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Megtekintett műfajok';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Megtekintett évtizedek';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Megtekintett országok';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Megtekintett nyelvek';
 
   @override
   String get achievementsStatUsers => 'Felhasználók';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Feloldott jelvények';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Szerzett pontszám';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Leggyakoribb jelvény';
 
   @override
   String get achievementsActivity => 'Tevékenység';
 
   @override
-  String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+  String get achievementsActivitySubtitle => 'A szerver legutóbbi feloldásai';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user feloldotta: $badge';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Bolt';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle => 'Pontok elköltése további bónuszokra';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15115,156 +15182,158 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => 'Jelenleg nem kapható semmi.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Megvásárolod?';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+      'Közvetlenül a pontegyenlegedből vonódik le.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Nem sikerült megvásárolni.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Pontegyenleg';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'XP-bónusz';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Egy órára megduplázza a pontszámot. Újabb használata újraindítja az órát.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Dupla beszámítás';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'A következő befejezett tartalmad duplán számít bele a jelvényekbe.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Szériafagyasztás';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Egy kihagyott napot fedez. Egyszerre csak egyet lehet tartalékolni.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: '$count db',
+      one: '1 db',
+      zero: 'Egy sincs',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Most aktív';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Felhasználod ezt a bónuszt?';
 
   @override
   String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+      'Amint megerősíted, azonnal felhasználódik.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed =>
+      'Nem sikerült felhasználni ezt az erősítőt.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Órák';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Széria';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Hét';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Hónap';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Év';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '$count megtekintési nap';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return '$count megszerzett jelvény';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Legnézettebb rendezők';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Legnézettebb színészek';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed =>
+      'Nem sikerült betölteni az eredményeidet.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Barátok';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Nézd meg, ki elérhető, és csevegj a szerver többi tagjával';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Barátok gomb megjelenítése';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Barátok és csevegés az Achievement Badges bővítményből';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Üzenetek';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count olvasatlan üzenet',
+      one: '1 olvasatlan üzenet',
+      zero: 'Nincs olvasatlan üzenet',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Barátkérelmek';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count vár rád',
+      one: '1 vár rád',
+      zero: 'Nincs várakozó',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Barátok hozzáadása';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Felhasználók keresése ezen a szerveren';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'Adatvédelem';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'Mit láthatnak a barátaid';
 
   @override
   String get friendsOnline => 'Online';
@@ -15274,221 +15343,223 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Még nincsenek barátaid. Adj hozzá embereket erről a szerverről, hogy itt lásd őket.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return 'Épp ezt nézi: $title';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Legutóbb megtekintve: $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Utoljára elérhető: $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Nem sikerült betölteni. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'Ez nem sikerült. Próbáld újra egy pillanat múlva.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Rád vár';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Elküldött kéréseid';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Nincsenek barátfelkérések.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Elfogadás';
 
   @override
   String get friendsDecline => 'Elutasítás';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Kérés visszavonása';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return '$name szeretne a barátod lenni';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return 'Visszavonod a következő felhasználónak küldött kérést: $name?';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Személyek keresése';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Nincs találat erre a névre.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return 'Kérés elküldve: $name';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Hozzáadás barátként';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Üzenet küldése';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Megnyitás: $title';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Barát eltávolítása';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return 'Eltávolítod a barátaid közül: $name? Később újra hozzáadhatod.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Letiltás';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'Tiltás feloldása';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return 'Letiltod ezt a felhasználót: $name? Egyikőtök sem küldhet közvetlen üzenetet a másiknak. A közös csoportos beszélgetések nyitva maradnak.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return 'Feloldod $name tiltását?';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Letiltott felhasználók';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return '$name profilja privát.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Offline megjelenés';
 
   @override
   String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+      'A barátaid mindig offline-nak látnak';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Éppen nézett tartalom elrejtése';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'A barátaid továbbra is online látnak, de nem látják, mit játszol le';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched =>
+      'Utoljára megtekintett tartalom elrejtése';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Amíg offline vagy, a barátaid nem látják, mit néztél meg utoljára';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Üzenetértesítések';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Banner megjelenítése, ha egy barátod üzenetet küld';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'Némítás lejátszás közben';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Ne jelenjenek meg üzenetértesítések videó lejátszása vagy játék közben';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => 'Nem sikerült menteni a beállításokat.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Új üzenet';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Csevegés indítása egy baráttal';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Új csoport';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => 'Csevegj egyszerre több barátoddal';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Még nincsenek üzenetek.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Te';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Te: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Fotó';
 
   @override
   String get chatEmoji => 'Emoji';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Emoji keresése';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Nincsenek legutóbbi emojik';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Fotó megtekintése';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Írj üzenetet';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Fotó küldése';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'szerkesztve';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Látva';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Elküldve';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Üzenet szerkesztése';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Üzenet műveletei';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Törlöd ezt az üzenetet mindenkinél?';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'Beszélgetés kiürítése';
 
   @override
   String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+      'Törlöd a beszélgetés összes üzenetét minden résztvevőnél?';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Csoport adatai';
 
   @override
   String get chatGroupName => 'Csoport neve...';
@@ -15498,57 +15569,57 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count tag',
+      one: '1 tag',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'Tulajdonos';
 
   @override
   String get chatAdmin => 'Adminisztrátor';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Kinevezés adminná';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Adminisztrátori jog elvétele';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Eltávolítás a csoportból';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Résztvevők hozzáadása';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Nincs kit hozzáadni.';
 
   @override
   String get chatLeave => 'Csoport elhagyása';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Kilépsz ebből a csoportból? Az újbóli csatlakozáshoz valakinek vissza kell majd vennie.';
 
   @override
   String get chatCreate => 'Csoport létrehozása';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Válassz legalább két barátot';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Új üzenet: $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'A kép mérete meghaladja a 8 MB-ot.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Csak PNG, JPEG, GIF és WebP formátumú képek küldhetők.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15633,17 +15704,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get analyticsNoLibrariesAvailable => 'Nem érhetők el könyvtárak.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Elemek megoszlása könyvtáranként';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Leggyakoribb értékelés';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Jellemző játékidő';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return 'Az elemek $percent%-a';
   }
 
   @override
@@ -15929,7 +16000,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Fókuszált idővonal';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Teljes idővonal';
 
   @override
   String get audiobookExportBookmarks => 'Könyvjelzők exportálása';
@@ -16115,7 +16186,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Hozzáadás dátuma: $date';
   }
 
   @override
@@ -16193,42 +16264,42 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'A hangkodek ($codec) közvetlenül nem támogatott.';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Tipp: Ha az erősítőd vagy a hangprojektorod támogatja a következő formátumot: $codec, engedélyezd a hangátengedést a Hang beállításokban.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'A hangcsatornák száma (${channels}ch) meghaladja a lejátszó korlátját.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Tipp: Módosítsd a „Max. hangcsatornák” beállítást vagy a többcsatornás lekeverést a Hang beállításokban.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'Az ASS/SSA feliratokhoz átkódolás szükséges, mert a közvetlen lejátszás ki van kapcsolva.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Tipp: Engedélyezd az „ASS/SSA közvetlen lejátszás” beállítást a Lejátszás beállításokban, hogy átkódolás nélkül induljon a lejátszás.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'A PGS-feliratok átkódolást igényelnek, mert a közvetlen lejátszás ki van kapcsolva.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Tipp: Engedélyezd a „PGS közvetlen lejátszás” beállítást a Lejátszás beállításokban, hogy átkódolás nélkül induljon a lejátszás.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'A feliratformátum ($codec) közvetlenül nem támogatott, ezért be kell égetni.';
   }
 
   @override
@@ -16236,7 +16307,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'A fájl bitrátája ($fileBitrate) meghaladja a beállított streamelési korlátot ($maxBitrate).';
   }
 
   @override
@@ -16244,75 +16315,75 @@ class AppLocalizationsHu extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'A fájl bitrátája ($fileBitrate) meghaladja a szerveren beállított streamelési korlátot ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Tipp: Növeld a „Max. streamelési bitráta” értéket a Lejátszás beállításokban a közvetlen streamelés engedélyezéséhez.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Tipp: Növeld a „Maximális felbontás” értéket a Lejátszás beállításokban a közvetlen streamelés engedélyezéséhez.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'Ez a kijelző nem támogatja a videó dinamikatartományát (pl. Dolby Vision / HDR).';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'A Dolby Vision Profile 7 bővítőrétegének közvetlen lejátszása le van tiltva.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Tipp: Engedélyezd a „Dolby Vision Profile 7 közvetlen lejátszás” beállítást a Lejátszás beállításokban, ha a kijelződ támogatja.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'A felhasználói beállítások alapján az átkódolás az elsődleges Dolby Vision-tartalékmód.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Tipp: Az átkódolás elkerüléséhez állítsd a „Dolby Vision-tartalékmód” beállítást „Lejátszás HDR10-ként” értékre a Lejátszás beállításokban.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'A csatlakoztatott kijelző nem jelez HDR- vagy Dolby Vision-támogatást.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'A csatlakoztatott kijelző nem rendelkezik a Dolby Vision-tartalékmódhoz szükséges HDR10-támogatással.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'A hang mintavételi frekvenciája nem támogatott.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'A hang bitmélysége nem támogatott.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'A videó referencia-képkockáinak száma meghaladja a lejátszó korlátait.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Az anamorfikus videó nem támogatott.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'A váltott soros videó nem támogatott.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'A másodlagos hangsávhoz átkódolás szükséges.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'A közvetlen lejátszás nem támogatott ehhez a médiaformátumhoz.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Szerver szerinti sorrend';
 
   @override
   String get sortAlphabetical => 'Betűrendben';
@@ -16328,7 +16399,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Rendezés: $option';
   }
 
   @override
@@ -16336,12 +16407,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Rendezés: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Szűrés: $filter';
   }
 
   @override
@@ -16433,46 +16504,47 @@ class AppLocalizationsHu extends AppLocalizations {
       'IMDb legjobb értékelésű angol nyelvű filmek';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Hozzáadás a megtekintési listához';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'Eltávolítás a megtekintési listáról';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed =>
+      'Nem sikerült frissíteni a megtekintési listát';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => 'Keresési paraméterek';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => 'Jelenlegi metaadatok';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Év';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => 'Meglévő képek cseréje';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => 'Vissza a keresési feltételekhez';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Csoportosítás';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Csoportosítás típus szerint';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Lejátszási listák típusai';
 
   @override
   String get playlistTypeVideo => 'Videó';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'Videoklip';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Hang (zene)';
 
   @override
   String get playlistTypeAudiobook => 'Hangoskönyv';
@@ -16481,34 +16553,34 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playlistTypeBook => 'Könyv';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Fotó';
 
   @override
   String get playlistTypeMixed => 'Vegyes';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Videós lejátszási listák';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection => 'Videoklip-lejátszási listák';
 
   @override
   String get audioPlaylistsSection => 'Audió lejátszási listák';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Hangoskönyv-lejátszási listák';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Könyv-lejátszási listák';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Fotó-lejátszási listák';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Vegyes lejátszási listák';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Pontos idő';
 
   @override
   String get playbackTimeDisplay => 'Idő a folyamatjelzőn';
@@ -16537,7 +16609,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Válaszd ki, mi jelenjen meg itt, vagy rejtsd el.';
 
   @override
   String get playbackTimeAboveBarLeft => 'A csúszka felett, balra';
@@ -16562,10 +16634,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A zenei csúszka jobb oldalán jelenik meg';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Csoportosítás';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Évtized (év)';
 
   @override
   String get groupByParentalRating => 'Korhatárbesorolás';
@@ -16574,61 +16646,61 @@ class AppLocalizationsHu extends AppLocalizations {
   String get groupByStudio => 'Stúdió';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Ábécé megjelenítése';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Mappanézet';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Saját értékelés stílusa';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Tetszik / nem tetszik';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 csillag';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => 'Számszerű pontszám 10-ből';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Értékelési lépésköz';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Egész (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Fél (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Negyed (0,25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'Értékelés';
 
   @override
-  String get like => 'Like';
+  String get like => 'Tetszik';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Nem tetszik';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'Értékelés törlése';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Értékelve';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Saját értékelés';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => 'Nem sikerült menteni az értékelést';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Növelés';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Csökkentés';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16641,10 +16713,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Folyamatban';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Még nem jelent meg';
 
   @override
   String get filterTrailers => 'Előzetesek';
@@ -16653,37 +16725,37 @@ class AppLocalizationsHu extends AppLocalizations {
   String get filterExtras => 'Extrák';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Főcímzenék';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Főcímvideók';
 
   @override
   String get source => 'Forrás';
 
   @override
-  String get years => 'Years';
+  String get years => 'Évek';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Hang nyelve';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Felirat nyelve';
 
   @override
   String get clearFilters => 'Szűrők törlése';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Seerr-böngészés';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Megjelent';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Minimális értékelés';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Minimális szavazatszám';
 
   @override
   String get seerrOriginalLanguage => 'Eredeti nyelv';
@@ -16692,175 +16764,221 @@ class AppLocalizationsHu extends AppLocalizations {
   String get seerrRuntime => 'Játékidő';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Visszatérő';
 
   @override
-  String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+  String get seerrStatusPlanned => 'Tervezett';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get seerrStatusInProduction => 'Gyártás alatt';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get seerrStatusCanceled => 'Megszakítva';
 
   @override
-  String get subtitleFont => 'Font';
+  String get seerrStatusPilot => 'Pilot';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
-
-  @override
-  String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Külön HDR-stílus';
+
+  @override
+  String get subtitleHdrSeparateSubtitle =>
+      'HDR-ben a fehér sokkal fényesebb, mint SDR-ben, ezért egy halványabb stílus segít elkerülni a vakítást';
+
+  @override
+  String get subtitleBold => 'Félkövér szöveg';
+
+  @override
+  String get subtitleStrokeWidth => 'Szövegkörvonal vastagsága';
+
+  @override
+  String get subtitleFont => 'Betűtípus';
+
+  @override
+  String get subtitleFontDescription =>
+      'A betűtípusok az első kiválasztáskor töltődnek le a Google Fonts szolgáltatásból';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return 'Nem sikerült letölteni: $font';
+  }
+
+  @override
+  String get subtitleShadow => 'Szövegárnyék';
+
+  @override
+  String get subtitleShadowIntensity => 'Árnyék erőssége';
+
+  @override
+  String get subtitleShadowOffset => 'Árnyék eltolása';
+
+  @override
+  String get subtitleShadowBlur => 'Árnyék elmosása';
+
+  @override
+  String get scrollSensitivity => 'Görgetési érzékenység';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'Mekkorát görget az egérgörgő egy lépése';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Médiarészletek és spoilerek';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally =>
+      'Előzetesek megnyitása külső alkalmazásban';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Az előzetesek a beépített lejátszó helyett a YouTube alkalmazásban vagy a böngészőben nyílnak meg';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Tartalomleírás elrejtése';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'A film vagy epizód leírásának elrejtése.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Médialeírások láthatóságának beállítása';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Médialeírások elrejtése a különböző részletoldalakon.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => 'Médialeírások láthatósága';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Filmoldalak';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Leírások elrejtése a filmek részletoldalain';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Sorozatoldalak';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Leírások elrejtése a sorozatok részletoldalain';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Évadoldalak';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Leírások elrejtése az évadok részletoldalain';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Epizódoldalak';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Leírások elrejtése az epizódok részletoldalain, az évadok epizódlistáin és a lejátszó paneljén';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Gyűjteményoldalak';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Leírások elrejtése a gyűjtemények és díszdobozok oldalain';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Sorozatbélyegképek használata';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'A Klasszikus részletek oldal összes bélyegképének cseréje a sorozat bélyegképére';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Minimalista epizódrészletek';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Minden epizód leírásának, játékidejének és előrehaladásának megjelenítése a Minimalista stílus epizódkártyáin.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Tartalomleírás elrejtése';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'A film vagy epizód leírásának elrejtése.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Megtekintési folyamat elrejtése';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Elrejti a folyamatsávot a már elkezdett tartalmak poszterein.';
 
   @override
   String get hideHomeUnwatchedCount => 'Nem megtekintett darabszám elrejtése';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Elrejti a jelvényt, amely a hátralévő epizódok számát mutatja.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader =>
+      'Megtekintés folytatása és Következő';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Beállítás kihagyása';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Hová kerüljön a navigációs sáv?';
 
   @override
-  String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+  String get setupMediaBarQuestion => 'Hogyan nézzen ki a Főoldal felső része?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion => 'Hogyan nézzenek ki a soraid?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Hogyan nézzen ki egy film vagy sorozat, amikor megnyitod?';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion => 'Minden kész. Íme, mit találsz még itt.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Lejátszási nyelvek';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Nem kötelező';
 
   @override
   String get setupStyleClassic => 'Klasszikus';
@@ -16869,28 +16987,30 @@ class AppLocalizationsHu extends AppLocalizations {
   String get setupStyleModern => 'Modern';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint =>
+      'Kompakt. Egyszerre több sor fér el a képernyőn.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint => 'Nagyobb kártyák, alattuk a címekkel.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Poszterek, alattuk nagy részletpanellel.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint =>
+      'Minden középre igazítva, egyetlen oszlopban.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Moziszerű, fülekkel a szereplők és az extrák számára.';
 
   @override
   String get setupStyleSpotlight => 'Kiemelt';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Előtérben a nagy kép, előugró kártyákkal a szereplőknek és az extráknak.';
 
   @override
   String get setupStyleNouveau => 'Újszerű';
@@ -16904,51 +17024,51 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Kép, egy lejátszás gomb és az epizódok.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Színpad';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'A poszter elöl, alatta a lejátszás, mellette pedig a részletek.';
 
   @override
   String get setupStylePremiere => 'Bemutató';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'A cím középen, teljes képernyős háttérkép felett, minden más pedig lejjebb az oldalon.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Gyorsnézet';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Az épp nyitott képernyő fölé csúszó panel a lejátszással és az alapadatokkal – a teljes oldal pedig egy gombnyomásra van.';
 
   @override
   String get setupStyleFrost => 'Frost';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'A cím üvegfelületen az elmosott háttérkép felett, a gombok alatt pedig a lapfülek.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Kivilágított fülek a cím felett, jegy alakú lejátszás gomb, és az oldal minden része saját fülön.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Műsoron';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Rendezők és írók';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Ide tartozik';
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -16961,25 +17081,25 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Közvetlen lejátszás ezen az eszközön';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Epizód részletei';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Évad megnyitása';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Most olvasod';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, $number. könyv';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return '$number/$count. fejezet';
   }
 
   @override
@@ -16990,21 +17110,21 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: '$count címben',
+      one: '1 címben',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Hamarosan';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Nincs a könyvtáradban';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Kérve: $date';
   }
 
   @override
@@ -17015,8 +17135,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count elem',
+      one: '1 elem',
     );
     return '$_temp0';
   }
@@ -17026,7 +17146,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
+      other: '$count film',
       one: '1 film',
     );
     return '$_temp0';
@@ -17034,396 +17154,399 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position / $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count a könyvtáradban';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Átkódolás ezen az eszközön';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion => 'Hogyan nézzen ki az alsó sáv?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'Hogyan nézzen ki a felső sáv?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Hogyan nézzen ki az oldalsáv?';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Lebegő, kapszula alakú sáv, minden fül alatt címkével.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'A Keresés külön gombot kap, a sáv pedig görgetés közben összemegy.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Teljes szélességű sáv az alsó szélen.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Válassz megjelenést';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Még több lehetőség vár a Beállításokban';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Seerr-kérések';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Egyéni témák';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Offline letöltések';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'És még sok minden más';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return '$current/$total. lépés';
   }
 
   @override
   String get setupCurrent => 'Jelenlegi';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Moonbase hozzáadása a szerverhez';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Ingyenes szerverbővítmény, amely még több Moonfin-funkciót tesz elérhetővé';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'A Moonbase ingyenes, és a szervereden fut. Segítségével a Moonfin a következőket kapja:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Csak a szerver adminisztrátora telepítheti. Küldd el neki ezt a linket.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'A telepítés néhány lépést igényel a szervereden. Mindet megtalálod ezen a linken.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'A Moonbase telepítése...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'A Moonbase telepítve van. A szerver újraindítása után kapcsol be, ami leállítja az éppen futó lejátszásokat.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'A szerver újraindul. Amint újra elérhető, a Moonbase bekapcsol.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync =>
+      'Az eszközeid között szinkronizált beállítások';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => 'További értékelések és TMDB-vélemények';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows => 'Egyéni sorok a kedvenc listáidból';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames => 'Retró játékok szinkronizált mentésekkel';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Közelgő megjelenések naptára';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections => 'Saját sorrend minden gyűjteményhez';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => 'Üzenetek a szerver adminisztrátorától';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'A Moonbase telepítése nem sikerült. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Fel és le: előnézet · OK: kiválasztás · Vissza kétszer: kihagyás';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Fülek a képernyő tetején.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint => 'Keskeny ikonsáv a képernyő bal szélén.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Fülek az alsó szélen, a hüvelykujjaddal könnyen elérhetően.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Nagy borítókép, rajta a címmel, részletekkel és leírással.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Nagy borítókép, előtérben egy méretes címlogóval.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'A tartalmak könyvgerincként sorakoznak, a kiemelt pedig szemből látható.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'A kiemelt tartalom kibontva jelenik meg, mellette sorban a következőkkel.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Alacsonyabb banner a sorok felett, így több fér el a képernyőn.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Kiemelt kép egy keretezett panelben, közvetlenül alatta pedig a sorok.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Nincs kiemelt rész. A Főoldal közvetlenül a soraiddal nyílik meg.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Beállítás újbóli futtatása';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Üzenetek';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Még nincsenek üzenetek a szervertől';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Összes megjelölése olvasottként';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Üzenetek gomb megjelenítése';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Hozzáad egy gombot a menühöz a szerver rendszergazdájától kapott üzenetekhez';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Könyvfelfedezés megjelenítése';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Böngéssz az Open Library és a LibriVox címei között a könyv- és hangoskönyv-könyvtáraidban';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Könyvmappák kezelése sorozatként';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'A könyveket tartalmazó mappákat sorozatként kezeli az egyes könyvek metaadatai helyett';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes => 'Új epizódok automatikus letöltése';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Automatikus letöltés leállítása';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other:
+          'Letölti az új epizódokat, egyszerre legfeljebb $count megtekintetlent',
+      one: 'Letölti az új epizódokat, egyszerre legfeljebb 1 megtekintetlent',
+      zero: 'Minden új epizódot letölt',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Bekapcsolva • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Az átkódolt minőségek csak akkor töltődnek le, amikor a Moonfin nyitva van. Az eredeti minőség a háttérben is letöltődik.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Az átkódolt letöltések megszakítás után nem folytathatók, ezért elölről indulnak. Az eredeti minőségű letöltések folytathatók.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Csak akkor töltődik le, ha a Moonfin nyitva van';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Automatikus letöltés minősége';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Automatikus letöltés bekapcsolva: $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Automatikus letöltés leállítva: $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Intelligens letöltések';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Következő epizódok letöltése';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Amikor befejezel egy epizódot bármelyik eszközön, a Moonfin letölti a következőket. Az így letöltött epizódok megtekintés után törlődnek.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Letöltve tartott epizódok száma';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Letöltve tartja a következő $count epizódot',
+      one: 'Letöltve tartja a következő epizódot',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'A már letöltött epizódok az eszközödön maradnak. Az új szám csak a jövőbeli letöltésekre vonatkozik.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Automatikus letöltések';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Automatikus letöltések engedélyezése';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Letölti a követett sorozatok új epizódjait. A meglévő epizódok továbbra is letölthetők manuálisan.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Megtekintetlen epizódok megtartása';
 
   @override
   String get autoDownloadKeepAll => 'Összes';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Letöltött epizódok törlése';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Mikor törlődjenek a követett sorozatok letöltött epizódjai megtekintés után';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Megtekintett letöltések eltávolítása';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Mikor törlődjenek az általad letöltött epizódok és filmek. Csak a bekapcsolás után megtekintettek törlődnek';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Kérdezzen rá';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Törlöd ezt a letöltést?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Befejezted a következőt: $title. Töröld a letöltést a tárhely felszabadításához, vagy tartsd meg, és többé nem kérdez rá.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Most nem';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Letöltés megtartása';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Soha ne távolítsa el automatikusan megtekintés után';
 
   @override
   String get autoDownloadDeleteNever => 'Soha';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Közvetlenül megtekintés után';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => 'Megtekintés után 1 nappal';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => 'Megtekintés után 1 héttel';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Ellenőrzés a háttérben';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'A rendszer időszakosan ellenőrizheti az új epizódokat, amíg a Moonfin zárva van';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Az Alkalmazásfrissítés a háttérben le van tiltva a Moonfin számára. Engedélyezd az iOS Beállításokban.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'A háttérbeli használat korlátozva van a Moonfin számára az Android Beállításokban.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Ellenőrzés most';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Ellenőrzés...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Még nem lett ellenőrizve';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued epizód sorba állítva',
+      one: '1 epizód sorba állítva',
+      zero: 'nincs újdonság',
     );
-    return 'Last check $when: $_temp0';
+    return 'Legutóbbi ellenőrzés ($when): $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Az utolsó ellenőrzés ($when) sikertelen volt: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Követett sorozatok';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Nyiss meg egy sorozatot, és válaszd az „Új epizódok automatikus letöltése” lehetőséget a letöltési menüjéből';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Követés leállítása';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Nincs elég tárhely';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Várakozás Wi-Fi-re';
 
   @override
   String get downloadNotificationRunning => 'Letöltés';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Letöltés ($done/$total)';
   }
 
   @override
@@ -17450,15 +17573,15 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Letöltések befejezve',
+      one: 'Letöltés befejezve',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return 'Offline mentve: $name';
   }
 
   @override
@@ -17466,8 +17589,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count elem mentve offline használatra',
+      one: '1 elem mentve offline használatra',
     );
     return '$_temp0';
   }
@@ -17477,14 +17600,14 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count epizód',
+      one: '1 epizód',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Sikertelen letöltés';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17492,58 +17615,58 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Távoli üzenet';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Üzenet érkezett';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Elérted a tárhelykorlátot. Szabadíts fel helyet, vagy növeld a korlátot.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Nincs elég tárhely: $needed szükséges, $free szabad';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Nincs elég tárhely az új epizódokhoz';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count epizód vár tárhelyre.',
+      one: '$size tárhely szükséges ($name).',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Szabadíts fel helyet, vagy növeld a letöltési korlátot.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Oldalátmenetek';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Beállítja az oldalak közötti váltás áttűnési idejét';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Navigációs sebesség';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Beállítja, milyen gyorsan mozog a kijelölés az elemek és sorok között';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed => 'Modern kártyák átmeneti sebessége';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'A kijelölt modern kártyák kinagyításának animációs sebességét állítja be';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Extra lassú';
 
   @override
   String get animationSpeedSlow => 'Lassú';
@@ -17558,109 +17681,109 @@ class AppLocalizationsHu extends AppLocalizations {
   String get animationSpeedOff => 'Ki';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Nincs áttűnés';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Rövid áttűnés';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Közepes áttűnés';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Hosszú áttűnés';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'Érintőfelület húzásérzékenysége';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Meghatározza, mennyit lép a kijelölés egy húzásra a Siri Remote érintőfelületén';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Apple TV főképernyő';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Ezt jeleníti meg az Apple TV főképernyője a Moonfin ikonja felett, amikor ki van jelölve. Ez a beállítás ezen az eszközön marad.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Legújabb tartalmak';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Moonfin-banner';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Videó a Dynamic Island területén kívül';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'Fekvő tájolásban a kamerakivágás eltakarja a képernyő egyik szélét. Ez a beállítás távol tartja tőle a képet, így csak az olyan széles videóknál van hatása, amelyek odáig érnek.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Alsó sáv stílusa';
 
   @override
-  String get bottomNavbarStyleDock => 'Dock';
+  String get bottomNavbarStyleDock => 'Dokk';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Osztott';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Sáv';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Alsó sáv fülei';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Legfeljebb 3 fület tűzhetsz ki a Főoldal és a Te közé. Minden más az alsó navigációs sáv központjában érhető el.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Automatikus';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Kitűzve';
 
   @override
   String get bottomNavbarTabsAvailable => 'Elérhető';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Visszaállítás automatikusra';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Legfeljebb 3 fület tűzhetsz ki. Távolíts el egyet egy másik kitűzéséhez.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Kikapcsolva a Gombok alatt';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Osztott stílusban a Keresés mindig saját gombot kap.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Ezek határozzák meg, mi jelenik meg az alsó navigációs sáv központjában, és mely füleket tűzheted ki az alsó sávra. A sávon már lévő fülek nem szerepelnek itt.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Te';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Átugrás gomb mozimódban';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Átugrás gomb megjelenítése a Mozimód előzetesei, reklámjai és egyéb bejátszásai közben.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Részletek oldal';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Tárhely és letöltések';
 
   @override
   String get integrations => 'Integrációk';
@@ -17670,224 +17793,226 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Moonbase-bővítmény szinkronizálása és testreszabási profilok';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Navigációs sáv';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Sorok';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Sorok elrendezése';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Sorok be- és kikapcsolása, valamint mozgatásuk a Bal és Jobb gombbal';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Sorok be- és kikapcsolása, valamint sorrendjük módosítása';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Sorbeállítások';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Rendezés és tartalom soronként';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Képtípus soronként';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Külső források';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Minőség és dekódolás';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Bitráta, felbontás, dekódolás, HDR és Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Átugrás és automatikus lejátszás';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Speciális lejátszás';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Lejátszóválasztás, külső lejátszók és mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'Megnyitás külső lejátszóban';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Adatfolyam átkódolása: magas minőség (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Adatfolyam átkódolása: közepes minőség (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Adatfolyam átkódolása: alacsony minőség (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Bejelentkezés, PIN-kód, Gyerekmód, szülői felügyelet és beállítások szinkronizálása';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Nyelv, óra, bevitel és teljesítmény';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Navigáció, főoldal, könyvtárak, részletek oldal és témák';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Sorok, médiasáv, megjelenés és külső források';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Könyvtárak láthatósága, sorrendje és oldalai';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Elrendezés, gombok, szakaszok, értékelések és témazene';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Lejátszó, minőség, hang, feliratok, átugrás és közös megtekintés';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Letöltések, tárolási hely és képgyorsítótár';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr és eredményjelvények';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Bejelentkezés';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Család';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Szerverek';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Nyelv';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Bevitel';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Mozgás';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Tartalom';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Megjelenés';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Hang és feliratok';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Átugrás és lejátszási sor';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'SyncPlay engedélyezve';
 
   @override
   String get settingsAdvancedSection => 'Speciális';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Dekódolás és megjelenítés';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Hangfolyam';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Hangkimenet';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => 'Átengedési beállítások';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection => 'Seerr-sorok a főoldalon';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Mentett egyéni főoldali sorok';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Újranézés';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Nézetváltás';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Vezérlők, tekerés, lejátszógombok és előnézeti képek';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Új jelszó megadása';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Ehhez a fiókhoz ideiglenes jelszó tartozik. A bejelentkezés befejezéséhez adj meg egy újat.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Új jelszó';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Új jelszó megerősítése';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Jelszó módosítása';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Használj legalább $count karaktert',
+      one: 'Használj legalább 1 karaktert',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'Ez a jelszó túl hosszú';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'A jelszavak nem egyeznek';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Válassz az ideiglenestől eltérő jelszót';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Nem sikerült módosítani a jelszót. Próbáld újra.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Ehhez a fiókhoz ideiglenes jelszó tartozik, és a szerver itt nem engedélyezi a módosítását. Változtasd meg a Silo webes alkalmazásában, majd jelentkezz be újra.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'A jelszavad megváltozott. Jelentkezz be az új jelszóval.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'A szerveredről';
 
   @override
   String get playlistSortReleaseDate => 'Megjelenés dátuma';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Kritikusi értékelés';
 
   @override
   String get playlistSortRuntime => 'Játékidő';
@@ -17896,7 +18021,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playlistSortLastPlayed => 'Utoljára játszott';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Lejátszások száma';
 
   @override
   String get playlistSortRandom => 'Véletlenszerű';
@@ -17906,14 +18031,15 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count aktív',
+      one: '1 aktív',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Egyik szám sem felel meg az aktív szűrőknek';
 
   @override
   String get librarySortPlaylistOrder => 'Lejátszási lista sorrend';
@@ -17922,16 +18048,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get librarySortDateAdded => 'Hozzáadás dátuma';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Epizód hozzáadásának dátuma';
 
   @override
   String get librarySortParentalRating => 'Korhatárbesorolás';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Saját értékelés';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Album előadója';
 
   @override
   String get librarySortAlbum => 'Album';
@@ -17940,44 +18066,44 @@ class AppLocalizationsHu extends AppLocalizations {
   String get librarySortArtist => 'Előadó';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Sávszám';
 
   @override
   String get librarySortGenre => 'Műfaj';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Mappák elöl';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Hossz';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Főoldali háttérkép';
 
   @override
   String get homeScreenBackdropFullScreen => 'Teljesképernyő';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Sarok';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Felső rész';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Adatlap háttérképe';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Háttérképek keverése';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Háttérképek megjelenítése a szerver sorrendjében vagy véletlenszerűen';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Háttérkép megjelenítési ideje';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Háttérkép mérete';
 
   @override
   String get detailsBackdropFullScreen => 'Teljesképernyő';
@@ -17986,67 +18112,67 @@ class AppLocalizationsHu extends AppLocalizations {
   String get detailsBackdropFit => 'Illesztés';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Könyvtári háttérképek';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Csatorna';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Műsor';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Indok';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Szerver kompatibilitási ellenőrzése';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Bitráta nem elérhető';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Minőségi korlát';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Képkockasebesség';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Átvitel';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Fájl';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Technikai adatok';
 
   @override
   String get playbackInfoDevice => 'Eszköz';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Hangkimenet';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1 térhangzás';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1 térhangzás';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count csatorna';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'A szerver által beleégetve';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (eredeti: $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value ($source forrásból átalakítva)';
   }
 
   @override
@@ -18055,19 +18181,20 @@ class AppLocalizationsHu extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, $source forrásból átalakítva)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Az eredeti fájl változtatás nélküli lejátszása.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'A szerver átkódolás nélkül újracsomagolja a fájlt.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'A szerver átkódolás nélkül továbbítja a csatornát.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -18075,31 +18202,31 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'adatfolyam fejléce';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'mért';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => 'szerver';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Szerver képkockasebessége';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Pásztázás';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Progresszív';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Váltott soros';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Telecine (ismételt félképek)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'HDMI-kimenet';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18107,242 +18234,245 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Képfrissítési korrekciók';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Kimenet';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'Átengedés ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Dekódolva ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'A szerver átkódolja a videót, hogy ez az eszköz le tudja játszani.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'A szerver átkódolja a hangot, hogy ez az eszköz le tudja játszani.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'A szerver átkódolja a videót és a hangot, hogy ez az eszköz le tudja játszani.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'A szerver átkódolja ezt a fájlt, hogy ez az eszköz le tudja játszani.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'A szerver átalakítja a videót, hogy a streamelési korláton belül maradjon.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'A szerver átalakítja a hangot, hogy a streamelési korláton belül maradjon.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'A szerver átalakítja a videót és a hangot, hogy a streamelési korláton belül maradjon.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'A szerver átalakítja ezt a fájlt, hogy a streamelési korláton belül maradjon.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Letöltött példány lejátszása.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced =>
+      'Az átkódolás kényszerítve van a beállításokban';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'A bitráta meghaladja a streamelési korlátot';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Ez az eszköz nem tudja lejátszani ezt a fájltípust';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Ez az eszköz nem tudja lejátszani ezt a videóformátumot';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Ez az eszköz nem tudja megjeleníteni ezt a HDR-formátumot';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Ez az eszköz nem tudja lejátszani ezt a hangformátumot';
 
   @override
   String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+      'A szerver beégeti a feliratot a videóba';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther =>
+      'A fájlt nem sikerült közvetlenül lejátszani';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return 'A bitráta ($bitrate) meghaladja a streamelési korlátot ($limit)';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Ez az eszköz nem tudja megnyitni a következő formátumú fájlokat: $container';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Ez az eszköz nem tudja lejátszani ezt a videóformátumot: $codec';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'A szerver nem tudta ellenőrizni az adatfolyam profilját ($codec).';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Ez az eszköz nem tudja lejátszani ezt a videóformátumot: $codec $profile';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Ez az eszköz nem tudja lejátszani ezt a videóformátumot: $codec (szint: $level)';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Ez az eszköz nem tudja lejátszani a $bits bites videót';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Ez az eszköz nem tud $resolution felbontású videót lejátszani';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Ez az eszköz nem tudja lejátszani ezt a videót: $fps FPS';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Ez az eszköz nem tudja lejátszani a váltottsoros videót';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Ez az eszköz nem tudja lejátszani az anamorf videót';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Ez az eszköz nem tudja megjeleníteni ezt a formátumot: $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Ez az eszköz nem tudja lejátszani ezt a hangformátumot: $format';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Ez az eszköz nem tudja lejátszani ezt a hangformátumot: $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Ez az eszköz nem tudja lejátszani a következő csatornakiosztású hangot: $channels';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Ez az eszköz nem tud $rate kHz-es hangot lejátszani';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Ez az eszköz nem tudja lejátszani a $bits bites hangot';
   }
 
   @override
   String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+      'A hangsáv külön fájlban található';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Ez az eszköz csak az első hangsávot tudja lejátszani';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return '$format feliratok a videóba égetve';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Eldobott képkockák';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Lejátszás a szerverről';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Videólejátszó';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Normál';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Natív Apple-stílus';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Lejátszási gombok';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'A lejátszási, ugrási és tekerési gombok megjelenítése a videó közepén vagy az alsó sávban rögzítve';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Képernyőn';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Rögzített';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Hiányos';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded / $expected perc';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Teljes adás ütemezve: $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Teljes másolat rögzítve: $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Nem található teljes adás';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Megtartás teljesként';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Megjelölve befejezettként';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Nem sikerült befejezettként megjelölni';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Felvétel: $name';
   }
 
   @override
@@ -18351,175 +18481,174 @@ class AppLocalizationsHu extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'Ez a műsor $minutes perce kezdődött, így az eleje lemarad a felvételről.',
+      one: 'Ez a műsor 1 perce kezdődött, így az eleje lemarad a felvételről.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Rögzítse a későbbi adást is, hogy teljes legyen a felvétel?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Rögzítsen automatikusan egy későbbi adást is, amint talál egyet, hogy teljes legyen a felvétel?';
 
   @override
   String get recordPromptNow => 'Most';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Későbbi adás';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes perc már lement',
+      one: '1 perc már lement',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Csak cím és leírás alapján egyezett. Ellenőrizd, hogy ugyanarról a műsorról van-e szó.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'A leírások eltérnek, így lehet, hogy egy másik műsorról van szó.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Ugyanaz az epizód (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Már felvételre van ütemezve';
 
   @override
   String get recordPromptTomorrow => 'Holnap';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Csak a mostani adás felvétele';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Felvétel most és ekkor: $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Mostani és későbbi adás felvétele';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Felvétel csak ekkor: $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Csak későbbi adás felvétele';
 
   @override
-  String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+  String get laterShowingOnlyRequested => 'A későbbi adást rögzítjük.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Nem sikerült kérni a későbbi adást, így semmi sem kerül felvételre.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'A felvétel elindult. Egy későbbi adásról is készül felvétel.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'A felvétel elindult, de a későbbi adásra nem sikerült felvételt kérni.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Bejelentkezés kóddal';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Olvasd be a QR-kódot a telefonoddal, vagy nyisd meg ezt a címet ($address) bármelyik bejelentkezett eszközön, és add meg ezt a kódot:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Add meg ezt a kódot a Silo alkalmazásban egy bejelentkezett eszközön:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'A kód megtalálva. Hagyd jóvá a bejelentkezést a másik eszközödön.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Ezt a bejelentkezést elutasították.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Új kód kérése';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'A kóddal történő bejelentkezés ki van kapcsolva ezen a szerveren.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Ehhez a fiókhoz ideiglenes jelszó tartozik. A cseréjéhez jelentkezz be egyszer a jelszóval.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Bejelentkezés jóváhagyása';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'A másik eszközön megjelenő kód';
 
   @override
   String get siloApproveSignInApprove => 'Jóváhagyás';
 
   @override
   String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+      'Jóváhagyva. A másik eszköz most jelentkezik be.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Nincs ilyen kóddal várakozó bejelentkezés. Ellenőrizd a kódot, vagy kérj újat a másik eszközön.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Közvetlen csatlakozás a Silo-szerverhez?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Ez a cím a következő szerver Jellyfin-kompatibilis szolgáltatása: $serverName. A Moonfin közvetlenül is csatlakozhat a Silo-szerverhez ezen a címen ($address), a Silo saját funkcióival.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Silo használata';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Jellyfin megtartása';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Ehhez a Silo-szerverhez a Moonfin újabb verziója szükséges. A használathoz frissítsd a Moonfin alkalmazást.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Ez a Silo-szerver túl régi a Moonfin jelenlegi verziójához. A használathoz frissítsd a Silo-szervert.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts => 'Túl sok próbálkozás. Próbáld újra később.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Túl sok próbálkozás. Próbáld újra ennyi idő múlva: $wait.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'A szerver foglalt vagy még indul. Próbáld újra később.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'A szerver foglalt vagy még indul. Próbáld újra $wait múlva.';
   }
 
   @override
@@ -18527,8 +18656,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count másodperc',
+      one: '1 másodperc',
     );
     return '$_temp0';
   }
@@ -18538,31 +18667,31 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count perc',
+      one: '1 perc',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'A lejátszás nem elérhető ezen a Silo-szerveren.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'A lejátszáshoz ezen a Silo-szerveren a Moonfin újabb verziója szükséges.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'A lejátszást leállították a Silo-szerveren.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'A lejátszást leállították a Silo-szerveren.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'PIN-kód: $name';
   }
 
   @override
@@ -18572,166 +18701,170 @@ class AppLocalizationsHu extends AppLocalizations {
   String get siloPinUnlock => 'Feloldás';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'PIN megjegyzése ezen az eszközön';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Ez a PIN-kód hibás.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked => 'Túl sok hibás PIN-kód. Próbáld újra később.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Túl sok hibás PIN-kód. Próbáld újra ennyi idő múlva: $wait.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed =>
+      'Nem sikerült ellenőrizni a PIN-kódot. Próbáld újra.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count előzetes',
+      one: '1 előzetes',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return '$number. előzetes';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'Feliratos';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'RomM-fiók';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Kapcsold össze a RomM-fiókodat, hogy a saját RomM-könyvtáradból játszhass, és a mentéseidet is ott őrizd meg.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'RomM-fiók összekapcsolása';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Jelentkezz be a RomM felületén, és add meg ezt a kódot a fiókod összekapcsolásához.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Olvasd be a QR-kódot a telefonoddal, vagy nyisd meg ezt a címet: $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'RomM megnyitása';
 
   @override
   String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+      'Várakozás a kód jóváhagyására a RomM felületén...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Összekapcsolva: $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'A RomM-fiókod össze van kapcsolva.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'A szétkapcsolás után a Moonfin nem használja tovább a RomM-kulcsodat. A kulcs megmarad a RomM-fiókodban, amíg el nem távolítod onnan az API-tokenek közül.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Leválasztás';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'A kód a jóváhagyás előtt lejárt. Új kód kéréséhez indítsd újra az összekapcsolást.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied =>
+      'Az összekapcsolást elutasították a RomM felületén.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'A Moonfin nem érte el a RomM-szervert. Próbáld újra egy pillanat múlva.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Ezen a szerveren nincs RomM-könyvtár.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'Nem sikerült betölteni a RomM-fiókodat.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Vélemények';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Vélemények';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count vélemény',
+      one: '1 vélemény',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Olvasás a TMDB oldalán';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Cím alapján, vagy Plex- vagy Emby Connect-fiókkal';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Válaszd ki, hogyan szeretnél csatlakozni.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin-, Emby- vagy Silo-szerver a helyi hálózaton vagy online';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice =>
+      'A Plex-fiókod használata a hozzá tartozó szerverek megkereséséhez';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Ugyanaz a cím, amit böngészőben is megnyitsz, a porttal együtt.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Jellyfin-, Emby- és Silo-szerverekkel működik. Plex-cím esetén a Plex-bejelentkezés nyílik meg.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Ellenőrzés: $address';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Ellenőrizd a címet és a portot, valamint hogy fut-e a szerver.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Szerver megtalálva';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote =>
+      'Lépj tovább, és válaszd ki, ki jelentkezik be.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Másik cím használata';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count előadó',
+      one: '1 előadó',
     );
     return '$_temp0';
   }
@@ -18741,8 +18874,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count dal',
+      one: '1 dal',
     );
     return '$_temp0';
   }
@@ -18752,8 +18885,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count lejátszási lista',
+      one: '1 lejátszási lista',
     );
     return '$_temp0';
   }
@@ -18763,70 +18896,70 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count lejátszás',
+      one: '1 lejátszás',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Minden előadó';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Z-től A-ig';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => 'Év';
 
   @override
   String get musicFilter => 'Szűrő';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Szűrés műfaj szerint';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Album megnyitása';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Lejátszási lista megnyitása';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Minden dal A–Z';
 
   @override
   String get musicMix => 'Mix';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Minden';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 véletlenszerű dal';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Legtöbbször lejátszott';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'A top 100-as listád';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Friss újdonságok';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => 'A legújabb 100 dal';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Újrafelfedezés';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Kedvenceid, amelyeket régóta nem hallgattál';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Legtöbb album';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return '$index. könyv (összesen $total)';
   }
 
   @override
@@ -18834,59 +18967,66 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count kedvenc',
+      one: '1 kedvenc',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Z-től A-ig';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Legtöbb cím';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Lepj meg';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Hangoskönyvek keverése';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Olvasás megkezdése';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Egyéb könyvek';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Keresés itt: Open Library';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Keresés itt: LibriVox';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Kiemelt';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide =>
+      'A vezérlők automatikusan elrejtődnek';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'A vezérlők láthatók maradnak';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Élő előnézet';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Megjelenik ezen az előnézeten: $screen';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Nem jelenik meg az előnézetben';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Az Albumok, az Előadók és a Hanglejátszási listák mind ki vannak kapcsolva. Ha szeretnél megjeleníteni egyet, lépj a Sorok oldalra, majd ebben a részben ($disabled) nyisd meg ezt a csoportot ($group), és kapcsold be.';
   }
 
   @override
@@ -18895,7 +19035,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Ha látni szeretnéd az Albumok, az Előadók vagy a Hanglejátszási listák valamelyikét a Főoldalon, először kapcsold be ezt a beállítást: $setting. Ezután lépj a Sorok oldalra, majd ebben a részben ($disabled) nyisd meg ezt a csoportot ($group), és kapcsold be az egyiket.';
   }
 
   @override
@@ -18903,7 +19043,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'A Gyűjtemények sor ki van kapcsolva. A megjelenítéséhez lépj a Sorok menübe, nyisd meg ezt: $group (itt: $disabled), és kapcsold be.';
   }
 
   @override
@@ -18912,300 +19052,300 @@ class AppLocalizationsHu extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Ha a Főoldalon szeretnéd látni a Gyűjtemények sort, előbb kapcsold be ezt: $setting. Ezután lépj a Sorok menübe, nyisd meg ezt: $group (itt: $disabled), és kapcsold be.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'A Gyerek mód elrejti ezeket a sorokat a Főoldalon, ezért ezek a beállítások nem módosítják a megjelenését.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Kapcsold be valamelyik sort a Sorok menüben (itt: $disabled)';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'Kapcsold be ezt: $setting, majd kapcsolj be egy sort a Sorok menüben';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'A Gyerek mód ezt elrejti a Főoldalon';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Nincs megjeleníthető zene, ezért a Főoldal kihagyja ezeket a sorokat.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'Ezekben a sorokban nincs megjeleníthető tartalom, ezért a Főoldal kihagyja őket.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Nincs megjeleníthető gyűjtemény, ezért a Főoldal kihagyja ezt a sort.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Ez csak a Sorok menüben hozzáadott különálló gyűjtemények sorait módosítja. A Gyűjtemények sor változatlan marad.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Mentve';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Intelligens keresés';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Okos keresés itt: $seerr';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Naptár';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Naptár gomb megjelenítése';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'A közelgő epizódok és filmek naptárának megjelenítése a navigációs sávon';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Teljes naptár';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Közelgő';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Nemrég sugárzott';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Emlékeztess';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Emlékeztető beállítva';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Nem sikerült menteni az emlékeztetőt';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Megtekintésre kész';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'A héten várható';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Nincs közelgő tartalom';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Mostanában nem került adásba semmi';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Ezen a napon nincs semmi';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Kezdésig';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'nap';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'óra';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => 'perc';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day, $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Egész nap';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Sorozatpremier';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Új évad';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Évadzáró';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Évadközi finálé';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Sorozatfinálé';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'ÚJ';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'Könyvtárban';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Nem figyelt';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Film részletei';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Ezen a szerveren a naptár csak adminisztrátoroknak érhető el.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'A naptár betöltéséhez egy rendszergazdának be kell jelentkeznie a Seerrbe a Moonfinban.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Még nincs összekapcsolt Sonarr- vagy Radarr-szerver.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Nem sikerült betölteni a naptárat.';
 
   @override
   String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+      'A naptár stílusa, szűrői és műveletei';
 
   @override
   String get calendarSettingsView => 'Megtekintés';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Naptár stílusa';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Mit nyisson meg a Naptár gomb. A teljes hónap mindkét esetben egy gombnyomásra van.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Ütemterv';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Visszaszámlálás';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'A hét első napja';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Megjelenített tartalmak';
 
   @override
   String get calendarSettingsScope => 'Megjelenítés';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      'A Saját sorozatok opció csak a kedvencnek jelölt vagy elkezdett sorozatokat mutatja';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Minden';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Saját sorozatok';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Nem figyelt elemek megjelenítése';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Azokat az epizódokat és filmeket is listázza, amelyeket a Sonarr és a Radarr nem jelölt ki letöltésre';
 
   @override
   String get calendarSettingsSpecials => 'Különlegességek';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      '0. évad epizódjai, például extrák és ünnepi különkiadások';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Premier- és finálécímkék';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Premierek, finálék és új évadok jelölése';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Színezés alapja';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'A típus megkülönbözteti az epizódokat a filmektől. Az állapot azt mutatja, mi van a könyvtáradban, mi következik, és mi hiányzik.';
 
   @override
   String get calendarSettingsColorByType => 'Típus';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Kártyakép';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'A visszaszámláló sorok grafikája';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Spoilermentes';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Elrejti az epizódcímeket és jelenetképeket azoknál a sorozatoknál, amelyeknél lemaradásban vagy';
 
   @override
   String get calendarSettingsActions => 'Műveletek';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Elem kiválasztása';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Mit tegyen az OK gomb vagy egy koppintás a könyvtáradban már meglévő tartalmaknál';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Részletek megnyitása';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'Lejátszás, ha a könyvtárban van';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Kérés gomb';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'A Seerr-kérés gomb megjelenítése a hiányzó filmeknél és évadoknál';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Emlékeztetők';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Az „Emlékeztess” gomb megjelenítése, amely értesítést küld, amikor egy tartalom bekerül a könyvtáradba';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => '„Összes megtekintése” kártya';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'A közelgő sorok lezárása a naptárat megnyitó kártyával';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Következő adás dátuma a végén';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Ha a következő epizód még nincs a könyvtáradban, az epizód végi kártyán látszik a vetítés ideje';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'After Hours feloldva';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: 'Még $count gombnyomás',
+      one: 'Még 1 gombnyomás',
     );
     return '$_temp0';
   }
@@ -19215,8 +19355,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: 'Még $count koppintás',
+      one: 'Még 1 koppintás',
     );
     return '$_temp0';
   }
@@ -19225,681 +19365,694 @@ class AppLocalizationsHu extends AppLocalizations {
   String get afterHoursPlay => 'Lejátszás';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Ranglisták';
 
   @override
   String get afterHoursTop3 => 'Top 3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Pontszámok a szerverről: $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Pontszámok ezen az eszközön';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Vége a játéknak';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Új $rank. hely a ranglistán';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Újrajátszás';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Vissza a játékterembe';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => 'Játékterem';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote => 'Játék közben fekvő tájolásra vált';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Érintés';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'ÚJ';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Még nincsenek pontszámok';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'TÖKÉLETES';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'DÍSZDOBOZ';
 
   @override
-  String get afterHoursBufferRun => 'Buffer Run';
+  String get afterHoursBufferRun => 'Pufferfutam';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Végtelen futójáték gravitációváltással';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'A betöltőképernyő futója végre tényleg elindul valahová. Dupla ugrásnál megfordul a gravitáció, és a plafonon fut tovább.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK: ugrás, levegőben újra: átfordulás. Le: csúszás. A plafonon a Fel és Le felcserélődik.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Koppints: ugrás, levegőben újra: átfordulás. Legyints a futóoldal felé a becsúszáshoz.';
 
   @override
-  String get afterHoursFastForward => 'Fast Forward';
+  String get afterHoursFastForward => 'Gyorstekerés';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Háromsávos futójáték';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Sprint végig a mozi előterének három folyosóján. Ugord át az alacsony akadályokat, és ne feledd: a popcornkocsik senki elől nem térnek ki.';
 
   @override
-  String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+  String get afterHoursFastForwardRemote => 'Fel és Le: sávváltás. OK: ugrás.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Legyints fel vagy le a sávváltáshoz. Koppints az ugráshoz.';
 
   @override
-  String get afterHoursCableCrawl => 'Cable Crawl';
+  String get afterHoursCableCrawl => 'Kábelkúszás';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Rácsos kígyójáték';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Irányíts egy HDMI-kábelt a TV-szekrény mögött, és csatlakoztasd a jelhez. Minden jelcsík hosszabbá teszi.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'A nyilakkal kanyarodsz. A kábel soha nem áll meg.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Legyints a kanyarodáshoz.';
 
   @override
-  String get afterHoursCaseStack => 'Case Stack';
+  String get afterHoursCaseStack => 'Toktorony';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Egygombos toronyépítő';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Építs polcmagas tornyot a saját könyvtárad címeit rejtő Blu-ray-tokokból. Ami túllóg a szélén, azt levágja, ezért tedd le őket hajszálpontosan.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'OK: tok leejtése.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'Koppints bárhová a leejtéshez.';
 
   @override
-  String get afterHoursPixelPurge => 'Pixel Purge';
+  String get afterHoursPixelPurge => 'Pixelirtás';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Ütős téglatörő';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Egy rossz kódolás kockás képhibákkal töltötte meg a képet, amelyek másodpercenként lejjebb kúsznak. Pattogtasd a lejátszás gombot a folyamatjelző sávon, hogy eltüntesd őket, mielőtt elérik.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'A bal és jobb gombbal csúsztathatod a folyamatjelzőt. A labda magától indul.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch =>
+      'Húzd az ujjad a folyamatjelző mozgatásához.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Hogyan kell játszani';
 
   @override
   String get afterHoursStart => 'Kezdés';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Vissza a játékhoz';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Ellenségek';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Akadályok';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Erősítők';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Pajzs, amely egy találatot felfog.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 pont darabja.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Lagdenevér';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Fejmagasságban csap le. Csússz át alatta.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Zajgremlin';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'A padlón vagy a plafonon ugrál feléd. Ugord át.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Kábeltekercs';
 
   @override
   String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+      'Alacsony, a padlón vagy a plafonon van. Ugord át.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Pufferelő banner';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Csússz át a tábla alatt. A rúdja a túloldalon fal.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Bevezető átugrása';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Három másodperc száguldás, ami mindent szétzúz.';
 
   @override
   String get afterHoursCastPopcorn => 'Popcorn';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Elszabadult tekercs';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Gyorsabban gurul a sávodban, mint ahogy futsz. Ugord át.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Jegyszedő';
 
   @override
-  String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+  String get afterHoursCastUsherLine => 'Feléd sétál, és egyszer sávot vált.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Bársonykötél';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Alacsony. Ugord át, vagy válts sávot.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Popcornkocsi';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Túl magas az ugráshoz. Válts sávot.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Első soros belépő';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => 'Mágnes';
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      'Nyolc másodpercig minden sávból vonzza a jegyeket.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Mozijegy';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Zavarbogár';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Véletlenszerűen bóklászik.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Gubanc';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Lassan üldözi a csatlakozódat.';
 
   @override
   String get afterHoursCastStatic => 'Statikus';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Halott mező. Minden harmadik jelnél jelenik meg egy.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Tápkocka';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine =>
+      'Egy 2×2-es blokk minden ötödik jelnél.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Szellem';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Öt másodpercig mindenen átmész, csak a szélén nem.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Nyissz';
 
   @override
-  String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+  String get afterHoursCastSnipLine => 'Félbevágja a kábelt bónuszpontokért.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'Jel';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Pontok és még két szakasz.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Polcmacska';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Rácsap a beérkező tokra, így az gyorsabban csúszik.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Blu-ray-tok';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Egy cím a könyvtáradból. A kilógó szélét levágjuk.';
 
   @override
   String get afterHoursCastSteelbook => 'Steelbook';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Minden tizedik tok. Sokkal gyorsabban csúszik.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Tökéletes leejtés';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Pontos leejtéssel a torony kicsit szélesebb lesz.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Díszdoboz';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Három tökéletes leejtés egymás után jócskán kiszélesíti.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Halott pixel';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Kiütött blokkból hullik. Elkapva rövidül a keresősáv.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'Makroblokk';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Egy találat eltünteti.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'Kulcskocka';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+      'Három találatot bír, és erősítőt dob.';
 
   @override
   String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+      'Nyolc másodpercig dupla széles keresősáv.';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => 'Puffer';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Háló a keresősáv alatt, egy hibát kivéd.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Koppints: ugrás, levegőben újra: átfordulás. Legyints az oldalad felé: becsúszás.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Balra és Jobbra: a keresősáv mozgatása.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'Értesítés távoli lejátszásról';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Rendszerszintű médiavezérlők megjelenítése, ha egy másik eszközön nézel tartalmat';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Megtekintés a Moonfinban';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Hallgatás a Moonfinban';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Tekerés engedélyezése a kattintófelületen';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Mikor tekerhetsz a bal és jobb gombbal, illetve az érintőfelületen történő legyintéssel. Egyébként az első csak megjeleníti a vezérlőket.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'Ha a vezérlők látszanak';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Csak szüneteltetéskor';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Felső sáv stílusa';
 
   @override
   String get topNavbarStyleClassic => 'Klasszikus';
 
   @override
-  String get topNavbarStyleTabline => 'Tabline';
+  String get topNavbarStyleTabline => 'Lapvonal';
 
   @override
-  String get topNavbarStyleAtlas => 'Atlas';
+  String get topNavbarStyleAtlas => 'Atlasz';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'A hagyományos sáv';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Aláhúzott szöveges lapok, háttér nélkül';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'A lapok parancsikonokat és borítóképeket mutató panelt nyitnak meg';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Oldalsáv stílusa';
 
   @override
   String get sidebarStyleClassic => 'Klasszikus';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'Tekercs';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'Mozaik';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'A hagyományos oldalsáv';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'A menüpontok között forgó kerék';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => 'Csempepanel a könyvtárak képeivel';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Folytatás: $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Kiemelt: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Menü megnyitása';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint =>
+      'Legyints a forgatáshoz, koppints a közepére a megnyitáshoz';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Kedvelt műfajaid alapján: $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Mert megnézted';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Mert megnézted ezt: $title';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'Neked';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Rejtett gyöngyszemek';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Magas értékelésű címek a könyvtáradban';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Következő a sorozataidban';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Az előzményeid alapján';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Népszerű ezen a szerveren';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'A hozzád hasonló profiloknak tetszett';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Véletlenszerű válogatás';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Nemrég hozzáadott hangoskönyvek';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => 'Nemrég hozzáadott e-könyvek';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Nemrég hozzáadott: $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Nemrég hozzáadott mangák';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Nemrég hozzáadott filmek';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Nemrég hozzáadott sorozatok';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Nemrég megjelent hangoskönyvek';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => 'Nemrég megjelent e-könyvek';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Nemrég megjelent epizódok: $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Nemrég megjelent: $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Nemrég megjelent mangák';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => 'Nemrég megjelent filmek';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Neked ajánlott';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Visszatérő sorozatok';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => 'Karácsonyi klasszikusok';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'Karácsonyi vígjátékok';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Családi karácsony';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => 'Karácsonyi kedvencek';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Hallmark-karácsony';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Karácsonyi romantikus vígjátékok';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Húsvéti történetek';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'Húsvéti filmek';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Családi kedvencek';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'Családi filmest';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'Animációs halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Családi halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => 'Halloweeni kedvencek';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Halloweeni horror';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'Halloweeni TV-műsorok';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Újévi filmek';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Szombat reggeli rajzfilmek';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Szombat reggeli kedvencek';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      '90-es évek szombat reggelei';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Ír filmek';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Ír sorozatok';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => 'Nyári kasszasikerek';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer =>
+      'Klasszikus nyári filmek';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Nyári nosztalgia';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites => 'Hálaadási filmek';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Szívhez szóló kedvencek';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Valentin-napi kedvencek';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Klasszikus szerelmes történetek';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantikus drámák';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Valentin-napi romantikus vígjátékok';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Szezonális válogatás';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return 'Legjobb: $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'A nap ajánlatai';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Legjobbra értékelt';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Legjobbra értékelt filmek';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Legjobbra értékelt sorozatok';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Felkapott a szerveren';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'A hét felkapottjai';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Saját';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Mindenkié';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Saját felvételek';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => 'Az ütemezett felvételeid itt jelennek meg.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Hozzáadás a saját felvételeimhez';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Hozzáadva a saját felvételeimhez';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings =>
+      'Sorozat hozzáadása a saját felvételeimhez';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name rögzíti ezt';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first és $second rögzítik ezt';
   }
 
   @override
@@ -19907,19 +20060,19 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: 'További $count felhasználó rögzíti ezt',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name szintén erre vár';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first és $second szintén erre várnak';
   }
 
   @override
@@ -19927,19 +20080,19 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: 'További $count felhasználó is vár erre',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'Másnál is szerepel a Saját felvételek között ($name). A megszakítás mindenkinél leállítja.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return 'Másoknál is szerepel a Saját felvételek között ($first és $second). A megszakítás mindenkinél leállítja.';
   }
 
   @override
@@ -19948,19 +20101,19 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          'További $count felhasználónál is szerepel a Saját felvételek között. A lemondás mindenkinél leállítja.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return 'Ez $name saját felvételei között is szerepel. A törlés mindenkinél eltávolítja.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return 'Ez $first és $second saját felvételei között is szerepel. A törlés mindenkinél eltávolítja.';
   }
 
   @override
@@ -19969,7 +20122,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          'További $count felhasználónál is szerepel a Saját felvételek között. A törlés mindenkinél eltávolítja.',
     );
     return '$_temp0';
   }
@@ -19978,199 +20131,200 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sharedKeep => 'Megtartás';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Megszakítás mindenkinél';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Törlés mindenkinél';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Más felhasználók is rögzítik ezt a sorozatot. A módosítások mindenkire érvényesek.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Maradjon változatlan';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Módosítás mindenkinél';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Eredeti cím megjelenítése';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Az eredeti cím megjelenítése a részletoldalakon, ha eltér a honosított címtől';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Az eredeti cím megjelenítése a könyvtár elemeinél, ha eltér a honosított címtől';
 
   @override
   String get originalTitleModeOff => 'Ki';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Eredeti cím megjelenítése';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Megjelenítés alcímként';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Megjelenítés zárójelben';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Egyoldalas';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Kétoldalas';
 
   @override
   String get readerLayoutVertical => 'Függőleges';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Jobbról balra (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Balról jobbra';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Bélyegképek';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Kiemelés';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Kiemelés elmentve';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Szöveg kijelölve';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Keresés a dokumentumban';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Tartalom';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Kiemelések';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Még nincsenek kiemelések';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Olvasási beállítások';
 
   @override
   String get readerThemeOriginal => 'Eredeti';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Papír';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Nyugodt';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Nyugodt';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Éjszakai';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Rendszer';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'Talpas';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Talpatlan';
 
   @override
   String get readerFontMono => 'Monó';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Sorkizárt';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Félkövér';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Görgetés';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Színek invertálása';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Megjelölés olvasottként';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Újratöltés';
 
   @override
   String get readerFontBook => 'Könyv';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Nem sikerült megnyitni ezt a hivatkozást';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Oldalhoz igazítás';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Szélességhez igazítás';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Magassághoz igazítás';
 
   @override
   String get readerZoom => 'Nagyítás';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Következő szám olvasása';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword =>
+      'Ezzel a jelszóval nem nyitható meg ez a PDF';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'SEGÍTS VÁLASZTANI';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Kérdés: $current/$total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current/$total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'A VÁLASZAID';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Módosítás';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return '$number. KÉRDÉS';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Film vagy sorozat?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Válassz egyet, vagy legyen bármelyik.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Film';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Sorozat';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Bármelyik';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Bármi jöhet';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Film vagy sorozat';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20181,8 +20335,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString film',
+      one: '1 film',
     );
     return '$_temp0';
   }
@@ -20196,8 +20350,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString sorozat',
+      one: '1 sorozat',
     );
     return '$_temp0';
   }
@@ -20211,120 +20365,122 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString cím',
+      one: '1 cím',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Melyik könyvtár?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Csak a filmeket tartalmazó könyvtárak jelennek meg.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Csak a sorozatokat tartalmazó könyvtárak jelennek meg.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Csak a filmeket vagy sorozatokat tartalmazó könyvtárak jelennek meg.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Minden könyvtár';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Milyen műfaj legyen?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Válassz egyet, vagy hagyd nyitva.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Bármilyen műfaj';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Mennyi időd van?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub =>
+      'Csak olyan filmekből válogatunk, amelyek beleférnek.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => '90 perc alatt';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Valami rövid';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Kb. 2 óra';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Egy átlagos filmeste';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Egy eposz';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Jöhetnek a hosszúak';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Mindegy';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Bármilyen hossz';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Láttad már?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Maradj az újdonságoknál, vagy nézz meg újra egy régi kedvencet.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Valami új';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Még nem láttam';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Újranézés';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Egy régi kedvenc';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Látott vagy sem';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Valami új vagy folytatás?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Kezdj új sorozatot, vagy folytass egy megkezdettet.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Valami új kezdése';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Még el nem kezdett sorozatok';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Folytatás';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Folytasd ott, ahol abbahagytad';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Új vagy megkezdett';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Lepj meg';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'NEKED VÁLASZTOTTUK';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'LEGKÖZELEBBI TALÁLAT';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20332,44 +20488,44 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Semmi sem felelt meg minden válasznak, ezért ez az ajánlás figyelmen kívül hagyja ezeket a válaszaidat: $answers.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Semmi sem felelt meg minden válasznak, ezért ez az ajánlás figyelmen kívül hagyja ezt a válaszodat: $answers.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'láttad-e';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'új vagy megkezdett';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'idő';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'műfaj';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'könyvtár';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first és $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'További információ';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Ne ezt';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Újrakeverés';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Újrakezdés';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20380,90 +20536,91 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: '$current. ajánlás ($totalString találatból)',
+      one: '$current. ajánlás (1 találatból)',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'EZ IS PASSZOL';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Folyamatban';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Nincs miből választani';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Nem sikerült betölteni a szerverről.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Szinkronizálás a hanghoz';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Szinkronizálás';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Időzítés visszaállítása';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Eredeti időzítés';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'A szerver meghallgatja a hangot, és hozzáigazítja a feliratokat. Hosszabb videóknál ez néhány percig eltarthat.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Várakozás a szerverre';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Hang elemzése';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Feliratok illesztése';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'A feliratok már illeszkednek a hanghoz.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Ezek a feliratok nem illeszkednek a hanghoz. Valószínűleg egy másik kiadáshoz készültek.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'A szerver nem tudja beolvasni a videó hangját.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'A szerver jelenleg nem tudja szinkronizálni a feliratokat. Próbáld meg később.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'A feliratok szinkronizálás közben megváltoztak. Próbáld újra.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Nem sikerült szinkronizálni a feliratokat.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Eredeti időzítés visszaállítva.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Nem sikerült elérni a szerver feliratszinkronizálását.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Ez a fiók nem tud feliratokat szinkronizálni.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Szinkronizálva ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'A szerver még szinkronizál. Az új időzítés a felirat következő betöltésekor jelenik meg.';
 
   @override
   String get favoriteMoviesRow => 'Kedvenc filmek';
@@ -20490,128 +20647,129 @@ class AppLocalizationsHu extends AppLocalizations {
   String get favoriteSongsRow => 'Kedvenc dalok';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb-listák';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Az IMDb-toplisták sorainak rendezése.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB-listák';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'A TMDB-toplisták sorainak rendezése.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'A funkció használatához TMDB API-kulcsot kell beállítani a Moonbase beállításaiban.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr-sorok';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'A Seerr felfedezési sorainak beállítása.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Egyéni sorok';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'HALADÓ: Egyéni főoldali sorok beállítása különböző forrásokból.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Médiatípus-jelvények';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'FILM / SOROZAT címkék megjelenítése a külső főoldali sorok kártyáin';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Egyéni sorok frissítése';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Az egyéni sorok gyorsítótárainak teljes frissítése.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'Egyéni sorok frissítése';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Az egyéni sorok és gyorsítótáraik frissítése folyamatban...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Az egyéni sorok frissültek.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Nem sikerült frissíteni az egyéni sorokat: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Újranézés';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Újranézés sor megjelenítése';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Az Újranézés sor megjelenítése a Főoldal szakaszaiban.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Válaszd ki a befejezett elemek rendezési módját';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Nemrég megtekintett';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Véletlenszerű';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Filmek bevonása';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Megtekintett filmek megjelenítése az Újranézés sorban';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Sorozatok bevonása';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Megtekintett sorozatok megjelenítése az Újranézés sorban';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Gyűjtemények bevonása';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Megtekintett gyűjtemények megjelenítése az Újranézés sorban';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Gyűjteménysor';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Gyűjteménysor erről a szerverről: $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Műfajsor';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Lejátszási lista sor';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Hangalapú sor';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Rákérdezés a megtekintés folytatására X egymást követő epizód után.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Újrafelismerés és ajánlott beállítások';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'A hangbeállítások újbóli felismerése és visszaállítása az ajánlott értékekre.';
 }

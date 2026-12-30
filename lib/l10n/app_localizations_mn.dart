@@ -13,40 +13,40 @@ class AppLocalizationsMn extends AppLocalizations {
   String get appTitle => 'Moonfin';
 
   @override
-  String get animeMarkerFiller => 'Filler';
+  String get animeMarkerFiller => 'Филлер';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => 'Холимог';
 
   @override
-  String get animeMarkerAnimeCanon => 'Anime Canon';
+  String get animeMarkerAnimeCanon => 'Аниме канон';
 
   @override
-  String get animeMarkerMangaCanon => 'Manga Canon';
+  String get animeMarkerMangaCanon => 'Манга канон';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => 'Хадмалтай';
 
   @override
-  String get animeMarkerDubbed => 'Dubbed';
+  String get animeMarkerDubbed => 'Дуу оруулалттай';
 
   @override
-  String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
+  String get animeMarkerSubbedAndDubbed => 'Хадмалтай/Дуу оруулалттай';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'Хадмал';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Дубляж';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Хадмал/Дубляж';
 
   @override
   String get animeMarkerPending => 'Хүлээгдэж байна';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => 'Тойм';
 
   @override
   String get interfaceLanguage => 'Интерфейсийн хэл';
@@ -58,7 +58,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get signIn => 'Нэвтрэх';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Нэвтэрч байна...';
 
   @override
   String get empty => 'Хоосон';
@@ -86,21 +86,22 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Эсвэл сервертээ нэвтэрсэн утсаараа үүнийг уншуулна уу';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Хөтөч дээрээ баталгаажуулахын тулд товшино уу, эсвэл өөр төхөөрөмжөөр уншуулна уу';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Хугацаа дууслаа';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage =>
+      'Энэ бүртгэлийг одоогоор ашиглах боломжгүй байна.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return '$name хэрэглэгчийн бүртгэл одоогоор боломжгүй байна.';
   }
 
   @override
@@ -108,25 +109,25 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: '$minutes минутын дараа нээгдэнэ',
+      one: '1 минутын дараа нээгдэнэ',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Та үүнийг өнөөдөр $time цагт дахин ашиглах боломжтой.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Та үүнийг маргааш $time цагт дахин ашиглах боломжтой.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Та үүнийг $day $time цагт дахин ашиглах боломжтой.';
   }
 
   @override
@@ -143,7 +144,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Энэ бүртгэлээр одоогоор нэвтрэх боломжгүй байна. Зөвшөөрөгдсөн цагаас гадуур, түгжигдсэн эсвэл идэвхгүй болгосон байж болзошгүй. Дараа дахин оролдох эсвэл администраторт хандана уу.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +160,82 @@ class AppLocalizationsMn extends AppLocalizations {
   String get whosWatching => 'Хэн харж байна вэ?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Энэ төхөөрөмж дээр нэвтэрсэн';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'PIN шаардлагатай';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Нууц үг шаардлагатай';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return '$name профайлаар үргэлжлүүлэх';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return '$name бүртгэл рүү шилжих';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return '$server серверт $user бүртгэлээр нэвтэрсэн';
   }
 
   @override
   String get accountActive => 'Идэвхтэй';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Зураг солих';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Зураг устгах';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Профайл зураг солих';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Энэ зургийг $server дээр профайл зургаар ашиглах боломжгүй';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Профайлын зургийг шинэчилж чадсангүй';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Аватар сонгох';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Энэ нь тус сервер дээрх таны профайл зураг болно.';
 
   @override
   String get avatarPickerPeople => 'Хүмүүс';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Амьтад';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Энэ аватарыг ашиглах';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Профайлын зураг шинэчлэгдлээ';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Зураг байршуулах';
 
   @override
   String get avatarPickerNow => 'Одоо';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Шинэ';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Таны одоогийн зураг';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Одоогийн зургийг хэвээр үлдээх';
 
   @override
   String get addUser => 'Хэрэглэгч нэмэх';
@@ -313,7 +314,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return '$themeName загварын байрлал идэвхтэй үед хөгжим, ном болон тоглуулах жагсаалтад ашиглагдана';
   }
 
   @override
@@ -323,54 +324,55 @@ class AppLocalizationsMn extends AppLocalizations {
   String get detailScreenStyleModern => 'Орчин үеийн';
 
   @override
-  String get detailScreenStyleSpotlight => 'Spotlight';
+  String get detailScreenStyleSpotlight => 'Онцлох';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Бусад үйлдэл';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'Жүжигчид, бүтээлч баг ба студиуд';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'Бүлгүүд ба нэмэлтүүд';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Файлын дэлгэрэнгүй';
 
   @override
-  String get spotlightSimilarRecommendations => 'Similar and Recommendations';
+  String get spotlightSimilarRecommendations =>
+      'Төстэй ба санал болгох бүтээлүүд';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'Улирлууд ба ангиуд';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Бусад ангиуд';
 
   @override
-  String get spotlightFilmography => 'Filmography';
+  String get spotlightFilmography => 'Бүтээлүүд';
 
   @override
   String get spotlightCollectionsCard => 'Цуглуулга';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'Тоглуулах жагсаалтын дараалал';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Кино ба цуврал';
 
   @override
-  String get spotlightSimilarSeerr => 'Similar (Seerr)';
+  String get spotlightSimilarSeerr => 'Төстэй (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'Санал болгож буй (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count хүн',
+      one: '1 хүн',
     );
     return '$_temp0';
   }
@@ -380,8 +382,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count баримт',
+      one: '1 баримт',
     );
     return '$_temp0';
   }
@@ -391,8 +393,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count шошго',
+      one: '1 шошго',
     );
     return '$_temp0';
   }
@@ -402,8 +404,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: '$count студи',
+      one: '1 студи',
     );
     return '$_temp0';
   }
@@ -413,8 +415,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count бүлэг',
+      one: '1 бүлэг',
     );
     return '$_temp0';
   }
@@ -424,8 +426,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count нэмэлт',
+      one: '1 нэмэлт',
     );
     return '$_temp0';
   }
@@ -435,8 +437,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count улирал',
+      one: '1 улирал',
     );
     return '$_temp0';
   }
@@ -446,8 +448,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count анги',
+      one: '1 анги',
     );
     return '$_temp0';
   }
@@ -457,8 +459,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count кино',
+      one: '1 кино',
     );
     return '$_temp0';
   }
@@ -468,8 +470,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count цуврал',
+      one: '1 цуврал',
     );
     return '$_temp0';
   }
@@ -479,8 +481,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count аудио зам',
+      one: '1 аудио зам',
     );
     return '$_temp0';
   }
@@ -490,8 +492,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count зүйл',
+      one: '1 зүйл',
     );
     return '$_temp0';
   }
@@ -501,8 +503,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
-      one: '1 album',
+      other: '$count цомог',
+      one: '1 цомог',
     );
     return '$_temp0';
   }
@@ -512,8 +514,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count цуглуулга',
+      one: '1 цуглуулга',
     );
     return '$_temp0';
   }
@@ -523,8 +525,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count бүтээл',
+      one: '1 бүтээл',
     );
     return '$_temp0';
   }
@@ -533,32 +535,32 @@ class AppLocalizationsMn extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMinimalist => 'Minimalist';
+  String get detailScreenStyleMinimalist => 'Минималист';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Тайз';
 
   @override
   String get detailScreenStylePremiere => 'Нээлтийн үзүүлбэр';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Хурдан харах';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'Царцсан';
 
   @override
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Бүтэн хуудсаар нээх';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Буцах товч дарж хаана';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played / $total';
   }
 
   @override
@@ -576,11 +578,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Кодек, нягтрал, урсгалын мэдээллийг баннерын хураангуйд харуулна';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Бүтэн огноо харуулах';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Дэлгэрэнгүй хуудсанд зөвхөн оныг бус, нээлтийн болон цацагдсан бүтэн огноог харуулах';
 
   @override
   String get recommendationSystem => 'Зөвлөмжийн систем';
@@ -593,13 +595,13 @@ class AppLocalizationsMn extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin Recommends';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Серверийн санал';
 
   @override
   String get recommendationSystemTmdb => 'TMDb-ийн ижил төстэй байдал';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Хосолсон';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -617,47 +619,47 @@ class AppLocalizationsMn extends AppLocalizations {
       'Автомат нь таны төхөөрөмжид тохирно. Тодорхой хэлбэрийг албадахыг хүсвэл Apple эсвэл Material-ыг сонгоно уу.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Аппын дүрс';
 
   @override
   String get appIconClassic => 'Сонгодог';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Гүн далай';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Сувд';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Туйлын туяа';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Бүрэнхий';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Цог';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Лагун';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Алтмал';
 
   @override
-  String get appIconNeon => 'Neon';
+  String get appIconNeon => 'Неон';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Графит';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Дэлбээ';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Оддын туяа';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Дүрсээ солихын тулд Moonfin хаагдана. Шинэ дүрсээр нь дахин нээнэ үү.';
 
   @override
   String get interfaceStyleAutomatic => 'Автомат';
@@ -669,11 +671,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get interfaceStyleMaterial => 'Material';
 
   @override
-  String get interfaceLayout => 'Interface Layout';
+  String get interfaceLayout => 'Интерфейсийн байрлал';
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
+      'Энэ төхөөрөмжийг буруу таньсан бол байрлалыг өөрөө сонгож болно. Өөрчлөлтийг идэвхжүүлэхийн тулд Moonfin аппыг дахин эхлүүлнэ үү.';
 
   @override
   String get interfaceLayoutAutomatic => 'Автомат';
@@ -685,23 +687,23 @@ class AppLocalizationsMn extends AppLocalizations {
   String get interfaceLayoutDesktop => 'Ширээний компьютер';
 
   @override
-  String get interfaceLayoutPhone => 'Phone';
+  String get interfaceLayoutPhone => 'Утас';
 
   @override
   String get glassQuality => 'Шилэн эффектийн чанар';
 
   @override
-  String get oledMode => 'OLED Mode';
+  String get oledMode => 'OLED горим';
 
   @override
   String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+      'Хар өнгийг гүнзгийрүүлж, зургийг илүү тод баялаг болгоно. OLED дэлгэц дээр хамгийн сайн харагдана.';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => 'Зөөлөн';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Тод';
 
   @override
   String get glassQualitySubtitle =>
@@ -721,23 +723,23 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Автомат горим нь энэ төхөөрөмжийн үзүүлэлтийг шалгаж, санах ой багатай үед цөөн зураг хадгалж, трейлерүүдийг хөдөлгөөнгүй зургаар харуулна. Дараагийн удаа нээхэд бүрэн хэрэгжинэ.';
 
   @override
   String get performanceModeAuto => 'Авто';
 
   @override
-  String get performanceModeStandard => 'Standard';
+  String get performanceModeStandard => 'Стандарт';
 
   @override
-  String get performanceModeReduced => 'Reduced';
+  String get performanceModeReduced => 'Багасгасан';
 
   @override
-  String get rendererMode => 'Renderer';
+  String get rendererMode => 'График боловсруулагч';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Автомат горим нь жигд ажиллуулдаг төхөөрөмж дээр Impeller, бусад төхөөрөмж дээр Skia ашиглана. Хөдөлгөөн эсвэл видео буруу харагдвал Skia-г сонгоно уу. Дараагийн удаа нээхэд хэрэгжинэ.';
 
   @override
   String get rendererModeAuto => 'Авто';
@@ -747,7 +749,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'Энэ төхөөрөмжийн гүйцэтгэлийг Бууруулсан гэж тохируулсан тул унтраасан';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
@@ -761,14 +763,14 @@ class AppLocalizationsMn extends AppLocalizations {
       'Захиалгат загвар нь Moonfin даяарх харагдах байдлыг өөрчилнө. Өөрийн хэв маягт тохирох нэгийг сонгоно уу.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Гарны загвар';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      '«Системийн» нь таны ТВ-ийн өөрийн гарыг ашиглана. «Сонгодог» нь Moonfin-ий анхны гар юм. «Шилэн» нь том товчлуур бүхий бүрсгэр самбар байна. «Бэхэлсэн» нь дэлгэцийн доод хэсгийг дүүргэж, бичиж буй зүйлийг товчлуурын дээр харуулна.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Системийн';
 
   @override
   String get keyboardStyleClassic => 'Сонгодог';
@@ -777,26 +779,26 @@ class AppLocalizationsMn extends AppLocalizations {
   String get keyboardStyleGlass => 'Шил';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Бэхлэгдсэн';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'зай';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'удаан дарж өргөлт сонгох';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'хаах';
 
   @override
-  String get controller => 'Controller';
+  String get controller => 'Удирдлага';
 
   @override
-  String get gamepadNavigation => 'Gamepad Navigation';
+  String get gamepadNavigation => 'Геймпадаар удирдах';
 
   @override
   String get gamepadNavigationDescription =>
-      'Let a connected game controller move focus and select items';
+      'Холбогдсон тоглоомын удирдлагаар фокус шилжүүлж, сонголт хийх боломж олгоно';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -860,26 +862,27 @@ class AppLocalizationsMn extends AppLocalizations {
       'Emby Connect эсвэл сонгосон сервертэй холбогдох үед сүлжээний алдаа гарлаа';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Plex-ээр нэвтрэх';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Дурын төхөөрөмж дээр plex.tv/link хаягаар орж энэ кодыг оруулна уу';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'plex.tv/link нээх';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval =>
+      'Таныг код баталгаажуулахыг хүлээж байна...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Нууц үгээр нэвтрэх';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Баталгаажуулах код';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers => 'Энэ бүртгэл дээр Plex сервер олдсонгүй';
 
   @override
   String get loadingLinkedServers => 'Холбогдсон серверүүдийг ачаалж байна...';
@@ -927,17 +930,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get gameFastForward => 'Хурдан урагшлуулах';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Тоглоомын дэлгэцийн чиглэл';
 
   @override
-  String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+  String get gameOrientationSubtitle => 'Тоглоом тоглох үеийн дэлгэцийн чиглэл';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => 'Хэвтээ';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => 'Босоо';
 
   @override
   String get gameEmulatorSettings => 'Эмуляторын тохиргоо';
@@ -949,20 +951,20 @@ class AppLocalizationsMn extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Цэс нээхийн тулд удаан дарна уу';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Үргэлжлүүлэн тоглох';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'Хадгалаад гарах';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Тоглоомоос гарах';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Хадгалж байна…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Явцыг хадгалж чадсангүй. Тоглоом үргэлжилсээр байна.';
 
   @override
   String get gamePlaybackUnsupported =>
@@ -1074,7 +1076,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get ended => 'Дууслаа';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Гараагүй';
 
   @override
   String get sortAndFilter => 'Эрэмбэлэх, шүүх';
@@ -1107,19 +1109,19 @@ class AppLocalizationsMn extends AppLocalizations {
   String get extraLarge => 'Хэт том';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Өвөө эмээ';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => 'Элэнц өвөө, эмээ';
 
   @override
-  String get scrollDirection => 'Scroll Direction';
+  String get scrollDirection => 'Гүйлгэх чиглэл';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => 'Босоо';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => 'Хэвтээ';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1197,7 +1199,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get scrollRight => 'Баруун тийш гүйлгэх';
 
   @override
-  String get scrollToTop => 'Scroll to top';
+  String get scrollToTop => 'Хамгийн дээш гүйлгэх';
 
   @override
   String get couldNotLoadGenre => 'Энэ жанрыг яг одоо ачаалж чадсангүй.';
@@ -1379,10 +1381,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get latestAudiobooks => 'Шинэ аудио номууд';
 
   @override
-  String get latestComics => 'Latest Comics';
+  String get latestComics => 'Шинэ комикууд';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'Комиксууд';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1402,14 +1404,14 @@ class AppLocalizationsMn extends AppLocalizations {
   String get bookFormatAudiobook => 'Аудио ном';
 
   @override
-  String get bookFormatComic => 'Comic';
+  String get bookFormatComic => 'Комикс';
 
   @override
   String get noBooksFound => 'Энэ зохиолчийн ном олдсонгүй.';
 
   @override
   String get noBooksFoundDescription =>
-      'This library does not contain any books, audiobooks, or comics yet.';
+      'Энэ санд одоогоор ном, аудио ном эсвэл комик байхгүй байна.';
 
   @override
   String bookPercentRead(int percent) {
@@ -1621,7 +1623,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get extras => 'Нэмэлтүүд';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Нэмэлт хэсгүүд';
 
   @override
   String get behindTheScenes => 'Хөшигний ард';
@@ -1717,18 +1719,18 @@ class AppLocalizationsMn extends AppLocalizations {
   String get downloaded => 'Татаж авсан';
 
   @override
-  String get finalizingDownload => 'Finalizing…';
+  String get finalizingDownload => 'Дуусгаж байна…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => 'Дараалалд байгаа';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: 'Дараалалд өөр $count зүйл',
+      one: 'Дараалалд өөр 1 зүйл',
     );
     return '$_temp0';
   }
@@ -1752,7 +1754,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get goToArtist => 'Зураач руу оч';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Цомог эсвэл уран бүтээлч рүү очих';
 
   @override
   String get editMetadata => 'Мета өгөгдлийг засах';
@@ -1784,7 +1786,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String failedToDeleteItemWithError(String error) {
-    return 'Deletion operation failed with the following error: $error';
+    return 'Устгах үйлдэл дараах алдаагаар амжилтгүй боллоо: $error';
   }
 
   @override
@@ -1841,7 +1843,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get audioTrack => 'Аудио зам';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Өөр аудио зам байхгүй';
 
   @override
   String get subtitleTrack => 'Хадмал орчуулга';
@@ -1859,13 +1861,13 @@ class AppLocalizationsMn extends AppLocalizations {
   String get downloadSubtitles => 'Хадмал орчуулгыг татаж авах';
 
   @override
-  String get searchingSubtitles => 'Searching for subtitles…';
+  String get searchingSubtitles => 'Хадмал орчуулга хайж байна…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => 'Хадмал орчуулга татаж байна';
 
   @override
-  String get downloadingSubtitle => 'Downloading subtitle…';
+  String get downloadingSubtitle => 'Хадмал орчуулга татаж байна…';
 
   @override
   String get selectedSubtitleInvalid => 'Сонгосон хадмал орчуулга буруу байна.';
@@ -1899,13 +1901,13 @@ class AppLocalizationsMn extends AppLocalizations {
   String get downloadQuality => 'Чанарыг татаж авах';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Өндөр';
 
   @override
   String get downloadQualityMedium => 'Дунд зэрэг';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Бага';
 
   @override
   String get downloadQualityMobile => 'Гар утас';
@@ -1920,40 +1922,40 @@ class AppLocalizationsMn extends AppLocalizations {
   String get noEpisodesLoaded => 'Ямар ч анги ачаалагдсангүй';
 
   @override
-  String get downloadScopeTitle => 'What to download';
+  String get downloadScopeTitle => 'Татах зүйлс';
 
   @override
-  String get downloadAllEpisodes => 'All episodes';
+  String get downloadAllEpisodes => 'Бүх анги';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes => 'Үзээгүй бүх анги';
 
   @override
-  String get downloadAllMovies => 'All movies';
+  String get downloadAllMovies => 'Бүх кино';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'Үзээгүй бүх кино';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Бүх зүйл';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Үзээгүй бүх зүйл';
 
   @override
-  String get downloadScopeLoading => 'Loading items...';
+  String get downloadScopeLoading => 'Зүйлсийг ачаалж байна...';
 
   @override
-  String get downloadScopeLoadFailed => 'Could not load items to download';
+  String get downloadScopeLoadFailed => 'Татах зүйлсийг ачаалж чадсангүй';
 
   @override
   String downloadEstimateTotal(String size) {
-    return '~$size total';
+    return 'Нийт ~$size';
   }
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received / $total';
   }
 
   @override
@@ -1963,12 +1965,12 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String downloadSizeTotal(String size) {
-    return '$size total';
+    return 'Нийт $size';
   }
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return '$count тодорхойгүй';
   }
 
   @override
@@ -1997,7 +1999,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get director => 'ЗАХИРАЛ';
 
   @override
-  String get starring => 'STARRING';
+  String get starring => 'ГОЛ ДҮРД';
 
   @override
   String get directors => 'НАЙРУУЛАГЧИД';
@@ -2009,27 +2011,27 @@ class AppLocalizationsMn extends AppLocalizations {
   String get writers => 'ЗОХИОЛЧИД';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Ангийн найруулагч';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (Ангийн найруулагч)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Ангийн зохиолч';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (Ангийн зохиолч)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Зочин жүжигчин';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (Зочин жүжигчин)';
   }
 
   @override
@@ -2107,7 +2109,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get shuffle => 'Холих';
 
   @override
-  String get shuffleAll => 'Shuffle All';
+  String get shuffleAll => 'Бүгдийг холих';
 
   @override
   String get shuffleAllMusic => 'Бүх хөгжмийг холих';
@@ -2119,13 +2121,13 @@ class AppLocalizationsMn extends AppLocalizations {
   String get carServerUnreachable => 'Таны сервертэй холбогдож чадсангүй';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Одоо сонсох';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Саяхан тоглуулсан';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Шууд микс';
 
   @override
   String downloadsCount(int count) {
@@ -2136,10 +2138,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get perfectMatch => 'Төгс тохирох';
 
   @override
-  String get aiTranslated => 'AI Translated';
+  String get aiTranslated => 'AI-аар орчуулсан';
 
   @override
-  String get machineTranslated => 'Machine Translated';
+  String get machineTranslated => 'Машинаар орчуулсан';
 
   @override
   String get hearingImpaired => 'SDH';
@@ -2242,13 +2244,13 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Тоглуулах дараалал';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Дарааллын өмнөх зүйл';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Дарааллын дараагийн зүйл';
 
   @override
   String get queueIsEmpty => 'Дараалал хоосон байна';
@@ -2322,74 +2324,74 @@ class AppLocalizationsMn extends AppLocalizations {
   String get unknown => 'Тодорхойгүй';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Хэмжээ тодорхойгүй';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Тодорхойгүй кодек';
 
   @override
   String get playbackInformation => 'Тоглуулах мэдээлэл';
 
   @override
-  String get showMpvStats => 'Show mpv Statistics (Shift+I)';
+  String get showMpvStats => 'mpv статистик харуулах (Shift+I)';
 
   @override
-  String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
+  String get hideMpvStats => 'mpv статистик нуух (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Тоглуулалтын статистик харуулах';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Тоглуулалтын статистик нуух';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Сүлжээний идэвхжил';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Буферийн төлөв';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Буферийн санах ой';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Дахин буферлэлт';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTitle => 'Гарын товчлолууд';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Апп, видео тоглуулагч болон уншигчийн товчлуурууд';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Видео тоглож байхад тоглуулагчаас гаралгүйгээр энэ жагсаалтыг харахын тулд ? эсвэл F1 товчийг дарна уу.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Хаа сайгүй';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Аль ч дэлгэц дээр';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => 'Видео тоглуулагч';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Видео нээлттэй, тоглож эсвэл түр зогссон үед';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Ном болон комик уншигч';
 
   @override
   String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+      'Ном эсвэл комик уншиж байх үед';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => 'Сумтай товчнууд';
 
   @override
-  String get keyNameSpace => 'Space';
+  String get keyNameSpace => 'Зай';
 
   @override
   String get keyNameEnter => 'Enter';
@@ -2398,7 +2400,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get keyNameEsc => 'Esc';
 
   @override
-  String get keyNameBackspace => 'Backspace';
+  String get keyNameBackspace => 'Устгах';
 
   @override
   String get keyNameDelete => 'Устгах';
@@ -2413,7 +2415,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get keyNameHome => 'Нүүр';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => 'Дуусах';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2425,105 +2427,106 @@ class AppLocalizationsMn extends AppLocalizations {
   String get keyNameAlt => 'Alt';
 
   @override
-  String get keyNameScrollWheel => 'Scroll wheel';
+  String get keyNameScrollWheel => 'Гүйлгэх дугуй';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Зүйлсийн хооронд шилжих';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => 'Сонгосон зүйлийг нээх';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Буцах';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'Бүтэн дэлгэц болгох эсвэл гарах';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Moonfin-ээс гарах';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'Тоглуулах эсвэл түр зогсоох';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+      'Удирдлага харуулах, харагдаж байвал тоглуулах/түр зогсоох';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack => 'Ухраах (удаан дарвал илүү хол шилжинэ)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward =>
+      'Урагшлуулах (удаан дарвал илүү хол шилжинэ)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Дуу чангалах';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Дуу багасгах';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'Дуу хаах эсвэл нээх';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles => 'Хадмал орчуулга асаах эсвэл унтраах';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Удаашруулах';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => 'Хурдасгах';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Тоглуулалтын мэдээлэл харуулах';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'mpv статистик асаах эсвэл унтраах';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => 'Хар хүрээг дахин тайрах';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+      'Бүтэн дэлгэцээс гарах, үгүй бол зогсоох';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Удирдлага нуух';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Тоглуулахыг зогсоох';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Дараагийн зүйл';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => 'Өмнөх зүйл';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment => 'Гарч ирсэн үед эхлэл эсвэл титр алгасах';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'Энэ жагсаалтыг харуулах';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Дараагийн хуудас';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => 'Өмнөх хуудас';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'Хуудас гүйлгэх (цахим ном)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => 'Эхний хуудас, эсвэл бүлгийн эхлэл';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => 'Сүүлийн хуудас, эсвэл бүлгийн төгсгөл';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => 'Томруулах эсвэл жижигрүүлэх (комикс)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'Томруулалт сэргээх (комикс)';
 
   @override
   String get playback => 'Тоглуулах';
@@ -2562,20 +2565,20 @@ class AppLocalizationsMn extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'Видео дүрслэгч';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'Тусдаа цонх нь хамгийн жигд хөдөлгөөн өгч, HDR дохиог дэлгэцэд өөрчлөлтгүй дамжуулна. Видео хэвийн тоглохгүй бол өөр сонголт туршиж үзнэ үү.';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'Тусдаа цонх (санал болгох)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly => 'Зөвхөн HDR үед тусдаа цонх';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'Апп дотор (хуучин)';
 
   @override
   String get track => 'Трек';
@@ -2607,11 +2610,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Энэ платформ дээр апп доторх EPUB дүрслэл хараахан боломжгүй байна.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle => 'Apple TV дээр ном унших боломжгүй';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Уншихын тулд утас, таблет эсвэл компьютер дээрх Moonfin-ээр нээнэ үү. Аудио номыг энд тоглуулж болно.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2793,13 +2796,13 @@ class AppLocalizationsMn extends AppLocalizations {
   String get noChannelsFound => 'Суваг олдсонгүй';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => 'Хөтөлбөрийн мэдээлэл байхгүй';
 
   @override
   String get liveBadge => 'ШУУД';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Шууд руу шилжих';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2845,61 +2848,59 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Дараагийн цуврал бичлэг: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Цувралын бичлэг товлогдсон ч хөтөлбөрт удахгүй гарах анги алга байна';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Цувралын бичлэг энэ гаралтыг алгасна';
 
   @override
-  String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+  String get seriesRecordingEpisodesQuestion => 'Аль ангиудыг бичих вэ?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Бүх анги';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Давталтын хамт бүх гаралт';
 
   @override
-  String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+  String get seriesRecordingNotRecordedEpisodes => 'Өмнө нь бичээгүй ангиуд';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Санд байгаа ангиудыг алгасаж, анги бүрийг нэг удаа бичнэ';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Зөвхөн шинэ ангиуд';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Давталтгүй, зөвхөн анхны гаралт';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Цувралын тохиргоо';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Цувралын бичлэг шинэчлэгдлээ';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Цувралын бичлэгийг шинэчилж чадсангүй';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Энэ ангийг бичих';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'Энэ нэвтрүүлгийг бичих';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Энэ бичлэгийг цуцлах';
 
   @override
   String get cancelRecordingAction => 'Бичлэгийг цуцлах';
@@ -2914,30 +2915,30 @@ class AppLocalizationsMn extends AppLocalizations {
   String get unableToCreateRecording => 'Бичлэг үүсгэх боломжгүй';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'Цуврал бичих';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'Цувралыг бичихээр тохирууллаа';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'Цувралын бичлэгийг цуцаллаа';
 
   @override
   String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+      'Цувралын бичлэг үүсгэж чадсангүй';
 
   @override
   String get watch => 'Үзэх';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'Сувгийг шууд үзэх';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Эхнээс нь үзэх';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Энэ нэвтрүүлгийг бичиж байгаа тул эхнээс нь үзэх боломжтой.';
 
   @override
   String get close => 'Хаах';
@@ -2948,31 +2949,30 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+  String get playbackStreamLost => 'Тоглуулалт зогссон тул сэргээж чадсангүй.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Энэ төхөөрөмж уг видеоны форматыг тоглуулж чадахгүй байна. Гаднын тоглуулагч туршиж үзнэ үү.';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return 'Дахин холбогдож байна… ($attempt/$total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Дэлгэцийг $fps fps-д тааруулж байна…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Урсгал ачаалж байна...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Өмнөх тоглуулалтыг зогсоож байна...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Зогссон хэсэг рүү шилжиж байна...';
 
   @override
   String get failedToLoadRecordings => 'Бичлэгүүдийг ачаалж чадсангүй';
@@ -3049,7 +3049,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Хайсаар байна: $sources';
   }
 
   @override
@@ -3143,7 +3143,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season:E$first-$last';
+    return 'У$season:А$first-$last';
   }
 
   @override
@@ -3153,7 +3153,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return '$first-$last-р анги';
   }
 
   @override
@@ -3207,52 +3207,52 @@ class AppLocalizationsMn extends AppLocalizations {
   String get downloadedItems => 'Татаж авсан зүйлс';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'Идэвхтэй таталтууд';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count зүйл',
+      one: '1 зүйл',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used / $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => 'Зүйлс сонгох';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'Одоогоор хадгалсан зүйл алга';
 
   @override
   String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+      'Эхлүүлсэн таталтууд энд гарч ирэх бөгөөд холболтгүй үед ч тоглуулах боломжтой.';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads => 'Одоогоор татаж буй зүйл алга';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults => 'Энэ хайлтад тохирох таталт алга';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => 'Эхнээс нь тоглуулах';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => 'Дэлгэрэнгүй рүү очих';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'Таталт устгах';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return '$season устгах';
   }
 
   @override
@@ -3260,32 +3260,33 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: '$count анги устгах',
+      one: '1 анги устгах',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'Цуврал нээх';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched =>
+      'Дараагийн үзээгүй ангийг тоглуулах';
 
   @override
   String get savedMediaRead => 'Унших';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'Таталт цуцлах';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Хэмжээ';
 
   @override
   String get sortByName => 'Нэр';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Нэмсэн огноо';
 
   @override
   String get storageLimit => 'Хадгалах хязгаар';
@@ -3329,7 +3330,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get settings => 'Тохиргоо';
 
   @override
-  String get settingsSearchHint => 'Search settings';
+  String get settingsSearchHint => 'Тохиргоо хайх';
 
   @override
   String get authentication => 'Баталгаажуулалт';
@@ -3412,23 +3413,23 @@ class AppLocalizationsMn extends AppLocalizations {
   String get focusBorderColor => 'Фокус хүрээний өнгө';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Загварын үндсэн өнгө';
 
   @override
   String get watchedIndicators => 'Үзсэн үзүүлэлтүүд';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Постерын шошго';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Постер дээр 4K, HDR зэрэг тэмдэглэгээ харуулна.';
 
   @override
   String get always => 'Үргэлж';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => 'Зөвхөн холимог эгнээнд';
 
   @override
   String get hideUnwatched => 'Үзээгүй нуух';
@@ -3479,29 +3480,29 @@ class AppLocalizationsMn extends AppLocalizations {
   String get seasonalEffectsDescription => 'Визуал эффект, улирлын чимэглэл';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Ачаалах анимэйшн';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Moonfin даяар ашиглах ачаалах хөдөлгөөнт дүрсийг тохируулах';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration => 'Ачаалах анимэйшний тохиргоо';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Зураг';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Moonfin лого';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'Эргэлдэгч';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Гүйгч';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Сарны фаз';
 
   @override
   String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
@@ -3510,7 +3511,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Анимэйшний хэмжээ';
 
   @override
   String get loadingAnimationSizeThumbnail => 'Өнгөц зураг';
@@ -3525,58 +3526,58 @@ class AppLocalizationsMn extends AppLocalizations {
   String get loadingAnimationSizeLarge => 'Том';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Анимэйшний байрлал';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Зүүн дээд';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Дээд төв';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'Баруун дээд';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Зүүн дунд';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Дунд';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Баруун дунд';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'Зүүн доод';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'Доод төв';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'Баруун доод';
 
   @override
   String get loadingAnimationPositionBouncing => 'Үсрэх';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Анимэйшний хурд';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Удаан';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Дунд зэрэг';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Хурдан';
 
   @override
-  String get loadingAnimationSpeedUltra => 'Ultra';
+  String get loadingAnimationSpeedUltra => 'Хэт хурдан';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Текст харуулах';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'Урьдчилан харах';
 
   @override
   String get snow => 'Цас';
@@ -3591,49 +3592,49 @@ class AppLocalizationsMn extends AppLocalizations {
   String get fallingLeaves => 'Унаж буй навчис';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Зул сар';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Хаврын дэлбээ';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Гэрэлт цох';
 
   @override
-  String get seasonalHalloween => 'Halloween';
+  String get seasonalHalloween => 'Хэллоуин';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Нягт';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Хөнгөн';
 
   @override
   String get seasonalDensityNormal => 'Ердийн';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Өтгөн';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Сонголт дагагч';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Нүүр дээр сонгосон зүйлийг Хэллоуины төлгийн заагч зэрэг баярын дүрс дагана';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Нүүр хуудсан дээр Хэллоуины самбарын заагч зэрэг баярын дүрс хулганы заагчийг орлоно';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => 'Улирлын эгнээ';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'Таны сан дахь баярын кинонуудаас эгнээ үүсгэж, боломжтой үед Seerr-ээс санал болгоно.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Улирлын';
 
   @override
   String get seasonalRowCountry => 'Улс';
@@ -3642,53 +3643,54 @@ class AppLocalizationsMn extends AppLocalizations {
   String get seasonalRowCountryAuto => 'Автомат';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'Америкийн Нэгдсэн Улс';
 
   @override
-  String get countryCanada => 'Canada';
+  String get countryCanada => 'Канад';
 
   @override
   String get seasonalRowCountryOther => 'Бусад';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Баярын өдрүүд';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint =>
+      'Тухайн баярын мөрийг нуухын тулд тэмдэглэгээг нь авна уу.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Жилийн турш харуулах';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Баярын өдрөөс бусад үед ч баярын мөрийг харуулах бөгөөд өдөр бүр сонгосон өөр баяр харагдана.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => 'Шинэ жил';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'Гэгээн Валентины өдөр';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'Улаан өндөгний баяр';
 
   @override
   String get holidayPride => 'Pride';
 
   @override
-  String get holidayHalloween => 'Halloween';
+  String get holidayHalloween => 'Хэллоуин';
 
   @override
-  String get holidayThanksgiving => 'Thanksgiving';
+  String get holidayThanksgiving => 'Талархлын баяр';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'Зул сарын кинонууд';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => 'Сар шинийн баяр';
 
   @override
-  String get holidayDiwali => 'Diwali';
+  String get holidayDiwali => 'Дивали';
 
   @override
   String get themeMusic => 'Сэдвийн хөгжим';
@@ -3724,7 +3726,7 @@ class AppLocalizationsMn extends AppLocalizations {
       'Дэлгэрэнгүй мэдээлэл Дэвсгэр бүдгэрүүлэх';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => 'Дэвсгэрийн тунгалаг бус байдал';
 
   @override
   String pixelValue(int value) {
@@ -3769,37 +3771,37 @@ class AppLocalizationsMn extends AppLocalizations {
   String get autoCrop => 'Автомат тайрах';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => 'Хар хүрээ тайрах';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Тоглуулж эхэлсний дараа дүрсэнд суулгасан хар хүрээг илрүүлж тайран, дэлгэц дүүргэнэ. Тоглуулагчийн томруулах товчоор дахин тайрч болно.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => 'Дахин тайрах давтамж';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => 'Эхлэхэд нэг удаа';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => 'Секунд тутам';
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Тоглуулах явцад дэлгэцийн харьцааны өөрчлөлтийг дагана.';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => 'Хар хүрээг дахин тайрч байна';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Хар хүрээг тайрлаа';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Хар хүрээ олдсонгүй';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Хар хүрээ илрүүлж чадсангүй. Илүү гэрэлтэй хэсэгт дахин оролдоно уу';
 
   @override
   String get stretch => 'Сунгах';
@@ -3811,10 +3813,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get disabled => 'Идэвхгүй';
 
   @override
-  String get manual => 'Manual';
+  String get manual => 'Гар аргаар';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Автоматаар таних';
 
   @override
   String get scaleOnTv => 'Зурагтаар масштаблах';
@@ -3830,37 +3832,37 @@ class AppLocalizationsMn extends AppLocalizations {
       'Хайх үед урьдчилан харах өнгөц зургийг харуул';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Дан жижиг зураг';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'Хальсан тууз';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Бүтэн дэлгэц';
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+      'Гүйлгэж урьдчилан харахын тулд гулсуурыг чирнэ үү';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'Урьдчилан харах хэмжээ';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Гүйлгэх зурааснаас зай';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'Гүйлгэсэн байрлалыг дагах';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Урьдчилан харах зураг голд тогтохгүй, гүйлгэх мөрний дагуу хамт гулсана';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'Гүйлгэх үед түр зогсоох';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Гүйлгэх үед тоглуулалт түр зогсож, тоглуулах товч дарахад үргэлжилнэ. Тасралтгүй тоглуулж шууд шинэ хэсэг рүү шилжихийн тулд үүнийг унтраана уу';
 
   @override
   String get showDescriptionOnPause => 'Түр зогсолт дээр тайлбарыг харуулах';
@@ -3870,11 +3872,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Түр зогсоох үед видеог бүдгэрүүлж, тойм текстийг харуул';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'Бүлгийн тэмдэглэгээ';
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Гүйлгэх мөр дээр бүлэг бүрийн эхлэлийг тэмдэглэх';
 
   @override
   String get osdLockButton => 'OSD түгжээний товчлуур';
@@ -3884,139 +3886,139 @@ class AppLocalizationsMn extends AppLocalizations {
       'Удаан дарах хүртэл мэдрэгчтэй оролтыг блоклодог түгжих товчлуурыг харуул';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => 'Дуу, гэрэл шударч тохируулах';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'Тоглуулагч дээр зүүн талд гэрэл, баруун талд дууг өөрчлөхийн тулд дээш эсвэл доош шударна уу';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Шударч гүйлгэх';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Удирдлага нуугдсан үед ухраах эсвэл урагшлуулахын тулд тоглуулагч дээр зүүн эсвэл баруун тийш шударна уу';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Дохионы заагчийн байрлалыг солих';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Гэрэл болон дууны харагдах заагчийг шударсан талтай ижил эсвэл эсрэг талд байрлуулна';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Ижил';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Эсрэг';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'Тоглуулагчийн товчнууд';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription => 'Тоглуулагчид харуулах товчуудыг сонгох';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      'Тоглуулах удирдлага үргэлж харагдана. Доорх зүйлсийг өөрийнхөөрөө тохируулах боломжтой бөгөөд төхөөрөмжийн төрөл бүр тусдаа жагсаалт хадгална.';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'Үйлдлийн товчнууд';
 
   @override
   String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+      'Дэлгэрэнгүй дэлгэцэд харуулах товчуудыг сонгох';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      'Тоглуулах товч үргэлж эхэнд, түгжигдсэн товчнууд үргэлж харагдана. Бусдыг нь өөрийнхөөрөө тохируулах боломжтой бөгөөд төхөөрөмжийн төрөл бүр тусдаа жагсаалт хадгална.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Дэлгэц дэх үйлдлийн товчнууд';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      '\"Бусад үйлдэл\" цэс рүү хураагдахаас өмнө хэдэн үйлдлийн товч харагдахыг тохируулна.';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stage дээд тал нь 5 товч, Quick Look 6, харин Frost дэлгэцээс хамааран 5 эсвэл 6 товч харуулна. Үлдсэн нь Бусад хэсэгт байна.';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => 'Автомат (Загварын өгөгдмөл)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (Зөвхөн тоглуулах)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'Бүгд (Хэвтээ гүйлгэлт)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Мета өгөгдлийн мөр';
 
   @override
   String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+      'Дэлгэрэнгүй дэлгэцэд харуулах мета мэдээллийг сонгож, дарааллыг нь өөрчлөх';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      'Мета өгөгдлийн зүйлсийг асааж эсвэл унтрааж, дэлгэрэнгүй дэлгэцэд харагдах дарааллыг тохируулна уу. Төхөөрөмжийн төрөл бүр тусдаа жагсаалт хадгална.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Гарсан он';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Насны ангилал';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => 'Үргэлжлэх хугацаа ба улирал';
 
   @override
   String get detailMetadataStatus => 'Цуврал статус';
 
   @override
   String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+      'Цуврал үргэлжилж байгаа, дууссан эсвэл эргэн ирэх эсэхийг харуулна';
 
   @override
   String get detailMetadataGenres => 'Төрөл';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Seerr бэлэн байдал';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Seerr-ээс хүсэлт болон медиа бэлэн эсэхийг харуулна';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Удахгүй гарах ангиуд';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Удахгүй гарах огноог харуулахын тулд Sonarr болон TMDB ашиглана';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Хэсгүүд';
 
   @override
   String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+      'Дэлгэрэнгүй дэлгэцийн харуулах хэсгүүдийг сонгох';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      'Зөвхөн одоогийн Дэлгэрэнгүй хуудасны хэв маягт харуулах боломжтой хэсгүүд жагсаагдсан. Аль нэгийг нь нуувал уг хэсэгтэй бүх хэв маягт нуугдана.';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'Толгой хэсэг';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Хэсгүүд';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => 'Уран бүтээлчийн хуудсууд';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'Цуглуулгын хуудсууд';
 
   @override
   String get detailSectionGroupOther => 'Бусад';
@@ -4025,7 +4027,8 @@ class AppLocalizationsMn extends AppLocalizations {
   String get detailSectionLogo => 'Лого';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle =>
+      'Унтраалттай үед нэрийг текстээр харуулна';
 
   @override
   String get detailSectionTagline => 'Шилдэг үг';
@@ -4034,7 +4037,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get detailSectionPoster => 'Зурагт хуудас';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'Хувилбарын тэмдэг';
 
   @override
   String get detailSectionUpNext => 'Дараагийн';
@@ -4046,10 +4049,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get detailSectionCast => 'Дамжуулах';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Цуглуулгын хуудсанд мөн харуулах';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Найруулагчид ба зохиолчид';
 
   @override
   String get detailSectionStudios => 'Студиуд';
@@ -4068,164 +4071,167 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Мөн төстэй цомог, уран бүтээлчид';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Бусад ангиуд';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Ангийн хуудас дээр';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Медиа мэдээлэл';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+      'Файл, урсгалууд болон Шууд тоглуулах шалгалт';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'Төрөл ба шошго';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => 'Үзүүлэлтүүд';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Стрийминг үйлчилгээнүүд';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Цацагдаж буй платформууд';
 
   @override
   String get detailSectionSeerrRecommendations => 'Зөвлөмж';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => 'Төстэй бүтээлүүд';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'Цуглуулгын баннер';
 
   @override
   String get detailSectionSeerrPersonAppearances => 'Оролцоо';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Бүтээлч багийн бүтээлүүд';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => 'Уран бүтээлчийн хуудас дээр';
 
   @override
   String get detailSectionBiography => 'Намтар';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Төрсөн газар';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Холбоосууд';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle =>
+      'IMDb, TMDB болон нийгмийн сүлжээ';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Minimalist загвараас Spotlight загварт шилжүүлдэг хуудсанд харагдана';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'Зочноор оролцсон';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'Хөгжмийн клипүүд';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'Тоглуулах жагсаалтын дараалал';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => 'Номын төрлүүд';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => 'Зургийн дэлгэрэнгүй';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Дараагийнх: $date (У$season:А$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => 'Өнөөдөр';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Маргааш';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Удахгүй гарах кинонууд (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Удахгүй гарах цувралууд (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Удахгүй гарах бүтээлүүд';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Radarr болон Sonarr хуанли';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Radarr хуанли';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Sonarr хуанли';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: '$days хоногийн дараа',
+      one: 'Маргааш',
+      zero: 'Өнөөдөр',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Кино театр';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'Дижитал';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Биет';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Удахгүй гарах хуанлиуд';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Radarr болон Sonarr мөрүүдэд юу харуулахыг сонгоно уу.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema => 'Удахгүй кино театрт гарахыг харуулах';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital =>
+      'Удахгүй цахим хувилбараар гарахыг харуулах';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical =>
+      'Удахгүй биет хувилбараар гарахыг харуулах';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate => 'Нүүр дэлгэцэд гарах огноо харуулах';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'Сервер дээр байгаа кинонуудыг нуух';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Ангийн мэдээлэл харуулах';
 
   @override
-  String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+  String get sonarrCalendarHideDownloaded => 'Сервер дээр байгаа ангиудыг нуух';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars =>
+      'Sonarr болон Radarr хуанлийг нэгтгэх';
 
   @override
   String get moveUp => 'Дээш хөдөл';
@@ -4235,17 +4241,17 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get buttonOrderHint =>
-      'Use the arrows to change the order. On a remote, left and right move the highlighted button. Switching one off drops it below the rest.';
+      'Дарааллыг өөрчлөхийн тулд сумнуудыг ашиглана уу. Удирдлагаар зүүн, баруун дарж сонгосон товчийг зөөнө. Аль нэгийг нь унтраахад бусдынхаа доор шилжинэ.';
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Зөвхөн хамт үзэх өрөөнд байх үед харагдана';
 
   @override
-  String get orientationLock => 'Orientation Lock';
+  String get orientationLock => 'Дэлгэцийн чиглэл түгжих';
 
   @override
-  String get fullscreen => 'Fullscreen';
+  String get fullscreen => 'Бүтэн дэлгэц';
 
   @override
   String get audioBehavior => 'Аудио зан үйл';
@@ -4264,7 +4270,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Хэл тааруулахаас өмнө файлд үндсэн гэж тэмдэглэсэн замыг сонгоно.';
 
   @override
   String get preferAudioDescription => 'Аудио тайлбарын замыг эрхэмлэх';
@@ -4351,11 +4357,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Эх урсгалыг шууд тоглуулах буюу дамжуулах боломжгүй үед олон сувгийн аудиог хөрвүүлэх зорилтот форматыг сонгоно уу.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Хөрвүүлэх аудио кодекууд';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Сервер эдгээр форматын аудиог шууд дамжуулахын оронд хөрвүүлдэг.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4438,97 +4444,99 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      'Шахсан олон сувгийн дуу таны зурагт эсвэл ресиверт хэрхэн дамжихыг тохируулна.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Аудио саатал (Задалсан)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Энэ төхөөрөмж аудиог өөрөө задлах үед бүх видеонд үйлчилнэ. Сөрөг утга оруулбал дуу түрүүлж гарна.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Аудио саатал (Шууд дамжуулалт)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Аудиог ТВ эсвэл хүлээн авагч руу шууд дамжуулах үед бүх видеонд үйлчилнэ. Сөрөг утга оруулбал дуу түрүүлж гарна.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+      'Идэвхгүй (үргэлж энэ төхөөрөмж дээр код тайлна)';
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Автомат (төхөөрөмжийн дэмжлэгт тааруулах)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+      'Гараар (доорх форматуудаас сонгох)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Таны Apple төхөөрөмж ямар аудиог хүлээн авагч руу өөрчлөлтгүй дамжуулахаа өөрөө шийднэ. DTS болон TrueHD аудиог үргэлж эхлээд төхөөрөмж дээр задална.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput => 'Шууд дамжуулалтын гаралт';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'HDMI холболтын бит урсгалыг юу багцлахыг сонгоно. Энэ төхөөрөмж дээр шууд дамжуулалт дуугүй эсвэл гацалттай байвал аппын багцлагчийг туршаад үзээрэй.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      'Автомат, системийн багцлагч (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec =>
+      'Аппын багцлагч (AudioTrack IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+  String get settingsAudioPassthroughOutputIecLabel => 'Апп (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Зөвхөн TrueHD-д зориулсан аппын багцлагч';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Апп (зөвхөн TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Ихэнх ТВ болон хүлээн авагчтай ажиллана. Эндээс эхлээрэй.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Автомат горимд шууд дамжуулалт дуугүй эсвэл гацалттай байвал үүнийг туршаарай.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Автомат горимд TrueHD нь Atmos-гүй тоглож, харин бусад формат аппын багцлагчтай эхлэхгүй байвал үүнийг туршаарай.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback =>
+      'Шууд дамжуулалт дуугүй үед декодлох';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Гаралт шууд дамжуулалтын замыг тоглуулж чадалгүй дуугүй байвал оронд нь энэ төхөөрөмж дээр декодлоно.';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'Декод хийсэн бүх аудиог хоёр суваг болгон нэгтгэнэ.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Dolby Atmos (JOC) аудиог оролцуулан E-AC-3 битстрим дамжуулах.';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'DTS:X-ийг оролцуулан DTS-HD битстрим дамжуулах.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Dolby Atmos-ыг оролцуулан TrueHD битстрим дамжуулах.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD дамжуулалт';
@@ -4688,19 +4696,19 @@ class AppLocalizationsMn extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Өгөгдмөл хадмал орчуулгын хэл';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => 'Хадмал орчуулга татах хэлнүүд';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Хадмал орчуулга татахдаа хайх хэлнүүд (5 хүртэл). Авто сонголт нь таны анхдагч хадмал орчуулгын хэл эсвэл видеоноос нэг хэл сонгож хайна.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Илүүд үзэх хоёрдогч хадмал орчуулгын хэл';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Хоёр дахь хадмал орчуулгын замыг зэрэг харуулна. Үүний дараа хадмал орчуулгын цэс эхлээд үндсэн эсвэл хоёрдогч замыг сонгохыг асууна';
 
   @override
   String get defaultToNoSubtitles => 'Өгөгдмөл нь хадмал орчуулгагүй';
@@ -4713,25 +4721,25 @@ class AppLocalizationsMn extends AppLocalizations {
   String get subtitleSize => 'Хадмал орчуулгын хэмжээ';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Үндсэн зам';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Хоёрдогч зам';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Хоёрдогч хадмал орчуулга';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Хоёрдогч хоцролтын тохируулга';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return '$setting утгыг багасгах';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return '$setting утгыг нэмэгдүүлэх';
   }
 
   @override
@@ -4835,19 +4843,19 @@ class AppLocalizationsMn extends AppLocalizations {
   String get semiTransparentBlack => 'Хагас тунгалаг хар';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => 'Хагас тунгалаг цагаан';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'Цайвар саарал';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'Бараан саарал';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Цэнхэр';
 
   @override
-  String get magenta => 'Magenta';
+  String get magenta => 'Мажента';
 
   @override
   String get global => 'Глобал';
@@ -4881,36 +4889,37 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return '$profile профайлыг анхны төлөвт оруулах уу?';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'Ингэснээр $profile профайлыг серверээс устгаж, энэ төхөөрөмжийн синхрончлогдсон бүх тохиргоог анхны төлөвт нь оруулна.';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'Ингэснээр хадгалсан бүх профайлыг серверээс устгаж, энэ төхөөрөмжийн синхрончлогдсон бүх тохиргоог анхны төлөвт нь оруулна.';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return '$profile профайлыг анхны төлөвт орууллаа.';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle =>
+      'Үнэлгээний тохиргоог анхны төлөвт оруулах уу?';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      'Ингэснээр аль эх сурвалж харагдах болон тэдгээрийн дараалал зэрэг үнэлгээний бүх тохиргоо анхны төлөвтөө орно.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => 'Үнэлгээний тохиргоог анхны төлөвт орууллаа.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return '$profile профайлыг анхны төлөвт оруулж чадсангүй.';
   }
 
   @override
@@ -4933,11 +4942,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get wifiOnlyDownloads => 'Зөвхөн WiFi-аар татагдсан файлууд';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'Офлайн таталтыг идэвхжүүлэх';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Бүтээлийн хуудсан дээр татах үйлдэл харуулах';
 
   @override
   String get reportDownloadsActivity => 'Татаж авалтыг сервер дээр харуулах';
@@ -4968,11 +4977,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get defaultLabel => 'Өгөгдмөл';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'SD карт';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Android нь Moonfin-д зөвхөн өөрийн эзэмшлийн хавтсанд бичихийг зөвшөөрдөг бөгөөд энэ төхөөрөмжид салгадаг санах ой байхгүй. Татсан зүйлсээ бусад аппаас хандах боломжтой газарт хадгалахын тулд дээрх «Таталт хавтаст хадгалах» сонголтыг идэвхжүүлнэ үү.';
 
   @override
   String get saveToDownloadsFolder => 'Татаж авсан файлд хадгална уу';
@@ -5013,7 +5022,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+      'Хөрвүүлэлт: Үлдсэн хугацаа тодорхойгүй';
 
   @override
   String get enable => 'Идэвхжүүлэх';
@@ -5044,20 +5053,20 @@ class AppLocalizationsMn extends AppLocalizations {
   String get showFavoritesButton => 'Дуртайг харуулах товч';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Шууд ТВ товч харуулах';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Таталтын товч харуулах';
 
   @override
   String get showLibrariesInButton => 'Хэрэгслийн самбарт номын санг харуулах';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Сангуудыг тусад нь харуулах';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Сан тус бүрийг Сангууд цэсэнд бус, навигацийн мөрөнд тусдаа товчоор харуулна';
 
   @override
   String get navbarAlwaysExpanded => 'Навигацийн самбарын шошгыг үргэлж дэлгэх';
@@ -5072,10 +5081,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get navbarColor => 'Navbar өнгө';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Давхаргын өнгө';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Давхаргын тод байдал';
 
   @override
   String get gray => 'Саарал';
@@ -5138,57 +5147,57 @@ class AppLocalizationsMn extends AppLocalizations {
       'Холбогдсон бүх серверийн сангуудыг харуулах';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => 'Кино болон цувралын санг нэгтгэх';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Олон серверийн сан идэвхтэй үед бүх серверийн «Кино» болон «Цуврал» санг тус бүр нэгээр харуулна. Хэд хэдэн серверт байгаа бүтээл нэг л удаа жагсаагдана.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: '$count сервер дээр',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Өөрчлөгдсөнгүй: $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Саяхан нэмэгдсэн болон гарсан';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Үзсэнийг нуух';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Саяхан нэмэгдсэн болон саяхан гарсан нүүр мөрүүдээс үзсэн бүтээлүүдийг нуух.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => 'Сүүлийн мөрүүдийг төрлөөр нэгтгэх';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Нүүр дэлгэцийн \"Саяхан нэмэгдсэн\" болон \"Саяхан гарсан\" мөрүүдэд ижил төрлийн тусдаа сангуудыг нэгтгэнэ.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'Сангийн харагдац';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Видео сангийн хэв маяг';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'Сонгодог нь дүрс товчтой анхны толгой хэсэг. Орчин үеийн нь хайлт болон нэртэй эрэмбэлэх, бүлэглэх, шүүх товчнуудыг нэг мөрөнд байрлуулна. Бэхэлсэн нь удирдлага болон үсгүүдийг хажуугийн самбар руу шилжүүлнэ.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'Сонгодог нь дүрс товчтой анхны толгой хэсэг. Орчин үеийн нь хайлтын доор нэртэй эрэмбэлэх, бүлэглэх, шүүх товчнуудыг нэмнэ. Бэхэлсэн нь удирдлагуудыг дэлгэцийн доод талын мөрөнд байрлуулна.';
 
   @override
   String get libraryStyleClassic => 'Сонгодог';
@@ -5197,66 +5206,66 @@ class AppLocalizationsMn extends AppLocalizations {
   String get libraryStyleModern => 'Орчин үеийн';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Бэхлэгдсэн';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Номын сангийн харагдац';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'Сонгодог нь онцолсон бүтээлийн доорх анхны тавиурууд юм. Уншлагын өрөө нь таны уншиж буй бүтээлийг том карт дээр түрүүнд харуулдаг. Номын дэлгүүр нь бүх санг сүлжээ хэлбэрээр харуулдаг.';
 
   @override
   String get bookLibraryStyleClassic => 'Сонгодог';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Уншлагын танхим';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Номын дэлгүүр';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Хөгжмийн сангийн харагдац';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'Сонгодог нь \"Буцаж орох\" картын доорх анхны мөрүүд юм. Шуурхай хандалт нь сүүлийн цомог, тоглуулах жагсаалтын сүлжээгээр эхэлдэг. Бүрэн автуулах нь таны яг одоо сонсож буй цомгийг түрүүнд харуулдаг.';
 
   @override
   String get musicLibraryStyleClassic => 'Сонгодог';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Хурдан хандалт';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Дэлгэц дүүрэн';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Үргэлжлүүлэн сонсох';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Таны тоглуулах жагсаалтууд';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Энэ цомгоос';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Хөгжим хайх';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count цуврал',
+      one: '1 цуврал',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count үргэлжилж буй';
   }
 
   @override
@@ -5264,23 +5273,23 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Бүх $count бүтээлийг үзэх',
+      one: '1 бүтээл үзэх',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Ном хайх';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => 'Харуулах';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'А–Я';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Үсгээр шилжих';
 
   @override
   String get groupItemsIntoCollections => 'Зүйлсийг цуглуулгад бүлэглэх';
@@ -5312,21 +5321,21 @@ class AppLocalizationsMn extends AppLocalizations {
       'Сүүлийн үеийн хэвлэл мэдээллийн хэрэгслээр харуулах';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Сангийн дараалал';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'Сангуудынхаа дарааллыг сонгох';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'Таны сангууд Миний медиа, саяхан нэмэгдсэн мөрүүд болон удирдлагын самбарт энэ дарааллаар харагдана. Дараалал нь таны серверийн бүртгэлд хадгалагддаг тул нэвтэрсэн бусад апп ч мөн ашиглана.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Тодруулсан санг зөөхийн тулд зүүн эсвэл баруун товч дарна уу.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed => 'Сангийн дарааллыг хадгалж чадсангүй';
 
   @override
   String get sourceLibraries => 'Эх сурвалжийн сангууд';
@@ -5365,11 +5374,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Төрөл бүрийн медиа самбарын хэв маягаас сонгох эсвэл медиа мөрийг унтраа';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Нүүрний мөрүүдийг цухуйлгах';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Медиа мөрний доод хэсэгт эхний мөрний дээд хагасыг харуулах';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5381,10 +5390,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get mediaBarModeOff => 'Унтраах';
 
   @override
-  String get mediaBarModeBookshelf => 'Bookshelf';
+  String get mediaBarModeBookshelf => 'Номын тавиур';
 
   @override
-  String get mediaBarModeGallery => 'Gallery';
+  String get mediaBarModeGallery => 'Галерей';
 
   @override
   String get mediaBarModeBanner => 'Баннер';
@@ -5403,23 +5412,23 @@ class AppLocalizationsMn extends AppLocalizations {
   String get contentType => 'Агуулгын төрөл';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Эх сурвалж';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'Санамсаргүй';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Эрэмбэлэх дараалал';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Сонгосон медиа самбарын слайдууд харагдах дараалал';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Эх үүсвэрийн анхдагч';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Санамсаргүй';
 
   @override
   String get mediaBarSortDateAddedNewest => 'Нэмсэн огноо (шинээс)';
@@ -5428,69 +5437,69 @@ class AppLocalizationsMn extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => 'Нэмсэн огноо (хуучнаас)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'Гарсан огноо (шинэ нь эхэнд)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => 'Гарсан огноо (хуучин нь эхэнд)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Шинэ гаралтын баннер';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Анги цацагдсанаас хойш хэр удаан шинэ гэж тооцох хугацаа.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Шинэ цуврал';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Шинэ улирал';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Шинэ анги';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Шинэ ангиуд';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Шинэ кино';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Шинэ бүтээлүүд';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Шинэ бүтээлүүд';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Шинэ цуврал, улирал, анги болон киног тэмдэглэх.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Шошго';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Шинэ ангийн хугацаа';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Шинэ киноны хугацаа';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Кино гарснаас хойш хэр удаан шинэ гэж харагдахыг тохируулна. Театрт гарсан кино нээлтээс хойш хэсэг хугацааны дараа серверт ордог тул ангийнхаас урт хугацаа тохируулаарай.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Уриа үг харуулах';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      '«Шинэ кино» шошгоны доор киноны уриа үгийг харуулна. Уриа үг байхгүй бол зөвхөн шошго харагдана.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Дагасан цувралыг эхэнд';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Эхлүүлсэн эсвэл дуртай гэж тэмдэглэсэн цувралууд эхэнд харагдана.';
 
   @override
   String get moviesAndTvShows => 'Кино, ТВ шоу';
@@ -5534,16 +5543,18 @@ class AppLocalizationsMn extends AppLocalizations {
       'Медиа самбар дахь трейлерийн дууг идэвхжүүлэх';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Трейлерийн дууны түвшин';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Медиа самбарын трейлерийн дууны түвшин';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => 'Трейлерийн хадмал орчуулга';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription =>
+      'YouTube трейлер дээр хадмал орчуулга харуулах';
 
   @override
   String get episodePreview => 'Ангийг урьдчилан үзэх';
@@ -5567,11 +5578,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Чиргүүл болон ангиудыг урьдчилан үзэхийн тулд аудиог идэвхжүүлнэ үү';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Урьдчилсан үзвэрийн дууны түвшин';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Карт дээрх медиа урьдчилсан үзвэрийн дууны түвшин';
 
   @override
   String get latestMedia => 'Хамгийн сүүлийн үеийн хэвлэл мэдээллийн хэрэгсэл';
@@ -5580,11 +5591,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get recentlyReleased => 'Саяхан гарсан';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType => 'Саяхан гарсан цувралын эрэмбэ';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Нүүр дэлгэцийн саяхан гарсан цувралын мөрүүдийг цуврал, сүүлийн улирал эсвэл сүүлийн ангийн гарсан огноогоор эрэмбэлэх';
 
   @override
   String get myMedia => 'Миний медиа';
@@ -5611,7 +5622,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get liveTV => 'Шууд ТВ';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Дуртай сувгууд';
 
   @override
   String get resetToDefaults => 'Өгөгдмөл рүү дахин тохируулах';
@@ -5632,28 +5643,28 @@ class AppLocalizationsMn extends AppLocalizations {
   String get combineBothRows => 'Хоёр мөрийг нэг гэрийн хэсэг болгон нэгтгэнэ';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Үндсэн үйлдэл';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      '«Үргэлжлүүлэн үзэх» эсвэл «Дараагийн анги» хэсгийн бүтээлийг сонгоход гүйцэтгэх үйлдэл';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Дэлгэрэнгүй рүү очих';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Яг одоо тоглуулах';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Дараагийн ангид харуулах дээд хоног';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Сүүлд үзсэнээс хойш цуврал \"Дараагийн анги\" хэсэгт хэр удаан харагдах хугацаа';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days хоног';
   }
 
   @override
@@ -5664,26 +5675,26 @@ class AppLocalizationsMn extends AppLocalizations {
       'Нэг дэлгэцэд нүүр хуудасны 1 эгнээ харуулна';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Эгнээний зай';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'Нүүр дэлгэцийн мөрүүдийн хоорондох зайг тохируулах';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Сонгодог эгнээний зай';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Орчин үеийн эгнээний зай';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Төрөл ба студи';
 
   @override
   String get homeRowsExternalLists => 'Гадаад жагсаалт';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Стриминг үйлчилгээ';
 
   @override
   String get perRowSettings => 'Мөр бүрийн тохиргоо';
@@ -5731,11 +5742,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get enablePinCode => 'ПИН кодыг идэвхжүүлнэ үү';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'PIN синхрончлогдсон';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'Сервер дээрх PIN-ийг арилгаж чадсангүй. Хэрэв тохируулагдсан хэвээр байгаа бол серверийн админаас устгаж өгөхийг хүснэ үү.';
 
   @override
   String get requirePinToAccess =>
@@ -5787,22 +5798,23 @@ class AppLocalizationsMn extends AppLocalizations {
   String get dimmingLevel => 'Бүдгэрэх түвшин';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio =>
+      'Хөгжим, аудио ном тоглуулах үед харуулах';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Аудио тоглуулж байх үед дэлгэц амраагчийг ажиллуулснаар хавтасны зураг дэлгэцэд олон цагаар үлдэхгүй.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'ТВ амрах хүртэлх хугацаа';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Товч дарахгүй ийм хугацаа өнгөрвөл ТВ-ийн өөрийн дэлгэц амраагч болон унтах цаг хэмжигч ажиллахын тулд Moonfin хаагдана. Түр зогсоосон бүхэн эхлээд зогсох тул үргэлжлүүлэх цэг нь хадгалагдана.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Энэ хугацаанд товч дараагүй бол дэлгэцийг Apple TV-ийн өөрийн дэлгэц амраагч болон унтах тохиргоонд шилжүүлнэ. Moonfin нээлттэй хэвээр үлдэх тул зогссон газраасаа шууд үргэлжлүүлнэ.';
 
   @override
   String get maxAgeRating => 'Хамгийн дээд насны үнэлгээ';
@@ -5835,10 +5847,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get screensaverGeneralSettings => 'Ерөнхий тохиргоо';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Харагдах элементүүд';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Сангийн агуулга';
 
   @override
   String get screensaverBackdrop => 'Арын дэвсгэр';
@@ -5850,34 +5862,34 @@ class AppLocalizationsMn extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Тайван';
 
   @override
   String get screensaverBackdropNeonPulse => 'Неон импульс';
 
   @override
-  String get screensaverBackdropAurora => 'Aurora';
+  String get screensaverBackdropAurora => 'Туйлын туяа';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Нэмэлт бүрэлдэхүүн';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Moonfin лого';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Гүйгч';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Элементийн хөдөлгөөн';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Элементийн байрлал';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Элементийн хэмжээ';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Бүгд (Өгөгдмөл)';
 
   @override
   String get rottenTomatoesCritics => 'Rotten Tomatoes (Шүүмжлэгчид)';
@@ -5919,16 +5931,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get additionalRatings => 'Нэмэлт үнэлгээ';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'MDBList дээр үзэж буй';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count үзэж байна';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users хүн одоо үзэж байна · $movies кино · $shows цуврал';
   }
 
   @override
@@ -5937,7 +5949,7 @@ class AppLocalizationsMn extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '$users хүн өнөөдөр үзсэн · $movies кино · $shows цуврал';
   }
 
   @override
@@ -5981,47 +5993,47 @@ class AppLocalizationsMn extends AppLocalizations {
       'Серверийн залгаас одоогоор илрээгүй байна. Орон нутгийн тохиргоонууд хадгалсан утгууд эсвэл суулгасан өгөгдмөлүүдийг ашигладаг хэвээр байна.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Moonbase хаяг';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Холбогдсон';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Холбогдсон, хувилбар $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Синхрончлол асаалттай';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Синхрончлол унтраалттай';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Өөр профайл сонгох хүртэл энэ төхөөрөмж таны сонгосон профайлтай синхрончлогдоно.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Бүх хэсэгт үйлчилнэ';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Ерөнхий тохиргоог орлоно';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Энэ төхөөрөмж';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Ачаалах';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'Серверээс энэ төхөөрөмж рүү';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Энэ төхөөрөмжөөс сервер рүү';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return '$profile профайлыг дахин тохируулах';
   }
 
   @override
@@ -6061,16 +6073,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get tags => 'Шошго';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'Төрөл ба шошго';
 
   @override
   String get seerrDiscoveryRows => 'Seerr-ийн танилцах эгнээ';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Seerr-ийн Сонирхох мөрүүд';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'Таны үзэх жагсаалт';
 
   @override
   String get resetRowsToDefaults =>
@@ -6095,28 +6107,30 @@ class AppLocalizationsMn extends AppLocalizations {
       'Үр дүнд нь насанд хүрэгчдэд зориулсан контентыг нуу';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems =>
+      'Цуглуулгын дутуу контентыг харуулах';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Цуглуулгын хуудсанд дутуу бүтээлүүдийг оруулна';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges =>
+      'Seerr-ийн бэлэн байдлын тэмдэг харуулах';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'Апп даяарх постер болон улирлууд дээр Seerr-ийн төлөвийг харуулна';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Тэмдгийн загвар';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Тэмдэг нь Seerr-ийн цэгийг буланд байрлуулна. Баннер нь төлөвийг постерын дээд хэсэгт хөндлөн харуулна.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Тэмдэг';
 
   @override
   String get seerrNotificationsSection => 'Мэдэгдэл';
@@ -6142,18 +6156,18 @@ class AppLocalizationsMn extends AppLocalizations {
   String get seerrNotifyIssuesSubtitle => 'Шинэ асуудал, хариу, шийдвэрлэлт';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Шинэ медиа нэмэгдсэн';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Серверийн санд шинээр нэмэгдсэн бүх зүйл';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Туршилтын мэдэгдэл илгээх';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Апп доторх болон арын горимын push мэдэгдэл хүрч буйг шалгах';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6165,83 +6179,84 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString төхөөрөмжид',
+      one: '1 төхөөрөмжид',
     );
-    return 'Dispatched to $_temp0.';
+    return '$_temp0 илгээгдлээ.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Апп доторх мэдэгдэл илгээгдлээ. Серверийн push мэдэгдэл идэвхгүй байна.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed =>
+      'Туршилтын мэдэгдэл илгээж чадсангүй';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Серверийн push';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Төхөөрөмжийн push';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Бүртгэгдсэн';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Бүртгэгдээгүй';
 
   @override
   String get notificationsTitle => 'Мэдэгдэл';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Серверийн мэдэгдэл, нам гүм цаг болон түүх';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Хүсэлт, асуудал, сангийн аль мэдэгдлийг авахыг сонгох';
 
   @override
   String get notificationsLibrarySection => 'Медиа сан';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Шинэ ангиуд';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Кинонууд үргэлж мэдэгдэнэ. Таны үздэг цуврал гэдэгт дуртай гэж тэмдэглэсэн эсвэл эхлүүлсэн цувралууд орно.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Бүх цуврал';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => 'Зөвхөн миний үздэг цувралууд';
 
   @override
   String get notificationsRecordings => 'Бичлэгүүд';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Товлосон бичлэг дуусах эсвэл амжилтгүй болох үед';
 
   @override
   String get notificationsOtherSection => 'Бусад';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Нам гүм цаг';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Утасны мэдэгдлийг түр хадгалаад, дуусахад нь нэгтгэн илгээх';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Эхлэх';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Дуусах';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Мэдэгдлийн түүх';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6253,15 +6268,15 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString уншаагүй',
+      one: '1 уншаагүй',
+      zero: 'Уншаагүй алга',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Одоогоор мэдэгдэл байхгүй';
 
   @override
   String testNotificationSent(num count) {
@@ -6273,10 +6288,10 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString төхөөрөмжид',
+      one: '1 төхөөрөмжид',
     );
-    return 'Sent to $_temp0.';
+    return '$_temp0 илгээлээ.';
   }
 
   @override
@@ -6289,8 +6304,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other: '$countString төхөөрөмж бүртгэлгүй болсон тул хаслаа.',
+      one: '1 төхөөрөмж бүртгэлгүй болсон тул хаслаа.',
     );
     return '$_temp0';
   }
@@ -6305,39 +6320,39 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '$countString төхөөрөмжтэй холбогдож чадсангүй.',
+      one: '1 төхөөрөмжтэй холбогдож чадсангүй.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Апп доторх мэдэгдэл илгээгдлээ. Push мэдэгдэл хүлээн авах төхөөрөмж бүртгэгдээгүй байна.';
 
   @override
   String get notificationChannelGeneral => 'Ерөнхий';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Шинэ хүсэлтүүд';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Хүсэлтийн шинэчлэлт';
 
   @override
   String get notificationChannelIssues => 'Асуудлууд';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Шинэ медиа';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Сануулга';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Серверийн зурвас';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Хамтын үзвэр';
 
   @override
   String get notificationChannelRecordings => 'Бичлэгүүд';
@@ -6502,7 +6517,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Татаж байна · $done / $total';
   }
 
   @override
@@ -6524,56 +6539,56 @@ class AppLocalizationsMn extends AppLocalizations {
   String get seerrImportingStatus => 'Импортлож байна';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Татаж дууссан, импорт хүлээж байна';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Гацсан';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Татаж чадсангүй';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Импорт хориглогдсон';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Хараахан олдоогүй';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Индексерүүдээс хайж байна';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Хараахан олдсонгүй · $when хайсан';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Хараахан бэлэн болоогүй';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Бэлэн болох: $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Дараагийн анги: $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Өөр хувилбар авах';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return '$service нь татах програмаас $release хувилбарыг устгаж, дахин татахгүйгээр хориглоод өөр хувилбар хайна.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Устгалаа. $service өөр хувилбар хайж байна.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed => 'Таталтыг устгаж чадсангүй';
 
   @override
   String itemsCount(int count) {
@@ -6587,28 +6602,28 @@ class AppLocalizationsMn extends AppLocalizations {
   String get requestMore => 'Илүү ихийг хүсэх';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Нэмэлт 4K хүсэлт илгээх';
 
   @override
   String get request => 'Хүсэлт';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => '4K хүсэлт илгээх';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => '4K хүсэлт илгээсэн';
 
   @override
   String get cancelRequest => 'Хүсэлтийг цуцлах';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => '4K хүсэлт цуцлах';
 
   @override
   String get playInMoonfin => 'Moonfin дээр тоглох';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Хүсэлт илгээсэн';
 
   @override
   String requestedByName(String name) {
@@ -6616,13 +6631,13 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Хүсэлт удирдах';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'Үзэх жагсаалт';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'Үзэх жагсаалтад';
 
   @override
   String get approve => 'Зөвшөөрөх';
@@ -6650,25 +6665,25 @@ class AppLocalizationsMn extends AppLocalizations {
   String get keep => 'Хадгалах';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Хүсэлт устгах';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Таны \"$title\" бүтээлийн амжилтгүй хүсэлт устгагдана. Та дараа нь дахин хүсэлт илгээх боломжтой.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Хүсэлтийг устгаж чадсангүй. Дахин оролдсон эсвэл зарим хэсэг нь ирсэн байна.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return '$name хэрэглэгчийн \"$title\" бүтээлийн амжилтгүй хүсэлт устгагдана. Дараа нь дахин хүсэлт илгээх боломжтой.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Хүсэлтийг устгаж чадсангүй. Дахин оролдоно уу.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6699,7 +6714,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return '4K $type хүсэлт илгээх';
   }
 
   @override
@@ -6710,19 +6725,19 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'Цуврал үргэлжилж байна · Дараагийн улирлуудад хүсэлт илгээх боломжтой';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Энэ цувралыг автоматаар тохируулж чадсангүй. Доороос зөвийг нь сонгоно уу.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Энэ цувралд тохирох илэрц олдсонгүй тул хүсэлт илгээх боломжгүй.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Sonarr энэ цувралд тохирох илэрц олсонгүй эсвэл холбогдож чадсангүй. Дахин оролдох эсвэл Seerr дээр уг цувралыг шалгана уу.';
 
   @override
   String get advancedOptions => 'Нарийвчилсан сонголтууд';
@@ -6872,88 +6887,91 @@ class AppLocalizationsMn extends AppLocalizations {
   String get issueTypeAudio => 'Аудио';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Мэдээлэл эсвэл зураг';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Буруу хувилбар эсвэл хэвлэл';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Дэлгэрэнгүй (заавал биш)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Бусад ангиллаар мэдээлэхийн тулд асуудлаа тайлбарлана уу.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return '$max эсвэл түүнээс цөөн тэмдэгт оруулна уу.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Таны мэдээллийг зөвхөн та болон админууд харна.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Silo-д таны мэдээллийг зөвхөн та болон админууд харна. Мөн таны нэртэй хамт админуудын ашигладаг асуудал бүртгэх систем рүү илгээгдэнэ.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Асуудлыг мэдээллээ';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Хэрэгсээгүй';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count хүн мэдээлсэн',
+      one: '1 хүн мэдээлсэн',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return '$name болон өөр $count хүн мэдээлсэн';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Сэтгэгдэл нь серверийн админуудын ашигладаг асуудал бүртгэх систем рүү мөн илгээгдэнэ.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Асуудлаа буцаан татах';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Энэ асуудлыг буцаан татах уу? Таны мэдээлэл болон сэтгэгдлүүд устгагдана.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Энэ асуудлыг устгах уу? Мэдээлэл болон үйл явцын түүх нь устгагдана. Асуудал хянах систем дэх хуулбар нь үлдэнэ.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Энэ сервер дээр асуудал мэдээлэх боломж унтраалттай байна.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Энэ бүтээлийг та одоо үзэх боломжгүй болсон байна.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Танд хэт олон нээлттэй асуудал байна. Зарим нь шийдэгдсэний дараа дахин мэдээлэх боломжтой.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Одоогоор дахин асуудал мэдээлэх боломжгүй. Дараа дахин оролдоно уу.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Энэ асуудлыг мэдээлж чадсангүй. Дахин оролдоно уу.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Энэ асуудлыг шинэчилж чадсангүй. Дахин оролдоно уу.';
 
   @override
   String get whatsWrong => 'Юу буруу байна?';
@@ -7252,83 +7270,82 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Шууд ТВ-д Emby Premiere шаардлагатай. Үүнгүйгээр сервер суваг импортлохгүй, мөн бичлэг хийхгүй.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'Нөөцлөх ба сэргээхэд туршилтын хугацаа дууссаны дараа Emby Premiere шаардлагатай.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Эхлэх үед серверийг ажиллуулах';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Сервер эхлэхэд вэб аппыг хөтчөөр нээх';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Нүүр дэлгэцийн баннерын текст';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Хэрэглэгч бүрийн нүүр дэлгэц дээр харагдана';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Засварын горим';
 
   @override
-  String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+  String get adminGeneralMaintenanceMode => 'Серверийг засварын горимд оруулах';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Хэрэглэгчид зөвхөн засварын мэдэгдлийг харна.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Засварын мэдэгдэл';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Хэрэглэгч бүрийн хэл дээр ерөнхий мэдэгдэл харуулах бол хоосон үлдээнэ үү.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Автомат шинэчлэлт';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Серверийг автоматаар шинэчлэх';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Шинэчлэлт хэрэгжүүлэхийн тулд автоматаар дахин эхлүүлэх';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Сервер зөвхөн идэвхтэй хэрэглэгчгүй үед дахин эхэлнэ.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Системийн үйл явдлын дараа ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      '14 хоногийн үнэгүй туршилтын дараа Emby Premiere шаардлагатай';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Emby нь «Нөөцлөх ба сэргээх» нэмэлтээрээ нөөцлөлт хийдэг.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      '«Нөөцлөх ба сэргээх» нэмэлт суугаагүй байна. Энэ серверийг нөөцлөхийн тулд нэмэлтийн каталогоос суулгана уу.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Одоо нөөцлөх';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Бүрэн нөөцлөлт';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Өгөгдлийн сангийн нөөцлөлтүүд';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7337,1206 +7354,1221 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return '$name нөөцлөлтийг сэргээх үү? Тус серверийн сангууд, тохиргоо, хэрэглэгчид болон нууц үгсийг орлох бөгөөд дууссаны дараа сервер унтарна. Та өөрөө дахин эхлүүлэх шаардлагатай болж магадгүй.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'Серверийн ID-г сэргээх';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Нэг нөөцлөлтийг нэгээс олон серверт сэргээх үед үүнийг унтраана уу.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Сэргээлт дууссан тул сервер унтарч байна. Өөрөө дахин эхлэхгүй бол гараар эхлүүлнэ үү.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Алсаас холбогдсон үед нэвтрэх дэлгэцээс нуух';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Урьд нь нэвтэрч байгаагүй төхөөрөмжийн нэвтрэх дэлгэцээс нуух';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Энэ хэрэглэгч нэг дор хэдэн видео тоглуулж болохыг хязгаарлана.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Хязгааргүй';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Алсын автомат чанар (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Тоглуулагч автомат чанар дээр байх үед алсаас холбогдоход ашиглана. Автоматаар тодорхойлох бол хоосон үлдээнэ үү.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Камераас байршуулахыг зөвшөөрөх';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading =>
+      'Хадмал орчуулга татахыг зөвшөөрөх';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Медиа хөрвүүлэхийг зөвшөөрөх';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Хөрвүүлэх шаардлагатай таталтыг зөвшөөрөх';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Тоглуулах жагсаалтыг бусад хэрэглэгчтэй хуваалцахыг зөвшөөрөх';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Өөрийн нууц үг болон профайлын зургийг солихыг зөвшөөрөх';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Шошгоны горим';
 
   @override
   String get adminEmbyConnect => 'Emby Холбох';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser =>
+      'Emby Connect хэрэглэгчийн нэр эсвэл имэйл';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Энэ хэрэглэгчид серверийн хаягийг мэдэхгүйгээр аль ч Emby аппаас нэвтрэх боломж олгоно.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Холбох';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Холболт салгах';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Emby Connect-тэй холбогдсон';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Урилга илгээсэн. Зөвшөөрсний дараа холбогдоно.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked => 'Emby Connect холболтыг салгасан';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Ийм хэрэглэгчийн нэр эсвэл имэйлтэй Emby Connect бүртгэл олдсонгүй.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Тоглуулах жагсаалтын файл импортлох';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Ерөнхий хайлтаас хасах';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly =>
+      'Зөвхөн заавал харуулах хадмал орчуулга татах';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Метадата татагчаас цуглуулга импортлох';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'Жижиг зураг үүсгэх завсар';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return '$count секунд тутамд';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'Бүлгийн тэмдэглэгээ дээр';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Жижиг зургуудыг медиа хавтсанд хадгалах';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Эхлэлийн тэмдэглэгээ';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Эхлэл илрүүлэх';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Сан скан хийх үед эхлэл илрүүлэх';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Emby хөтөлбөрийн өгөгдөл';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Сувгийн багц сонгоно уу. Жагсаалтад байхгүй бол шуудангийн кодоо шалгана уу. Багц ашиглахад Emby Premiere шаардлагатай.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Бичлэг хийхэд серверийг сэрээх';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Шууд ТВ-ийн сувгууд';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Сувгуудыг асаах, унтраах болон дарааллыг тохируулах';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Одоогоор суваг алга. Тюнер тохируулж, сервер сувгуудыг нь импортлосны дараа энд харагдана.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Дэвшилтэт';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Нарийвчилсан горимд техник хангамжийн кодекуудыг сонгож, дарааллыг тохируулах боломжтой.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders =>
+      'Тэргүүлэх техник хангамжийн декодерууд';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders =>
+      'Тэргүүлэх техник хангамжийн энкодерууд';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Хөрвүүлэгчийн ажлын файлуудыг хадгалах хавтас. Серверийн өгөгдлийн хавтсыг ашиглах бол хоосон орхино уу.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Хангалттай буфер хийгдмэгц CPU-ийн ачааллыг бууруулахын тулд хөрвүүлэлтийг удаашруулна.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Аудиог суваг бууруулан холиход дууны түвшинг нэмэгдүүлнэ. 1 байвал анхны дууг хэвээр хадгална.';
 
   @override
-  String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+  String get adminTranscodingFontExtraction => 'Фонтыг шууд задлахыг зөвшөөрөх';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution => 'Хөрвүүлэх дээд нягтрал';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Апп ямар ч чанар хүссэн бай бүх хөрвүүлэлтэд үйлчлэх хязгаар.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Програм хангамжийн хөрвүүлэлтийн өнгөний зураглал';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Техник хангамжийн хөрвүүлэлтийн өнгөний зураглал';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'HDR видеог хөрвүүлэх үед бүүдгэр, өнгө алдсан харагдахаас сэргийлнэ.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Дотоод IP хаяг';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Серверээс аппуудад өгөх дотоод хаяг. Автоматаар таних бол хоосон орхино уу.';
 
   @override
   String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+      'HTTPS холболтыг урвуу прокси хариуцна';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Гадаад домэйн';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Протокол, портгүйгээр бичсэн алсын холболтын домэйн эсвэл динамик DNS нэр. Тусгай сертификат ашиглахад шаардлагатай.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Автомат порт зураглал идэвхжүүлэх';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'UPnP ашиглан гадаад портыг дотоод порттой холбохыг оролдоно. Зарим роутер үүнийг дэмждэггүй.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Клиентийн хаягийг прокси толгойгоос унших';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Клиент бүрийн хаягийг олохын тулд X-Forwarded-For зэрэг толгой мэдээллийг ашиглана. Зөвхөн урвуу проксигийн ард байгаа үед асаана уу.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Зөвхөн алсын хаяг агуулсан үед';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only => 'Гарах хүсэлтэд IPv4 ашиглах';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Метадата нийлүүлэгч болон бусад үйлчилгээ рүү IPv6 сүлжээгээр холбогдож чадахгүй үед зориулагдсан.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Мөр бүрд нэг';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit =>
+      'Зэрэг тоглуулах видео урсгалын дээд тоо';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Сервер дээр нэгэн зэрэг тоглуулж болох видеоны тоо. 0 бол хязгааргүй.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Хөрвүүлэлтийн ажлууд';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Таталтын ажлууд';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Ажил алга';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Ажил цуцлах';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return '$name-г цуцалж, жагсаалтаас хасах уу?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Хөрвүүлж байна';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Дамжуулахад бэлэн';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Дамжуулж байна';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Алдаатай дууссан';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count зүйл',
+      one: '1 зүйл',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Өгөгдлийн сан';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Кэшийн хэмжээ ба арчилгаа';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Эдгээр нь нарийвчилсан тохиргоо юм. Өөрчлөх шалтгаан байхгүй бол анхдагч утгаар нь үлдээнэ үү.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize => 'Өгөгдлийн сангийн кэшийн хэмжээ (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Сервер өгөгдлийн сангийн файл бүрийн хэдий хэрийг санах ойд хадгалахыг заана. Ихэсгэхэд сервер хурдан ажиллах боломжтой. Дахин эхлүүлсний дараа үйлчилнэ.';
 
   @override
   String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+      'Сервер унтрах үед өгөгдлийн санг оновчлох';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Ихэнхдээ юу ч хийдэггүй ч үе үе серверийн асуулгыг оновчлох шинжилгээ ажиллуулдаг. Унтрахад илүү удаж болно.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Шинжилгээний мөрийн хязгаар';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Оновчлох үед индекс бүрээс ойролцоогоор хэдэн мөр уншихыг заана. Мөр их байх тусам үр дүнтэй ч унтрах хугацаа удааширч болно.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'Дараа эхлэхэд өгөгдлийн санг цэгцлэн нягтруулах';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Багтаамжийг хамгийн бага болгохын тулд өгөгдлийн сангийн файлыг дахин бүтээдэг бөгөөд энэ нь гүйцэтгэлийг сайжруулж болно. Ажиллах явцад серверийг ашиглах боломжгүй бөгөөд явц харагдахгүй тул хүчээр хааж болохгүй. Уг эхлэлтийн дараа автоматаар унтарна.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Киноны эхлэл';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros => 'Тоглуулахын өмнөх трейлер ба эхлэл';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Юуны өмнө эхлэл тоглуулах';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Шинэ болон удахгүй гарах киноны трейлер оруулах';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => 'Хуучин киноны трейлер оруулах';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Миний сан дахь киноны трейлер оруулах';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp =>
+      'Дотоод трейлер тохируулсан байх шаардлагатай.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Тоглуулах трейлерийн тоо';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Ухаалаг эцэг эхийн хяналт';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Зөвхөн үзэж буй контенттой ижил эсвэл доогуур зэрэглэлтэй трейлер сонгоно.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Зөвхөн үзээгүй контентын өмнө эхлэл тоглуулах';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Зөвхөн үзэж буй контенттой төстэй трейлер тоглуулах';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Ижил төрөл, шошго, студи зэрэгт үндэслэнэ.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Тусгай эхлэл';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Тусгай эхлэлийн хавтас';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Видео файл агуулсан хавтас. Трейлерүүдийн дараа нэгийг нь санамсаргүйгээр сонгон тоглуулна.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Кодекийн эхлэлийн хавтас';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Видео файл агуулсан хавтас. Файлын нэр нь видео кодек, аудио кодек, аудио профайл эсвэл шошготой таарсан нэг видеог үндсэн бүтээлийн өмнө тоглуулна.';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To ба DLNA сервер';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'DLNA Play To идэвхжүүлэх';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Emby таны сүлжээнд байгаа төхөөрөмжүүдийг олж, алсаас удирдах боломжтой.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'DLNA сервер идэвхжүүлэх';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Серверээс DLNA төхөөрөмж рүү медиа дамжуулах боломж олгоно.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Анхдагч хэрэглэгч';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Холбогдсон төхөөрөмжүүд хэний санг харахыг заана. Төхөөрөмжийн профайл үүнийг дарж өөрчилж болно.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'DLNA дибаг лог идэвхжүүлэх';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Том хэмжээний лог файл үүсгэнэ. Зөвхөн алдаа шалгах үедээ асаана уу.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Камерын байршуулалт';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload => 'Утасны зургуудыг хадгалах байршил';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Камерын байршуулалтын хавтас';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Анхдагч хавтсыг ашиглах бол хоосон орхино уу. Тусгай хавтас ашиглах бол санд мөн нэмэх шаардлагатай.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders => 'Төхөөрөмж бүрд дэд хавтас үүсгэх';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Хөрвүүлэлт';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions => 'Хөрвүүлсэн медиа болон таталтууд';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Түр файлын хавтас';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Медиаг хөрвүүлж байх үед хадгалах хавтас.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Бүрэн хурдаар хөрвүүлэх';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Ачааллыг бага байлгахын тулд хөрвүүлэлт анхдагчаар удаан ажилладаг.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Лицензийн төлөв ба түлхүүр';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'Энэ сервер дээр Premiere идэвхтэй байна.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive => 'Энэ серверт Premiere түлхүүр алга.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Түлхүүр оруулсан боловч идэвхгүй байна. Буруу бичигдсэн эсвэл хугацаа нь дууссан байж болно.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Одоогийн түлхүүр';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Шинэ түлхүүр';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Emby Premiere имэйл дэх түлхүүрээ буулгана уу.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Түлхүүр хадгалах';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Түлхүүр хасах';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Emby түлхүүрийг хадгалсан ч хүлээн авсангүй.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed => 'Premiere төлөвийг ачаалж чадсангүй';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Emby Premiere шаардлагатай';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'Үүнд сервер дээр идэвхтэй Emby Premiere захиалга шаардлагатай.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'Үүнд идэвхтэй Emby Premiere захиалга шаардлагатай. Emby энэ тохиргоог хадгалах боловч Premiere идэвхтэй болох хүртэл ашиглахгүй.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Дэлгэрэнгүй';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Ямар ч байсан хадгалах';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Түлхүүр оруулах';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Emby Premiere шаардлагатай. Сервер энэ тохиргоог хадгалах боловч Premiere идэвхтэй болох хүртэл ашиглахгүй.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return '$name ID';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Уран бүтээлч';
 
   @override
-  String get adminExternalIdTypeArtist => 'Artist';
+  String get adminExternalIdTypeArtist => 'Уран бүтээлч';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Цомгийн уран бүтээлч';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Бусад уран бүтээлч';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Гаргалтын бүлэг';
 
   @override
   String get adminExternalIdTypeBook => 'Ном';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Техник хангамжийн хурдасгал зарим системд тогтворгүй ажиллаж болзошгүй. Үйлдлийн систем болон видео драйверуудаа шинэчилж, видео тоглохоо боливол үүнийг буцаан «Байхгүй» болгоно уу.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Мета өгөгдлийн тохиргооны өөрчлөлт нь шинэ контентод үйлчилнэ. Одоо байгаа контентыг шинэчлэхийн тулд тухайн дэлгэрэнгүй хуудаснаас нь шинэчлэх эсвэл санг шинэчилнэ үү.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Татагчийн тохиргоо';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Зургийн сонголтууд: $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Зураг татах';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops => 'Нэг контентын арын зургийн дээд тоо';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth =>
+      'Татах арын зургийн хамгийн бага өргөн';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Хайрцаг';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Хайрцаг (ар тал)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Диск';
 
   @override
   String get adminImageTypeMenu => 'Цэс';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Медиа мэдээлэл';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'ж.нь: 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Эх хэл';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Нэмсэн огноо';
 
   @override
   String get adminMetadataFieldArtists => 'Уран бүтээлчид';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Цомгийн уран бүтээлчид';
 
   @override
   String get adminMetadataFieldAlbum => 'Цомог';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Цувралын нэр';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Ангийн дугаар';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Улирлын дугаар';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Дууны дугаар';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Дискийн дугаар';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Эфирт гарах цаг';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Үргэлжлэх хугацаа (минут)';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Төрсөн газар';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Төрсөн огноо';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Төрсөн он';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Нас барсан огноо';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Зургийн эх харьцаа';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => 'Аль улирлын өмнө гарах';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Аль улирлын дараа гарах';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => 'Аль ангийн өмнө гарах';
 
   @override
   String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+      'Олон нэрийг цэгтэй таслалаар (;) тусгаарлана уу.';
 
   @override
   String get adminMetadataSectionRatings => 'Үнэлгээ';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Энэ контентын мета өгөгдөл түгжигдсэн байна. Тодорхойлохын өмнө түгжээг нь тайлна уу.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired => 'Нэр эсвэл гадаад ID оруулна уу.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Мета өгөгдөл уншигчид';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Төстэй контентын эх үүсвэрүүд: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'Медиа хэсгийн нийлүүлэгчид';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Санг идэвхжүүлэх';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Санг идэвхгүй болговол бүх хэрэглэгчийн харагдацаас нуугдана.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Дууны үгийг медиа хавтаст хадгалах';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Тусгай шошго тусгаарлагч ашиглах';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Тусгай шошго тусгаарлагч';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Шошгыг хооронд нь тусгаарлах тэмдэгтүүд.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Тусгаарлахгүй үлдээх жагсаалт';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Шошго хуваах үед тусгаарлахгүй үлдээх утгууд, мөр бүрд нэг.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Татах хэлнүүд';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Энэ санд дор хаяж нэг хавтас нэмнэ үү.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Сангийн нэрийг өөрчилбөл бүх мета өгөгдөл нь устана. Болгоомжтой үргэлжлүүлнэ үү.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return '\"$name\" санг хасах уу? Диск дээрх файлууд устахгүй.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Дараах медиа байршлуудыг сангаас хасна:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Шинэчлэх горим';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => 'Шинэ болон шинэчлэгдсэн файл хайх';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Дутуу мета өгөгдөл хайх';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages =>
+      'Одоо байгаа trickplay зургуудыг солих';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Мета өгөгдлийг хяналтын самбарт идэвхжүүлсэн тохиргоо болон интернэт үйлчилгээнүүдэд тулгуурлан шинэчилнэ.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown / $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Тюнер болон хөтөлбөр';
 
   @override
   String get adminLiveTvTabRecordings => 'Бичлэгүүд';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Тюнер төхөөрөмж нэмэх';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Тюнер төхөөрөмж засах';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Тюнерийн төрөл';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Төхөөрөмжүүдээ илрүүлэх';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Шинэ төхөөрөмж олдсонгүй';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote => 'DRM хамгаалалттай сувгуудыг оруулахгүй.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Тюнер хадгалагдлаа';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Тюнер төхөөрөмж устгах';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Энэ тюнер төхөөрөмжийг устгахдаа итгэлтэй байна уу?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Хөтөлбөр нийлүүлэгч устгах';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Энэ хөтөлбөр нийлүүлэгчийг устгахдаа итгэлтэй байна уу?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Хөтөлбөр нийлүүлэгч хадгалагдлаа';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Нийлүүлэгч нэмэх';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Хөтөлбөрийн өгөгдөл шинэчлэх';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Суваг холбох';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'Тюнерийн суваг олдсонгүй';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'XMLTV файлын зам эсвэл URL. Сервер энэ файлыг уншиж, шинэчлэлт байгаа эсэхийг шалгана. Файлыг үүсгэх болон шинэчлэх үүргийг та хариуцна.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return '$url хаягаар бүртгэл үүсгэнэ үү';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Нэвтрэх';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Сувгийн багц';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Сувгийн багц сонгоно уу. Хэрэв жагсаалт хоосон байвал хэрэглэгчийн нэр, нууц үг болон шуудангийн кодоо шалгана уу.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays => 'Хөтөлбөрийн өгөгдөл татах хоногийн тоо';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Илүү олон хоног сонговол цаашдын хуваарийг эртнээс төлөвлөж, илүү их хөтөлбөр харах боломжтой боловч татах хугацаа уртасна. «Автомат» нь сувгийн тоонд тулгуурлан утгыг өөрөө сонгоно.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Бичлэг хадгалах үндсэн зам';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Бичлэгүүдийг хадгалах байршил. Хоосон орхивол серверийн программын өгөгдлийн хавтсыг ашиглана.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Боломжтой үед эхлүүлэх';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Боломжтой үед зогсоох';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'минутын өмнө';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'минутын дараа';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Хөтөлбөрийн өгөгдөл';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording => 'Бичлэгийн үндсэн тохиргоо';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Бичлэгийн мета өгөгдөл';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Сүүлийн идэвх $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Одоогийн нууц үг';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Сувгийн хандалт';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Төхөөрөмжийн хандалт';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Бүх сан';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Энэ хэрэглэгчийг идэвхгүй болгосон байна. Дахин нэвтрүүлэхийн тулд Эрхүүд хэсгийн «Идэвхгүй» тохиргоог унтраана уу.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Шинэ нууц үг хоосон байж болохгүй';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'Эхлэх цаг нь дуусах цагаас өмнө байх ёстой';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Сэрэмжлүүлэг';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Нүүр дэлгэц рүү очих';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Дахин багцлалт';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Шууд дамжуулалт';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Шууд тоглуулалт';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Мөрдөлт';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Дибаг';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Мэдээлэл';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Анхааруулга';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Алдаа';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Ноцтой';
 
   @override
   String get adminLogLevelNone => 'Байхгүй';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Бүх хэрэглэгч';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Сүүлд ажилласан: $time, $duration үргэлжилсэн.';
   }
 
   @override
   String get adminTaskResultFailed => 'Амжилтгүй';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Цуцлагдсан';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Сервер унтарсан тул тасалдсан';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$secondsс';
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Ажлын өдөөгч устгах';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Энэ ажлын өдөөгчийг устгахдаа итгэлтэй байна уу?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return '$minutes минут тутам';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return '$hours цаг тутам';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes минут';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours цаг';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Хугацааны хязгаар (цаг)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor =>
+      'Техник хангамжаар код тайлахыг идэвхжүүлэх';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Хөрвүүлэлтэд ашиглах дээд урсгалын тоо. Цөөн урсгал нь CPU ачааллыг бууруулах ч жигд тоглуулахад хэт удаан байж болзошгүй.';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => 'Дээд';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'FFmpeg зам';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'Серверийн ашиглах FFmpeg. Үүнийг энд бус сервер дээр тохируулна.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Аудио гүйлгэх горим';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'HLS урсгал дээр гүйлгэх үед сервер аудиог хэрхэн боловсруулахыг заана.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Хуулсан аудиог тайрах';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Аудио хөрвүүлэх';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Аудио ном үргэлжлүүлэх доод хугацаа (минут)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Энэ хугацаанаас өмнө зогсоосон аудио номыг сонсоогүйд тооцно.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Аудио номыг үргэлжлүүлэх үлдсэн хугацаа (минут)';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Үлдсэн хугацаа нь үүнээс бага байхад зогсоосон аудио номыг сонссонд тооцно.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Эхлэх дэлгэц';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Вэб клиент';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Өөрийн зураг нь 16x9 харьцаатай, дор хаяж 1920x1080 хэмжээтэй байх шаардлагатай.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress =>
+      'Серверийн хаягийн тохиргоо';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'HTTPS тохиргоо';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess => 'Алсаас хандах тохиргоо';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'IP протоколууд';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Сүлжээний илрүүлэлт';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall => 'Галт хана ба прокси тохиргоо';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Дотоод HTTP портын дугаар';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'HTTP серверийн TCP портын дугаар.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'HTTPS порт дээр холболт хүлээн авна. Үүнийг ажиллуулахын тулд хүчинтэй гэрчилгээ тохируулсан байх шаардлагатай.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Дотоод HTTPS портын дугаар';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'HTTPS серверийн TCP портын дугаар.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Серверийн URL-д дэд зам нэмнэ, жишээ нь https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'Дотоод сүлжээний хаягт холбох';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'HTTP серверийн дотоод IP хаягийг дарж тохируулна. Бүх хаягт холбох бол хоосон үлдээнэ үү. Өөрчлөлт оруулсны дараа дахин асаах шаардлагатай.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'Зурвасын өргөн болон алсын хандалтын хязгаарлалтад дотоод гэж тооцох сүлжээний IP хаяг эсвэл IP/netmask утгууд. Бүх RFC1918 хаягийг дотоод гэж үзэх бол хоосон үлдээнэ үү.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'Энэ серверийн өмнө байрлах прокси серверүүдийн IP хаяг эсвэл хост нэрс. X-Forwarded-For толгой мэдээллийг уншихад шаардлагатай. Өөрчлөлт оруулсны дараа дахин асаах шаардлагатай.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath => 'Өөрийн SSL гэрчилгээний зам';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Тусгай домэйн дээр TLS ашиглахад зориулсан гэрчилгээ болон хувийн түлхүүртэй PKCS #12 файлын зам.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Гэрчилгээ нууц үг шаарддаг бол оруулна уу.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Энэ сервер рүү алсаас холбогдохыг зөвшөөрөх';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Унтраасан үед бүх алсын холболтыг хаана.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'Алсын сүлжээнүүдийн IP хаяг эсвэл IP/netmask утгууд. Бүх алсын хаягийг зөвшөөрөх бол хоосон үлдээнэ үү.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Алсын IP хаягийн шүүлтүүрийн горим';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Дотоод HTTP порт руу чиглүүлсэн гадаад порт.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Дотоод HTTPS порт руу чиглүүлсэн гадаад порт.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel =>
+      'Автомат илрүүлэлтийг идэвхжүүлэх';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Аппууд энэ серверийг UDP 7359 портоор олох боломж олгоно.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Дотоод болон гадаад хандалтад серверийн ижил нийтэлсэн URI ашиглах';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'Серверийн нийтэлсэн URI';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Сүлжээний интерфейс эсвэл клиентийн IP хаягаас хамааруулан серверийн өгөх URI-г дарж тохируулна.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'Дотоод URI';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'Дотоод хандалтад зориулсан серверийн нийтэлсэн URI.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'Гадаад URI';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'Гадаад хандалтад зориулсан серверийн нийтэлсэн URI.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'Бусад нийтэлсэн URI-ууд';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'Нэг дэд сүлжээ эсвэл интерфейст зориулсан URI-ууд (subnet=URI хэлбэрээр бичнэ).';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Серверийнхээ нөөц хуулбарыг үүсгэх болон сэргээх боломжтой. Үүнд өгөгдлийн сан, мета өгөгдөл, хадмал орчуулга болон гүйлгэх үеийн жижиг зургууд багтаж болно.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'Сангийн хэмжээнээс хамааран нөөцлөлт багагүй хугацаа авч магадгүй.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle => 'Төлөвлөсөн ажлууд ажиллаж байна';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Нөөцлөлт үүсгэхээс өмнө эдгээр ажлыг зогсоох эсвэл дуусахыг нь хүлээнэ үү.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Сервер энэ нөөцлөлтийн архивыг олсонгүй.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Сэргээж байна';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Сервер дахин асахыг хүлээж байна.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Сэргээлт дууслаа';
 
   @override
   String get adminLogWatch => 'Үзэх';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Үзэхээ зогсоох';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle =>
+      'Залгаас суулгахыг баталгаажуулах';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Гуравдагч талын залгаас суулгах нь эрсдэлтэй. Энэ нь тогтворгүй эсвэл хортой код агуулж болох бөгөөд хэзээ ч өөрчлөгдөх боломжтой. Зөвхөн итгэдэг хөгжүүлэгчийн залгаасыг суулгаж, гадаад үйлчилгээ рүү хүсэлт илгээх, сангийн скан удаашруулах, ард ажил нэмэх зэрэг үйлдэл хийж болзошгүйг анхаарна уу.';
 
   @override
   String get adminGroupOverview => 'Тойм';
@@ -8551,114 +8583,114 @@ class AppLocalizationsMn extends AppLocalizations {
   String get adminGroupPeople => 'Хүмүүс';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'Системийн';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Админ хэсгүүд';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Хуудсууд';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Серверийн төлөв, сессүүд ба сүүлийн үйл ажиллагаа';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics => 'Сангийн хэмжээ, кодек ба форматууд';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Сервер дээр болсон бүх үйл явдал';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks => 'Скан, цэвэрлэгээ ба тэдгээрийн өдөөгч';
 
   @override
-  String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+  String get adminPageDescLibraries => 'Хавтас, сканнер ба мета өгөгдөл татагч';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay => 'Сангийн хэрэглэгчдэд харагдах байдал';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Үндсэн хэл, улс ба зургууд';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Kodi NFO унших ба хадгалах';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'Тюнер, хөтөлбөрийн өгөгдөл ба бичлэгүүд';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Техник хангамжийн хурдасгуур, кодлогч, өнгөний зураглал';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Агуулгыг хэзээ эхэлсэн эсвэл үзсэнд тооцох';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'Алсын битийн хурдны хязгаар';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Гүйлгэж харах жижиг зургууд';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Бүртгэл, хандалт ба эцэг эхийн хяналт';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices =>
+      'Нэвтэрсэн төхөөрөмжүүд ба тэдгээрийн нэрс';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Апп болон скриптэд зориулсан түлхүүрүүд';
 
   @override
-  String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+  String get adminPageDescSettings => 'Серверийн нэр, хэл, зам, гүйцэтгэл';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Нэвтрэх мессеж, өөрийн CSS, эхлэх дэлгэц';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking => 'Порт, HTTPS, LAN ба алсын хандалт';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Суулгасан залгаасууд ба каталог';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Залгаасын эх сурвалжууд';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups => 'Серверийн нөөцлөлт үүсгэх ба сэргээх';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Серверийн лог файлууд';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return '$count тохиргооноос хайх';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Тохирох тохиргоо олдсонгүй';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Хайлт цэвэрлэх';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Хадгалаагүй өөрчлөлтүүд';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Хаях';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Хадгалаагүй өөрчлөлтүүдээ хаях уу?';
 
   @override
   String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+      'Энэ хуудсан дээрх өөрчлөлтүүд хараахан хадгалагдаагүй байна.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Үргэлжлүүлэн засах';
 
   @override
   String get adminDashboardLoadFailed => 'Хяналтын самбарыг ачаалж чадсангүй';
@@ -10614,7 +10646,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Шүүмжлэгчийн үнэлгээ';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Тусгай үнэлгээ';
 
   @override
   String get adminMetadataFieldTagline => 'Шилдэг үг';
@@ -10623,154 +10655,154 @@ class AppLocalizationsMn extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Тойм';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Харуулах дараалал';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Цацагдсан';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate => 'Анх цацагдсан огноо';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => 'Үнэмлэхүй';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Дижитал';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'Үйл явдлын шугам';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Үйлдвэрлэлийн';
 
   @override
   String get adminMetadataDisplayOrderTv => 'ТВ';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Өөр хувилбар';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Бүс нутгийн';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'Өөр DVD хувилбар';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Өөрчилсөн огноо';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Эрэмбэлэх нэр';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Гарсан огноо';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Мета өгөгдлийн тохиргоо';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage => 'Татаж авах давуу хэл';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Улс/Бүс нутаг';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Эх зүйл эсвэл серверийн анхдагч тохиргоог өвлөн авах бол үүнийг «Анхдагч» дээр үлдээнэ үү.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => '3D формат';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Жүжигчин';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Найруулагч';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Хөгжмийн зохиолч';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Зохиолч';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'Зочин жүжигчин';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'Продюсер';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => 'Удирдаач';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Дууны үг зохиогч';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => 'Хөгжмийн найруулагч';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'Инженер';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Микс найруулагч';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'Ремиксер';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Бүтээгч';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Artist';
+  String get adminMetadataPersonKindArtist => 'Уран бүтээлч';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Цомгийн уран бүтээлч';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Зохиогч';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Зураг чимэглэгч';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'Харандаа зураач';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'Хүрээ зураач';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'Өнгө зураач';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'Бичвэр зураач';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Хавтасны зураач';
 
   @override
-  String get adminMetadataPersonKindEditor => 'Editor';
+  String get adminMetadataPersonKindEditor => 'Редактор';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Орчуулагч';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Өгүүлэгч';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Гарах өдрүүд';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'Цаашид мета өгөгдөл өөрчлөгдөхөөс сэргийлж энэ зүйлийг түгжих';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Идэвхжүүлсэн талбарууд';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'Талбарыг түгжиж өгөгдлийг нь өөрчлөгдөхөөс сэргийлэхийн тулд сонголтыг нь арилгана уу.';
 
   @override
   String get adminMetadataLockFieldName => 'Нэр';
@@ -10782,17 +10814,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Төрөл';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Насны ангилал';
 
   @override
   String get adminMetadataLockFieldCast => 'Хүмүүс';
 
   @override
-  String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+  String get adminMetadataLockFieldProductionLocations => 'Бүтээсэн газрууд';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Төрсөн газар';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Ажиллах цаг';
@@ -10920,7 +10951,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get adminPluginsRestart => 'Дахин эхлүүлэх';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Дахин эхлүүлэх шаардлагатай';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -10930,11 +10961,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Ямар ч залгаас суулгаагүй байна';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Идэвхтэй плагин байхгүй';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Сервер дахин эхлүүлэх шаардлагатай плагин байхгүй';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11742,13 +11773,15 @@ class AppLocalizationsMn extends AppLocalizations {
   String get syncPlayRepeat => 'Давт';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle =>
+      'Нэг зүйл эсвэл бүх дарааллыг дахин тоглуулах';
 
   @override
   String get syncPlayRepeatOne => 'Нэг';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle =>
+      'Дарааллыг дэс дараагаар нь эсвэл хольж тоглуулах';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Холимог';
@@ -11757,7 +11790,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Эрэмбэлэгдсэн';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Та';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11765,11 +11798,11 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'одоогоор дараалалд юм алга';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Энэ бүлэг байх хугацаанд бусад хүмүүс өөрийн SyncPlay дэлгэцээс нэгдэх боломжтой.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11797,8 +11830,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get syncPlayCreateNewGroup => 'Шинэ бүлэг үүсгэх';
 
   @override
-  String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+  String get syncPlayCreateGroupSubtitle => 'Нэгдсэн бүх хүнтэй хамтдаа үзэх';
 
   @override
   String get syncPlayGroupName => 'Бүлгийн нэр';
@@ -11814,7 +11846,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Боломжтой бүлгүүд · $count';
   }
 
   @override
@@ -11822,7 +11854,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Энэ сервер дээр бусдын үүсгэсэн бүлгүүд энд харагдана.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'SyncPlay группт нэгдэх үү?';
@@ -11833,7 +11865,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Бүлэгт нэгдсэнээр одоогийн тоглуулах дараалал тань солигдож болзошгүй.';
 
   @override
   String get syncPlayJoin => 'Нэгдэх';
@@ -12025,146 +12057,149 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Хүүхдийн горим';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Аппыг хялбарчилж, гарах хэсгийг PIN кодоор түгжинэ';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Хүүхдийн горимоос гарах';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle =>
+      'Аппыг бүхлээр нь сэргээхийн тулд PIN кодоо оруулна уу';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Энэ төхөөрөмж дээр Хүүхдийн горимын PIN байхгүй тул Хүүхдийн горим асаалттай хэвээр үлдэнэ. Аппын өгөгдлийг цэвэрлэвэл унтарна.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Миний цувралууд';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Хэлээрэй';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Үсэглээрэй';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Энд одоогоор цуврал алга';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Үсэг сонгоорой';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return '“$letters” нэртэй юм алга';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Өөр үсэг туршаад үзээрэй, эсвэл эдгээрээс сонгоорой';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Миний кинонууд';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Энд одоогоор кино алга';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Миний тоглоомууд';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Энд одоогоор тоглоом алга';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Сайн уу, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return '$names-аас асуух';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Хүүхдийн горимыг унтраах тухай зурвас илгээнэ';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first эсвэл $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return '$names хариулахыг хүлээж байна';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title зөвшөөрлөө';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title одоохондоо болохгүй гэж хэллээ';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded => 'Хэн ч хариулсангүй. Дараа дахин асуугаарай.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed =>
+      'Зурвас илгээгдсэнгүй. Дахин оролдоод үзээрэй.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name Хүүхдийн горимоос гарахыг хүсэж байна';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Зөвшөөрвөл $name ашиглаж буй төхөөрөмж дээр Хүүхдийн горим унтарна.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return '$name хэрэглэгчийн Хүүхдийн горим унтарч байна';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return '$name хэрэглэгчийн Хүүхдийн горим асаалттай хэвээр байна';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title аль хэдийн хариулсан байна';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Энэ хүсэлт дууссан байна';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Энэ төхөөрөмж Хүүхдийн горимд байгаа тул насанд хүрсэн хүн өөрийн төхөөрөмжөөс хариулах шаардлагатай.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return '$name хэрэглэгч рүү шилжихийн тулд Хүүхдийн горимын PIN код оруулна уу';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Дэлгэц дээрх үгс';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Бараг дууслаа!';
 
   @override
   String get pinIncorrect => 'ПИН код буруу';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Хэт олон удаа оролдлоо. $wait дараа дахин оролдоно уу.';
   }
 
   @override
@@ -12352,15 +12387,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get addToPlaylist => 'Тоглуулах жагсаалтад нэмэх';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Тоглуулах жагсаалтаас хасах';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return '$playlist тоглуулах жагсаалтаас $item-г хасах уу?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed =>
+      'Тоглуулах жагсаалтаас хасаж чадсангүй';
 
   @override
   String get lyricsNotAvailable => 'Дууны үг байхгүй';
@@ -12430,13 +12466,14 @@ class AppLocalizationsMn extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => 'Дээр нь хөвөхийг идэвхгүй болгох';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Зураг доторх зураг';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'Зураг доторх зургаас гарах';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Зураг доторх зураг горимд тоглож байна';
 
   @override
   String get playerTooltipLockLandscape => 'Ландшафтыг түгжих';
@@ -12454,10 +12491,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get playerTooltipSeekForward => 'Урагшаа хайх';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'Тоглуулагчийг хураах';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Тоглуулагчийг нээх';
 
   @override
   String get contextMenuMarkWatched => 'Үзсэн гэж тэмдэглэ';
@@ -12472,7 +12509,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Дуртай хэсгээс устгана уу';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Улирал руу очих';
 
   @override
   String get contextMenuGoToSeries => 'Цуврал руу оч';
@@ -12487,15 +12524,15 @@ class AppLocalizationsMn extends AppLocalizations {
   String get contextMenuAddToCollection => 'Цуглуулгад нэмэх';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Цуглуулгаас хасах';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return '$item бүтээлийг $collection цуглуулгаас хасах уу? Энэ нь таны санд хэвээр үлдэнэ.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'Цуглуулгаас хасаж чадсангүй';
 
   @override
   String get settingsAdministrationSubtitle =>
@@ -12530,100 +12567,101 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'Энэ серверийн гэрчилгээ итгэмжлэгдээгүй байна. Хэрэв энэ нь өөрийн тань сервер бөгөөд өөрөө гарын үсэг зурсан эсвэл хувийн гэрчилгээ ашигладаг бол энд зөвшөөрч болно.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Клиентийн гэрчилгээ';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return '$host хаягийн гэрчилгээ';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Файл сонгох';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Гэрчилгээний нууц үг';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Утаснаас илгээх';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Энэ кодыг утсаараа уншуулж эсвэл хаягийг хөтчөөр нь нээгээд, файлаа сонгож нууц үгийг нь оруулна уу.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Хүлээхээ зогсоох';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData =>
+      'Файлыг уншиж чадсангүй. Дахин оролдоно уу.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Файл сонгогчийг нээж чадсангүй.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Байршуулах хуудсыг эхлүүлж чадсангүй. Дахин оролдоно уу.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Энэ төхөөрөмжид аюулгүй хадгалах сан байхгүй тул гэрчилгээг хадгалах боломжгүй. Linux дээр libsecret суулгаад дахин оролдоно уу.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Энэ файлыг гэрчилгээ болгон уншиж чадсангүй. .p12 эсвэл .pfx файл мөн эсэхийг шалгана уу.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Уг нууц үгээр энэ гэрчилгээг тайлж чадсангүй.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Энэ сервер клиентийн гэрчилгээ (mTLS) шаарддаг. Үргэлжлүүлэхийн тулд энэ хаягт гэрчилгээ нэмнэ үү.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Энэ серверийн гэрчилгээний хугацаа дууссан ($date). Үргэлжлүүлэхийн тулд солино уу.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Клиентийн гэрчилгээ нэмэх';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Клиентийн гэрчилгээнүүд';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Гэрчилгээ шаарддаг серверүүдэд энэ аппаас илгээх гэрчилгээнүүд (mTLS)';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Эзэмшигч';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Дуусах огноо: $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Солих';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Гэрчилгээ нэмэх';
 
   @override
   String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+      'Аль серверийн хаягт гэрчилгээ шаардлагатай вэ?';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'Энэ нь боломжгүй байна';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Аль нэг насны үнэлгээг хаахад түүнээс дээш бүх үнэлгээ хамт хаагдана.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Зөвхөн өөрийг нь хаана';
 
   @override
   String get settingsHomePage => 'Нүүр хуудас';
@@ -12636,20 +12674,20 @@ class AppLocalizationsMn extends AppLocalizations {
       'Цаг харагдаж байгаа газар бүрт 24 цагийн форматыг ашиглана уу';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Огнооны формат';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Хуанли болон гарсан огноонд сар-өдөр, өдөр-сар эсвэл бүсийн анхдагч форматыг сонгоно уу';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Бүсийн анхдагч';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Сар / Өдөр (11-р сар 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Өдөр / Сар (10 11-р сар)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12665,7 +12703,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Серверт Шууд ТВ сан байгаа үед навигацийн мөрөнд Шууд ТВ товчийг харуулна';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12694,74 +12732,77 @@ class AppLocalizationsMn extends AppLocalizations {
   String get settingsSeasonalSurprise => 'Улирлын гэнэтийн бэлэг';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'Натив эмуляц';
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'EmulatorJS вэб тоглуулагчийн оронд тоглоомыг натив цөмөөр тоглох';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'Эмуляторын цөмүүд';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle =>
+      'Тоглоомыг нативаар тоглох системүүдийг татах';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Суулгах системүүдээ сонгоно уу. Цөмүүдийг libretro төсөл хангадаг бөгөөд тоглоомыг хөтчид бус натив горимд ажиллуулах боломж олгоно.';
 
   @override
   String get emulatorCoreDownloading => 'Татаж байна';
 
   @override
-  String get emulatorCoreUnavailable => 'Not available for this device';
+  String get emulatorCoreUnavailable => 'Энэ төхөөрөмжид боломжгүй';
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'Цөмийг татаж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return '$system тохиргоог анхдагч болгож шинэчлэх';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset =>
+      'Тохиргоог анхдагч болгож шинэчиллээ.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Тохиргоог шинэчилж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Татсан тоглоомууд';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle =>
+      'Тоглоомын файлуудын эзэлсэн багтаамжийг чөлөөлөх';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'Тоглоомууд тоглохын өмнө энэ төхөөрөмжид хуулагддаг. Багтаамж чөлөөлөхийн тулд дуусгасан тоглоомуудаа устгана уу. Хадгалсан явц сервер дээр үлдэх бөгөөд устахгүй.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Энэ төхөөрөмжид одоогоор тоглоом татаагүй байна.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return '$count тоглоом, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Бүгдийг устгах';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Энэ төхөөрөмжөөс $title тоглоомыг устгах уу? Дараагийн удаа тоглоход дахин татагдана.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Татсан бүх тоглоомыг энэ төхөөрөмжөөс устгах уу? Дараагийн удаа тоглоход дахин татагдана.';
 
   @override
   String get settingsHigh => 'Өндөр';
@@ -12857,7 +12898,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return '$segment хэсгүүд';
   }
 
   @override
@@ -12873,11 +12914,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get settingsNone => 'Байхгүй';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide => 'Алгасах товчийг автоматаар нуух';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Хэдэн секундийн дараа эхлэл болон төгсгөл алгасах товчийг автоматаар нууна.';
 
   @override
   String get settingsPromptUser => 'Шуурхай хэрэглэгч';
@@ -12915,29 +12956,29 @@ class AppLocalizationsMn extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (хуучин)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Дэлгэцийг дахин таних';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'ТВ ямар HDR формат дэмждэгийг дахин шалгах. ТВ эсвэл ресиверийг хожуу асаасны дараа Dolby Vision эсвэл HDR10 контент хөрвүүлэгдэж байвал үүнийг ашиглана уу.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'Миний ТВ HDR биш';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'Энэ дэлгэцийг HDR дэмждэг гэж мэдээлэхээ зогсоох. Таны ТВ үнэндээ харуулж чадахгүй HDR форматыг илрүүлэлт байнга заасаар байвал л үүнийг ашиглана уу.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Дэлгэцийг дахин танилаа: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected => 'HDR формат илэрсэнгүй';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Дэлгэцийг SDR болгон хадгаллаа';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Vision Буцах';
@@ -13001,18 +13042,18 @@ class AppLocalizationsMn extends AppLocalizations {
       'Хурдан урагшлах товчийг дарсны дараа хэдэн секунд урагшлах вэ.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Удирдлагыг нуух хугацаа';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Хамгийн сүүлд товч дарах, дэлгэцэнд хүрэх эсвэл хулгана хөдөлгөснөөс хойш тоглуулагчийн удирдлага дэлгэц дээр хэр удаан харагдахыг тохируулна.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'HDR үед удирдлагыг бүдгэрүүлэх';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'HDR видеоны хажууд цагаан өнгө хамаагүй тод харагддаг тул тоглуулах үед удирдлагыг ийм хэмжээгээр бүдгэрүүлнэ.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13026,11 +13067,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Үндсэн функцээс өмнө трейлер/урьдчилсан үзүүлбэрүүдийг тоглуул';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'Ангиудад зориулсан Cinema Mode';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Цувралын анги эхлэхээс өмнө угтвар бичлэг мөн тоглуулах';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13194,11 +13235,11 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'HDR10+ бүхий Dolby Vision видеог HDR10+ форматаар тоглуулах';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'HDR10+ давхар агуулсан видеоноос Dolby Vision давхаргыг хасах. Ийм видео дуу нь гардаг ч дэлгэц нь хар байвал үүнийг асаана уу.';
 
   @override
   String get subtitlesUseEmbeddedStyles =>
@@ -13224,11 +13265,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Сангийн хуудасны дээд хэсэгт сонгосон зүйлийн дэлгэрэнгүйг харуулна.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Постер доорх нэр';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Сангийн сүлжээнд бүтээл бүрийн нэр, мэдээллийг зургийн доор харуулна.';
 
   @override
   String get useDetailedSubHeadings => 'Нарийвчилсан дэд гарчгийг ашиглана уу';
@@ -13276,7 +13317,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Энэ загварыг татаж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13301,7 +13342,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Таны сервер дээрх болон Загварын дэлгүүрээс хадгалсан загварууд. Эндээс зөвхөн Загварын дэлгүүрийн загварыг л устгах боломжтой.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13316,50 +13357,50 @@ class AppLocalizationsMn extends AppLocalizations {
       'Татаж авсан залгаасын загваруудыг энэ төхөөрөмж дээр удирдаарай';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Урьдчилан харах';
 
   @override
   String get themePreviewKeep => 'Хадгалах';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Буцаах';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '$themeName нь өөрийн зохион байгуулалттай';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Энэ төхөөрөмж дээр ч түүний зохион байгуулалтыг ашиглах уу? Өөрчлөгдөх тохиргоо: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Байршлыг нь ашиглах';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Минийхийг хадгалах';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Өмнөх байрлалаа сэргээх';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Дэлгэрэнгүй хуудасны байршил';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Медиа самбарын байршил';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Загварын байршлыг ашиглах';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return '$themeName нь дээрх горимын оронд медиа мөрийг өөрийнхөөрөө зохион байгуулна';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return '$themeName нь дээрх хэв маягийн оронд энэ хуудсыг өөрийнхөөрөө зохион байгуулна';
   }
 
   @override
@@ -13382,7 +13423,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get homeRowsStyleModern => 'Орчин үеийн';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Карусель';
 
   @override
   String get homeRowsSection => 'Нүүр хуудас';
@@ -13395,97 +13436,99 @@ class AppLocalizationsMn extends AppLocalizations {
       'Сонгодог нь мөр бүрийн зургийн төрөл болон мэдээллийн давхаргыг хадгалдаг. Орчин үеийн загвар нь хөрөгөөс дэвсгэр рүү чиглэсэн мөрүүдийг ашигладаг.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow =>
+      'Миний медиа эгнээний орчин үеийн картууд';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Фокус очиход томордог, тохируулах боломжтой постер харуулна. Хэвтээ жижиг зургийг байнга харуулахын тулд унтраана уу.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Бүх мөр';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      '“Бүх мөрийг дагах” гэж тохируулсан мөрүүд үүнийг ашиглана';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      '“Бүх мөрийг дагах” гэж тохируулсан мөрүүдийн картын зураг';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription =>
+      'Мөрийн доорх дэлгэрэнгүй самбар';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription => 'Картын доорх товч мэдээллийн мөр';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Зургийн төрөл сонгох, дэлгэрэнгүй нь Нүүр хуудасны дээд хэсэгт';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Картууд хэлбэрээ хадгална, дэлгэрэнгүй харуулахгүй';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Бүх мөрийг дагах';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Одоогоор $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Бүх мөрийг дагах ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Дэлгэрэнгүй асаалттай';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Дэлгэрэнгүй унтраалттай';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Сонгосон зүйлийн дэлгэрэнгүйг мөрийн доорх самбарт харуулах';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Сонгосон зүйлийн үнэлгээ болон товч тайлбарыг картын доор харуулах';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Сонгосон зүйлийн дэлгэрэнгүйг Нүүр хуудасны дээд хэсэгт харуулах';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Энэ мөрийн картын зураг';
 
   @override
   String get homeRowOptions => 'Сонголтууд';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Нүүр хуудсанд харуулах';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Хөгжмийн мөрүүд дөрвөлжин хавтастай бөгөөд дэлгэрэнгүй харуулдаггүй тул Карусель, Зургийн төрөл болон Дэлгэрэнгүй тохиргоо энд байхгүй.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Миний медиа нь сангийн картуудаа хадгалдаг бөгөөд дэлгэрэнгүй харуулдаггүй тул Карусель, Зургийн төрөл болон Дэлгэрэнгүй тохиргоо энд байхгүй.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Үргэлжлүүлэн үзэх мөртэй нэгтгэсэн тул харагдах байдлыг нь тэндээс тохируулна.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Эрэмбэлэх дараалал';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Өсөхөөр';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Буурах';
 
   @override
   String get displayFavoritesRows => 'Дуртай мөрүүдийг харуулах';
@@ -13503,7 +13546,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Дуртай мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлнэ.';
 
   @override
   String get displayCollectionsRows => 'Цуглуулгын мөрүүдийг харуулах';
@@ -13521,14 +13564,14 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Цуглуулгын мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлнэ.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Ангиудыг тус тусад нь харуулах';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Цувралуудыг дэлгэж, анги бүрийг тусад нь харуулах.';
 
   @override
   String get displayGenresRows => 'Төрөл бүрийн мөрүүдийг харуулах';
@@ -13546,7 +13589,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Төрлийн мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлнэ.';
 
   @override
   String get genresRowItems => 'Төрөл мөрийн зүйлүүд';
@@ -13556,122 +13599,123 @@ class AppLocalizationsMn extends AppLocalizations {
       'Төрөл бүрийн мөрөнд Кино, Цуврал эсвэл хоёуланг нь харуул.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Студийн мөр харуулах';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle => 'Нүүр хэсэгт Студи мөрийг харуулна.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Таны үзсэнээс';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Үзсэнтэй тань холбоотой';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return '\"$title\" үзсэн тул';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Үзсэнд тулгуурласан мөр $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows =>
+      'Үзсэнд тулгуурласан мөрүүдийг харуулах';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Нүүр хэсэгт үзсэнд тулгуурласан мөрүүдийг харуулах, тохируулах.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Санал болгох эх сурвалж';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Санал болгох эх сурвалжийг сонгоно уу (Moonfin-ийн санал болгох дотоод тусгай алгоритм, таны медиа серверийн санал болгох горим, эсвэл TMDb-ийн төстэй байдлын үзүүлэлт. Тайлбар: Онлайн санал болгоход Seerr холболт шаардлагатай).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin Recommends';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Серверийн санал';
 
   @override
   String get sinceYouWatchedSourceOnline => 'TMDb-ийн ижил төстэй байдал';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Эх сурвалжийн төрөл';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Санал болгох бүтээлийн төрлийг сонгох';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Эх зүйл';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Санал болгох эх бүтээлийг сонгох';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Саяхан үзсэн';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Нэмэх мөрийн тоо';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Харуулах үзсэнд тулгуурласан мөрийн тоог сонгоно уу (1-5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched => 'Өмнө үзсэнийг оруулах';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Зөвлөмжид үзсэн бүтээлүүдийг оруулах';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Студийн мөрийн эрэмбэлэлт';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Нэр, саяхан нэмэгдсэн болон бусад ангиллаар студийн мөр харуулна.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Өсөх эсвэл буурах эрэмбэ сонгоно уу.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Оруулах студиудыг сонгох';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Нүүр дэлгэцийн мөрөнд аль студиудыг оруулахаа сонгоно уу.';
 
   @override
   String get selectAllStudios => 'Бүгдийг сонгоно уу';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'Бүх сонголтыг цуцлах';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'ТВ студиуд';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Кино студиуд';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Сонгосон студиуд';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Сонгоогүй студиуд';
 
   @override
   String get filtersHeader => 'Шүүлтүүр';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => 'Харуулах';
 
   @override
   String get displayPlaylistsRows => 'Тоглуулах жагсаалтын эгнээг харуулах';
@@ -13689,14 +13733,14 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Тоглуулах жагсаалтын мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлнэ.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Ангиудыг тус тусад нь харуулах';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Цувралуудыг дэлгэж, анги бүрийг тусад нь харуулах.';
 
   @override
   String get displayAudioRows => 'Аудио эгнээг харуулах';
@@ -13714,46 +13758,46 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Аудио мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлнэ.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Эрэмбэлэлт';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'IMDb мөрийн эрэмбэлэлт';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'IMDb мөрүүдийг нэр, гарсан огноо, үнэлгээ зэргээр эрэмбэлэх.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'IMDb мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлэх.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'TMDB мөр эрэмбэлэлт';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'TMDB мөрүүдийг нэр, гарсан огноо, үнэлгээ зэргээр эрэмбэлнэ.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'TMDB мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлнэ.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Seerr мөрийн эрэмбэлэлт';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Seerr мөрүүдийг нэр, гарсан огноо, үнэлгээ зэргээр эрэмбэлэх.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Seerr мөрүүдийг өсөх эсвэл буурах дарааллаар эрэмбэлэх.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Анхдагч (жагсаалтын дараалал)';
 
   @override
   String get externalRowSortName => 'Нэр';
@@ -13762,10 +13806,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get externalRowSortReleaseDate => 'Гарсан огноо';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => 'Үнэлгээ';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Алдартай байдал';
 
   @override
   String get externalRowSortShuffle => 'Холих';
@@ -13816,10 +13860,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get connection => 'Холболт';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Дотооддоо тайлах кодекууд';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'Хөрвүүлэх зорилтот кодекууд';
 
   @override
   String get passthrough => 'Дамжуулах';
@@ -13859,101 +13903,104 @@ class AppLocalizationsMn extends AppLocalizations {
       'Техник хангамжийн декодчилогчийн өмнө FFmpeg (аудио) болон libgav1 (AV1) ашиглана уу. HDMI аудио дамжуулалт тасарсан тохиолдолд идэвхгүй болгох.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'HEVC шууд тоглуулах (Програм хангамжаар тайлах)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Серверээр хөрвүүлүүлэхийн оронд 1080p хүртэлх HEVC видеог эх файлаас нь шууд тоглуулна. Энэхүү Apple TV нь програм хангамжаар тайлдаг тул хүнд 10-bit эсвэл битийн хурд өндөртэй файлууд гацаж болзошгүй.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      '4K AV1 шууд тоглуулах (Програм хангамжаар тайлах)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'Серверээр хөрвүүлүүлэхийн оронд HDR10 зэрэг 1080p-ээс дээш нягтралтай AV1 видеог эх файлаас нь шууд тоглуулна. Энэ төхөөрөмж AV1-ийг програм хангамжаар тайлдаг тул хүнд 4K эсвэл битийн хурд өндөртэй файлууд гацаж болзошгүй.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => '60 Hz ТВ дээр 24 fps жигд тоглуулах';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Кадрын давтамж тааруулах унтраалттай үед кадр алдахгүйгээр ТВ-д тааруулахын тулд 24 fps видеог 0.1%-иар удаан тоглуулна. Аудиог хүлээн авагч руу шууд дамжуулж байгаа үед ашиглахгүй.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo =>
+      '1080p-ээс доош видеоны нягтрал өсгөх';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'SD болон 720p видеог дэлгэцэд тааруулан тодруулна. iOS, tvOS эсвэл macOS 26 шаардлагатай бөгөөд илүү их эрчим хүч зарцуулна. HDR болон Dolby Vision хэвийн тоглогдоно.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => '1080p видеоны нягтрал өсгөх';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      '4K ТВ зэрэг 1080p-ээс дээш нягтралтай дэлгэц дээр 1080p видеог тодруулна. iOS, tvOS эсвэл macOS 26 шаардлагатай бөгөөд илүү их эрчим хүч зарцуулна. Apple TV дээр Dolby Digital Plus дахь Dolby Atmos энгийн орчны дуугаар тоглогдоно.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => 'Анимегийн зураасыг тодруулан өсгөх';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      '1080p хүртэлх анимэйшн цуврал болон Anime төрлийн бүтээлд зураасан дүрслэлд зориулсан өсгөгч ашиглана. iOS, tvOS эсвэл macOS 26 шаардлагатай бөгөөд илүү их эрчим хүч зарцуулна.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR тон хувиргалт';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Үүнийг дэлгэцийнхээ хамгийн их гэрэлтүүлэгт тааруулахад, түүнээс илүү гэрэлтүүлэгтэй HDR10 бүтээлүүдийг дэлгэц бус Moonfin өөрөө тон хувиргалт хийн тоглуулна. tvOS эсвэл macOS 26 шаардлагатай. Dolby Vision болон HDR10+ хэвийн тоглогдоно. Apple TV дээр Dolby Digital Plus дахь Dolby Atmos энгийн орчны дуугаар тоглогдоно.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Чихэвчний бинаурал аудио';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      '5.1 болон 7.1 аудиог 3D стерео болгон тоглуулснаар орчны дуу таны эргэн тойрноос сонсогдоно. Зөвхөн чихэвч холбогдсон үед ашиглана.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos чанга яригчийн байрлал';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'AV1 зэрэг Apple TV өөрөө тайлдаг видеонууд дээр Dolby Atmos-ыг хэвээр хадгална. Хүлээн авагч эсвэл саундбарынхаа чанга яригчийн байрлалыг сонгох, эсвэл Atmos дэмждэггүй бол унтраалттай үлдээнэ үү.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Зорилтот дууны түвшин';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Сул дуугаралттай кино, цувралын дууг жигд түвшинд өсгөнө. Дууг хэзээ ч багасгахгүй. Энэ тохиргоо асаалттай үед Atmos энгийн орчны дуугаар тоглогдож, шууд дамжуулалт унтарна.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Стандарт (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Чанга (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Урьдчилан ачаалах';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Видеог тоглуулах үед хэр хол урьдчилан ачаалахыг тохируулна. Их байх нь сул холболтод тустай ч санах ой илүү эзэлнэ. Шууд ТВ болон хөрвүүлсэн видеонуудад нөлөөлөхгүй.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Бүх видео';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Кадрын давтамж тааруулахыг асаах';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Энэ видео таны ТВ-ийн одоогийн шинэчлэлтийн давтамжид жигд тоглогдох боломжгүй байна. Apple TV дээрээ Тохиргоо > Видео ба аудио > Контент тааруулах цэс рүү орж, Кадрын давтамж тааруулахыг асаана уу.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Эсвэл Moonfin-ийн Тоглуулалт > Чанар ба тайлалт хэсгээс \"60 Hz ТВ дээр 24 fps жигд тоглуулах\"-ыг асаана уу.';
 
   @override
   String get useExternalPlayer => 'Гадаад тоглуулагч ашиглах';
@@ -13963,11 +14010,11 @@ class AppLocalizationsMn extends AppLocalizations {
       'Android TV дээрх сонгосон гадаад програмдаа видео тоглуулахыг нээ.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Зөвхөн Шууд ТВ';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Шууд ТВ-д гаднын тоглуулагч ашиглаж, бусад бүх контентыг дотоод тоглуулагчаар тоглуулна.';
 
   @override
   String get automaticQueuing => 'Автомат дараалал';
@@ -13980,58 +14027,58 @@ class AppLocalizationsMn extends AppLocalizations {
       'Автоматаар сонгохдоо SDH/CC хадмал орчуулгыг эрэмбэлэх.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Текст хадмал орчуулга илүүд үзэх';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Зургийн форматаас (PGS, VobSub) илүү текстэд суурилсан хадмал орчуулгыг (SRT, VTT) тэргүүлэн сонгоно.';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Гаднын хадмал орчуулга илүүд үзэх';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Дотор нь агуулагдсан замуудаас илүү гаднын хадмал орчуулгын файлуудыг тэргүүлэн сонгоно.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Богино ухраах үед хадмал харуулах';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Хадмал орчуулга унтарсан үед 30 секунд ба түүнээс бага хугацаагаар ухраахад өмнөх хэсгийг гүйцэтэл харуулна.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Хадмал орчуулга хурдан сэлгэх';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Тоглуулагчийн товчнууд нуугдсан үед Дээш дарах эсвэл удирдлагын CC товчийг богино дарж хадмал орчуулгыг асааж, унтраана. Зам сонгохын тулд CC товчийг удаан дарна уу.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Хадмал орчуулгыг асааж, унтраахын тулд хадмал товчийг товшино уу. Зам сонгохын тулд удаан дарна уу.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Хадмал орчуулгыг асааж, унтраахын тулд C товчийг дарах эсвэл хадмал товч дээр дарна уу. Зам сонгохын тулд товчийг удаан дарна уу.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Хадмал орчуулга сэлгэх мэдэгдэл';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Хадмал орчуулгыг хурдан сэлгэх үед товч мэдэгдэл харуулах.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Хадмал: Унтраалттай';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Хадмал: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Хадмал орчуулга байхгүй';
 
   @override
   String get webDiagnostics => 'Вэб оношлогоо';
@@ -14224,300 +14271,304 @@ class AppLocalizationsMn extends AppLocalizations {
   String get crewContributionsSeerr => 'Багийн оролцоо (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Албан ёсны вэбсайт';
 
   @override
   String get watchWithGroup => 'Бүлгээр үзэх';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Бүгдийн хадмал орчуулга';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Хүн бүрийн сонголт';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'Хүлээлгийн өрөөнд';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Дараагийнх';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Өрөөний тохиргоо';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Өрөөний код эсвэл урилгын холбоос';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Урилгын холбоос хуулах';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Урилгын холбоосыг хууллаа';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => 'Бүгдээрээ кинонд санал өгөх';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Бүгдийн санал өгөх кинонуудыг нэмээд, хүссэнээ тоглуулна уу. Цувралын ангиудыг та өөрөө сонгоно.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Үзэхийг хүссэн зүйлдээ санал өгнө үү. Зохион байгуулагч нэгийг нь тоглуулна.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Кино хайх';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions => 'Санал өгөх кино одоогоор алга.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Хамтдаа үзэх санал хураалтад нэмэгдлээ';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count санал',
+      one: '$count санал',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'Хамтдаа үзэх';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable =>
+      'Энэ серверт Хамтдаа үзэх боломж байхгүй.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Өрөөний код';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Хамт үзэх өрөө нээх';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Контент нээгээд «Хамт үзэх» дээр дарж, бүгдийн үзэх зүйлийг сонгоно уу.';
 
   @override
   String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+      'Зохион байгуулагч контент сонгохыг хүлээж байна.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Бусад нь Хамтдаа үзэх дэлгэцээсээ энэ кодоор нэгдэнэ.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Дахин холбогдож байна...';
 
   @override
-  String get watchPartyOffline => 'offline';
+  String get watchPartyOffline => 'офлайн';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Бүгдэд эхлүүлэх';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return '$time хэсгээс үргэлжлүүлэх';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Эхнээс нь эхлүүлэх';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return '$name гишүүний зогссон хэсэг (энд байгаа хүмүүсээс хамгийн бага үзсэн цэг).';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Оролцогчдын хүрсэн хамгийн эхний хэсэг.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Таны зогссон хэсэг. Бүгд тэндээс эхэлнэ.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count хүн хараахан үзэж эхлээгүй байна.',
+      one: '1 хүн хараахан үзэж эхлээгүй байна.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Хүлээлгийн өрөө рүү буцах';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause =>
+      'Зочид тоглуулах, түр зогсоох боломжтой';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Бүгдэд нь дуусгах';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Хамтдаа үзэх дууслаа.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Хамтдаа үзэхээр сонгогдлоо';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Дараагийнх: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'SyncPlay Идэвхжүүлсэн';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Хамт үзэх өрөөний төрөл';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Чат, хариу үйлдэл болон санал хураалт. Moonbase дээр ажиллана.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Jellyfin-ийн өөрийнх. Бусад Jellyfin апп дээрх найзууд нэгдэх боломжтой.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Та хоёр төрлийн аль ч өрөөнд нэгдэх боломжтой. Энэ нь зөвхөн таны эхлүүлэх төрлийг сонгоно.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Хамтын үзлэгийн үеэр';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Видео дээр чат харуулах';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Шинэ зурвасууд хэдхэн секунд харагдана';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Хамтдаа үзэх мэдэгдэл';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Энэ сервер дээр хэн нэгэн эхлүүлбэл мэдэгдэх';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Кодоор нэгдэх';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Энэ сервер дээр';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return 'Энэ сервер дээр $count өрөө';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'Нэгдэхийн тулд танд тухайн контентод хандах эрх байх шаардлагатай. Сүүлийн хүн гарахад өрөө хаагдана.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Хамтдаа үзэх боломжтой өрөөнүүд энд харагдана. Код авсан бол «Кодоор нэгдэх»-ийг сонгоно уу.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Урилгын холбоосыг энд буулгасан ч болно. Утсан дээр уг холбоос Moonfin-ийг нээж, шууд хамтын үзлэг рүү оруулна.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count хүн үзэж байна',
+      one: '$count хүн үзэж байна',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Хамтын үзлэг ($name)';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Бүгд удирдана';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Юу үзэх талаар санал хурааж байна';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'Хамт үзэхийн тулд энэ серверт Moonbase шаардлагатай';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Сервер хариуцагчаас Moonbase нэмэлтийг суулгахыг хүснэ үү. Jellyfin дээр SyncPlay үүнгүйгээр ч ажиллана.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'PIN код буруу байна. Дахин оролдоно уу.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries =>
+      'Хэт олон удаа оролдлоо. Нэг минут хүлээнэ үү.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Хамт үзэх өрөө дүүрсэн байна.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Тийм кодтой өрөө олдсонгүй.';
 
   @override
   String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+      'Тэдний үзэж байгаа контентод танд хандах эрх байхгүй байна.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved =>
+      'Өрөөний эзэн таныг хамт үзэх өрөөнөөс хаслаа.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Таны хамт үзэх өрөө';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Аль ч чатад буулгана уу. Энэ нь уг сервер дээрх \"Moonfin дээр нээх\" товчтой хуудсыг нээнэ.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Урилга илгээх';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Утсаараа уншуулж урилгын холбоосыг аваад, тэндээсээ илгээнэ үү. Эсвэл зүгээр л кодоо хуваалцана уу.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Тоглуулалт бүх оролцогчийн тоглуулагчийг дээд тал нь 10 секунд хүлээгээд 3, 2, 1 гэж тоолж эхэлнэ.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Синхрон';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Гүйцэж байна';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Ачаалж байна';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Үзэхгүй байна';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Бэлэн';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Нэгдэж байна';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Зохион байгуулагч';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return '$name гишүүний тоглуулагчийг хүлээж байна';
   }
 
   @override
@@ -14525,156 +14576,156 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: '$count тоглуулагчийг хүлээж байна',
+      one: '$count тоглуулагчийг хүлээж байна',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return '$seconds секундийн дараа шууд эхэлнэ';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Хамтдаа эхэлж байна';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return '$name түр зогсоолоо';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return '$name үргэлжлүүллээ';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return '$name $time хэсэг рүү шилжлээ';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return '$name нэгдлээ';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return '$name гарлаа';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return '$name $title бүтээл рүү шилжлээ';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Та одоо зохион байгуулагч боллоо';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return '$name одоо зохион байгуулагч боллоо';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Одоо бүгд тоглуулалтыг удирдаж болно';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Одоо зөвхөн зохион байгуулагч тоглуулалтыг удирдана';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Зөвхөн зохион байгуулагч тоглуулалтыг удирдах боломжтой.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting => 'Өрөөнд дахин холбогдож байна...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Өрөөндөө буцаж холбогдлоо';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name хамтын үзлэгийг дуусгалаа';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'Чат';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Өрөөнд илгээх';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Буцах товч дарж хаана';
 
   @override
   String get watchPartyType => 'Төрөл';
 
   @override
-  String get watchPartyReplyHaha => 'Haha';
+  String get watchPartyReplyHaha => 'Хаха';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Үгүй байлгүй дээ';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Түр зогсооно уу';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Одоохон ирье';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Дахиад!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Хайр';
 
   @override
-  String get watchPartyReactionHaha => 'Haha';
+  String get watchPartyReactionHaha => 'Хаха';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Хөөх';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Гунигтай';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Гал';
 
   @override
-  String get watchPartyReactionPopcorn => 'Popcorn';
+  String get watchPartyReactionPopcorn => 'Попкорн';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Хөтлөгч болгох';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls => 'Бүгд тоглуулалтыг удирдаж болно';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Хэн ч тоглуулах, түр зогсоох, алгасах боломжтой';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'Өрөөний PIN';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'Нэгдэхээс өмнө PIN асуух';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4-8 оронтой тоо';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Гарах';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Гарах · $name удирдана';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return '$name хамт үзэх өрөө нээлээ';
   }
 
   @override
@@ -14682,18 +14733,19 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count хүн хүлээлгийн өрөөнд байна',
+      one: '$title · $count хүн хүлээлгийн өрөөнд байна',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'Нүүр хуудасны Хамт үзэх хэсгийн эхэнд байна';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Энэ урилга таны хараахан нэмээгүй байгаа $address серверт хамаарна. Нэгдэхийн тулд нэмээд нэвтэрнэ үү.';
   }
 
   @override
@@ -14703,37 +14755,37 @@ class AppLocalizationsMn extends AppLocalizations {
   String get openInBrowser => 'Хөтчөөр нээх';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Амжилтын тэмдгүүд';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Үзсэнээсээ цуглуулах тэмдэг, чансаа, даалгаврууд';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Тэмдгүүд';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$total тэмдгээс $unlocked';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Нээсэн тэмдгийн мэдэгдэл';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Тэмдэг нээхэд мэдэгдэл харуулах';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Амжилт нээгдлээ';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count амжилт нээгдлээ',
+      one: '$count амжилт нээгдлээ',
     );
     return '$_temp0';
   }
@@ -14744,83 +14796,83 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Даалгаврууд';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count дууссан';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'Тэргүүлэгчдийн самбар';
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Энэ серверийн бусад хэрэглэгчидтэй харьцуулсан үзүүлэлт';
 
   @override
-  String get achievementsRecap => 'Recap';
+  String get achievementsRecap => 'Тойм';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => 'Таны саяхан үзсэн бүтээлүүд';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Сангийн явц';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$count сан';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score оноо';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Оноо';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Дээд чансаанд хүрлээ';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$tier зэрэглэлд хүрэхэд $points оноо дутуу';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return '$days дараалсан өдөр';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Дээд амжилт: $days өдөр';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'Онцлох тэмдгүүд';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Тайлагдсан';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Түгжээтэй';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Одоогоор энд юу ч алга.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Нууц амжилт';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Нээгдсэн: $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points оноо';
   }
 
   @override
@@ -14835,200 +14887,203 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'Өдрийн даалгавруудыг солих';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'Долоо хоногийн даалгавруудыг солих';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer => 'Энэ багцыг өөр багцаар солих';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Өнөөдөр ашигласан, шөнө дунд UTC цагаар сэргэнэ';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'Энэ долоо хоногт ашигласан, даваа гарагт UTC цагаар сэргэнэ';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'Эдгээр даалгаврыг солих уу?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Танд өдөрт нэг, долоо хоногт нэг дахин солих эрх байдаг бөгөөд энэ үйлдэл уг эрхийг ашиглана.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed =>
+      'Тэдгээр даалгаврыг дахин сольж чадсангүй.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Үзэхэд санал болгох зүйлс';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions =>
+      'Энэ тэмдгийн хувьд санал болгох зүйл алга.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Явц';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'Тоноглол';
 
   @override
   String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+      'Зарцуулах оноо болон таны өсгөгчүүд';
 
   @override
   String get achievementsAppearance => 'Харагдах байдал';
 
   @override
   String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+      'Профайл дээрх таны аватар ба цол';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Аватарууд';
 
   @override
   String get achievementsTitles => 'Гарчиг';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Ашиглаж буй';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Эзэмшсэн';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Нийт $score оноонд хүрэхэд авна';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Энэ серверт ашиглах аватар эсвэл цол байхгүй байна.';
 
   @override
   String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+      'Профайлын харагдах байдлыг өөрчилж чадсангүй.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Хүч нэмэгдүүлэгч';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => 'Үзүүлэлтүүд';
 
   @override
   String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+      'Таны дээд амжилтууд болон серверийн үзүүлэлтүүд';
 
   @override
   String get achievementsStatsWatched => 'Үзсэн';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Дээд амжилтууд';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Зуршил';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Олон талт байдал';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'Энэ сервер';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Таны үздэг цаг';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Үзсэн бүтээл';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Үзсэн кинонууд';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Дуусгасан цуврал';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Үзсэн цаг';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Үзсэн өдрүүд';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Дахин үзэлт';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Дараалан үзсэн дээд амжилт';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak =>
+      'Дараалан нэвтэрсэн дээд амжилт';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => 'Өдөрт үзсэн хамгийн олон анги';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Өдөрт үзсэн хамгийн олон кино';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Хамгийн урт нэг бүтээл';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Шилдэг комбо';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Шөнө оройн үзэлт';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Өглөө эрт үзсэн удаа';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Амралтын өдрийн үзэлтүүд';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Нэвтэрсэн өдрүүд';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Зочилсон сан';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Үзсэн төрөл';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Үзсэн арван жил';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Үзсэн орнууд';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Үзсэн хэл';
 
   @override
   String get achievementsStatUsers => 'Хэрэглэгчид';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Нээгдсэн тэмдгүүд';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Цуглуулсан оноо';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Хамгийн түгээмэл тэмдэг';
 
   @override
   String get achievementsActivity => 'Үйл ажиллагаа';
 
   @override
   String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+      'Сервер дээр саяхан нээгдсэн зүйлс';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user «$badge» тэмдгийг нээлээ';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Дэлгүүр';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle => 'Оноогоо нэмэлт бонуст зарцуулах';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15036,380 +15091,381 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => 'Одоогоор худалдаанд юу ч алга.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Үүнийг худалдаж авах уу?';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+      'Энэ нь таны онооны сангаас шууд хасагдана.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Үүнийг худалдан авч чадсангүй.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Үлдэгдэл оноо';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'XP өсгөгч';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Нэг цагийн турш оноог хоёр дахин нэмнэ. Дахин ашиглавал хугацаа шинээр эхэлнэ.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Давхар оноо';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Таны дараагийн дуусгах зүйл тэмдэг авахад хоёр дахин тооцогдоно.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Дараалсан өдрийн хамгаалалт';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Өнжсөн нэг өдрийг нөхнө. Зөвхөн нэгийг нөөцлөх боломжтой.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: '$count байна',
+      one: '1 байна',
+      zero: 'Байхгүй',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Одоо идэвхтэй';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Энэ хүч нэмэгдүүлэгчийг ашиглах уу?';
 
   @override
   String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+      'Баталгаажуулмагц шууд зарцуулагдана.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed =>
+      'Тухайн нэмэлт хүчийг ашиглаж чадсангүй.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Цаг';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Дараалсан өдөр';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Долоо хоног';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Сар';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Жил';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '$count өдөр үзсэн';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return '$count тэмдэг авсан';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Хамгийн их үзсэн найруулагчид';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Хамгийн их үзсэн жүжигчид';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed => 'Таны амжилтуудыг ачаалж чадсангүй.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Найзууд';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Энэ сервер дээр хэн онлайн байгааг харж, хүмүүстэй чатлах';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Найзууд товч харуулах';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Achievement Badges нэмэлтийн найзууд болон чат';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Зурвасууд';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count уншаагүй зурвас',
+      one: '1 уншаагүй зурвас',
+      zero: 'Уншаагүй зурвас алга',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Найзын хүсэлтүүд';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count хүсэлт хүлээгдэж байна',
+      one: '1 хүсэлт хүлээгдэж байна',
+      zero: 'Хүлээгдэж буй хүсэлт алга',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Найз нэмэх';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Энэ серверээс хүмүүс олох';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'Нууцлал';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'Таны найзуудын харж болох мэдээлэл';
 
   @override
-  String get friendsOnline => 'Online';
+  String get friendsOnline => 'Онлайн';
 
   @override
-  String get friendsOffline => 'Offline';
+  String get friendsOffline => 'Офлайн';
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Одоогоор найз алга. Энд харахын тулд энэ серверээс хүмүүс нэмнэ үү.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return '$title үзэж байна';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Сүүлд үзсэн: $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Сүүлд идэвхтэй: $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Үүнийг ачаалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'Амжилтгүй боллоо. Түр хүлээгээд дахин оролдоно уу.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Таны хариуг хүлээж буй';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Таны илгээсэн';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Найзын хүсэлт алга.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Зөвшөөрөх';
 
   @override
   String get friendsDecline => 'Татгалзах';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Хүсэлт цуцлах';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return '$name тантай найз болохыг хүсэж байна';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return '$name-д илгээсэн хүсэлтээ цуцлах уу?';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Хүн хайх';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Ийм нэртэй хүн олдсонгүй.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return '$name хэрэглэгчид хүсэлт илгээлээ';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Найзаар нэмэх';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Мессеж илгээх';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return '$title нээх';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Найзаас хасах';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return '$name хэрэглэгчийг найзаасаа хасах уу? Дараа нь дахин нэмж болно.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Хаах';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'Блок тайлах';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return '$name хэрэглэгчийг хаах уу? Та хоёр бие бие рүүгээ шууд зурвас илгээх боломжгүй болно. Хамтын бүлэг чатууд нээлттэй хэвээр үлдэнэ.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return '$name хэрэглэгчийн блокыг тайлах уу?';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Хаасан хэрэглэгчид';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return '$name профайлаа нууцалсан байна.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Офлайн харагдах';
 
   @override
   String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+      'Найзуудад та үргэлж офлайн харагдана';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Үзэж байгаагаа нуух';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'Найзууд таныг онлайн гэж харах боловч юу үзэж байгааг тань харахгүй';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => 'Сүүлд үзсэнээ нуух';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Офлайн байх үед тань найзууд таны хамгийн сүүлд юу үзсэнийг харахгүй';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Зурвасын мэдэгдэл';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Найз тань мессеж бичихэд баннер харуулах';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'Тоглуулах үед мэдэгдэл хаах';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Видео үзэх эсвэл тоглоом тоглох үед зурвасын мэдэгдэл харуулахгүй';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => 'Таны тохиргоог хадгалж чадсангүй.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Шинэ зурвас';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Найзтайгаа чат эхлүүлэх';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Шинэ бүлэг';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => 'Хэд хэдэн найзтайгаа зэрэг чатлах';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Одоогоор зурвас алга.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Та';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Та: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Зураг';
 
   @override
-  String get chatEmoji => 'Emoji';
+  String get chatEmoji => 'Эможи';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Эможи хайх';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Саяхан ашигласан эможи алга';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Зураг харах';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Зурвас бичих';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Зураг илгээх';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'зассан';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Харсан';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Илгээсэн';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Зурвас засаж байна';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Зурвасын сонголт';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Энэ зурвасыг хүн бүрд устгах уу?';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'Харилцан яриаг цэвэрлэх';
 
   @override
-  String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+  String get chatClearBody => 'Энэ чатын бүх зурвасыг оролцогч бүрд устгах уу?';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Бүлгийн мэдээлэл';
 
   @override
   String get chatGroupName => 'Бүлгийн нэр';
@@ -15419,57 +15475,57 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count гишүүн',
+      one: '1 гишүүн',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'Эзэмшигч';
 
   @override
   String get chatAdmin => 'Админ';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Админ болгох';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Админ эрх хасах';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Бүлгээс хасах';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Хүн нэмэх';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Нэмэх хүн үлдсэнгүй.';
 
   @override
   String get chatLeave => 'Бүлгээс гарах';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Энэ бүлгээс гарах уу? Дахин нэгдэхийн тулд хэн нэгэн таныг буцааж нэмэх шаардлагатай.';
 
   @override
   String get chatCreate => 'Бүлэг үүсгэх';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Хамгийн багадаа хоёр найз сонгоно уу';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Шинэ зурвас: $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'Энэ зураг 8 MB-аас том байна.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Зөвхөн PNG, JPEG, GIF болон WebP зураг илгээх боломжтой.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15553,17 +15609,17 @@ class AppLocalizationsMn extends AppLocalizations {
   String get analyticsNoLibrariesAvailable => 'Боломжтой сан байхгүй байна.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Сан тус бүр дэх контентын хувь';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Хамгийн түгээмэл үнэлгээ';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Ердийн үргэлжлэх хугацаа';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return 'Нийт контентын $percent%';
   }
 
   @override
@@ -15847,7 +15903,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Төвлөрсөн цагийн шугам';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Бүрэн он дараалал';
 
   @override
   String get audiobookExportBookmarks => 'Хавчуургыг экспортлох';
@@ -16032,7 +16088,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Нэмэгдсэн огноо: $date';
   }
 
   @override
@@ -16107,42 +16163,42 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Аудио кодек ($codec) шууд дэмжигдэхгүй.';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Зөвлөгөө: Хэрэв таны аудио хүлээн авагч эсвэл саундбар $codec дэмждэг бол Аудио тохиргооноос \"Аудио шууд дамжуулалт\"-ыг идэвхжүүлнэ үү.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Аудио сувгийн тоо (${channels}ch) тоглуулагчийн хязгаараас хэтэрсэн байна.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Зөвлөгөө: Аудио тохиргооноос \'Аудио сувгийн дээд тоо\' эсвэл олон сувгийн дууг бууруулан нэгтгэх тохиргоог өөрчилнө үү.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'Шууд тоглуулахыг унтраасан тул ASS/SSA хадмал орчуулгыг хөрвүүлэх шаардлагатай.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Зөвлөгөө: Хөрвүүлэхгүйгээр шууд тоглуулахын тулд Тоглуулах тохиргооноос \'ASS/SSA шууд тоглуулах\'-ыг идэвхжүүлнэ үү.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'Шууд тоглуулах унтарсан тул PGS хадмал орчуулгыг хөрвүүлэн тоглуулах шаардлагатай.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Зөвлөгөө: Хөрвүүлэхгүйгээр шууд тоглуулахын тулд Тоглуулах тохиргооноос \'PGS шууд тоглуулах\'-ыг идэвхжүүлнэ үү.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'Хадмал орчуулгын формат ($codec) шууд дэмжигдэхгүй тул дүрсэнд суулгах шаардлагатай.';
   }
 
   @override
@@ -16150,7 +16206,7 @@ class AppLocalizationsMn extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'Файлын битийн хурд ($fileBitrate) тохируулсан дамжуулалтын хязгаараас ($maxBitrate) давж байна.';
   }
 
   @override
@@ -16158,75 +16214,75 @@ class AppLocalizationsMn extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Файлын битийн хурд ($fileBitrate) серверт тохируулсан дамжуулалтын хязгаараас ($maxBitrate) хэтэрч байна.';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Зөвлөгөө: Шууд дамжуулан тоглуулахыг зөвшөөрөхийн тулд Тоглуулах тохиргооноос \'Дамжуулах дээд битийн хурд\'-ыг нэмэгдүүлнэ үү.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Зөвлөгөө: Шууд дамжуулан тоглуулахыг зөвшөөрөхийн тулд Тоглуулах тохиргооноос \'Дээд нягтрал\'-ыг нэмэгдүүлнэ үү.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'Энэ дэлгэц видеоны динамик хүрээг (жишээ нь: Dolby Vision / HDR) дэмждэггүй.';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Dolby Vision Profile 7 сайжруулсан давхаргыг шууд тоглуулахыг идэвхгүй болгосон байна.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Зөвлөгөө: Хэрэв таны дэлгэц дэмждэг бол Тоглуулах тохиргооноос \'Dolby Vision Profile 7 шууд тоглуулах\'-ыг идэвхжүүлнэ үү.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Хэрэглэгчийн тохиргооны дагуу Dolby Vision нөөц горимд хөрвүүлэлтийг илүүд үзэж байна.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Зөвлөгөө: Хөрвүүлэхээс зайлсхийхийн тулд Тоглуулах тохиргооноос \'Dolby Vision нөөц горим\'-ыг \'HDR10-аар тоглуулах\' болгож тохируулна уу.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'Холбогдсон дэлгэц HDR эсвэл Dolby Vision дэмждэг талаар мэдээлэл ирүүлэхгүй байна.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'Холбогдсон дэлгэцэд Dolby Vision нөөц горимд шаардлагатай HDR10 дэмжлэг байхгүй байна.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Аудио түүвэрлэлтийн давтамж дэмжигдэхгүй.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Аудио битийн гүн дэмжигдэхгүй.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'Видеоны лавлагаа кадр (reference frame) тоглуулагчийн хязгаараас хэтэрсэн байна.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Анаморфик видео дэмжигдэхгүй.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'Interlaced видео дэмжигдэхгүй.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'Хоёрдогч аудио урсгалд хөрвүүлэлт шаардлагатай.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'Энэ медиа форматад шууд тоглуулах горим дэмжигдэхгүй.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Серверүүдийн эрэмбэ';
 
   @override
   String get sortAlphabetical => 'Цагаан толгойн дарааллаар';
@@ -16242,7 +16298,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Эрэмбэ: $option';
   }
 
   @override
@@ -16250,12 +16306,12 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Эрэмбэ: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Шүүлтүүр: $filter';
   }
 
   @override
@@ -16347,46 +16403,46 @@ class AppLocalizationsMn extends AppLocalizations {
   String get imdbTopEnglishMovies => 'IMDb-ийн шилдэг үнэлгээтэй англи кино';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Үзэх жагсаалтад нэмэх';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'Үзэх жагсаалтаас хасах';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed => 'Үзэх жагсаалтыг шинэчилж чадсангүй';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => 'Хайлтын параметрүүд';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => 'Одоогийн мета өгөгдөл';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Жил';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => 'Одоогийн зургуудыг солих';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => 'Хайлтын шалгуур руу буцах';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Бүлэглэлт';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Төрлөөр бүлэглэх';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Тоглуулах жагсаалтын төрлүүд';
 
   @override
   String get playlistTypeVideo => 'Видео';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'Хөгжмийн клип';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Аудио (Хөгжим)';
 
   @override
   String get playlistTypeAudiobook => 'Аудио ном';
@@ -16395,154 +16451,155 @@ class AppLocalizationsMn extends AppLocalizations {
   String get playlistTypeBook => 'Ном';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Зураг';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => 'Холимог';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Видео тоглуулах жагсаалтууд';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection =>
+      'Хөгжмийн клипийн тоглуулах жагсаалтууд';
 
   @override
   String get audioPlaylistsSection => 'Аудио тоглуулах жагсаалт';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Аудио номын тоглуулах жагсаалтууд';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Номын тоглуулах жагсаалтууд';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Зургийн тоглуулах жагсаалтууд';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Холимог тоглуулах жагсаалтууд';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Одоогийн цаг';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Явцын мөрний цаг';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Тоглуулалтын явцын мөрийн орчимд харуулах цагийн тэмдэглэгээг сонгоно уу.';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => 'Нийт хугацаа';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => 'Үлдсэн хугацаа';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => 'Дуусах цаг';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => 'Өнгөрсөн хугацаа';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => 'Видео тоглуулагч';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'Хөгжим тоглуулагч';
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Энд юу харуулахаа сонгох эсвэл нуух боломжтой.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Зураасны дээр, зүүн талд';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Зураасны дээр, төвд';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Зураасны дээр, баруун талд';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'Зураасны доор, зүүн талд';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'Зураасны доор, төвд';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'Зураасны доор, баруун талд';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Хөгжмийн явцын мөрийн баруун талд юу харуулахаа сонгоно уу.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Бүлэглэх';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Арван жил (Он)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Насны ангилал';
 
   @override
-  String get groupByStudio => 'Studio';
+  String get groupByStudio => 'Студи';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Цагаан толгой харуулах';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Хавтасны харагдац';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Хувийн үнэлгээний хэв маяг';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Таалагдлаа / таалагдсангүй';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 од';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => '10 онооны тоон үнэлгээ';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Үнэлгээний алхам';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Бүхэл (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Хагас (0.5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Дөрөвний нэг (0.25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'Үнэлэх';
 
   @override
-  String get like => 'Like';
+  String get like => 'Таалагдлаа';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Таалагдаагүй';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'Үнэлгээ цэвэрлэх';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Үнэлсэн';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Миний үнэлгээ';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => 'Үнэлгээг хадгалж чадсангүй';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Нэмэгдүүлэх';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Бууруулах';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16555,10 +16612,10 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Үзэж буй';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Гараагүй';
 
   @override
   String get filterTrailers => 'Трейлерүүд';
@@ -16567,37 +16624,37 @@ class AppLocalizationsMn extends AppLocalizations {
   String get filterExtras => 'Нэмэлтүүд';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Сэдвийн дуунууд';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Сэдвийн видеонууд';
 
   @override
-  String get source => 'Source';
+  String get source => 'Эх сурвалж';
 
   @override
-  String get years => 'Years';
+  String get years => 'Онууд';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Аудио хэл';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Хадмал орчуулгын хэл';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'Шүүлтүүр цэвэрлэх';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Seerr сонирхох';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Гарсан';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Хамгийн бага үнэлгээ';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Хамгийн бага саналын тоо';
 
   @override
   String get seerrOriginalLanguage => 'Жинхэнэ хэл';
@@ -16606,175 +16663,223 @@ class AppLocalizationsMn extends AppLocalizations {
   String get seerrRuntime => 'Ажиллах цаг';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Дахин гарах';
 
   @override
-  String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+  String get seerrStatusPlanned => 'Төлөвлөсөн';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get seerrStatusInProduction => 'Бүтээгдэж байгаа';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get seerrStatusCanceled => 'Цуцлагдсан';
 
   @override
-  String get subtitleFont => 'Font';
+  String get seerrStatusPilot => 'Пилот';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
-
-  @override
-  String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Тусдаа HDR загвар';
+
+  @override
+  String get subtitleHdrSeparateSubtitle =>
+      'HDR горимд цагаан өнгө SDR горимынхоос хамаагүй тод харагддаг тул энд илүү бүдэг хэв маяг сонговол нүд гялбахаас сэргийлнэ';
+
+  @override
+  String get subtitleBold => 'Тод текст';
+
+  @override
+  String get subtitleStrokeWidth => 'Текстийн хүрээний зузаан';
+
+  @override
+  String get subtitleFont => 'Фонт';
+
+  @override
+  String get subtitleFontDescription =>
+      'Фонтуудыг анх сонгоход Google Fonts-оос татна';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return '$font фонтыг татаж чадсангүй';
+  }
+
+  @override
+  String get subtitleShadow => 'Текстийн сүүдэр';
+
+  @override
+  String get subtitleShadowIntensity => 'Сүүдрийн эрчим';
+
+  @override
+  String get subtitleShadowOffset => 'Сүүдрийн шилжилт';
+
+  @override
+  String get subtitleShadowBlur => 'Сүүдрийн бүдгэрэлт';
+
+  @override
+  String get scrollSensitivity => 'Гүйлгэх мэдрэмж';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'Хулганы дугуй нэг алхам эргэхэд гүйлгэх зай';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Медиа мэдээлэл ба спойлер';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally => 'Трейлерүүдийг гадны аппад нээх';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Трейлерүүд дотоод тоглуулагчийн оронд YouTube апп эсвэл хөтөч дээр нээгдэнэ';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Медиа тайлбарыг нуух';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Кино эсвэл ангийн тайлбар текстийг нууна.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Медиа тайлбарын харагдах байдлыг тохируулах';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Янз бүрийн дэлгэрэнгүй хуудсаас медиа тайлбарыг нуух.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle =>
+      'Медиа тайлбарын харагдах байдал';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Киноны хуудсууд';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Киноны дэлгэрэнгүй хуудасны тайлбарыг нуух';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Цувралын хуудас';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Цувралын дэлгэрэнгүй хуудасны тайлбарыг нуух';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Улирлын хуудас';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Улирлын дэлгэрэнгүй хуудасны тайлбарыг нуух';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Ангийн хуудас';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Ангийн дэлгэрэнгүй хуудас, улирлын ангийн жагсаалт болон тоглуулагчийн самбар дахь тайлбарыг нуух';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Цуглуулгын хуудас';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Цуглуулга болон багцын хуудасны тайлбарыг нуух';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Цувралын жижиг зураг ашиглах';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'Сонгодог дэлгэрэнгүй хуудасны бүх жижиг зургийг цувралын жижиг зургаар солих';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Минималист загварын ангийн мэдээлэл';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Минималист загварын ангийн карт дээр анги бүрийн тайлбар, үргэлжлэх хугацаа болон явцыг харуулна.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Медиа тайлбарыг нуух';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Кино эсвэл ангийн тайлбар текстийг нууна.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Үзсэн явцыг нуух';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Үзэж эхэлсэн постерууд дээрх явцын мөрийг нууна.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Үзээгүй ангийн тоог нуух';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Үзээгүй үлдсэн ангийн тоог харуулах тэмдгийг нууна.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader =>
+      'Үргэлжлүүлэн үзэх болон Дараагийн анги';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Тохиргоог алгасах';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Цэсийн мөрийг хаана байрлуулах вэ?';
 
   @override
   String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+      'Нүүр дэлгэцийн дээд хэсэг хэрхэн харагдах вэ?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion => 'Мөрүүд хэрхэн харагдах вэ?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Кино эсвэл цувралыг нээхэд хэрхэн харагдах вэ?';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion =>
+      'Бүгд бэлэн боллоо. Бусад боломжуудтай эндээс танилцаарай.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Тоглуулах хэлүүд';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Заавал биш';
 
   @override
   String get setupStyleClassic => 'Сонгодог';
@@ -16783,90 +16888,91 @@ class AppLocalizationsMn extends AppLocalizations {
   String get setupStyleModern => 'Орчин үеийн';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint =>
+      'Авсаархан. Нэг дор дэлгэцэд илүү олон мөр багтана.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint => 'Доор нь гарчигтай илүү том картууд.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Доор нь дэлгэрэнгүй мэдээллийн том самбартай постерууд.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint => 'Бүгдийг нэг дор, төвд нь байрлуулна.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Кино мэт өнгө төрхтэй, жүжигчид болон нэмэлт контентын табтай.';
 
   @override
-  String get setupStyleSpotlight => 'Spotlight';
+  String get setupStyleSpotlight => 'Онцлох';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Том зураг давамгайлсан бөгөөд жүжигчид болон нэмэлт мэдээллийг хөвөх картаар харуулна.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
 
   @override
   String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+      'Дэлгэц дүүрэн, табын оронд хэсгүүдийг дараалуулан харуулна.';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'Минималист';
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Зураг, нэг тоглуулах товч болон ангиуд.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Тайз';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Постер урдаа, доор нь тоглуулах товч, хажууд нь дэлгэрэнгүй мэдээлэл байрлана.';
 
   @override
   String get setupStylePremiere => 'Нээлтийн үзүүлбэр';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Бүтэн дэлгэцийн арын зураг дээр нэр нь голд, бусад бүх мэдээлэл доор нь байрлана.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Хурдан харах';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Байгаа дэлгэц дээр тань тоглуулах болон үндсэн мэдээлэлтэй гулсах самбар нээгдэж, бүрэн хуудас руу нэг даралтаар шилжинэ.';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'Царцсан';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Бүдгэрүүлсэн зураг дээрх шилэн цонхонд нэр нь, товчнуудын доор табууд байрлана.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Гарчгийн дээр гэрэлтсэн табууд, тасалбар хэлбэрийн Тоглуулах товчтой бөгөөд хуудасны хэсэг бүр өөрийн табд байна.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Одоо гарч буй';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Найруулагч, зохиолчид';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Багтсан цуглуулга';
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return 'А$episode';
   }
 
   @override
@@ -16875,62 +16981,62 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Энэ төхөөрөмжид шууд тоглуулах';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Ангийн дэлгэрэнгүй';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Улирал нээх';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Одоо уншиж буй';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, $number-р ном';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Бүлэг $number/$count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Уран бүтээлч';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: '$count бүтээлд',
+      one: '1 бүтээлд',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Удахгүй гарах';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Таны санд байхгүй';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Хүсэлт илгээсэн: $date';
   }
 
   @override
-  String get marqueeArtist => 'Artist';
+  String get marqueeArtist => 'Уран бүтээлч';
 
   @override
   String marqueeItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count зүйл',
+      one: '1 зүйл',
     );
     return '$_temp0';
   }
@@ -16940,404 +17046,410 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count кино',
+      one: '1 кино',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position / $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return 'Таны санд $count байна';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Энэ төхөөрөмжид хөрвүүлнэ';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion => 'Доод самбар ямар харагдах вэ?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'Дээд самбар хэрхэн харагдах вэ?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Хажуугийн цэс хэрхэн харагдах вэ?';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Таб бүрийн доор нэртэй хөвөгч капсул.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'Хайх нь тусдаа товчтой бөгөөд гүйлгэх үед самбар жижгэрнэ.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Доод ирмэгийн дагуу бүтэн өргөнөөр байрлах самбар.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Загвараа сонгоно уу';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Тохиргоонд илүү их боломж бий';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Seerr хүсэлтүүд';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Тусгай загварууд';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Офлайн таталтууд';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'Мөн өөр олон боломж';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Алхам $current/$total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Одоогийн';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Сервертээ Moonbase нэмэх';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Moonfin-ий илүү олон боломжийг нээх серверийн үнэгүй нэмэлт';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Moonbase нь үнэгүй бөгөөд таны сервер дээр ажиллана. Ингэснээр Moonfin дараах боломжтой болно:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Зөвхөн серверийн админ суулгах боломжтой. Энэ холбоосыг түүнд илгээнэ үү.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'Сервер дээрээ суулгахын тулд хэд хэдэн алхам хийх шаардлагатай. Бүх заавар энэ холбоос дээр байна.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Moonbase суулгаж байна...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Moonbase суулгагдлаа. Серверийг дахин эхлүүлэхэд идэвхжих бөгөөд энэ үед одоо тоглож буй бүх зүйл зогсоно.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Сервер дахин асаж байна. Буцаж асмагц Moonbase идэвхжинэ.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync =>
+      'Таны төхөөрөмжүүд дээр синхрончлогдсон тохиргоо';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => 'Нэмэлт үнэлгээ болон TMDB сэтгэгдэл';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows =>
+      'Дуртай жагсаалтаасаа үүсгэсэн тусгай мөрүүд';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames =>
+      'Синхрончлогдсон хадгалалттай ретро тоглоомууд';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Удахгүй гарах бүтээлүүдийн хуанли';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections => 'Цуглуулга бүрд өөрийн эрэмбэ';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => 'Серверийн админаас ирэх зурвасууд';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Moonbase суулгаж чадсангүй. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Дээш, доош дарж урьдчилан харах · OK дарж сонгох · Буцах товчийг хоёр дарж алгасах';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Дэлгэцийн дээд хэсэгт байрлах табууд.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint =>
+      'Зүүн талд байрлах дүрс бүхий нарийн багана.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Эрхий хуруунд хялбар хүрэхээр доод ирмэг дагуу байрлах табууд.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Гарчиг, мэдээлэл, тайлбарыг дээр нь байрлуулсан том зураг.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Том гарчгийн лого давамгайлсан өргөн зураг.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Бүтээлүүд номын нуруу шиг тавиурт өрөгдөж, онцолсон нь нүүрээрээ харагдана.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Онцолсон бүтээл том харагдаж, дараагийн хэд нь хажууд нь эгнэж байрлана.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Эгнээнүүдийн дээрх илүү намхан баннер тул дэлгэцэд олон эгнээ багтана.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Хүрээтэй самбарт зураг голлож, таны эгнээнүүд яг доор нь байрлана.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Онцлох хэсэг байхгүй. Нүүр дэлгэц шууд таны мөрүүдээс нээгдэнэ.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Анхны тохиргоог дахин эхлүүлэх';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Зурвасууд';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Серверээс одоогоор зурвас ирээгүй байна';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Бүгдийг уншсанаар тэмдэглэх';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Зурвас товч харуулах';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Серверийн админаас ирсэн зурвасуудын товчийг цэсэд нэмнэ';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Номын сангийн Сонирхох хэсгийг харуулах';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Ном болон аудио номын сандаа Open Library, LibriVox-ын бүтээлүүдийг сонирхох';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Номын хавтсыг цуврал гэж үзэх';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Ном бүрийн мета өгөгдлийн оронд ном агуулсан хавтсуудыг цуврал гэж үзнэ';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes => 'Шинэ ангиудыг автоматаар татах';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Автомат таталтыг зогсоох';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other:
+          'Шинэ анги татахдаа нэг дор хамгийн ихдээ $count үзээгүй анги байлгана',
+      one: 'Шинэ анги татахдаа нэг дор хамгийн ихдээ 1 үзээгүй анги байлгана',
+      zero: 'Шинэ анги бүрийг татна',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Идэвхтэй • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Хөрвүүлсэн чанарыг зөвхөн Moonfin нээлттэй үед татна. Эх чанарыг арын горимд ч татна.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Хөрвүүлсэн таталт тасалдвал үргэлжлүүлэх боломжгүй бөгөөд эхнээс нь дахин татна. Эх чанарыг үргэлжлүүлэх боломжтой.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Зөвхөн Moonfin нээлттэй үед татагдана';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Автомат таталтын чанар';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Автомат таталт идэвхжлээ: $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Автомат таталт зогслоо: $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Ухаалаг таталт';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Дараагийн ангиудыг татах';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Аль ч төхөөрөмж дээр анги дуусгахад Moonfin дараагийн ангиудыг татна. Ингэж татсан ангиудыг үзсэний дараа устгана.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Татаж хадгалах ангийн тоо';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Дараагийн $count ангийг татаж бэлэн байлгана',
+      one: 'Дараагийн ангийг татаж бэлэн байлгана',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Татсан ангиуд төхөөрөмж дээр үлдэнэ. Шинэ тоо зөвхөн цаашид татах ангиудад үйлчилнэ.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Автомат таталт';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Автомат таталтыг идэвхжүүлэх';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Дагасан цувралын шинэ ангиудыг татна. Өмнөх ангиудыг гараар татах боломжтой.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Хадгалах үзээгүй ангийн тоо';
 
   @override
   String get autoDownloadKeepAll => 'Бүгд';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Татсан ангиудыг устгах';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Дагасан цувралын татсан ангиудыг үзсэний дараа хэзээ устгахыг тохируулна';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Үзсэн таталтуудыг устгах';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Өөрөө татсан кино болон ангиудыг хэзээ устгахыг тохируулна. Зөвхөн үүнийг асааснаас хойш үзсэн нь устгагдана';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Надаас асуух';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Энэ таталтыг устгах уу?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Та $title контентыг үзэж дууслаа. Зай чөлөөлөхийн тулд татсан файлыг нь устгах, эсвэл хадгалаад дахин асуухгүй байхаар сонгоно уу.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Одоо биш';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Татсан хэвээр хадгалах';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Үзсэний дараа автоматаар хэзээ ч устгахгүй';
 
   @override
   String get autoDownloadDeleteNever => 'Хэзээ ч үгүй';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Үзсэний дараа шууд';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => 'Үзсэнээс 1 өдрийн дараа';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => 'Үзсэнээс 1 долоо хоногийн дараа';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Арын горимд шалгах';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Moonfin хаалттай үед шинэ ангиудыг тогтмол шалгахыг системд зөвшөөрөх';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Moonfin-ий арын горимын шинэчлэлт идэвхгүй байна. iOS Тохиргооноос идэвхжүүлнэ үү.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Android Тохиргоонд Moonfin-ий арын горимын ажиллагааг хязгаарласан байна.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Одоо шалгах';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Шалгаж байна...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Хараахан шалгаагүй';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued анги дараалалд нэмэгдсэн',
+      one: '1 анги дараалалд нэмэгдсэн',
+      zero: 'шинэ зүйл алга',
     );
-    return 'Last check $when: $_temp0';
+    return 'Сүүлийн шалгалт $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Сүүлийн шалгалт ($when) амжилтгүй: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Дагасан цувралууд';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Цуврал нээж, татах цэснээс \"Шинэ ангиудыг автоматаар татах\" гэснийг сонгоно уу';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Дагахаа болих';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Хадгалах зай хүрэлцэхгүй';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'WiFi хүлээж байна';
 
   @override
   String get downloadNotificationRunning => 'Татаж байна';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Татаж байна ($done/$total)';
   }
 
   @override
@@ -17364,15 +17476,15 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Татаж дууслаа',
+      one: 'Татаж дууслаа',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return '$name офлайн хадгалагдлаа';
   }
 
   @override
@@ -17380,8 +17492,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count зүйл офлайн хадгалагдлаа',
+      one: '1 зүйл офлайн хадгалагдлаа',
     );
     return '$_temp0';
   }
@@ -17391,14 +17503,14 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count анги',
+      one: '1 анги',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Татаж чадсангүй';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17406,402 +17518,404 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Алсын мессеж';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Зурвас ирлээ';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Хадгалах багтаамжийн хязгаарт хүрлээ. Зай чөлөөлөх эсвэл хязгаарыг нэмэгдүүлнэ үү.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Хадгалах зай хүрэлцэхгүй: $needed шаардлагатай, $free сул байна';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Шинэ анги татахад зай хүрэлцэхгүй';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count анги сул зай хүлээж байна.',
+      one: '$name ангийг татахад $size зай шаардлагатай.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Зай чөлөөлөх эсвэл татах хязгаараа нэмнэ үү.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Хуудасны шилжилт';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Хуудас хооронд шилжих үеийн уусалтын хугацааг тохируулна';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Шилжих хурд';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Фокусын заагч элемент болон мөр хооронд хэр хурдан шилжихийг тохируулна';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed => 'Орчин үеийн картын шилжилтийн хурд';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Онцолсон орчин үеийн карт томрох үеийн хөдөлгөөний хурдыг тохируулна';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Маш удаан';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Удаан';
 
   @override
   String get animationSpeedMedium => 'Дунд зэрэг';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Хурдан';
 
   @override
   String get animationSpeedOff => 'Унтраах';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Уусалтгүй';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Богино уусалт';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Дунд уусалт';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Урт уусалт';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'Мэдрэгч хавтангийн шудрах мэдрэмж';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Siri Remote удирдлагын мэдрэгч хавтан дээр нэг шудрахад фокус шилжих зай';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Apple TV нүүр дэлгэц';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Moonfin дүрсийг сонгоход Apple TV нүүр дэлгэцийн дээд хэсэгт юу харуулахыг тохируулна. Энэ тохиргоо зөвхөн энэ төхөөрөмжид хадгалагдана.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Сүүлийн үеийн контент';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Moonfin баннер';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Видеог Dynamic Island-аас зайтай харуулах';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'Хэвтээ горимд камерын хэсэг дэлгэцийн нэг ирмэгийг халхалдаг. Энэ тохиргоо зургийг тэндээс зайтай байлгах бөгөөд зөвхөн дэлгэцийн тэр ирмэг хүрдэг өргөн видеонд нөлөөлнө.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Доод самбарын загвар';
 
   @override
-  String get bottomNavbarStyleDock => 'Dock';
+  String get bottomNavbarStyleDock => 'Хөвөгч';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Салангид';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Тууз';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Доод самбарын табууд';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Нүүр болон Та хоёрын хооронд 3 хүртэлх таб бэхлэх боломжтой. Бусад нь доод самбарын цэсэнд байна.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Автомат';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Бэхэлсэн';
 
   @override
   String get bottomNavbarTabsAvailable => 'Боломжтой';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Автомат болгож сэргээх';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      '3 хүртэлх таб бэхлэх боломжтой. Өөр таб бэхлэхийн тулд нэгийг хасна уу.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Товчууд хэсгээс унтраасан';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Салангид загварт Хайх үргэлж тусдаа товчтой байна.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Эдгээр нь доод самбарын цэсэнд юу харагдах болон доод самбарт аль табыг бэхлэх боломжтойг тодорхойлно. Самбар дээр байгаа табуудыг энд харуулахгүй.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Та';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Cinema Mode алгасах товч';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Cinema Mode үеийн трейлер, сурталчилгаа болон бусад оршил бичлэгүүд дээр \"Алгасах\" товч харуулах.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Дэлгэрэнгүй хуудас';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Хадгалалт ба таталт';
 
   @override
   String get integrations => 'Интеграци';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Тохиргооны синхрончлол';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Moonbase залгаасны синхрончлол болон тохиргооны профайлууд';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Чиглүүлэгч самбар';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Эгнээнүүд';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Мөрүүдийг цэгцлэх';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Мөрүүдийг асаах, унтраах болон Зүүн, Баруун товчоор зөөх';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Мөрүүдийг асаах, унтраах болон дарааллыг нь өөрчлөх';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Эгнээний сонголтууд';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Мөр бүрийн эрэмбэлэлт ба агуулга';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Мөр бүрийн зургийн төрөл';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Гадаад эх сурвалжууд';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Чанар ба код тайлалт';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Битийн хурд, нягтрал, код тайлалт, HDR болон Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Алгасах ба автоматаар тоглуулах';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Нарийвчилсан тоглуулалт';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Тоглуулагчийн чиглүүлэлт, гадны тоглуулагч болон mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer => 'Гадны тоглуулагчаар нээх';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Урсгал хөрвүүлэх: Өндөр чанар (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Урсгал хөрвүүлэх: Дунд чанар (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Урсгал хөрвүүлэх: Бага чанар (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Нэвтрэлт, PIN код, Хүүхдийн горим, эцэг эхийн хяналт болон тохиргооны синхрончлол';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Хэл, цаг, оролт болон гүйцэтгэл';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Чиглүүлэлт, нүүр дэлгэц, сангууд, дэлгэрэнгүй хуудас болон загварууд';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Эгнээнүүд, медиа самбар, харагдац ба гадаад эх сурвалжууд';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Сангийн харагдац, дараалал болон сангийн хуудсууд';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Байрлал, товчлуур, хэсэг, үнэлгээ болон үндсэн ая';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Тоглуулагч, чанар, аудио, хадмал орчуулга, алгасалт болон хамтын үзвэр';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Таталт, хадгалах байршил болон зургийн кэш';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr ба амжилтын тэмдгүүд';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Нэвтрэлт';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Гэр бүл';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Серверүүд';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Хэл';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Оролт';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Хөдөлгөөн';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Агуулга';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Харагдац';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Аудио ба хадмал орчуулга';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Алгасах ба дараалал';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'SyncPlay Идэвхжүүлсэн';
 
   @override
   String get settingsAdvancedSection => 'Дэвшилтэт';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Код тайлалт ба дүрслэл';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Аудио урсгал';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Аудио гаралт';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => 'Шууд дамжуулалтын тохиргоо';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection =>
+      'Seerr-ийн нүүр хуудасны мөрүүд';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Нүүрний хадгалсан тусгай мөрүүд';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Дахин үзэх';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Харагдац солих';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Удирдлага, гүйлгэх, тоглуулагчийн товчлуур болон хурдан гүйлгэлтийн зураг';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Шинэ нууц үг сонгох';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Энэ бүртгэл түр нууц үгтэй байна. Нэвтэрч дуусгахын тулд шинэ нууц үг сонгоно уу.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Шинэ нууц үг';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Шинэ нууц үг баталгаажуулах';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Нууц үг солих';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Хамгийн багадаа $count тэмдэгт оруулна уу',
+      one: 'Хамгийн багадаа 1 тэмдэгт оруулна уу',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'Нууц үг хэт урт байна';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'Нууц үг хоорондоо таарахгүй байна';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Түр нууц үгээс өөр нууц үг сонгоно уу';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Нууц үг сольж чадсангүй. Дахин оролдоно уу.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Энэ бүртгэл түр нууц үгтэй бөгөөд энэ сервер эндээс солихыг зөвшөөрдөггүй. Silo-ийн вэб апп дээр сольж, дахин нэвтэрнэ үү.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Нууц үг солигдлоо. Шинэ нууц үгээрээ нэвтэрнэ үү.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'Таны серверээс';
 
   @override
   String get playlistSortReleaseDate => 'Гарсан огноо';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Шүүмжлэгчдийн үнэлгээ';
 
   @override
   String get playlistSortRuntime => 'Ажиллах цаг';
@@ -17810,157 +17924,158 @@ class AppLocalizationsMn extends AppLocalizations {
   String get playlistSortLastPlayed => 'Хамгийн сүүлд тоглосон';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Тоглуулсан тоо';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'Санамсаргүй';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count идэвхтэй',
+      one: '1 идэвхтэй',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Идэвхтэй шүүлтүүрт тохирох дуу олдсонгүй';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'Тоглуулах жагсаалтын дараалал';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Нэмсэн огноо';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Анги нэмсэн огноо';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Насны ангилал';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Миний үнэлгээ';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Цомгийн уран бүтээлч';
 
   @override
   String get librarySortAlbum => 'Цомог';
 
   @override
-  String get librarySortArtist => 'Artist';
+  String get librarySortArtist => 'Уран бүтээлч';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Дууны дугаар';
 
   @override
   String get librarySortGenre => 'Төрөл';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Хавтас эхэнд';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Хугацаа';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Нүүр дэлгэцийн арын зураг';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => 'Бүтэн дэлгэц';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Булан';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Дээд хэсэг';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Дэлгэрэнгүй хуудасны арын зураг';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Арын зураг холих';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Арын зургийг серверийн эсвэл санамсаргүй дарааллаар харуулах';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Арын зураг солигдох хугацаа';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Арын зургийн хэмжээ';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => 'Бүтэн дэлгэц';
 
   @override
   String get detailsBackdropFit => 'Тохиромжтой';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Сангийн арын зураг';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Суваг';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Хөтөлбөр';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Шалтгаан';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Серверийн нийцтэй байдлын шалгалт';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Битийн хурд боломжгүй';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Чанарын хязгаар';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Кадрын хурд';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Дамжуулалт';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Файл';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Техникийн мэдээлэл';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'Төхөөрөмж';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Аудио гаралт';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1 хүрээлэх дуу';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1 хүрээлэх дуу';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count суваг';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'Серверээр дүрсэнд суулгасан';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (эх $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value ($source эхээс хөрвүүлсэн)';
   }
 
   @override
@@ -17969,19 +18084,20 @@ class AppLocalizationsMn extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, $source эхээс хөрвүүлсэн)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Эх файлыг өөрчлөлгүйгээр шууд тоглуулж байна.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Сервер файлыг хөрвүүлэлгүйгээр дахин багцалж байна.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'Сервер сувгийг хөрвүүлэлгүйгээр шууд дамжуулж байна.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -17989,31 +18105,31 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'урсгалын толгой';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'хэмжсэн';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => 'сервер';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Серверийн кадрын хурд';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Скан';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Дэвшилтэт';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Сөөлжилсөн';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Телесин (давтагдсан талбарууд)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'HDMI гаралт';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18021,242 +18137,243 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Давтамжийн засвар';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Гаралт';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'Шууд дамжуулалт ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Код тайлсан ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Энэ төхөөрөмжид тохируулан сервер видеог хөрвүүлж байна.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Энэ төхөөрөмжид тохируулан сервер аудиог хөрвүүлж байна.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Энэ төхөөрөмжид тохируулан сервер видео болон аудиог хөрвүүлж байна.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Энэ төхөөрөмжид тохируулан сервер энэ файлыг хөрвүүлж байна.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Дамжуулалтын хязгаараас хэтрүүлэхгүйн тулд сервер видеог хөрвүүлж байна.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Дамжуулалтын хязгаараас хэтрүүлэхгүйн тулд сервер аудиог хөрвүүлж байна.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Дамжуулалтын хязгаараас хэтрүүлэхгүйн тулд сервер видео болон аудиог хөрвүүлж байна.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Дамжуулалтын хязгаараас хэтрүүлэхгүйн тулд сервер энэ файлыг хөрвүүлж байна.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Татаж авсан хуулбарыг тоглуулж байна.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced =>
+      'Тохиргоонд хөрвүүлэн тоглуулахыг албадсан байна';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'Битийн хурд дамжуулах хязгаараас хэтэрсэн байна';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Энэ төхөөрөмж энэ төрлийн файлыг тоглуулж чадахгүй';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Энэ төхөөрөмж энэ видео форматыг тоглуулж чадахгүй';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Энэ төхөөрөмж энэ HDR форматыг харуулж чадахгүй';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Энэ төхөөрөмж энэ аудио форматыг тоглуулж чадахгүй';
 
   @override
   String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+      'Хадмал орчуулгыг видеонд шингээж байна';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther => 'Файлыг шууд тоглуулж чадсангүй';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return '$bitrate нь дамжуулалтын $limit хязгаараас хэтэрсэн байна';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Энэ төхөөрөмж $container файлуудыг нээж чадахгүй';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Энэ төхөөрөмж $codec видео тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Сервер энэ урсгалын $codec профайлыг баталгаажуулж чадсангүй.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Энэ төхөөрөмж $codec $profile видео тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Энэ төхөөрөмж $level түвшний $codec видео тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Энэ төхөөрөмж $bits-бит видео тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Энэ төхөөрөмж $resolution видео тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Энэ төхөөрөмж $fps fps видео тоглуулж чадахгүй';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Энэ төхөөрөмж мөр сөөлжүүлсэн видео тоглуулж чадахгүй';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Энэ төхөөрөмж анаморфик видеог тоглуулж чадахгүй';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Энэ төхөөрөмж $range форматыг харуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Энэ төхөөрөмж $format аудио тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Энэ төхөөрөмж $fullFormat тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Энэ төхөөрөмж $channels аудио тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Энэ төхөөрөмж $rate kHz аудио тоглуулж чадахгүй';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Энэ төхөөрөмж $bits-бит аудио тоглуулж чадахгүй';
   }
 
   @override
-  String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+  String get playbackInfoWhyAudioExternal => 'Аудио зам тусдаа файлд байна';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Энэ төхөөрөмж зөвхөн эхний аудио замыг тоглуулж чадна';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return '$format хадмал орчуулгыг видеонд шууд шингээж байна';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Алгассан кадр';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Серверээс тоглуулах';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Видео тоглуулагч';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Стандарт';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Apple-ийн үндсэн загвар';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Тоглуулах товчууд';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Тоглуулах, алгасах, гүйлгэх товчуудыг видеоны голд эсвэл доод самбарт харуулах';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Дэлгэц дээр';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Бэхлэгдсэн';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Дутуу';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded / $expected мин';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Бүрэн нэвтрүүлэг товлогдсон: $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Бүрэн хувилбар бичигдсэн: $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Бүрэн дамжуулалт олдсонгүй';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Бүрэн гэж үлдээх';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Дууссанаар тэмдэглэлээ';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Дууссанаар тэмдэглэж чадсангүй';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Бичих: $name';
   }
 
   @override
@@ -18265,175 +18382,176 @@ class AppLocalizationsMn extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'Энэ нэвтрүүлэг $minutes минутын өмнө эхэлсэн тул бичлэгт эхлэл нь орохгүй.',
+      one:
+          'Энэ нэвтрүүлэг 1 минутын өмнө эхэлсэн тул бичлэгт эхлэл нь орохгүй.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Бүрэн бичлэг авахын тулд дараагийн гаралтыг мөн бичих үү?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Бүрэн бичлэгтэй болохын тулд дараагийн гаралт олдмогц мөн автоматаар бичих үү?';
 
   @override
   String get recordPromptNow => 'Одоо';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Дараагийн гаралт';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes мин цацагдсан',
+      one: '1 мин цацагдсан',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Зөвхөн гарчиг, тайлбараар таарсан. Ижил хөтөлбөр мөн эсэхийг шалгана уу.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Тайлбар нь өөр байгаа тул өөр нэвтрүүлэг байж магадгүй.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Ижил анги (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Бичихээр аль хэдийн товлогдсон';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => 'Маргааш';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Зөвхөн одоогийнхыг бичих';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Одоо ба дараагийн гаралтыг ($when) бичих';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Одоо ба дараагийн гаралтыг бичих';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Зөвхөн дараагийн гаралтыг ($when) бичих';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Зөвхөн дараагийн гаралтыг бичих';
 
   @override
-  String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+  String get laterShowingOnlyRequested => 'Дараагийн цацалтыг бичнэ.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Дараагийн гаралтад хүсэлт илгээж чадсангүй тул юу ч бичигдэхгүй.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Бичлэг эхэллээ. Дараагийн гаралтыг мөн бичнэ.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Бичлэг эхэлсэн ч дараагийн гаралтыг бичих хүсэлт илгээж чадсангүй.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Кодоор нэвтрэх';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Утсаараа QR кодыг уншуулах эсвэл нэвтэрсэн дурын төхөөрөмжөөр $address хаяг руу орж энэ кодыг оруулна уу:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Нэвтэрсэн төхөөрөмж дээрх Silo-д энэ кодыг оруулна уу:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Код олдлоо. Нөгөө төхөөрөмж дээрээ нэвтрэлтийг зөвшөөрнө үү.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Энэ нэвтрэлтээс татгалзлаа.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Шинэ код авах';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Энэ сервер дээр кодоор нэвтрэхийг унтраасан байна.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Энэ бүртгэл түр нууц үгтэй байна. Солихын тулд нууц үгээрээ нэг удаа нэвтэрнэ үү.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Нэвтрэлт зөвшөөрөх';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'Нөгөө төхөөрөмж дээрх код';
 
   @override
   String get siloApproveSignInApprove => 'Зөвшөөрөх';
 
   @override
   String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+      'Зөвшөөрлөө. Нөгөө төхөөрөмж нэвтэрч байна.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Уг кодоор хүлээгдэж буй нэвтрэлт алга. Кодоо шалгах эсвэл нөгөө төхөөрөмж дээрээ шинэ код авна уу.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Silo-д шууд холбогдох уу?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Энэ хаяг нь $serverName серверийн Jellyfin-тэй нийцтэй үйлчилгээ байна. Moonfin нь $address хаягаар Silo-д шууд холбогдож, Silo-ийн өөрийн боломжуудыг ашиглаж болно.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Silo ашиглах';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Jellyfin хэвээр үлдээх';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Энэ Silo серверт Moonfin-ий илүү шинэ хувилбар шаардлагатай. Ашиглахын тулд Moonfin-ийг шинэчилнэ үү.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Энэ Silo сервер Moonfin-ий энэ хувилбарт хэт хуучирсан байна. Ашиглахын тулд Silo-г шинэчилнэ үү.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts =>
+      'Хэт олон удаа оролдлоо. Дараа дахин оролдоно уу.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Хэт олон удаа оролдлоо. $wait дараа дахин оролдоно уу.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Сервер ачаалалтай эсвэл асаж байна. Дараа дахин оролдоно уу.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Сервер ачаалалтай эсвэл асаж байна. $wait хүлээгээд дахин оролдоно уу.';
   }
 
   @override
@@ -18441,8 +18559,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count секунд',
+      one: '1 секунд',
     );
     return '$_temp0';
   }
@@ -18452,200 +18570,202 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count минут',
+      one: '1 минут',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Энэ Silo сервер дээр тоглуулах боломжгүй.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'Тоглуулахын тулд энэ Silo серверт Moonfin-ий илүү шинэ хувилбар шаардлагатай.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'Silo серверээс тоглуулалтыг зогсоолоо.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Тоглуулалтыг Silo сервер дээр зогсоосон.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return '$name профайлын PIN';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'Түгжээ тайлах';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Энэ төхөөрөмж дээр PIN санах';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Оруулсан PIN буруу байна.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked =>
+      'PIN-ийг хэт олон удаа буруу орууллаа. Дараа дахин оролдоно уу.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'PIN-ийг хэт олон удаа буруу орууллаа. $wait дараа дахин оролдоно уу.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'PIN-ийг шалгаж чадсангүй. Дахин оролдоно уу.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count трейлер',
+      one: '1 трейлер',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return 'Трейлер $number';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'Хадмалтай';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'RomM бүртгэл';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Өөрийн RomM сангаас тоглож, хадгалалтаа RomM-д хадгалахын тулд RomM бүртгэлээ холбоно уу.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'RomM бүртгэл холбох';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Бүртгэлээ холбохын тулд RomM-д нэвтэрч, энэ кодыг оруулна уу.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Утсаараа QR кодыг уншуулах эсвэл $url хаяг руу орно уу';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'RomM нээх';
 
   @override
   String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+      'RomM-д кодыг зөвшөөрөхийг хүлээж байна...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return '$username нэрээр холбогдсон';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Таны RomM бүртгэл холбогдлоо.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Холболтыг салгаснаар Moonfin таны RomM түлхүүрийг ашиглахаа болино. Түлхүүр нь RomM дахь API токенуудаасаа устгах хүртэл тэнд үлдэнэ.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Холболт салгах';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Кодыг зөвшөөрөхөөс өмнө хугацаа нь дууслаа. Шинэ код авахын тулд дахин холбоно уу.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied => 'RomM-д холбох хүсэлтээс татгалзлаа.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Moonfin нь RomM-той холбогдож чадсангүй. Түр хүлээгээд дахин оролдоно уу.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Энэ серверт RomM сан байхгүй байна.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'RomM бүртгэлийг ачаалж чадсангүй.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Шүүмжүүд';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Шүүмжүүд';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count шүүмж',
+      one: '1 шүүмж',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'TMDB дээр унших';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Хаягаар эсвэл Plex, Emby Connect бүртгэлээр';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Холбогдох аргаа сонгоно уу.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Таны сүлжээнд эсвэл онлайн байгаа Jellyfin, Emby, Silo';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice => 'Plex бүртгэлээрээ серверүүдийг нь олох';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Хөтөч дээр нээдэгтэй ижил хаяг (портын хамт).';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Jellyfin, Emby болон Silo-той ажиллана. Plex хаяг оруулбал Plex нэвтрэх цонх нээгдэнэ.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return '$address хаягийг шалгаж байна';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Хаяг, порт болон сервер ажиллаж байгаа эсэхийг шалгана уу.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Сервер олдлоо';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote =>
+      'Нэвтрэх хэрэглэгчээ сонгохын тулд үргэлжлүүлнэ үү.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Өөр хаяг ашиглах';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count уран бүтээлч',
+      one: '1 уран бүтээлч',
     );
     return '$_temp0';
   }
@@ -18655,8 +18775,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count дуу',
+      one: '1 дуу',
     );
     return '$_temp0';
   }
@@ -18666,8 +18786,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count тоглуулах жагсаалт',
+      one: '1 тоглуулах жагсаалт',
     );
     return '$_temp0';
   }
@@ -18677,70 +18797,70 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count удаа тоглуулсан',
+      one: '1 удаа тоглуулсан',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Бүх уран бүтээлчид';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Z-ээс A хүртэл';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => 'Жил';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'Шүүх';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Төрлөөр шүүх';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Цомог нээх';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Тоглуулах жагсаалт нээх';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Бүх дуу А–Я';
 
   @override
-  String get musicMix => 'Mix';
+  String get musicMix => 'Микс';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Бүгд';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => 'Санамсаргүй 300 дуу';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Хамгийн их тоглуулсан';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Таны шилдэг 100';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Шинээр нэмэгдсэн';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => 'Хамгийн шинэ 100 дуу';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Эргэн сонсох';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Сүүлийн үед тоглуулаагүй дуртай дуунууд';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Хамгийн олон цомогтой';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Ном $index/$total';
   }
 
   @override
@@ -18748,59 +18868,66 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count дуртай бүтээл',
+      one: '1 дуртай бүтээл',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Z-ээс A хүртэл';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Хамгийн олон номтой';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Санамсаргүй сонгох';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Аудио ном холих';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Уншиж эхлэх';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Бусад номууд';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Open Library дотор хайх';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'LibriVox-оос хайх';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Онцлох';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'Удирдлага автоматаар нуугдана';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible =>
+      'Удирдлага харагдсан хэвээр байна';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Шууд урьдчилан харах';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return '$screen урьдчилсан харагдацад харагдана';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Урьдчилсан харагдацад харагдахгүй';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Цомог, Уран бүтээлч болон Аудио тоглуулах жагсаалт бүгд унтарсан байна. Аль нэгийг нь харуулахын тулд Мөрүүд хэсэг рүү орж, $disabled доорх $group хэсгийг нээгээд асаана уу.';
   }
 
   @override
@@ -18809,7 +18936,7 @@ class AppLocalizationsMn extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Нүүр хуудсанд Цомог, Уран бүтээлч эсвэл Аудио тоглуулах жагсаалтыг харуулахын тулд эхлээд $setting тохиргоог асаана уу. Дараа нь Мөрүүд хэсэг рүү орж, $disabled доорх $group хэсгийг нээгээд аль нэгийг нь асаана уу.';
   }
 
   @override
@@ -18817,7 +18944,7 @@ class AppLocalizationsMn extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Цуглуулга мөр унтраалттай байна. Харуулахын тулд Мөрүүд хэсэг рүү орж, $disabled доторх $group хэсгийг нээгээд асаана уу.';
   }
 
   @override
@@ -18826,300 +18953,300 @@ class AppLocalizationsMn extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Нүүр дээр Цуглуулга мөрийг харахын тулд эхлээд $setting тохиргоог асаана уу. Дараа нь Мөрүүд хэсэг рүү орж, $disabled доторх $group хэсгийг нээгээд асаана уу.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Хүүхдийн горим эдгээр мөрийг Нүүр хуудаснаас нуудаг тул эдгээр тохиргоо өөрчлөлт оруулахгүй.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Мөрүүд хэсэгт $disabled доорх аль нэг мөрийг асаана уу';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return '$setting тохиргоог асаагаад, Мөрүүд хэсэгт аль нэг мөрийг асаана уу';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Хүүхдийн горим үүнийг Нүүр хуудаснаас нуудаг';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Харуулах хөгжим байхгүй тул Нүүр хуудас эдгээр мөрийг харуулахгүй.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'Эдгээр мөрөнд харуулах зүйл байхгүй тул Нүүр дээр харуулахгүй.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Харуулах цуглуулга байхгүй тул Нүүр хуудас энэ мөрийг харуулахгүй.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Энэ нь зөвхөн Мөрүүд хэсэгт нэмсэн дан цуглуулгын мөрийг л өөрчилнө. Цуглуулга мөр хэвээрээ харагдана.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Хадгалсан';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Ухаалаг хайлт';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return '$seerr дээрх ухаалаг хайлт';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Хуанли';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Хуанлийн товч харуулах';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Удахгүй гарах анги, киноны хуанлийг цэсний мөрөнд харуулах';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Бүрэн хуанли';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Удахгүй гарах';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Саяхан цацагдсан';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Сануулах';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Сануулга тохируулсан';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Сануулгыг хадгалж чадсангүй';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Үзэхэд бэлэн';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Энэ долоо хоногт гарах';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Удахгүй гарах зүйл алга';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Саяхан гарсан зүйл алга';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Энэ өдөр юу ч алга';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Эхлэхэд';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'өдөр';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'цаг';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => 'мин';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day $time цагт';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Бүтэн өдөр';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Цувралын нээлт';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Шинэ улирал';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Төгсгөлийн анги';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Улирлын дундын төгсгөл';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Цувралын төгсгөл';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'ШИНЭ';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'Санд байгаа';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Хянагдаагүй';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Киноны дэлгэрэнгүй';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Энэ сервер дээр хуанлийг зөвхөн админууд ашиглах боломжтой.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Хуанлийг ачаалахын тулд админ эхлээд Moonfin дэх Seerr-т нэвтрэх шаардлагатай.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Sonarr эсвэл Radarr сервер одоогоор холбогдоогүй байна.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Хуанлийг ачаалж чадсангүй.';
 
   @override
   String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+      'Хуанлийн харагдац, шүүлтүүр болон үйлдлүүд';
 
   @override
   String get calendarSettingsView => 'Харах';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Хуанлийн харагдац';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Хуанли товч юу нээхийг тохируулна. Аль алинд нь бүтэн сарыг нэг товчоор нээж болно.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Хуваарь';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Буцаан тоолол';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Долоо хоног эхлэх өдөр';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Харуулах зүйлс';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => 'Харуулах';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      '«Миний цувралууд» нь таны дуртайгаар тэмдэглэсэн эсвэл үзэж эхэлсэн цувралуудыг харуулна';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Бүгд';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Миний цувралууд';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Хянагдаагүйг оруулах';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Sonarr, Radarr дээр татахаар тохируулаагүй анги, киног мөн жагсаалтад оруулах';
 
   @override
   String get calendarSettingsSpecials => 'Онцгой';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      '0-р улирлын ангиуд, тухайлбал нэмэлт ба баярын тусгай дугаарууд';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Нээлт болон төгсгөлийн шошго';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Нээлт, төгсгөлийн анги болон шинэ улирлыг тэмдэглэх';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Өнгөөр ялгах';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'Төрөл нь ангийг киноноос ялгана. Төлөв нь таны санд байгаа, удахгүй гарах эсвэл дутуу байгааг харуулна.';
 
   @override
   String get calendarSettingsColorByType => 'Төрөл';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Картын зураг';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Хугацаа тоолох мөрүүдийн зураг';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Спойлергүй';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Үзэж амжаагүй цувралын ангийн гарчиг болон зургийг нуух';
 
   @override
   String get calendarSettingsActions => 'Үйлдлүүд';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Бүтээл сонгохдоо';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Таны санд аль хэдийн байгаа зүйл дээр OK дарах эсвэл товших үед хийх үйлдэл';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Дэлгэрэнгүй нээх';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'Санд байвал тоглуулах';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Хүсэлт илгээх товч';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Байхгүй кино болон улирал дээр Seerr-ийн хүсэлт илгээх товчийг харуулах';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Сануулга';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Бүтээл санд нэмэгдэх үед мэдэгдэл илгээх \"Сануулах\" товчийг харуулах';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => '\"Бүгдийг харах\" карт';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Удахгүй гарах мөрүүдийн төгсгөлд хуанли нээх карт нэмэх';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Төгсгөлд дараагийн анги гарах огноо';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Дараагийн анги таны санд хараахан байхгүй үед ангийн төгсгөлийн картад гарах огноог харуулна';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'After Hours нээгдлээ';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: 'Дахин $count удаа дарна уу',
+      one: 'Дахин 1 удаа дарна уу',
     );
     return '$_temp0';
   }
@@ -19129,8 +19256,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: 'Дахин $count удаа товшино уу',
+      one: 'Дахин 1 удаа товшино уу',
     );
     return '$_temp0';
   }
@@ -19139,681 +19266,696 @@ class AppLocalizationsMn extends AppLocalizations {
   String get afterHoursPlay => 'Тоглуулах';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Чансааны самбар';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => 'Шилдэг 3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return '$server дээрх оноо';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Энэ төхөөрөмж дээрх оноо';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Тоглоом дууслаа';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Самбарт шинэ #$rank байр';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Дахин тоглох';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Тоглоомын цэс рүү буцах';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => 'Аркад';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote => 'Тоглох үед хэвтээ горимд шилжинэ';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Мэдрэгчтэй';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'ШИНЭ';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Одоогоор оноо алга';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'ТӨГС';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'ЦУГЛУУЛГА';
 
   @override
-  String get afterHoursBufferRun => 'Buffer Run';
+  String get afterHoursBufferRun => 'Буфер гүйлт';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Таталцлын хүч эргүүлдэг төгсгөлгүй гүйлт';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'Ачаалах дэлгэцийн гүйгч маань эцэст нь очих газартай боллоо. Давхар үсрэлтээр татах хүчийг эргүүлж, таазан дээр гараарай.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK: үсрэх, агаарт дахин дарж тал солих. Доош: гулсах. Таазанд Дээш, Доош солигдоно.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Товшиж үсэрнэ, агаарт дахин товшиж эргүүлнэ. Гүйж буй тал руугаа шударч гулгана.';
 
   @override
-  String get afterHoursFastForward => 'Fast Forward';
+  String get afterHoursFastForward => 'Хурдан гүйлгэлт';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Гурван эгнээт гүйлт';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Кино театрын гурван эгнээгээр хурдлан гүйгээрэй. Намхан саад дээгүүр харай, харин попкорны тэрэг хэнд ч зам тавьж өгөхгүй шүү.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'Дээш, Доош товчоор эгнээ солино. OK дарж үсэрнэ.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Эгнээ солихын тулд дээш эсвэл доош шударна. Товшиж үсэрнэ.';
 
   @override
-  String get afterHoursCableCrawl => 'Cable Crawl';
+  String get afterHoursCableCrawl => 'Кабель мөлхөлт';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Хүснэгтэн мөлхөгч';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'HDMI кабелийг ТВ шүүгээний ардуур чиглүүлж, дохионд залгаарай. Дохионы зураас бүр кабелийг уртасгана.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Сум товчоор эргэнэ. Кабель хэзээ ч зогсохгүй.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Шударч эргэнэ.';
 
   @override
-  String get afterHoursCaseStack => 'Case Stack';
+  String get afterHoursCaseStack => 'Хайрцаг өрөлт';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Нэг товчит өрөгч';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Өөрийн сан дахь бүтээлүүдийн Blu-ray хайрцгаар тавиур шиг өндөр цамхаг босгоорой. Ирмэгээс илүү гарсан хэсэг тайрагдах тул яг тааруулж буулгаарай.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'OK дарж хайрцгийг буулгана.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'Дурын газар товшиж унагаана.';
 
   @override
-  String get afterHoursPixelPurge => 'Pixel Purge';
+  String get afterHoursPixelPurge => 'Пиксель цэвэрлэгээ';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Цохиурт тоосго хагалагч';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Муу хөрвүүлэлтийн улмаас дүрс дөрвөлжин эвдрэлээр дүүрч, секунд тутамд бага багаар доошилж байна. Гүйлгэх мөрөнд хүрэхээс нь өмнө тоглуулах товчийг ойлгож арилгаарай.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Зүүн, Баруун товчоор гүйлгэх мөрийг гулгуулна. Бөмбөг өөрөө хөөрнө.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch =>
+      'Гүйлгэх мөрийг гулгуулахын тулд чирнэ.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Тоглох заавар';
 
   @override
   String get afterHoursStart => 'Эхлэх';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Тоглоом руу буцах';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Дайснууд';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Саадууд';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Нэмэлт хүч';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Нэг цохилтыг хаах бамбай.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => 'Тус бүр нь 25 оноо.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Лаг багваахай';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Толгойн өндрөөр шунгина. Доогуур нь гулга.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Шуугиант гремлин';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Шал эсвэл таазаар дэгдэн ирнэ. Дээгүүр нь үсэр.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Кабелийн ороомог';
 
   @override
   String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+      'Шал эсвэл таазанд нам байна. Дээгүүр нь үсэр.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Буферийн баннер';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Самбар доогуур гулс. Тулгуур нь нөгөө талдаа хана болно.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Эхлэл алгасах';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Бүхнийг бут цохих 3 секундын дайралт.';
 
   @override
-  String get afterHoursCastPopcorn => 'Popcorn';
+  String get afterHoursCastPopcorn => 'Попкорн';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Сул дамар';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Таны гүйхээс хурдан өнхөрнө. Дээгүүр нь үсэр.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Заалны ажилтан';
 
   @override
-  String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+  String get afterHoursCastUsherLine => 'Өөдөөс алхаж, нэг удаа зам солино.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Хилэн олс';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Намхан. Дээгүүр нь үсэр эсвэл зам соль.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Попкорны тэрэг';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Үсэрч давахад хэт өндөр. Зам соль.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Эхний эгнээний эрх';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => 'Соронз';
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      '8 секундийн турш бүх замаас тасалбар татна.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Тасалбар';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Саатлын цох';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Санамсаргүй тэнүүчилнэ.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Орооцолдсон кабель';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Залгуурыг тань аажмаар хөөнө.';
 
   @override
   String get afterHoursCastStatic => 'Тогтмол';
 
   @override
-  String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+  String get afterHoursCastStaticLine => 'Үхмэл нүд. 3 дохио тутамд нэг гарна.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Тэжээлийн блок';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => '5 дохио тутамд 2×2 блок гарна.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Сүнс';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      '5 секундийн турш ирмэгээс бусдыг нэвтэлнэ.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Хайчлах';
 
   @override
   String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+      'Кабелийг таллан хайчилж нэмэлт оноо авна.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'Дохио';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Оноо болон нэмэлт 2 хэсэг.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Тавиурын муур';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Орж ирэх хайрцгийг савардаж, илүү хурдан гулсуулна.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Blu-ray хайрцаг';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Сангаас тань авсан бүтээл. Илүү гарсан нь тайрагдана.';
 
   @override
-  String get afterHoursCastSteelbook => 'Steelbook';
+  String get afterHoursCastSteelbook => 'Металл хайрцаг';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      '10 хайрцаг тутамд. Хамаагүй хурдан гулсана.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Төгс буулт';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Яг тааруулж буулгавал өрөлт арай өргөн болно.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Хайрцагтай багц';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Дараалан 3 төгс буулт хийвэл өрөлт нэлээд өргөснө.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Үхсэн пиксел';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Арилсан блокоос унана. Баривал гүйлгэх мөр богиносно.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'Макроблок';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Нэг цохилтоор арилна.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'Түлхүүр кадр';
 
   @override
-  String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+  String get afterHoursCastKeyframeLine => '3 цохилт дааж, нэмэлт хүч унагана.';
 
   @override
   String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+      '8 секундийн турш гүйлгэх мөр 2 дахин өргөснө.';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => 'Буфер';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Гүйлгэх мөрийн доор нэг алдаанаас аврах тор.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Товшиж үсэрнэ, агаарт дахин товшиж тал солино. Өөрийн тал руу шударч гулгана.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Зүүн, Баруун товчоор гүйлгэх мөрийг гулсуулна.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'Алсын тоглуулалтын мэдэгдэл';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Өөр төхөөрөмж дээр үзэж байх үед системийн медиа удирдлагыг харуулах';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Moonfin дээр үзэж байна';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Moonfin дээр сонсож байна';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Clickpad-аар гүйлгэхийг зөвшөөрөх';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Зүүн, Баруун болон мэдрэгчтэй хавтангийн шудралтаар хэзээ гүйлгэхийг тохируулна. Бусад үед эхний үйлдэл удирдлагыг харуулна.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'Удирдлага харагдаж байхад';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Зөвхөн түр зогсоосон үед';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Дээд самбарын загвар';
 
   @override
   String get topNavbarStyleClassic => 'Сонгодог';
 
   @override
-  String get topNavbarStyleTabline => 'Tabline';
+  String get topNavbarStyleTabline => 'Шугаман таб';
 
   @override
-  String get topNavbarStyleAtlas => 'Atlas';
+  String get topNavbarStyleAtlas => 'Атлас';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Стандарт самбар';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Хүрээгүй, доогуур зураастай текст табууд';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Таб дээр дарахад хурдан холбоос, зурагтай самбар нээгдэнэ';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Хажуугийн самбарын загвар';
 
   @override
   String get sidebarStyleClassic => 'Сонгодог';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'Хүрд';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'Мозайк';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Стандарт хажуугийн самбар';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'Хэсгүүдээр эргэлдэх хүрд';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => 'Сангийн зурагтай хавтангуудын самбар';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return '$section хэсгээс үргэлжлүүлэх';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Онцлох: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Цэс нээх';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint => 'Шударч эргүүл, орох бол голд нь товш';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Танд таалагддаг: $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Таны үзсэнд тулгуурлан';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Таны үзсэнд тулгуурлан: $title';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'Танд зориулав';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Нуугдмал эрдэнэс';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Таны сан дахь өндөр үнэлгээтэй бүтээлүүд';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Цувралын дараагийн анги';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Таны үзсэн түүхээс сонгосон';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Энэ серверийн алдартай бүтээлүүд';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Тантай төстэй профайлуудын таалсан';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Санамсаргүй сонголт';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Шинээр нэмэгдсэн аудио номууд';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => 'Шинээр нэмэгдсэн цахим номууд';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return '$library санд шинээр нэмэгдсэн';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Шинээр нэмэгдсэн манга';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Шинээр нэмэгдсэн кинонууд';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Шинээр нэмэгдсэн цувралууд';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Саяхан гарсан аудио номууд';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => 'Саяхан гарсан цахим номууд';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return '$library санд саяхан гарсан ангиуд';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return '$library санд саяхан гарсан';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Саяхан гарсан манга';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => 'Саяхан гарсан кинонууд';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Танд санал болгох';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Эргэн ирсэн цувралууд';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics =>
+      'Зул сарын сонгодог кинонууд';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies =>
+      'Зул сарын инээдмийн кинонууд';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Гэр бүлийн Зул сар';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites =>
+      'Зул сарын дуртай кинонууд';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Зул сар';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Зул сарын романтик инээдмийн кинонууд';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Улаан өндөгний баярын түүхүүд';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily =>
+      'Улаан өндөгний баярын кинонууд';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Гэр бүлийн дуртай кинонууд';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'Гэр бүлийн киноны үдэш';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'Хэллоуины анимэйшн';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Гэр бүлийн Хэллоуин';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites =>
+      'Хэллоуины дуртай бүтээлүүд';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Хэллоуины аймшиг';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'Хэллоуины цуврал';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Шинэ жилийн кинонууд';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Бямба гарагийн өглөөний хүүхэлдэйн кинонууд';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Бямба гарагийн өглөөний дуртай бүтээлүүд';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      '90-ээд оны бямба гаргийн өглөө';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Ирланд кино';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Ирланд ТВ';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => 'Зуны хит кинонууд';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer => 'Зуны сонгодог кинонууд';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Зуны дурсамж';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Талархлын баярын кинонууд';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Сэтгэл сэргээх дуртай бүтээлүүд';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Валентины дуртай бүтээлүүд';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Сонгодог хайрын түүхүүд';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Романтик драмууд';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Валентины романтик инээдэм';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Улирлын сонголт';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return 'Шилдэг $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Өнөөдрийн шилдэг сонголт';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Өндөр үнэлгээтэй';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Өндөр үнэлгээтэй кинонууд';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Өндөр үнэлгээтэй цувралууд';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Сервер дэх тренд';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Энэ долоо хоногийн тренд';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Минийх';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Бүгдийнх';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Миний бичлэгүүд';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => 'Таны товлосон бичлэгүүд энд харагдана.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Миний бичлэгүүдэд нэмэх';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Миний бичлэгүүдэд нэмэгдлээ';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Цувралыг миний бичлэгүүдэд нэмэх';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name үүнийг бичиж байна';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first болон $second үүнийг бичиж байна';
   }
 
   @override
@@ -19821,19 +19963,19 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: 'Өөр $count хэрэглэгч үүнийг бичиж байна',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name бас үүнийг хүлээж байна';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first болон $second бас үүнийг хүлээж байна';
   }
 
   @override
@@ -19841,19 +19983,19 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: 'Өөр $count хэрэглэгч мөн үүнийг хүлээж байна',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'Энэ нь $name хэрэглэгчийн Миний бичлэгүүд хэсэгт бас байна. Цуцалбал хүн бүрийн хувьд зогсоно.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return 'Энэ нь $first, $second хоёрын Миний бичлэгүүд хэсэгт бас байна. Цуцалбал хүн бүрийн хувьд зогсоно.';
   }
 
   @override
@@ -19862,19 +20004,19 @@ class AppLocalizationsMn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          'Өөр $count хэрэглэгчийн \"Миний бичлэгүүд\" хэсэгт энэ мөн бий. Цуцалбал бүх хүний бичлэг зогсоно.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name мөн үүнийг Миний бичлэгүүд жагсаалтад нэмсэн байна. Устгавал бүх хэрэглэгчдээс хасагдана.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first болон $second мөн үүнийг Миний бичлэгүүд жагсаалтад нэмсэн байна. Устгавал бүх хэрэглэгчдээс хасагдана.';
   }
 
   @override
@@ -19883,7 +20025,7 @@ class AppLocalizationsMn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          'Өөр $count хэрэглэгчийн \"Миний бичлэгүүд\" хэсэгт энэ мөн бий. Устгавал бүх хүнээс хасагдана.',
     );
     return '$_temp0';
   }
@@ -19892,103 +20034,103 @@ class AppLocalizationsMn extends AppLocalizations {
   String get sharedKeep => 'Хадгалах';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Бүх хэрэглэгчдэд цуцлах';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Бүх хэрэглэгчдэд устгах';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Бусад хэрэглэгчид мөн энэ цувралыг бичиж байна. Өөрчлөлт бүгдэд үйлчилнэ.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Хэвээр үлдээх';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Бүх хэрэглэгчдэд өөрчлөх';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Эх нэр харуулах';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Орчуулсан нэрээс өөр бол дэлгэрэнгүй хуудсанд эх нэрийг харуулах';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Орчуулсан нэрээс өөр бол сангийн бүтээлүүдэд эх нэрийг харуулах';
 
   @override
   String get originalTitleModeOff => 'Унтраах';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Эх нэр харуулах';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Дэд гарчиг хэлбэрээр харуулах';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Хаалтад харуулах';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Нэг хуудас';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Хоёр хуудас';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Босоо';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Баруунаас зүүн тийш (манга)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Зүүнээс баруун тийш';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Жижиг зургууд';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Тодруулах';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Тодруулга хадгалагдлаа';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Текст сонгогдлоо';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Баримтаас хайх';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Агуулга';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Тодруулгууд';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Одоогоор тодруулга алга';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Унших тохиргоо';
 
   @override
   String get readerThemeOriginal => 'Жинхэнэ';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Цаас';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Нам гүм';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Тайван';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Шөнө';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Системийн';
 
   @override
   String get readerFontSerif => 'Serif';
@@ -20000,91 +20142,93 @@ class AppLocalizationsMn extends AppLocalizations {
   String get readerFontMono => 'Моно';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Хоёр талд тэгшлэх';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Тод';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Гүйлгэх';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Өнгө урвуулах';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Уншсанаар тэмдэглэх';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Дахин ачаалах';
 
   @override
   String get readerFontBook => 'Ном';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Энэ холбоосыг нээж чадсангүй';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Хуудас багтаах';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Өргөнд тааруулах';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Өндөрт тааруулах';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Томруулах';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Дараагийн дугаарыг унших';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword =>
+      'Энэ нууц үгээр PDF файлыг нээж чадсангүй';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'СОНГОХОД ТУСЛАХ';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Асуулт $current/$total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current/$total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'ТАНЫ ХАРИУЛТУУД';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Өөрчлөх';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'АСУУЛТ $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Кино юу, цуврал уу?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub =>
+      'Нэгийг нь сонгоно уу, эсвэл аль нь ч болно.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Кино';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Цуврал';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Аль нь ч болно';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Юу ч байсан болно';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Кино эсвэл цуврал';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20095,8 +20239,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString кино',
+      one: '1 кино',
     );
     return '$_temp0';
   }
@@ -20110,8 +20254,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString цуврал',
+      one: '1 цуврал',
     );
     return '$_temp0';
   }
@@ -20125,120 +20269,123 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString бүтээл',
+      one: '1 бүтээл',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Аль сангаас вэ?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Зөвхөн кинотой сангуудыг харуулж байна.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Зөвхөн цувралтай сангуудыг харуулж байна.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Зөвхөн кино эсвэл цувралтай сангуудыг харуулж байна.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Бүх сан';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Сонирхож буй төрөл байна уу?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub =>
+      'Нэгийг нь сонгоно уу, эсвэл нээлттэй үлдээж болно.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Ямар ч төрөл';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Танд хэр их цаг байна вэ?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => 'Зөвхөн цагт таарсан кино санал болгоно.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => '90 минутаас богино';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Богинохон үзвэр';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => '2 цаг орчим';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Ердийн кино үдэш';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Урт кино';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Урт кино ч болно';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Хамаагүй';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Хугацаа хамаагүй';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Өмнө нь үзсэн үү?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Шинэ бүтээл сонгож эсвэл хуучин дуртайгаа дахин үзэж болно.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Шинэ бүтээл';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Өмнө нь үзээгүй';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Дахин үзэх';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Хуучин дуртай бүтээл';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Үзсэн эсэх хамаагүй';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle =>
+      'Шинэ цуврал уу, эсвэл үргэлжлүүлэн үзэх үү?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Шинэ цуврал эхлүүлж эсвэл үзэж байснаа үргэлжлүүлж болно.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Шинэ цуврал эхлүүлэх';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Эхлүүлээгүй цувралууд';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Үргэлжлүүлэн үзэх';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Орхисон хэсгээсээ үргэлжлүүлэх';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Шинэ эсвэл эхлүүлсэн';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Гэнэтийн сонголт';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'ТАНД ЗОРИУЛАН СОНГОСОН';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'ХАМГИЙН ОЙР ТОХИРОЛ';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20246,44 +20393,44 @@ class AppLocalizationsMn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Бүх хариултад тохирох зүйл олдсонгүй, тиймээс $answers гэсэн хариултуудыг алгасаж сонголоо.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Бүх хариултад тохирох зүйл олдсонгүй, тиймээс $answers гэсэн хариултыг алгасаж сонголоо.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'үзсэн эсэх';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'шинэ эсвэл эхлүүлсэн';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'хугацаа';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'төрөл';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'сан';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first болон $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Дэлгэрэнгүй';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Энэ биш';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Дахин холих';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Дахин эхлэх';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20294,238 +20441,242 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Тохирох $totalString бүтээлээс $current-р сонголт',
+      one: 'Тохирох 1 бүтээлээс $current-р сонголт',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'МӨН ТОХИРОХ БҮТЭЭЛҮҮД';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Үзэж байгаа';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Сонгох бүтээл алга';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Серверээс ачаалж чадсангүй.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Аудиотой синхрончлох';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Синхрончлох';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Цагийн тааруулалт сэргээх';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Анхны цагийн тааруулалт';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Сервер аудиог сонсож, хадмал орчуулгын цагийг тааруулна. Урт видео дээр хэдэн минут зарцуулж магадгүй.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Серверийг хүлээж байна';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Аудио сонсож байна';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Хадмал орчуулга тааруулж байна';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'Хадмал орчуулга аудиотой аль хэдийн таарч байна.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Энэ хадмал орчуулга аудиотой таарахгүй байна. Өөр хувилбарынх байх магадлалтай.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Сервер энэ видеоны аудиог уншиж чадахгүй байна.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Сервер одоогоор хадмал орчуулга синхрончлох боломжгүй байна. Дараа дахин оролдоно уу.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Синхрончлох явцад хадмал орчуулга өөрчлөгдсөн байна. Дахин оролдоно уу.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Хадмал орчуулгыг синхрончилж чадсангүй.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Анхны цагийн тааруулалтыг сэргээлээ.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Серверийн хадмал орчуулгын синхрончлолтой холбогдож чадсангүй.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Энэ бүртгэлээр хадмал орчуулга синхрончлох боломжгүй.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Синхрончлогдсон ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Сервер синхрончилсоор байна. Шинэ цагийн тааруулга дараагийн удаа хадмал орчуулга ачаалахад харагдана.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Дуртай кинонууд';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Дуртай цувралууд';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Дуртай ангиуд';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Дуртай хүмүүс';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Дуртай уран бүтээлчид';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Дуртай хөгжмийн клипүүд';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Дуртай цомгууд';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Дуртай дуунууд';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb жагсаалтууд';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'IMDb чартын мөрүүдийг эрэмбэлэх.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB жагсаалтууд';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'TMDB чартын мөрүүдийг эрэмбэлэх.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Энэ боломжийг ашиглахын тулд Moonbase тохиргоонд TMDB API түлхүүрийг тохируулсан байх шаардлагатай.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr мөрүүд';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle =>
+      'Seerr-ийн \"Сонирхох\" мөрүүдийг тохируулах.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Тусгай мөрүүд';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'АХИСАН: Төрөл бүрийн эх сурвалжаас нүүр хуудасны тусгай мөрүүдийг тохируулах.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Медиа төрлийн шошго';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Нүүр дэлгэцийн гадаад мөрийн картууд дээр КИНО / ЦУВРАЛ шошго харуулах';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Тусгай мөрүүдийг шинэчлэх';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Тусгай мөрүүдийн кэшийг албадан бүрэн шинэчлэх.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle =>
+      'Тусгай мөрүүдийг шинэчилж байна';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Тусгай мөрүүд болон тэдгээрийн кэшийг шинэчилж байна...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Тусгай мөрүүдийг шинэчиллээ.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Тусгай мөрүүдийг шинэчилж чадсангүй: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Дахин үзэх';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Дахин үзэх мөр харуулах';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Нүүр хэсэгт Дахин үзэх мөрийг харуулна.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Үзэж дууссан бүтээлүүдийг эрэмбэлэх аргыг сонгох';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Саяхан үзсэн';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Санамсаргүй';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Кино оруулах';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Дахин үзэх мөрөнд үзсэн кинонуудыг харуулна';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Цуврал оруулах';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Дахин үзэх мөрөнд үзсэн цувралуудыг харуулна';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Цуглуулга оруулах';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Дахин үзэх мөрөнд үзсэн цуглуулгуудыг харуулна';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Цуглуулгын мөр';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return '$server серверийн цуглуулгын мөр';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Төрлийн мөр';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Тоглуулах жагсаалтын мөр';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Аудио мөр';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'X анги дараалан үзсэний дараа Үргэлжлүүлэн үзэх эсэхийг асууна.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Дахин илрүүлж, санал болгосныг хэрэглэх';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Аудио илрүүлэлтийг дахин хийж, санал болгосон тохиргоо руу буцаах.';
 }

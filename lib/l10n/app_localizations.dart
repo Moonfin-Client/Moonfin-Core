@@ -134,8 +134,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -143,9 +142,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -28792,6 +28789,72 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get seerrRuntime;
 
+  /// Series status filter in the Seerr browse dialog. The series has more episodes to come.
+  ///
+  /// In en, this message translates to:
+  /// **'Returning'**
+  String get seerrStatusReturning;
+
+  /// Series status filter in the Seerr browse dialog. The series is planned but not in production yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get seerrStatusPlanned;
+
+  /// Series status filter in the Seerr browse dialog. The series is being made and has not aired yet.
+  ///
+  /// In en, this message translates to:
+  /// **'In Production'**
+  String get seerrStatusInProduction;
+
+  /// Series status filter in the Seerr browse dialog. The series was canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get seerrStatusCanceled;
+
+  /// Series status filter in the Seerr browse dialog. Only a pilot episode was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Pilot'**
+  String get seerrStatusPilot;
+
+  /// Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.
+  ///
+  /// In en, this message translates to:
+  /// **'{year}s'**
+  String seerrReleasedDecade(int year);
+
+  /// Release window filter in the Seerr browse dialog. Everything released before this year.
+  ///
+  /// In en, this message translates to:
+  /// **'Before {year}'**
+  String seerrReleasedBefore(int year);
+
+  /// Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}+'**
+  String seerrMinimumValue(int value);
+
+  /// Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {duration}'**
+  String seerrRuntimeUnder(String duration);
+
+  /// Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String seerrRuntimeBetween(String from, String to);
+
+  /// Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {duration}'**
+  String seerrRuntimeOver(String duration);
+
   /// Toggle for a second subtitle appearance used only while HDR is playing.
   ///
   /// In en, this message translates to:
@@ -32220,6 +32283,18 @@ abstract class AppLocalizations {
   /// **'Live preview'**
   String get settingsLivePreview;
 
+  /// Button that clears the settings away so the live preview fills the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Hide settings'**
+  String get settingsHide;
+
+  /// Button that brings the settings back over the live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Show settings'**
+  String get settingsShow;
+
   /// Under the Settings live preview, says the focused setting changes the named preview screen
   ///
   /// In en, this message translates to:
@@ -35051,7 +35126,7 @@ abstract class AppLocalizations {
   /// Settings: subtitle of the Display Rewatch Row switch
   ///
   /// In en, this message translates to:
-  /// **'Show Rewatch row in Home Sections'**
+  /// **'Show Rewatch row in Home Sections.'**
   String get displayRewatchRowSubtitle;
 
   /// Settings: description of how the Rewatch row is sorted

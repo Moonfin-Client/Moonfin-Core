@@ -208,6 +208,7 @@ class _HeaderSection extends StatelessWidget {
         if (RatingsRow.forDetailScreen(
           item: item,
           extraRatings: viewModel.ratings,
+          ratingPages: viewModel.ratingPages,
           prefs: prefs,
         )
             case final ratings?) ...[

@@ -16,7 +16,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get animeMarkerFiller => 'Filler';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => 'Halo';
 
   @override
   String get animeMarkerAnimeCanon => 'Anime Canon';
@@ -58,7 +58,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get signIn => 'Mag-sign In';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Nagsa-sign in...';
 
   @override
   String get empty => 'Walang laman';
@@ -86,21 +86,21 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'O i-scan ito gamit ang phone na naka-sign in sa iyong server';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'I-tap para aprubahan sa iyong browser, o i-scan ito gamit ang ibang device';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Tapos na ang oras';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'Hindi available ang account na ito ngayon.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Hindi available ang account ni $name sa ngayon.';
   }
 
   @override
@@ -108,25 +108,25 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Babalik sa loob ng $minutes minuto',
+      one: 'Babalik sa loob ng $minutes minuto',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Puwede mo na ulit itong gamitin ngayong araw nang $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Puwede mo na ulit itong gamitin bukas nang $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Puwede mo na ulit itong gamitin sa $day nang $time.';
   }
 
   @override
@@ -143,7 +143,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Hindi maka-sign in ang account na ito ngayon. Maaaring wala ito sa pinapayagang oras, naka-lock o naka-disable. Subukan muli mamaya o magtanong sa administrator.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +159,82 @@ class AppLocalizationsTl extends AppLocalizations {
   String get whosWatching => 'Sino nanonood?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Naka-sign in sa device na ito';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'Kailangan ng PIN';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Kailangan ng password';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Magpatuloy bilang $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Lumipat kay $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Naka-sign in bilang $user sa $server';
   }
 
   @override
   String get accountActive => 'Aktibo';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Palitan ang larawan';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Tanggalin ang larawan';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Palitan ang larawan ng profile';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Hindi magagamit ang larawang ito bilang larawan ng profile sa $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Hindi ma-update ang larawan ng profile';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Pumili ng avatar';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Ito ang magiging larawan ng profile mo sa server na ito.';
 
   @override
   String get avatarPickerPeople => 'Mga tao';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Mga Hayop';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Gamitin ang avatar na ito';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Na-update na ang larawan ng profile';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Mag-upload ng litrato';
 
   @override
   String get avatarPickerNow => 'Ngayon';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Bago';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Kasalukuyan mong larawan';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Panatilihin ang kasalukuyang larawan';
 
   @override
   String get addUser => 'Magdagdag ng User';
@@ -314,7 +314,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Ginagamit para sa musika, mga libro, at mga playlist habang naka-on ang layout ng $themeName';
   }
 
   @override
@@ -327,25 +327,25 @@ class AppLocalizationsTl extends AppLocalizations {
   String get detailScreenStyleSpotlight => 'Spotlight';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Higit pang Aksyon';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'Cast, Crew, at Mga Studio';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'Mga Chapter at Extra';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Mga Detalye ng File';
 
   @override
-  String get spotlightSimilarRecommendations => 'Similar and Recommendations';
+  String get spotlightSimilarRecommendations => 'Mga Katulad at Rekomendasyon';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'Mga Season at Episode';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Higit pang mga Episode';
 
   @override
   String get spotlightFilmography => 'Filmography';
@@ -354,24 +354,24 @@ class AppLocalizationsTl extends AppLocalizations {
   String get spotlightCollectionsCard => 'Mga koleksyon';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'Pagkakasunod-sunod ng Playlist';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Mga Pelikula at Serye';
 
   @override
-  String get spotlightSimilarSeerr => 'Similar (Seerr)';
+  String get spotlightSimilarSeerr => 'Mga Katulad (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'Mga Rekomendasyon (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count tao',
+      one: '$count tao',
     );
     return '$_temp0';
   }
@@ -381,8 +381,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count detalye',
+      one: '$count detalye',
     );
     return '$_temp0';
   }
@@ -392,8 +392,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count tag',
+      one: '$count tag',
     );
     return '$_temp0';
   }
@@ -403,8 +403,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: '$count studio',
+      one: '$count studio',
     );
     return '$_temp0';
   }
@@ -414,8 +414,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count chapter',
+      one: '$count chapter',
     );
     return '$_temp0';
   }
@@ -425,8 +425,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count extra',
+      one: '$count extra',
     );
     return '$_temp0';
   }
@@ -436,8 +436,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count season',
+      one: '$count season',
     );
     return '$_temp0';
   }
@@ -447,8 +447,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count episode',
+      one: '$count episode',
     );
     return '$_temp0';
   }
@@ -458,8 +458,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count pelikula',
+      one: '$count pelikula',
     );
     return '$_temp0';
   }
@@ -469,8 +469,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count serye',
+      one: '$count serye',
     );
     return '$_temp0';
   }
@@ -480,8 +480,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count track',
+      one: '$count track',
     );
     return '$_temp0';
   }
@@ -491,8 +491,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count item',
+      one: '$count item',
     );
     return '$_temp0';
   }
@@ -502,8 +502,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
-      one: '1 album',
+      other: '$count album',
+      one: '$count album',
     );
     return '$_temp0';
   }
@@ -513,8 +513,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count koleksyon',
+      one: '$count koleksyon',
     );
     return '$_temp0';
   }
@@ -524,8 +524,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count pamagat',
+      one: '$count pamagat',
     );
     return '$_temp0';
   }
@@ -543,7 +543,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get detailScreenStylePremiere => 'Premiere';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Mabilis na Tingin';
 
   @override
   String get detailScreenStyleFrost => 'Frost';
@@ -552,14 +552,14 @@ class AppLocalizationsTl extends AppLocalizations {
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Buksan ang buong pahina';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Back para isara';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played sa $total';
   }
 
   @override
@@ -577,11 +577,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Ipakita ang impormasyon ng codec, resolution, at stream sa buod ng banner';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Ipakita ang Buong Petsa';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Ipakita ang buong petsa ng paglabas o pag-ere sa halip na ang taon lang sa mga pahina ng detalye';
 
   @override
   String get recommendationSystem => 'Sistema ng Rekomendasyon';
@@ -594,7 +594,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin Recommends';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Rekomendasyon ng Server';
 
   @override
   String get recommendationSystemTmdb => 'TMDb Similarity';
@@ -618,31 +618,31 @@ class AppLocalizationsTl extends AppLocalizations {
       'Tumutugma ang Automatic sa iyong device. Pumili ng Apple o Material para piliting gamitin ang isang hitsura.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Icon ng App';
 
   @override
   String get appIconClassic => 'Classic';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Malalim na Dagat';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Perlas';
 
   @override
   String get appIconAurora => 'Aurora';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Takipsilim';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Baga';
 
   @override
   String get appIconLagoon => 'Lagoon';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Ginintuan';
 
   @override
   String get appIconNeon => 'Neon';
@@ -651,14 +651,14 @@ class AppLocalizationsTl extends AppLocalizations {
   String get appIconGraphite => 'Graphite';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Bulaklak';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Liwanag ng Bituin';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Magsasara ang Moonfin para palitan ang icon nito. Buksan ito ulit mula sa bagong icon.';
 
   @override
   String get interfaceStyleAutomatic => 'Automatic';
@@ -670,11 +670,11 @@ class AppLocalizationsTl extends AppLocalizations {
   String get interfaceStyleMaterial => 'Material';
 
   @override
-  String get interfaceLayout => 'Interface Layout';
+  String get interfaceLayout => 'Layout ng Interface';
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
+      'I-override ang natukoy na layout kapag mali ang pagkakatukoy sa device na ito. I-restart ang Moonfin para magkabisa ang mga pagbabago.';
 
   @override
   String get interfaceLayoutAutomatic => 'Automatic';
@@ -696,13 +696,13 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+      'Palalimin ang itim at patingkarin ang artwork. Pinakamaganda sa mga display na OLED.';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => 'Banayad';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Matingkad';
 
   @override
   String get glassQualitySubtitle =>
@@ -722,13 +722,13 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Sinusuri ng Auto ang device na ito at nagtitipid sa mga kulang sa memory, kaya mas kaunting larawan ang itinatabi sa memory at ginagawang nakapirming larawan ang mga trailer. Magkakabisa nang buo sa susunod na pagbukas.';
 
   @override
   String get performanceModeAuto => 'Auto';
 
   @override
-  String get performanceModeStandard => 'Standard';
+  String get performanceModeStandard => 'Karaniwan';
 
   @override
   String get performanceModeReduced => 'Reduced';
@@ -738,7 +738,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Ginagamit ng Auto ang Impeller sa mga device na maayos itong napapatakbo at Skia sa lahat ng iba pa. Piliin ang Skia kung kakaiba ang hitsura ng mga animation o video. Magkakabisa sa susunod na pagbukas.';
 
   @override
   String get rendererModeAuto => 'Auto';
@@ -748,7 +748,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'Naka-off dahil nakatakda sa Reduced ang Performance para sa device na ito';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
@@ -762,11 +762,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Binabago ng mga custom na theme ang mga visual na elemento sa buong Moonfin. Pumili ng isa sa mga opsyong ito para tumugma sa iyong istilo.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Istilo ng Keyboard';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      'Gumagamit ang Native ng sariling keyboard ng iyong TV. Ang Classic ang orihinal na keyboard ng Moonfin. Ang Glass ay isang frosted na panel na may mas malalaking key. Pinupuno ng Docked ang ibaba ng screen at ipinapakita ang tina-type mo sa itaas ng mga key.';
 
   @override
   String get keyboardStyleNative => 'Native';
@@ -778,26 +778,26 @@ class AppLocalizationsTl extends AppLocalizations {
   String get keyboardStyleGlass => 'Glass';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Naka-dock';
 
   @override
   String get keyboardSpace => 'space';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'i-hold para sa mga tuldik';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'isara';
 
   @override
   String get controller => 'Controller';
 
   @override
-  String get gamepadNavigation => 'Gamepad Navigation';
+  String get gamepadNavigation => 'Nabigasyon ng Gamepad';
 
   @override
   String get gamepadNavigationDescription =>
-      'Let a connected game controller move focus and select items';
+      'Payagan ang nakakonektang game controller na maglipat ng focus at pumili ng mga item';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -861,26 +861,27 @@ class AppLocalizationsTl extends AppLocalizations {
       'Error sa network habang nakikipag-ugnayan sa Emby Connect o sa napiling server';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Mag-sign In gamit ang Plex';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Pumunta sa plex.tv/link sa anumang device at ilagay ang code na ito';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'Buksan ang plex.tv/link';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval =>
+      'Naghihintay na aprubahan mo ang code...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Mag-sign In gamit ang password';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Code sa pag-verify';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers => 'Walang nahanap na Plex server sa account na ito';
 
   @override
   String get loadingLinkedServers => 'Nilo-load ang mga naka-link na server...';
@@ -928,11 +929,11 @@ class AppLocalizationsTl extends AppLocalizations {
   String get gameFastForward => 'Fast-forward';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Oryentasyon ng laro';
 
   @override
   String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+      'Oryentasyon ng screen habang naglalaro';
 
   @override
   String get landscape => 'Landscape';
@@ -950,20 +951,20 @@ class AppLocalizationsTl extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Pindutin nang matagal para buksan ang menu';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Ituloy ang paglalaro';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'I-save at lumabas';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Lumabas sa laro';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Nagse-save…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Hindi na-save ang estado. Naglalaro pa rin.';
 
   @override
   String get gamePlaybackUnsupported =>
@@ -1075,7 +1076,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get ended => 'Natapos na';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Hindi pa naipapalabas';
 
   @override
   String get sortAndFilter => 'Pagbukud-bukurin at Salain';
@@ -1108,19 +1109,19 @@ class AppLocalizationsTl extends AppLocalizations {
   String get extraLarge => 'Napakalaki';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Lolo at Lola';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => 'Lolo\'t Lola sa Tuhod';
 
   @override
-  String get scrollDirection => 'Scroll Direction';
+  String get scrollDirection => 'Direksyon ng Pag-scroll';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => 'Patayo';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => 'Pahalang';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1198,7 +1199,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get scrollRight => 'Mag-scroll pakanan';
 
   @override
-  String get scrollToTop => 'Scroll to top';
+  String get scrollToTop => 'Mag-scroll sa itaas';
 
   @override
   String get couldNotLoadGenre => 'Hindi ma-load ang genre na ito sa ngayon.';
@@ -1381,10 +1382,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get latestAudiobooks => 'Mga Pinakabagong Audiobook';
 
   @override
-  String get latestComics => 'Latest Comics';
+  String get latestComics => 'Mga Pinakabagong Komiks';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'Komiks';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1404,7 +1405,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get bookFormatAudiobook => 'Audiobook';
 
   @override
-  String get bookFormatComic => 'Comic';
+  String get bookFormatComic => 'Komiks';
 
   @override
   String get noBooksFound =>
@@ -1412,7 +1413,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get noBooksFoundDescription =>
-      'This library does not contain any books, audiobooks, or comics yet.';
+      'Wala pang libro, audiobook, o komiks sa library na ito.';
 
   @override
   String bookPercentRead(int percent) {
@@ -1625,7 +1626,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get extras => 'Mga Extra';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Mga Karagdagang Bahagi';
 
   @override
   String get behindTheScenes => 'Behind the Scenes';
@@ -1721,18 +1722,18 @@ class AppLocalizationsTl extends AppLocalizations {
   String get downloaded => 'Na-download';
 
   @override
-  String get finalizingDownload => 'Finalizing…';
+  String get finalizingDownload => 'Tinatapos…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => 'Nakapila';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: '$count pa sa pila',
+      one: '$count pa sa pila',
     );
     return '$_temp0';
   }
@@ -1756,7 +1757,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get goToArtist => 'Pumunta sa Artist';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Pumunta sa Album o Artist';
 
   @override
   String get editMetadata => 'I-edit ang Metadata';
@@ -1788,7 +1789,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String failedToDeleteItemWithError(String error) {
-    return 'Deletion operation failed with the following error: $error';
+    return 'Nabigo ang pagbura dahil sa sumusunod na error: $error';
   }
 
   @override
@@ -1847,7 +1848,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get audioTrack => 'Audio Track';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Walang ibang track ng audio';
 
   @override
   String get subtitleTrack => 'Subtitle na Track';
@@ -1866,13 +1867,13 @@ class AppLocalizationsTl extends AppLocalizations {
   String get downloadSubtitles => 'Mag-download ng Mga Subtitle';
 
   @override
-  String get searchingSubtitles => 'Searching for subtitles…';
+  String get searchingSubtitles => 'Naghahanap ng mga subtitle…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => 'Kinukuha ang mga subtitle';
 
   @override
-  String get downloadingSubtitle => 'Downloading subtitle…';
+  String get downloadingSubtitle => 'Dina-download ang subtitle…';
 
   @override
   String get selectedSubtitleInvalid => 'Ang napiling subtitle ay hindi wasto.';
@@ -1906,13 +1907,13 @@ class AppLocalizationsTl extends AppLocalizations {
   String get downloadQuality => 'Kalidad ng Pag-download';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Mataas';
 
   @override
   String get downloadQualityMedium => 'Katamtaman';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Mababa';
 
   @override
   String get downloadQualityMobile => 'Mobile';
@@ -1929,40 +1930,42 @@ class AppLocalizationsTl extends AppLocalizations {
   String get noEpisodesLoaded => 'Walang na-load na mga episode';
 
   @override
-  String get downloadScopeTitle => 'What to download';
+  String get downloadScopeTitle => 'Ano ang ida-download';
 
   @override
-  String get downloadAllEpisodes => 'All episodes';
+  String get downloadAllEpisodes => 'Lahat ng episode';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes =>
+      'Lahat ng episode na hindi pa napanood';
 
   @override
-  String get downloadAllMovies => 'All movies';
+  String get downloadAllMovies => 'Lahat ng pelikula';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'Lahat ng pelikulang hindi pa napanood';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Lahat ng item';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Lahat ng item na hindi pa napanood';
 
   @override
-  String get downloadScopeLoading => 'Loading items...';
+  String get downloadScopeLoading => 'Naglo-load ng mga item...';
 
   @override
-  String get downloadScopeLoadFailed => 'Could not load items to download';
+  String get downloadScopeLoadFailed =>
+      'Hindi ma-load ang mga item na ida-download';
 
   @override
   String downloadEstimateTotal(String size) {
-    return '~$size total';
+    return '~$size sa kabuuan';
   }
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received sa $total';
   }
 
   @override
@@ -1972,12 +1975,12 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String downloadSizeTotal(String size) {
-    return '$size total';
+    return '$size sa kabuuan';
   }
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return '$count hindi alam';
   }
 
   @override
@@ -2007,7 +2010,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get director => 'DIREKTOR';
 
   @override
-  String get starring => 'STARRING';
+  String get starring => 'MGA BIDA';
 
   @override
   String get directors => 'MGA DIREKTOR';
@@ -2019,19 +2022,19 @@ class AppLocalizationsTl extends AppLocalizations {
   String get writers => 'MGA MANUNULAT';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Direktor ng Episode';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (Direktor ng Episode)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Manunulat ng Episode';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (Manunulat ng Episode)';
   }
 
   @override
@@ -2117,7 +2120,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get shuffle => 'I-shuffle';
 
   @override
-  String get shuffleAll => 'Shuffle All';
+  String get shuffleAll => 'I-shuffle Lahat';
 
   @override
   String get shuffleAllMusic => 'I-shuffle ang lahat ng musika';
@@ -2129,10 +2132,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get carServerUnreachable => 'Hindi maabot ang iyong server';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Makinig Ngayon';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Kamakailang Pinatugtog';
 
   @override
   String get carInstantMix => 'Instant Mix';
@@ -2146,10 +2149,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get perfectMatch => 'Perpektong tugma';
 
   @override
-  String get aiTranslated => 'AI Translated';
+  String get aiTranslated => 'Isinalin ng AI';
 
   @override
-  String get machineTranslated => 'Machine Translated';
+  String get machineTranslated => 'Isinalin ng Makina';
 
   @override
   String get hearingImpaired => 'SDH';
@@ -2255,13 +2258,13 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Pila ng pag-play';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Nakaraang item sa pila';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Susunod na item sa pila';
 
   @override
   String get queueIsEmpty => 'Walang laman ang pila';
@@ -2335,71 +2338,71 @@ class AppLocalizationsTl extends AppLocalizations {
   String get unknown => 'Hindi kilala';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Hindi Alam na Laki';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Hindi Kilalang Codec';
 
   @override
   String get playbackInformation => 'Impormasyon sa Pag-playback';
 
   @override
-  String get showMpvStats => 'Show mpv Statistics (Shift+I)';
+  String get showMpvStats => 'Ipakita ang Istatistika ng mpv (Shift+I)';
 
   @override
-  String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
+  String get hideMpvStats => 'Itago ang Istatistika ng mpv (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Ipakita ang Stats ng Pag-play';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Itago ang Stats ng Pag-play';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Aktibidad ng Network';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Kalagayan ng Buffer';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Memory ng Buffer';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Mga Rebuffer';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTitle => 'Mga shortcut sa keyboard';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Mga key para sa app, video player, at reader';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Pindutin ang ? o F1 habang nagpe-play ang video para makita ang listahang ito nang hindi umaalis sa player.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Kahit saan';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Sa anumang screen';
 
   @override
   String get keyboardShortcutsSectionPlayer => 'Video player';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Habang nakabukas, nagpe-play, o naka-pause ang video';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Reader ng libro at komiks';
 
   @override
   String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+      'Habang nagbabasa ng libro o komiks';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => 'Mga arrow key';
 
   @override
   String get keyNameSpace => 'Space';
@@ -2426,7 +2429,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get keyNameHome => 'Home';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => 'Katapusan';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2441,102 +2444,105 @@ class AppLocalizationsTl extends AppLocalizations {
   String get keyNameScrollWheel => 'Scroll wheel';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Lumipat sa pagitan ng mga item';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => 'Buksan ang napiling item';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Bumalik';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'I-on o i-off ang fullscreen';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Isara ang Moonfin';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'I-play o i-pause';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+      'Ipakita ang mga kontrol, o i-play/i-pause kung nakikita';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack =>
+      'Mag-seek pabalik (pindutin nang matagal para sa mas malaking laktaw)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward =>
+      'Mag-seek pasulong (pindutin nang matagal para sa mas malaking laktaw)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Lakasan ang volume';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Hinaan ang volume';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'I-mute o i-unmute';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles => 'I-on o i-off ang mga subtitle';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Bagalan';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => 'Bilisan';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Ipakita ang impormasyon ng pag-play';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'I-on o i-off ang mga istatistika ng mpv';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => 'I-crop ulit ang mga itim na bar';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+      'Lumabas sa fullscreen, o ihinto kung hindi naka-fullscreen';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Itago ang mga kontrol';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Ihinto ang pag-play';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Susunod na item';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => 'Nakaraang item';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment =>
+      'Laktawan ang intro o credits kapag lumabas';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'Ipakita ang listahang ito';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Susunod na pahina';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => 'Nakaraang pahina';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'I-scroll ang pahina (mga ebook)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => 'Unang pahina, o simula ng chapter';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => 'Huling pahina, o dulo ng chapter';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => 'Mag-zoom in o out (komiks)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'I-reset ang zoom (komiks)';
 
   @override
   String get playback => 'Pag-playback';
@@ -2575,20 +2581,20 @@ class AppLocalizationsTl extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'Renderer ng Video';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'Nagbibigay ang native na window ng pinakamaayos na galaw at ipinapadala nito ang HDR sa display nang hindi binabago. Subukan ang ibang opsyon kung magkaproblema ang video.';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'Native na window (inirerekomenda)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly => 'Native na window para sa HDR lang';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'Sa loob ng app (legacy)';
 
   @override
   String get track => 'Track';
@@ -2620,11 +2626,12 @@ class AppLocalizationsTl extends AppLocalizations {
       'Ang EPUB rendering in-app ay hindi pa available sa platform na ito.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle =>
+      'Hindi mabasa ang mga libro sa Apple TV';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Buksan ito sa Moonfin sa telepono, tablet o computer para basahin. Nape-play pa rin dito ang mga audiobook.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2809,13 +2816,13 @@ class AppLocalizationsTl extends AppLocalizations {
   String get noChannelsFound => 'Walang nakitang mga channel';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => 'Walang data ng programa';
 
   @override
   String get liveBadge => 'LIVE';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Bumalik sa Live';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2861,61 +2868,61 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Susunod na recording ng serye: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Naka-schedule ang pag-record ng serye, ngunit walang paparating na episode sa gabay';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Lalaktawan ng recording ng serye ang palabas na ito';
 
   @override
   String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+      'Aling mga episode ang dapat i-record?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Lahat ng Episode';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Bawat palabas, kasama ang mga replay';
 
   @override
   String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+      'Mga Episode na Hindi pa Naka-record';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Nilalaktawan ang mga episode na nasa iyong library na at isang beses lang nire-record ang bawat episode';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Mga Bagong Episode Lang';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Unang palabas lang, walang replay';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Mga Setting ng Serye';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Na-update ang pag-record ng serye';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Hindi ma-update ang recording ng serye';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'I-record ang Episode na Ito';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'I-record ang Programang Ito';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Kanselahin ang Recording na Ito';
 
   @override
   String get cancelRecordingAction => 'Kanselahin ang Pagre-record';
@@ -2930,30 +2937,30 @@ class AppLocalizationsTl extends AppLocalizations {
   String get unableToCreateRecording => 'Hindi makagawa ng recording';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'I-record ang Serye';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'Naka-schedule nang i-record ang serye';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'Kinansela ang pag-record ng serye';
 
   @override
   String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+      'Hindi magawa ang recording ng serye';
 
   @override
   String get watch => 'Panoorin';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'Panoorin nang live ang channel';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Panoorin mula sa simula';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Kasalukuyang nire-record ang programang ito, kaya mapapanood mo ito mula sa umpisa.';
 
   @override
   String get close => 'Isara';
@@ -2965,30 +2972,30 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+      'Huminto ang pag-play at hindi na ma-recover.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Hindi ma-play sa device na ito ang format ng video. Subukan ang external na player.';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return 'Kumokonekta ulit… ($attempt sa $total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Itinutugma ang display sa $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Naglo-load ng Stream...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Inihihinto ang nakaraang pag-play...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Ibinabalik ang posisyon...';
 
   @override
   String get failedToLoadRecordings => 'Nabigong i-load ang mga recording';
@@ -3066,7 +3073,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Naghahanap pa sa $sources';
   }
 
   @override
@@ -3224,52 +3231,53 @@ class AppLocalizationsTl extends AppLocalizations {
   String get downloadedItems => 'Mga Na-download na Item';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'Mga Aktibong Download';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count item',
+      one: '$count item',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used sa $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => 'Pumili ng mga item';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'Wala pang naka-save';
 
   @override
   String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+      'Lalabas dito ang mga sinimulan mong download at mape-play ang mga ito kahit walang koneksyon.';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads => 'Walang dina-download ngayon';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults =>
+      'Walang download na tugma sa paghahanap na iyon';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => 'I-play mula sa simula';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => 'Pumunta sa mga detalye';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'Burahin ang download';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return 'Burahin ang $season';
   }
 
   @override
@@ -3277,32 +3285,33 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Burahin ang $count episode',
+      one: 'Burahin ang $count episode',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'Buksan ang serye';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched =>
+      'I-play ang susunod na hindi pa napanood';
 
   @override
   String get savedMediaRead => 'Basahin';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'Kanselahin ang download';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Laki';
 
   @override
   String get sortByName => 'Pangalan';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Petsa ng pagdagdag';
 
   @override
   String get storageLimit => 'Limitasyon sa Imbakan';
@@ -3346,7 +3355,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get settings => 'Mga setting';
 
   @override
-  String get settingsSearchHint => 'Search settings';
+  String get settingsSearchHint => 'Maghanap sa mga setting';
 
   @override
   String get authentication => 'Authentication';
@@ -3429,23 +3438,23 @@ class AppLocalizationsTl extends AppLocalizations {
   String get focusBorderColor => 'Kulay ng Border ng Focus';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Default ng Tema';
 
   @override
   String get watchedIndicators => 'Mga Napanood na Indicator';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Mga Label sa Poster';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Ipakita ang mga label sa mga poster, tulad ng 4K o HDR.';
 
   @override
   String get always => 'Laging';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => 'Mga magkahalong row lang';
 
   @override
   String get hideUnwatched => 'Itago ang Hindi Napanood';
@@ -3497,29 +3506,30 @@ class AppLocalizationsTl extends AppLocalizations {
       'Mga visual effect at pana-panahong dekorasyon';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Animation ng Pag-load';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'I-customize ang mga animation ng pag-load na ginagamit sa buong Moonfin';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration =>
+      'Configuration para sa Animation ng Pag-load';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Larawan';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Logo ng Moonfin';
 
   @override
   String get loadingAnimationImageSpinner => 'Spinner';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Mananakbo';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Mga Yugto ng Buwan';
 
   @override
   String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
@@ -3528,7 +3538,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Laki ng Animation';
 
   @override
   String get loadingAnimationSizeThumbnail => 'Thumbnail';
@@ -3543,55 +3553,55 @@ class AppLocalizationsTl extends AppLocalizations {
   String get loadingAnimationSizeLarge => 'Malaki';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Posisyon ng Animation';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Itaas-Kaliwa';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Itaas-Gitna';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'Itaas-Kanan';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Gitnang-Kaliwa';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Gitna';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Gitnang-Kanan';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'Ibaba-Kaliwa';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'Ibaba-Gitna';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'Ibaba-Kanan';
 
   @override
   String get loadingAnimationPositionBouncing => 'Bouncing';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Bilis ng Animation';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Mabagal';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Katamtaman';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Mabilis';
 
   @override
   String get loadingAnimationSpeedUltra => 'Ultra';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Ipakita ang Teksto';
 
   @override
   String get loadingAnimationPreview => 'Preview';
@@ -3609,49 +3619,49 @@ class AppLocalizationsTl extends AppLocalizations {
   String get fallingLeaves => 'Nahuhulog na Dahon';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Pasko';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Mga Talulot ng Tagsibol';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Mga Alitaptap';
 
   @override
   String get seasonalHalloween => 'Halloween';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Dami';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Banayad';
 
   @override
   String get seasonalDensityNormal => 'Normal';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Makapal';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Tagasunod ng Focus';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'May dekorasyong pang-holiday, tulad ng planchette sa Halloween, na sumusunod sa pinipili mo sa Home';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Isang palamuting pang-holiday, tulad ng planchette ng Halloween, ang pumapalit sa mouse pointer sa Home';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => 'Pana-panahong Row';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'Magpakita ng row ng mga pelikulang pang-holiday mula sa library mo, na may mga suhestiyon mula sa Seerr kapag available.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Pana-panahon';
 
   @override
   String get seasonalRowCountry => 'Bansa';
@@ -3660,7 +3670,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get seasonalRowCountryAuto => 'Automatic';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'Estados Unidos';
 
   @override
   String get countryCanada => 'Canada';
@@ -3669,26 +3679,27 @@ class AppLocalizationsTl extends AppLocalizations {
   String get seasonalRowCountryOther => 'Iba pa';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Mga Holiday';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint =>
+      'Alisin ang check sa isang holiday para itago ang row nito.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Ipakita Buong Taon';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Magpakita rin ng row ng holiday kahit lagpas sa mga petsa nito, na iba\'t ibang naka-check na holiday bawat araw.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => 'Bagong Taon';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'Araw ng mga Puso';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'Pasko ng Pagkabuhay';
 
   @override
   String get holidayPride => 'Pride';
@@ -3700,7 +3711,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get holidayThanksgiving => 'Thanksgiving';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'Mga Pelikulang Pampasko';
 
   @override
   String get holidayLunarNewYear => 'Lunar New Year';
@@ -3741,7 +3752,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get detailsBackgroundBlur => 'Mga Detalye ng Background Blur';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => 'Opacity ng Background';
 
   @override
   String pixelValue(int value) {
@@ -3786,37 +3797,37 @@ class AppLocalizationsTl extends AppLocalizations {
   String get autoCrop => 'Auto I-crop';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => 'I-crop ang mga Itim na Bar';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Tukuyin ang mga naka-encode na letterbox bar pagkatapos magsimula ang pag-play, i-crop ang mga ito, at punuin ang screen. I-crop ulit mula sa zoom button ng player.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => 'Agwat ng Pag-crop Ulit';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => 'Isang beses sa simula';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => 'Bawat segundo';
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Sundin ang mga pagbabago sa aspect ratio habang nagpe-play.';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => 'Kino-crop ulit ang mga itim na bar';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Na-crop na ang mga itim na bar';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Walang nakitang itim na bar';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Hindi matukoy ang mga itim na bar. Subukan ulit sa mas maliwanag na eksena';
 
   @override
   String get stretch => 'Mag-stretch';
@@ -3828,10 +3839,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get disabled => 'Naka-disable';
 
   @override
-  String get manual => 'Manual';
+  String get manual => 'Manwal';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Awtomatikong Tukuyin';
 
   @override
   String get scaleOnTv => 'Scale sa TV';
@@ -3847,37 +3858,37 @@ class AppLocalizationsTl extends AppLocalizations {
       'Ipakita ang mga thumbnail ng preview kapag naghahanap';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Isang Thumbnail';
 
   @override
   String get trickplayDisplayStyleStrip => 'Filmstrip';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Buong Screen';
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+      'I-drag ang slider para i-preview ang pag-scrub';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'Laki ng Preview';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Layo mula sa Seekbar';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'Sundin ang Posisyon ng Pag-scrub';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Gumagalaw ang preview sa kahabaan ng seekbar habang nag-i-scrub ka, sa halip na manatili sa gitna';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'I-pause Habang Nagsu-scrub';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Magpa-pause ang pag-play habang nagse-seek ka at magpapatuloy kapag pinindot mo ang play. I-off ito para tuloy-tuloy ang pag-play at dumiretso sa bagong bahagi';
 
   @override
   String get showDescriptionOnPause => 'Ipakita ang Paglalarawan sa I-pause';
@@ -3887,11 +3898,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'I-dim ang video at ipakita ang pangkalahatang-ideya ng teksto habang naka-pause';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'Mga Marka ng Chapter';
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Markahan sa seek bar kung saan nagsisimula ang bawat chapter';
 
   @override
   String get osdLockButton => 'OSD Lock Button';
@@ -3901,139 +3912,141 @@ class AppLocalizationsTl extends AppLocalizations {
       'Magpakita ng lock button na humaharang sa touch input hanggang sa matagal na pinindot';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => 'Pag-swipe para sa Volume at Liwanag';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'Mag-swipe pataas o pababa sa player para baguhin ang liwanag sa kaliwa at ang volume sa kanan';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Mag-swipe para Mag-seek';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Mag-swipe pakaliwa o pakanan sa player para bumalik o sumulong habang nakatago ang mga kontrol';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators =>
+      'Baliktarin ang mga Indicator ng Gesture';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Ilagay ang mga visual indicator ng liwanag at volume sa pareho o kabilang gilid ng screen mula sa pag-swipe';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Pareho';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Binaliktad';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'Mga Button ng Player';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription =>
+      'Piliin kung aling mga button ang ipinapakita sa player';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      'Palaging ipinapakita ang mga kontrol sa pag-play. Ikaw ang bahala sa lahat ng nasa ibaba, at may sariling listahan ang bawat uri ng device.';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'Mga Action Button';
 
   @override
   String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+      'Piliin kung aling mga button ang ipinapakita sa screen ng mga detalye';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      'Palaging una ang I-play at palaging ipinapakita ang mga naka-lock na button. Ikaw ang bahala sa iba pa, at may sariling listahan ang bawat uri ng device.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Mga Action Button sa Screen';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      'I-customize kung ilang button ng aksyon ang lalabas bago ilagay sa menu na Higit pang Aksyon.';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Hanggang 5 button ang ipinapakita sa Stage, 6 sa Quick Look, at 5 o 6 sa Frost depende sa screen. Nasa ilalim ng Higit pa ang iba.';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => 'Awtomatiko (Default ng Tema)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (I-play lang)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'Lahat (Pahalang na Scroll)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Row ng Metadata';
 
   @override
   String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+      'Piliin at ayusin ang pagkakasunod-sunod ng metadata na ipinapakita sa screen ng mga detalye';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      'I-on o i-off ang mga item ng metadata, at ayusin ang pagkakasunod-sunod ng paglabas ng mga ito sa screen ng mga detalye. May sariling listahan ang bawat uri ng device.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Taon ng Paglabas';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Rating ng Magulang';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => 'Tagal at Mga Season';
 
   @override
   String get detailMetadataStatus => 'Katayuan ng Serye';
 
   @override
   String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+      'Ipinapakita kung nagpapatuloy, tapos na, o babalik pa ang serye';
 
   @override
   String get detailMetadataGenres => 'Mga genre';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Availability sa Seerr';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Ipinapakita ang status ng request at availability ng media mula sa Seerr';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Mga Paparating na Episode';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Gumagamit ng Sonarr at TMDB para ipakita ang mga paparating na petsa ng paglabas';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Mga Seksyon';
 
   @override
   String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+      'Piliin kung aling mga bahagi ng screen ng Mga Detalye ang ipapakita';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      'Ang mga seksyon lang na maipapakita ng kasalukuyang estilo ng screen ng Mga Detalye ang nakalista. Kapag itinago ang isa, matatago ito sa lahat ng estilong mayroon nito.';
 
   @override
   String get detailSectionGroupHeader => 'Header';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Mga Seksyon';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => 'Mga pahina ng tao';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'Mga pahina ng koleksyon';
 
   @override
   String get detailSectionGroupOther => 'Iba pa';
@@ -4042,7 +4055,8 @@ class AppLocalizationsTl extends AppLocalizations {
   String get detailSectionLogo => 'Logo';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle =>
+      'Ipinapakita ang pamagat bilang teksto kapag naka-off';
 
   @override
   String get detailSectionTagline => 'Tagline';
@@ -4051,7 +4065,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get detailSectionPoster => 'Poster';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'Badge ng bersyon';
 
   @override
   String get detailSectionUpNext => 'Next Up';
@@ -4063,10 +4077,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get detailSectionCast => 'I-cast';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Pati sa mga pahina ng koleksyon';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Mga direktor at manunulat';
 
   @override
   String get detailSectionStudios => 'Mga studio';
@@ -4085,164 +4099,170 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Kasama rin ang mga katulad na album at artist';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Iba pang mga episode';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Sa mga pahina ng episode';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Impormasyon ng media';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+      'File, mga stream at pagsusuri ng Direct Play';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'Mga genre at tag';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => 'Istatistika';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Mga serbisyo ng streaming';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Mapapanood sa';
 
   @override
   String get detailSectionSeerrRecommendations => 'Mga rekomendasyon';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => 'Mga katulad na pamagat';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'Banner ng koleksyon';
 
   @override
   String get detailSectionSeerrPersonAppearances => 'Mga appearance';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Credits ng crew';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => 'Sa mga pahina ng tao';
 
   @override
   String get detailSectionBiography => 'Talambuhay';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Lugar ng Kapanganakan';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Mga Link';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB at social media';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Ipinapakita sa mga pahinang ipinapasa ng Minimalist sa Spotlight';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'Mga guest appearance';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'Mga music video';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'Pagkakasunod-sunod ng playlist';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => 'Mga genre ng libro';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => 'Mga detalye ng larawan';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Susunod: $date (S$season:E$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => 'Ngayong araw';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Bukas';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Mga Paparating na Pelikula (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Mga Paparating na Serye sa TV (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Mga Paparating na Release';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Mga Kalendaryo ng Radarr at Sonarr';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Kalendaryo ng Radarr';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Kalendaryo ng Sonarr';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: 'Sa loob ng $days araw',
+      one: 'Sa loob ng $days araw',
+      zero: 'Ngayon',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Sinehan';
 
   @override
   String get calendarReleaseDigital => 'Digital';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Pisikal';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Mga Paparating na Kalendaryo';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Piliin kung ano ang ipinapakita ng mga row ng Radarr at Sonarr.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema =>
+      'Ipakita ang Mga Paparating na Paglabas sa Sinehan';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital =>
+      'Ipakita ang Mga Paparating na Digital na Paglabas';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical =>
+      'Ipakita ang Mga Paparating na Pisikal na Paglabas';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate =>
+      'Ipakita ang Petsa ng Paglabas sa Home Screen';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'Itago ang mga Pelikulang nasa Server na';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo =>
+      'Ipakita ang Impormasyon ng Episode';
 
   @override
   String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+      'Itago ang mga Episode na nasa Server na';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars =>
+      'Pagsamahin ang mga Kalendaryo ng Sonarr at Radarr';
 
   @override
   String get moveUp => 'Ilipat Pataas';
@@ -4252,14 +4272,14 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get buttonOrderHint =>
-      'Use the arrows to change the order. On a remote, left and right move the highlighted button. Switching one off drops it below the rest.';
+      'Gamitin ang mga arrow para baguhin ang pagkakasunod-sunod. Sa remote, kaliwa at kanan ang naglilipat sa naka-highlight na button. Kapag in-off ang isa, mapupunta ito sa ibaba ng iba.';
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Lumalabas lang habang nasa watch party ka';
 
   @override
-  String get orientationLock => 'Orientation Lock';
+  String get orientationLock => 'Lock ng Oryentasyon';
 
   @override
   String get fullscreen => 'Fullscreen';
@@ -4281,7 +4301,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Piliin ang track na minarkahan ng file bilang default bago itugma ang mga wika.';
 
   @override
   String get preferAudioDescription => 'Piliin ang Mga Audio Description Track';
@@ -4368,11 +4388,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Piliin ang target na format para i-transcode ang multi-channel na audio kapag hindi maaaring direct-play o mapasa ang source stream.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Mga Audio Codec na Ita-transcode';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Kino-convert ng server ang audio sa mga format na ito sa halip na ipadala ito nang walang pagbabago.';
 
   @override
   String get settingsAudioFallbackCodecAuto => 'Auto Detect\n(Inirerekomenda)';
@@ -4454,97 +4474,99 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      'Kung paano nakararating ang naka-compress na surround sound sa TV o receiver mo.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Delay ng Audio (Na-decode)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Inilalapat sa bawat video kapag ang device na ito ang nagde-decode ng audio. Mas maagang maririnig ang tunog kapag negatibo.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Delay ng Audio (Passthrough)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Inilalapat sa bawat video kapag naka-passthrough ang audio sa iyong TV o receiver. Mas maagang maririnig ang tunog kapag negatibo.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+      'Naka-disable (palaging i-decode sa device na ito)';
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Awtomatiko (itugma sa natukoy na suporta ng device)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+      'Manual (piliin ang mga format sa ibaba)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Ang Apple device mo mismo ang nagpapasya kung aling audio ang dumarating sa receiver mo nang hindi binabago. Laging dine-decode muna sa device ang DTS at TrueHD.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput => 'Output ng Passthrough';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'Kung ano ang nagpa-pack ng mga bitstream para sa koneksyon ng HDMI. Subukan ang packer ng app kung walang tunog o nagkaka-glitch ang passthrough sa device na ito.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      'Awtomatiko, packer ng system (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec =>
+      'Packer ng app (AudioTrack IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Packer ng app para sa TrueHD lang';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'App (TrueHD lang)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Gumagana sa karamihan ng mga TV at receiver. Magsimula rito.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Subukan ito kung walang tunog o nagkaka-glitch ang passthrough kapag Awtomatiko.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Subukan ito kung nagpe-play ang TrueHD nang walang Atmos kapag Awtomatiko, pero hindi nagsisimula ang ibang format gamit ang packer ng app.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback =>
+      'I-decode ang Walang Tunog na Passthrough';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Kung hindi ma-play ng output ang track ng passthrough at nananatiling walang tunog, i-decode na lang ito sa device na ito.';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'Pagsamahin sa dalawang channel ang lahat ng na-decode na audio.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'I-bitstream ang E-AC-3, kasama ang Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'I-bitstream ang DTS-HD, kasama ang DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'I-bitstream ang TrueHD, kasama ang Dolby Atmos.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD Passthrough';
@@ -4705,19 +4727,20 @@ class AppLocalizationsTl extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Default na Subtitle na Wika';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages =>
+      'Mga Wika sa Pag-download ng Subtitle';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Mga wikang hahanapin kapag nagda-download ng mga subtitle, hanggang 5. Naghahanap ang Auto ng isang wikang pinili mula sa default mong wika ng subtitle o sa video.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Gustong Pangalawang Wika ng Subtitle';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Magpakita ng pangalawang track ng subtitle nang sabay. Tatanungin ka muna ng menu ng subtitle kung pangunahin o pangalawang track ang pipiliin';
 
   @override
   String get defaultToNoSubtitles => 'Default sa Walang Subtitle';
@@ -4730,25 +4753,25 @@ class AppLocalizationsTl extends AppLocalizations {
   String get subtitleSize => 'Laki ng Subtitle';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Pangunahing Track';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Pangalawang Track';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Mga Pangalawang Subtitle';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Pag-adjust ng Pangalawang Delay';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Bawasan ang $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Dagdagan ang $setting';
   }
 
   @override
@@ -4854,16 +4877,16 @@ class AppLocalizationsTl extends AppLocalizations {
   String get semiTransparentBlack => 'Itim na semi-transparent';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => 'Bahagyang Transparent na Puti';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'Mapusyaw na Gray';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'Madilim na Kulay-abo';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Asul';
 
   @override
   String get magenta => 'Magenta';
@@ -4900,36 +4923,36 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return 'I-reset ang $profile?';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'Buburahin nito ang profile na $profile mula sa server at ibabalik sa default ang bawat naka-sync na setting sa device na ito.';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'Buburahin nito ang bawat naka-save na profile mula sa server at ibabalik sa default ang bawat naka-sync na setting sa device na ito.';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return 'Na-reset sa default ang profile na $profile.';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle => 'I-reset ang mga rating?';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      'Ibabalik nito sa default ang bawat setting ng mga rating, kasama na kung aling mga source ang ipinapakita at ang pagkakasunod-sunod ng mga ito.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => 'Na-reset sa default ang mga rating.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Hindi na-reset ang profile na $profile.';
   }
 
   @override
@@ -4952,11 +4975,11 @@ class AppLocalizationsTl extends AppLocalizations {
   String get wifiOnlyDownloads => 'Mga Download sa WiFi Lang';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'I-enable ang Mga Offline na Download';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Ipakita ang mga aksyon sa pag-download sa mga pahina ng item';
 
   @override
   String get reportDownloadsActivity => 'Ipakita ang mga download sa server';
@@ -4992,7 +5015,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Pinapayagan lang ng Android ang Moonfin na magsulat sa mga folder na pag-aari nito, at walang naaalis na storage ang device na ito. I-on ang I-save sa folder ng Downloads sa itaas para mapanatili ang mga download sa lugar na maa-access ng ibang app.';
 
   @override
   String get saveToDownloadsFolder => 'I-save sa folder ng Mga Download';
@@ -5033,7 +5056,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+      'Nagta-transcode: Hindi Available ang Natitirang Oras';
 
   @override
   String get enable => 'Paganahin';
@@ -5064,20 +5087,21 @@ class AppLocalizationsTl extends AppLocalizations {
   String get showFavoritesButton => 'Button ng Ipakita ang Mga Paborito';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Ipakita ang Button ng Live TV';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Ipakita ang Button ng Mga Download';
 
   @override
   String get showLibrariesInButton => 'Ipakita ang Mga Aklatan sa Toolbar';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually =>
+      'Ipakita nang Isa-isa ang mga Library';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Ipakita ang bawat library bilang sarili nitong button sa navigation bar sa halip na sa menu ng Mga Library';
 
   @override
   String get navbarAlwaysExpanded =>
@@ -5093,10 +5117,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get navbarColor => 'Kulay ng Navbar';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Kulay ng Overlay';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Opacity ng Overlay';
 
   @override
   String get gray => 'Gray';
@@ -5159,57 +5183,60 @@ class AppLocalizationsTl extends AppLocalizations {
       'Ipakita ang mga aklatan mula sa lahat ng konektadong server';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType =>
+      'Pagsamahin ang Mga Library ng Pelikula at Serye';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Kapag naka-on ang mga multi-server library, magpakita ng isang library ng Mga Pelikula at isang library ng Mga Serye para sa lahat ng server. Isang beses lang ililista ang pamagat na nasa ilang server.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: 'Sa $count server',
+      one: 'Sa $count server',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Hindi nabago sa $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Kamakailang Idinagdag at Inilabas';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Itago ang Napanood na';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Itago ang content na napanood na sa mga home row na Kamakailang Idinagdag at Kamakailang Inilabas.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType =>
+      'Pagsamahin ang mga Kamakailang Row ayon sa Uri';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Pagsamahin ang magkakahiwalay na library na may parehong uri para sa mga row sa Home na Kamakailang Idinagdag at Kamakailang Inilabas.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'View ng Library';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Estilo ng Library ng Video';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'Ang Klasiko ang orihinal na header na may mga button ng icon. Inilalagay ng Moderno sa iisang bar ang paghahanap at ang mga button na may label para sa pag-ayos, pagpangkat, at pag-filter. Inililipat ng Naka-dock ang mga kontrol at mga letra sa isang panel sa gilid.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'Ang Klasiko ang orihinal na header na may mga button ng icon. Nagdaragdag ang Moderno ng mga chip na may label para sa pag-ayos, pagpangkat, at pag-filter sa ilalim ng paghahanap. Pinapanatili ng Naka-dock ang mga kontrol sa isang bar sa ibaba ng screen.';
 
   @override
   String get libraryStyleClassic => 'Classic';
@@ -5218,66 +5245,66 @@ class AppLocalizationsTl extends AppLocalizations {
   String get libraryStyleModern => 'Modern';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Naka-dock';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Estilo ng Library ng Libro';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'Ang Classic ang orihinal na mga shelf sa ilalim ng isang tampok na pamagat. Unang ipinapakita ng Reading Room ang binabasa mo sa malalaking card. Hinahayaan ka ng Bookstore na mag-browse sa buong library sa isang grid.';
 
   @override
   String get bookLibraryStyleClassic => 'Classic';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Silid-Basahan';
 
   @override
   String get bookLibraryStyleBookstore => 'Bookstore';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Estilo ng Library ng Musika';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'Ang Classic ang orihinal na mga row sa ilalim ng card na Jump Back In. Nagsisimula ang Quick Access sa grid ng mga kamakailan mong album at playlist. Unang ipinapakita ng Immersive ang album na pinapakinggan mo.';
 
   @override
   String get musicLibraryStyleClassic => 'Classic';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Mabilis na Access';
 
   @override
   String get musicLibraryStyleImmersive => 'Immersive';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Balikan';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Mga Playlist Mo';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Mula sa Album na Ito';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Maghanap ng Musika';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count serye',
+      one: '$count serye',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count nagpapatuloy';
   }
 
   @override
@@ -5285,23 +5312,23 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'I-browse ang lahat ng $count pamagat',
+      one: 'I-browse ang lahat ng $count pamagat',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Maghanap ng mga libro';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => 'Ipakita';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'A hanggang Z';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Lumipat sa letra';
 
   @override
   String get groupItemsIntoCollections =>
@@ -5333,21 +5360,23 @@ class AppLocalizationsTl extends AppLocalizations {
   String get showInLatestMedia => 'Ipakita sa pinakabagong media';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Pagkakasunod-sunod ng Library';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle =>
+      'Piliin ang pagkakasunod-sunod ng iyong mga library';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'Ganito ang pagkakasunod-sunod ng mga library mo sa Aking Media, sa mga row ng kamakailang idinagdag, at sa navigation bar. Naka-save ang pagkakasunod-sunod na ito sa server account mo, kaya gagamitin din ito ng ibang app kung saan ka magsa-sign in.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Pindutin ang kaliwa o kanan para ilipat ang naka-highlight na library.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed =>
+      'Hindi ma-save ang pagkakasunod-sunod ng library';
 
   @override
   String get sourceLibraries => 'Pinagmulan ng mga Aklatan';
@@ -5386,11 +5415,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Pumili sa pagitan ng Moonfin, MakD, o i-off ang media bar';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Silipin ang Mga Row sa Home';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Ipakita ang itaas na kalahati ng unang row sa ibaba ng media bar';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5424,20 +5453,20 @@ class AppLocalizationsTl extends AppLocalizations {
   String get contentType => 'Uri ng Nilalaman';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Pinagmulan';
 
   @override
   String get mediaBarSourceRandom => 'Random';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Pagkakasunod-sunod';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Pagkakasunod-sunod kung paano ipinapakita ang mga napiling slide sa media bar';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Default ng Pinagmulan';
 
   @override
   String get mediaBarSortRandom => 'Random';
@@ -5451,69 +5480,71 @@ class AppLocalizationsTl extends AppLocalizations {
       'Petsang Idinagdag (Pinakaluma Muna)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest =>
+      'Petsa ng Paglabas (Pinakabago Muna)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest =>
+      'Petsa ng Paglabas (Pinakaluma Muna)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Banner ng Bagong Labas';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Kung gaano katagal itinuturing na bago ang isang episode pagkatapos nitong umere.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Bagong Serye';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Bagong Season';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Bagong Episode';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Mga Bagong Episode';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Bagong Pelikula';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Mga Bagong Labas';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Mga Bagong Labas';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Markahan ang mga bagong serye, season, episode, at pelikula.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Mga Label';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Tagal ng Bagong Episode';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Tagal ng Bagong Pelikula';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Kung gaano katagal mananatiling bago ang isang pelikula pagkatapos ilabas. Madalas na ilang sandali pa pagkatapos ng paglabas bago dumating sa mga server ang mga pelikulang pang-sinehan, kaya gawin itong mas matagal kaysa para sa mga episode.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Ipakita ang Tagline';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'Sa ilalim ng Bagong Pelikula, ipakita ang tagline ng pelikula. Kung wala, ang label lang ang mananatili.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Una ang Mga Sinusubaybayang Serye';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Mauuna ang mga seryeng nasimulan mo na o minarkahan bilang paborito.';
 
   @override
   String get moviesAndTvShows => 'Mga Pelikula at Palabas sa TV';
@@ -5557,16 +5588,18 @@ class AppLocalizationsTl extends AppLocalizations {
       'I-enable ang audio para sa mga trailer sa media bar';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Volume ng Trailer';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Gaano kalakas mag-play ang mga trailer sa media bar';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => 'Mga Caption ng Trailer';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription =>
+      'Ipakita ang mga caption sa mga trailer ng YouTube';
 
   @override
   String get episodePreview => 'Preview ng Episode';
@@ -5590,11 +5623,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Paganahin ang audio para sa mga preview ng trailer at episode';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Volume ng Preview';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Kung gaano kalakas mag-play ang mga preview ng media sa mga card';
 
   @override
   String get latestMedia => 'Pinakabagong Media';
@@ -5603,11 +5636,12 @@ class AppLocalizationsTl extends AppLocalizations {
   String get recentlyReleased => 'Kamakailang Inilabas';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType =>
+      'Ayusin ang Mga Bagong Labas na Serye ayon sa';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Ayusin ang mga row sa Home ng Mga Bagong Labas na Serye ayon sa serye, pinakabagong season, o petsa ng pagpapalabas ng pinakabagong episode';
 
   @override
   String get myMedia => 'Aking Media';
@@ -5634,7 +5668,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get liveTV => 'Live na TV';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Mga Paboritong Channel';
 
   @override
   String get resetToDefaults => 'I-reset sa mga default';
@@ -5655,28 +5689,28 @@ class AppLocalizationsTl extends AppLocalizations {
       'Pagsamahin ang parehong mga hilera sa isang solong seksyon ng tahanan';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Default na Aksyon';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Ang gagawin kapag pumili ng item sa Ipagpatuloy ang Panonood o Susunod na Panonoorin';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Pumunta sa mga Detalye';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'I-play agad';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Pinakamaraming araw sa Susunod na Panonoorin';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Kung gaano katagal mananatili ang isang serye sa Susunod na Panonoorin pagkatapos mo itong huling mapanood';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days na araw';
   }
 
   @override
@@ -5687,26 +5721,26 @@ class AppLocalizationsTl extends AppLocalizations {
       'Limitahan ang mga home row sa 1 row bawat screen';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Padding ng Row';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'I-customize ang pagitan ng mga row sa Home';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Padding ng Classic na Row';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Padding ng Modern na Row';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Mga Genre at Studio';
 
   @override
   String get homeRowsExternalLists => 'Mga External na Listahan';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Mga Serbisyo sa Streaming';
 
   @override
   String get perRowSettings => 'Mga Setting ng Bawat Hanay';
@@ -5754,11 +5788,11 @@ class AppLocalizationsTl extends AppLocalizations {
   String get enablePinCode => 'Paganahin ang PIN Code';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'Naka-sync ang PIN';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'Hindi ma-clear ang PIN sa server. Kung nakatakda pa rin ito, hilingin sa administrator ng server na tanggalin ito.';
 
   @override
   String get requirePinToAccess =>
@@ -5810,22 +5844,23 @@ class AppLocalizationsTl extends AppLocalizations {
   String get dimmingLevel => 'Antas ng Pagdidilim';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio =>
+      'Ipakita Habang may Musika at mga Audiobook';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Hayaang magsimula ang screensaver habang nagpe-play ang audio, para hindi manatili nang ilang oras ang cover art sa screen.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'Hayaang Matulog ang TV Pagkatapos ng';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Isara ang Moonfin pagkatapos ng ganito katagal na walang pagpindot para ang sariling screensaver at sleep timer na ng TV mo ang gumana. Ihihinto muna ang anumang naka-pause para mapanatili ang punto kung saan ito itinigil.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Pagkalipas ng ganito katagal na walang pinipindot na button, ibabalik ang screen sa sariling screensaver at setting ng sleep ng Apple TV mo. Mananatiling bukas ang Moonfin, kaya maipagpapatuloy mo agad kung saan ka huminto.';
 
   @override
   String get maxAgeRating => 'Max Rating ng Edad';
@@ -5858,10 +5893,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get screensaverGeneralSettings => 'Mga Pangkalahatang Setting';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Mga Visual na Bahagi';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Nilalaman ng Library';
 
   @override
   String get screensaverBackdrop => 'Backdrop';
@@ -5873,7 +5908,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Kalmado';
 
   @override
   String get screensaverBackdropNeonPulse => 'Neon Pulse';
@@ -5882,25 +5917,25 @@ class AppLocalizationsTl extends AppLocalizations {
   String get screensaverBackdropAurora => 'Aurora';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Karagdagang Bahagi';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Logo ng Moonfin';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Mananakbo';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Paggalaw ng Component';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Posisyon ng Component';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Laki ng Component';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Lahat (Default)';
 
   @override
   String get rottenTomatoesCritics => 'Mga Bulok na Kamatis (Mga Kritiko)';
@@ -5942,16 +5977,16 @@ class AppLocalizationsTl extends AppLocalizations {
   String get additionalRatings => 'Mga Karagdagang Rating';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Pinapanood sa MDBList';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count nanonood';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users ang nanonood ngayon · $movies pelikula · $shows serye';
   }
 
   @override
@@ -5960,7 +5995,7 @@ class AppLocalizationsTl extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '$users ang nanood ngayong araw · $movies pelikula · $shows serye';
   }
 
   @override
@@ -6006,47 +6041,47 @@ class AppLocalizationsTl extends AppLocalizations {
       'Kasalukuyang hindi natukoy ang plugin ng server. Ginagamit pa rin ng mga lokal na setting ang kanilang mga naka-save na halaga o mga built-in na default.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Address ng Moonbase';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Nakakonekta';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Nakakonekta, bersyon $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Naka-on ang sync';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Naka-off ang sync';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Nagsi-sync ang device na ito sa napili mong profile hanggang sa pumili ka ng iba.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Nalalapat sa lahat';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Pinapalitan ang Global';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Device na ito';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'I-load';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'Server papunta sa device na ito';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Device na ito papuntang server';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'I-reset ang $profile Profile';
   }
 
   @override
@@ -6086,16 +6121,16 @@ class AppLocalizationsTl extends AppLocalizations {
   String get tags => 'Mga tag';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'Mga Genre at Tag';
 
   @override
   String get seerrDiscoveryRows => 'Mga Seerr Discovery Row';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Mga Slider ng Seerr Discover';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'Ang Iyong Listahan ng Panonoorin';
 
   @override
   String get resetRowsToDefaults => 'I-reset ang mga hilera sa mga default';
@@ -6119,25 +6154,27 @@ class AppLocalizationsTl extends AppLocalizations {
       'Itago ang nilalamang pang-adulto sa mga resulta';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems =>
+      'Ipakita ang mga Nawawalang Item sa Koleksyon';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Isama ang mga nawawalang item sa mga pahina ng Koleksyon';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges =>
+      'Ipakita ang mga Badge ng Availability sa Seerr';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'Ipakita ang status sa Seerr sa mga poster at season sa buong app';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Estilo ng Badge';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Inilalagay ng Badge ang tuldok ng Seerr sa sulok. Ipinapakita naman ng Banner ang status sa itaas ng poster.';
 
   @override
   String get seerrBadgeStyleBadge => 'Badge';
@@ -6168,18 +6205,18 @@ class AppLocalizationsTl extends AppLocalizations {
       'Mga bagong issue, tugon, at resolusyon';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Bagong Media na Idinagdag';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Anumang bagong idinagdag sa library ng server';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Magpadala ng Test Notification';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'I-verify ang paghatid ng push sa app at sa background';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6191,83 +6228,85 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString device',
+      one: '$countString device',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Naipadala sa $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Naipadala ang in-app notification. Hindi naka-enable ang server push.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed =>
+      'Hindi naipadala ang test notification';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Push ng Server';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Push ng Device';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Nakarehistro';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Hindi nakarehistro';
 
   @override
   String get notificationsTitle => 'Mga Notification';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Mga alert mula sa server mo, oras ng katahimikan, at history';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Piliin kung aling mga alert sa request, issue, at library ang matatanggap mo';
 
   @override
   String get notificationsLibrarySection => 'Library';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Mga Bagong Episode';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Palaging may notification para sa mga pelikula. Ang mga seryeng pinapanood mo ay iyong mga nasa paborito o nasimulan mo na.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Lahat ng serye';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching =>
+      'Mga seryeng pinapanood ko lang';
 
   @override
   String get notificationsRecordings => 'Mga recording';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Kapag natapos o nabigo ang isang nakaiskedyul mong recording';
 
   @override
   String get notificationsOtherSection => 'Iba pa';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Oras ng Katahimikan';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'I-hold ang mga notification sa telepono at magpadala ng isang buod kapag natapos ito';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Nagsisimula';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Natatapos';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Kasaysayan ng Notification';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6279,15 +6318,15 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString ang hindi pa nababasa',
+      one: '$countString ang hindi pa nababasa',
+      zero: 'Walang hindi pa nababasa',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Wala pang notification';
 
   @override
   String testNotificationSent(num count) {
@@ -6299,10 +6338,10 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString device',
+      one: '$countString device',
     );
-    return 'Sent to $_temp0.';
+    return 'Naipadala sa $_temp0.';
   }
 
   @override
@@ -6315,8 +6354,10 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other:
+          'Hindi na nakarehistro ang $countString device at tinanggal na ang mga ito.',
+      one:
+          'Hindi na nakarehistro ang $countString device at tinanggal na ang mga ito.',
     );
     return '$_temp0';
   }
@@ -6331,39 +6372,39 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: 'Hindi naabot ang $countString device.',
+      one: 'Hindi naabot ang $countString device.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Naipadala ang in-app notification. Walang device na nakarehistro para sa push.';
 
   @override
   String get notificationChannelGeneral => 'Pangkalahatan';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Mga bagong request';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Mga update sa request';
 
   @override
   String get notificationChannelIssues => 'Mga Issue';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Bagong media';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Mga paalala';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Mga mensahe ng server';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Mga watch party';
 
   @override
   String get notificationChannelRecordings => 'Mga recording';
@@ -6531,7 +6572,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Nagda-download · $done / $total';
   }
 
   @override
@@ -6553,56 +6594,57 @@ class AppLocalizationsTl extends AppLocalizations {
   String get seerrImportingStatus => 'Nag-i-import';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport =>
+      'Na-download na, naghihintay ng pag-import';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Natigil';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Nabigo ang pag-download';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Hinarang ang pag-import';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Hindi pa mahanap';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Naghahanap sa mga indexer';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Hindi pa nahanap · hinanap $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Hindi pa available';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Available sa $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Susunod na episode sa $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Kumuha ng ibang release';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return 'Tatanggalin ng $service ang $release sa download client, iba-block ito para hindi na ulit makuha, at maghahanap ng ibang release.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Tinanggal na. Naghahanap na ang $service ng ibang release.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed => 'Hindi matanggal ang download';
 
   @override
   String itemsCount(int count) {
@@ -6616,28 +6658,28 @@ class AppLocalizationsTl extends AppLocalizations {
   String get requestMore => 'Humiling ng Higit Pa';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Mag-request pa ng 4K';
 
   @override
   String get request => 'Kahilingan';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => 'Mag-request ng 4K';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => 'Nai-request na ang 4K';
 
   @override
   String get cancelRequest => 'Kanselahin ang Kahilingan';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => 'Kanselahin ang 4K Request';
 
   @override
   String get playInMoonfin => 'Maglaro sa Moonfin';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Ni-request ni';
 
   @override
   String requestedByName(String name) {
@@ -6645,13 +6687,13 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Pamahalaan ang mga Request';
 
   @override
   String get watchlist => 'Watchlist';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'Nasa Listahan ng Panonoorin';
 
   @override
   String get approve => 'Aprubahan';
@@ -6679,25 +6721,25 @@ class AppLocalizationsTl extends AppLocalizations {
   String get keep => 'Panatilihin';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Tanggalin ang Request';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Buburahin ang nabigo mong request para sa \"$title\". Maaari mo itong i-request ulit mamaya.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Hindi natanggal ang request. Sinubukan itong muli, o dumating na ang bahagi nito.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Buburahin ang nabigong request para sa \"$title\" ni $name. Maaari nila itong i-request ulit mamaya.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Hindi matanggal ang request. Subukan muli.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6728,7 +6770,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return 'Mag-request ng 4K na $type';
   }
 
   @override
@@ -6739,19 +6781,19 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'Nagpapatuloy ang Serye · Puwedeng I-request ang mga Susunod na Season';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Hindi namin awtomatikong naitugma ang seryeng ito. Piliin ang tama sa ibaba.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Hindi kami nakahanap ng tugma para sa seryeng ito, kaya hindi ito maaaring i-request.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Hindi nakahanap ng tugma ang Sonarr para sa seryeng ito, o hindi ito maabot. Subukan muli, o tingnan ang serye sa Seerr.';
 
   @override
   String get advancedOptions => 'Mga Advanced na Opsyon';
@@ -6902,88 +6944,89 @@ class AppLocalizationsTl extends AppLocalizations {
   String get issueTypeAudio => 'Audio';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Mga detalye o artwork';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Maling bersyon o edisyon';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Mga detalye (opsyonal)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Ilarawan ang isyu para iulat ito sa ilalim ng Iba pa.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Gumamit ng $max character o mas kaunti.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Ikaw at ang mga admin lang ang makakakita ng ulat mo.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Ikaw at ang mga admin lang ang makakakita ng ulat mo sa Silo. Ipinapadala rin ito, kasama ang pangalan mo, sa issue tracker na ginagamit ng mga admin.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Naiulat na ang isyu';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Isinantabi';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count ulat',
+      one: '$count ulat',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Iniulat ni $name at ng $count pa';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Ipinapadala rin ang mga komento sa issue tracker na ginagamit ng mga admin ng server mo.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Bawiin ang issue';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Bawiin ang issue na ito? Buburahin ang iyong report at mga komento.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Burahin ang issue na ito? Buburahin ang mga report at timeline nito. Mananatili ang anumang kopya sa issue tracker.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled => 'Naka-off ang mga isyu sa server na ito.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Hindi na available sa iyo ang pamagat na ito.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Masyado nang marami ang mga bukas mong isyu. Makakapag-ulat ka ulit kapag naayos na ang iba.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Hindi ka na makapag-uulat ng mga isyu sa ngayon. Subukan ulit mamaya.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed => 'Hindi maiulat ang isyung ito. Subukan ulit.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Hindi ma-update ang isyung ito. Subukan ulit.';
 
   @override
   String get whatsWrong => 'Ano ang mali?';
@@ -7282,83 +7325,83 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Kailangan ng Live TV ang Emby Premiere. Kung wala ito, hindi mag-i-import ng mga channel o magre-record ng anuman ang server.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'Kailangan ng Backup & Restore ang Emby Premiere kapag natapos na ang trial nito.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Patakbuhin ang server sa pagsisimula';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Buksan ang web app sa browser kapag nagsimula ang server';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Text ng banner sa Home screen';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Ipinapakita sa bawat user sa kanilang home screen';
 
   @override
   String get adminGeneralSectionMaintenance => 'Maintenance mode';
 
   @override
   String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+      'Ilagay ang server sa maintenance mode';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Makikita lang ng mga user ang mensahe ng maintenance.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Mensahe ng maintenance';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Iwanang blangko para sa pangkalahatang mensahe sa wika ng bawat user.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Mga awtomatikong update';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Awtomatikong i-update ang server';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Awtomatikong mag-restart para ilapat ang mga update';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Magre-restart lang ang server kapag walang aktibong user.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Pagkatapos ng event ng system ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'Kailangan ng Emby Premiere pagkatapos ng 14 araw na libreng trial';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Nagba-back up ang Emby gamit ang plugin nitong Backup & Restore.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Hindi naka-install ang plugin na Backup & Restore. I-install ito mula sa catalog ng plugin para mai-back up ang server na ito.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Mag-back up ngayon';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Buong backup';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Mga backup ng database';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7367,293 +7410,299 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'I-restore ang $name? Papalitan nito ang mga library, setting, user, at password ng server na ito, at magsa-shut down ang server kapag tapos na. Maaaring kailanganin mong simulan itong muli nang mag-isa.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'I-restore ang ID ng server';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'I-off ito kapag ni-restore mo ang parehong backup sa higit sa isang server.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Tapos na ang pag-restore at nagsa-shut down na ang server. Simulan itong muli kung hindi ito mag-restart nang kusa.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Itago sa mga screen ng pag-login kapag nakakonekta nang malayuan';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Itago sa mga screen ng pag-login sa mga device kung saan hindi pa sila nakapag-sign in';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Nililimitahan kung ilang video ang puwedeng i-play ng user na ito nang sabay-sabay.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Walang limitasyon';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Awtomatikong Kalidad sa Remote (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Ginagamit sa remote kapag naka-Auto ang kalidad ng player. Iwang blangko para matukoy ito.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Payagan ang Pag-upload mula sa Camera';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading =>
+      'Payagan ang Pag-download ng Subtitle';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Payagan ang Pag-convert ng Media';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Payagan ang mga Download na Kailangan ng Transcode';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Payagan ang Pagbabahagi ng mga Playlist sa Ibang User';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Payagan ang Pagpapalit ng Sariling Password at Larawan ng Profile';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Mode ng Tag';
 
   @override
   String get adminEmbyConnect => 'Emby Kumonekta';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser => 'Username o Email sa Emby Connect';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Nagbibigay-daan sa user na ito na mag-sign in mula sa anumang Emby app nang hindi alam ang address ng server.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'I-link';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'I-unlink';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Naka-link sa Emby Connect';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Naipadala na ang imbitasyon. Mali-link ito kapag tinanggap na nila.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked => 'Tinanggal ang link sa Emby Connect';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Walang account sa Emby Connect na may ganyang username o email.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'I-import ang mga File ng Playlist';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Ibukod sa Pangkalahatang Paghahanap';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly =>
+      'I-download lang ang mga Forced Subtitle';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'I-import ang mga Koleksyon mula sa mga Metadata Downloader';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'Agwat ng Preview Thumbnail';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return 'Bawat $count segundo';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'Sa mga Marker ng Chapter';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'I-save ang mga Preview Thumbnail sa mga Folder ng Media';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Mga Marker ng Intro';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Tukuyin ang mga Intro';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Tukuyin ang mga Intro habang Ini-scan ang Library';
 
   @override
   String get adminProviderEmbyGuide => 'Emby Guide Data';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Pumili ng lineup. Kung walang nakalista, suriin ang postal code. Kailangan ng Emby Premiere para sa mga lineup.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer =>
+      'Gisingin ang Server para sa mga Recording';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Mga Channel ng Live TV';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'I-on at i-off ang mga channel at itakda ang pagkakasunod-sunod ng mga ito';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Wala pang mga channel. Lalabas ang mga ito rito kapag naka-set up na ang tuner at na-import na ng server ang mga channel nito.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Advanced';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Sa Advanced, puwede kang pumili at mag-ayos ng pagkakasunod-sunod ng mga hardware codec.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders => 'Mga Gustong Hardware Decoder';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => 'Mga Gustong Hardware Encoder';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Kung saan iniimbak ng transcoder ang mga pansamantalang file nito. Iwang blangko para gamitin ang data folder ng server.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Pinababagal ang pag-transcode kapag sapat na ang naka-buffer para mabawasan ang paggamit ng CPU.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Pinatataas ang volume kapag naka-downmix ang audio. Pinananatili ng 1 ang orihinal na volume.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Payagan ang Pagkuha ng Font habang Nagpe-play';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution =>
+      'Pinakamataas na Resolusyon ng Transcode';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Limitasyon sa bawat transcode, anuman ang kalidad na hilingin ng app.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Tone Mapping sa mga Software Transcode';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Tone Mapping sa mga Hardware Transcode';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Pinipigilang maging madilim at maputla ang HDR video kapag tina-transcode.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Lokal na IP Address';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Lokal na address na ibinibigay ng server sa mga app. Iwang blangko para awtomatiko itong matukoy.';
 
   @override
   String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+      'Pinamamahalaan ng reverse proxy ang HTTPS';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Panlabas na Domain';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Domain o pangalan ng dynamic DNS para sa mga remote na koneksyon, nang walang protocol o port. Kailangan ito para sa custom na certificate.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Paganahin ang Awtomatikong Port Mapping';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Sinusubukang i-map ang pampublikong port sa lokal na port gamit ang UPnP. Hindi ito sinusuportahan ng ilang router.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Basahin ang mga Proxy Header para sa mga Address ng Client';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Gumagamit ng mga header tulad ng X-Forwarded-For para mahanap ang address ng bawat client. I-on lang ito kung nasa likod ng reverse proxy.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Kapag mga remote na address lang ang laman';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only =>
+      'Gamitin ang IPv4 para sa mga Papalabas na Request';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Para kapag hindi maabot ang mga metadata provider at iba pang serbisyo sa IPv6.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Isa bawat linya';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit =>
+      'Pinakamaraming Sabay-sabay na Video Stream';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Kung ilang video ang puwedeng mag-play nang sabay-sabay sa buong server. Walang limitasyon kapag 0.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Mga Gawain sa Pag-convert';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Mga Gawain sa Pag-download';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Walang gawain';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Kanselahin ang Gawain';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Kanselahin ang $name at tanggalin ito sa listahan?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Nagko-convert';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Handa nang ilipat';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Inililipat';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Nakumpleto na may mga error';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count item',
+      one: '$count item',
     );
     return '$_temp0';
   }
@@ -7662,252 +7711,257 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminDrawerDatabase => 'Database';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Laki at Pagpapanatili ng Cache';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Mga advanced na opsyon ito. Iwan sa default maliban kung may dahilan kang baguhin.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize => 'Laki ng Cache ng Database (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Kung gaano kalaking bahagi ng bawat database file ang pinananatili ng server sa memory. Maaaring bumilis ang server kung mas malaki ito. Magkakabisa pagkatapos mag-restart.';
 
   @override
   String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+      'I-optimize ang Database kapag Nag-shut Down ang Server';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Karaniwang wala itong ginagawa, pero paminsan-minsan ay nagsasagawa ito ng pagsusuri na nakatutulong sa mga query ng server. Puwedeng mas tumagal ang pag-shut down.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Limitasyon ng Row sa Pagsusuri';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Tinatayang bilang ng mga row ng bawat index na binabasa ng hakbang sa pag-optimize. Mas epektibo ang mas maraming row pero puwedeng pabagalin nito ang pag-shut down.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'I-vacuum ang Database sa Susunod na Pag-start';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Binubuong muli ang database file para pinakamaliit na espasyo lang ang sakupin nito, na nakatutulong sa performance. Hindi magagamit ang server habang tumatakbo ito at walang ipinapakitang progreso, kaya huwag itong sapilitang isara. Kusa itong mag-o-off pagkatapos ng pag-start na iyon.';
 
   @override
   String get adminDrawerCinemaIntros => 'Cinema Intros';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros => 'Mga trailer at intro bago mag-play';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'I-play ang mga Intro bago ang';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Isama ang mga Trailer mula sa mga Bago at Paparating na Pelikula';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder =>
+      'Isama ang mga Trailer mula sa mga Lumang Pelikula';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Isama ang mga Trailer mula sa mga Pelikula sa mga Library Ko';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp =>
+      'Kailangang may naka-set up na lokal na trailer.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Bilang ng mga Trailer na Ipe-play';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Smart na Kontrol ng Magulang';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Mga trailer lang na may kapareho o mas mababang rating kaysa sa pinanonood ang pipiliin.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'I-play lang ang mga Intro bago ang Hindi pa Napanood na Content';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'I-play lang ang mga Trailer na Katulad ng Pinanonood';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Batay sa magkaparehong genre, tag, studio at iba pa.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Mga Custom na Intro';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Folder ng mga Custom na Intro';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Folder ng mga video. Isa ang pipiliin nang random at ipe-play pagkatapos ng mga trailer.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Folder ng mga Codec Intro';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Folder ng mga video. Kapag tumutugma ang pangalan ng file ng isang video sa video codec, audio codec, audio profile o tag, ipe-play ito bago ang pangunahing palabas.';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To at ang DLNA Server';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'Paganahin ang DLNA Play To';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Mahahanap ng Emby ang mga device sa network mo at makokontrol ang mga ito nang malayuan.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'Paganahin ang DLNA Server';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Nagbibigay-daan sa server na mag-stream ng media sa mga DLNA device.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Default na User';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Kung kaninong mga library ang makikita ng mga nakakonektang device. Puwede itong i-override ng profile ng device.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'Paganahin ang DLNA Debug Logging';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Gumagawa ng malalaking log file. I-on lang ito habang nagto-troubleshoot.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Pag-upload mula sa Camera';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload =>
+      'Kung saan sine-save ang mga larawan mula sa mga telepono';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Folder ng Pag-upload mula sa Camera';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Iwang blangko para gamitin ang default na folder. Kailangan ding idagdag bilang library ang custom na folder.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders =>
+      'Gumawa ng Subfolder para sa Bawat Device';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Mga Conversion';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions => 'Na-convert na media at mga download';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Folder ng Pansamantalang File';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Kung saan itinatabi ang media habang kino-convert.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Mag-convert sa Buong Bilis';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Mabagal na pinatatakbo ang mga conversion bilang default para mapanatiling mababa ang load.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Status ng lisensya at key';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'Aktibo ang Premiere sa server na ito.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive => 'Walang Premiere key ang server na ito.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'May nakatakdang key pero hindi ito aktibo. Maaaring mali ang pagka-type o nag-expire na ito.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Kasalukuyang key';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Bagong key';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'I-paste ang key mula sa iyong email ng Emby Premiere.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'I-save ang key';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Tanggalin ang key';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Na-save ng Emby ang key pero hindi ito tinanggap.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed => 'Hindi ma-load ang status ng Premiere';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Kailangan ng Emby Premiere';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'Kailangan nito ng aktibong subscription sa Emby Premiere sa server.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'Kailangan nito ng aktibong subscription sa Emby Premiere. Pinapanatili ng Emby ang setting pero hindi ito gagamitin hanggang sa maging aktibo ang Premiere.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Alamin pa';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'I-save pa rin';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Ilagay ang key';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Kailangan ng Emby Premiere. Pinapanatili ng server ang setting na ito pero hindi ito gagamitin hanggang sa maging aktibo ang Premiere.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return 'ID ng $name';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Tao';
 
   @override
   String get adminExternalIdTypeArtist => 'Artist';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Artist ng Album';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Ibang Artist';
 
   @override
   String get adminExternalIdTypeReleaseGroup => 'Release Group';
@@ -7917,28 +7971,30 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Maaaring hindi maging stable ang hardware acceleration sa ilang system. Panatilihing updated ang operating system at mga video driver, at ibalik ito sa Wala kung huminto sa pag-play ang video.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Nalalapat sa bagong nilalaman ang mga pagbabago sa mga setting ng metadata. Para i-update ang kasalukuyang nilalaman, i-refresh ito mula sa page ng detalye nito o i-refresh ang library.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Mga setting ng fetcher';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Mga opsyon sa larawan para sa $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Kumuha ng mga larawan';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops =>
+      'Pinakamataas na bilang ng mga backdrop bawat item';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth =>
+      'Pinakamababang lapad ng pag-download ng backdrop';
 
   @override
   String get adminImageTypeArt => 'Clearart';
@@ -7947,7 +8003,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminImageTypeBox => 'Box';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Box (likod)';
 
   @override
   String get adminImageTypeDisc => 'Disc';
@@ -7956,317 +8012,329 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminImageTypeMenu => 'Menu';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Mga detalye ng media';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'hal. 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Orihinal na wika';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Petsa ng pagdagdag';
 
   @override
   String get adminMetadataFieldArtists => 'Mga artist';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Mga artist ng album';
 
   @override
   String get adminMetadataFieldAlbum => 'Album';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Pangalan ng serye';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Numero ng episode';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Numero ng season';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Numero ng track';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Numero ng disc';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Oras ng pagpapalabas';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Tagal sa minuto';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Lugar ng kapanganakan';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Petsa ng kapanganakan';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Taon ng kapanganakan';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Petsa ng pagpanaw';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Orihinal na aspect ratio';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => 'Ipapalabas bago ang season';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason =>
+      'Ipapalabas pagkatapos ng season';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode =>
+      'Ipapalabas bago ang episode';
 
   @override
   String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+      'Paghiwalayin ng semicolon ang maraming pangalan.';
 
   @override
   String get adminMetadataSectionRatings => 'Mga rating';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Naka-lock ang metadata ng item na ito. I-unlock ito bago mo ito tukuyin.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired =>
+      'Maglagay ng pangalan o panlabas na ID.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Mga reader ng metadata';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Mga provider ng katulad na item: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders =>
+      'Mga provider ng segment ng media';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'I-enable ang library';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Kapag na-disable ang library, itatago ito sa lahat ng view ng user.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'I-save ang lyrics sa mga folder ng media';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Gumamit ng custom na tag delimiter';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Custom na tag delimiter';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Mga karakter na ituturing na delimiter para paghiwalayin ang mga tag.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Whitelist ng delimiter';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Mga item na hindi isasama sa paghahati ng tag, isa bawat linya.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Mga wikang ida-download';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Magdagdag ng kahit isang folder sa library na ito.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Mawawala ang lahat ng metadata kapag pinalitan ang pangalan ng library. Magpatuloy nang may pag-iingat.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Tanggalin ang library na \"$name\"? Hindi buburahin ang mga file sa disk.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Tatanggalin sa library ang mga lokasyon ng media na ito:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Mode ng pag-refresh';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan =>
+      'Mag-scan ng mga bago at na-update na file';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Maghanap ng nawawalang metadata';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages =>
+      'Palitan ang mga kasalukuyang larawan ng trickplay';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Nire-refresh ang metadata batay sa mga setting at serbisyo sa internet na naka-enable sa dashboard.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown sa $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Mga tuner at gabay';
 
   @override
   String get adminLiveTvTabRecordings => 'Mga recording';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Magdagdag ng tuner device';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'I-edit ang tuner device';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Uri ng tuner';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'I-detect ang aking mga device';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Walang nakitang bagong device';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote =>
+      'Hindi ii-import ang mga channel na may DRM.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Na-save na ang tuner';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Burahin ang tuner device';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Sigurado ka bang gusto mong burahin ang tuner device na ito?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Burahin ang provider ng gabay';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Sigurado ka bang gusto mong burahin ang provider ng gabay na ito?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Na-save na ang provider ng gabay';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Magdagdag ng provider';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'I-refresh ang data ng gabay';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'I-map ang mga channel';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'Walang nakitang channel ng tuner';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'Isang path o URL patungo sa isang XMLTV file. Binabasa ito ng server at sinusuri para sa mga update. Ikaw ang may pananagutan sa paggawa at pag-update ng file.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Gumawa ng account sa $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Mag-sign In';
 
   @override
   String get adminLiveTvSdLineup => 'Lineup';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Pumili ng lineup. Kung walang nakalista, suriin ang iyong username, password, at postal code.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays =>
+      'Bilang ng araw ng data ng gabay na ida-download';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Sa mas maraming araw, makakapag-iskedyul ka para sa mas malalayong petsa at mas maraming listing ang makikita mo, pero mas matagal ang pag-download. Pumipili ng halaga ang Awtomatiko batay sa bilang ng mga channel.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Default na path ng recording';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Kung saan ise-save ang mga recording. Kung walang laman, gagamitin ang folder ng program data ng server.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Magsimula kapag posible';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Huminto kapag posible';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'minuto bago magsimula';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'minuto pagkatapos';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Data ng gabay';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording =>
+      'Mga default na setting ng recording';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Metadata ng recording';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Huling aktibidad $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Kasalukuyang password';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Access sa channel';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Access sa device';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Lahat ng library';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Naka-disable ang user na ito. I-off ang Naka-disable sa ilalim ng Mga Pahintulot para makapag-sign in ulit siya.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty =>
+      'Hindi puwedeng walang laman ang bagong password';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'Dapat mas maaga ang oras ng pagsisimula kaysa sa oras ng pagtatapos';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Mga Alerto';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Pumunta sa home screen';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Nagre-remux';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Naka-direct stream';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Naka-direct play';
 
   @override
   String get adminLogLevelTrace => 'Trace';
@@ -8275,36 +8343,36 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminLogLevelDebug => 'Debug';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Impormasyon';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Babala';
 
   @override
   String get adminLogLevelError => 'Error';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Kritikal';
 
   @override
   String get adminLogLevelNone => 'Wala';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Lahat ng user';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Huling tumakbo $time, tumagal nang $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Nabigo';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Nakansela';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Natigil dahil sa pagsara ng server';
 
   @override
   String adminDurationSecondsShort(String seconds) {
@@ -8312,80 +8380,81 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Burahin ang trigger ng gawain';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Sigurado ka bang gusto mong burahin ang trigger ng gawaing ito?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return 'Tuwing $minutes minuto';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return 'Tuwing $hours oras';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes minuto';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours oras';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Limitasyon sa tagal (oras)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor =>
+      'Paganahin ang hardware decoding para sa';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Pinakamaraming thread na puwedeng gamitin ng isang transcode. Ang mas kaunting thread ay nakakabawas sa paggamit ng CPU pero maaaring maging masyadong mabagal para sa maayos na pag-play.';
 
   @override
   String get adminTranscodingThreadMax => 'Max';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'Path ng FFmpeg';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'Ang FFmpeg na ginagamit ng server. Nakatakda ito sa server, hindi rito.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Paraan ng pag-seek ng audio';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Kung paano pinangangasiwaan ng server ang audio kapag nag-seek ka sa isang HLS stream.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'I-trim ang kinopyang audio';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'I-transcode ang audio';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Minimum sa pagpapatuloy ng audiobook (minuto)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Ang mga audiobook na itinigil bago ang oras na ito ay ituturing na hindi pa napakinggan.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Natitirang minuto ng audiobook para ipagpatuloy';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Ituturing na napakinggan na ang mga audiobook na itinigil nang mas kaunti rito ang natitirang minuto.';
 
   @override
   String get adminBrandingSplashSection => 'Splash screen';
@@ -8395,178 +8464,186 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Dapat nasa 16x9 na aspect ratio ang mga custom na larawan at may minimum na sukat na 1920x1080.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress =>
+      'Mga setting ng address ng server';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'Mga setting ng HTTPS';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess =>
+      'Mga setting ng remote access';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'Mga protocol ng IP';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Pagtuklas ng network';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall =>
+      'Mga setting ng firewall at proxy';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Numero ng lokal na HTTP port';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'Ang numero ng TCP port para sa HTTP server.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Tumanggap ng koneksyon sa HTTPS port. Kailangan ding magtakda ng wastong certificate para gumana ito.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Numero ng lokal na HTTPS port';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'Ang numero ng TCP port para sa HTTPS server.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Nagdaragdag ng subdirectory sa URL ng server, halimbawa https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'I-bind sa lokal na network address';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Pinapalitan ang lokal na IP address ng HTTP server. Iwanang blangko para i-bind sa lahat ng address. Kailangang mag-restart kapag binago.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'Mga IP address o entry na IP/netmask ng mga network na ituturing na lokal para sa limitasyon sa bandwidth at remote access. Iwanang blangko para ituring na lokal ang lahat ng RFC1918 address.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'Mga IP address o host name ng mga proxy sa harap ng server na ito. Kailangan para mabasa ang mga X-Forwarded-For header. Kailangang mag-restart kapag binago.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath =>
+      'Path ng custom na SSL certificate';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Path ng PKCS #12 file na may certificate at private key, para sa TLS sa custom na domain.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Ilagay ang password kung kailangan ito ng iyong certificate.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Payagan ang mga remote na koneksyon sa server na ito';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Kapag naka-off, naka-block ang lahat ng remote na koneksyon.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'Mga IP address o entry na IP/netmask ng mga remote na network. Iwanang blangko para payagan ang bawat remote na address.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Mode ng filter para sa remote na IP address';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Ang pampublikong port na naka-map sa lokal na HTTP port.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Ang pampublikong port na naka-map sa lokal na HTTPS port.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel =>
+      'Paganahin ang awtomatikong pagtuklas';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Pinapayagan ang mga app na mahanap ang server na ito sa UDP port 7359.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Gamitin ang parehong naka-publish na URI ng server para sa internal at external na access';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'Naka-publish na URI ng server';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Pinapalitan ang URI na ibinibigay ng server, batay sa interface o IP address ng client.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'Internal na URI';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'Naka-publish na URI ng server para sa internal na access.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'External na URI';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'Naka-publish na URI ng server para sa external na access.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris =>
+      'Iba pang naka-publish na URI';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'Mga URI para sa isang subnet o interface, na nakasulat bilang subnet=URI.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Gumawa at mag-restore ng mga snapshot ng iyong server. Puwedeng kasama rito ang database, metadata, mga subtitle, at mga larawan ng trickplay.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'Depende sa laki ng iyong library, maaaring matagalan ang backup.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle =>
+      'Tumatakbo ang mga nakaiskedyul na gawain';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Itigil ang mga gawaing ito o hintaying matapos ang mga ito bago gumawa ng backup.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Hindi mahanap ng server ang backup archive na ito.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Kasalukuyang nagre-restore';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Naghihintay na bumalik ang server.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Tapos na ang pag-restore';
 
   @override
   String get adminLogWatch => 'Panoorin';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Itigil ang panonood';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle =>
+      'Kumpirmahin ang pag-install ng plugin';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'May panganib ang pag-install ng third-party na plugin. Maaari itong maglaman ng hindi matatag o mapaminsalang code, at puwedeng magbago anumang oras. Mag-install lang ng mga plugin mula sa mga may-akda na pinagkakatiwalaan mo, at alamin ang kaya nilang gawin, tulad ng pag-query sa mga panlabas na serbisyo, pagpapabagal ng mga scan ng library, o pagdaragdag ng gawain sa background.';
 
   @override
   String get adminGroupOverview => 'Pangkalahatang-ideya';
@@ -8584,111 +8661,121 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminGroupSystem => 'System';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Mga seksyon ng admin';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Mga Pahina';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Kalagayan ng server, mga session, at kamakailang aktibidad';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics =>
+      'Laki ng mga library, mga codec, at mga format';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Lahat ng nangyari sa server';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks => 'Mga scan, paglilinis, at mga trigger nito';
 
   @override
   String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+      'Mga folder, scanner, at tagakuha ng metadata';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay =>
+      'Kung paano ipinapakita ang mga library sa mga user';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Default na wika, bansa, at mga larawan';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Pagbasa at pag-save ng Kodi NFO';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv =>
+      'Mga tuner, data ng gabay, at mga recording';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Hardware acceleration, mga encoder, tone mapping';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Kung kailan ituturing na nasimulan o na-play na ang mga item';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'Limitasyon sa remote na bitrate';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Mga thumbnail ng preview sa pag-seek';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers =>
+      'Mga account, access, at kontrol ng magulang';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices =>
+      'Mga naka-sign in na device at mga pangalan nito';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Mga key para sa mga app at script';
 
   @override
   String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+      'Pangalan ng server, wika, mga path, performance';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Mensahe sa pag-login, custom na CSS, splash screen';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking =>
+      'Mga port, HTTPS, LAN, at remote access';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins =>
+      'Mga naka-install na plugin at ang catalog';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Kung saan nagmumula ang mga plugin';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups =>
+      'Gumawa at mag-restore ng mga backup ng server';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Mga log file ng server';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Maghanap sa $count setting';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Walang tumugmang setting';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'I-clear ang paghahanap';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Mga hindi na-save na pagbabago';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Balewalain';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle =>
+      'Balewalain ang mga hindi na-save na pagbabago?';
 
   @override
   String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+      'Hindi pa na-save ang mga pagbabago sa pahinang ito.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Ipagpatuloy ang pag-edit';
 
   @override
   String get adminDashboardLoadFailed => 'Nabigong i-load ang dashboard';
@@ -10672,7 +10759,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Rating ng kritiko';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Custom na rating';
 
   @override
   String get adminMetadataFieldTagline => 'Tagline';
@@ -10681,13 +10768,14 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Pangkalahatang-ideya';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Ayos ng pagpapakita';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Ipinalabas';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate =>
+      'Orihinal na petsa ng pagpapalabas';
 
   @override
   String get adminMetadataDisplayOrderAbsolute => 'Absolute';
@@ -10702,68 +10790,69 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminMetadataDisplayOrderStoryArc => 'Story arc';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Produksyon';
 
   @override
   String get adminMetadataDisplayOrderTv => 'TV';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Alternatibo';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Rehiyonal';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'Alternatibong DVD';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Petsa ng pagbabago';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Pangalan sa pag-aayos';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Petsa ng paglabas';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Mga Setting ng Metadata';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage =>
+      'Mas gustong wika sa pag-download';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Bansa/Rehiyon';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Iwanan ito sa Default upang manahin ang setting mula sa parent item, o mula sa default ng server.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => 'Format ng 3D';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Aktor';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Direktor';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Kompositor';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Manunulat';
 
   @override
   String get adminMetadataPersonKindGuestStar => 'Guest star';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'Prodyuser';
 
   @override
   String get adminMetadataPersonKindConductor => 'Conductor';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Manunulat ng liriko';
 
   @override
   String get adminMetadataPersonKindArranger => 'Arranger';
@@ -10778,19 +10867,19 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminMetadataPersonKindRemixer => 'Remixer';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Lumikha';
 
   @override
   String get adminMetadataPersonKindArtist => 'Artist';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Artist ng album';
 
   @override
   String get adminMetadataPersonKindAuthor => 'May-akda';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Ilustrador';
 
   @override
   String get adminMetadataPersonKindPenciller => 'Penciller';
@@ -10805,30 +10894,30 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminMetadataPersonKindLetterer => 'Letterer';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Artist ng pabalat';
 
   @override
   String get adminMetadataPersonKindEditor => 'Editor';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Tagapagsalin';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Tagapagsalaysay';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Mga araw ng pagpapalabas';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'I-lock ang item na ito upang maiwasan ang mga pagbabago sa metadata sa hinaharap';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Mga Naka-enable na Field';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'I-uncheck ang isang field upang i-lock ito at maiwasan ang pagbabago ng data nito.';
 
   @override
   String get adminMetadataLockFieldName => 'Pangalan';
@@ -10840,17 +10929,17 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Mga genre';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Rating ng magulang';
 
   @override
   String get adminMetadataLockFieldCast => 'Mga tao';
 
   @override
   String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+      'Mga lokasyon ng produksyon';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Lugar ng kapanganakan';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Runtime';
@@ -10979,7 +11068,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminPluginsRestart => 'I-restart';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Kailangan ng restart';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -10989,11 +11078,11 @@ class AppLocalizationsTl extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Walang naka-install na plugin';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Walang aktibong plugin';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Walang plugin na nangangailangan ng pag-restart ng server';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11805,13 +11894,15 @@ class AppLocalizationsTl extends AppLocalizations {
   String get syncPlayRepeat => 'Ulitin';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle =>
+      'I-replay ang isang item o ang buong pila';
 
   @override
   String get syncPlayRepeatOne => 'Isa';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle =>
+      'I-play ang pila nang sunod-sunod o naka-shuffle';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Binasa';
@@ -11820,7 +11911,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Inayos';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Ikaw';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11828,11 +11919,11 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'wala pang nakapila';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Maaaring sumali ang iba mula sa kanilang screen ng SyncPlay habang umiiral ang grupong ito.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11861,7 +11952,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+      'Manood nang sabay kasama ang lahat ng sasali';
 
   @override
   String get syncPlayGroupName => 'Pangalan ng grupo';
@@ -11877,7 +11968,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Mga available na grupo · $count';
   }
 
   @override
@@ -11885,7 +11976,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Lalabas dito ang mga grupong gagawin ng ibang tao sa server na ito.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Sumali sa SyncPlay group?';
@@ -11896,7 +11987,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Maaaring mapalitan ng pagsali sa grupo ang kasalukuyan mong pila ng pag-play.';
 
   @override
   String get syncPlayJoin => 'Sumali';
@@ -12090,146 +12181,149 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Pambatang Mode';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Pasimplehin ang app at i-lock ang paglabas gamit ang PIN';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Lumabas sa Kids Mode';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle =>
+      'Ilagay ang iyong PIN para ibalik ang buong app';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Walang Kids Mode PIN sa device na ito, kaya mananatiling naka-on ang Kids Mode. I-clear ang data ng app para i-off ito.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Mga Palabas Ko';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Sabihin mo';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'I-spell mo';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Wala pang palabas dito';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Pumili ng letra';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Walang may pangalang “$letters”';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Subukan ang ibang letra, o pumili sa mga ito';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Mga Pelikula Ko';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Wala pang pelikula dito';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Mga Laro Ko';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Wala pang laro dito';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Kumusta, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Tanungin si $names';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Nagpapadala ng mensahe sa kanila para i-off ang Kids Mode';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first o $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Hinihintay ang sagot ni $names';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return 'Pumayag si $title';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return 'Hindi muna, sabi ni $title';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded =>
+      'Walang sumagot. Puwede kang magtanong ulit mamaya.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Hindi naipadala ang mensahe. Subukan ulit.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return 'Gusto ni $name na umalis sa Kids Mode';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Kapag inaprubahan, mag-o-off ang Kids Mode sa device na ginagamit ni $name.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Nag-o-off na ang Kids Mode para kay $name';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Nananatiling naka-on ang Kids Mode para kay $name';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return 'Sumagot na si $title';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Tapos na ang kahilingang ito';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Nasa Kids Mode ang device na ito, kaya kailangang sumagot ang isang nakatatanda sa sarili niyang device.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Ilagay ang Kids Mode PIN upang lumipat kay $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Mga salita sa screen';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Malapit nang matapos!';
 
   @override
   String get pinIncorrect => 'Maling PIN';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Masyadong maraming pagsubok. Subukan muli sa loob ng $wait.';
   }
 
   @override
@@ -12418,15 +12512,15 @@ class AppLocalizationsTl extends AppLocalizations {
   String get addToPlaylist => 'Idagdag sa Playlist';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Tanggalin sa Playlist';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Tanggalin ang $item mula sa $playlist?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed => 'Nabigong tanggalin sa playlist';
 
   @override
   String get lyricsNotAvailable => 'Walang available na lyrics';
@@ -12500,10 +12594,12 @@ class AppLocalizationsTl extends AppLocalizations {
   String get playerTooltipPictureInPicture => 'Picture-in-picture';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture =>
+      'Lumabas sa picture-in-picture';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Nagpe-play sa picture-in-picture';
 
   @override
   String get playerTooltipLockLandscape => 'I-lock ang landscape';
@@ -12521,10 +12617,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get playerTooltipSeekForward => 'Humanap ng pasulong';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'I-minimize ang player';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Buksan ang player';
 
   @override
   String get contextMenuMarkWatched => 'Markahan bilang Napanood';
@@ -12539,7 +12635,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Alisin sa Mga Paborito';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Pumunta sa Season';
 
   @override
   String get contextMenuGoToSeries => 'Pumunta sa Serye';
@@ -12555,15 +12651,15 @@ class AppLocalizationsTl extends AppLocalizations {
   String get contextMenuAddToCollection => 'Idagdag sa Collection';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Tanggalin sa Koleksyon';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return 'Tanggalin ang $item sa $collection? Mananatili ito sa library mo.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'Nabigong tanggalin sa koleksyon';
 
   @override
   String get settingsAdministrationSubtitle =>
@@ -12599,100 +12695,100 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'Hindi pinagkakatiwalaan ang certificate ng server na ito. Kung sarili mo itong server at gumagamit ng self-signed o pribadong certificate, maaari mo itong payagan dito.';
 
   @override
   String get clientCertTitle => 'Client certificate';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Certificate para sa $host';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Pumili ng file';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Password ng certificate';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Ipadala mula sa telepono';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'I-scan ang code na ito gamit ang iyong telepono, o buksan ang address sa browser nito, pagkatapos ay piliin ang file at ilagay ang password nito.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Ihinto ang paghihintay';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData => 'Hindi mabasa ang file. Subukan muli.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Hindi mabuksan ang tagapili ng file.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Hindi masimulan ang page sa pag-upload. Subukan muli.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Walang ligtas na storage ang device na ito, kaya hindi mai-save ang certificate. Sa Linux, i-install ang libsecret at subukan muli.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Hindi mabasa ang file na iyon bilang certificate. Tiyaking .p12 o .pfx ito.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Hindi nabubuksan ng password na iyon ang certificate na ito.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Kailangan ng server na ito ng client certificate (mTLS). Magdagdag ng isa para sa host na ito upang magpatuloy.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Nag-expire ang certificate para sa server na ito noong $date. Palitan ito upang magpatuloy.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Magdagdag ng client certificate';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Mga client certificate';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Mga certificate na ipinapakita ng app na ito sa mga server na nangangailangan nito (mTLS)';
 
   @override
   String get clientCertSubject => 'Subject';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Mag-e-expire sa $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Palitan';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Magdagdag ng certificate';
 
   @override
   String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+      'Aling server host ang nangangailangan ng certificate?';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'Hindi ito available';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Kapag nag-block ng rating, maba-block din ang lahat ng mas matindi rito.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Ito lang mismo ang hinaharangan';
 
   @override
   String get settingsHomePage => 'Home Page';
@@ -12705,20 +12801,20 @@ class AppLocalizationsTl extends AppLocalizations {
       'Gumamit ng 24 na oras na pag-format ng oras saanman ipinapakita ang orasan';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Format ng Petsa';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Pumili sa pagitan ng buwan-araw, araw-buwan, o default ng locale para sa kalendaryo at mga petsa ng paglabas';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Default ng Locale';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Buwan / Araw (Nob 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Araw / Buwan (10 Nob)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12734,7 +12830,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Ipakita ang button ng Live TV sa navigation bar kapag may library ng Live TV ang server';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12766,70 +12862,73 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'Maglaro gamit ang mga native core sa halip na web player ng EmulatorJS';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'Mga Core ng Emulator';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle =>
+      'Mag-download ng mga system upang maglaro nang native';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Piliin kung aling mga system ang ii-install. Ibinibigay ng proyektong libretro ang mga core upang tumakbo nang native ang mga laro sa halip na sa view ng browser.';
 
   @override
   String get emulatorCoreDownloading => 'Nagda-download';
 
   @override
-  String get emulatorCoreUnavailable => 'Not available for this device';
+  String get emulatorCoreUnavailable => 'Hindi available para sa device na ito';
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'Hindi ma-download ang core. Suriin ang iyong koneksyon at subukan muli.';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return 'I-reset ang mga setting ng $system sa mga default';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset =>
+      'Na-reset na ang mga setting sa mga default.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Hindi ma-reset ang mga setting. Suriin ang iyong koneksyon at subukan muli.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Mga Na-download na Laro';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle =>
+      'Magbakante ng espasyong ginagamit ng mga file ng laro';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'Kinokopya ang mga laro sa device na ito bago i-play ang mga ito. Tanggalin ang mga natapos mo na upang magbakante ng espasyo. Nananatili sa server ang mga save at hindi binubura.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Wala pang na-download na laro sa device na ito.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return '$count laro, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Tanggalin Lahat';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Tanggalin ang $title sa device na ito? Ida-download muli ito sa susunod na laruin mo ito.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Tanggalin ang lahat ng na-download na laro sa device na ito? Ida-download muli ang mga ito sa susunod na laruin mo.';
 
   @override
   String get settingsHigh => 'Mataas';
@@ -12925,7 +13024,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return 'Mga Segment ng $segment';
   }
 
   @override
@@ -12941,11 +13040,12 @@ class AppLocalizationsTl extends AppLocalizations {
   String get settingsNone => 'Wala';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide =>
+      'Awtomatikong Itago ang Button na Laktawan';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Awtomatikong itago ang button na Laktawan ang Intro at Outro pagkatapos ng ilang segundo.';
 
   @override
   String get settingsPromptUser => 'Itanong sa User';
@@ -12983,29 +13083,29 @@ class AppLocalizationsTl extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (legacy)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Tukuyin muli ang display';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'Tanungin muli ang TV kung aling mga format ng HDR ang sinusuportahan nito. Gamitin ito kung tina-transcode ang mga pamagat na Dolby Vision o HDR10 kung nahuling i-on ang TV o receiver.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'Hindi HDR ang TV ko';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'Ihinto ang pagpapahayag ng suporta sa HDR para sa display na ito. Gamitin lang ito kung patuloy na nag-uulat ng HDR ang pagtukoy na hindi naman talaga maipakita ng iyong TV.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Muling natukoy ang display: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected => 'Walang natukoy na format ng HDR';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Nai-save ang display bilang SDR';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Vision Fallback';
@@ -13070,18 +13170,18 @@ class AppLocalizationsTl extends AppLocalizations {
       'Ilang segundo upang tumalon pasulong pagkatapos pindutin ang pindutan ng fast forward.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Itago ang mga Kontrol Pagkatapos ng';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Kung gaano katagal mananatili sa screen ang mga kontrol ng player pagkatapos ng iyong huling pagpindot sa button, pag-tap o paggalaw ng mouse.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'Padilimin ang mga Kontrol sa HDR';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'Mas mukhang maliwanag ang puti kapag katabi ng HDR video, kaya didilim nang ganito ang mga kontrol ng player habang nagpe-play ito.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13095,11 +13195,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Maglaro ng mga trailer/preroll bago ang isang pangunahing tampok';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'Cinema Mode para sa mga episode';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'I-play din ang mga preroll bago ang mga episode sa TV';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13267,11 +13367,11 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'I-play ang Dolby Vision na may HDR10+ bilang HDR10+';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'Alisin ang layer ng Dolby Vision sa mga video na mayroon ding HDR10+. I-on ito kung nagpe-play ang mga video na iyon nang may tunog ngunit itim ang screen.';
 
   @override
   String get subtitlesUseEmbeddedStyles =>
@@ -13298,11 +13398,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Ipakita ang mga detalye ng napiling item sa itaas ng mga Library page.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Mga Pamagat sa Ilalim ng Poster';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Ipakita ang pamagat at mga detalye ng bawat item sa ilalim ng artwork nito sa mga grid ng library.';
 
   @override
   String get useDetailedSubHeadings =>
@@ -13353,7 +13453,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Hindi ma-download ang temang ito. Suriin ang iyong koneksyon at subukan muli.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13379,7 +13479,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Mga tema mula sa iyong server at ang mga nai-save mo mula sa Theme Store. Mga tema lang mula sa Theme Store ang maaaring burahin dito.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13400,44 +13500,44 @@ class AppLocalizationsTl extends AppLocalizations {
   String get themePreviewKeep => 'Panatilihin';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Ibalik';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return 'May sariling layout ang $themeName';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Gamitin din ang layout nito sa device na ito? Mga babaguhin nito: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Gamitin ang layout nito';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Panatilihin ang akin';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Ibalik ang dati kong layout';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Layout ng Pahina ng Detalye';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Layout ng Media Bar';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Gamitin ang Layout ng Tema';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'Isinasaayos ng $themeName ang media bar sa sarili nitong paraan, kapalit ng mode sa itaas';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Isinasaayos ng $themeName ang page na ito sa sarili nitong paraan, kapalit ng istilo sa itaas';
   }
 
   @override
@@ -13473,97 +13573,101 @@ class AppLocalizationsTl extends AppLocalizations {
       'Pinapanatili ng Classic ang per-row na uri ng larawan at info overlay. Gumagamit ang Modern ng mga portrait-to-backdrop na row.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow =>
+      'Mga modernong card sa row ng Aking Media';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Magpakita ng mga nako-customize na poster na lumalaki kapag naka-focus. I-disable para palaging magpakita ng landscape na thumbnail.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Lahat ng row';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Ginagamit ito ng mga row na nakatakda sa Sundin ang Lahat ng row';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Larawan ng card para sa mga row na nakatakda sa Sundin ang Lahat ng row';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription =>
+      'Panel ng mga detalye sa ilalim ng row';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Maikling linya ng impormasyon sa ilalim ng card';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Pumili ng uri ng larawan, mga detalye sa itaas ng Home';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Nananatili ang hugis ng mga card, walang detalye';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Sundin ang Lahat ng row';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return '$type sa ngayon';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Sundin ang Lahat ng row ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Naka-on ang mga detalye';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Naka-off ang mga detalye';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Ipakita ang mga detalye ng naka-focus na item sa panel sa ilalim ng row';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Ipakita ang mga rating at buod ng naka-focus na item sa ilalim ng card nito';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Ipakita ang mga detalye ng naka-focus na item sa itaas ng Home';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription =>
+      'Larawan ng card para sa row na ito';
 
   @override
   String get homeRowOptions => 'Mga Opsyon';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Ipakita sa Home';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Pinapanatili ng mga row ng musika ang parisukat na cover at hindi nagpapakita ng mga detalye, kaya hindi available dito ang Carousel, Uri ng Larawan, at Mga Detalye.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Pinapanatili ng My Media ang mga library tile nito at hindi nagpapakita ng mga detalye, kaya hindi available dito ang Carousel, Uri ng Larawan, at Mga Detalye.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Pinagsama sa Ipagpatuloy ang Panonood, na nagtatakda ng hitsura ng row na ito.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Pagkakasunod-sunod';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Pataas';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Pababa';
 
   @override
   String get displayFavoritesRows => 'Ipakita ang Mga Favorites Row';
@@ -13581,7 +13685,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Ayusin ang mga row ng Paborito nang pataas o pababa.';
 
   @override
   String get displayCollectionsRows => 'Ipakita ang Mga Collections Row';
@@ -13599,14 +13703,14 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Ayusin ang mga row ng Koleksyon nang pataas o pababa.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Ipakita ang Bawat Episode';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'I-expand ang mga serye sa TV para hiwalay na ipakita ang bawat episode.';
 
   @override
   String get displayGenresRows => 'Ipakita ang Mga Genres Row';
@@ -13624,7 +13728,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Ayusin ang mga row ng Genre nang pataas o pababa.';
 
   @override
   String get genresRowItems => 'Mga Item ng Genres Row';
@@ -13634,122 +13738,125 @@ class AppLocalizationsTl extends AppLocalizations {
       'Ipakita ang Mga Pelikula, Serye, o pareho sa mga Genres row.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Ipakita ang Row ng Studio';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'Ipakita ang hanay ng Studio sa mga Seksyon ng Home.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Dahil Napanood Mo';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Dahil pinanood mo';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Dahil napanood mo ang \"$title\"';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Row $number ng Dahil Napanood Mo';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows =>
+      'Ipakita ang Mga Row ng Dahil Napanood Mo';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Ipakita at i-customize ang mga row ng Dahil Napanood Mo sa Mga Seksyon ng Home.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Pinagmulan ng Rekomendasyon';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Pumili ng pinagmulan ng rekomendasyon (custom na lokal na algorithm ng Moonfin Recommends, Server Recommends mula sa iyong media server, o mga sukatan ng pagkakatulad ng TMDb. Tandaan: Kailangan ng integrasyon ng Seerr para sa mga online na rekomendasyon).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin Recommends';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Rekomendasyon ng Server';
 
   @override
   String get sinceYouWatchedSourceOnline => 'TMDb Similarity';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Uri ng Pinagmulan';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Piliin ang uri ng mga item na irerekomenda';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Pinagmulang Item';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Piliin kung aling item ang pagbabatayan ng mga rekomendasyon';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Kamakailang Napanood';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Bilang ng Mga Row na Idaragdag';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Piliin kung ilang row ng Dahil Napanood Mo ang ipapakita (1-5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched =>
+      'Isama ang mga Dati nang Napanood';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Isama ang mga napanood na item sa mga rekomendasyon';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Pag-aayos ng Row ng Studio';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Row ng studio ayon sa pangalan, kamakailang idinagdag, at iba pa.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Pumili ng pagkakasunod-sunod na Pataas o Pababa.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Pumili ng Mga Studio na Isasama';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Piliin kung aling mga studio ang isasama sa row sa Home.';
 
   @override
   String get selectAllStudios => 'Piliin ang Lahat';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'I-deselect Lahat';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'Mga Studio sa TV';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Mga Studio ng Pelikula';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Mga Napiling Studio';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Mga Hindi Napiling Studio';
 
   @override
   String get filtersHeader => 'Mga filter';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => 'Ipakita';
 
   @override
   String get displayPlaylistsRows => 'Ipakita ang Mga Playlist Row';
@@ -13767,14 +13874,14 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Ayusin ang mga row ng Playlist nang pataas o pababa.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Ipakita ang Bawat Episode';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'I-expand ang mga serye sa TV para hiwalay na ipakita ang bawat episode.';
 
   @override
   String get displayAudioRows => 'Ipakita ang Mga Audio Row';
@@ -13792,46 +13899,46 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Ayusin ang mga row ng Audio nang pataas o pababa.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Pag-aayos';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'Pag-aayos ng Row sa IMDb';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'Ayusin ang mga row sa IMDb ayon sa pangalan, petsa ng paglabas, rating, at iba pa.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'Ayusin ang mga row sa IMDb sa pataas o pababang ayos.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'Pag-aayos ng Row ng TMDB';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'Ayusin ang mga row ng TMDB ayon sa pangalan, petsa ng paglabas, rating, at iba pa.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'Ayusin ang mga row ng TMDB nang pataas o pababa.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Pag-aayos ng Row sa Seerr';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Ayusin ang mga row ng Seerr ayon sa pangalan, petsa ng paglabas, rating, at iba pa.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Ayusin ang mga row ng Seerr nang pataas o pababa.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Default (Ayos ng Listahan)';
 
   @override
   String get externalRowSortName => 'Pangalan';
@@ -13843,7 +13950,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get externalRowSortRating => 'Rating';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Kasikatan';
 
   @override
   String get externalRowSortShuffle => 'I-shuffle';
@@ -13894,10 +14001,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get connection => 'Koneksyon';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Mga Codec na Lokal na Dine-decode';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'Mga Target na Codec ng Transcode';
 
   @override
   String get passthrough => 'Passthrough';
@@ -13936,101 +14043,103 @@ class AppLocalizationsTl extends AppLocalizations {
       'Gamitin ang FFmpeg (audio) at libgav1 (AV1) bago ang mga hardware decoder. I-disable kung nasisira ang HDMI audio passthrough.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay => 'Direct Play ng HEVC (Software Decode)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'I-play ang HEVC hanggang 1080p mula sa orihinal na file sa halip na ipa-transcode ito sa server. Dine-decode ito ng Apple TV na ito gamit ang software, kaya maaaring mag-stutter ang mabibigat na file na 10-bit o may mataas na bitrate.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      'Direct Play ng 4K AV1 (Software Decode)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'I-play ang AV1 na lampas sa 1080p, kasama ang HDR10, mula sa orihinal na file sa halip na ipa-transcode ito sa server. Dine-decode ng device na ito ang AV1 gamit ang software, kaya maaaring mag-stutter ang mabibigat na file na 4K o may mataas na bitrate.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => 'Makinis na 24 fps sa 60 Hz na TV';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Kapag naka-off ang Match Frame Rate, i-play ang 24 fps na video nang 0.1% na mas mabagal para bumagay sa TV nang walang nalalaktawang frame. Hindi ginagamit kapag naka-passthrough ang audio sa receiver.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo =>
+      'I-upscale ang video na mas mababa sa 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Pinapalinaw ang SD at 720p na video para bumagay sa iyong screen. Kailangan ng iOS, tvOS o macOS 26 at gumagamit ng mas maraming kuryente. Magpe-play nang normal ang HDR at Dolby Vision.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'I-upscale ang 1080p na video';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Pinapalinaw ang 1080p na video sa mga screen na lampas sa 1080p, tulad ng 4K na TV. Kailangan ng iOS, tvOS o macOS 26 at gumagamit ng mas maraming kuryente. Sa Apple TV, magpe-play bilang karaniwang surround ang Dolby Atmos sa Dolby Digital Plus.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => 'I-upscale ang anime na may line art';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Gumagamit ng scaler na ginawa para sa iginuhit na animation sa mga animated na palabas at anumang nasa genre na Anime, hanggang 1080p. Kailangan ng iOS, tvOS o macOS 26 at gumagamit ng mas maraming kuryente.';
 
   @override
   String get hdrToneMapping => 'HDR tone mapping';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'I-set ito sa peak brightness ng iyong screen, at ita-tone map ng Moonfin dito ang mga HDR10 na pamagat na mas maliwanag ang pagkaka-master sa halip na ng screen. Kailangan ng tvOS o macOS 26. Magpe-play nang normal ang Dolby Vision at HDR10+. Sa Apple TV, magpe-play bilang karaniwang surround ang Dolby Atmos sa Dolby Digital Plus.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Binaural audio para sa headphones';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Nagpe-play ng 5.1 at 7.1 na audio bilang 3D stereo, kaya maririnig ang surround sound sa paligid mo. Ginagamit lamang kapag may nakakonektang headphones.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Layout ng speaker para sa Atmos';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Pinapanatili ang Dolby Atmos sa mga video na mismong ang Apple TV ang nagde-decode, tulad ng AV1. Piliin ang layout ng speaker ng iyong receiver o soundbar, o iwanan itong naka-off kung walang Atmos.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Target na lakas ng tunog';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Pinapalakas ang mga pelikula at palabas na mahina ang pagkaka-mix sa pantay na lakas ng tunog. Hindi nito kailanman pinapahina ang anumang tunog. Habang naka-on ito, magpe-play bilang karaniwang surround ang Atmos at naka-off ang passthrough.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Karaniwan (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Malakas (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Paunang Pag-buffer';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Kung gaano kalayo ang paunang pag-load ng video habang nagpe-play. Nakakatulong ang mas malaking buffer sa mahinang koneksyon pero gumagamit ng mas maraming storage. Hindi apektado ang Live TV at mga na-transcode na video.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Buong video';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'I-on ang Match Frame Rate';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Hindi makakapag-play nang maayos ang video na ito sa kasalukuyang refresh rate ng iyong TV. Sa iyong Apple TV, buksan ang Settings > Video and Audio > Match Content at i-on ang Match Frame Rate.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'O i-on ang Makinis na 24 fps sa 60 Hz na TV sa Moonfin sa ilalim ng Pag-play > Kalidad at Pag-decode.';
 
   @override
   String get useExternalPlayer => 'Use external player';
@@ -14040,11 +14149,11 @@ class AppLocalizationsTl extends AppLocalizations {
       'Buksan ang video playback sa iyong napiling external app sa Android TV.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Live TV Lamang';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Gamitin ang external na player para sa Live TV at panatilihin ang iba pa sa built-in na player.';
 
   @override
   String get automaticQueuing => 'Automatic Queuing';
@@ -14057,58 +14166,59 @@ class AppLocalizationsTl extends AppLocalizations {
       'Unahin ang mga SDH/CC subtitle track kapag awtomatikong pumipili.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Unahin ang Mga Text na Subtitle';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Unahin ang mga subtitle na batay sa text (SRT, VTT) kaysa sa mga format na batay sa larawan (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Unahin ang Mga External na Subtitle';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Unahin ang mga external na subtitle file kaysa sa mga naka-embed na track.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Mga Subtitle sa Maikling Rewind';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Kapag naka-off ang mga subtitle, lalabas ang mga ito kapag bumalik ka ng 30 segundo o mas maikli hanggang sa makahabol ang pag-play.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Mabilisang Pag-toggle ng Subtitle';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Pindutin ang Up habang nakatago ang mga kontrol o pindutin nang saglit ang button na CC sa remote para i-on at i-off ang mga subtitle. Pindutin nang matagal ang CC para pumili ng track.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'I-tap ang button ng subtitle para i-on at i-off ang mga subtitle. Pindutin ito nang matagal para pumili ng track.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Pindutin ang C o i-click ang button ng subtitle para i-on at i-off ang mga subtitle. Pindutin nang matagal ang button para pumili ng track.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast =>
+      'Notification sa Pag-toggle ng Subtitle';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Magpakita ng maikling notification kapag mabilisang nagto-toggle ng mga subtitle.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Mga Subtitle: Naka-off';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Mga Subtitle: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Walang available na subtitle';
 
   @override
   String get webDiagnostics => 'Web diagnostics';
@@ -14302,62 +14412,63 @@ class AppLocalizationsTl extends AppLocalizations {
   String get crewContributionsSeerr => 'Mga Kontribusyon ng Crew (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Opisyal na website';
 
   @override
   String get watchWithGroup => 'Manood kasama ang grupo';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Mga subtitle para sa lahat';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Pili ng bawat isa';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'Nasa lobby';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Susunod na panonoorin';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Mga setting ng room';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Code ng room o link ng imbitasyon';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Kopyahin ang link ng imbitasyon';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Nakopya na ang link ng imbitasyon';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote =>
+      'Payagan ang lahat na bumoto ng pelikula';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Magdagdag ng mga pelikula para pagbotohan ng lahat, pagkatapos ay i-play ang gusto mo. Ikaw pa rin ang pipili ng mga episode sa TV.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Iboto ang gusto mong panoorin. Magpe-play ng isa ang host.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Maghanap ng mga pelikula';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions => 'Wala pang pelikulang pagbobotohan.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Naidagdag na sa botohan ng Watch Party';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count boto',
+      one: '$count boto',
     );
     return '$_temp0';
   }
@@ -14366,236 +14477,238 @@ class AppLocalizationsTl extends AppLocalizations {
   String get watchParty => 'Watch Party';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable => 'Walang Watch Party ang server na ito.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Code ng room';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Magsimula ng Watch Party';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Magbukas ng pamagat at piliin ang Manood kasama ang grupo para pumili ng papanoorin ng lahat.';
 
   @override
   String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+      'Naghihintay na pumili ang host ng papanoorin.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Sasali ang iba gamit ang code na ito mula sa screen ng Watch Party nila.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Kumokonekta muli...';
 
   @override
   String get watchPartyOffline => 'offline';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Simulan para sa lahat';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Ipagpatuloy sa $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Magsimula sa umpisa';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Kung saan huminto si $name, ang pinakamaagang puntong naabot ng sinuman dito.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Ang pinakamaagang bahagi na naabot ng sinuman dito.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Kung saan ka tumigil. Doon magsisimula ang lahat.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: 'Hindi pa ito nasisimulan ng $count tao.',
+      one: 'Hindi pa ito nasisimulan ng $count tao.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Bumalik sa lobby';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause =>
+      'Puwedeng mag-play at mag-pause ang mga guest';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Tapusin para sa lahat';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Natapos na ang Watch Party.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Napili na para sa Watch Party';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Susunod: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'Naka-enable ang SyncPlay';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Simulan ang mga party gamit ang';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Chat, mga reaksyon at pagboto. Tumatakbo sa Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Sarili ng Jellyfin. Puwedeng sumali ang mga kaibigan sa ibang Jellyfin app.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Puwede kang sumali sa parehong uri ng room. Pinipili lang nito kung ano ang sisimulan mo.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Habang may party';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Ipakita ang chat sa ibabaw ng video';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Ipinapakita nang ilang segundo ang mga bagong mensahe';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Mga alerto sa party';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Abisuhan ako kapag may nagsimula nito sa server na ito';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Sumali gamit ang code';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Sa server na ito';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '$count sa server na ito';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'Kailangan mo ng access sa item para makasali. Nagsasara ang room kapag umalis ang huling tao.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Dito lalabas ang mga party na puwede mong panoorin. May code ka ba mula sa iba? Piliin ang Sumali gamit ang code.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Gumagana rin dito ang pag-paste ng link ng imbitasyon. Sa telepono, diretsong binubuksan ng link ang Moonfin papasok sa party.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count ang nanonood',
+      one: '$count ang nanonood',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Party ni $name';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Kontrolado ng lahat';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Bumoboto kung ano ang panonoorin';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'Kailangan ng Moonbase sa server na ito para sa Mga Watch Party';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Hilingin sa namamahala ng server na i-install ang Moonbase plugin. Sa Jellyfin, gumagana pa rin ang SyncPlay kahit wala ito.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin =>
+      'Hindi gumana ang PIN na iyon. Subukan muli.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries =>
+      'Masyadong maraming pagtatangka. Maghintay ng isang minuto.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Puno na ang party na ito.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Walang room na may ganyang code.';
 
   @override
-  String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+  String get watchPartyNoAccess => 'Wala kang access sa pinapanood nila.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved => 'Tinanggal ka ng host sa party.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Ang watch party mo';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'I-paste ito sa anumang chat. Nagbubukas ito ng pahina sa server na ito na may button na Buksan sa Moonfin.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Ipadala ang imbitasyon';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'I-scan gamit ang telepono mo para makuha ang link ng imbitasyon, tapos ipadala ito mula roon. O ibahagi na lang ang code.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Maghihintay ang pag-play sa player ng lahat, hanggang 10 segundo lang, bago mag-countdown ng 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Naka-sync';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Humahabol';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Nagba-buffer';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Hindi nanonood';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Handa na';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Sumasali';
 
   @override
   String get watchPartyHost => 'Host';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Naghihintay sa player ni $name';
   }
 
   @override
@@ -14603,89 +14716,89 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Naghihintay sa $count player',
+      one: 'Naghihintay sa $count player',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Magsisimula pa rin sa loob ng $seconds s';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Sabay-sabay na magsisimula';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return 'Nag-pause si $name';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return 'Nagpatuloy si $name';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return 'Lumaktaw si $name sa $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return 'Sumali si $name';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return 'Umalis si $name';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return 'Lumipat si $name sa $title';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Ikaw na ang host ngayon';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return 'Si $name na ang host ngayon';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Maaari nang kontrolin ng lahat ang pag-play';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Ang host na lang ang kumokontrol sa pag-play ngayon';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Ang host lang ang puwedeng kumontrol sa pag-play.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting => 'Muling kumokonekta sa party...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Nakabalik na sa party';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return 'Tinapos ni $name ang party';
   }
 
   @override
   String get watchPartyChat => 'Chat';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Ipadala sa party';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Back para isara';
 
   @override
   String get watchPartyType => 'Uri';
@@ -14694,16 +14807,16 @@ class AppLocalizationsTl extends AppLocalizations {
   String get watchPartyReplyHaha => 'Haha';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Hindi nga';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Pa-pause muna';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Babalik agad';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Ulit!';
 
   @override
   String get watchPartyReactionLove => 'Love';
@@ -14715,44 +14828,46 @@ class AppLocalizationsTl extends AppLocalizations {
   String get watchPartyReactionWow => 'Wow';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Malungkot';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Apoy';
 
   @override
   String get watchPartyReactionPopcorn => 'Popcorn';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Gawing host';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls =>
+      'Maaaring kontrolin ng lahat ang pag-play';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Puwedeng mag-play, mag-pause at lumaktaw ang sinuman';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'PIN ng Room';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint =>
+      'Humingi ng PIN bago makasali ang sinuman';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4 hanggang 8 digit';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Umalis';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Umalis · Si $name ang host';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return 'Nagsimula si $name ng watch party';
   }
 
   @override
@@ -14760,18 +14875,18 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count ang nasa lobby',
+      one: '$title · $count ang nasa lobby',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome => 'Una ito sa Mga Watch Party sa Home';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Ang imbitasyong ito ay para sa server na hindi mo pa naidaragdag, $address. Idagdag ito at mag-sign in para makasali.';
   }
 
   @override
@@ -14781,37 +14896,37 @@ class AppLocalizationsTl extends AppLocalizations {
   String get openInBrowser => 'Buksan sa Browser';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Mga Badge ng Achievement';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Mga badge, ranggo, at quest na nakukuha mula sa pinapanood mo';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Mga Badge';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$unlocked sa $total na badge';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Mga Notification ng Pag-unlock';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Magpakita ng notification kapag na-unlock mo ang isang badge';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Na-unlock ang achievement';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count achievement ang na-unlock',
+      one: '$count achievement ang na-unlock',
     );
     return '$_temp0';
   }
@@ -14822,11 +14937,11 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Mga Quest';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count ang nakumpleto';
   }
 
   @override
@@ -14834,66 +14949,66 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Kung paano ka maihahambing sa iba pang user sa server na ito';
 
   @override
   String get achievementsRecap => 'Recap';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => 'Ang mga napanood mo kamakailan';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Pagkumpleto ng library';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$count library';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score puntos';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Iskor';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Naabot na ang pinakamataas na ranggo';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points puntos patungo sa $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return '$days araw na streak';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Pinakamahaba: $days araw';
   }
 
   @override
   String get achievementsShowcase => 'Showcase';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Naka-unlock';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Naka-lock';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Wala pa rito.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Nakatagong achievement';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Na-unlock noong $date';
   }
 
   @override
@@ -14913,200 +15028,208 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily =>
+      'I-reroll ang mga pang-araw-araw na quest';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'I-reroll ang mga lingguhang quest';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer => 'Palitan ang set na ito ng iba';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Nagamit na ngayong araw, babalik sa hatinggabi UTC';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'Nagamit na ngayong linggo, babalik sa Lunes UTC';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'I-reroll ang mga quest na ito?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Mayroon kang tig-isang reroll bawat araw at bawat linggo, at gagamitin nito ang isa.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed =>
+      'Hindi ma-reroll ang mga quest na iyon.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Mga iminumungkahing panoorin';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions =>
+      'Walang mairerekomenda para sa badge na ito.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Progreso';
 
   @override
   String get achievementsLoadout => 'Loadout';
 
   @override
   String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+      'Iskor na magagamit at mga boost na hawak mo';
 
   @override
   String get achievementsAppearance => 'Hitsura';
 
   @override
   String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+      'Ang avatar at titulo sa iyong profile';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Mga Avatar';
 
   @override
   String get achievementsTitles => 'Mga title';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Ginagamit';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Pag-aari';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Makukuha sa $score kabuuang puntos';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Walang avatar o titulo na maisusuot sa server na ito.';
 
   @override
   String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+      'Hindi mabago ang hitsura ng profile.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Mga Power-up';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => 'Istatistika';
 
   @override
   String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+      'Mga record mo at ang kalagayan ng server';
 
   @override
   String get achievementsStatsWatched => 'Napanood na';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Mga Pinakamataas';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Mga Gawi';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Pagkakaiba-iba';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'Ang server na ito';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Kung kailan ka nanonood';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Mga napanood na item';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Mga pelikulang napanood';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Natapos na serye';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Mga oras na napanood';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Mga araw ng panonood';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Mga Muling Panonood';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak =>
+      'Pinakamahabang streak ng panonood';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak =>
+      'Pinakamahabang streak ng pag-login';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes =>
+      'Pinakamaraming episode sa isang araw';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies =>
+      'Pinakamaraming pelikula sa isang araw';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Pinakamahabang iisang item';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Pinakamataas na combo';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Mga session sa hatinggabi';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Mga sesyon sa madaling-araw';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Mga session sa weekend';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Mga araw na naka-sign in';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Mga binisitang library';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Mga napanood na genre';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Mga dekadang napanood';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Mga bansang napanood';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Mga wikang napanood';
 
   @override
   String get achievementsStatUsers => 'Mga gumagamit';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Mga na-unlock na badge';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Nakuhang iskor';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Pinakakaraniwang badge';
 
   @override
   String get achievementsActivity => 'Aktibidad';
 
   @override
   String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+      'Mga na-unlock ng server kamakailan';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return 'Na-unlock ni $user ang $badge';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Tindahan';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle =>
+      'Gamitin ang score para sa dagdag na boost';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15114,156 +15237,158 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => 'Walang ibinebenta sa ngayon.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Bilhin ito?';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+      'Direkta itong ibabawas sa score bank mo.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Hindi mabili iyon.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Naipong iskor';
 
   @override
   String get achievementsBoost => 'XP Boost';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Dinodoble ang puntos sa loob ng isang oras. Magsisimula ulit ang oras kapag ginamit ito muli.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Dobleng Kredito';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Ang susunod mong matatapos ay bibilangin nang dalawang beses para sa mga badge.';
 
   @override
   String get achievementsStreakFreeze => 'Streak Freeze';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Sinasagot ang isang napalampas na araw. Isa lang ang puwedeng itabi.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: '$count ang hawak',
+      one: '$count ang hawak',
+      zero: 'Walang hawak',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Gumagana ngayon';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Gamitin ang power-up na ito?';
 
   @override
   String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+      'Mababawas ito agad kapag kinumpirma mo.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed => 'Hindi magamit ang power-up na iyon.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Mga Oras';
 
   @override
   String get achievementsStreak => 'Streak';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Linggo';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Buwan';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Taon';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '$count araw ng panonood';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return '$count badge ang nakuha';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Mga nangungunang direktor';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Mga nangungunang aktor';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed =>
+      'Hindi ma-load ang iyong mga achievement.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Mga Kaibigan';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Tingnan kung sino ang online at makipag-chat sa mga tao sa server na ito';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Ipakita ang Button ng Mga Kaibigan';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Mga kaibigan at chat mula sa plugin na Achievement Badges';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Mga Mensahe';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count hindi pa nababasang mensahe',
+      one: '$count hindi pa nababasang mensahe',
+      zero: 'Walang hindi pa nababasang mensahe',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Mga friend request';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count ang naghihintay sa iyo',
+      one: '$count ang naghihintay sa iyo',
+      zero: 'Walang naghihintay',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Magdagdag ng mga kaibigan';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Maghanap ng mga tao sa server na ito';
 
   @override
   String get friendsPrivacy => 'Privacy';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle =>
+      'Kung ano ang puwedeng makita ng mga kaibigan mo';
 
   @override
   String get friendsOnline => 'Online';
@@ -15273,221 +15398,223 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Wala pang kaibigan. Magdagdag ng mga tao mula sa server na ito para makita sila rito.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return 'Pinapanood ang $title';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Huling napanood ang $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Huling nakita $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Hindi ito ma-load. Suriin ang iyong koneksyon at subukang muli.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'Hindi iyon gumana. Subukan muli makalipas ang ilang sandali.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Naghihintay sa iyo';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Ipinadala mo';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Walang friend request.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Tanggapin';
 
   @override
   String get friendsDecline => 'Tanggihan';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Kanselahin ang request';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return 'Gustong makipagkaibigan ni $name';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return 'Bawiin ang request na ipinadala mo kay $name?';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Maghanap ng mga tao';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Walang tumutugma sa pangalang iyan.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return 'Naipadala na ang request kay $name';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Idagdag bilang kaibigan';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Magpadala ng mensahe';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Buksan ang $title';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Tanggalin bilang kaibigan';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return 'Tanggalin si $name sa mga kaibigan mo? Puwede mo siyang idagdag ulit sa susunod.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'I-block';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'I-unblock';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return 'I-block si $name? Hindi na kayo makakapag-message nang direkta sa isa\'t isa. Mananatiling bukas ang mga group chat na pareho kayong kasali.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return 'I-unblock si $name?';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Mga naka-block na user';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return 'Pribado ang profile ni $name.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Lumitaw bilang Offline';
 
   @override
   String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+      'Palagi kang nakikitang offline ng mga kaibigan mo';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Itago ang Pinapanood Ko';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'Nakikita ka pa ring online ng mga kaibigan mo, pero hindi kung ano ang nagpe-play';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => 'Itago ang Huli Kong Napanood';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Hindi makikita ng mga kaibigan mo ang huli mong napanood habang offline ka';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Mga Notification ng Mensahe';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Magpakita ng banner kapag nagmensahe sa iyo ang isang kaibigan';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'I-mute Habang Nagpe-play';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Walang banner ng mensahe habang nagpe-play ang video o laro';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => 'Hindi ma-save ang iyong mga setting.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Bagong mensahe';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Magsimula ng chat sa isang kaibigan';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Bagong grupo';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle =>
+      'Makipag-chat sa maraming kaibigan nang sabay-sabay';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Wala pang mensahe.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Ikaw';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Ikaw: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Larawan';
 
   @override
   String get chatEmoji => 'Emoji';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Maghanap ng emoji';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Walang kamakailang emoji';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Tingnan ang larawan';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Magsulat ng mensahe';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Magpadala ng larawan';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'na-edit';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Nabasa na';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Naipadala';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Ine-edit ang mensahe';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Mga opsyon sa mensahe';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Burahin ang mensaheng ito para sa lahat?';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'I-clear ang pag-uusap';
 
   @override
   String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+      'Burahin ang bawat mensahe sa chat na ito para sa lahat ng kasama rito?';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Impormasyon ng grupo';
 
   @override
   String get chatGroupName => 'Pangalan ng grupo';
@@ -15497,57 +15624,57 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count miyembro',
+      one: '$count miyembro',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'May-ari';
 
   @override
   String get chatAdmin => 'Admin';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Gawing admin';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Tanggalin bilang admin';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Tanggalin sa grupo';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Magdagdag ng mga tao';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Wala nang natitirang maidadagdag.';
 
   @override
   String get chatLeave => 'Umalis sa grupo';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Umalis sa grupong ito? Kailangan kang idagdag ulit ng isang tao para makasali muli.';
 
   @override
   String get chatCreate => 'Lumikha ng pangkat';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Pumili ng kahit dalawang kaibigan';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Bagong mensahe mula kay $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'Lampas sa 8 MB ang larawang iyan.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Mga larawang PNG, JPEG, GIF at WebP lamang ang puwedeng ipadala.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15632,17 +15759,17 @@ class AppLocalizationsTl extends AppLocalizations {
   String get analyticsNoLibrariesAvailable => 'Walang available na library.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Bahagi ng mga item ayon sa library';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Pinakakaraniwang rating';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Karaniwang tagal';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '$percent% ng mga item';
   }
 
   @override
@@ -15928,7 +16055,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Focused Timeline';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Buong Timeline';
 
   @override
   String get audiobookExportBookmarks => 'I-export ang Mga Bookmark';
@@ -16113,7 +16240,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Petsa ng Pagdagdag: $date';
   }
 
   @override
@@ -16193,42 +16320,42 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Hindi direktang suportado ang audio codec ($codec).';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Tip: Kung sinusuportahan ng iyong audio receiver o soundbar ang $codec, i-enable ang Audio Passthrough sa mga setting ng Audio.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Lumampas sa limitasyon ng player ang bilang ng audio channel (${channels}ch).';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Tip: Isaayos ang \'Max Audio Channels\' o multichannel downmixing sa mga setting ng Audio.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'Nangangailangan ng transcoding ang mga subtitle na ASS/SSA dahil naka-off ang Direct Play.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Tip: I-enable ang \'ASS/SSA Direct Play\' sa mga setting ng Pag-play para direktang mag-play nang walang transcoding.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'Kailangan ng transcode para sa mga PGS subtitle dahil naka-off ang Direct Play.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Tip: I-enable ang \'PGS Direct Play\' sa mga setting ng Pag-play para direktang mag-play nang walang transcoding.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'Hindi direktang sinusuportahan ang format ng subtitle ($codec) at kailangang i-burn in.';
   }
 
   @override
@@ -16236,7 +16363,7 @@ class AppLocalizationsTl extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'Lumalampas ang bitrate ng file ($fileBitrate) sa itinakdang limitasyon sa pag-stream ($maxBitrate).';
   }
 
   @override
@@ -16244,75 +16371,75 @@ class AppLocalizationsTl extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Lumalampas ang bitrate ng file ($fileBitrate) sa limitasyon ng pag-stream na nakatakda sa server ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Tip: Taasan ang \'Max Streaming Bitrate\' sa mga setting ng Pag-play para payagan ang direct streaming.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Tip: Taasan ang \'Maximum Resolution\' sa mga setting ng Pag-play para payagan ang direct streaming.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'Hindi sinusuportahan ng display na ito ang dynamic range ng video (hal. Dolby Vision / HDR).';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Naka-disable ang direct play ng enhancement layer ng Dolby Vision Profile 7.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Tip: I-enable ang \'Dolby Vision Profile 7 Direct Play\' sa mga setting ng Pag-play kung sinusuportahan ito ng iyong display.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Mas pinipili ang transcoding para sa fallback ng Dolby Vision ayon sa mga setting ng user.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Tip: I-set ang \'Dolby Vision Fallback\' sa \'Play as HDR10\' sa mga setting ng Pag-play para maiwasan ang transcoding.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'Hindi nag-uulat ng suporta para sa HDR o Dolby Vision ang nakakonektang display.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'Walang suporta sa HDR10 ang nakakonektang display na kailangan para sa fallback ng Dolby Vision.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Hindi suportado ang sample rate ng audio.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Hindi suportado ang bit depth ng audio.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'Lumampas sa limitasyon ng player ang mga reference frame ng video.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Hindi suportado ang anamorphic na video.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'Hindi sinusuportahan ang interlaced na video.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'Kailangang i-transcode ang pangalawang audio stream.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'Hindi sinusuportahan ang Direct Play para sa format ng media na ito.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Pagkakasunod-sunod ng Server';
 
   @override
   String get sortAlphabetical => 'Alpabetiko';
@@ -16328,7 +16455,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Ayusin: $option';
   }
 
   @override
@@ -16336,7 +16463,7 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Ayusin: $sort';
   }
 
   @override
@@ -16434,37 +16561,38 @@ class AppLocalizationsTl extends AppLocalizations {
       'IMDb Pinakamataas na Rating na Mga Pelikulang Ingles';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Idagdag sa Listahan ng Panonoorin';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'Tanggalin sa Listahan ng Panonoorin';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed =>
+      'Hindi ma-update ang listahan ng panonoorin';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => 'Mga Parameter ng Paghahanap';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => 'Kasalukuyang Metadata';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Taon';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => 'Palitan ang mga kasalukuyang larawan';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => 'Bumalik sa Mga Pamantayan ng Paghahanap';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Pagpapangkat';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Igrupo ayon sa Uri';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Mga Uri ng Playlist';
 
   @override
   String get playlistTypeVideo => 'Video';
@@ -16473,7 +16601,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get playlistTypeMusicVideo => 'Music Video';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Audio (Musika)';
 
   @override
   String get playlistTypeAudiobook => 'Audiobook';
@@ -16482,154 +16610,154 @@ class AppLocalizationsTl extends AppLocalizations {
   String get playlistTypeBook => 'Aklat';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Larawan';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => 'Halo';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Mga Playlist ng Video';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection => 'Mga Playlist ng Music Video';
 
   @override
   String get audioPlaylistsSection => 'Mga Audio Playlist';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Mga Playlist ng Audiobook';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Mga Playlist ng Libro';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Mga Playlist ng Larawan';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Mga Pinaghalong Playlist';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Kasalukuyang Oras';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Oras sa Progress Bar';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Piliin kung aling mga label ng oras ang lalabas sa paligid ng progress bar ng pag-play.';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => 'Kabuuang tagal';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => 'Natitirang oras';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => 'Matatapos nang';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => 'Lumipas na oras';
 
   @override
   String get playbackTimeVideoSection => 'Video Player';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'Player ng Musika';
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Piliin kung ano ang ipapakita rito, o itago ito.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Sa itaas ng bar, kaliwa';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Sa itaas ng bar, gitna';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Sa itaas ng bar, kanan';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'Sa ibaba ng bar, kaliwa';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'Sa ibaba ng bar, gitna';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'Sa ibaba ng bar, kanan';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Piliin kung ano ang ipapakita sa kanang bahagi ng progress bar ng musika.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Igrupo ayon sa';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Dekada (Taon)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Rating ng Magulang';
 
   @override
   String get groupByStudio => 'Studio';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Ipakita ang Alpabeto';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'View ng Folder';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Estilo ng Personal na Rating';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Gusto / hindi gusto';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 bituin';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => 'Numerong rating na hanggang 10';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Mga Pagitan ng Rating';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Buo (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Kalahati (0.5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Sangkapat (0.25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'I-rate';
 
   @override
-  String get like => 'Like';
+  String get like => 'Gusto';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Hindi Gusto';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'I-clear ang rating';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Na-rate na';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Aking Rating';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => 'Hindi ma-save ang rating';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Dagdagan';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Bawasan';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16642,10 +16770,10 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Sinimulan na';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Hindi pa naipapalabas';
 
   @override
   String get filterTrailers => 'Mga trailer';
@@ -16654,37 +16782,37 @@ class AppLocalizationsTl extends AppLocalizations {
   String get filterExtras => 'Mga Extra';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Mga Theme Song';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Mga Theme Video';
 
   @override
-  String get source => 'Source';
+  String get source => 'Pinagmulan';
 
   @override
-  String get years => 'Years';
+  String get years => 'Mga Taon';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Wika ng Audio';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Wika ng Subtitle';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'I-clear ang mga Filter';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Pag-browse sa Seerr';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Inilabas';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Pinakamababang Rating';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Pinakamababang Boto';
 
   @override
   String get seerrOriginalLanguage => 'Orihinal na Wika';
@@ -16693,175 +16821,225 @@ class AppLocalizationsTl extends AppLocalizations {
   String get seerrRuntime => 'Runtime';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Bumabalik';
+
+  @override
+  String get seerrStatusPlanned => 'Nakaplano';
+
+  @override
+  String get seerrStatusInProduction => 'Nasa Produksyon';
+
+  @override
+  String get seerrStatusCanceled => 'Kinansela';
+
+  @override
+  String get seerrStatusPilot => 'Pilot';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Hiwalay na Istilo sa HDR';
 
   @override
   String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+      'Mas maliwanag ang puti sa HDR kaysa sa SDR, kaya maiiwasan ang silaw kapag mas madilim ang estilo rito';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get subtitleBold => 'Makapal na Teksto';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get subtitleStrokeWidth => 'Kapal ng Stroke ng Teksto';
 
   @override
   String get subtitleFont => 'Font';
 
   @override
   String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
+      'Dina-download ang mga font mula sa Google Fonts sa unang beses na pipiliin mo ang mga ito';
 
   @override
   String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+    return 'Hindi ma-download ang $font';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String get subtitleShadow => 'Anino ng Teksto';
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String get subtitleShadowIntensity => 'Tindi ng Anino';
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String get subtitleShadowOffset => 'Layo ng Anino';
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String get subtitleShadowBlur => 'Labo ng Anino';
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String get scrollSensitivity => 'Sensitivity ng Pag-scroll';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'Gaano kalayo ang pag-scroll sa bawat ikot ng mouse wheel';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Mga Detalye ng Media at Spoiler';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally =>
+      'Buksan ang mga Trailer sa External na App';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Magbubukas ang mga trailer sa YouTube app o browser sa halip na sa built-in na player';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Itago ang Paglalarawan ng Media';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Itago ang paglalarawan ng pelikula o episode.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Ipakita o Itago ang Paglalarawan ng Media';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Itago ang mga paglalarawan ng media sa iba\'t ibang pahina ng detalye.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle =>
+      'Pagpapakita ng Paglalarawan ng Media';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Mga Pahina ng Pelikula';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Itago ang mga paglalarawan sa mga pahina ng detalye ng pelikula';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Mga Pahina ng Serye';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Itago ang mga paglalarawan sa mga pahina ng detalye ng serye sa TV';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Mga Pahina ng Season';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Itago ang mga paglalarawan sa mga pahina ng detalye ng season';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Mga Pahina ng Episode';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Itago ang mga paglalarawan sa mga pahina ng detalye ng episode, mga listahan ng episode ng season, at drawer ng player';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Mga Pahina ng Koleksyon';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Itago ang mga paglalarawan sa mga pahina ng koleksyon at box set';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Gamitin ang Mga Thumbnail ng Serye';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'Gamitin ang thumbnail ng serye para sa lahat ng thumbnail sa Classic na pahina ng mga detalye';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Mga Detalye ng Episode sa Minimalist';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Ipakita ang paglalarawan, tagal at progress ng bawat episode sa mga episode card ng Minimalist.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Itago ang Paglalarawan ng Media';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Itago ang paglalarawan ng pelikula o episode.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Itago ang Progreso ng Panonood';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Itago ang progress bar sa mga poster na nasimulan mo nang panoorin.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Itago ang Bilang ng Hindi pa Napanood';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Itago ang badge na nagpapakita kung ilang episode pa ang natitirang panoorin.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader =>
+      'Ipagpatuloy ang Panonood at Susunod na Panonoorin';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Laktawan ang setup';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Saan dapat ilagay ang navigation?';
 
   @override
   String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+      'Ano ang gusto mong hitsura ng itaas na bahagi ng Home screen mo?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion =>
+      'Ano ang gusto mong hitsura ng mga hanay mo?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Ano ang gusto mong hitsura ng pelikula o serye kapag binuksan mo ito?';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion =>
+      'Handa ka na. Narito ang iba pang makikita rito.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Mga wika ng pag-play';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Opsyonal';
 
   @override
   String get setupStyleClassic => 'Classic';
@@ -16870,86 +17048,88 @@ class AppLocalizationsTl extends AppLocalizations {
   String get setupStyleModern => 'Modern';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint =>
+      'Compact. Mas maraming row sa screen nang sabay-sabay.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint =>
+      'Mas malalaking card na may mga pamagat sa ilalim.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Mga poster na may malaking panel ng detalye sa ibaba.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint => 'Nakasentro ang lahat sa isang hanay.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Sinematiko, na may mga tab para sa cast at mga extra.';
 
   @override
   String get setupStyleSpotlight => 'Spotlight';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Hero muna, na may mga pop-up card para sa cast at mga extra.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
 
   @override
   String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+      'Full-screen, sunod-sunod ang mga seksyon sa halip na mga tab.';
 
   @override
   String get setupStyleMinimalist => 'Minimalist';
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Artwork, isang play button, at ang mga episode.';
 
   @override
   String get setupStyleStage => 'Stage';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Nasa harap ang poster, nasa ilalim nito ang I-play, at nasa tabi nito ang mga detalye.';
 
   @override
   String get setupStylePremiere => 'Premiere';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Nasa gitna ang pamagat sa ibabaw ng full screen na backdrop, at nasa ibaba ng pahina ang iba pa.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Mabilis na Tingin';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Drawer sa ibabaw ng kasalukuyan mong screen, na may pag-play at mga pangunahing detalye, at isang pindot lang ang buong pahina.';
 
   @override
   String get setupStyleFrost => 'Frost';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Nasa salaming panel ang pamagat sa ibabaw ng malabong artwork nito, at nasa ilalim ng mga button ang mga tab.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'May ilaw na mga tab sa itaas ng pamagat, isang tiket para mag-play, at nasa sariling tab ang bawat bahagi ng pahina.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Palabas ngayon';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Mga direktor at manunulat';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Bahagi ng';
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -16962,50 +17142,50 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Direct Play sa device na ito';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Mga detalye ng episode';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Buksan ang season';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Binabasa ngayon';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, libro $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Chapter $number ng $count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Tao';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'Sa $count pamagat',
+      one: 'Sa $count pamagat',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Malapit nang ipalabas';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Wala sa iyong library';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Ni-request noong $date';
   }
 
   @override
@@ -17016,8 +17196,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count item',
+      one: '$count item',
     );
     return '$_temp0';
   }
@@ -17027,404 +17207,421 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count pelikula',
+      one: '$count pelikula',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position sa $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count sa library mo';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Nagta-transcode sa device na ito';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion =>
+      'Ano ang gusto mong hitsura ng bottom bar?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion =>
+      'Ano ang gusto mong hitsura ng top bar?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion =>
+      'Ano ang gusto mong hitsura ng sidebar?';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Lumulutang na pill na may label sa ilalim ng bawat tab.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'May sariling button ang Paghahanap, at lumiliit ang bar habang nagso-scroll ka.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Isang bar na sumasakop sa buong lapad sa ibaba.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Pumili ng hitsura';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Marami pang naghihintay sa Mga Setting';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Mga request sa Seerr';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Mga custom na tema';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Mga offline na download';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'At marami pang iba';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Hakbang $current ng $total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Kasalukuyan';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Idagdag ang Moonbase sa iyong server';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Libreng server plugin na nagbubukas ng higit pang feature ng Moonfin';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Libre ang Moonbase at tumatakbo sa iyong server. Gamit ito, magkakaroon ang Moonfin ng:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Admin lang ng server ang puwedeng mag-install nito. Ipadala sa kanya ang link na ito.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'May ilang hakbang na kailangan sa server mo para ma-install ito. Nasa link na ito ang lahat.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Ini-install ang Moonbase...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Naka-install na ang Moonbase. Gagana ito kapag nag-restart ang server, kaya hihinto ang anumang nagpe-play ngayon.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Nagre-restart ang server. Mag-o-on ang Moonbase kapag bumalik na ito.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync =>
+      'Naka-sync ang mga setting sa lahat ng device mo';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings =>
+      'Mga karagdagang rating at review mula sa TMDB';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows =>
+      'Mga custom na row mula sa iyong mga paboritong listahan';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames =>
+      'Mga retro na laro na may naka-sync na save';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Kalendaryo ng mga paparating';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections =>
+      'Sarili mong ayos para sa bawat koleksyon';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages =>
+      'Mga mensahe mula sa admin ng server mo';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Hindi ma-install ang Moonbase. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Pataas at pababa para mag-preview · OK para pumili · Back nang dalawang beses para laktawan';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Mga tab sa itaas ng screen.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint =>
+      'Makitid na hanay ng mga icon sa kaliwang bahagi.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Mga tab sa ibabang gilid, madaling maabot ng hinlalaki mo.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Malaking artwork na may nakapatong na pamagat, mga detalye at buod.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Malaking artwork na tampok ang malaking logo ng pamagat.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Nakahilera ang mga pamagat na parang mga spine ng libro sa istante, at nakaharap ang tampok.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Nakabukas ang tampok na pamagat, habang nakahanay sa tabi nito ang mga susunod.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Mas maikling banner sa itaas ng iyong mga row, kaya mas marami ang magkakasya sa screen.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Una ang artwork sa naka-frame na panel, at nasa ilalim mismo ang iyong mga row.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Walang tampok na bahagi. Diretso nang magbubukas ang Home sa iyong mga row.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Patakbuhin ulit ang setup';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Mga Mensahe';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Wala pang mensahe mula sa iyong server';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Markahan lahat bilang nabasa';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Ipakita ang Button ng Mga Mensahe';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Nagdaragdag ng button sa menu para sa mga mensahe mula sa admin ng iyong server';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Ipakita ang Pagtuklas sa Library ng Libro';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Mag-browse ng mga pamagat mula sa Open Library at LibriVox sa iyong mga library ng libro at audiobook';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries =>
+      'Ituring ang mga folder ng libro bilang serye';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Ituring na serye ang mga folder na may lamang libro sa halip na umasa sa metadata ng bawat libro';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes =>
+      'I-auto-download ang mga bagong episode';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Ihinto ang auto-download';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other:
+          'Nagda-download ng mga bagong episode, hanggang $count na hindi pa napapanood sa isang pagkakataon',
+      one:
+          'Nagda-download ng mga bagong episode, hanggang $count na hindi pa napapanood sa isang pagkakataon',
+      zero: 'Nagda-download ng bawat bagong episode',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Naka-on • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Nagda-download lang ang mga naka-transcode na kalidad habang nakabukas ang Moonfin. Nagda-download din ang orihinal na kalidad sa background.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Hindi maipagpapatuloy ang mga naka-transcode na download kapag naputol at magsisimula ulit sa umpisa. Maaaring ipagpatuloy ang orihinal na kalidad.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Nagda-download lang habang nakabukas ang Moonfin';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Kalidad ng auto-download';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Naka-on ang auto-download para sa $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Inihinto ang auto-download para sa $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Mga Smart Download';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'I-download ang mga Susunod na Episode';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Kapag natapos mo ang isang episode sa anumang device, ida-download ng Moonfin ang mga susunod. Binubura ang mga na-download na episode kapag napanood na.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady =>
+      'Mga Episode na Pananatilihing Naka-download';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Pinananatiling naka-download ang susunod na $count episode',
+      one: 'Pinananatiling naka-download ang susunod na $count episode',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Mananatili sa device mo ang mga episode na naka-download na. Ilalapat ang bagong bilang sa mga susunod na download.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Mga awtomatikong download';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'I-on ang mga Awtomatikong Download';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Nagda-download ng mga bagong episode ng mga seryeng sinusundan mo. Maaari pa ring i-download nang mano-mano ang mga kasalukuyang episode.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched =>
+      'Panatilihin ang mga Hindi pa Napanood na Episode';
 
   @override
   String get autoDownloadKeepAll => 'Lahat';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Burahin ang mga Na-download na Episode';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Kung kailan tatanggalin ang mga episode na na-download para sa mga seryeng sinusundan mo, pagkatapos mong panoorin ang mga ito';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Tanggalin ang mga Napanood na Download';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Kung kailan tatanggalin ang mga episode at pelikulang ikaw mismo ang nag-download. Ang mga papanoorin mo lang pagkatapos i-on ito ang tatanggalin';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Tanungin ako';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Burahin ang download na ito?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Natapos mo na ang $title. Burahin ang download nito para magbakante ng espasyo, o panatilihin ito at huwag nang magtanong.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Hindi Ngayon';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Panatilihing Naka-download';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Huwag kailanman itong awtomatikong tanggalin pagkatapos panoorin';
 
   @override
   String get autoDownloadDeleteNever => 'Hindi kailanman';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Agad pagkatapos panoorin';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 araw pagkatapos panoorin';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '1 linggo pagkatapos panoorin';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Suriin sa Background';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Payagan ang system na pana-panahong tingnan kung may mga bagong episode habang nakasara ang Moonfin';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Naka-disable ang Background App Refresh para sa Moonfin. I-on ito sa Mga Setting ng iOS.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Nililimitahan ang paggamit sa background ng Moonfin sa Mga Setting ng Android.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Suriin Ngayon';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Sinusuri...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Hindi pa nasusuri';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued episode ang nasa pila',
+      one: '$queued episode ang nasa pila',
+      zero: 'walang bago',
     );
-    return 'Last check $when: $_temp0';
+    return 'Huling pagsuri $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Nabigo ang huling pagsusuri ($when): $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Mga sinusundang serye';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Magbukas ng serye at piliin ang \"I-auto-download ang mga bagong episode\" sa menu ng download nito';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Itigil ang pagsunod';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Hindi sapat ang storage';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Naghihintay ng WiFi';
 
   @override
   String get downloadNotificationRunning => 'Nagda-download';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Nagda-download ($done/$total)';
   }
 
   @override
@@ -17451,15 +17648,15 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Tapos na ang mga pag-download',
+      one: 'Tapos na ang mga pag-download',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return 'Nai-save ang $name para sa offline';
   }
 
   @override
@@ -17467,8 +17664,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count item ang na-save para sa offline na paggamit',
+      one: '$count item ang na-save para sa offline na paggamit',
     );
     return '$_temp0';
   }
@@ -17478,14 +17675,14 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count episode',
+      one: '$count episode',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Nabigo ang pag-download';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17493,116 +17690,118 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Mensahe mula sa server';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'May natanggap na mensahe';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Naabot na ang limitasyon ng storage. Magbakante ng espasyo o taasan ang limitasyon.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Hindi sapat ang storage: $needed ang kailangan, $free ang bakante';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Hindi sapat ang storage para sa mga bagong episode';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count episode ang naghihintay ng espasyo.',
+      one: '$count episode ang naghihintay ng espasyo.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Magbakante ng espasyo o taasan ang limitasyon sa pag-download.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Mga Transisyon ng Pahina';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Ina-adjust ang tagal ng fade kapag lumilipat sa pagitan ng mga pahina';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Bilis ng Nabigasyon';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Ina-adjust kung gaano kabilis lumilipat ang focus indicator sa pagitan ng mga item at hanay';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed =>
+      'Bilis ng Transition ng mga Modern Card';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Inaayos ang bilis ng animation kapag pinapalaki ang mga naka-focus na modern card';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Napakabagal';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Mabagal';
 
   @override
   String get animationSpeedMedium => 'Katamtaman';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Mabilis';
 
   @override
   String get animationSpeedOff => 'Naka-off';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Walang Fade';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Maikling Fade';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Katamtamang Fade';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Mahabang Fade';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity =>
+      'Sensitivity ng Pag-swipe sa Touchpad';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Gaano kalayo ang galaw ng focus sa bawat pag-swipe sa touchpad ng Siri Remote';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Home screen ng Apple TV';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Ang ipinapakita ng home screen ng Apple TV sa itaas ng icon ng Moonfin kapag napili ito. Mananatili ang setting na ito sa device na ito.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Pinakabagong media';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Banner ng Moonfin';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Iwasan ng Video ang Dynamic Island';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'Sa landscape, tinatakpan ng camera housing ang isang gilid ng screen. Inilalayo nito ang larawan mula roon, na may epekto lang sa mga video na sapat ang lapad para umabot dito.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Istilo ng Bottom Bar';
 
   @override
   String get bottomNavbarStyleDock => 'Dock';
@@ -17614,281 +17813,285 @@ class AppLocalizationsTl extends AppLocalizations {
   String get bottomNavbarStyleStrip => 'Strip';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Mga Tab sa Bottom Bar';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Mag-pin ng hanggang 3 tab sa pagitan ng Home at Ikaw. Nasa hub ng bottom navbar ang lahat ng iba pa.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Automatic';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Naka-pin';
 
   @override
   String get bottomNavbarTabsAvailable => 'Available';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'I-reset sa Awtomatiko';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Maaari kang mag-pin ng hanggang 3 tab. Tanggalin ang isa para mag-pin ng iba.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Naka-off sa ilalim ng Mga Button';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Sa istilong Split, palaging may sariling button ang Paghahanap.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Ang mga ito ang nagtatakda kung ano ang lalabas sa hub ng bottom navbar at kung aling mga tab ang maaari mong i-pin sa bottom bar. Hindi nakalista rito ang mga tab na nasa bar na.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Ikaw';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Button na Laktawan sa Cinema Mode';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Magpakita ng button na Laktawan habang nagpe-play ang mga trailer ng Cinema Mode, patalastas, at iba pang pre-roll.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Pahina ng mga Detalye';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Storage at Mga Download';
 
   @override
   String get integrations => 'Mga pagsasama';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Pag-sync ng mga Setting';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Pag-sync ng Moonbase plugin at mga profile sa pag-customize';
 
   @override
   String get navigationBar => 'Navigation Bar';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Mga Row';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Ayusin ang mga Hanay';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'I-on at i-off ang mga hanay at ilipat ang mga ito gamit ang Kaliwa at Kanan';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'I-on o i-off ang mga hanay at baguhin ang ayos ng mga ito';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Mga Opsyon sa Row';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Pag-aayos at nilalaman para sa bawat row';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Uri ng Larawan bawat Hanay';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Mga Panlabas na Pinagmulan';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Kalidad at Decoding';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Bitrate, resolusyon, decoding, HDR, at Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Paglaktaw at Autoplay';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Advanced na Pag-play';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Pag-route ng player, mga external na player, at mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'Buksan sa External na Player';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Transcode Stream: Mataas na Kalidad (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Transcode Stream: Katamtamang Kalidad (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Transcode Stream: Mababang Kalidad (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Pag-sign In, PIN code, Kids Mode, kontrol ng magulang, at pag-sync ng mga setting';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Wika, orasan, input, at performance';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Navigation, Home screen, mga library, pahina ng mga detalye, at mga tema';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Mga row, media bar, hitsura, at panlabas na source';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Pagpapakita, pagkakasunod-sunod, at mga pahina ng library';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Layout, mga button, mga seksyon, mga rating, at musika ng tema';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Player, kalidad, audio, mga subtitle, paglaktaw, at mga watch party';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Mga download, lokasyon ng storage, at cache ng larawan';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr at mga Badge ng Tagumpay';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Pag-sign In';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Pamilya';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Mga Server';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Wika';
 
   @override
   String get settingsInputSection => 'Input';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Galaw';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Nilalaman';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Hitsura';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Audio at Mga Subtitle';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Paglaktaw at Pila';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'Naka-enable ang SyncPlay';
 
   @override
   String get settingsAdvancedSection => 'Advanced';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Pag-decode at Pag-render';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Stream ng Audio';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Output ng Audio';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => 'Mga Setting ng Passthrough';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection =>
+      'Mga Row ng Seerr sa Home Page';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Mga Naka-save na Custom na Row sa Home';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Panoorin Ulit';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Lumipat ng View';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Mga kontrol, pag-seek, mga button ng player, at trick play';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Pumili ng bagong password';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'May pansamantalang password ang account na ito. Pumili ng bagong password para matapos ang pag-sign in.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Bagong password';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Kumpirmahin ang bagong password';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Palitan ang password';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Gumamit ng hindi bababa sa $count character',
+      one: 'Gumamit ng hindi bababa sa $count character',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong =>
+      'Masyadong mahaba ang password na iyon';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'Hindi tugma ang mga password';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Pumili ng password na iba sa pansamantalang password';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Hindi mapalitan ang password. Subukan ulit.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'May pansamantalang password ang account na ito, at hindi pinapayagan ng server na ito na palitan ito rito. Palitan ito sa web app ng Silo, pagkatapos ay mag-sign in ulit.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Napalitan na ang iyong password. Mag-sign in gamit ang bagong password.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'Mula sa iyong server';
 
   @override
   String get playlistSortReleaseDate => 'Petsa ng Paglabas';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Rating ng Kritiko';
 
   @override
   String get playlistSortRuntime => 'Runtime';
@@ -17897,7 +18100,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get playlistSortLastPlayed => 'Huling Naglaro';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Bilang ng Pag-play';
 
   @override
   String get playlistSortRandom => 'Random';
@@ -17907,32 +18110,33 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count ang aktibo',
+      one: '$count ang aktibo',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Walang track na tumutugma sa mga aktibong filter';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'Pagkakasunod-sunod ng Playlist';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Petsa ng Pagdagdag';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Petsa ng Pagdagdag ng Episode';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Rating ng Magulang';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Aking Rating';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Artist ng Album';
 
   @override
   String get librarySortAlbum => 'Album';
@@ -17941,84 +18145,84 @@ class AppLocalizationsTl extends AppLocalizations {
   String get librarySortArtist => 'Artist';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Numero ng Track';
 
   @override
   String get librarySortGenre => 'Genre';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Mga Folder Muna';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Haba';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Backdrop ng Home Screen';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => 'Buong Screen';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Sulok';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Itaas';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Backdrop sa Screen ng Detalye';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'I-shuffle ang mga Backdrop';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Ipakita ang mga backdrop sa pagkakasunod-sunod ng server o nang random';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Tagal ng Backdrop';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Laki ng Backdrop';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => 'Buong Screen';
 
   @override
   String get detailsBackdropFit => 'Angkop';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Mga Backdrop ng Library';
 
   @override
   String get playbackInfoChannel => 'Channel';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Programa';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Bakit';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Pagsusuri sa compatibility ng server';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Hindi available ang bitrate';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Limitasyon sa Kalidad';
 
   @override
   String get playbackInfoFrameRate => 'Frame Rate';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Paghahatid';
 
   @override
   String get playbackInfoFile => 'File';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Teknikal';
 
   @override
   String get playbackInfoDevice => 'Device';
@@ -18034,20 +18238,20 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count channel';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'Isinama ng server sa video';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (orihinal $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value (na-convert mula sa $source)';
   }
 
   @override
@@ -18056,19 +18260,20 @@ class AppLocalizationsTl extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, na-convert mula sa $source)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Pine-play ang orihinal na file nang walang binabago.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Nire-repackage ng server ang file nang hindi ito kino-convert.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'Ipinapasa ng server ang channel nang hindi ito kino-convert.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -18076,16 +18281,16 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'header ng stream';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'sinukat';
 
   @override
   String get playbackInfoRateSourceServer => 'server';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Frame Rate ng Server';
 
   @override
   String get playbackInfoScan => 'Scan';
@@ -18097,10 +18302,10 @@ class AppLocalizationsTl extends AppLocalizations {
   String get playbackInfoInterlaced => 'Interlaced';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Telecined (mga inuulit na field)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'Output ng HDMI';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18108,7 +18313,7 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Mga Pagwawasto ng Rate';
 
   @override
   String get playbackInfoAudioOutput => 'Output';
@@ -18120,230 +18325,231 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Na-decode ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Kino-convert ng server ang video para ma-play sa device na ito.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Kino-convert ng server ang audio para ma-play sa device na ito.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Kino-convert ng server ang video at audio para ma-play sa device na ito.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Kino-convert ng server ang file na ito para ma-play sa device na ito.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Kino-convert ng server ang video para manatili sa ilalim ng limitasyon sa pag-stream.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Kino-convert ng server ang audio para manatili sa ilalim ng limitasyon sa pag-stream.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Kino-convert ng server ang video at audio para manatili sa ilalim ng limitasyon sa pag-stream.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Kino-convert ng server ang file na ito para manatili sa ilalim ng limitasyon sa pag-stream.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Nagpe-play ng na-download na kopya.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced =>
+      'Sapilitan ang pag-transcode sa mga setting';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'Lagpas sa limitasyon ng streaming ang bitrate';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Hindi ma-play ng device na ito ang uri ng file na ito';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Hindi ma-play ng device na ito ang format ng video na ito';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Hindi kayang ipakita ng device na ito ang ganitong format ng HDR';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Hindi ma-play ng device na ito ang format ng audio na ito';
 
   @override
-  String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+  String get playbackInfoWhySubtitles => 'Binu-burn ang mga subtitle sa video';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther => 'Hindi direktang ma-play ang file';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return 'Lampas ang $bitrate sa limitasyon sa streaming na $limit';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Hindi mabuksan ng device na ito ang mga $container file';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Hindi ma-play ng device na ito ang video na $codec';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Hindi ma-verify ng server ang $codec profile ng stream na ito.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Hindi ma-play ng device na ito ang video na $codec $profile';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Hindi ma-play ng device na ito ang video na $codec level $level';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Hindi ma-play ng device na ito ang $bits-bit na video';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Hindi ma-play ng device na ito ang video na $resolution';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Hindi ma-play ng device na ito ang video na $fps fps';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Hindi ma-play ng device na ito ang interlaced na video';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Hindi ma-play ng device na ito ang anamorphic na video';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Hindi kayang ipakita ng device na ito ang $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Hindi ma-play ng device na ito ang audio na $format';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Hindi ma-play ng device na ito ang $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Hindi ma-play ng device na ito ang $channels na audio';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Hindi ma-play ng device na ito ang audio na $rate kHz';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Hindi ma-play ng device na ito ang $bits-bit na audio';
   }
 
   @override
   String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+      'Nasa hiwalay na file ang track ng audio';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Ang unang track ng audio lang ang kayang i-play ng device na ito';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return 'Ibinu-burn sa video ang mga subtitle na $format';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Mga Na-drop na Frame';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'I-play mula sa Server';
 
   @override
   String get settingsApplePlayerUi => 'Video player';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Karaniwan';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Native na estilong Apple';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Mga button sa pag-play';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Ipakita ang play, skip at seek sa gitna ng video o naka-dock sa ibabang bar';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Sa screen';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Naka-dock';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Hindi kumpleto';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded sa $expected min';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Naka-iskedyul ang kumpletong palabas sa $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Kumpletong kopya ang na-record noong $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Walang nahanap na kumpletong palabas';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Panatilihing Kumpleto';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Minarkahan bilang kumpleto';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Hindi mamarkahan bilang kumpleto';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'I-record ang $name';
   }
 
   @override
@@ -18352,175 +18558,177 @@ class AppLocalizationsTl extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          '$minutes minuto nang nagsimula ang palabas na ito, kaya hindi makukuha ng recording ang simula.',
+      one:
+          '$minutes minuto nang nagsimula ang palabas na ito, kaya hindi makukuha ng recording ang simula.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'I-record din ba ang susunod na pagpapalabas para kumpleto ang recording?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'I-record din ba nang awtomatiko ang susunod na pagpapalabas kapag may nahanap, para kumpleto ang recording?';
 
   @override
   String get recordPromptNow => 'Ngayon';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Susunod na palabas';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes min na ang naipalabas',
+      one: '$minutes min na ang naipalabas',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Itinugma lang ayon sa pamagat at paglalarawan. Tiyaking parehong programa ito.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Magkaiba ang mga paglalarawan, kaya maaaring ibang programa ito.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Parehong episode (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Nakatakda nang i-record';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => 'Bukas';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'I-record Lang Ngayon';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'I-record Ngayon at $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'I-record Ngayon at ang Susunod na Palabas';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'I-record Lang $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'I-record Lang ang Susunod na Palabas';
 
   @override
   String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+      'Ire-record ang paparating na palabas.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Hindi ma-request ang paparating na palabas, kaya walang ire-record.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Nagsimula na ang recording. Ire-record din ang susunod na palabas.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Nagsimula na ang recording, pero hindi na-request ang susunod na palabas.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Mag-sign in gamit ang code';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'I-scan ang QR code gamit ang iyong telepono, o pumunta sa $address sa anumang naka-sign in na device at ilagay ang code na ito:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Ilagay ang code na ito sa Silo sa device kung saan ka naka-sign in:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Nahanap ang code. Aprubahan ang pag-sign in sa isa mo pang device.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Tinanggihan ang pag-sign in na ito.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Kumuha ng bagong code';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Naka-off ang pag-sign in gamit ang code sa server na ito.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'May pansamantalang password ang account na ito. Mag-sign in nang isang beses gamit ang password para palitan ito.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Aprubahan ang pag-sign in';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'Code na ipinapakita sa isa pang device';
 
   @override
   String get siloApproveSignInApprove => 'Aprubahan';
 
   @override
   String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+      'Naaprubahan na. Nagsa-sign in na ang isa pang device.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Walang naghihintay na pag-sign in para sa code na iyon. Suriin ito, o kumuha ng bagong code sa isa pang device.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Direktang kumonekta sa Silo?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Ang address na ito ay ang Jellyfin-compatible na serbisyo ng $serverName. Direktang makakakonekta ang Moonfin sa Silo sa $address, kasama ang mga sariling feature ng Silo.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Gamitin ang Silo';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Panatilihin ang Jellyfin';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Kailangan ng Silo server na ito ng mas bagong bersyon ng Moonfin. I-update ang Moonfin para magamit ito.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Masyadong luma ang Silo server na ito para sa bersyong ito ng Moonfin. I-update ang Silo para magamit ito.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts =>
+      'Masyadong maraming pagsubok. Subukan ulit mamaya.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Masyadong maraming pagsubok. Subukan muli sa loob ng $wait.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Abala ang server o nagsisimula pa lang. Subukan muli mamaya.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Abala ang server o nagsisimula pa lang. Subukan muli makalipas ang $wait.';
   }
 
   @override
@@ -18528,8 +18736,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count segundo',
+      one: '$count segundo',
     );
     return '$_temp0';
   }
@@ -18539,63 +18747,64 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count minuto',
+      one: '$count minuto',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Hindi available ang pag-play sa Silo server na ito.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'Kailangan ng Silo server na ito ng mas bagong bersyon ng Moonfin para makapag-play.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'Tinapos ang pag-play sa Silo server.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Inihinto ang pag-play sa Silo server.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'PIN para sa $name';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'I-unlock';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Tandaan ang PIN sa device na ito';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Mali ang PIN na iyon.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked =>
+      'Masyadong maraming maling PIN. Subukan ulit mamaya.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Masyadong maraming maling PIN. Subukan ulit makalipas ang $wait.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'Hindi masuri ang PIN. Subukan ulit.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count trailer',
+      one: '$count trailer',
     );
     return '$_temp0';
   }
@@ -18606,133 +18815,136 @@ class AppLocalizationsTl extends AppLocalizations {
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'May Subtitle';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'Account sa RomM';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'I-link ang iyong account sa RomM para makapaglaro mula sa sarili mong library ng RomM at mapanatili ang iyong mga save sa RomM.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'I-link ang account sa RomM';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Mag-sign in sa RomM at ilagay ang code na ito para i-link ang iyong account.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'I-scan ang QR code gamit ang iyong telepono, o pumunta sa $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'Buksan ang RomM';
 
   @override
   String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+      'Naghihintay na aprubahan mo ang code sa RomM...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Naka-link bilang $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Naka-link na ang iyong account sa RomM.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Kapag na-unlink, hindi na gagamitin ng Moonfin ang iyong RomM key. Mananatili ang key sa RomM hanggang sa tanggalin mo ito mula sa iyong mga API token doon.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'I-unlink';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Nag-expire ang code bago ito naaprubahan. I-link ulit para makakuha ng bagong code.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied => 'Tinanggihan ang pag-link sa RomM.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Hindi maabot ng Moonfin ang RomM. Subukan ulit maya-maya.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Walang library ng RomM ang server na ito.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed =>
+      'Hindi ma-load ang iyong account sa RomM.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Mga Review';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Mga Review';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count review',
+      one: '$count review',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Basahin sa TMDB';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Gamit ang address, o account sa Plex o Emby Connect';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Piliin kung paano mo gustong kumonekta.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin, Emby o Silo sa iyong network o online';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice =>
+      'Gamitin ang Plex account mo para hanapin ang mga server nito';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Ang parehong address na bubuksan mo sa browser, kasama ang port.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Gumagana sa Jellyfin, Emby at Silo. Binubuksan ng address ng Plex ang pag-sign in sa Plex.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Sinusuri ang $address';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Suriin ang address at port, at tiyaking gumagana ang server.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Nahanap ang server';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote =>
+      'Magpatuloy para piliin kung sino ang magsa-sign in.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Gumamit ng ibang address';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count artist',
+      one: '$count artist',
     );
     return '$_temp0';
   }
@@ -18742,8 +18954,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count kanta',
+      one: '$count kanta',
     );
     return '$_temp0';
   }
@@ -18753,8 +18965,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count playlist',
+      one: '$count playlist',
     );
     return '$_temp0';
   }
@@ -18764,70 +18976,70 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count play',
+      one: '$count play',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Lahat ng Artist';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Z hanggang A';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => 'Taon';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'I-filter';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'I-filter ayon sa Genre';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Buksan ang Album';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Buksan ang Playlist';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Lahat ng Kanta A hanggang Z';
 
   @override
   String get musicMix => 'Mix';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Lahat';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 random na kanta';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Pinakamadalas I-play';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Nangungunang 100 mo';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Mga Bagong Dating';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => 'Ang pinakabagong 100 kanta';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Tuklasin Muli';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Mga paboritong hindi mo na-play kamakailan';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Pinakamaraming Album';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Aklat $index ng $total';
   }
 
   @override
@@ -18835,59 +19047,67 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count paborito',
+      one: '$count paborito',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Z hanggang A';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Pinakamaraming Pamagat';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Sorpresahin Ako';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'I-shuffle ang Mga Audiobook';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Simulan ang Pagbabasa';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Iba Pang Libro';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Maghanap sa Open Library';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Maghanap sa LibriVox';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Tampok';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide =>
+      'Awtomatikong itinatago ang mga kontrol';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible =>
+      'Nananatiling nakikita ang mga kontrol';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Live na preview';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Makikita sa preview ng $screen';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Hindi ipinapakita sa preview';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Naka-off lahat ang Mga Album, Mga Artist, at Mga Audio Playlist. Para ipakita ang isa, pumunta sa Mga Row, buksan ang $group sa ilalim ng $disabled, at i-on ito.';
   }
 
   @override
@@ -18896,7 +19116,7 @@ class AppLocalizationsTl extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Para makita ang Mga Album, Mga Artist o Mga Audio Playlist sa Home, i-on muna ang $setting. Pagkatapos, pumunta sa Mga Row, buksan ang $group sa ilalim ng $disabled, at i-on ang isa.';
   }
 
   @override
@@ -18904,7 +19124,7 @@ class AppLocalizationsTl extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Naka-off ang row ng Mga Koleksyon. Para ipakita ito, pumunta sa Rows, buksan ang $group sa ilalim ng $disabled, at i-on ito.';
   }
 
   @override
@@ -18913,122 +19133,122 @@ class AppLocalizationsTl extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Para makita ang row ng Mga Koleksyon sa Home, i-on muna ang $setting. Pagkatapos, pumunta sa Mga Row, buksan ang $group sa ilalim ng $disabled, at i-on ito.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Itinatago ng Kids Mode ang mga row na ito sa Home, kaya hindi ito mababago ng mga setting na ito.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'I-on ang isang row sa Mga Row, sa ilalim ng $disabled';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'I-on ang $setting, pagkatapos ay i-on ang isang row sa Mga Row';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Itinatago ito ng Kids Mode sa Home';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Walang maipapakitang musika, kaya hindi isinasama ng Home ang mga row na ito.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'Walang maipapakita sa mga row na ito, kaya hindi na ito isinasama sa Home.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Walang maipapakitang koleksyon, kaya hindi isinasama ng Home ang row na ito.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Mga row lang ng isang koleksyong idinagdag sa Rows ang binabago nito. Pareho pa rin ang hitsura ng row ng Mga Koleksyon.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Na-save';
 
   @override
   String get smartSearch => 'Smart Search';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Smart Search sa $seerr';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Kalendaryo';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Ipakita ang Button ng Kalendaryo';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Ipakita ang kalendaryo ng mga paparating na episode at pelikula sa navigation bar';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Buong kalendaryo';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Paparating';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Kamakailang ipinalabas';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Paalalahanan ako';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Naitakda ang paalala';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Hindi ma-save ang paalala';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Handa nang panoorin';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Paparating ngayong linggo';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Walang paparating';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Walang ipinalabas kamakailan';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Walang palabas sa araw na ito';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Magsisimula sa';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'araw';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'oras';
 
   @override
   String get calendarUnitMinutes => 'min';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day nang $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Buong araw';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Unang episode ng serye';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Bagong season';
 
   @override
   String get calendarBadgeSeasonFinale => 'Finale';
@@ -19037,48 +19257,48 @@ class AppLocalizationsTl extends AppLocalizations {
   String get calendarBadgeMidseasonFinale => 'Midseason finale';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Huling episode ng serye';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'BAGO';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'Nasa library';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Hindi naka-monitor';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Mga detalye ng pelikula';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Limitado lang sa mga admin ang kalendaryo sa server na ito.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Kailangang mag-sign in ng admin sa Seerr sa Moonfin bago ma-load ang kalendaryo.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Wala pang naka-link na Sonarr o Radarr server.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Hindi ma-load ang kalendaryo.';
 
   @override
   String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+      'Istilo, mga filter, at mga aksyon para sa kalendaryo';
 
   @override
   String get calendarSettingsView => 'Tingnan';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Estilo ng kalendaryo';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Kung ano ang binubuksan ng button na Kalendaryo. Isang pindot lang ang layo ng buong buwan sa pareho.';
 
   @override
   String get calendarSettingsStyleAgenda => 'Agenda';
@@ -19087,126 +19307,126 @@ class AppLocalizationsTl extends AppLocalizations {
   String get calendarSettingsStyleCountdown => 'Countdown';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Nagsisimula ang linggo sa';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Mga Ipinapakita';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => 'Ipakita';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      'Pinapanatili ng Mga serye ko ang mga seryeng pinaborito mo o sinimulan mong panoorin';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Lahat';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Mga serye ko';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Isama ang hindi sinusubaybayan';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Ilista rin ang mga episode at pelikula na hindi nakatakdang i-download ng Sonarr at Radarr';
 
   @override
   String get calendarSettingsSpecials => 'Mga espesyal';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      'Mga episode ng Season 0, gaya ng mga extra at holiday special';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Mga tag ng premiere at finale';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Markahan ang mga premiere, finale at bagong season';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Kulayan ayon sa';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'Pinag-iiba ng Uri ang mga episode at pelikula. Ipinapakita ng Status kung ano ang nasa library mo, paparating, o wala pa.';
 
   @override
   String get calendarSettingsColorByType => 'Uri';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Larawan ng card';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Ang artwork sa mga row ng Countdown';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Ligtas sa spoiler';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Itago ang mga pamagat at larawan ng episode para sa mga seryeng hindi mo pa nahahabol';
 
   @override
   String get calendarSettingsActions => 'Mga aksyon';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Pagpili ng item';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Kung ano ang ginagawa ng OK o pag-tap sa isang item na nasa library mo na';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Buksan ang mga detalye';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'I-play kapag nasa library';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Button ng Request';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Ipakita ang request button ng Seerr sa mga nawawalang pelikula at season';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Mga paalala';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Ipakita ang Paalalahanan ako, na nagpapadala ng notification kapag naidagdag na sa iyong library ang isang pamagat';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => 'Card na Tingnan Lahat';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Tapusin ang mga row ng paparating gamit ang isang card na nagbubukas ng kalendaryo';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Susunod na petsa ng pag-ere sa dulo';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Kapag wala pa sa library mo ang susunod na episode, ipinapakita sa card sa dulo ng episode kung kailan ito ipapalabas';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'Na-unlock na ang After Hours';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: '$count pindot pa',
+      one: '$count pindot pa',
     );
     return '$_temp0';
   }
@@ -19216,8 +19436,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: '$count tap pa',
+      one: '$count tap pa',
     );
     return '$_temp0';
   }
@@ -19226,50 +19446,51 @@ class AppLocalizationsTl extends AppLocalizations {
   String get afterHoursPlay => 'I-play';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Mga Leaderboard';
 
   @override
   String get afterHoursTop3 => 'Top 3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Mga score mula sa $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Mga score sa device na ito';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Tapos na ang laro';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Bagong #$rank sa board';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Maglaro ulit';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Bumalik sa arcade';
 
   @override
   String get afterHoursArcade => 'Arcade';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote =>
+      'Umiikot sa landscape habang naglalaro ka';
 
   @override
   String get afterHoursTouch => 'Touch';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'BAGO';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Wala pang score';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'PERPEKTO';
 
   @override
   String get afterHoursBoxSet => 'BOX SET';
@@ -19278,37 +19499,38 @@ class AppLocalizationsTl extends AppLocalizations {
   String get afterHoursBufferRun => 'Buffer Run';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Endless runner na bumabaligtad ang gravity';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'May pupuntahan na rin sa wakas ang runner mula sa loading screen. Mag-double jump at ibabaliktad ito ng gravity papunta sa kisame.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK: talon, ulit sa ere para bumaligtad. Ibaba: dulas. Sa kisame, palit ang Taas at Ibaba.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'I-tap para tumalon, i-tap ulit sa ere para bumaliktad. Mag-swipe sa side para mag-slide.';
 
   @override
   String get afterHoursFastForward => 'Fast Forward';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Runner na may tatlong lane';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Takbuhan sa tatlong pasilyo ng lobby. Talunin ang mabababang harang, at tandaang hindi tumatabi ang mga popcorn cart para kanino man.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'Taas at Baba para lumipat ng lane. OK para tumalon.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Mag-swipe pataas o pababa para lumipat ng lane. I-tap para tumalon.';
 
   @override
   String get afterHoursCableCrawl => 'Cable Crawl';
@@ -19318,30 +19540,30 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Kontrolin ang HDMI cable sa likod ng TV cabinet at isaksak sa signal. Humahaba ito sa bawat bar.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Mga arrow para lumiko. Hindi tumitigil ang cable.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Mag-swipe para lumiko.';
 
   @override
   String get afterHoursCaseStack => 'Case Stack';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Stacker na isang button lang';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Magpatong-patong ng mga Blu-ray case hanggang umabot sa taas ng estante, bawat isa ay pamagat mula sa sarili mong library. Natatabas ang lumampas sa gilid, kaya itapat nang eksakto.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'Inihuhulog ng OK ang case.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'I-tap kahit saan para ihulog.';
 
   @override
   String get afterHoursPixelPurge => 'Pixel Purge';
@@ -19351,102 +19573,104 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Dahil sa palpak na encode, napuno ng mga blocky na artifact ang larawan, at dahan-dahang bumababa ang mga ito bawat segundo. Patalbugin ang play button sa seek bar para linisin ang mga ito bago umabot dito.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Iniuusog ng Kaliwa at Kanan ang scrubber. Kusa nang nagla-launch ang bola.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch => 'I-drag para i-slide ang scrubber.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Paano maglaro';
 
   @override
   String get afterHoursStart => 'Simula';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Bumalik sa laro';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Mga Kalaban';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Mga Harang';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Mga Powerup';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine =>
+      'Kalasag na kayang sumalo ng isang tama.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 puntos bawat isa.';
 
   @override
   String get afterHoursCastLagBat => 'Lag Bat';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Sumusugod sa tapat ng ulo. Mag-slide sa ilalim.';
 
   @override
   String get afterHoursCastGremlin => 'Static Gremlin';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Tumatalon sa sahig o kisame palapit sa iyo. Tumalon.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Pulupot na Cable';
 
   @override
-  String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+  String get afterHoursCastCableLine => 'Mababa sa sahig o kisame. Tumalon.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Banner ng Buffering';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Dumulas sa ilalim ng karatula. Pader ang poste sa kabila.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Laktawan ang Intro';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Tatlong segundong dash na wawasak sa anumang madaanan.';
 
   @override
   String get afterHoursCastPopcorn => 'Popcorn';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Nakawalang Reel';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Mas mabilis gumulong kaysa sa takbo mo. Lundagin ito.';
 
   @override
   String get afterHoursCastUsher => 'Usher';
 
   @override
   String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+      'Naglalakad palapit at lumilipat ng lane nang minsan.';
 
   @override
   String get afterHoursCastVelvetRope => 'Velvet Rope';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Mababa. Lundagin ito o lumipat ng lane.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Kariton ng Popcorn';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Masyadong mataas para lundagin. Lumipat ng lane.';
 
   @override
   String get afterHoursCastFrontRowPass => 'Front Row Pass';
@@ -19456,158 +19680,158 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      'Humihila ng tiket sa bawat lane nang walong segundo.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Tiket';
 
   @override
   String get afterHoursCastBug => 'Interference Bug';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Gumagala kung saan-saan.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Buhol';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Dahan-dahang humahabol sa plug mo.';
 
   @override
   String get afterHoursCastStatic => 'Static';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Patay na cell. Isa tuwing ikatlong signal.';
 
   @override
   String get afterHoursCastBrick => 'Power Brick';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => '2x2 na block tuwing ikalimang signal.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Multo';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Limang segundong tagos sa lahat maliban sa gilid.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Gupit';
 
   @override
   String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+      'Pinuputol sa kalahati ang kable para sa bonus na puntos.';
 
   @override
   String get afterHoursCastSignal => 'Signal';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Puntos, at dalawa pang segment.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Pusa sa Istante';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Tinatapik ang paparating na case para mas mabilis dumulas.';
 
   @override
   String get afterHoursCastBluCase => 'Blu-ray Case';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Pamagat mula sa library mo. Tinatabas ang nakausli.';
 
   @override
   String get afterHoursCastSteelbook => 'Steelbook';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Tuwing ikasampung case. Mas mabilis dumulas.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Perpektong Hulog';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Itama nang sakto at lalapad nang kaunti ang salansan.';
 
   @override
   String get afterHoursCastBoxSet => 'Box Set';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Tatlong sunod na perpektong hulog, lalong lalapad ito.';
 
   @override
   String get afterHoursCastDeadPixel => 'Dead Pixel';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Hulog ng naalis na block. Lumiliit ang scrubber pag nasalo.';
 
   @override
   String get afterHoursCastMacroblock => 'Macroblock';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Isang tama lang, tanggal na.';
 
   @override
   String get afterHoursCastKeyframe => 'Keyframe';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+      'Tatlong tama at maghuhulog ng powerup.';
 
   @override
   String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+      'Dobleng lapad na scrubber nang walong segundo.';
 
   @override
   String get afterHoursCastBufferNet => 'Buffer';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Lambat sa ilalim ng scrubber na sasalo sa isang mintis.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'I-tap para tumalon, ulit sa ere para bumaliktad. Mag-swipe sa side mo para mag-slide.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Iniuusod ng Kaliwa at Kanan ang scrubber.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'Notification ng remote playback';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Ipakita ang mga kontrol sa media ng system kapag nanonood sa isa pang device';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Nanonood sa Moonfin';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Nakikinig sa Moonfin';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Payagan ang Pag-seek gamit ang Clickpad';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Kung kailan puwedeng mag-seek ang Kaliwa, Kanan at pag-swipe sa touchpad. Kung hindi, ipapakita ng una ang mga kontrol.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'Kapag nakikita ang mga kontrol';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Kapag naka-pause lang';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Estilo ng Top Bar';
 
   @override
   String get topNavbarStyleClassic => 'Classic';
@@ -19619,18 +19843,18 @@ class AppLocalizationsTl extends AppLocalizations {
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Ang karaniwang bar';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Mga text tab na may salungguhit, walang pill';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Binubuksan ng mga tab ang isang panel na may mga shortcut at artwork';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Estilo ng Sidebar';
 
   @override
   String get sidebarStyleClassic => 'Classic';
@@ -19642,265 +19866,288 @@ class AppLocalizationsTl extends AppLocalizations {
   String get sidebarStyleMosaic => 'Mosaic';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Ang karaniwang sidebar';
 
   @override
   String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+      'Isang gulong na umiikot sa mga destinasyon';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint =>
+      'Isang panel ng mga tile na may artwork ng library';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Ipagpatuloy sa $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Tampok: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Buksan ang menu';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint =>
+      'Mag-swipe para ikutin, i-tap ang gitna para pumunta';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Dahil gusto mo ang $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Dahil Napanood Mo';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Dahil Napanood Mo ang $title';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'Para sa Iyo';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Mga Nakatagong Hiyas';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'May Mataas na Rating sa Iyong Library';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Susunod sa Iyong mga Serye';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Pinili mula sa iyong history';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Sikat sa Server na Ito';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Nagustuhan ng mga Profile na Tulad Mo';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Mga Random na Pinili';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Mga Bagong Dagdag na Audiobook';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => 'Mga Bagong Dagdag na Ebook';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Mga Bagong Dagdag sa $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Mga Bagong Dagdag na Manga';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Mga Bagong Dagdag na Pelikula';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Mga Bagong Dagdag sa TV';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Mga Bagong Labas na Audiobook';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => 'Mga Bagong Labas na Ebook';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Mga Bagong Labas na Episode sa $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Mga Bagong Labas sa $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Mga Bagong Labas na Manga';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies =>
+      'Mga Bagong Labas na Pelikula';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Inirerekomenda para sa Iyo';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Mga Nagbabalik na Serye';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => 'Mga Klasikong Pampasko';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'Mga Komedyang Pampasko';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Pampamilyang Pasko';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => 'Mga Paboritong Pampasko';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Paskong Hallmark';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms => 'Mga Rom-Com na Pampasko';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith =>
+      'Mga Kuwento ng Pasko ng Pagkabuhay';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily =>
+      'Mga Pelikula ng Pasko ng Pagkabuhay';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Mga Paborito ng Pamilya';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight =>
+      'Gabi ng Pelikula ng Pamilya';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'Animated na Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Halloween para sa Pamilya';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites =>
+      'Mga Paborito sa Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Katatakutan sa Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'TV sa Halloween';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites =>
+      'Mga Pelikula para sa Bagong Taon';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Mga Cartoon sa Sabado ng Umaga';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Mga Paborito sa Sabado ng Umaga';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      'Sabado ng Umaga noong Dekada 90';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Pelikulang Irish';
 
   @override
   String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters =>
+      'Mga Blockbuster ng Tag-init';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer =>
+      'Mga Klasikong Pelikula sa Tag-init';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Nostalgia ng Tag-init';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Mga Pelikula para sa Thanksgiving';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Mga Feel-Good na Paborito';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Mga Paborito sa Araw ng mga Puso';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Mga Klasikong Kuwento ng Pag-ibig';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas =>
+      'Mga Romantikong Drama';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Mga Rom-Com sa Araw ng mga Puso';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Mga Pana-panahong Pinili';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return 'Nangungunang $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Mga Nangungunang Pili Ngayon';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Pinakamataas ang Rating';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies =>
+      'Mga Pelikulang may Pinakamataas na Rating';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv =>
+      'Mga Palabas sa TV na may Pinakamataas na Rating';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Trending sa Server';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Trending Ngayong Linggo';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Akin';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Lahat';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Mga Recording Ko';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty =>
+      'Lalabas dito ang mga recording na ii-schedule mo.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Idagdag sa Mga Recording Ko';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Idinagdag sa Mga Recording Ko';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Idagdag ang Serye sa Mga Recording Ko';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return 'Nagre-record nito si $name';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return 'Nagre-record nito sina $first at $second';
   }
 
   @override
@@ -19908,19 +20155,20 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count iba pang user ang nagre-record nito',
+      one: '$count iba pang user ang nagre-record nito',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return 'Naghihintay rin dito si $name';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return 'Naghihintay rin dito sina $first at $second';
   }
 
   @override
@@ -19928,19 +20176,20 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '$count iba pang user din ang naghihintay para rito',
+      one: '$count iba pang user din ang naghihintay para rito',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'Mayroon din nito si $name sa Mga Recording Ko. Kapag kinansela, ihihinto ito para sa lahat.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return 'Mayroon din nito sina $first at $second sa Mga Recording Ko. Kapag kinansela, ihihinto ito para sa lahat.';
   }
 
   @override
@@ -19949,19 +20198,21 @@ class AppLocalizationsTl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          '$count iba pang user din ang mayroon nito sa Mga Recording Ko. Kapag kinansela, hihinto ito para sa lahat.',
+      one:
+          '$count iba pang user din ang mayroon nito sa Mga Recording Ko. Kapag kinansela, hihinto ito para sa lahat.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return 'Nasa Mga Recording din ito ni $name. Kapag binura, matatanggal ito para sa lahat.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return 'Nasa Mga Recording din ito nina $first at $second. Kapag binura, matatanggal ito para sa lahat.';
   }
 
   @override
@@ -19970,7 +20221,9 @@ class AppLocalizationsTl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          '$count iba pang user din ang mayroon nito sa Mga Recording Ko. Kapag binura, matatanggal ito para sa lahat.',
+      one:
+          '$count iba pang user din ang mayroon nito sa Mga Recording Ko. Kapag binura, matatanggal ito para sa lahat.',
     );
     return '$_temp0';
   }
@@ -19979,100 +20232,100 @@ class AppLocalizationsTl extends AppLocalizations {
   String get sharedKeep => 'Panatilihin';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Kanselahin para sa Lahat';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Burahin para sa Lahat';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Nagre-record din ng seryeng ito ang iba pang user. Nalalapat sa lahat ang mga pagbabago.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Panatilihing Ganito';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Baguhin para sa Lahat';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Ipakita ang Orihinal na Pamagat';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Ipakita ang orihinal na pamagat sa mga pahina ng detalye kapag iba ito sa naka-localize na pamagat';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Ipakita ang orihinal na pamagat sa mga item sa library kapag iba ito sa naka-localize na pamagat';
 
   @override
   String get originalTitleModeOff => 'Naka-off';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Ipakita ang Orihinal na Pamagat';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Ipakita bilang Pangalawang Pamagat';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Ipakita sa Panaklong';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Isang pahina';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Dalawang pahina';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Patayo';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Kanan pakaliwa (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Kaliwa pakanan';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Mga Thumbnail';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'I-highlight';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Na-save ang highlight';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Napili ang teksto';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Maghanap sa dokumento';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Nilalaman';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Mga Highlight';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Wala pang highlight';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Mga setting sa pagbabasa';
 
   @override
   String get readerThemeOriginal => 'Orihinal';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Papel';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Banayad';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Kalmado';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Gabi';
 
   @override
   String get readerFontSystem => 'System';
@@ -20087,91 +20340,92 @@ class AppLocalizationsTl extends AppLocalizations {
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'I-justify';
 
   @override
   String get readerBold => 'Bold';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Mag-scroll';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Baligtarin ang mga kulay';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Markahan bilang nabasa';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'I-reload';
 
   @override
   String get readerFontBook => 'Aklat';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Hindi mabuksan ang link na ito';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Ikasya ang pahina';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Ikasya sa lapad';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Ikasya sa taas';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'I-zoom';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Basahin ang susunod na isyu';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword =>
+      'Hindi nabubuksan ng password na iyan ang PDF na ito';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'TULUNGAN AKONG PUMILI';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Tanong $current sa $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current sa $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'MGA SAGOT MO';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Palitan';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'TANONG $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Pelikula o serye?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Pumili ng isa, o kahit alin na lang.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Pelikula';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Serye';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Kahit alin';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Kahit ano, pwede';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Pelikula o serye';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20182,8 +20436,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString pelikula',
+      one: '$countString pelikula',
     );
     return '$_temp0';
   }
@@ -20197,8 +20451,8 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString serye',
+      one: '$countString serye',
     );
     return '$_temp0';
   }
@@ -20212,120 +20466,122 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString pamagat',
+      one: '$countString pamagat',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Aling library?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Mga library na may pelikula lang ang nakalista.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Mga library na may serye lang ang nakalista.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Mga library na may pelikula o serye lang ang nakalista.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Lahat ng library';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'May genre ka bang naiisip?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Pumili ng isa, o kahit ano na lang.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Kahit anong genre';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Gaano karami ang oras mo?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub =>
+      'Mga pelikulang pasok lang ang pipiliin namin.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Wala pang 90 minuto';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Mabilis lang';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Mga 2 oras';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Karaniwang movie night';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Epic';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Ayos lang kahit mahaba';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Kahit ano';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Kahit gaano kahaba';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Napanood mo na ba?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Piliin ang mga bago, o balikan ang dati nang paborito.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Bago sa iyo';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Hindi pa napanood';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Panoorin ulit';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Dating paborito';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Napanood o hindi';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Bago o ipagpatuloy ang panonood?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Magsimula ng bagong serye o balikan ang nasimulan na.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Magsimula ng bago';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Mga seryeng hindi mo pa nasisimulan';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Ipagpatuloy ang panonood';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Balikan kung saan ka tumigil';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Bago o nasimulan na';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Sorpresahin ako';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'PINILI PARA SA IYO';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'PINAKAMALAPIT NA TUGMA';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20333,21 +20589,21 @@ class AppLocalizationsTl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Walang tumugma sa lahat ng sagot, kaya binalewala sa napiling ito ang mga sagot mo sa $answers.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Walang tumugma sa lahat ng sagot, kaya binalewala sa napiling ito ang mga sagot mo sa $answers.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'kung napanood na';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'bago o nasimulan na';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'oras';
 
   @override
   String get shufflePickRelaxGenre => 'genre';
@@ -20357,20 +20613,20 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first at $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Higit pang detalye';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Iba naman';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'I-shuffle ulit';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Magsimula ulit';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20381,238 +20637,241 @@ class AppLocalizationsTl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Napili #$current sa $totalString tugma',
+      one: 'Napili #$current sa $totalString tugma',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'TUGMA RIN';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Sinimulan na';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Walang mapagpilian';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Hindi ma-load mula sa server.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'I-sync sa audio';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'I-sync';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'I-reset ang timing';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Orihinal na timing';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Pinakikinggan ng server ang audio at inililipat ang mga subtitle para tumugma. Sa mahabang video, maaari itong abutin ng ilang minuto.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Naghihintay sa server';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Pinapakinggan ang audio';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Itinutugma ang mga subtitle';
 
   @override
-  String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+  String get subtitleSyncAlreadySynced => 'Tugma na ang mga subtitle sa audio.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Hindi tugma ang mga subtitle na ito sa audio. Malamang para ito sa ibang release.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Hindi mabasa ng server ang audio ng video na ito.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Hindi ma-sync ng server ang mga subtitle ngayon. Subukan muli mamaya.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Nagbago ang mga subtitle habang sini-sync. Subukan muli.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Hindi ma-sync ang mga subtitle.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Naibalik na ang orihinal na timing.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Hindi maabot ang pag-sync ng subtitle ng server.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Hindi makapag-sync ng mga subtitle ang account na ito.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Na-sync na ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Nagsi-sync pa rin ang server. Lalabas ang bagong timing sa susunod na mag-load ang mga subtitle.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Mga Paboritong Pelikula';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Mga Paboritong Serye';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Mga Paboritong Episode';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Mga Paboritong Tao';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Mga Paboritong Artist';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Mga Paboritong Music Video';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Mga Paboritong Album';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Mga Paboritong Kanta';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'Mga Listahan ng IMDb';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Ayusin ang mga row ng IMDb chart.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'Mga Listahan ng TMDB';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Ayusin ang mga row ng TMDB chart.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Kailangang i-configure ang TMDB API key sa mga setting ng Moonbase para magamit ang feature na ito.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Mga Hanay ng Seerr';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'I-configure ang mga Row ng Seerr Discovery.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Mga Custom na Row';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'ADVANCED: Mag-configure ng mga naka-customize na hanay sa Home mula sa iba\'t ibang source.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Mga badge ng uri ng media';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Ipakita ang mga label na PELIKULA / SERYE sa mga card sa external na row ng Home';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'I-refresh ang Mga Custom na Hanay';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Sapilitang i-update nang buo ang mga cache ng custom na hanay.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle =>
+      'Nire-refresh ang Mga Custom na Hanay';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Nire-refresh ang iyong mga custom na hanay at ina-update ang mga cache ng mga ito...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone =>
+      'Na-refresh na ang iyong mga custom na hanay.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Hindi na-refresh ang mga custom na hanay: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Panoorin Ulit';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Ipakita ang Row ng Muling Panonood';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Ipakita ang hanay ng Panoorin Ulit sa mga Seksyon ng Home.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Piliin ang paraan ng pag-aayos para sa mga natapos na item';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Kamakailang Napanood';
 
   @override
   String get rewatchSortRandom => 'Random';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Isama ang mga Pelikula';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Ipakita ang mga napanood nang pelikula sa hanay ng Panoorin Ulit';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Isama ang mga Serye';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Ipakita ang mga napanood nang serye sa TV sa hanay ng Panoorin Ulit';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Isama ang mga Koleksyon';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Ipakita ang mga napanood nang koleksyon sa hanay ng Panoorin Ulit';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Row ng mga koleksyon';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Row ng mga koleksyon mula sa $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Hanay ng mga genre';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Hanay ng mga playlist';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Hanay ng audio';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Magtanong kung ipagpapatuloy ang panonood pagkatapos ng X magkasunod na episode.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'I-detect muli at ilapat ang inirerekomenda';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Patakbuhin muli ang pag-detect ng audio at i-reset sa mga inirerekomendang setting.';
 }

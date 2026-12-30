@@ -1506,6 +1506,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
       columns: true,
       columnTextScale: 1.3,
@@ -3012,6 +3013,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
       columns: true,
     );
