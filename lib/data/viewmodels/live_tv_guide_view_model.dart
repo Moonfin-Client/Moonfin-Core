@@ -11,6 +11,7 @@ import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/trace.dart';
 import '../repositories/item_mutation_repository.dart';
+import '../services/iptv/iptv_models.dart';
 import '../services/iptv/iptv_source_service.dart';
 import '../services/recording_owners_service.dart';
 import '../services/user_data_sync.dart';
@@ -43,6 +44,11 @@ class GuideChannel {
   /// True for direct Xtream Codes / M3U channels added in Moonfin rather than
   /// served by Plex, Jellyfin, Emby, or Silo.
   bool get isDirectIptv => isIptvChannelId(id);
+
+  /// True when the channel's group labels or name identify it as a sports
+  /// channel (useful for M3U/Xtream lineups whose EPG lacks sports tags).
+  bool get isSportsChannel =>
+      isSportsChannelMetadata(name: name, groups: groups);
 
   GuideChannel withSyncedUserData() {
     final synced = userDataSync.favoriteFor(id);
@@ -643,18 +649,38 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     );
   }
 
+  bool get _hasSportsFilterSupport =>
+      _channels.any((c) => c.isDirectIptv || c.isSportsChannel) ||
+      (GetIt.instance.isRegistered<IptvSourceService>() &&
+          GetIt.instance<IptvSourceService>().hasEnabledPlaylists);
+
   /// The filters the guide offers
   /// ([FeatureDetector.supportsGuideCategoryFilters]).
-  List<GuideFilter> get filters =>
-      _client.features.supportsGuideCategoryFilters
-      ? GuideFilter.values
-      : const [
-          GuideFilter.all,
-          GuideFilter.movies,
-          GuideFilter.series,
-          GuideFilter.premiere,
-          GuideFilter.favorites,
-        ];
+  ///
+  /// Plex itself does not provide guide category flags, so Sports is only
+  /// surfaced when direct IPTV playlists or sports-tagged channels are present.
+  List<GuideFilter> get filters {
+    if (_client.features.supportsGuideCategoryFilters) {
+      return GuideFilter.values;
+    }
+    if (_hasSportsFilterSupport) {
+      return const [
+        GuideFilter.all,
+        GuideFilter.movies,
+        GuideFilter.series,
+        GuideFilter.sports,
+        GuideFilter.premiere,
+        GuideFilter.favorites,
+      ];
+    }
+    return const [
+      GuideFilter.all,
+      GuideFilter.movies,
+      GuideFilter.series,
+      GuideFilter.premiere,
+      GuideFilter.favorites,
+    ];
+  }
 
   // Seeded from the injected clock in the constructor, so the initial value
   // is testable rather than tied to the real wall clock.
@@ -1105,6 +1131,12 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
     try {
       if (!await _fetchChannels(loadGeneration)) return;
+      if (_filter != GuideFilter.all &&
+          _filter != GuideFilter.favorites &&
+          !filters.contains(_filter)) {
+        _filter = GuideFilter.all;
+        _resetCategory();
+      }
 
       _windowStart =
           windowStart ??
@@ -1201,6 +1233,15 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       if (request != _categoryRequest) return;
       _categoryQueriedIds.addAll(batch.map((c) => c.id));
       _categoryHighWater = end;
+      if (filter == GuideFilter.sports) {
+        for (final ch in batch) {
+          if (!_categoryPrograms.containsKey(ch.id) &&
+              !fetched.containsKey(ch.id) &&
+              ch.isSportsChannel) {
+            fetched[ch.id] = const [];
+          }
+        }
+      }
       if (fetched.isEmpty) continue;
       _categoryPrograms.addAll(fetched);
       _notifyListeners();
@@ -1848,7 +1889,14 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     );
     final byChannel = _parsePrograms(response);
     if (category != null) {
-      byChannel.removeWhere((_, programs) {
+      final sportsChannelIds = category == GuideFilter.sports
+          ? {
+              for (final c in batch)
+                if (c.isSportsChannel) c.id,
+            }
+          : const <String>{};
+      byChannel.removeWhere((channelId, programs) {
+        if (sportsChannelIds.contains(channelId)) return programs.isEmpty;
         programs.removeWhere((p) => !_matches(category, p));
         return programs.isEmpty;
       });

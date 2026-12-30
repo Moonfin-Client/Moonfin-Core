@@ -93,4 +93,47 @@ void main() {
     expect(parseXmltvTime(null), isNull);
     expect(parseXmltvTime('garbage'), isNull);
   });
+
+  test('detects expanded XMLTV sports categories without false positives', () {
+    const sportsXml = '''<?xml version="1.0" encoding="UTF-8"?>
+<tv>
+  <channel id="ch1"><display-name>Ch 1</display-name></channel>
+  <programme start="20260911180000Z" stop="20260911190000Z" channel="ch1">
+    <title>Match 1</title><category>Football</category>
+  </programme>
+  <programme start="20260911190000Z" stop="20260911200000Z" channel="ch1">
+    <title>Match 2</title><category>Basketball</category>
+  </programme>
+  <programme start="20260911200000Z" stop="20260911210000Z" channel="ch1">
+    <title>Fight Night</title><category>UFC</category>
+  </programme>
+  <programme start="20260911210000Z" stop="20260911220000Z" channel="ch1">
+    <title>Game 7</title><category>NHL</category>
+  </programme>
+  <programme start="20260911220000Z" stop="20260911230000Z" channel="ch1">
+    <title>Grand Prix</title><category>Formula 1</category>
+  </programme>
+  <programme start="20260911230000Z" stop="20260912000000Z" channel="ch1">
+    <title>Late News</title><category>News</category>
+  </programme>
+  <programme start="20260912000000Z" stop="20260912020000Z" channel="ch1">
+    <title>Blockbuster</title><category>Movie</category>
+  </programme>
+  <programme start="20260912020000Z" stop="20260912030000Z" channel="ch1">
+    <title>Prestige Show</title><category>Drama</category>
+  </programme>
+</tv>''';
+    final catalog = parseXmltvBytes(Uint8List.fromList(utf8.encode(sportsXml)));
+    final byTitle = {
+      for (final p in catalog.programsByChannelId['ch1']!) p.title: p.isSports,
+    };
+    expect(byTitle['Match 1'], isTrue);
+    expect(byTitle['Match 2'], isTrue);
+    expect(byTitle['Fight Night'], isTrue);
+    expect(byTitle['Game 7'], isTrue);
+    expect(byTitle['Grand Prix'], isTrue);
+    expect(byTitle['Late News'], isFalse);
+    expect(byTitle['Blockbuster'], isFalse);
+    expect(byTitle['Prestige Show'], isFalse);
+  });
 }

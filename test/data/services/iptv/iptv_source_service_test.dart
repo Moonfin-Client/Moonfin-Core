@@ -35,6 +35,7 @@ class _Panel extends Interceptor {
   final requests = <Uri>[];
   bool authorized = true;
   bool failXmltv = false;
+  bool untaggedXmltv = false;
 
   static final _soon = DateTime.now().toUtc().subtract(
     const Duration(minutes: 10),
@@ -45,8 +46,16 @@ class _Panel extends Interceptor {
     return '${t.year}${two(t.month)}${two(t.day)}${two(t.hour)}${two(t.minute)}00 +0000';
   }
 
-  String get xmltv =>
-      '''<tv>
+  String get xmltv => untaggedXmltv
+      ? '''<tv>
+<channel id="espn.us"><display-name>ESPN</display-name></channel>
+<channel id="cnn.us"><display-name>CNN</display-name></channel>
+<programme start="${_stamp(_soon)}" stop="${_stamp(_soon.add(const Duration(hours: 2)))}" channel="espn.us">
+<title>Studio Show</title></programme>
+<programme start="${_stamp(_soon)}" stop="${_stamp(_soon.add(const Duration(hours: 2)))}" channel="cnn.us">
+<title>Headline Hour</title></programme>
+</tv>'''
+      : '''<tv>
 <channel id="espn.us"><display-name>ESPN</display-name></channel>
 <programme start="${_stamp(_soon)}" stop="${_stamp(_soon.add(const Duration(hours: 2)))}" channel="espn.us">
 <title>SportsCenter</title><category>Sports</category></programme>
@@ -94,7 +103,7 @@ class _Panel extends Interceptor {
               'name': 'CNN',
               'stream_id': 12,
               'stream_icon': '',
-              'epg_channel_id': '',
+              'epg_channel_id': 'cnn.us',
               'category_id': '2',
             },
           ]),
@@ -310,6 +319,26 @@ void main() {
     );
     expect(news, isEmpty);
   });
+
+  test(
+    'isSports keeps untagged programs on sports-grouped channels and drops non-sports channels',
+    () async {
+      final (service, panel, _) = await _service();
+      panel.untaggedXmltv = true;
+      await service.upsertPlaylist(_xtream());
+      await service.getChannels();
+      final now = DateTime.now();
+      final sports = await service.getGuide(
+        channelIds: ['iptv:p1:11', 'iptv:p1:12'],
+        startDate: now.subtract(const Duration(hours: 1)),
+        endDate: now.add(const Duration(hours: 4)),
+        isSports: true,
+      );
+      expect(sports.map((p) => p['Name']), ['Studio Show']);
+      expect(sports.single['ChannelId'], 'iptv:p1:11');
+      expect(sports.single['IsSports'], isTrue);
+    },
+  );
 
   test('showings outside the window are left out', () async {
     final (service, _, _) = await _service();

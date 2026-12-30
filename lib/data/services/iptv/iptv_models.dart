@@ -262,3 +262,30 @@ String normalizeIptvName(String name) => name
     .toLowerCase()
     .replaceAll(RegExp(r'\b(hd|fhd|uhd|sd|4k|hevc|h265)\b'), ' ')
     .replaceAll(RegExp(r'[^a-z0-9]+'), '');
+
+final _sportsCategoryPattern = RegExp(
+  r'sport|\b(football|soccer|basketball|baseball|hockey|golf|tennis|boxing|wrestling|mma|ufc|martial\s+arts|racing|nascar|formula\s*1|f1|rugby|cricket|volleyball|cycling|athletics|olympics|lacrosse|softball|gymnastics|skiing|snowboarding|skating|surfing|snooker|darts|bowling|rodeo|equestrian|nfl|nba|mlb|nhl|mls|ncaa|pga|wwe|aew|epl|uefa|fifa)\b',
+  caseSensitive: false,
+);
+
+final _sportsGroupPattern = RegExp(
+  r'sport|\b(nfl|nba|mlb|nhl|mls|ncaa|ufc|mma|ppv|wwe|aew|pga|f1|formula\s*1|nascar|espn|bein|dazn|tsn|football|soccer|basketball|baseball|hockey|golf|tennis|boxing|wrestling|racing|motorsport|rugby|cricket|olympics|live\s*events?)\b',
+  caseSensitive: false,
+);
+
+final _sportsChannelNamePattern = RegExp(
+  r'sport|\b(espn\w*|fs1|fs2|nfl|nba|mlb|nhl|mls|ufc|mma|wwe|pga|nascar|dazn|tsn|bein|golf\s+channel|tennis\s+channel|sec\s+network|acc\s+network|big\s+ten|redzone|ppv|eurosport|stadium)\b',
+  caseSensitive: false,
+);
+
+/// True when an XMLTV `<category>` label describes sports programming.
+bool isSportsCategoryText(String text) => _sportsCategoryPattern.hasMatch(text);
+
+/// True when a channel's group labels or display name identify it as a sports
+/// channel (even when its EPG omits sports category tags or is missing).
+bool isSportsChannelMetadata({
+  required String name,
+  Iterable<String> groups = const [],
+}) =>
+    groups.any(_sportsGroupPattern.hasMatch) ||
+    _sportsChannelNamePattern.hasMatch(name);

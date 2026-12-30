@@ -68,7 +68,7 @@ IptvXmltvCatalog parseXmltvBytes(Uint8List bytes) {
             iconUrl: element.findElements('icon').firstOrNull?.getAttribute('src'),
             isMovie: isMovie,
             isSeries: !isMovie && (episode != null || has(['series', 'episode'])),
-            isSports: has(['sport']),
+            isSports: categories.any(isSportsCategoryText),
             isNews: has(['news']),
             isKids: has(['kid', 'child', 'cartoon', 'animation']),
             isPremiere: element.findElements('premiere').isNotEmpty,

@@ -183,4 +183,161 @@ void main() {
 
     expect(vm.searchGuide('   ').isEmpty, isTrue);
   });
+
+  test('Plex exposes Sports filter when direct IPTV or sports channels exist', () async {
+    when(() => client.serverType).thenReturn(ServerType.plex);
+
+    // Pure Plex with only non-sports channels keeps Sports hidden.
+    when(
+      () => liveTv.getChannels(
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          {'Id': '3', 'Name': 'Local NBC', 'ChannelNumber': '5'},
+        ],
+      },
+    );
+    final purePlexVm = LiveTvGuideViewModel(client, now: () => clock);
+    await purePlexVm.load(windowStart: clock);
+    expect(purePlexVm.filters, isNot(contains(GuideFilter.sports)));
+
+    // Adding a direct IPTV channel exposes Sports on Plex.
+    when(
+      () => liveTv.getChannels(
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          {
+            'Id': 'iptv:p1:10',
+            'Name': 'Plain IPTV',
+            'ChannelNumber': '10',
+            'ChannelGroups': ['Entertainment'],
+          },
+        ],
+      },
+    );
+    final iptvVm = LiveTvGuideViewModel(client, now: () => clock);
+    await iptvVm.load(windowStart: clock);
+    expect(iptvVm.filters, contains(GuideFilter.sports));
+  });
+
+  test('Sports filter includes flagged programs, untagged sports channels, and sports channels with no EPG', () async {
+    when(() => client.serverType).thenReturn(ServerType.plex);
+    when(
+      () => liveTv.getChannels(
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          {
+            'Id': 'tagged',
+            'Name': 'Local NBC',
+            'ChannelNumber': '5',
+          },
+          {
+            'Id': 'iptv:p1:1',
+            'Name': 'Studio Channel',
+            'ChannelNumber': '101',
+            'ChannelGroups': ['US | Sports'],
+          },
+          {
+            'Id': 'iptv:p1:2',
+            'Name': 'NFL RedZone',
+            'ChannelNumber': '102',
+            'ChannelGroups': ['Live Events'],
+          },
+          {
+            'Id': 'iptv:p1:3',
+            'Name': 'CNN',
+            'ChannelNumber': '103',
+            'ChannelGroups': ['US | News'],
+          },
+        ],
+      },
+    );
+    when(
+      () => liveTv.getGuide(
+        startDate: any(named: 'startDate'),
+        endDate: any(named: 'endDate'),
+        channelIds: any(named: 'channelIds'),
+        isMovie: any(named: 'isMovie'),
+        isSeries: any(named: 'isSeries'),
+        isSports: any(named: 'isSports'),
+        isNews: any(named: 'isNews'),
+        isKids: any(named: 'isKids'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        enableImages: any(named: 'enableImages'),
+        enableUserData: any(named: 'enableUserData'),
+        userId: any(named: 'userId'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          {
+            'Id': 'p-tagged',
+            'ChannelId': 'tagged',
+            'Name': 'Sunday Night Football',
+            'StartDate': clock.toIso8601String(),
+            'EndDate': clock.add(const Duration(hours: 2)).toIso8601String(),
+            'IsSports': true,
+          },
+          {
+            'Id': 'p-untagged-sports',
+            'ChannelId': 'iptv:p1:1',
+            'Name': 'Morning Talk',
+            'StartDate': clock.toIso8601String(),
+            'EndDate': clock.add(const Duration(hours: 1)).toIso8601String(),
+          },
+          {
+            'Id': 'p-news',
+            'ChannelId': 'iptv:p1:3',
+            'Name': 'Evening News',
+            'StartDate': clock.toIso8601String(),
+            'EndDate': clock.add(const Duration(hours: 1)).toIso8601String(),
+            'IsNews': true,
+          },
+        ],
+      },
+    );
+
+    final vm = LiveTvGuideViewModel(client, now: () => clock);
+    await vm.load(windowStart: clock);
+    expect(vm.filters, contains(GuideFilter.sports));
+
+    vm.setFilter(GuideFilter.sports);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(vm.state, GuideState.ready);
+    expect(vm.filteredChannels.map((c) => c.id), [
+      'tagged',
+      'iptv:p1:1',
+      'iptv:p1:2',
+    ]);
+    expect(vm.hasProgramsFor('iptv:p1:2'), isTrue);
+    expect(vm.programsForChannel('iptv:p1:1').map((p) => p.id), [
+      'p-untagged-sports',
+    ]);
+    expect(vm.programsForChannel('iptv:p1:2'), isEmpty);
+  });
 }

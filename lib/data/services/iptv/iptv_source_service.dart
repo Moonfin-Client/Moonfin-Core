@@ -450,10 +450,10 @@ class IptvSourceService extends ChangeNotifier {
       if (playlistId != null) (byPlaylist[playlistId] ??= []).add(id);
     }
 
-    bool keeps(IptvParsedProgram p) =>
+    bool keeps(IptvParsedProgram p, bool channelIsSports) =>
         (isMovie != true || p.isMovie) &&
         (isSeries != true || p.isSeries) &&
-        (isSports != true || p.isSports) &&
+        (isSports != true || p.isSports || channelIsSports) &&
         (isNews != true || p.isNews) &&
         (isKids != true || p.isKids);
 
@@ -468,13 +468,25 @@ class IptvSourceService extends ChangeNotifier {
       for (final id in entry.value) {
         final channel = _index[id]?.channel;
         if (channel == null) continue;
+        final channelIsSports = isSportsChannelMetadata(
+          name: channel.name,
+          groups: channel.groups,
+        );
         for (final program in _programsOf(guide, channel)) {
           if (!program.endUtc.isAfter(start) ||
               !program.startUtc.isBefore(end) ||
-              !keeps(program)) {
+              !keeps(program, channelIsSports)) {
             continue;
           }
-          programs.add(_rawProgram(playlist.id, id, channel, program));
+          programs.add(
+            _rawProgram(
+              playlist.id,
+              id,
+              channel,
+              program,
+              forceSports: isSports == true && channelIsSports,
+            ),
+          );
         }
       }
     }
@@ -504,8 +516,9 @@ class IptvSourceService extends ChangeNotifier {
     String playlistId,
     String channelId,
     IptvParsedChannel channel,
-    IptvParsedProgram program,
-  ) {
+    IptvParsedProgram program, {
+    bool forceSports = false,
+  }) {
     final raw = <String, dynamic>{
       'Id': 'iptvprog:$playlistId:${channel.streamId}:${program.id}',
       'Type': 'Program',
@@ -518,7 +531,7 @@ class IptvSourceService extends ChangeNotifier {
       'EndDate': program.endUtc.toIso8601String(),
       'IsMovie': program.isMovie,
       'IsSeries': program.isSeries,
-      'IsSports': program.isSports,
+      'IsSports': program.isSports || forceSports,
       'IsNews': program.isNews,
       'IsKids': program.isKids,
       'IsPremiere': program.isPremiere,
