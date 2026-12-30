@@ -16,6 +16,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/screens/playback/book_reader_screen.dart';
 import 'package:moonfin/ui/widgets/reader/epub_js_view.dart';
 import 'package:moonfin/ui/widgets/reader/reader_chrome_bar.dart';
+import 'package:moonfin/ui/widgets/reader/reader_search_bar.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -381,6 +382,24 @@ void main() {
       await press(tester, LogicalKeyboardKey.tab);
       expect(keyboardIsOnSlider(), isTrue);
       await press(tester, LogicalKeyboardKey.enter);
+      expectBars(tester, shown: true);
+      await close(tester);
+    }, variant: windows);
+
+    testWidgets('Enter presses the search buttons', (tester) async {
+      await openBook(tester);
+      tester.widget<ReaderTopBar>(find.byType(ReaderTopBar)).onSearch!();
+      await tester.pump();
+      expect(find.byType(ReaderSearchBar), findsOneWidget);
+
+      final closeButton = find.descendant(
+        of: find.byType(ReaderSearchBar),
+        matching: find.byIcon(Icons.close),
+      );
+      Focus.of(tester.element(closeButton)).requestFocus();
+      await tester.pump();
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.byType(ReaderSearchBar), findsNothing);
       expectBars(tester, shown: true);
       await close(tester);
     }, variant: windows);

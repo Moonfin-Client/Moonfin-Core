@@ -1988,6 +1988,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   bool get _keyboardIsOnBars {
     final focused = FocusManager.instance.primaryFocus?.context;
     return focused?.findAncestorWidgetOfExactType<ReaderTopBar>() != null ||
+        focused?.findAncestorWidgetOfExactType<ReaderSearchBar>() != null ||
         focused?.findAncestorWidgetOfExactType<ReaderBottomBar>() != null;
   }
 
