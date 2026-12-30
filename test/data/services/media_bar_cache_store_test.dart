@@ -45,4 +45,25 @@ void main() {
     final slides = await store.read('key', 'secret');
     expect(slides?.single.backdropUrl, slide.backdropUrl);
   });
+
+  test('dropped slides leave the saved file of their own key only', () async {
+    MediaBarSlideItem slide(String id) => MediaBarSlideItem(
+      itemId: id,
+      serverId: 's',
+      title: id,
+      backdropUrl: 'http://s/$id?X-Plex-Token=secret',
+    );
+    final store = MediaBarCacheStore();
+    await store.write('key', [slide('a'), slide('b')], 'secret');
+
+    await store.drop('other', {'a'});
+    expect(await store.read('key', 'secret'), hasLength(2));
+
+    await store.drop('key', {'a'});
+    final slides = await store.read('key', 'secret');
+    expect(slides?.single.backdropUrl, slide('b').backdropUrl);
+
+    await store.drop('key', {'b'});
+    expect(await store.read('key', 'secret'), isNull);
+  });
 }

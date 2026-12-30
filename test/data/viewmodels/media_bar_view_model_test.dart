@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -26,6 +27,8 @@ class _MdbList extends Mock implements MdbListRepository {}
 
 class _Client extends Mock implements MediaServerClient {}
 
+class _ItemsApi extends Mock implements ItemsApi {}
+
 class _Cache implements MediaBarCacheStore {
   final saved = <String, List<MediaBarSlideItem>>{};
 
@@ -42,6 +45,14 @@ class _Cache implements MediaBarCacheStore {
     String? token,
   ) async {
     saved[cacheKey] = slides;
+  }
+
+  @override
+  Future<void> drop(String cacheKey, Set<String> itemIds) async {
+    saved[cacheKey] = [
+      for (final slide in saved[cacheKey] ?? const <MediaBarSlideItem>[])
+        if (!itemIds.contains(slide.itemId)) slide,
+    ];
   }
 }
 
@@ -86,10 +97,16 @@ void main() {
 
   tearDown(() => GetIt.instance.reset());
 
-  MediaBarViewModel create({MdbListRepository? mdbList}) {
+  MediaBarViewModel create({
+    MdbListRepository? mdbList,
+    ItemsApi? itemsApi,
+    ServerType serverType = ServerType.jellyfin,
+  }) {
     final client = _Client();
     when(() => client.baseUrl).thenReturn('http://server');
     when(() => client.userId).thenReturn('user');
+    when(() => client.serverType).thenReturn(serverType);
+    if (itemsApi != null) when(() => client.itemsApi).thenReturn(itemsApi);
     return MediaBarViewModel(
       repository,
       mdbList ?? _MdbList(),
@@ -168,6 +185,185 @@ void main() {
 
     expect(viewModel.items.single.itemId, 'cached');
     viewModel.dispose();
+  });
+
+  group('titles gone from the server', () {
+    const kept = MediaBarSlideItem(
+      itemId: 'kept',
+      serverId: 'server',
+      title: 'Kept',
+    );
+    const outside = MediaBarSlideItem(
+      itemId: 'outside',
+      serverId: MediaBarSlideItem.externalServerId,
+      title: 'Outside',
+    );
+    late _ItemsApi itemsApi;
+    late List<List<String>?> asked;
+    late Future<Map<String, dynamic>> Function() answer;
+
+    Map<String, dynamic> held(List<String> ids) => {
+      'Items': [
+        for (final id in ids) {'Id': id},
+      ],
+    };
+
+    setUp(() {
+      asked = [];
+      itemsApi = _ItemsApi();
+      when(
+        () => itemsApi.getItems(
+          ids: any(named: 'ids'),
+          recursive: any(named: 'recursive'),
+          limit: any(named: 'limit'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        ),
+      ).thenAnswer((call) {
+        asked.add(call.namedArguments[#ids] as List<String>?);
+        return answer();
+      });
+    });
+
+    Future<MediaBarViewModel> ready(
+      List<MediaBarSlideItem> slides, {
+      ServerType serverType = ServerType.jellyfin,
+    }) async {
+      final viewModel = create(itemsApi: itemsApi, serverType: serverType);
+      unawaited(viewModel.load());
+      loads.removeLast().complete(MediaBarReady(slides));
+      await pumpEventQueue();
+      return viewModel;
+    }
+
+    List<String> shown(MediaBarViewModel viewModel) => [
+      for (final item in viewModel.items) item.itemId,
+    ];
+
+    test('leave the bar when Home loads again', () async {
+      answer = () async => held(['kept']);
+      final viewModel = await ready(const [cached, kept, outside]);
+      await viewModel.load();
+      await pumpEventQueue();
+
+      expect(asked, [
+        ['cached', 'kept'],
+      ]);
+      expect(shown(viewModel), ['kept', 'outside']);
+      viewModel.dispose();
+    });
+
+    test('leave the saved slides of a random source', () async {
+      answer = () async => held(['kept']);
+      final first = await ready(const [cached, kept]);
+      first.dispose();
+      final viewModel = create(itemsApi: itemsApi);
+      unawaited(viewModel.load());
+      await pumpEventQueue();
+      expect(shown(viewModel), ['kept']);
+
+      loads.single.complete(const MediaBarReady([fresh]));
+      await pumpEventQueue();
+      expect(shown(viewModel), ['kept']);
+      viewModel.dispose();
+    });
+
+    test('stay when the server cannot answer', () async {
+      answer = () async => throw Exception('offline');
+      final viewModel = await ready(const [cached, kept]);
+      await viewModel.dropMissing();
+      expect(shown(viewModel), ['cached', 'kept']);
+
+      answer = () async => {};
+      await viewModel.dropMissing();
+      expect(shown(viewModel), ['cached', 'kept']);
+      viewModel.dispose();
+    });
+
+    test('do not come back when a load running meanwhile fails', () async {
+      answer = () async => held(['kept']);
+      final viewModel = await ready(const [cached, kept]);
+      unawaited(viewModel.load(force: true));
+      await viewModel.dropMissing();
+      loads.single.complete(const MediaBarError('offline'));
+      await pumpEventQueue();
+
+      expect(shown(viewModel), ['kept']);
+      viewModel.dispose();
+    });
+
+    test('do not come back with a load that started before', () async {
+      answer = () async => held(['kept']);
+      final viewModel = await ready(const [cached, kept]);
+      unawaited(viewModel.load(force: true));
+      await viewModel.dropMissing();
+      loads.single.complete(const MediaBarReady([cached, fresh]));
+      await pumpEventQueue();
+
+      expect(shown(viewModel), ['fresh']);
+      expect(cache.saved.values.single.map((s) => s.itemId), ['fresh']);
+      viewModel.dispose();
+    });
+
+    test('leave the saved slides too', () async {
+      answer = () async => held(['kept']);
+      final viewModel = await ready(const [cached, kept]);
+      await viewModel.dropMissing();
+      expect(cache.saved.values.single.map((s) => s.itemId), ['kept']);
+      viewModel.dispose();
+    });
+
+    test('are looked for again when asked during a check', () async {
+      final first = Completer<Map<String, dynamic>>();
+      answer = () => first.future;
+      final viewModel = await ready(const [cached, kept]);
+      unawaited(viewModel.dropMissing());
+      unawaited(viewModel.dropMissing());
+      answer = () async => held(['kept']);
+      first.complete(held(['cached', 'kept']));
+      await pumpEventQueue();
+
+      expect(asked, hasLength(2));
+      expect(shown(viewModel), ['kept']);
+      viewModel.dispose();
+    });
+
+    test('leave on Silo only when the item itself is not found', () async {
+      answer = () async => held([]);
+      when(() => itemsApi.getItem(any())).thenAnswer((call) async {
+        final options = RequestOptions();
+        throw DioException(
+          requestOptions: options,
+          response: call.positionalArguments.first == 'cached'
+              ? Response(requestOptions: options, statusCode: 404)
+              : null,
+        );
+      });
+      final viewModel = await ready(const [
+        cached,
+        kept,
+      ], serverType: ServerType.silo);
+      await viewModel.dropMissing();
+
+      expect(shown(viewModel), ['kept']);
+      viewModel.dispose();
+    });
+
+    test('bring in a new set once none are left', () async {
+      answer = () async => held([]);
+      final first = await ready(const [cached]);
+      first.dispose();
+      final viewModel = create(itemsApi: itemsApi);
+      unawaited(viewModel.load());
+      await pumpEventQueue();
+      loads.removeLast().complete(const MediaBarReady([kept]));
+      await pumpEventQueue();
+      loads.removeLast().complete(const MediaBarReady([fresh]));
+      await pumpEventQueue();
+
+      expect(loads, isEmpty);
+      expect(shown(viewModel), ['fresh']);
+      viewModel.dispose();
+    });
   });
 
   test('a source change made during a load runs once that load ends', () async {

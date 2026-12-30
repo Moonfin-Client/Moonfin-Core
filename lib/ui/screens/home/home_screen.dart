@@ -34,6 +34,7 @@ import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/row_data_source.dart';
+import '../../../data/services/socket_handler.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/services/youtube_stream_resolver.dart';
 import '../../../data/services/connectivity_service.dart';
@@ -207,6 +208,7 @@ class _HomeShellState extends State<_HomeShell>
       : null;
   bool _lastCanReachServer = true;
   late final HomeViewModel _viewModel;
+  StreamSubscription<ServerWebSocketMessage>? _socketSubscription;
 
   /// Counts returns to Home, so a quick second return can tell an earlier
   /// one's refresh from its own.
@@ -259,6 +261,15 @@ class _HomeShellState extends State<_HomeShell>
     _lastObservedPath = appRouter.routerDelegate.currentConfiguration.uri.path;
     homeRefreshBus.addListener(_onHomeRefreshRequested);
     userDataSync.addListener(_onUserDataChanged);
+    if (GetIt.instance.isRegistered<SocketHandler>()) {
+      _socketSubscription = GetIt.instance<SocketHandler>().events.listen((
+        event,
+      ) {
+        if (event is LibraryChangedMessage && event.itemsRemoved.isNotEmpty) {
+          unawaited(_viewModel.mediaBarViewModel.dropMissing());
+        }
+      });
+    }
     if (homeRefreshBus.consumePending()) {
       _viewModel.refresh(preserveExisting: true);
     }
@@ -345,6 +356,7 @@ class _HomeShellState extends State<_HomeShell>
 
   @override
   void dispose() {
+    _socketSubscription?.cancel();
     _partyRooms?.removeListener(_onPartyRoomsChanged);
     _partyRooms?.setHomeVisible(false);
     appRouter.routerDelegate.removeListener(_onRouteChanged);
