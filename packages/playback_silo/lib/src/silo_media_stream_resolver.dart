@@ -463,10 +463,10 @@ class SiloMediaStreamResolver
 
   /// Silo's combined index of subtitle [index] in the session's plan.
   static int? _planSubtitle(SiloPlaybackSession session, int index) =>
-      siloSubtitleIndexByCombined(
-        session.plan,
-        session.mediaSource,
-      ).entries.where((e) => e.value == index).map((e) => e.key).firstOrNull;
+      siloSubtitleIndexByCombined(session.plan, session.mediaSource).entries
+          .where((e) => e.value == index)
+          .map((e) => e.key)
+          .firstOrNull;
 
   /// Silo's combined index of the subtitle [request] picks when it was
   /// downloaded while [session] plays, so its plan doesn't list it yet.
@@ -752,7 +752,8 @@ class _SiloFile {
   /// re-resolve too, so an id alone doesn't say the viewer chose the
   /// default.
   bool pinned({required bool picked}) =>
-      sources.length > 1 && (picked || '${sources.first['Id']}' != fileId);
+      sources.length > 1 &&
+      (picked || '${sources.first['Id']}' != fileId);
 
   /// Its mapped `MediaSource`, when Moonfin has one.
   final Map<String, dynamic>? source;
