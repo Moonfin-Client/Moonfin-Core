@@ -177,6 +177,9 @@ class BoundedNetworkImage extends StatelessWidget {
       fit: fit,
       alignment: alignment,
       fadeInDuration: fadeInDuration,
+      // The default fades the empty placeholder out for a second, which draws
+      // every frame of it for nothing.
+      fadeOutDuration: Duration.zero,
       memCacheWidth: decodeWidth,
       memCacheHeight: decodeHeight,
       imageBuilder: onLoadFinished == null

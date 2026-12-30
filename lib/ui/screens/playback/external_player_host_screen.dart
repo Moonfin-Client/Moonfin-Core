@@ -118,11 +118,9 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           assDirectPlay: true,
           supportsAvc: true,
           supportsAvcHigh10: true,
-          avcMainLevel: 52,
-          avcHigh10Level: 52,
+          capsAvcRefFrames: false,
           supportsHevc: true,
           supportsHevcMain10: true,
-          hevcMainLevel: 186,
           supportsHevcDolbyVision: true,
           supportsHevcDolbyVisionEl: true,
           supportsHevcHdr10: true,
@@ -133,14 +131,7 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           supportsAv1Hdr10: true,
           supportsAv1Hdr10Plus: true,
           supportsVc1: true,
-          maxResolutionAvcWidth: 4096,
-          maxResolutionAvcHeight: 2160,
-          maxResolutionHevcWidth: 4096,
-          maxResolutionHevcHeight: 2160,
-          maxResolutionAv1Width: 4096,
-          maxResolutionAv1Height: 2160,
-          maxResolutionVc1Width: 4096,
-          maxResolutionVc1Height: 2160,
+          supportsMpeg4: true,
           supportsDvProfile5: true,
           supportsDvProfile7: true,
           supportsDvProfile8: true,
@@ -150,6 +141,14 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           // force a transcode that the external handoff then rejects.
           applyKnownDeviceDefects: false,
         );
+        // An entry without codecs takes any of them. The strm container is what
+        // Emby reports for a .strm it hasn't read. There's no mpeg because
+        // Jellyfin reports an ISO as that, and discs need the built-in player.
+        (profile['DirectPlayProfiles'] as List).add(const <String, dynamic>{
+          'Type': 'Video',
+          'Container':
+              '${DeviceProfileBuilder.defaultDirectPlayVideoContainers},avi,flv,strm',
+        });
         final overrideMbps = _manager.maxBitrateOverrideMbps;
         if (overrideMbps != null) {
           profile['MaxStreamingBitrate'] = overrideMbps * 1000000;

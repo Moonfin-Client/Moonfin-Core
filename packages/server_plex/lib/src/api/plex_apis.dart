@@ -37,7 +37,8 @@ class PlexImageApi implements ImageApi {
     final token = _accessToken();
     final auth = token == null ? '' : 'X-Plex-Token=$token';
     if (width == null && height == null) {
-      return '${_baseUrl()}$path${auth.isEmpty ? '' : '?$auth'}';
+      final separator = path.contains('?') ? '&' : '?';
+      return '${_baseUrl()}$path${auth.isEmpty ? '' : '$separator$auth'}';
     }
     // The transcoder wants both sides and fits the image inside them, so a
     // generous other side leaves the given one in charge.

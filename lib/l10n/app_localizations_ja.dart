@@ -13,40 +13,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTitle => 'Moonfin';
 
   @override
-  String get animeMarkerFiller => 'Filler';
+  String get animeMarkerFiller => 'フィラー';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => '混合';
 
   @override
-  String get animeMarkerAnimeCanon => 'Anime Canon';
+  String get animeMarkerAnimeCanon => 'アニメ正史';
 
   @override
-  String get animeMarkerMangaCanon => 'Manga Canon';
+  String get animeMarkerMangaCanon => '原作準拠';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => '字幕版';
 
   @override
-  String get animeMarkerDubbed => 'Dubbed';
+  String get animeMarkerDubbed => '吹替版';
 
   @override
-  String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
+  String get animeMarkerSubbedAndDubbed => '字幕版/吹替版';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => '字幕';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => '吹替';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => '字幕/吹替';
 
   @override
   String get animeMarkerPending => '保留中';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => '総集編';
 
   @override
   String get interfaceLanguage => '表示言語';
@@ -58,7 +58,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signIn => 'サインイン';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'サインイン中...';
 
   @override
   String get empty => '空';
@@ -84,22 +84,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get quickConnectInstruction => 'サーバーの Web ダッシュボードに次のコードを入力します。';
 
   @override
-  String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+  String get quickConnectScanHint => 'または、サーバーにサインイン済みのスマートフォンでスキャンしてください';
 
   @override
-  String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+  String get quickConnectTapOrScanHint => 'タップしてブラウザで承認するか、別のデバイスでスキャンしてください';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => '利用時間外';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'このアカウントは現在利用できません。';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return '$name のアカウントは現在利用できません。';
   }
 
   @override
@@ -107,25 +105,25 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'あと$minutes分で再開',
+      one: 'あと1分で再開',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return '本日 $time から再び利用できます。';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return '明日 $time から再び利用できます。';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return '$day $time から再び利用できます。';
   }
 
   @override
@@ -142,7 +140,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      '現在このアカウントでサインインできません。アクセス許可時間外、ロック中、または無効化されている可能性があります。しばらくしてからもう一度お試しいただくか、管理者にお問い合わせください。';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -158,82 +156,81 @@ class AppLocalizationsJa extends AppLocalizations {
   String get whosWatching => '誰が見てるの？';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'このデバイスでサインイン済み';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'PIN 必須';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'パスワード必須';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return '$name として続ける';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return '$name に切り替え';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return '$server に $user としてサインインしています';
   }
 
   @override
   String get accountActive => 'アクティブ';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => '画像を変更';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => '画像を削除';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'プロフィール画像を変更';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'この画像は $server のプロフィール画像として使用できません';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'プロフィール画像を更新できませんでした';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'アバターを選択';
 
   @override
-  String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+  String get avatarPickerSubtitle => 'この画像がこのサーバーでのプロフィール画像になります。';
 
   @override
   String get avatarPickerPeople => '人々';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => '動物';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'このアバターを使用';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'プロフィール画像を更新しました';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => '写真をアップロード';
 
   @override
   String get avatarPickerNow => '今';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => '変更後';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => '現在の画像';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => '現在の画像を維持';
 
   @override
   String get addUser => 'ユーザーの追加';
@@ -312,7 +309,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return '$themeName のレイアウトがオンの間、音楽、ブック、プレイリストに使用されます';
   }
 
   @override
@@ -322,54 +319,54 @@ class AppLocalizationsJa extends AppLocalizations {
   String get detailScreenStyleModern => 'モダン';
 
   @override
-  String get detailScreenStyleSpotlight => 'Spotlight';
+  String get detailScreenStyleSpotlight => 'スポットライト';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'その他の操作';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'キャスト・スタッフ・スタジオ';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'チャプター・特典映像';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'ファイル詳細';
 
   @override
-  String get spotlightSimilarRecommendations => 'Similar and Recommendations';
+  String get spotlightSimilarRecommendations => '類似作品とおすすめ';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'シーズンとエピソード';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'その他のエピソード';
 
   @override
-  String get spotlightFilmography => 'Filmography';
+  String get spotlightFilmography => 'フィルモグラフィ';
 
   @override
   String get spotlightCollectionsCard => 'コレクション';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'プレイリスト順';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => '映画・シリーズ';
 
   @override
-  String get spotlightSimilarSeerr => 'Similar (Seerr)';
+  String get spotlightSimilarSeerr => '関連作品 (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'おすすめ (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count人',
+      one: '1人',
     );
     return '$_temp0';
   }
@@ -379,8 +376,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '情報$count件',
+      one: '情報1件',
     );
     return '$_temp0';
   }
@@ -390,8 +387,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: 'タグ$count件',
+      one: 'タグ1件',
     );
     return '$_temp0';
   }
@@ -401,8 +398,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: 'スタジオ$count社',
+      one: 'スタジオ1社',
     );
     return '$_temp0';
   }
@@ -412,8 +409,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$countチャプター',
+      one: '1チャプター',
     );
     return '$_temp0';
   }
@@ -423,8 +420,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '特典$count件',
+      one: '特典1件',
     );
     return '$_temp0';
   }
@@ -434,8 +431,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$countシーズン',
+      one: '1シーズン',
     );
     return '$_temp0';
   }
@@ -445,8 +442,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count話',
+      one: '1話',
     );
     return '$_temp0';
   }
@@ -456,8 +453,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '映画$count本',
+      one: '映画1本',
     );
     return '$_temp0';
   }
@@ -467,8 +464,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: 'シリーズ$count作品',
+      one: 'シリーズ1作品',
     );
     return '$_temp0';
   }
@@ -478,8 +475,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$countトラック',
+      one: '1トラック',
     );
     return '$_temp0';
   }
@@ -489,8 +486,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count件',
+      one: '1件',
     );
     return '$_temp0';
   }
@@ -500,8 +497,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
-      one: '1 album',
+      other: 'アルバム$count枚',
+      one: 'アルバム1枚',
     );
     return '$_temp0';
   }
@@ -511,8 +508,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: 'コレクション$count件',
+      one: 'コレクション1件',
     );
     return '$_temp0';
   }
@@ -522,42 +519,42 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count作品',
+      one: '1作品',
     );
     return '$_temp0';
   }
 
   @override
-  String get detailScreenStyleNouveau => 'Nouveau';
+  String get detailScreenStyleNouveau => 'ヌーヴォー';
 
   @override
-  String get detailScreenStyleMinimalist => 'Minimalist';
+  String get detailScreenStyleMinimalist => 'ミニマル';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'ステージ';
 
   @override
   String get detailScreenStylePremiere => 'プレミア公開';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'クイックルック';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'フロスト';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
+  String get detailScreenStyleMarquee => 'マーキー';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => '詳細ページを開く';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => '戻るで閉じる';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played / $total';
   }
 
   @override
@@ -573,11 +570,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showTechnicalDetailsSubtitle => 'バナーの概要にコーデック、解像度、ストリーム情報を表示します';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => '年月日を表示';
 
   @override
-  String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+  String get detailShowFullDateSubtitle => '詳細ページで年だけでなく、公開日や放送日の年月日を表示します';
 
   @override
   String get recommendationSystem => 'おすすめシステム';
@@ -590,13 +586,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin Recommends';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'サーバーのおすすめ';
 
   @override
   String get recommendationSystemTmdb => 'TMDb 類似度';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'ハイブリッド';
 
   @override
   String get recommendationsApplyParentalRatingCap => '視聴年齢制限の上限を適用しますか?';
@@ -613,47 +609,47 @@ class AppLocalizationsJa extends AppLocalizations {
       '自動はお使いのデバイスに合わせます。Apple または Material を選ぶと外観を固定できます。';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'アプリアイコン';
 
   @override
   String get appIconClassic => 'クラシック';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'ディープシー';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'パール';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'オーロラ';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'ダスク';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'エンバー';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'ラグーン';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'ギルデッド';
 
   @override
-  String get appIconNeon => 'Neon';
+  String get appIconNeon => 'ネオン';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'グラファイト';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'ブロッサム';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'スターライト';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'アイコンを変更するため、Moonfin を終了します。新しいアイコンからもう一度開いてください。';
 
   @override
   String get interfaceStyleAutomatic => '自動';
@@ -665,11 +661,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get interfaceStyleMaterial => 'Material';
 
   @override
-  String get interfaceLayout => 'Interface Layout';
+  String get interfaceLayout => '表示レイアウト';
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
+      'このデバイスの判定が誤っている場合に、自動検出されたレイアウトを上書きします。変更を反映するには、Moonfin を再起動してください。';
 
   @override
   String get interfaceLayoutAutomatic => '自動';
@@ -681,23 +677,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get interfaceLayoutDesktop => 'デスクトップ';
 
   @override
-  String get interfaceLayoutPhone => 'Phone';
+  String get interfaceLayoutPhone => 'スマートフォン';
 
   @override
   String get glassQuality => 'グラスの品質';
 
   @override
-  String get oledMode => 'OLED Mode';
+  String get oledMode => 'OLED モード';
 
   @override
-  String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+  String get oledModeSubtitle => '黒をより深く、アートワークを鮮やかに表現します。OLED ディスプレイに最適です。';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => '控えめ';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => '鮮やか';
 
   @override
   String get glassQualitySubtitle =>
@@ -717,23 +712,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      '「自動」ではデバイスの性能を測定し、メモリが少ないデバイスではメモリ上の画像数を減らし、予告編を静止画として表示します。次回起動時に完全に反映されます。';
 
   @override
   String get performanceModeAuto => '自動';
 
   @override
-  String get performanceModeStandard => 'Standard';
+  String get performanceModeStandard => '標準';
 
   @override
-  String get performanceModeReduced => 'Reduced';
+  String get performanceModeReduced => '軽量';
 
   @override
-  String get rendererMode => 'Renderer';
+  String get rendererMode => 'レンダラー';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      '「自動」では、グラフィック性能が十分なデバイスで Impeller を使用し、それ以外では Skia を使用します。アニメーションや映像の表示に問題がある場合は Skia を選択してください。次回起動時に反映されます。';
 
   @override
   String get rendererModeAuto => '自動';
@@ -743,7 +738,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'このデバイスではパフォーマンスが「軽減」に設定されているためオフになっています';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
@@ -757,14 +752,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'カスタムテーマは Moonfin 全体の見た目を変更します。好みに合わせて選択してください。';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'キーボードスタイル';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      '「ネイティブ」はテレビ本体のキーボードを使用します。「クラシック」は Moonfin オリジナルのキーボードです。「グラス」は大きなキーを備えたすりガラス風のパネルです。「ドック」は画面下部に表示され、入力中の文字がキーの上に表示されます。';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'ネイティブ';
 
   @override
   String get keyboardStyleClassic => 'クラシック';
@@ -773,26 +768,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyboardStyleGlass => 'Glass';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => '下部固定';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'スペース';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => '長押しでアクセント文字';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => '閉じる';
 
   @override
-  String get controller => 'Controller';
+  String get controller => 'コントローラー';
 
   @override
-  String get gamepadNavigation => 'Gamepad Navigation';
+  String get gamepadNavigation => 'ゲームパッド操作';
 
   @override
   String get gamepadNavigationDescription =>
-      'Let a connected game controller move focus and select items';
+      '接続したゲームコントローラーでフォーカスの移動や項目の選択を行えるようにします';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -851,26 +846,26 @@ class AppLocalizationsJa extends AppLocalizations {
       'Emby Connect または選択したサーバーへの接続中にネットワーク エラーが発生しました';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Plex でサインイン';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      '任意のデバイスで plex.tv/link にアクセスし、このコードを入力してください';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'plex.tv/link を開く';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval => 'コードの承認を待っています...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'パスワードでサインイン';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => '確認コード';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers => 'このアカウントに Plex サーバーが見つかりません';
 
   @override
   String get loadingLinkedServers => 'リンクサーバーをロード中...';
@@ -917,17 +912,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gameFastForward => '早送り';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'ゲームの画面向き';
 
   @override
-  String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+  String get gameOrientationSubtitle => 'ゲームプレイ時の画面の向き';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => '横向き';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => '縦向き';
 
   @override
   String get gameEmulatorSettings => 'エミュレーター設定';
@@ -939,20 +933,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gameHoldToOpenMenu => '長押しでメニューを開く';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'プレイを続ける';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => '保存して終了';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'ゲームを終了';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => '保存中…';
 
   @override
-  String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+  String get gameSaveFailedStillPlaying => '状態を保存できませんでした。プレイを続けます。';
 
   @override
   String get gamePlaybackUnsupported => 'このデバイスではまだゲームを実行できません。';
@@ -1060,7 +1053,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ended => '終了しました';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => '未放送';
 
   @override
   String get sortAndFilter => '並べ替えとフィルター';
@@ -1093,19 +1086,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get extraLarge => '特大';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'シニア向け';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => '曽祖父母';
 
   @override
-  String get scrollDirection => 'Scroll Direction';
+  String get scrollDirection => 'スクロール方向';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => '縦方向';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => '横方向';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1182,7 +1175,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scrollRight => '右にスクロール';
 
   @override
-  String get scrollToTop => 'Scroll to top';
+  String get scrollToTop => '先頭へスクロール';
 
   @override
   String get couldNotLoadGenre => '現在このジャンルを読み込めませんでした。';
@@ -1358,10 +1351,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get latestAudiobooks => '最新のオーディオブック';
 
   @override
-  String get latestComics => 'Latest Comics';
+  String get latestComics => '新着コミック';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'コミック';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1381,14 +1374,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bookFormatAudiobook => 'オーディオブック';
 
   @override
-  String get bookFormatComic => 'Comic';
+  String get bookFormatComic => 'コミック';
 
   @override
   String get noBooksFound => 'この著者の書籍は見つかりませんでした。';
 
   @override
-  String get noBooksFoundDescription =>
-      'This library does not contain any books, audiobooks, or comics yet.';
+  String get noBooksFoundDescription => 'このライブラリには書籍、オーディオブック、コミックがまだありません。';
 
   @override
   String bookPercentRead(int percent) {
@@ -1596,7 +1588,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get extras => '特典';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => '追加パート';
 
   @override
   String get behindTheScenes => 'メイキング';
@@ -1692,18 +1684,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get downloaded => 'ダウンロード済み';
 
   @override
-  String get finalizingDownload => 'Finalizing…';
+  String get finalizingDownload => '最終処理中…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => '待機中';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: '他$count件が待機中',
+      one: '他1件が待機中',
     );
     return '$_temp0';
   }
@@ -1727,7 +1719,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get goToArtist => 'アーティストに移動';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'アルバムまたはアーティストへ移動';
 
   @override
   String get editMetadata => 'メタデータの編集';
@@ -1814,7 +1806,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get audioTrack => 'オーディオトラック';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'ほかの音声トラックはありません';
 
   @override
   String get subtitleTrack => '字幕トラック';
@@ -1832,13 +1824,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get downloadSubtitles => '字幕をダウンロードする';
 
   @override
-  String get searchingSubtitles => 'Searching for subtitles…';
+  String get searchingSubtitles => '字幕を検索中…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => '字幕を取得しています';
 
   @override
-  String get downloadingSubtitle => 'Downloading subtitle…';
+  String get downloadingSubtitle => '字幕をダウンロード中…';
 
   @override
   String get selectedSubtitleInvalid => '選択された字幕は無効です。';
@@ -1872,13 +1864,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get downloadQuality => 'ダウンロード品質';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => '高い';
 
   @override
   String get downloadQualityMedium => '中くらい';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => '低い';
 
   @override
   String get downloadQualityMobile => '携帯';
@@ -1893,40 +1885,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noEpisodesLoaded => 'エピソードがロードされていません';
 
   @override
-  String get downloadScopeTitle => 'What to download';
+  String get downloadScopeTitle => 'ダウンロードする項目';
 
   @override
-  String get downloadAllEpisodes => 'All episodes';
+  String get downloadAllEpisodes => 'すべてのエピソード';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes => 'すべての未視聴エピソード';
 
   @override
-  String get downloadAllMovies => 'All movies';
+  String get downloadAllMovies => 'すべての映画';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'すべての未視聴映画';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'すべての項目';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'すべての未視聴項目';
 
   @override
-  String get downloadScopeLoading => 'Loading items...';
+  String get downloadScopeLoading => '項目を読み込み中...';
 
   @override
-  String get downloadScopeLoadFailed => 'Could not load items to download';
+  String get downloadScopeLoadFailed => 'ダウンロードする項目を読み込めませんでした';
 
   @override
   String downloadEstimateTotal(String size) {
-    return '~$size total';
+    return '合計 約 $size';
   }
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received / $total';
   }
 
   @override
@@ -1936,12 +1928,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String downloadSizeTotal(String size) {
-    return '$size total';
+    return '合計 $size';
   }
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return '不明 $count 件';
   }
 
   @override
@@ -1970,7 +1962,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get director => '監督';
 
   @override
-  String get starring => 'STARRING';
+  String get starring => '出演';
 
   @override
   String get directors => '監督';
@@ -1982,27 +1974,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get writers => '脚本家';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'エピソード監督';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (エピソード監督)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'エピソード脚本';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (エピソード脚本)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'ゲスト出演';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (ゲスト出演)';
   }
 
   @override
@@ -2080,7 +2072,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shuffle => 'シャッフル';
 
   @override
-  String get shuffleAll => 'Shuffle All';
+  String get shuffleAll => 'すべてシャッフル';
 
   @override
   String get shuffleAllMusic => 'すべての音楽をシャッフル';
@@ -2092,13 +2084,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get carServerUnreachable => 'サーバーに接続できません';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => '今すぐ聴く';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => '最近再生した項目';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'インスタントミックス';
 
   @override
   String downloadsCount(int count) {
@@ -2109,10 +2101,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get perfectMatch => '完璧に一致';
 
   @override
-  String get aiTranslated => 'AI Translated';
+  String get aiTranslated => 'AI翻訳';
 
   @override
-  String get machineTranslated => 'Machine Translated';
+  String get machineTranslated => '機械翻訳';
 
   @override
   String get hearingImpaired => 'SDH';
@@ -2214,13 +2206,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => '再生キュー';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => '再生キューの前の項目';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => '再生キューの次の項目';
 
   @override
   String get queueIsEmpty => 'キューは空です';
@@ -2294,74 +2286,71 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unknown => '未知';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'サイズ不明';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => '不明なコーデック';
 
   @override
   String get playbackInformation => '再生情報';
 
   @override
-  String get showMpvStats => 'Show mpv Statistics (Shift+I)';
+  String get showMpvStats => 'mpv の統計情報を表示 (Shift+I)';
 
   @override
-  String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
+  String get hideMpvStats => 'mpv の統計情報を非表示 (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => '再生統計を表示';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => '再生統計を非表示';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'ネットワーク速度';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'バッファ残量';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'バッファメモリ';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => '再バッファ回数';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTitle => 'キーボードショートカット';
 
   @override
-  String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+  String get keyboardShortcutsSubtitle => 'アプリ、動画プレイヤー、リーダーの操作キー';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      '動画の再生中に ? キーまたは F1 キーを押すと、プレイヤーを閉じずにこの一覧を表示できます。';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => '共通';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'すべての画面で有効';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => '動画プレイヤー';
 
   @override
-  String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+  String get keyboardShortcutsSectionPlayerScope => '動画を開いているとき (再生中・一時停止中)';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'ブック・コミックリーダー';
 
   @override
-  String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+  String get keyboardShortcutsSectionReaderScope => 'ブックやコミックの閲覧中';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => '矢印キー';
 
   @override
-  String get keyNameSpace => 'Space';
+  String get keyNameSpace => 'スペース';
 
   @override
   String get keyNameEnter => 'Enter';
@@ -2370,7 +2359,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyNameEsc => 'Esc';
 
   @override
-  String get keyNameBackspace => 'Backspace';
+  String get keyNameBackspace => 'バックスペース';
 
   @override
   String get keyNameDelete => '削除';
@@ -2385,7 +2374,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyNameHome => 'ホーム';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => '終了';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2397,105 +2386,103 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyNameAlt => 'Alt';
 
   @override
-  String get keyNameScrollWheel => 'Scroll wheel';
+  String get keyNameScrollWheel => 'スクロールホイール';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => '項目間を移動';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => '選択した項目を開く';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => '戻る';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'フルスクリーンの切り替え';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Moonfin を終了';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => '再生 / 一時停止';
 
   @override
-  String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+  String get shortcutShowControlsOrPlayPause => 'コントロールを表示、表示中は再生 / 一時停止';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack => '早戻し (長押しで大きく移動)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward => '早送り (長押しで大きく移動)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => '音量を上げる';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => '音量を下げる';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'ミュートの切り替え';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles => '字幕の切り替え';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => '再生速度を下げる';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => '再生速度を上げる';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => '再生情報を表示';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'mpv 統計情報の表示 / 非表示';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => '黒帯を切り抜き直す';
 
   @override
-  String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+  String get shortcutLeaveFullscreenOrStop => 'フルスクリーンを終了、通常表示時は停止';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'コントロールを非表示';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => '再生を停止';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => '次の項目';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => '前の項目';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment => '表示中のイントロ / クレジットをスキップ';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'この一覧を表示';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => '次のページ';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => '前のページ';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'ページをスクロール (電子書籍)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => '最初のページ / チャプターの先頭';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => '最後のページ / チャプターの末尾';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => '拡大 / 縮小 (コミック)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'ズームをリセット (コミック)';
 
   @override
   String get playback => '再生';
@@ -2534,20 +2521,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'ビデオレンダラー';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'ネイティブウィンドウでは最も滑らかに映像を再生でき、HDR をそのままディスプレイに出力できます。映像に問題がある場合は別のオプションをお試しください。';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'ネイティブウィンドウ (推奨)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly => 'HDR のみネイティブウィンドウ';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'アプリ内 (レガシー)';
 
   @override
   String get track => 'トラック';
@@ -2579,11 +2566,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'アプリ内 EPUB レンダリングは、このプラットフォームではまだ利用できません。';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle => 'Apple TV では書籍を読めません';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'スマートフォン、タブレット、またはパソコンの Moonfin で開いてお読みください。オーディオブックはこのデバイスでも再生できます。';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2764,13 +2751,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noChannelsFound => 'チャンネルが見つかりません';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => '番組情報なし';
 
   @override
   String get liveBadge => 'ライブ';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'ライブに戻る';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2815,61 +2802,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return '次のシリーズ録画: $dateTime';
   }
 
   @override
-  String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+  String get noUpcomingSeriesRecording => 'シリーズ録画は予約されていますが、番組表に今後のエピソードがありません';
 
   @override
-  String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+  String get seriesRecordingSkipsShowing => 'この放送回はシリーズ録画でスキップされます';
 
   @override
-  String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+  String get seriesRecordingEpisodesQuestion => 'どのエピソードを録画しますか？';
 
   @override
   String get seriesRecordingAllEpisodes => '全エピソード';
 
   @override
-  String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+  String get seriesRecordingAllEpisodesDescription => '再放送を含むすべての放送回';
 
   @override
-  String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+  String get seriesRecordingNotRecordedEpisodes => '未録画のエピソード';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'ライブラリにあるエピソードをスキップし、各エピソードを1回のみ録画します';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => '新作エピソードのみ';
 
   @override
-  String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+  String get seriesRecordingNewEpisodesOnlyDescription => '初回放送のみ、再放送は除く';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'シリーズ録画の設定';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'シリーズ録画の設定を更新しました';
 
   @override
-  String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+  String get failedToUpdateSeriesRecording => 'シリーズ録画を更新できませんでした';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'このエピソードを録画';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'この番組を録画';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'この録画をキャンセル';
 
   @override
   String get cancelRecordingAction => '録画をキャンセル';
@@ -2884,30 +2864,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unableToCreateRecording => '録画を作成できません';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'シリーズを録画';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'シリーズ録画を予約しました';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'シリーズ録画をキャンセルしました';
 
   @override
-  String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+  String get unableToCreateSeriesRecording => 'シリーズ録画を作成できませんでした';
 
   @override
   String get watch => '視聴';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'チャンネルをライブで視聴';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => '最初から視聴';
 
   @override
-  String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+  String get liveTvRecordingFromStartPrompt => 'この番組は録画中のため、最初から視聴できます。';
 
   @override
   String get close => '閉じる';
@@ -2918,31 +2896,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+  String get playbackStreamLost => '再生が停止し、復旧できませんでした。';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'このデバイスではこの動画の形式を再生できません。外部プレイヤーをお試しください。';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return '再接続しています… ($attempt / $total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'ディスプレイを $fps fps に合わせています…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'ストリームを読み込んでいます...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => '前の再生を停止しています...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => '再生位置を復元しています...';
 
   @override
   String get failedToLoadRecordings => '録音のロードに失敗しました';
@@ -3017,7 +2994,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return '$sources を検索中';
   }
 
   @override
@@ -3121,7 +3098,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'エピソード $first-$last';
   }
 
   @override
@@ -3175,52 +3152,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get downloadedItems => 'ダウンロードしたアイテム';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'ダウンロード中';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count件',
+      one: '1件',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used / $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => '項目を選択';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'まだ保存されていません';
 
   @override
-  String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+  String get savedMediaNoDownloadsDetail => '開始したダウンロードはここに表示され、オフラインで再生できます。';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads => '現在ダウンロード中の項目はありません';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults => '一致するダウンロードが見つかりません';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => '最初から再生';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => '詳細を表示';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'ダウンロードを削除';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return '$season を削除';
   }
 
   @override
@@ -3228,32 +3204,32 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: '$count話を削除',
+      one: '1話を削除',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'シリーズを開く';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched => '次の未視聴エピソードを再生';
 
   @override
   String get savedMediaRead => '読む';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'ダウンロードをキャンセル';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'サイズ';
 
   @override
   String get sortByName => '名前';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => '追加日';
 
   @override
   String get storageLimit => 'ストレージ制限';
@@ -3297,7 +3273,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings => '設定';
 
   @override
-  String get settingsSearchHint => 'Search settings';
+  String get settingsSearchHint => '設定を検索';
 
   @override
   String get authentication => '認証';
@@ -3378,23 +3354,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get focusBorderColor => 'フォーカス境界線の色';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'テーマのデフォルト';
 
   @override
   String get watchedIndicators => '監視されているインジケーター';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'ポスターラベル';
 
   @override
-  String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+  String get showPosterLabelsSubtitle => '4K や HDR などのラベルをポスターに表示します。';
 
   @override
   String get always => 'いつも';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => '混在する行のみ';
 
   @override
   String get hideUnwatched => '未視聴を非表示にする';
@@ -3443,38 +3418,38 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seasonalEffectsDescription => '視覚効果と季節の装飾';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => '読み込みアニメーション';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Moonfin 全体で使用される読み込みアニメーションをカスタマイズします';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration => '読み込みアニメーションの設定';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => '画像';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Moonfin ロゴ';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'スピナー';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'ランナー';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => '月の満ち欠け';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
+  String get loadingAnimationImageMoonfinPhases => 'Moonfin フェーズ';
 
   @override
-  String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
+  String get loadingAnimationImageNeonfinPhases => 'Neonfin フェーズ';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'アニメーションのサイズ';
 
   @override
   String get loadingAnimationSizeThumbnail => 'サムネイル';
@@ -3489,58 +3464,58 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loadingAnimationSizeLarge => '大きい';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'アニメーションの位置';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => '左上';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => '上部中央';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => '右上';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => '左中央';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => '中央';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => '右中央';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => '左下';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => '中央下';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => '右下';
 
   @override
   String get loadingAnimationPositionBouncing => 'バウンド';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'アニメーションの速度';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => '遅い';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => '標準';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => '速い';
 
   @override
-  String get loadingAnimationSpeedUltra => 'Ultra';
+  String get loadingAnimationSpeedUltra => '超高速';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'テキストを表示';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'プレビュー';
 
   @override
   String get snow => '雪';
@@ -3555,49 +3530,49 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fallingLeaves => '落ち葉';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'クリスマス';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => '春の花びら';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'ホタル';
 
   @override
-  String get seasonalHalloween => 'Halloween';
+  String get seasonalHalloween => 'ハロウィン';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => '密度';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => '少なめ';
 
   @override
   String get seasonalDensityNormal => '普通';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => '多い';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'フォーカス追従';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'ハロウィンのプランシェットなど、季節のモチーフがホーム画面で選択した項目に付いて動きます';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'ホーム画面でマウスポインターの代わりに、ハロウィーンのプランシェットなどのホリデーアイテムを表示します';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => '季節の行';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'ライブラリのホリデー映画の行を表示します。利用可能な場合は Seerr のおすすめも表示されます。';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => '季節特集';
 
   @override
   String get seasonalRowCountry => '国';
@@ -3606,53 +3581,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seasonalRowCountryAuto => '自動';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'アメリカ合衆国';
 
   @override
-  String get countryCanada => 'Canada';
+  String get countryCanada => 'カナダ';
 
   @override
   String get seasonalRowCountryOther => '他の';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'ホリデー';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint => 'イベントのチェックを外すと、その行を非表示にします。';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => '通年表示';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'イベント期間外でも、チェックを入れたイベントの行を日替わりで表示します。';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => '新年';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'バレンタインデー';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'イースター';
 
   @override
-  String get holidayPride => 'Pride';
+  String get holidayPride => 'プライド';
 
   @override
-  String get holidayHalloween => 'Halloween';
+  String get holidayHalloween => 'ハロウィン';
 
   @override
-  String get holidayThanksgiving => 'Thanksgiving';
+  String get holidayThanksgiving => '感謝祭';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'クリスマス映画';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => '旧正月';
 
   @override
-  String get holidayDiwali => 'Diwali';
+  String get holidayDiwali => 'ディワーリー';
 
   @override
   String get themeMusic => 'テーマ曲';
@@ -3684,7 +3659,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get detailsBackgroundBlur => '詳細背景ぼかし';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => '背景の不透明度';
 
   @override
   String pixelValue(int value) {
@@ -3729,37 +3704,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoCrop => '自動トリミング';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => '黒帯の切り抜き';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      '再生開始後に映像内の黒帯を検出して切り抜き、画面いっぱいに表示します。プレイヤーのズームボタンから切り抜き直せます。';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => '再検出の間隔';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => '開始時に1回';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => '1秒ごと';
 
   @override
-  String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+  String get settingsCropBlackBarsIntervalDescription => '再生中のアスペクト比の変化に追従します。';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => '黒帯を切り抜き直しています';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => '黒帯を切り抜きました';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => '黒帯は見つかりませんでした';
 
   @override
-  String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+  String get playerBlackBarsNotDetected => '黒帯を検出できませんでした。明るいシーンでもう一度お試しください';
 
   @override
   String get stretch => 'ストレッチ';
@@ -3771,10 +3744,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get disabled => '無効';
 
   @override
-  String get manual => 'Manual';
+  String get manual => '手動';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => '自動検出';
 
   @override
   String get scaleOnTv => 'テレビのスケール';
@@ -3789,37 +3762,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showPreviewThumbnailsWhenSeeking => 'シーク時にプレビューのサムネイルを表示する';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => '単一サムネイル';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'フィルムストリップ';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => '全画面';
 
   @override
-  String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+  String get trickplaySettingsPreviewHint => 'スライダーをドラッグしてシーク時のプレビューを確認できます';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'プレビューサイズ';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'シークバーからの距離';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'シーク位置に追従';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'プレビューを中央に固定せず、シーク操作に合わせてシークバー上で移動させます';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'シーク中に一時停止';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'シーク中は再生を一時停止し、再生を押すと再開します。オフにすると、再生を続けたまま指定した位置へ直接ジャンプします';
 
   @override
   String get showDescriptionOnPause => '一時停止時に説明を表示';
@@ -3828,11 +3800,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dimVideoShowOverview => '一時停止中にビデオを暗くして概要テキストを表示する';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'チャプターマーカー';
 
   @override
-  String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+  String get showChapterMarkersDescription => 'シークバー上に各チャプターの開始位置を表示';
 
   @override
   String get osdLockButton => 'OSDロックボタン';
@@ -3841,139 +3812,135 @@ class AppLocalizationsJa extends AppLocalizations {
   String get osdLockButtonDescription => '長押しするまでタッチ入力をブロックするロック ボタンを表示します';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => '音量と明るさのスワイプ操作';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'プレイヤー上で上下にスワイプすると、左側で明るさ、右側で音量を調整できます';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'スワイプでシーク';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'コントロールの非表示中にプレイヤー上で左右にスワイプすると、早戻しや早送りができます';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'ジェスチャー表示を反転';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      '明るさと音量のインジケーターを、スワイプした側と同じ側または反対側に表示します';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => '同じ側';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => '反対側';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'プレイヤーボタン';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription => 'プレイヤーに表示するボタンを選択します';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      '再生コントロールは常に表示されます。それ以外の項目は自由に設定でき、デバイスの種類ごとに個別のリストが保存されます。';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'アクションボタン';
 
   @override
-  String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+  String get detailButtonsDescription => '詳細画面に表示するボタンを選択します';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      '再生ボタンは常に先頭に表示され、ロックされたボタンも常に表示されます。それ以外の項目は自由に設定でき、デバイスの種類ごとに個別のリストが保存されます。';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => '画面に表示するアクションボタン数';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      '「その他の操作」メニューにまとめるまでに表示するアクションボタンの数を設定します。';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stage では最大5個、Quick Look では最大6個、Frost では画面に応じて5〜6個のボタンが表示されます。残りは「その他」にまとめられます。';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => '自動 (テーマのデフォルト)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (再生のみ)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'すべて (横スクロール)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'メタデータ行';
 
   @override
-  String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+  String get detailMetadataDescription => '詳細画面に表示するメタデータの選択と並べ替えができます';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      '詳細画面に表示するメタデータ項目のオン / オフと並び順を設定します。デバイスの種類ごとに個別のリストが保存されます。';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => '公開年';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => '年齢制限';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => '再生時間とシーズン数';
 
   @override
   String get detailMetadataStatus => 'シリーズステータス';
 
   @override
-  String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+  String get detailMetadataStatusSubtitle => 'シリーズが継続中、終了、または再開予定かを表示します';
 
   @override
   String get detailMetadataGenres => 'ジャンル';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Seerr の提供状況';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Seerr のリクエスト状況や視聴可能かどうかを表示します';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => '今後のエピソード';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Sonarr と TMDB を使用して今後の放送・公開日を表示します';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'セクション';
 
   @override
-  String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+  String get detailSectionsDescription => '詳細画面に表示するセクションを選択します';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      '現在の詳細画面スタイルで表示できるセクションのみ一覧に表示されます。非表示にすると、そのセクションを含むすべてのスタイルで非表示になります。';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'ヘッダー';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'セクション';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => '人物ページ';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'コレクションページ';
 
   @override
   String get detailSectionGroupOther => '他の';
@@ -3982,7 +3949,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get detailSectionLogo => 'ロゴ';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle => 'オフ時はタイトルをテキストで表示します';
 
   @override
   String get detailSectionTagline => 'キャッチフレーズ';
@@ -3991,7 +3958,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get detailSectionPoster => 'ポスター';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'バージョンバッジ';
 
   @override
   String get detailSectionUpNext => '次は次へ';
@@ -4003,10 +3970,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get detailSectionCast => 'キャスト';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'コレクションページにも表示します';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => '監督・脚本';
 
   @override
   String get detailSectionStudios => 'スタジオ';
@@ -4024,165 +3991,160 @@ class AppLocalizationsJa extends AppLocalizations {
   String get detailSectionMoreLikeThis => 'もっと似たもの';
 
   @override
-  String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+  String get detailSectionMoreLikeThisSubtitle => '類似のアルバムやアーティストも含める';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'その他のエピソード';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'エピソードページに表示';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'メディア情報';
 
   @override
-  String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+  String get detailSectionMediaInfoSubtitle => 'ファイル、ストリーム、ダイレクト再生の確認';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'ジャンルとタグ';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => '統計';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => '配信サービス';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => '配信中';
 
   @override
   String get detailSectionSeerrRecommendations => '推奨事項';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => '類似作品';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'コレクションバナー';
 
   @override
   String get detailSectionSeerrPersonAppearances => '出演作品';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'スタッフクレジット';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => '人物ページに表示';
 
   @override
   String get detailSectionBiography => 'バイオグラフィー';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => '出生地';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'リンク';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle => 'IMDb、TMDB、SNS';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Minimalist で Spotlight が使用されるページに表示されます';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'ゲスト出演';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'ミュージックビデオ';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'プレイリスト順';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => '書籍のジャンル';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => '写真の詳細';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return '次回: $date (S$season:E$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => '今日';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => '明日';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => '公開予定の映画 (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => '放送予定のシリーズ (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => '公開・放送予定';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Radarr と Sonarr のカレンダー';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Radarr カレンダー';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Sonarr カレンダー';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: '$days日後',
+      one: '明日',
+      zero: '今日',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => '劇場公開';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'デジタル';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'パッケージ版';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => '公開・放送予定カレンダー';
 
   @override
-  String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+  String get upcomingCalendarsDescription => 'Radarr と Sonarr の行に表示する内容を選択します。';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema => '劇場公開予定を表示';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital => 'デジタル配信予定を表示';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical => 'パッケージ発売予定を表示';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate => 'ホーム画面に公開・放送日を表示';
 
   @override
-  String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+  String get radarrCalendarHideDownloaded => 'サーバーに追加済みの映画を非表示';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'エピソード情報を表示';
 
   @override
-  String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+  String get sonarrCalendarHideDownloaded => 'サーバーに追加済みのエピソードを非表示';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars => 'Sonarr と Radarr のカレンダーを統合';
 
   @override
   String get moveUp => '上に移動';
@@ -4192,17 +4154,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buttonOrderHint =>
-      'Use the arrows to change the order. On a remote, left and right move the highlighted button. Switching one off drops it below the rest.';
+      '矢印で順番を変更できます。リモコンでは左右ボタンで選択中のボタンを移動できます。オフにした項目は一番下に移動します。';
 
   @override
-  String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+  String get buttonShownInSyncPlayGroup => 'ウォッチパーティの参加中のみ表示されます';
 
   @override
-  String get orientationLock => 'Orientation Lock';
+  String get orientationLock => '画面の向きをロック';
 
   @override
-  String get fullscreen => 'Fullscreen';
+  String get fullscreen => 'フルスクリーン';
 
   @override
   String get audioBehavior => 'オーディオの動作';
@@ -4221,7 +4182,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      '言語を照合する前に、ファイルでデフォルトに設定されているトラックを選択します。';
 
   @override
   String get preferAudioDescription => '音声解説トラックを優先';
@@ -4307,11 +4268,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '元のストリームをダイレクト再生もパススルーもできない場合に、マルチチャンネルオーディオを変換する形式を選択します。';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'トランスコードする音声コーデック';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'サーバーはこれらの形式の音声をそのまま送信せず、変換します。';
 
   @override
   String get settingsAudioFallbackCodecAuto => '自動検出\n(推奨)';
@@ -4392,97 +4353,92 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      '圧縮サラウンド音声をテレビやレシーバーに送信する方法です。';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => '音声遅延 (デコード時)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'このデバイスで音声をデコードする場合にすべての動画へ適用されます。マイナスの値にすると音声が早く再生されます。';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => '音声遅延 (パススルー)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      '音声をテレビやレシーバーにパススルー出力する場合にすべての動画へ適用されます。マイナスの値にすると音声が早く再生されます。';
 
   @override
-  String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+  String get settingsAudioPassthroughModeDisabled => '無効 (常にこのデバイスでデコード)';
 
   @override
-  String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+  String get settingsAudioPassthroughModeAuto => '自動 (デバイスの対応状況に合わせる)';
 
   @override
-  String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+  String get settingsAudioPassthroughModeManual => '手動 (以下で形式を選択)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'どの音声をそのままレシーバーに出力するかは、Apple デバイス側で自動的に判断されます。DTS と TrueHD は常にデバイス上で先にデコードされます。';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput => 'パススルー出力';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'HDMI 接続用のビットストリームのパッキング方式です。このデバイスでパススルーが無音になる場合や途切れる場合は、アプリパッカーをお試しください。';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      '自動、システムパッカー (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec => 'アプリパッカー (AudioTrack IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+  String get settingsAudioPassthroughOutputIecLabel => 'アプリ (IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+  String get settingsAudioPassthroughOutputIecTrueHd => 'アプリパッカー (TrueHD のみ)';
 
   @override
-  String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+  String get settingsAudioPassthroughOutputIecTrueHdLabel => 'アプリ (TrueHD のみ)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'ほとんどのテレビや AV レシーバーで動作します。まずはこの設定をお試しください。';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      '「自動」でパススルーが無音になる場合や途切れる場合にお試しください。';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      '「自動」では TrueHD が Atmos なしで再生される一方、アプリパッカーでは他の形式が再生できない場合にお試しください。';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback => '無音パススルーをデコード';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      '出力先でパススルートラックを再生できず無音になる場合、代わりにこのデバイスでデコードします。';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'デコードされたすべての音声を2チャンネルにダウンミックスします。';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Dolby Atmos (JOC) を含む E-AC-3 をビットストリーム出力します。';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'DTS:X を含む DTS-HD をビットストリーム出力します。';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Dolby Atmos を含む TrueHD をビットストリーム出力します。';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD パススルー';
@@ -4640,19 +4596,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get defaultSubtitleLanguage => 'デフォルトの字幕言語';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => '字幕のダウンロード言語';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      '字幕をダウンロードする際に検索する言語を最大5言語まで指定します。「自動」では、デフォルトの字幕言語または動画に基づいて1言語を検索します。';
 
   @override
-  String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+  String get preferredSecondarySubtitleLanguage => '優先する副字幕の言語';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      '2つ目の字幕トラックを同時に表示します。字幕メニューで最初にプライマリとセカンダリのどちらのトラックかを選択します';
 
   @override
   String get defaultToNoSubtitles => 'デフォルトは字幕なし';
@@ -4664,25 +4619,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subtitleSize => '字幕サイズ';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'メイントラック';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'サブトラック';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'セカンダリ字幕';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'サブトラックの遅延調整';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return '$setting を下げる';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return '$setting を上げる';
   }
 
   @override
@@ -4781,19 +4736,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get semiTransparentBlack => '半透明ブラック';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => '半透明の白';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'ライトグレー';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'ダークグレー';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'ブルー';
 
   @override
-  String get magenta => 'Magenta';
+  String get magenta => 'マゼンタ';
 
   @override
   String get global => 'グローバル';
@@ -4827,36 +4782,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return '$profile をリセットしますか？';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'サーバーから $profile プロフィールを削除し、このデバイスの同期設定をすべてデフォルトに戻します。';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'サーバーから保存済みのプロフィールをすべて削除し、このデバイスの同期設定をすべてデフォルトに戻します。';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return '$profile プロフィールをデフォルトにリセットしました。';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle => '評価設定をリセットしますか？';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      '表示するソースや表示順など、評価に関するすべての設定をデフォルトに戻します。';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => '評価設定をデフォルトにリセットしました。';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return '$profile プロフィールのリセットに失敗しました。';
   }
 
   @override
@@ -4879,11 +4834,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wifiOnlyDownloads => 'WiFi のみのダウンロード';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'オフラインダウンロードを有効にする';
 
   @override
-  String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+  String get tvOfflineDownloadsSubtitle => '作品ページにダウンロード操作を表示';
 
   @override
   String get reportDownloadsActivity => 'サーバーにダウンロードを表示';
@@ -4914,11 +4868,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get defaultLabel => 'デフォルト';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'SDカード';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Android では Moonfin 専用のフォルダへの書き込みのみ許可されており、このデバイスにはリムーバブルストレージがありません。他のアプリからアクセスできる場所に保存するには、上の「ダウンロードフォルダに保存」をオンにしてください。';
 
   @override
   String get saveToDownloadsFolder => 'ダウンロードフォルダーに保存';
@@ -4957,8 +4911,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダウンロードしたメディアは、デバイスの Downloads/Moonfin に保存されます。これらのファイルは、ギャラリーや音楽プレーヤーなどの他のアプリに表示されます。\n\n既存のダウンロードは現在の場所に残ります。';
 
   @override
-  String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+  String get transcodingTimeRemainingUnavailable => 'トランスコード中: 残り時間は表示できません';
 
   @override
   String get enable => '有効にする';
@@ -4989,20 +4942,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showFavoritesButton => 'お気に入りボタンを表示';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'ライブTVボタンを表示';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'ダウンロードボタンを表示';
 
   @override
   String get showLibrariesInButton => 'ツールバーにライブラリを表示';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => '各ライブラリを個別に表示';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      '「ライブラリ」メニューにまとめず、各ライブラリをナビゲーションバーに個別のボタンとして表示します';
 
   @override
   String get navbarAlwaysExpanded => 'ナビゲーションバーのラベルを常に表示';
@@ -5017,10 +4970,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navbarColor => 'ナビゲーションバーの色';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'オーバーレイの色';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'オーバーレイの不透明度';
 
   @override
   String get gray => 'グレー';
@@ -5080,57 +5033,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showLibrariesFromAllServers => '接続されているすべてのサーバーのライブラリを表示する';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => '映画とTV番組のライブラリを統合';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'マルチサーバーライブラリがオンの場合、すべてのサーバーの「映画」ライブラリと「TV番組」ライブラリをそれぞれ1つにまとめて表示します。複数のサーバーにある作品は1件のみ表示されます。';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: '$count台のサーバーで利用可能',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return '$servers では変更されませんでした';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => '最近の追加・公開作品';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => '視聴済みを非表示';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'ホームの最近追加された作品と最近リリースされた作品の行から、視聴済みの作品を非表示にします。';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => '最近の行を種別ごとに統合';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'ホームの「最近の追加」と「最近のリリース」の行で、同じ種類の個別ライブラリをまとめます。';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'ライブラリ表示';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => '動画ライブラリのスタイル';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      '「クラシック」はアイコンボタンのみの従来のヘッダーです。「モダン」は検索とラベル付きの並べ替え・グループ化・フィルターボタンを1つのバーにまとめます。「ドック」は操作ボタンとインデックス文字をサイドパネルに配置します。';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      '「クラシック」はアイコンボタンのみの従来のヘッダーです。「モダン」は検索バーの下にラベル付きの並べ替え・グループ化・フィルターチップを追加します。「ドック」は操作ボタンを画面下部のバーに配置します。';
 
   @override
   String get libraryStyleClassic => 'クラシック';
@@ -5139,66 +5092,66 @@ class AppLocalizationsJa extends AppLocalizations {
   String get libraryStyleModern => 'モダン';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => '下部固定';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'ブックライブラリのスタイル';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'クラシックは注目作品の下に並ぶ従来の棚です。読書ルームは読んでいる作品を大きなカードで先頭に表示します。ブックストアはライブラリ全体をグリッドで閲覧できます。';
 
   @override
   String get bookLibraryStyleClassic => 'クラシック';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'リーディングルーム';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'ブックストア';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'ミュージックライブラリのスタイル';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'クラシックは「続きから聴く」カードの下に並ぶ従来の行です。クイックアクセスは最近のアルバムとプレイリストのグリッドから始まります。イマーシブは再生中のアルバムを先頭に大きく表示します。';
 
   @override
   String get musicLibraryStyleClassic => 'クラシック';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'クイックアクセス';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => '没入型';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'もう一度聴く';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'マイプレイリスト';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'このアルバムの収録曲';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => '音楽を検索';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$countシリーズ',
+      one: '1シリーズ',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count 件進行中';
   }
 
   @override
@@ -5206,23 +5159,23 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: '全$count作品を表示',
+      one: '1作品を表示',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => '本を検索';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => '表示';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'A-Z';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => '頭文字で移動';
 
   @override
   String get groupItemsIntoCollections => 'アイテムをコレクションにまとめる';
@@ -5252,21 +5205,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showInLatestMedia => '最新メディアに出演';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'ライブラリの順序';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'ライブラリの表示順を選択します';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'ライブラリは、「マイメディア」、最近追加された行、およびナビゲーションバーにこの順序で表示されます。この順序はサーバーアカウントに保存されるため、サインインしている他のアプリにも反映されます。';
 
   @override
-  String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+  String get libraryOrderTvHint => '左右キーを押して、選択中のライブラリを移動します。';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed => 'ライブラリの並び順を保存できませんでした';
 
   @override
   String get sourceLibraries => 'ソースライブラリ';
@@ -5305,11 +5257,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'さまざまなメディアバーのスタイルから選択するか、メディアバーをオフにします。';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'ホームの行を重ねて表示';
 
   @override
-  String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+  String get peekHomeRowsDescription => 'メディアバーの下端に、最初の行の上半分を表示します';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5321,10 +5272,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mediaBarModeOff => 'オフ';
 
   @override
-  String get mediaBarModeBookshelf => 'Bookshelf';
+  String get mediaBarModeBookshelf => '本棚';
 
   @override
-  String get mediaBarModeGallery => 'Gallery';
+  String get mediaBarModeGallery => 'ギャラリー';
 
   @override
   String get mediaBarModeBanner => 'バナー';
@@ -5342,23 +5293,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get contentType => 'コンテンツタイプ';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'ソース';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'ランダム';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => '並べ替え順';
 
   @override
-  String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+  String get mediaBarSortOrderDescription => '選択したメディアバーのスライドを表示する順序';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'ソースのデフォルト';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'ランダム';
 
   @override
   String get mediaBarSortDateAddedNewest => '追加日 (新しい順)';
@@ -5367,69 +5317,68 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => '追加日 (古い順)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'リリース日 (新しい順)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => 'リリース日 (古い順)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => '新着バナー';
 
   @override
-  String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+  String get mediaBarNewReleaseDaysDescription => 'エピソードの放送後、新着として表示する期間です。';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => '新シリーズ';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => '新シーズン';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => '新着エピソード';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => '新着エピソード';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => '新作映画';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => '新作リリース';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => '新作リリース';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      '新作のシリーズ、シーズン、エピソード、映画にラベルを表示します。';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'ラベル';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => '新着エピソードの表示期間';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => '新作映画の表示期間';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      '公開後に映画を新作として扱う期間です。劇場公開映画はサーバーに追加されるまで時間がかかることが多いため、エピソードより長めに設定してください。';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'キャッチコピーを表示';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      '「新作映画」の下に映画のキャッチコピーを表示します。キャッチコピーがない場合はラベルのみ表示されます。';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => '視聴中のシリーズを優先';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      '視聴を開始したシリーズやお気に入りに登録したシリーズが先頭に表示されます。';
 
   @override
   String get moviesAndTvShows => '映画とテレビ番組';
@@ -5471,16 +5420,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enableTrailerAudio => 'メディアバーの予告編でオーディオを有効にします';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => '予告編の音量';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription => 'メディアバーの予告編の再生音量';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => '予告編の字幕';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription => 'YouTube 予告編に字幕を表示します';
 
   @override
   String get episodePreview => 'エピソードのプレビュー';
@@ -5503,11 +5452,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enablePreviewAudio => 'トレーラーとエピソードのプレビューの音声を有効にする';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'プレビュー音量';
 
   @override
-  String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+  String get previewVolumeDescription => 'カード上のメディアプレビューの再生音量';
 
   @override
   String get latestMedia => '最新メディア';
@@ -5516,11 +5464,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentlyReleased => '最近リリースされた';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType => '最近公開されたシリーズの並べ替え';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'ホーム画面の「最近公開されたシリーズ」行を、シリーズ、最新シーズン、または最新エピソードの放送日で並べ替えます';
 
   @override
   String get myMedia => '私のメディア';
@@ -5547,7 +5495,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get liveTV => 'ライブテレビ';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'お気に入りチャンネル';
 
   @override
   String get resetToDefaults => 'デフォルトにリセットする';
@@ -5565,28 +5513,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get combineBothRows => '両方の行を 1 つのホーム セクションに結合します';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'デフォルトの動作';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      '「視聴を続ける」や「次に視聴」の項目を選択したときの動作';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => '詳細へ移動';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'すぐに再生';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => '「次に視聴」の最大日数';
 
   @override
-  String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+  String get nextUpMaxDaysDescription => '最後に視聴してからシリーズが「次に視聴」に表示され続ける期間';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days 日';
   }
 
   @override
@@ -5596,26 +5543,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fullScreenRowsDescription => '1 画面に表示するホーム行を 1 行に制限します';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => '行の余白';
 
   @override
-  String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+  String get homeRowsPaddingDescription => 'ホームの行間の余白を調整します';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'クラシック行の余白';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'モダン行の余白';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'ジャンルとスタジオ';
 
   @override
   String get homeRowsExternalLists => '外部リスト';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => '配信サービス';
 
   @override
   String get perRowSettings => '行ごとの設定';
@@ -5657,11 +5603,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enablePinCode => 'PINコードを有効にする';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'PIN 同期済み';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'サーバー上の PIN を解除できませんでした。まだ設定されている場合は、サーバー管理者に削除を依頼してください。';
 
   @override
   String get requirePinToAccess => 'アカウントにアクセスするには PIN が必要です';
@@ -5711,22 +5657,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dimmingLevel => '調光レベル';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio => '音楽とオーディオブックの再生中にも表示';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      '音声の再生中にもスクリーンセーバーを起動し、カバーアートが長時間表示され続けるのを防ぎます。';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'テレビをスリープさせるまでの時間';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'この時間ボタンを押さないと Moonfin を終了し、テレビ本体のスクリーンセーバーとスリープタイマーが作動するようにします。一時停止中の再生は先に停止されるため、再開位置は保持されます。';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'この時間、ボタン操作がないと、Apple TV 本体のスクリーンセーバーおよびスリープ設定に画面を戻します。Moonfin は開いたままになるため、続きからすぐに再開できます。';
 
   @override
   String get maxAgeRating => '最大年齢評価';
@@ -5758,10 +5704,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get screensaverGeneralSettings => '一般設定';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => '表示コンポーネント';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'ライブラリコンテンツ';
 
   @override
   String get screensaverBackdrop => '背景';
@@ -5773,34 +5719,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => '穏やか';
 
   @override
   String get screensaverBackdropNeonPulse => 'Neon Pulse';
 
   @override
-  String get screensaverBackdropAurora => 'Aurora';
+  String get screensaverBackdropAurora => 'オーロラ';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => '追加コンポーネント';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Moonfin ロゴ';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'ランナー';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => '表示要素の動き';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => '表示要素の位置';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => '表示要素のサイズ';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'すべて (デフォルト)';
 
   @override
   String get rottenTomatoesCritics => 'ロッテン・トマト (批評家)';
@@ -5842,16 +5788,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get additionalRatings => '追加の評価';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'MDBList で視聴中';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count 人視聴中';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users 人が視聴中 · 映画 $movies 本 · シリーズ $shows 本';
   }
 
   @override
@@ -5860,7 +5806,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '本日 $users 人が視聴 · 映画 $movies 本 · シリーズ $shows 本';
   }
 
   @override
@@ -5901,47 +5847,47 @@ class AppLocalizationsJa extends AppLocalizations {
       'サーバープラグインは現在検出されません。ローカル設定では、保存された値または組み込みのデフォルトが引き続き使用されます。';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Moonbase アドレス';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => '接続済み';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return '接続済み、バージョン $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => '同期オン';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => '同期オフ';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      '別のプロフィールを選択するまで、このデバイスは選択したプロフィールと同期します。';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => '全体に適用';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'グローバル設定を上書き';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'このデバイス';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => '読み込む';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'サーバーからこのデバイスへ';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'このデバイスからサーバーへ';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return '$profile プロフィールをリセット';
   }
 
   @override
@@ -5981,16 +5927,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tags => 'タグ';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'ジャンルとタグ';
 
   @override
   String get seerrDiscoveryRows => 'Seerr のディスカバリー行';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Seerr ディスカバースライダー';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'マイウォッチリスト';
 
   @override
   String get resetRowsToDefaults => '行をデフォルトにリセットする';
@@ -6011,28 +5957,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hideAdultContent => '結果内のアダルト コンテンツを非表示にする';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems => 'コレクションの未収録作品を表示';
 
   @override
-  String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+  String get showMissingCollectionItemsDesc => 'コレクションページに未追加の作品を含める';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges => 'Seerr の提供状況バッジを表示';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'アプリ全体のポスターやシーズンに Seerr のステータスを表示します';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'バッジのスタイル';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'バッジはポスターの隅に Seerr のドットを表示します。バナーはポスターの上部にステータスを表示します。';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'バッジ';
 
   @override
   String get seerrNotificationsSection => '通知';
@@ -6056,18 +6001,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seerrNotifyIssuesSubtitle => '新しい問題、返信、解決';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => '新しいメディアの追加';
 
   @override
-  String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+  String get seerrNotifyNewMediaSubtitle => 'サーバーのライブラリに新しく追加されたすべての項目';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'テスト通知を送信';
 
   @override
-  String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+  String get seerrTestNotificationDesc => 'アプリ内およびバックグラウンドのプッシュ通知の配信を確認';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6079,83 +6022,79 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString台のデバイス',
+      one: '1台のデバイス',
     );
-    return 'Dispatched to $_temp0.';
+    return '$_temp0に送信しました。';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'アプリ内通知を送信しました。サーバーのプッシュ通知は無効になっています。';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed => 'テスト通知の送信に失敗しました';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'サーバープッシュ';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'デバイスプッシュ';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => '登録済み';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => '未登録';
 
   @override
   String get notificationsTitle => '通知';
 
   @override
-  String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+  String get notificationsSettingsSubtitle => 'サーバーからの通知、おやすみ時間、履歴';
 
   @override
-  String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+  String get notificationsSeerrLink => '受け取るリクエスト・問題・ライブラリの通知を選択';
 
   @override
   String get notificationsLibrarySection => 'ライブラリ';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => '新着エピソード';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      '映画は常に通知されます。視聴中のシリーズは、お気に入りまたは視聴を開始したシリーズです。';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'すべてのシリーズ';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => '視聴中のシリーズのみ';
 
   @override
   String get notificationsRecordings => '録画';
 
   @override
-  String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+  String get notificationsRecordingsSubtitle => '録画予約が完了または失敗したとき';
 
   @override
   String get notificationsOtherSection => '他の';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'おやすみ時間';
 
   @override
-  String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+  String get quietHoursSubtitle => 'スマートフォンの通知を一時保留し、終了後にまとめて送信';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => '開始';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => '終了';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => '通知履歴';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6167,15 +6106,15 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '未読$countString件',
+      one: '未読1件',
+      zero: '未読なし',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => '通知はまだありません';
 
   @override
   String testNotificationSent(num count) {
@@ -6187,10 +6126,10 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString台のデバイス',
+      one: '1台のデバイス',
     );
-    return 'Sent to $_temp0.';
+    return '$_temp0に送信しました。';
   }
 
   @override
@@ -6203,8 +6142,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other: '$countString台のデバイスは登録が解除されていたため削除しました。',
+      one: '1台のデバイスは登録が解除されていたため削除しました。',
     );
     return '$_temp0';
   }
@@ -6219,39 +6158,39 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '$countString台のデバイスに到達できませんでした。',
+      one: '1台のデバイスに到達できませんでした。',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'アプリ内通知を送信しました。プッシュ通知に登録されているデバイスがありません。';
 
   @override
   String get notificationChannelGeneral => '一般';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => '新しいリクエスト';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'リクエストの更新';
 
   @override
   String get notificationChannelIssues => '問題';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => '新着メディア';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'リマインダー';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'サーバーメッセージ';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'ウォッチパーティ';
 
   @override
   String get notificationChannelRecordings => '録画';
@@ -6407,7 +6346,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'ダウンロード中 · $done / $total';
   }
 
   @override
@@ -6429,56 +6368,56 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seerrImportingStatus => '取り込み中';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'ダウンロード済み、インポート待ち';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => '停滞中';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'ダウンロードに失敗しました';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'インポートがブロックされています';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'まだ見つかっていません';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'インデクサーを検索中';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return '未検出 · 最終検索: $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'まだ利用できません';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return '$date に利用可能';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return '次のエピソード: $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => '別のリリースを取得';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return '$service はダウンロードクライアントから $release を削除し、再度取得しないようブロックした上で、別のリリースを検索します。';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return '削除しました。$service が別のリリースを検索しています。';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed => 'ダウンロードを削除できませんでした';
 
   @override
   String itemsCount(int count) {
@@ -6492,28 +6431,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get requestMore => 'さらにリクエスト';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => '4K で追加リクエスト';
 
   @override
   String get request => 'リクエスト';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => '4K をリクエスト';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => '4K リクエスト済み';
 
   @override
   String get cancelRequest => 'キャンセルリクエスト';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => '4K リクエストをキャンセル';
 
   @override
   String get playInMoonfin => 'Moonfin でプレイする';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'リクエスト者';
 
   @override
   String requestedByName(String name) {
@@ -6521,13 +6460,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'リクエストを管理';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'ウォッチリスト';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'ウォッチリスト登録済み';
 
   @override
   String get approve => '承認する';
@@ -6555,25 +6494,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keep => '保つ';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'リクエストを削除';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return '「$title」の失敗したリクエストを削除します。あとで再リクエストできます。';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'リクエストは削除されませんでした。再試行されたか、一部がすでに届いています。';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return '$name による「$title」の失敗したリクエストを削除します。あとで再リクエストできます。';
   }
 
   @override
-  String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+  String get removeFailedRequestError => 'リクエストを削除できませんでした。もう一度お試しください。';
 
   @override
   String get itemNotFoundInLibrary => 'Moonfin ライブラリにアイテムが見つかりません';
@@ -6603,7 +6541,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return '$type を 4K でリクエスト';
   }
 
   @override
@@ -6613,20 +6551,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allSeasons => 'オールシーズン';
 
   @override
-  String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+  String get seerrSeriesContinuing => 'シリーズ継続中 · 今後のシーズンをリクエスト可能';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'このシリーズを自動で照合できませんでした。下から該当する作品を選択してください。';
 
   @override
-  String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+  String get seerrSeriesNoMatch => 'このシリーズに一致する作品が見つからなかったため、リクエストできません。';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Sonarr でこのシリーズが見つからないか、接続できませんでした。もう一度お試しいただくか、Seerr でこのシリーズを確認してください。';
 
   @override
   String get advancedOptions => '詳細オプション';
@@ -6774,88 +6710,82 @@ class AppLocalizationsJa extends AppLocalizations {
   String get issueTypeAudio => 'オーディオ';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => '作品情報やアートワーク';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'バージョン・エディションの誤り';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => '詳細 (任意)';
 
   @override
-  String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+  String get issueDetailsRequiredHint => '「その他」で報告するには、問題の内容を入力してください。';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return '$max 文字以内で入力してください。';
   }
 
   @override
-  String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+  String get issueReportPrivate => 'この報告はあなたと管理者のみが閲覧できます。';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'この報告は Silo 上であなたと管理者のみが閲覧できます。また、あなたの名前とともに管理者が利用する課題管理ツールにも送信されます。';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => '問題を報告しました';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => '対応見送り';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '報告$count件',
+      one: '報告1件',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return '$name 他 $count 人が報告';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'コメントはサーバーの管理者が利用する課題管理ツールにも送信されます。';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => '問題報告を取り下げる';
 
   @override
-  String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+  String get withdrawIssueConfirm => 'この問題報告を取り下げますか？報告内容とコメントが削除されます。';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'この問題を削除しますか？すべての報告とタイムラインが削除されます。問題トラッカー上のコピーは残ります。';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled => 'このサーバーでは問題の報告が無効になっています。';
 
   @override
-  String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+  String get issueReportUnavailable => 'この作品は現在利用できません。';
 
   @override
-  String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+  String get issueReportQuota => '未解決の報告が多すぎます。一部が解決されてから再度報告してください。';
 
   @override
-  String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+  String get issueReportLater => '現在、これ以上問題を報告できません。しばらくしてからもう一度お試しください。';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed => '問題を報告できませんでした。もう一度お試しください。';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed => 'この問題を更新できませんでした。もう一度お試しください。';
 
   @override
   String get whatsWrong => 'どのような問題ですか?';
@@ -7154,83 +7084,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'ライブTVには Emby Premiere が必要です。ない場合、サーバーはチャンネルの取り込みや録画を行えません。';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'トライアル終了後、Backup & Restore の利用には Emby Premiere が必要です。';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => '起動時にサーバーを実行';
 
   @override
-  String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+  String get adminGeneralLaunchWebApp => 'サーバー起動時にブラウザで Web アプリを開く';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'ホーム画面のバナーテキスト';
 
   @override
-  String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+  String get adminGeneralBannerTextHelp => 'すべてのユーザーのホーム画面に表示';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'メンテナンスモード';
 
   @override
-  String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+  String get adminGeneralMaintenanceMode => 'サーバーをメンテナンスモードにする';
 
   @override
-  String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+  String get adminGeneralMaintenanceModeHelp => 'ユーザーにはメンテナンスメッセージのみが表示されます。';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'メンテナンスメッセージ';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      '空欄にすると、各ユーザーの言語で標準のメッセージが表示されます。';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => '自動アップデート';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'サーバーを自動でアップデートする';
 
   @override
-  String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+  String get adminGeneralAutoRestart => 'アップデートを適用するために自動で再起動する';
 
   @override
-  String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+  String get adminGeneralAutoRestartHelp => 'アクティブなユーザーがいないときのみサーバーを再起動します。';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'システムイベント後 ($event)';
   }
 
   @override
-  String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+  String get adminPluginNeedsPremiere => '14日間の無料トライアル後は Emby Premiere が必要';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Emby は Backup & Restore プラグインを使用してバックアップします。';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Backup & Restore プラグインがインストールされていません。このサーバーをバックアップするには、プラグインカタログからインストールしてください。';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => '今すぐバックアップ';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'フルバックアップ';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'データベースバックアップ';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7239,1206 +7162,1150 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return '$name を復元しますか？このサーバーのライブラリ、設定、ユーザー、パスワードが置き換えられ、完了後にサーバーがシャットダウンします。手動で再起動する必要がある場合があります。';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'サーバー ID を復元';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      '同じバックアップを複数のサーバーに復元する場合はオフにしてください。';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      '復元が完了し、サーバーをシャットダウンしています。自動で再起動しない場合は、手動で起動してください。';
 
   @override
-  String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+  String get adminHiddenRemotely => 'リモート接続時にログイン画面から非表示にする';
 
   @override
-  String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+  String get adminHiddenFromUnusedDevices => 'サインインしたことのないデバイスのログイン画面から非表示にする';
 
   @override
-  String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+  String get adminSimultaneousStreamLimitHelp => 'このユーザーが同時に再生できる動画の本数を制限します。';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => '無制限';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'リモート自動画質 (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'プレイヤーが自動画質の場合、リモート再生時に使用します。自動検出するには空欄にしてください。';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'カメラアップロードを許可';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => '字幕のダウンロードを許可';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'メディアの変換を許可';
 
   @override
-  String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+  String get adminAllowSyncTranscoding => 'トランスコードが必要なダウンロードを許可';
 
   @override
-  String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+  String get adminAllowSharingPersonalItems => '他のユーザーとのプレイリスト共有を許可';
 
   @override
-  String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+  String get adminAllowPreferenceAccess => '自分のパスワードとプロフィール画像の変更を許可';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'タグモード';
 
   @override
   String get adminEmbyConnect => 'Emby 接続';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser => 'Emby Connect のユーザー名またはメールアドレス';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'サーバーアドレスを知らなくても、どの Emby アプリからでもこのユーザーがサインインできるようになります。';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => '連携';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => '連携を解除';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Emby Connect と連携済み';
 
   @override
-  String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+  String get adminEmbyConnectPending => '招待を送信しました。相手が承認すると連携が完了します。';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked => 'Emby Connect との連携を解除しました';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'そのユーザー名またはメールアドレスの Emby Connect アカウントはありません。';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'プレイリストファイルをインポート';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => '全体検索から除外';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly => '強制字幕のみダウンロード';
 
   @override
-  String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+  String get adminLibImportCollections => 'メタデータダウンローダーからコレクションをインポート';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'プレビューサムネイルの間隔';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return '$count秒ごと';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'チャプターマーカーの位置';
 
   @override
-  String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+  String get adminLibSaveThumbnailsWithMedia => 'プレビューサムネイルをメディアフォルダーに保存';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'イントロマーカー';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'イントロを検出';
 
   @override
-  String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+  String get adminLibIntroDetectionDuringScan => 'ライブラリスキャン中にイントロを検出';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Emby 番組表データ';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'ラインナップを選択してください。何も表示されない場合は、郵便番号を確認してください。ラインナップの利用には Emby Premiere が必要です。';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => '録画時にサーバーをスリープ解除';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'ライブTVチャンネル';
 
   @override
-  String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+  String get adminPageDescLiveTvChannels => 'チャンネルのオン・オフと表示順を設定';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'チャンネルがまだありません。チューナーを設定し、サーバーがチャンネルをインポートするとここに表示されます。';
 
   @override
   String get adminTranscodingHwaAdvanced => '詳細設定';
 
   @override
-  String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+  String get adminTranscodingHwaHelp => '詳細設定では、ハードウェアコーデックの選択と並べ替えができます。';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders => '優先するハードウェアデコーダー';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => '優先するハードウェアエンコーダー';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'トランスコーダーが作業ファイルを保存する場所です。空欄にすると、サーバーのデータフォルダーを使用します。';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      '十分なバッファがたまったらトランスコードの速度を下げ、CPU 使用率を抑えます。';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      '音声をダウンミックスする際に音量を上げます。1 にすると元の音量を維持します。';
 
   @override
-  String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+  String get adminTranscodingFontExtraction => 'フォントのリアルタイム抽出を許可';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution => '最大トランスコード解像度';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'アプリがどの画質を要求しても、すべてのトランスコードに適用される上限です。';
 
   @override
-  String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+  String get adminTranscodingToneMapSoftware => 'ソフトウェアトランスコードのトーンマッピング';
 
   @override
-  String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+  String get adminTranscodingToneMapHardware => 'ハードウェアトランスコードのトーンマッピング';
 
   @override
-  String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+  String get adminTranscodingToneMapHelp => 'トランスコード時に HDR 映像が暗く白っぽくなるのを防ぎます。';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'ローカル IP アドレス';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'サーバーがアプリに通知するローカルアドレスです。空欄にすると自動検出します。';
 
   @override
-  String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+  String get adminNetworkingBehindProxy => 'リバースプロキシで HTTPS を処理';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => '外部ドメイン';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'リモート接続用のドメインまたはダイナミック DNS 名です。プロトコルやポート番号は含めないでください。カスタム証明書を使用する場合に必要です。';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => '自動ポートマッピングを有効にする';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'UPnP を使用して、外部ポートをローカルポートに割り当てようとします。一部のルーターでは対応していません。';
 
   @override
-  String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+  String get adminNetworkingProxyHeaders => 'プロキシヘッダーからクライアントアドレスを取得';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'X-Forwarded-For などのヘッダーから各クライアントのアドレスを取得します。リバースプロキシ配下でのみ有効にしてください。';
 
   @override
-  String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+  String get adminNetworkingProxyHeadersRemote => 'リモートアドレスを含む場合のみ';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only => '送信リクエストに IPv4 を使用';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'IPv6 経由でメタデータプロバイダーやその他のサービスに接続できない場合に使用します。';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => '1行に1件ずつ入力';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit => '最大同時動画ストリーム数';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'サーバー全体で同時に再生できる動画の数です。0 にすると無制限になります。';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => '変換ジョブ';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'ダウンロードジョブ';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'ジョブはありません';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'ジョブをキャンセル';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return '$name をキャンセルしてリストから削除しますか？';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => '変換中';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => '転送準備完了';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => '転送中';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => '一部エラーで完了';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count件',
+      one: '1件',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'データベース';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'キャッシュサイズとメンテナンス';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'これらは詳細オプションです。変更する理由がない限り、デフォルトのままにしてください。';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize => 'データベースキャッシュサイズ (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      '各データベースファイルのうち、サーバーがメモリ上に保持する量です。増やすとサーバーが高速になる場合があります。再起動後に反映されます。';
 
   @override
-  String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+  String get adminDatabaseOptimize => 'サーバー終了時にデータベースを最適化';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      '通常は何も行いませんが、必要に応じてサーバーのクエリを改善する分析を実行します。終了に時間がかかる場合があります。';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => '分析の行数上限';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      '最適化処理で各インデックスから読み取るおおよその行数です。増やすと効果が高まりますが、終了が遅くなる場合があります。';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum => '次回起動時にデータベースの Vacuum を実行';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'データベースファイルを再構築して最小容量に圧縮し、パフォーマンスの向上を図ります。実行中はサーバーを利用できず進行状況も表示されないため、強制終了しないでください。この設定は、起動後に自動でオフになります。';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'シネマイントロ';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros => '再生前の予告編とイントロ';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'イントロを再生する対象';
 
   @override
-  String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+  String get adminCinemaIntrosUpcoming => '新作および公開予定の映画の予告編を含める';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => '旧作映画の予告編を含める';
 
   @override
-  String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+  String get adminCinemaIntrosLibrary => 'ライブラリ内の映画の予告編を含める';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp => 'ローカルの予告編の設定が必要です。';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => '再生する予告編の本数';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'スマートペアレンタルコントロール';
 
   @override
-  String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+  String get adminCinemaIntrosParentalHelp => '年齢制限が視聴中のコンテンツ以下の予告編のみを選びます。';
 
   @override
-  String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+  String get adminCinemaIntrosUnwatchedOnly => '未視聴のコンテンツでのみイントロを再生';
 
   @override
-  String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+  String get adminCinemaIntrosSimilarOnly => '視聴中のコンテンツに似た予告編のみ再生';
 
   @override
-  String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+  String get adminCinemaIntrosSimilarOnlyHelp => '共通のジャンル、タグ、スタジオなどをもとに選びます。';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'カスタムイントロ';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'カスタムイントロのフォルダー';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      '動画を入れたフォルダーです。ランダムに1本選ばれ、予告編の後に再生されます。';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'コーデックイントロのフォルダー';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      '動画を入れたフォルダーです。映像コーデック、音声コーデック、音声プロファイル、またはタグにファイル名が一致する動画が本編の前に再生されます。';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To と DLNA サーバー';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'DLNA Play To を有効にする';
 
   @override
-  String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+  String get adminDlnaPlayToHelp => 'Emby がネットワーク上のデバイスを検出し、リモート操作できるようになります。';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'DLNA サーバーを有効にする';
 
   @override
-  String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+  String get adminDlnaServerHelp => 'サーバーから DLNA デバイスへメディアをストリーミングできるようになります。';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'デフォルトユーザー';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      '接続されたデバイスに表示するライブラリの所有ユーザーです。デバイスプロファイルで上書きできます。';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'DLNA デバッグログを有効にする';
 
   @override
-  String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+  String get adminDlnaDebugLogHelp => 'ログファイルが大きくなります。トラブルシューティング中のみ有効にしてください。';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'カメラアップロード';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload => 'スマートフォンの写真の保存先';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'カメラアップロードのフォルダー';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      '空欄にするとデフォルトフォルダーを使用します。カスタムフォルダーを使う場合は、ライブラリとしても追加する必要があります。';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders => 'デバイスごとにサブフォルダーを作成';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => '変換';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions => '変換済みメディアとダウンロード';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => '一時ファイルフォルダー';
 
   @override
-  String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+  String get adminConversionsTempPathHelp => '変換中のメディアを一時的に保存する場所です。';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => '最高速度で変換';
 
   @override
-  String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+  String get adminConversionsFullSpeedHelp => '負荷を抑えるため、デフォルトでは低速で変換します。';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'ライセンス状態とキー';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'このサーバーでは Premiere がアクティブです。';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive => 'このサーバーには Premiere キーが設定されていません。';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'キーは設定されていますが、アクティブではありません。入力ミスまたは有効期限切れの可能性があります。';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => '現在のキー';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => '新しいキー';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Emby Premiere のメールに記載されているキーを貼り付けてください。';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'キーを保存';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'キーを削除';
 
   @override
-  String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+  String get adminPremiereKeyRejected => 'キーは保存されましたが、Emby で承認されませんでした。';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed => 'Premiere のステータスを読み込めませんでした';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Emby Premiere が必要です';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'サーバー上で有効な Emby Premiere サブスクリプションが必要です。';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      '有効な Emby Premiere サブスクリプションが必要です。設定は保持されますが、Premiere が有効になるまで使用されません。';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => '詳しく見る';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'そのまま保存';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'キーを入力';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Emby Premiere が必要です。サーバーはこの設定を保持しますが、Premiere が有効になるまで使用しません。';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return '$name ID';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => '人物';
 
   @override
-  String get adminExternalIdTypeArtist => 'Artist';
+  String get adminExternalIdTypeArtist => 'アーティスト';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'アルバムアーティスト';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'その他のアーティスト';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'リリースグループ';
 
   @override
   String get adminExternalIdTypeBook => '書籍';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      '一部の環境ではハードウェアアクセラレーションが不安定になる場合があります。OS とビデオドライバーを最新の状態に保ち、動画が再生できなくなった場合は「なし」に戻してください。';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'メタデータ設定の変更は新しいコンテンツに適用されます。既存のコンテンツを更新するには、詳細ページから更新するか、ライブラリを更新してください。';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => '取得設定';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return '$type の画像オプション';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => '画像を取得';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops => 'アイテムあたりの背景画像の最大数';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth => '背景画像の最小ダウンロード幅';
 
   @override
-  String get adminImageTypeArt => 'Clearart';
+  String get adminImageTypeArt => 'クリアアート';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'ボックス';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'ボックス (裏面)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'ディスク';
 
   @override
   String get adminImageTypeMenu => 'メニュー';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'メディア詳細';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      '例: 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => '元の言語';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => '追加日';
 
   @override
   String get adminMetadataFieldArtists => 'アーティスト';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'アルバムアーティスト';
 
   @override
   String get adminMetadataFieldAlbum => 'アルバム';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'シリーズ名';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'エピソード番号';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'シーズン番号';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'トラック番号';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'ディスク番号';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => '放送時刻';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => '再生時間 (分)';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => '出生地';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => '生年月日';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => '生年';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => '没年月日';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => '元のアスペクト比';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => '指定シーズンの前に放送';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => '指定シーズンの後に放送';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => '指定エピソードの前に放送';
 
   @override
-  String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+  String get adminMetadataNamesHelp => '複数の名前はセミコロン (;) で区切ってください。';
 
   @override
   String get adminMetadataSectionRatings => '評価';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'このアイテムのメタデータはロックされています。識別する前にロックを解除してください。';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired => '名前または外部 ID を入力してください。';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'メタデータリーダー';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return '類似アイテムのプロバイダー: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'メディアセグメントプロバイダー';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'ライブラリを有効にする';
 
   @override
-  String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+  String get adminLibEnableLibraryHelp => 'ライブラリを無効にすると、すべてのユーザーの表示から非表示になります。';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia => '歌詞をメディアフォルダーに保存';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters => 'カスタムタグ区切り文字を使用';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'カスタムタグ区切り文字';
 
   @override
-  String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+  String get adminLibCustomTagDelimitersHelp => 'タグを分割する区切り文字として扱う文字です。';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => '区切り文字のホワイトリスト';
 
   @override
-  String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+  String get adminLibDelimiterWhitelistHelp => 'タグ分割の対象から除外する項目です (1行に1つ)。';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'ダウンロード言語';
 
   @override
-  String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+  String get adminLibraryFolderRequired => 'このライブラリにフォルダーを少なくとも1つ追加してください。';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'ライブラリの名前を変更すると、すべてのメタデータが失われます。十分にご注意ください。';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'ライブラリ「$name」を削除しますか？ディスク上のファイルは削除されません。';
   }
 
   @override
-  String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+  String get adminDeleteLibraryLocations => '以下のメディア保存先がライブラリから削除されます:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => '更新モード';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => '新規および更新されたファイルをスキャン';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => '不足しているメタデータを検索';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages => '既存のトリックプレイ画像を置換';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'メタデータは、ダッシュボードで有効になっている設定とインターネットサービスに基づいて更新されます。';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$total 件中 $shown 件';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'チューナーと番組表';
 
   @override
   String get adminLiveTvTabRecordings => '録画';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'チューナーデバイスを追加';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'チューナーデバイスを編集';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'チューナーの種類';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'デバイスを検出';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => '新しいデバイスは見つかりませんでした';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote => 'DRM で保護されたチャンネルはインポートされません。';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'チューナーを保存しました';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'チューナーデバイスを削除';
 
   @override
-  String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+  String get adminLiveTvDeleteTunerConfirm => 'このチューナーデバイスを削除してもよろしいですか？';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => '番組表プロバイダーを削除';
 
   @override
-  String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+  String get adminLiveTvDeleteProviderConfirm => 'この番組表プロバイダーを削除してもよろしいですか？';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => '番組表プロバイダーを保存しました';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'プロバイダーを追加';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => '番組表データを更新';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'チャンネルをマッピング';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'チューナーチャンネルが見つかりませんでした';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'XMLTV ファイルへのパスまたは URL です。サーバーがファイルを読み取り、更新を確認します。ファイルの作成と更新はご自身で行ってください。';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return '$url でアカウントを作成';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'サインイン';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'ラインナップ';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'ラインナップを選択してください。表示されない場合は、ユーザー名、パスワード、郵便番号を確認してください。';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays => 'ダウンロードする番組表データの日数';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      '日数を増やすと、より先の録画予約や番組情報の閲覧が可能になりますが、ダウンロードに時間がかかります。「自動」ではチャンネル数に応じて値が選ばれます。';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'デフォルトの録画保存先';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      '録画ファイルの保存先です。空欄の場合は、サーバーのプログラムデータフォルダーが使用されます。';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => '可能なときに開始';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => '可能なときに停止';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => '分前';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => '分後';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => '番組表データ';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording => 'デフォルトの録画設定';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => '録画メタデータ';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return '最終アクティビティ $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => '現在のパスワード';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'チャンネルアクセス';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'デバイスアクセス';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'すべてのライブラリ';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'このユーザーは無効になっています。再びサインインできるようにするには、「権限」の「無効」をオフにしてください。';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => '新しいパスワードは空にできません';
 
   @override
-  String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+  String get adminScheduleStartBeforeEnd => '開始時刻は終了時刻より前に設定してください';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'アラート';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'ホーム画面に移動';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'リマックス中';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'ダイレクトストリーム中';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'ダイレクト再生中';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'トレース';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'デバッグ';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => '情報';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => '警告';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'エラー';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => '重大';
 
   @override
   String get adminLogLevelNone => 'なし';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'すべてのユーザー';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return '前回は $time に実行され、所要時間は $duration でした。';
   }
 
   @override
   String get adminTaskResultFailed => '失敗';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'キャンセル済み';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'サーバーのシャットダウンにより中断';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$seconds秒';
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'タスクトリガーを削除';
 
   @override
-  String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+  String get adminDeleteTaskTriggerConfirm => 'このタスクトリガーを削除してもよろしいですか？';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return '$minutes分ごと';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return '$hours時間ごと';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes分';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours時間';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => '制限時間 (時間)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor => 'ハードウェアデコードを有効にする対象';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'トランスコードで使用できる最大スレッド数です。少なくすると CPU 使用率は下がりますが、スムーズに再生できない場合があります。';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => '最大';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'FFmpeg のパス';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'サーバーが実行する FFmpeg です。ここでは設定できず、サーバー側で指定します。';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => '音声のシーク方式';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'HLS ストリームでシークしたときのサーバー側の音声処理方法です。';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'コピーした音声をトリミング';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => '音声をトランスコード';
 
   @override
-  String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+  String get adminResumeMinAudiobookMinutes => 'オーディオブック再開の最小時間 (分)';
 
   @override
-  String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+  String get adminResumeMinAudiobookHelp => 'この時間より前に停止したオーディオブックは未再生として扱われます。';
 
   @override
-  String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+  String get adminResumeAudiobookRemaining => 'オーディオブックで再開可能な残り時間 (分)';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      '残り時間がこの分数を下回る状態で停止したオーディオブックは再生済みとして扱われます。';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'スプラッシュ画面';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Web クライアント';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'カスタム画像はアスペクト比 16x9、1920x1080 以上のサイズを推奨します。';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress => 'サーバーアドレス設定';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'HTTPS 設定';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess => 'リモートアクセス設定';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'IP プロトコル';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'ネットワーク検出';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall => 'ファイアウォールとプロキシ設定';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'ローカル HTTP ポート番号';
 
   @override
-  String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+  String get adminNetworkingLocalHttpPortHelp => 'HTTP サーバーの TCP ポート番号です。';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'HTTPS ポートで接続を待ち受けます。この設定を反映するには、有効な証明書も設定されている必要があります。';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'ローカル HTTPS ポート番号';
 
   @override
-  String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+  String get adminNetworkingLocalHttpsPortHelp => 'HTTPS サーバーの TCP ポート番号です。';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'サーバー URL にサブディレクトリを追加します (例: https://example.com/jellyfin)。';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'バインドするローカルネットワークアドレス';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'HTTP サーバーのローカル IP アドレスを上書きします。空欄のままにするとすべてのアドレスにバインドされます。変更後は再起動が必要です。';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      '帯域幅やリモートアクセス制限でローカルとして扱うネットワークの IP アドレスまたは IP/ネットマスクを指定します。空欄のままにすると、すべての RFC1918 アドレスがローカルとして扱われます。';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'このサーバーの前段にあるプロキシの IP アドレスまたはホスト名を指定します。X-Forwarded-For ヘッダーの読み取りに必要です。変更後は再起動が必要です。';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath => 'カスタム SSL 証明書パス';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'カスタムドメインで TLS を使用するための、証明書と秘密鍵を含む PKCS #12 ファイルのパスです。';
 
   @override
-  String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+  String get adminNetworkingCertPasswordHelp => '証明書にパスワードが必要な場合は入力してください。';
 
   @override
-  String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+  String get adminNetworkingAllowRemote => 'このサーバーへのリモート接続を許可';
 
   @override
-  String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+  String get adminNetworkingAllowRemoteHelp => 'オフにすると、すべてのリモート接続がブロックされます。';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'リモートネットワークの IP アドレスまたは IP/ネットマスクを指定します。空欄のままにすると、すべてのリモートアドレスが許可されます。';
 
   @override
-  String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+  String get adminNetworkingRemoteIpFilterMode => 'リモート IP アドレスのフィルターモード';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'ローカル HTTP ポートにマッピングされる公開ポートです。';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'ローカル HTTPS ポートにマッピングされる公開ポートです。';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel => '自動検出を有効にする';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'UDP ポート 7359 でアプリがこのサーバーを検出できるようにします。';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      '内部アクセスと外部アクセスで同じ公開サーバー URI を使用';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => '公開サーバー URI';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'インターフェースまたはクライアント IP アドレスに応じて、サーバーが返す URI を上書きします。';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => '内部 URI';
 
   @override
-  String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+  String get adminNetworkingInternalUriHelp => '内部アクセス用の公開サーバー URI です。';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => '外部 URI';
 
   @override
-  String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+  String get adminNetworkingExternalUriHelp => '外部アクセス用の公開サーバー URI です。';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'その他の公開 URI';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      '特定のサブネットまたはインターフェース用の URI です (subnet=URI の形式で入力)。';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'サーバーのスナップショットを作成・復元します。データベース、メタデータ、字幕、トリックプレイ画像を含めることができます。';
 
   @override
-  String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+  String get adminBackupDisclaimer => 'ライブラリのサイズによっては、バックアップに時間がかかる場合があります。';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle => 'スケジュールされたタスクが実行中です';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'バックアップを作成する前に、これらのタスクを停止するか、完了するまでお待ちください。';
 
   @override
-  String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+  String get adminBackupArchiveNotFound => 'サーバーでこのバックアップアーカイブが見つかりませんでした。';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => '復元中';
 
   @override
-  String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+  String get adminRestoreWaitingForServer => 'サーバーの復帰を待っています。';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => '復元完了';
 
   @override
   String get adminLogWatch => '視聴';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => '視聴を停止';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle => 'プラグインのインストール確認';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'サードパーティ製プラグインのインストールにはリスクが伴います。不安定なコードや悪意のあるコードが含まれている可能性があり、内容はいつでも変更されることがあります。信頼できる開発元のプラグインのみをインストールし、外部サービスへの問い合わせ、ライブラリスキャンの遅延、バックグラウンド処理の追加など、プラグインの動作内容を把握したうえでご利用ください。';
 
   @override
   String get adminGroupOverview => '概要';
@@ -8453,114 +8320,108 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminGroupPeople => '人々';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'システム';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => '管理セクション';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'ページ';
 
   @override
-  String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+  String get adminPageDescDashboard => 'サーバーの状態、セッション、最近のアクティビティ';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics => 'ライブラリのサイズ、コーデック、フォーマット';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'サーバーで発生したすべてのイベント';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks => 'スキャン、クリーンアップ、実行トリガー';
 
   @override
-  String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+  String get adminPageDescLibraries => 'フォルダ、スキャナー、メタデータ取得元';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay => 'ユーザーへのライブラリの表示方法';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'デフォルトの言語、国、画像';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Kodi NFO の読み込みと保存';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'チューナー、番組表データ、録画';
 
   @override
-  String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+  String get adminPageDescTranscoding => 'ハードウェアアクセラレーション、エンコーダー、トーンマッピング';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume => '開始済み・再生済みと判定する基準';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'リモートビットレート制限';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'シーク時のプレビューサムネイル';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'アカウント、アクセス権、ペアレンタルコントロール';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices => 'サインイン中のデバイスとデバイス名';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'アプリとスクリプト用のキー';
 
   @override
-  String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+  String get adminPageDescSettings => 'サーバー名、言語、パス、パフォーマンス';
 
   @override
-  String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+  String get adminPageDescBranding => 'ログインメッセージ、カスタム CSS、スプラッシュ画面';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking => 'ポート、HTTPS、LAN、リモートアクセス';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'インストール済みプラグインとカタログ';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'プラグインの取得元';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups => 'サーバーバックアップの作成と復元';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'サーバーログファイル';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return '$count 件の設定を検索';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => '一致する設定がありません';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => '検索をクリア';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => '未保存の変更';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => '破棄';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => '未保存の変更を破棄しますか？';
 
   @override
-  String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+  String get adminLeaveMessage => 'このページの変更はまだ保存されていません。';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => '編集を続ける';
 
   @override
   String get adminDashboardLoadFailed => 'ダッシュボードの読み込みに失敗しました';
@@ -10447,7 +10308,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminMetadataFieldCriticRating => '批評家の評価';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'カスタムレーティング';
 
   @override
   String get adminMetadataFieldTagline => 'キャッチフレーズ';
@@ -10456,154 +10317,153 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminMetadataFieldOverview => '概要';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => '表示順';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => '放送順';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate => '初回放送日順';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => '絶対値';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'デジタル';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'ストーリーアーク';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => '制作順';
 
   @override
   String get adminMetadataDisplayOrderTv => 'テレビ';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => '代替順';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => '地域別';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => '代替 DVD';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => '更新日';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => '並べ替え名';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'リリース日';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'メタデータ設定';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage => '優先するダウンロード言語';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => '国/地域';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      '親アイテムまたはサーバーのデフォルト設定を引き継ぐ場合は、「デフォルト」のままにしてください。';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => '3Dフォーマット';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => '俳優';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => '監督';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => '作曲家';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => '脚本';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'ゲスト出演';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'プロデューサー';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => '指揮者';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => '作詞家';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => '編曲家';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'エンジニア';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'ミキサー';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'リミキサー';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'クリエイター';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Artist';
+  String get adminMetadataPersonKindArtist => 'アーティスト';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'アルバムアーティスト';
 
   @override
   String get adminMetadataPersonKindAuthor => '著者';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'イラストレーター';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'ペンシラー';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'インカー';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'カラーリスト';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'レタラー';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'カバーアーティスト';
 
   @override
-  String get adminMetadataPersonKindEditor => 'Editor';
+  String get adminMetadataPersonKindEditor => '編集者';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => '翻訳者';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'ナレーター';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => '放送曜日';
 
   @override
-  String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+  String get adminMetadataLockItem => 'このアイテムをロックして、今後のメタデータ変更を防止';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => '有効なフィールド';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'フィールドのチェックを外すとロックされ、データの変更を防げます。';
 
   @override
   String get adminMetadataLockFieldName => '名前';
@@ -10615,17 +10475,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'ジャンル';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => '年齢制限';
 
   @override
   String get adminMetadataLockFieldCast => '人々';
 
   @override
-  String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+  String get adminMetadataLockFieldProductionLocations => '製作地';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => '出身地';
 
   @override
   String get adminMetadataLockFieldRuntime => 'ランタイム';
@@ -10752,7 +10611,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminPluginsRestart => '再起動';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => '再起動が必要です';
 
   @override
   String get adminPluginsNoSearchResults => '検索に一致するプラグインはありません';
@@ -10761,11 +10620,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'プラグインがインストールされていません';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'アクティブなプラグインはありません';
 
   @override
-  String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+  String get adminPluginsNoneRequireRestart => 'サーバーの再起動が必要なプラグインはありません';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11538,13 +11396,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncPlayRepeat => '繰り返す';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle => '1件または再生キュー全体をリピート再生';
 
   @override
   String get syncPlayRepeatOne => '1つ';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle => '再生キューを順番どおり、またはシャッフルして再生';
 
   @override
   String get syncPlayShuffleModeShuffled => 'シャッフル';
@@ -11553,7 +11411,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'ソート済み';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'あなた';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11561,11 +11419,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => '再生キューは空';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'このグループが存在する間、他のユーザーは各自の SyncPlay 画面から参加できます。';
 
   @override
   String get syncPlaySyncCurrentQueue => '現在の再生キューを同期します';
@@ -11591,8 +11449,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncPlayCreateNewGroup => '新しいグループを作成する';
 
   @override
-  String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+  String get syncPlayCreateGroupSubtitle => '参加したみんなと一緒に視聴できます';
 
   @override
   String get syncPlayGroupName => 'グループ名';
@@ -11608,7 +11465,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return '参加できるグループ · $count';
   }
 
   @override
@@ -11616,7 +11473,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'このサーバーで他のユーザーが作成したグループがここに表示されます。';
 
   @override
   String get syncPlayJoinGroupQuestion => 'SyncPlay グループに参加しますか?';
@@ -11627,7 +11484,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'グループに参加すると、現在の再生キューが置き換わる場合があります。';
 
   @override
   String get syncPlayJoin => '参加する';
@@ -11813,146 +11670,143 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'キッズモード';
 
   @override
-  String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+  String get kidsModeSubtitle => 'アプリの表示をシンプルにし、終了時に PIN でロックします';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'キッズモードを終了';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle => '通常モードに戻すには PIN を入力してください';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'このデバイスにはキッズモードの PIN が設定されていないため、キッズモードはオンのままになります。アプリのデータを消去するとオフにできます。';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'マイばんぐみ';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'こえでさがす';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'もじでさがす';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'まだ、ばんぐみがないよ';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'もじをえらんでね';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return '「$letters」は見つかりませんでした';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother => 'ほかの文字を試すか、ここから選んでください';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'マイえいが';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'まだ、えいががないよ';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'マイゲーム';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'まだ、ゲームがないよ';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'こんにちは、$name！';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return '$names におねがいする';
   }
 
   @override
-  String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+  String get kidsModeAskSubtitle => 'キッズモードをオフにするようメッセージを送ります';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first か $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return '$names のお返事を待っています';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title が「いいよ」と言いました';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title が「今はだめ」と言いました';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded => 'お返事がありませんでした。あとでもう一度おねがいできます。';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'メッセージが届きませんでした。もう一度お試しください。';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name がキッズモードの終了をリクエストしています';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return '承認すると $name が使用中のデバイスのキッズモードがオフになります。';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return '$name のキッズモードをオフにしています';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return '$name のキッズモードはオンのままです';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title がすでに回答しました';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'このリクエストは終了しました';
 
   @override
-  String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+  String get kidsAskInKidsMode => 'このデバイスはキッズモード中のため、保護者の方のデバイスから回答してください。';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return '$name に切り替えるには、キッズモードの PIN を入力してください';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => '画面の文字';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'もうすぐおわり！';
 
   @override
   String get pinIncorrect => '間違ったPIN';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return '試行回数が上限に達しました。$wait 後に再試行してください。';
   }
 
   @override
@@ -12135,15 +11989,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addToPlaylist => 'プレイリストに追加';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'プレイリストから削除';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return '$playlist から $item を削除しますか？';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed => 'プレイリストから削除できませんでした';
 
   @override
   String get lyricsNotAvailable => '歌詞がありません';
@@ -12212,13 +12066,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => '上部のフロートを無効にする';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'ピクチャ・イン・ピクチャ';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'ピクチャ・イン・ピクチャを終了';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture => 'ピクチャ・イン・ピクチャで再生中';
 
   @override
   String get playerTooltipLockLandscape => 'ロックの風景';
@@ -12236,10 +12090,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playerTooltipSeekForward => '前を向く';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'プレイヤーを最小化';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'プレイヤーを開く';
 
   @override
   String get contextMenuMarkWatched => '監視済みとしてマークする';
@@ -12254,7 +12108,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'お気に入りから削除';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'シーズンへ移動';
 
   @override
   String get contextMenuGoToSeries => 'シリーズへ';
@@ -12269,15 +12123,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get contextMenuAddToCollection => 'コレクションに追加';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'コレクションから削除';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return '$item を $collection から削除しますか？この項目はライブラリに残ります。';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'コレクションから削除できませんでした';
 
   @override
   String get settingsAdministrationSubtitle => 'サーバー管理パネルにアクセスします';
@@ -12309,100 +12163,97 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'このサーバーの証明書は信頼されていません。ご自身のサーバーで自己署名証明書またはプライベート証明書を使用している場合は、ここで許可できます。';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'クライアント証明書';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return '$host 用の証明書';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'ファイルを選択';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => '証明書のパスワード';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'スマートフォンから送信';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'スマートフォンでこのコードを読み取るか、ブラウザでアドレスを開き、ファイルを選択してパスワードを入力してください。';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => '待機を中止';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData => 'ファイルを読み込めませんでした。もう一度お試しください。';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'ファイル選択画面を開けませんでした。';
 
   @override
-  String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+  String get clientCertUploadFailed => 'アップロードページを開始できませんでした。もう一度お試しください。';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'このデバイスにはセキュアストレージがないため、証明書を保存できません。Linux では libsecret をインストールして、もう一度お試しください。';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'このファイルを証明書として読み込めませんでした。.p12 または .pfx ファイルであることを確認してください。';
 
   @override
-  String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+  String get clientCertWrongPassword => '入力したパスワードではこの証明書のロックを解除できません。';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'このサーバーにはクライアント証明書 (mTLS) が必要です。続行するには、このホスト用の証明書を追加してください。';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'このサーバーの証明書は $date に有効期限が切れました。続行するには置き換えてください。';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'クライアント証明書を追加';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'クライアント証明書';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      '証明書を要求するサーバー (mTLS) にこのアプリが提示する証明書';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'サブジェクト';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return '有効期限: $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => '置き換え';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => '証明書を追加';
 
   @override
-  String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+  String get clientCertAddHostPrompt => '証明書が必要なサーバーホストはどれですか？';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'このコンテンツは利用できません';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      '指定したレーティングをブロックすると、それより厳しいレーティングもすべてブロックされます。';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'このレーティングのみブロック';
 
   @override
   String get settingsHomePage => 'ホームページ';
@@ -12415,20 +12266,20 @@ class AppLocalizationsJa extends AppLocalizations {
       '時計が表示される場所では常に 24 時間形式を使用します';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => '日付形式';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'カレンダーやリリース日の表示を「月 / 日」「日 / 月」「地域のデフォルト」から選択';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => '地域のデフォルト';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => '月 / 日 (Nov 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => '日 / 月 (10 Nov)';
 
   @override
   String get settingsShowShuffleButtonInNavigation => 'ナビゲーションバーにシャッフルボタンを表示する';
@@ -12442,7 +12293,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'サーバーにライブTVライブラリがある場合、ナビゲーションバーにライブTVボタンを表示します';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12469,74 +12320,73 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSeasonalSurprise => '季節のサプライズ';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'ネイティブエミュレーション';
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'EmulatorJS の Web プレイヤーではなく、ネイティブコアでゲームをプレイ';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'エミュレーターコア';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle => 'ゲームをネイティブでプレイするためのシステムをダウンロード';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'インストールするシステムを選択してください。コアは libretro プロジェクトによって提供されており、ブラウザ表示ではなくネイティブでゲームを実行できます。';
 
   @override
   String get emulatorCoreDownloading => 'ダウンロード中';
 
   @override
-  String get emulatorCoreUnavailable => 'Not available for this device';
+  String get emulatorCoreUnavailable => 'このデバイスでは利用できません';
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'コアをダウンロードできませんでした。接続を確認して、もう一度お試しください。';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return '$system の設定をデフォルトにリセット';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset => '設定をデフォルトにリセットしました。';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      '設定をリセットできませんでした。接続を確認して、もう一度お試しください。';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'ダウンロード済みのゲーム';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle => 'ゲームファイルが使用している容量を解放';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'ゲームはプレイ前にこのデバイスにコピーされます。プレイし終わったゲームを削除すると空き容量を確保できます。セーブデータはサーバーに保存されているため、削除されません。';
 
   @override
-  String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+  String get downloadedGamesEmpty => 'このデバイスにダウンロードされたゲームはまだありません。';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return 'ゲーム $count 本、$size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'すべて削除';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return '$title をこのデバイスから削除しますか？次回プレイするときに再ダウンロードされます。';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'ダウンロード済みのゲームをすべてこのデバイスから削除しますか？次回プレイするときに再ダウンロードされます。';
 
   @override
   String get settingsHigh => '高い';
@@ -12621,7 +12471,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return '$segment セグメント';
   }
 
   @override
@@ -12637,11 +12487,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsNone => 'なし';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide => 'スキップボタンを自動で非表示';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'イントロとアウトロのスキップボタンを数秒後に自動で非表示にします。';
 
   @override
   String get settingsPromptUser => 'ユーザーにプロンプ​​トを表示';
@@ -12677,29 +12527,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (レガシー)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'ディスプレイを再検出';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'テレビが対応している HDR フォーマットを再確認します。テレビやレシーバーの電源を後から入れた際に、Dolby Vision や HDR10 の作品がトランスコードされる場合に使用してください。';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'このテレビは HDR 非対応';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'このディスプレイで HDR 対応の通知を停止します。テレビが実際には表示できない HDR が検出され続ける場合にのみ使用してください。';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'ディスプレイを再検出しました: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected => 'HDR フォーマットが検出されませんでした';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'ディスプレイを SDR として保存しました';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Vision フォールバック';
@@ -12761,18 +12611,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSkipForwardLengthDescription => '早送りボタンを押してから何秒前にジャンプするか。';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'コントロールを非表示にする時間';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      '最後のボタン操作、タップ、またはマウス移動から、プレイヤーのコントロールが画面に表示され続ける時間。';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'HDR 再生時にコントロールを暗くする';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'HDR 映像の横では白が強く光って見えるため、再生中はプレイヤーのコントロールをこの分だけ暗くします。';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder => 'ビットストリーム AC3 から外部デコーダへ';
@@ -12784,11 +12634,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCinemaModeSubtitle => '本編の前にトレーラー/プレロールを再生する';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'エピソードでシネマモードを使用';
 
   @override
-  String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+  String get settingsCinemaModeEpisodesSubtitle => 'TVエピソードの再生前にもプレロール映像を再生';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -12940,11 +12789,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Dolby Vision / HDR10+ 作品を HDR10+ で再生';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'HDR10+ も含む動画から Dolby Vision レイヤーを除外します。音声のみで画面が真っ暗になる場合はオンにしてください。';
 
   @override
   String get subtitlesUseEmbeddedStyles => '字幕に埋め込まれたスタイルを使用';
@@ -12968,11 +12817,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'ライブラリページの上部に、選択中のアイテムの詳細を表示します。';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'ポスターの下にタイトルを表示';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'ライブラリグリッドのアートワークの下に、各アイテムのタイトルと詳細を表示します。';
 
   @override
   String get useDetailedSubHeadings => '詳細な小見出しを使用';
@@ -13018,7 +12867,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'このテーマをダウンロードできませんでした。接続を確認して、もう一度お試しください。';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13043,7 +12892,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'サーバー上のテーマと、テーマストアから保存したテーマです。ここで削除できるのはテーマストアのテーマのみです。';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13057,50 +12906,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savedThemesManageSubtitle => 'このデバイスにダウンロードしたプラグインのテーマを管理します';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'プレビュー';
 
   @override
   String get themePreviewKeep => '保つ';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => '元に戻す';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '$themeName には独自のレイアウトがあります';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'このデバイスでもそのレイアウトを使用しますか？変更される項目: $settings。';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'このレイアウトを適用';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => '現在の設定を維持';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => '以前のレイアウトに戻す';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => '詳細ページのレイアウト';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'メディアバーのレイアウト';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'テーマのレイアウトを使用';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return '上のモードの代わりに、$themeName 独自のレイアウトでメディアバーを表示';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return '上のスタイルの代わりに、$themeName 独自のレイアウトでこのページを表示';
   }
 
   @override
@@ -13122,7 +12971,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeRowsStyleModern => 'モダン';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'カルーセル';
 
   @override
   String get homeRowsSection => 'ホーム行';
@@ -13135,97 +12984,90 @@ class AppLocalizationsJa extends AppLocalizations {
       'クラシックは行ごとの画像タイプと情報オーバーレイを維持します。モダンは縦長から横長へ変化する行を使用します。';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow => 'マイメディア行にモダンカードを表示';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'フォーカス時に拡大するカスタマイズ可能なポスターを表示します。オフにすると、常に横長のサムネイルが表示されます。';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'すべての行';
 
   @override
-  String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+  String get homeRowsAllRowsTypeDescription => '「すべての行」に従うに設定された行で使用されます';
 
   @override
-  String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+  String get homeRowsAllRowsImageTypeDescription => '「すべての行」に従うに設定された行のカード画像';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => '行の下に詳細パネルを表示';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription => 'カードの下に短い情報を表示';
 
   @override
-  String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+  String get homeRowTypeClassicDescription => '画像タイプを選択し、ホーム上部に詳細を表示';
 
   @override
-  String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+  String get homeRowTypeClassicPlainDescription => 'カードの形状を維持し、詳細は非表示';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => '「すべての行」に従う';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return '現在は $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return '「すべての行」に従う ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => '詳細オン';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => '詳細オフ';
 
   @override
-  String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+  String get homeRowDetailsCarouselDescription => 'フォーカス中の項目の詳細を行の下のパネルに表示します';
 
   @override
-  String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+  String get homeRowDetailsModernDescription => 'フォーカス中の項目の評価と概要をカードの下に表示します';
 
   @override
-  String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+  String get homeRowDetailsClassicDescription => 'フォーカス中の項目の詳細をホーム上部に表示します';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'この行のカード画像';
 
   @override
   String get homeRowOptions => 'オプション';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'ホームに表示';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      '音楽の行は正方形のカバーを維持し、詳細を表示しないため、カルーセル・画像タイプ・詳細は利用できません。';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'マイメディアはライブラリタイルを維持し、詳細を表示しないため、カルーセル・画像タイプ・詳細は利用できません。';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      '「視聴を続ける」と統合されています。表示スタイルは「視聴を続ける」の設定が適用されます。';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => '並べ替え順';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => '昇順';
 
   @override
-  String get descending => 'Descending';
+  String get descending => '降順';
 
   @override
   String get displayFavoritesRows => 'お気に入りの行を表示';
@@ -13241,8 +13083,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get favoritesRowSortingDescription => 'お気に入りの行を追加日、公開日、名前順などで並べ替えます。';
 
   @override
-  String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+  String get favoritesRowSortOrderDescription => 'お気に入り行を昇順または降順で並べ替えます。';
 
   @override
   String get displayCollectionsRows => 'コレクションの行を表示';
@@ -13258,15 +13099,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'コレクションの行を追加日、公開日、名前順などで並べ替えます。';
 
   @override
-  String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+  String get collectionsRowSortOrderDescription => 'コレクション行を昇順または降順で並べ替えます。';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => '個別のエピソードを表示';
 
   @override
-  String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+  String get collectionsRowShowEpisodesSubtitle => 'シリーズを展開して、各エピソードを個別に表示します。';
 
   @override
   String get displayGenresRows => 'ジャンルの行を表示';
@@ -13281,8 +13120,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get genresRowSortingDescription => 'ジャンルの行を追加日、公開日、名前順などで並べ替えます。';
 
   @override
-  String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+  String get genresRowSortOrderDescription => 'ジャンル行を昇順または降順で並べ替えます。';
 
   @override
   String get genresRowItems => 'ジャンルの行のアイテム';
@@ -13291,122 +13129,115 @@ class AppLocalizationsJa extends AppLocalizations {
   String get genresRowItemsDescription => 'ジャンルの行に映画、シリーズ、またはその両方を表示します。';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'スタジオの行を表示';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle => 'ホームセクションに「スタジオ」行を表示します。';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => '視聴した作品に基づくおすすめ';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => '視聴した作品から';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return '「$title」を視聴したあなたへ';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return '「視聴したあなたへ」行 $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows => '「視聴したあなたへ」行を表示';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'ホームセクションの「視聴したあなたへ」行を表示・カスタマイズします。';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'おすすめのソース';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'おすすめの取得元を選択します (独自のローカルアルゴリズムによる Moonfin おすすめ、メディアサーバーによるサーバーおすすめ、または TMDb の類似度指標。注: オンラインのおすすめには Seerr との連携が必要です)。';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin Recommends';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'サーバーのおすすめ';
 
   @override
   String get sinceYouWatchedSourceOnline => 'TMDb 類似度';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'ソースの種類';
 
   @override
-  String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+  String get sinceYouWatchedSourceTypeDescription => 'おすすめに表示するアイテムの種類を選択します';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'ソース項目';
 
   @override
-  String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+  String get sinceYouWatchedSourceItemDescription => 'おすすめの基準にする作品を選択します';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => '最近視聴した順';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => '追加する行数';
 
   @override
-  String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+  String get sinceYouWatchedNumRowsDescription => '表示する「視聴したあなたへ」行の数を選択 (1〜5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched => '過去に視聴した作品を含める';
 
   @override
-  String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+  String get sinceYouWatchedIncludeWatchedSubtitle => 'おすすめに視聴済みの作品を含める';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'スタジオ行の並べ替え';
 
   @override
-  String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+  String get studiosRowSortingDescription => 'スタジオ行を名前順や最近追加順などで表示します。';
 
   @override
-  String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+  String get studiosRowSortOrderDescription => '昇順または降順から並べ替え順を選択します。';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => '含めるスタジオを選択';
 
   @override
-  String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+  String get selectStudiosToIncludeDescription => 'ホームの行に含めるスタジオを選択します。';
 
   @override
   String get selectAllStudios => 'すべて選択';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'すべて選択解除';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'TVスタジオ';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => '映画スタジオ';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => '選択中のスタジオ';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => '未選択のスタジオ';
 
   @override
   String get filtersHeader => 'フィルター';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => '表示';
 
   @override
   String get displayPlaylistsRows => 'プレイリストの行を表示';
@@ -13421,15 +13252,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlistsRowSortingDescription => 'プレイリストの行を追加日、公開日、名前順などで並べ替えます。';
 
   @override
-  String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+  String get playlistsRowSortOrderDescription => 'プレイリスト行を昇順または降順で並べ替えます。';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => '個別のエピソードを表示';
 
   @override
-  String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+  String get playlistsRowShowEpisodesSubtitle => 'シリーズを展開して、各エピソードを個別に表示します。';
 
   @override
   String get displayAudioRows => 'オーディオの行を表示';
@@ -13444,47 +13273,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get audioRowsSortingDescription => 'オーディオの行を追加日、公開日、名前順などで並べ替えます。';
 
   @override
-  String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+  String get audioRowsSortOrderDescription => '音声行を昇順または降順で並べ替えます。';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => '並べ替え';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'IMDb 行の並べ替え';
 
   @override
-  String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+  String get imdbRowsSortingDescription => 'IMDb の行を名前、公開日、評価などで並べ替えます。';
 
   @override
-  String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+  String get imdbRowsSortOrderDescription => 'IMDb の行を昇順または降順で並べ替えます。';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'TMDB 行の並べ替え';
 
   @override
-  String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+  String get tmdbRowsSortingDescription => 'TMDB の行を名前、公開日、評価などで並べ替えます。';
 
   @override
-  String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+  String get tmdbRowsSortOrderDescription => 'TMDB の行を昇順または降順で並べ替えます。';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Seerr 行の並べ替え';
 
   @override
-  String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+  String get seerrRowsSortingDescription => 'Seerr の行を名前、公開日、評価などで並べ替えます。';
 
   @override
-  String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+  String get seerrRowsSortOrderDescription => 'Seerr の行を昇順または降順で並べ替えます。';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'デフォルト (リスト順)';
 
   @override
   String get externalRowSortName => '名前';
@@ -13493,10 +13315,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get externalRowSortReleaseDate => '発売日';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => '評価';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => '人気度';
 
   @override
   String get externalRowSortShuffle => 'シャッフル';
@@ -13544,10 +13366,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connection => '接続';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'ローカルでデコードするコーデック';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'トランスコード先のコーデック';
 
   @override
   String get passthrough => 'パススルー';
@@ -13586,101 +13408,101 @@ class AppLocalizationsJa extends AppLocalizations {
       'ハードウェアデコーダーより先に FFmpeg (オーディオ) と libgav1 (AV1) を使用します。HDMI のオーディオパススルーが機能しない場合はオフにしてください。';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay => 'HEVC をダイレクト再生 (ソフトウェアデコード)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'サーバーにトランスコードさせず、1080p 以下の HEVC を元のファイルからそのまま再生します。この Apple TV ではソフトウェアデコードとなるため、負荷の高い 10ビットや高ビットレートのファイルでは映像がカクつく場合があります。';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay => '4K AV1 をダイレクト再生 (ソフトウェアデコード)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'サーバーにトランスコードさせず、HDR10 を含む 1080p を超える AV1 を元のファイルからそのまま再生します。このデバイスでは AV1 をソフトウェアデコードするため、負荷の高い 4K や高ビットレートのファイルでは映像がカクつく場合があります。';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => '60 Hz TV で 24 fps を滑らかに再生';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      '「フレームレートに合わせる」がオフのときに、24 fps の動画を 0.1% 遅く再生し、コマ落ちせずに TV に合わせます。音声をレシーバーへパススルー出力している場合は使用されません。';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo => '1080p 未満の動画をアップスケール';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'SD および 720p の動画を画面に合わせて鮮明にします。iOS、tvOS、または macOS 26 が必要で、消費電力が増加します。HDR および Dolby Vision は通常どおり再生されます。';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => '1080p の動画をアップスケール';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      '4K TV など 1080p を超える画面で 1080p の動画を鮮明にします。iOS、tvOS、または macOS 26 が必要で、消費電力が増加します。Apple TV では、Dolby Digital Plus の Dolby Atmos は通常のサラウンドとして再生されます。';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => 'アニメを線画向けにアップスケール';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      '1080p 以下のアニメ番組や「アニメ」ジャンルの作品に、線画アニメーション向けのスケーラーを使用します。iOS、tvOS、または macOS 26 が必要で、消費電力が増加します。';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR トーンマッピング';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      '画面のピーク輝度に設定すると、それより明るくマスタリングされた HDR10 作品を、画面側ではなく Moonfin 側でトーンマッピングして再生します。tvOS または macOS 26 が必要です。Dolby Vision および HDR10+ は通常どおり再生されます。Apple TV では、Dolby Digital Plus の Dolby Atmos は通常のサラウンドとして再生されます。';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'ヘッドホン用バイノーラル音声';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      '5.1ch および 7.1ch 音声を 3D ステレオとして再生し、周囲から聞こえるような立体的なサラウンドを実現します。ヘッドホン接続時のみ使用されます。';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos スピーカー配置';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'AV1 など、Apple TV 本体がデコードする動画でも Dolby Atmos を維持します。お使いのレシーバーやサウンドバーのスピーカー配置を選択してください。Atmos 非対応の場合はオフのままにします。';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => '目標ラウドネス';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      '音量の小さい映画や番組を均一なラウドネスまで引き上げます。音量を下げることはありません。オンの間は Atmos が通常のサラウンドとして再生され、パススルーはオフになります。';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => '標準 (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => '大きめ (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => '先読みバッファ';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      '再生中に動画をどれだけ先まで読み込むかを設定します。増やすと回線が不安定な場合に有効ですが、ストレージ使用量が増えます。ライブTV とトランスコード動画には適用されません。';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => '動画全体';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => '「フレームレートに合わせる」をオンにする';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'お使いの TV の現在のリフレッシュレートでは、この動画を滑らかに再生できません。Apple TV の「設定」>「ビデオとオーディオ」>「コンテンツに合わせる」を開き、「フレームレートに合わせる」をオンにしてください。';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'または、Moonfin の「再生」>「画質とデコード」で「60 Hz TV で 24 fps を滑らかに再生」をオンにしてください。';
 
   @override
   String get useExternalPlayer => 'Use external player';
@@ -13689,11 +13511,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get useExternalPlayerSubtitle => 'Android TV で、選択した外部アプリを使って動画を再生します。';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'ライブTV のみ';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'ライブTV では外部プレイヤーを使用し、その他は内蔵プレイヤーで再生します。';
 
   @override
   String get automaticQueuing => '自動キュー追加';
@@ -13705,58 +13527,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get preferSdhSubtitlesSubtitle => '自動選択時に SDH / CC の字幕トラックを優先します。';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'テキスト字幕を優先';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      '画像形式の字幕 (PGS、VobSub) よりもテキスト形式の字幕 (SRT、VTT) を優先します。';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => '外部字幕を優先';
 
   @override
-  String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+  String get preferExternalSubtitlesSubtitle => '内蔵トラックよりも外部字幕ファイルを優先します。';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => '短時間巻き戻し時の字幕表示';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      '字幕がオフのとき、30秒以内の巻き戻しを行うと元の位置に戻るまで字幕が表示されます。';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => '字幕のクイック切り替え';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'コントロールが非表示のときに上ボタンを押すか、リモコンの CC ボタンを短く押すと、字幕のオン/オフを切り替えます。CC ボタンを長押しするとトラックを選択できます。';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      '字幕ボタンをタップすると、字幕のオン/オフを切り替えます。長押しするとトラックを選択できます。';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'C キーを押すか、字幕ボタンをクリックすると、字幕のオン/オフを切り替えます。ボタンを長押しするとトラックを選択できます。';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => '字幕切り替え通知';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      '字幕をクイック切り替えした際に短い通知を表示します。';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => '字幕: オフ';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return '字幕: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => '利用可能な字幕がありません';
 
   @override
   String get webDiagnostics => 'Web 診断';
@@ -13943,300 +13764,288 @@ class AppLocalizationsJa extends AppLocalizations {
   String get crewContributionsSeerr => 'スタッフとしての参加 (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => '公式サイト';
 
   @override
   String get watchWithGroup => 'グループで視聴';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => '全員共通の字幕';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => '各自で選択';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'ロビーで待機中';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => '次に視聴';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'ルーム設定';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'ルームコードまたは招待リンク';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => '招待リンクをコピー';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => '招待リンクをコピーしました';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => '全員で映画に投票できるようにする';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      '投票する映画を追加して、再生する作品を選べます。シリーズのエピソードは引き続きホストが選択します。';
 
   @override
-  String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+  String get watchPartyGuestVoteHelp => '視聴したい作品に投票してください。ホストが再生します。';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => '映画を検索';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions => '投票できる映画はまだありません。';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'ウォッチパーティの投票に追加しました';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count票',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'ウォッチパーティ';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable => 'このサーバーはウォッチパーティに対応していません。';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'ルームコード';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'ウォッチパーティーを開始';
 
   @override
-  String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+  String get watchPartyPickTitle => '作品を開いて「グループで視聴」を選ぶと、全員で視聴する作品を選択できます。';
 
   @override
-  String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+  String get watchPartyWaitingForHost => 'ホストが作品を選ぶのを待っています。';
 
   @override
-  String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+  String get watchPartyShareCode => '他のメンバーは、ウォッチパーティ画面でこのコードを入力して参加できます。';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => '再接続中...';
 
   @override
-  String get watchPartyOffline => 'offline';
+  String get watchPartyOffline => 'オフライン';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => '全員の再生を開始';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return '$time から再開';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => '最初から再生';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return '$name が中断した位置 (参加者の中で最も手前の再生位置) から再開します。';
   }
 
   @override
-  String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+  String get watchPartyResumeEarliest => '参加者の中で最も手前の再生位置です。';
 
   @override
-  String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+  String get watchPartyResumeYours => '前回の続きからです。全員がその位置から開始します。';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count人がまだ視聴を開始していません。',
+      one: '1人がまだ視聴を開始していません。',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'ロビーに戻る';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause => 'ゲストによる再生・一時停止を許可';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => '全員に対して終了';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'ウォッチパーティが終了しました。';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'ウォッチパーティの作品に選択しました';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return '次に視聴: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'SyncPlay 有効';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'パーティーの開始方法';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'チャット、リアクション、投票に対応。Moonbase で動作します。';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Jellyfin 標準機能。他の Jellyfin アプリを使っている友達も参加できます。';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'どちらの種類のルームにも参加できます。この設定は自分が作成するルームの種類のみに影響します。';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'パーティ中';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => '動画上にチャットを表示';
 
   @override
-  String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+  String get watchPartyChatOverlaySubtitle => '新しいメッセージが数秒間表示されます';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'パーティー通知';
 
   @override
-  String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+  String get watchPartyAlertsSubtitle => 'このサーバーで誰かがパーティを開始したときに通知';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'コードで参加';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'このサーバー上';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return 'このサーバーに $count 件';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      '参加するには対象作品へのアクセス権が必要です。最後の参加者が退出するとルームは閉じられます。';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      '視聴できるパーティーがここに表示されます。コードを受け取った場合は「コードで参加」を選択してください。';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      '招待リンクをここに貼り付けることもできます。スマートフォンでは、リンクを開くと Moonfin が起動してそのままパーティに参加できます。';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count人が視聴中',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return '$name のパーティ';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => '全員操作可';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => '視聴する作品を投票中';
 
   @override
-  String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+  String get watchPartyNeedsMoonbase => 'ウォッチパーティーにはこのサーバーの Moonbase が必要です';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'サーバー管理者に Moonbase プラグインのインストールを依頼してください。Jellyfin では、プラグインなしでも SyncPlay を利用できます。';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'PIN が正しくありません。もう一度お試しください。';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => '試行回数が多すぎます。1分ほど待ってからもう一度お試しください。';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'このパーティーは満員です。';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'そのコードのルームは見つかりません。';
 
   @override
-  String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+  String get watchPartyNoAccess => '視聴中の作品へのアクセス権がありません。';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved => 'ホストによってパーティーから外されました。';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'あなたのウォッチパーティー';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      '好きなチャットに貼り付けてください。このサーバー上のページが開き、「Moonfin で開く」ボタンが表示されます。';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => '招待を送信';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'スマートフォンでスキャンして招待リンクを取得し、そのまま送信してください。コードを共有することもできます。';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      '全員のプレイヤーを最大10秒待ってから、3、2、1とカウントダウンして再生を開始します。';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => '同期済み';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => '再生位置を同期中';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'バッファリング中';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => '視聴していません';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => '準備完了';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => '参加中';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'ホスト';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return '$name のプレイヤーを待機中';
   }
 
   @override
@@ -14244,156 +14053,151 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: '$count人の読み込みを待機中',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'あと $seconds 秒でこのまま開始します';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'みんなで同時に開始します';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return '$name が一時停止しました';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return '$name が再開しました';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return '$name が $time までスキップしました';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return '$name が参加しました';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return '$name が退出しました';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return '$name が $title に切り替えました';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'あなたがホストになりました';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return '$name がホストになりました';
   }
 
   @override
-  String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+  String get watchPartyToastEveryoneControls => '全員が再生を操作できるようになりました';
 
   @override
-  String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+  String get watchPartyToastHostControls => '現在はホストのみが再生を操作できます';
 
   @override
-  String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+  String get watchPartyOnlyHostControls => '再生を操作できるのはホストのみです。';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting => 'パーティーに再接続しています...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'パーティに戻りました';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name がパーティを終了しました';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'チャット';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'パーティーに送信';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => '戻るで閉じる';
 
   @override
   String get watchPartyType => 'タイプ';
 
   @override
-  String get watchPartyReplyHaha => 'Haha';
+  String get watchPartyReplyHaha => 'ハハハ';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'まさか';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => '一時停止してください';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'すぐ戻ります';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'もう一度！';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'ラブ';
 
   @override
-  String get watchPartyReactionHaha => 'Haha';
+  String get watchPartyReactionHaha => 'ハハハ';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'すごい';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => '悲しい';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => '炎';
 
   @override
-  String get watchPartyReactionPopcorn => 'Popcorn';
+  String get watchPartyReactionPopcorn => 'ポップコーン';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'ホストに設定';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls => '全員に再生操作を許可';
 
   @override
-  String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+  String get watchPartyEveryoneControlsHint => '全員が再生、一時停止、スキップ可能';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'ルーム PIN';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => '参加前に PIN の入力を求める';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4〜8桁の数字';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => '退出';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return '退出 · $name がホスト';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return '$name がウォッチパーティーを開始しました';
   }
 
   @override
@@ -14401,18 +14205,17 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · ロビーに$count人',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome => 'ホームの「ウォッチパーティー」の先頭に表示されています';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'この招待は未追加のサーバー ($address) 宛てです。参加するにはサーバーを追加してサインインしてください。';
   }
 
   @override
@@ -14422,37 +14225,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openInBrowser => 'ブラウザーで開く';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => '実績バッジ';
 
   @override
-  String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+  String get achievementBadgesSubtitle => '視聴に応じて獲得できるバッジ、ランク、クエスト';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'バッジ';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$total個中 $unlocked個のバッジ';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'アンロック通知';
 
   @override
-  String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+  String get achievementsUnlockToastsSubtitle => 'バッジを獲得したときに通知を表示します';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => '実績を解除';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count件の実績を解除',
     );
     return '$_temp0';
   }
@@ -14463,83 +14263,82 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'クエスト';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count 件完了';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'ランキング';
 
   @override
-  String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+  String get achievementsLeaderboardSubtitle => 'このサーバー上の他のユーザーとの比較';
 
   @override
-  String get achievementsRecap => 'Recap';
+  String get achievementsRecap => '総集編';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => '最近視聴した作品';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'ライブラリの完了状況';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$countライブラリ';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score ポイント';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'スコア';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => '最高ランクに到達しました';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$tier まであと $points ポイント';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return '$days日連続記録';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return '最高記録: $days 日';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'ショーケース';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'ロック解除済み';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'ロック中';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'まだ何もありません。';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => '隠し実績';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return '$date にロック解除';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points pt';
   }
 
   @override
@@ -14554,200 +14353,192 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'デイリークエストを引き直す';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'ウィークリークエストを引き直す';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer => 'このセットを別のものに入れ替えます';
 
   @override
-  String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+  String get achievementsRerollSpentDaily => '本日分は使用済みです。午前0時 (UTC) にリセットされます';
 
   @override
-  String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+  String get achievementsRerollSpentWeekly => '今週分は使用済みです。月曜 (UTC) にリセットされます';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'これらのクエストを引き直しますか？';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      '引き直しは毎日1回、毎週1回までです。実行するとその回数を消費します。';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed => 'そのクエストを引き直せませんでした。';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => '視聴におすすめの作品';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions => 'このバッジにおすすめできる項目はありません。';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => '進捗';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'ロードアウト';
 
   @override
-  String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+  String get achievementsLoadoutSubtitle => '使用できるスコアと所持しているブースト';
 
   @override
   String get achievementsAppearance => '外観';
 
   @override
-  String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+  String get achievementsAppearanceSubtitle => 'プロフィールに表示するアバターと称号';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'アバター';
 
   @override
   String get achievementsTitles => 'タイトル';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => '使用中';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => '所持済み';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return '累計スコア $score で獲得';
   }
 
   @override
-  String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+  String get achievementsAppearanceEmpty => 'このサーバーには、設定できるアバターや称号がありません。';
 
   @override
-  String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+  String get achievementsAppearanceFailed => 'プロフィールの見た目を変更できませんでした。';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'パワーアップ';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => '統計';
 
   @override
-  String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+  String get achievementsStatsSubtitle => 'あなたの記録とサーバーの状況';
 
   @override
   String get achievementsStatsWatched => '視聴済み';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => '最高記録';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => '視聴習慣';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => '視聴の幅';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'このサーバー';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => '視聴する時間帯';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => '視聴した作品';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => '視聴した映画';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => '視聴完了したシリーズ';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => '視聴時間';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => '視聴日数';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => '再視聴回数';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => '最高連続視聴記録';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => '最高連続ログイン記録';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => '1日の最多エピソード数';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => '1日の最多映画本数';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => '最長の作品';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => '最高コンボ';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => '深夜の視聴回数';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => '早朝の視聴回数';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => '週末の視聴回数';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'サインイン日数';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => '閲覧したライブラリ';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => '視聴したジャンル';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => '視聴した年代';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => '視聴した国';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => '視聴した言語';
 
   @override
   String get achievementsStatUsers => 'ユーザー';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => '獲得済みバッジ';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => '獲得スコア';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => '最多獲得のバッジ';
 
   @override
   String get achievementsActivity => '活動';
 
   @override
-  String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+  String get achievementsActivitySubtitle => '最近サーバーでロック解除された内容';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user が $badge のロックを解除しました';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'ショップ';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle => 'スコアを使ってブーストを購入できます';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -14755,380 +14546,369 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => '現在販売中のアイテムはありません。';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => '購入しますか？';
 
   @override
-  String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+  String get achievementsBuyConfirmBody => 'スコアバンクから直接差し引かれます。';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => '購入できませんでした。';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => '保有スコア';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'XP ブースト';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      '1時間、獲得スコアが2倍になります。もう一度使うと、残り時間が1時間にリセットされます。';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'ダブルカウント';
 
   @override
-  String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+  String get achievementsDoubleCreditBody => '次に視聴を完了した作品は、バッジに2回分カウントされます。';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => '連続記録フリーズ';
 
   @override
-  String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+  String get achievementsStreakFreezeBody => '未視聴の日を1日分カバーします。ストックできるのは1つまでです。';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: '$count個所持',
+      one: '1個所持',
+      zero: '所持なし',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => '発動中';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'このパワーアップを使用しますか？';
 
   @override
-  String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+  String get achievementsUsePowerUpBody => '確認するとすぐに消費されます。';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed => 'そのパワーアップを使用できませんでした。';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => '視聴時間';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => '連続記録';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => '週間';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => '月間';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => '年間';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '視聴日数 $count日';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return 'バッジ $count 個獲得';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'よく視聴した監督';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'よく視聴した俳優';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed => '実績を読み込めませんでした。';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'フレンド';
 
   @override
-  String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+  String get friendsSubtitle => 'このサーバーでオンラインのユーザーを確認したり、チャットしたりできます';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'フレンドボタンを表示';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Achievement Badges プラグインのフレンドとチャット機能';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'メッセージ';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '未読メッセージ$count件',
+      one: '未読メッセージ1件',
+      zero: '未読メッセージなし',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'フレンドリクエスト';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '承認待ち$count件',
+      one: '承認待ち1件',
+      zero: '承認待ちなし',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'フレンドを追加';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'このサーバーのユーザーを探す';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'プライバシー';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'フレンドに表示される内容';
 
   @override
-  String get friendsOnline => 'Online';
+  String get friendsOnline => 'オンライン';
 
   @override
-  String get friendsOffline => 'Offline';
+  String get friendsOffline => 'オフライン';
 
   @override
-  String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+  String get friendsNone => 'フレンドはまだいません。このサーバーのユーザーを追加するとここに表示されます。';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return '$title を視聴中';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return '最後に視聴: $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return '最終オンライン: $time';
   }
 
   @override
-  String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+  String get friendsLoadFailed => '読み込めませんでした。接続を確認してもう一度お試しください。';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed => '操作に失敗しました。しばらくしてからもう一度お試しください。';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => '承認待ち';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => '送信したリクエスト';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'フレンドリクエストはありません。';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => '承認';
 
   @override
   String get friendsDecline => '衰退';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'リクエストをキャンセル';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return '$name からフレンドリクエストが届いています';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return '$name に送信したリクエストを取り消しますか？';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => '人物を検索';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'その名前に一致する人は見つかりません。';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return '$name にリクエストを送信しました';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'フレンドに追加';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'メッセージを送信';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return '$title を開く';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'フレンドを削除';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return '$name をフレンドから削除しますか？後で再度追加できます。';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'ブロック';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'ブロックを解除';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return '$name をブロックしますか？お互いに直接メッセージを送れなくなります。共通のグループチャットは引き続き利用できます。';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return '$name のブロックを解除しますか？';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'ブロック済みのユーザー';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return '$name はプロフィールを非公開にしています。';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'オフラインとして表示';
 
   @override
-  String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+  String get friendsAppearOfflineSubtitle => 'フレンドには常にオフラインとして表示されます';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => '視聴中の作品を非表示';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'フレンドにはオンライン状態は表示されますが、視聴中の作品は表示されません';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => '最後に視聴した作品を非表示';
 
   @override
-  String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+  String get friendsHideLastWatchedSubtitle => 'オフライン中、最後に視聴した作品がフレンドに表示されません';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'メッセージ通知';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'フレンドからメッセージが届いたときにバナーを表示します';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => '再生中は通知をミュート';
 
   @override
-  String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+  String get friendsMuteDuringPlaybackSubtitle => '動画やゲームの再生中はメッセージバナーを表示しません';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => '設定を保存できませんでした。';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => '新しいメッセージ';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'フレンドとチャットを開始します';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => '新しいグループ';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => '複数のフレンドと同時にチャットできます';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'メッセージはまだありません。';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'あなた';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'あなた: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => '写真';
 
   @override
-  String get chatEmoji => 'Emoji';
+  String get chatEmoji => '絵文字';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => '絵文字を検索';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => '最近使用した絵文字はありません';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => '写真を表示';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'メッセージを入力';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => '写真を送信';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => '編集済み';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => '既読';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => '送信済み';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'メッセージを編集中';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'メッセージのオプション';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'このメッセージを全員から削除しますか？';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => '会話を消去';
 
   @override
-  String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+  String get chatClearBody => 'このチャットのすべてのメッセージを参加者全員から削除しますか？';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'グループ情報';
 
   @override
   String get chatGroupName => 'グループ名';
@@ -15138,57 +14918,55 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: 'メンバー$count人',
+      one: 'メンバー1人',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'オーナー';
 
   @override
   String get chatAdmin => '管理者';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => '管理者に設定';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => '管理者権限を解除';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'グループから削除';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'メンバーを追加';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => '追加できるフレンドがいません。';
 
   @override
   String get chatLeave => 'グループを離れる';
 
   @override
-  String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+  String get chatLeaveBody => 'このグループから退出しますか？再参加するには、メンバーから再度追加してもらう必要があります。';
 
   @override
   String get chatCreate => 'グループの作成';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => '2人以上のフレンドを選択してください';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return '$name から新しいメッセージ';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'この画像は 8 MB を超えています。';
 
   @override
-  String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+  String get chatImageUnsupported => '送信できる画像は PNG、JPEG、GIF、WebP 形式のみです。';
 
   @override
   String get embeddedBrowserNotAvailable => 'このプラットフォームでは組み込みブラウザーを利用できません。';
@@ -15266,17 +15044,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get analyticsNoLibrariesAvailable => '利用できるライブラリがありません。';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'ライブラリ別の作品割合';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => '最も多いレーティング';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => '標準的な再生時間';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '全体の $percent%';
   }
 
   @override
@@ -15556,7 +15334,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get audiobookFocusedTimeline => '注目のタイムライン';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'タイムライン全体';
 
   @override
   String get audiobookExportBookmarks => 'ブックマークを書き出す';
@@ -15740,7 +15518,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return '追加日: $date';
   }
 
   @override
@@ -15810,42 +15588,42 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return '音声コーデック ($codec) には直接対応していません。';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'ヒント: お使いのオーディオレシーバーやサウンドバーが $codec に対応している場合は、オーディオ設定で「オーディオパススルー」を有効にしてください。';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return '音声チャンネル数 (${channels}ch) がプレイヤーの上限を超えています。';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'ヒント: オーディオ設定で「最大オーディオチャンネル数」またはマルチチャンネルダウンミックスを調整してください。';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'ダイレクト再生がオフのため、ASS/SSA 字幕にはトランスコードが必要です。';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'ヒント: トランスコードせずにダイレクト再生するには、再生設定で「ASS/SSA ダイレクト再生」を有効にしてください。';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'ダイレクト再生がオフになっているため、PGS 字幕にはトランスコードが必要です。';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'ヒント: トランスコードせずにダイレクト再生するには、再生設定で「PGS ダイレクト再生」を有効にしてください。';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return '字幕形式 ($codec) は直接サポートされていないため、映像への焼き込みが必要です。';
   }
 
   @override
@@ -15853,7 +15631,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'ファイルのビットレート ($fileBitrate) が設定されたストリーミング上限 ($maxBitrate) を超えています。';
   }
 
   @override
@@ -15861,75 +15639,69 @@ class AppLocalizationsJa extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'ファイルのビットレート ($fileBitrate) が、サーバーで設定されているストリーミング上限 ($maxBitrate) を超えています。';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'ヒント: ダイレクトストリームを許可するには、再生設定で「最大ストリーミングビットレート」を上げてください。';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'ヒント: ダイレクトストリームを許可するには、再生設定で「最大解像度」を上げてください。';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'このディスプレイは映像のダイナミックレンジ (Dolby Vision / HDR など) に対応していません。';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Dolby Vision Profile 7 のエンハンスメントレイヤーのダイレクト再生が無効になっています。';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'ヒント: お使いのディスプレイが対応している場合は、再生設定で「Dolby Vision Profile 7 ダイレクト再生」を有効にしてください。';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'ユーザー設定により、Dolby Vision フォールバック時はトランスコードが優先されます。';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'ヒント: トランスコードを回避するには、再生設定で「Dolby Vision フォールバック」を「HDR10 として再生」に設定してください。';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      '接続中のディスプレイは HDR または Dolby Vision への対応を報告していません。';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      '接続中のディスプレイは、Dolby Vision フォールバックに必要な HDR10 に対応していません。';
 
   @override
-  String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+  String get transcodeAudioSampleRateNotSupported => '音声のサンプルレートには対応していません。';
 
   @override
-  String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+  String get transcodeAudioBitDepthNotSupported => '音声のビット深度には対応していません。';
 
   @override
-  String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+  String get transcodeRefFramesNotSupported => '動画の参照フレーム数がプレイヤーの上限を超えています。';
 
   @override
-  String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+  String get transcodeAnamorphicVideoNotSupported => 'アナモルフィック映像には対応していません。';
 
   @override
-  String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+  String get transcodeInterlacedVideoNotSupported => 'インターレース動画はサポートされていません。';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'セカンダリ音声ストリームにはトランスコードが必要です。';
 
   @override
-  String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+  String get transcodeDirectPlayError => 'このメディア形式はダイレクト再生に対応していません。';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'サーバーの並び順';
 
   @override
   String get sortAlphabetical => '名前順';
@@ -15945,7 +15717,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return '並べ替え: $option';
   }
 
   @override
@@ -15953,12 +15725,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return '並べ替え: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'フィルター: $filter';
   }
 
   @override
@@ -16049,46 +15821,46 @@ class AppLocalizationsJa extends AppLocalizations {
   String get imdbTopEnglishMovies => 'IMDb 高評価の英語映画';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'ウォッチリストに追加';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'ウォッチリストから削除';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed => 'ウォッチリストを更新できませんでした';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => '検索条件';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => '現在のメタデータ';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => '年間';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => '既存の画像を置き換える';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => '検索条件に戻る';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'グループ化';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => '種類別にグループ化';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'プレイリストの種類';
 
   @override
   String get playlistTypeVideo => 'ビデオ';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'ミュージックビデオ';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => '音声 (音楽)';
 
   @override
   String get playlistTypeAudiobook => 'オーディオブック';
@@ -16097,154 +15869,152 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlistTypeBook => '書籍';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => '写真';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => '混合';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => '動画プレイリスト';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection => 'ミュージックビデオプレイリスト';
 
   @override
   String get audioPlaylistsSection => 'オーディオのプレイリスト';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'オーディオブックのプレイリスト';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'ブックのプレイリスト';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => '写真プレイリスト';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => '混合プレイリスト';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => '現在時刻';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'プログレスバーの時間表示';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      '再生バーの周囲に表示する時間ラベルを選択します。';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => '総再生時間';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => '残り時間';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => '終了時刻';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => '経過時間';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => '動画プレイヤー';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'ミュージックプレイヤー';
 
   @override
-  String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+  String get playbackTimeSlotDescription => 'ここに表示する項目を選択するか、非表示にします。';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'バーの上 (左)';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'バーの上 (中央)';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'バーの上 (右)';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'バーの下 (左)';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'バーの下 (中央)';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'バーの下 (右)';
 
   @override
-  String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+  String get settingsMusicPlaybackTimeDescription => '音楽の再生バーの右側に表示する項目を選択します。';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'グループ化';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => '年代 (年)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => '年齢制限';
 
   @override
-  String get groupByStudio => 'Studio';
+  String get groupByStudio => 'スタジオ';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'アルファベットを表示';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'フォルダー表示';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => '個人評価のスタイル';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => '高評価 / 低評価';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5つ星';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => '10点満点の数値評価';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => '評価の刻み幅';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => '整数 (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'ハーフ (0.5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'クォーター (0.25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => '評価する';
 
   @override
-  String get like => 'Like';
+  String get like => '高評価';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => '低評価';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => '評価をクリア';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => '評価済み';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => '自分の評価';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => '評価を保存できませんでした';
 
   @override
-  String get increase => 'Increase';
+  String get increase => '増やす';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => '減らす';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16257,10 +16027,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => '視聴中';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => '未放送';
 
   @override
   String get filterTrailers => '予告編';
@@ -16269,37 +16039,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filterExtras => '特典';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'テーマ音楽';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'テーマ動画';
 
   @override
-  String get source => 'Source';
+  String get source => 'ソース';
 
   @override
-  String get years => 'Years';
+  String get years => '年';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => '音声言語';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => '字幕の言語';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'フィルターをクリア';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Seerr ブラウズ';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => '公開時期';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => '最低評価';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => '最低投票数';
 
   @override
   String get seerrOriginalLanguage => '元の言語';
@@ -16308,175 +16078,209 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seerrRuntime => 'ランタイム';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => '継続中';
 
   @override
-  String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+  String get seerrStatusPlanned => '企画中';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get seerrStatusInProduction => '制作中';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get seerrStatusCanceled => 'キャンセル済み';
 
   @override
-  String get subtitleFont => 'Font';
+  String get seerrStatusPilot => 'パイロット';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
-
-  @override
-  String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
 
   @override
-  String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+  String get subtitleHdrSeparate => 'HDR 用の別スタイル';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get subtitleHdrSeparateSubtitle =>
+      'HDR では白が SDR よりはるかに明るく表示されるため、暗めのスタイルに設定するとまぶしさを抑えられます';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get subtitleBold => '太字';
+
+  @override
+  String get subtitleStrokeWidth => '文字の縁取りの太さ';
+
+  @override
+  String get subtitleFont => 'フォント';
+
+  @override
+  String get subtitleFontDescription => 'フォントは初回選択時に Google Fonts からダウンロードされます';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return '$font をダウンロードできませんでした';
+  }
+
+  @override
+  String get subtitleShadow => '文字の影';
+
+  @override
+  String get subtitleShadowIntensity => '影の濃さ';
+
+  @override
+  String get subtitleShadowOffset => '影の距離';
+
+  @override
+  String get subtitleShadowBlur => '影のぼかし';
+
+  @override
+  String get scrollSensitivity => 'スクロール感度';
+
+  @override
+  String get scrollSensitivitySubtitle => 'マウスホイール1ノッチあたりのスクロール量';
+
+  @override
+  String get mediaDetailsAndSpoilers => 'メディア詳細とネタバレ';
+
+  @override
+  String get openTrailersExternally => '外部アプリで予告編を開く';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      '内蔵プレイヤーではなく、YouTube アプリまたはブラウザで予告編を開きます';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => '作品の説明を非表示';
 
   @override
-  String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+  String get hideDetailsMediaDescriptionSubtitle => '映画やエピソードの説明文を非表示にします。';
 
   @override
-  String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+  String get toggleMediaDescriptionVisibility => '作品の説明文の表示切替';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      '各詳細ページで作品の説明文を非表示にします。';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => '作品の説明文の表示設定';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => '映画ページ';
 
   @override
-  String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+  String get hideMediaDescriptionMovieSubtitle => '映画の詳細ページで概要を非表示にします';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'シリーズページ';
 
   @override
-  String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+  String get hideMediaDescriptionShowSubtitle => 'シリーズの詳細ページで概要を非表示にします';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'シーズンページ';
 
   @override
-  String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+  String get hideMediaDescriptionSeasonSubtitle => 'シーズンの詳細ページで概要を非表示にします';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'エピソードページ';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'エピソードの詳細ページ、シーズンのエピソード一覧、プレイヤードロワーで概要を非表示にします';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'コレクションページ';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'コレクションやボックスセットのページで概要を非表示にします';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'シリーズのサムネイルを使用';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'クラシック詳細ページのサムネイルをすべてシリーズのサムネイルに置き換えます';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'ミニマル時のエピソード詳細';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      '「ミニマル」のエピソードカードに、各エピソードの概要、再生時間、視聴進捗を表示します。';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => '作品の説明を非表示';
 
   @override
-  String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+  String get hideHomeMediaDescriptionSubtitle => '映画やエピソードの説明文を非表示にします。';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => '視聴の進捗を非表示';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      '視聴を開始した作品のポスターに表示される進捗バーを非表示にします。';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => '未視聴数を非表示';
 
   @override
-  String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+  String get hideHomeUnwatchedCountSubtitle => '未視聴のエピソード数を示すバッジを非表示にします。';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader => '視聴を続ける・次に視聴';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'セットアップをスキップ';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'ナビゲーションバーをどこに配置しますか？';
 
   @override
-  String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+  String get setupMediaBarQuestion => 'ホーム画面の上部をどのように表示しますか？';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion => 'ホーム画面の行をどのように表示しますか？';
 
   @override
-  String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+  String get setupDetailQuestion => '映画やシリーズを開いたとき、どのように表示しますか？';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion => '準備が完了しました。その他の機能もご覧いただけます。';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => '再生言語';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => '任意';
 
   @override
   String get setupStyleClassic => 'クラシック';
@@ -16485,90 +16289,84 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setupStyleModern => 'モダン';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint => 'コンパクト表示です。一度に多くの行を画面に表示します。';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint => '下部にタイトルを表示する大きめのカードです。';
 
   @override
-  String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+  String get setupRowsCarouselHint => 'ポスターの下に大きな詳細パネルを表示します。';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint => 'すべての要素を中央に1列で配置します。';
 
   @override
-  String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+  String get setupDetailModernHint => 'キャストや特典映像のタブを備えた、シネマティックなデザインです。';
 
   @override
-  String get setupStyleSpotlight => 'Spotlight';
+  String get setupStyleSpotlight => 'スポットライト';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'メインビジュアルを重視し、キャストや特典映像をポップアップカードで表示します。';
 
   @override
-  String get setupStyleNouveau => 'Nouveau';
+  String get setupStyleNouveau => 'ヌーヴォー';
 
   @override
-  String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+  String get setupDetailNouveauHint => 'タブを使わず、各セクションを縦に並べたフルスクリーン表示です。';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'ミニマル';
 
   @override
-  String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+  String get setupDetailMinimalistHint => 'アートワークと1つの再生ボタン、そしてエピソードのみを表示します。';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'ステージ';
 
   @override
-  String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+  String get setupDetailStageHint => '前面にポスターを配置し、その下に再生ボタン、横に詳細を表示します。';
 
   @override
   String get setupStylePremiere => 'プレミア公開';
 
   @override
-  String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+  String get setupDetailPremiereHint => '全画面の背景画像の中央にタイトルを配置し、その他の情報は下部に表示します。';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'クイックルック';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      '表示中の画面に重なるパネルで再生や基本操作ができ、ボタン1つで詳細ページも開けます。';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'フロスト';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'ぼかしたアートワーク上のガラス調ウィンドウにタイトルを配置し、ボタンの下にタブを表示します。';
 
   @override
-  String get setupStyleMarquee => 'Marquee';
+  String get setupStyleMarquee => 'マーキー';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'タイトル上に並ぶ電飾風のタブ、チケット型の再生ボタン、各セクションごとのタブ切り替えが特徴です。';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => '上映中';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => '監督・脚本';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => '収録コレクション';
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return '第$episode話';
   }
 
   @override
@@ -16577,62 +16375,62 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'このデバイスでダイレクト再生';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'エピソードの詳細';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'シーズンを開く';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => '読書中';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series 第$number巻';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'チャプター $number / $count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => '人物';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: '$count作品に出演',
+      one: '1作品に出演',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => '近日公開';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'ライブラリに未登録';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return '$date にリクエスト済み';
   }
 
   @override
-  String get marqueeArtist => 'Artist';
+  String get marqueeArtist => 'アーティスト';
 
   @override
   String marqueeItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count件',
+      one: '1件',
     );
     return '$_temp0';
   }
@@ -16642,404 +16440,390 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '映画$count本',
+      one: '映画1本',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position / $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return 'ライブラリに $count 本';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'このデバイスでトランスコード';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion => '下部バーのスタイルはどれにしますか？';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'トップバーをどのように表示しますか？';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'サイドバーをどのように表示しますか？';
 
   @override
-  String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+  String get setupNavbarStyleDockHint => '各タブの下にラベルが付いた、フローティングのカプセル型バーです。';
 
   @override
-  String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+  String get setupNavbarStyleSplitHint => '検索が独立したボタンになり、スクロール中はバーが縮小されます。';
 
   @override
-  String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+  String get setupNavbarStyleStripHint => '画面下端に広がる全幅のバーです。';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => '外観を選ぶ';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => '設定にはさらに多くの機能があります';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Seerr リクエスト';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'カスタムテーマ';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'オフラインダウンロード';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'ほかにも多数';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'ステップ $current / $total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => '選択中';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'サーバーに Moonbase を追加';
 
   @override
-  String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+  String get setupMoonbaseHint => 'Moonfin の機能をさらに広げる無料のサーバープラグイン';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Moonbase は無料で、お使いのサーバー上で動作します。導入すると、Moonfin で以下が利用できるようになります:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'インストールできるのはサーバー管理者のみです。このリンクを管理者に送信してください。';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'インストールにはサーバー側でいくつか手順が必要です。詳細は以下のリンクをご確認ください。';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Moonbase をインストールしています...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Moonbase がインストールされました。サーバーを再起動すると有効になります。再起動すると、現在再生中のコンテンツはすべて停止します。';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'サーバーを再起動しています。再起動後に Moonbase が有効になります。';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync => 'デバイス間で設定を同期';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => '追加の評価と TMDB のレビュー';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows => 'お気に入りリストから作成するカスタム行';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames => 'セーブデータ同期対応のレトロゲーム';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => '今後の予定がわかるカレンダー';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections => 'コレクションごとに並び順をカスタマイズ';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => 'サーバー管理者からのメッセージ';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Moonbase をインストールできませんでした。$error';
   }
 
   @override
-  String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+  String get setupTvHint => '上下キーでプレビュー · OK で選択 · 戻るを2回押してスキップ';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => '画面上部にタブを表示します。';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint => '画面左側にアイコンを縦に並べたスリムなバーを表示します。';
 
   @override
-  String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+  String get setupNavbarBottomHint => '画面下部にタブを配置し、親指で簡単に操作できます。';
 
   @override
-  String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+  String get setupMediaBarMoonfinHint => 'タイトル、詳細、あらすじを重ねた大判アートワークです。';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint => '大きなタイトルロゴを前面に配した大判アートワークです。';
 
   @override
-  String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+  String get setupMediaBarBookshelfHint => '作品を背表紙のように並べ、注目の作品の表紙を正面に向けて表示します。';
 
   @override
-  String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+  String get setupMediaBarGalleryHint => '注目の作品を大きく表示し、次の数作品をその横に並べます。';
 
   @override
-  String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+  String get setupMediaBarBannerHint => '各行の上に高さを抑えたバナーを表示し、画面により多くの行が収まります。';
 
   @override
-  String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+  String get setupMediaBarAyaHint => '枠付きパネルにアートワークを前面表示し、そのすぐ下に各行を配置します。';
 
   @override
-  String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+  String get setupMediaBarOffHint => '注目エリアを表示せず、ホーム画面の行を直接表示します。';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'セットアップをやり直す';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'メッセージ';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'サーバーからのメッセージはまだありません';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'すべて既読にする';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'メッセージボタンを表示';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'サーバー管理者からのメッセージを表示するボタンをメニューに追加します';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => '書籍ライブラリのディスカバリーを表示';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'ブックやオーディオブックのライブラリで Open Library と LibriVox の作品を探せます';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'ブックフォルダをシリーズとして扱う';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      '個別の書籍のメタデータではなく、書籍が含まれるフォルダをシリーズとして扱います';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes => '新しいエピソードを自動ダウンロード';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => '自動ダウンロードを停止';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other: '未視聴が最大$count話になるよう新しいエピソードをダウンロード',
+      one: '未視聴が最大1話になるよう新しいエピソードをダウンロード',
+      zero: '新しいエピソードをすべてダウンロード',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'オン • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'トランスコード画質は Moonfin が開いている間のみダウンロードされます。元の画質はバックグラウンドでもダウンロードできます。';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'トランスコード画質のダウンロードは中断後に再開できず、最初からやり直しになります。元の画質は再開できます。';
 
   @override
-  String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+  String get autoDownloadForegroundOnly => 'Moonfin が開いている間のみダウンロード';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => '自動ダウンロードの画質';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return '$title の自動ダウンロードを有効にしました';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return '$title の自動ダウンロードを停止しました';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'スマートダウンロード';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => '次のエピソードをダウンロード';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'どのデバイスでもエピソードの視聴を終えると、Moonfin が次のエピソードをダウンロードします。この機能でダウンロードされたエピソードは、視聴済みになると削除されます。';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'ダウンロードを保持するエピソード数';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: '次の$count話をダウンロード済みの状態で保持',
+      one: '次のエピソードをダウンロード済みの状態で保持',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'すでにダウンロード済みのエピソードはデバイスに残ります。新しい設定値は今後のダウンロードに適用されます。';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => '自動ダウンロード';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => '自動ダウンロードを有効にする';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'フォロー中のシリーズの新しいエピソードをダウンロードします。既存のエピソードは手動でダウンロードできます。';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => '保持する未視聴エピソード数';
 
   @override
   String get autoDownloadKeepAll => '全て';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'ダウンロード済みエピソードの削除';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'フォロー中のシリーズでダウンロードしたエピソードを、視聴後に削除するタイミング';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => '視聴済みダウンロードの削除';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      '手動でダウンロードしたエピソードや映画を削除するタイミング。この設定をオンにした後に視聴したタイトルのみが対象です';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => '毎回確認する';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'このダウンロードを削除しますか？';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return '$title の視聴が完了しました。空き容量を増やすためにダウンロードを削除するか、残して今後確認しないように選べます。';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => '今はしない';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'ダウンロードを保持';
 
   @override
-  String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+  String get keepDownloadedSubtitle => '視聴後も自動で削除しません';
 
   @override
   String get autoDownloadDeleteNever => '一度もない';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => '視聴直後';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '視聴から1日後';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '視聴から1週間後';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'バックグラウンドで確認';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Moonfin が閉じている間に、新しいエピソードを定期的に確認することをシステムに許可します';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Moonfin の Appのバックグラウンド更新が無効になっています。iOS の設定で有効にしてください。';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Android の設定で Moonfin のバックグラウンド使用が制限されています。';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => '今すぐ確認';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => '確認しています...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'まだ確認していません';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued話をキューに追加',
+      one: '1話をキューに追加',
+      zero: '新着なし',
     );
-    return 'Last check $when: $_temp0';
+    return '前回の確認 $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return '前回 ($when) の確認に失敗しました: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'フォロー中のシリーズ';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'シリーズを開き、ダウンロードメニューから「新しいエピソードを自動ダウンロード」を選択してください';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'フォローを解除';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'ストレージ容量不足';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Wi-Fi 接続を待機中';
 
   @override
   String get downloadNotificationRunning => 'ダウンロード中';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'ダウンロード中 ($done/$total)';
   }
 
   @override
@@ -17066,15 +16850,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'ダウンロード完了',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return '$name をオフライン用に保存しました';
   }
 
   @override
@@ -17082,8 +16865,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: 'オフライン用に$count件保存',
+      one: 'オフライン用に1件保存',
     );
     return '$_temp0';
   }
@@ -17093,14 +16876,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count話',
+      one: '1話',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'ダウンロードに失敗しました';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17108,402 +16891,381 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'リモートメッセージ';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'メッセージを受信しました';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'ストレージ上限に達しました。空き容量を増やすか、上限を引き上げてください。';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'ストレージ容量が不足しています: 必要容量 $needed、空き容量 $free';
   }
 
   @override
-  String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+  String get autoDownloadStorageFullTitle => '新しいエピソード用の容量が不足しています';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '空き容量不足のため、$count話が待機しています。',
+      one: '$name には $size の空き容量が必要です。',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0空き容量を確保するか、ダウンロード上限を引き上げてください。';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'ページ切り替え';
 
   @override
-  String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+  String get pageTransitionsSubtitle => 'ページを切り替える際のフェード時間を調整します';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'ナビゲーション速度';
 
   @override
-  String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+  String get navigationSpeedSubtitle => '項目や行の間でフォーカスが移動する速さを調整します';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed => 'モダンカードの切り替え速度';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'フォーカスしたモダンカードの展開アニメーション速度を調整します';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => '非常に遅い';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => '遅い';
 
   @override
   String get animationSpeedMedium => '中くらい';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => '速い';
 
   @override
   String get animationSpeedOff => 'オフ';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'フェードなし';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => '短いフェード';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => '標準のフェード';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => '長いフェード';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'タッチパッドのスワイプ感度';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Siri Remote のタッチパッドを1回スワイプしたときのフォーカス移動量';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Apple TV ホーム画面';
 
   @override
-  String get topShelf => 'Top Shelf';
+  String get topShelf => 'トップシェルフ';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Apple TV のホーム画面で Moonfin のアイコンを選択したとき、その上に表示する内容です。この設定はこのデバイスのみに保存されます。';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => '最新メディア';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Moonfin バナー';
 
   @override
-  String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+  String get keepVideoClearOfDynamicIsland => '映像が Dynamic Island に重ならないようにする';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      '横向き表示ではカメラ部分が画面の端に重なります。この設定を有効にすると、映像がカメラ部分に隠れないように表示領域を調整します。端に届くほど横長の映像にのみ影響します。';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => '下部バーのスタイル';
 
   @override
-  String get bottomNavbarStyleDock => 'Dock';
+  String get bottomNavbarStyleDock => 'ドック';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'スプリット';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'ストリップ';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => '下部バーのタブ';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'ホームとマイページの間に最大3つのタブをピン留めできます。その他のタブは下部バーのハブに表示されます。';
 
   @override
   String get bottomNavbarTabsAutomatic => '自動';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'ピン留め済み';
 
   @override
   String get bottomNavbarTabsAvailable => '利用可能';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => '自動に戻す';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'ピン留めできるタブは最大3つまでです。別のタブを追加するには、1つ解除してください。';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => '「ボタン」設定でオフになっています';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'スプリットスタイルでは、検索は常に独立したボタンとして表示されます。';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      '下部バーのハブに表示する項目や、下部バーにピン留めできるタブを設定します。すでに下部バーにあるタブはここには表示されません。';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'あなた';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'シネマモードのスキップボタン';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'シネマモードの予告編、コマーシャル、その他のプリロール再生中にスキップボタンを表示します。';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => '詳細ページ';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'ストレージとダウンロード';
 
   @override
   String get integrations => '統合';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => '設定の同期';
 
   @override
-  String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+  String get settingsSyncSubtitle => 'Moonbase プラグインの同期とカスタマイズプロフィール';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'ナビゲーションバー';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => '行';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => '行を並べ替え';
 
   @override
-  String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+  String get arrangeRowsSubtitle => '行の表示を切り替え、左右キーで順序を移動します';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle => '行の表示を切り替え、順序を変更します';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => '行のオプション';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => '各行の並べ替えと表示内容';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => '行ごとの画像タイプ';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => '外部ソース';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => '画質とデコード';
 
   @override
-  String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+  String get qualityAndDecodingSubtitle => 'ビットレート、解像度、デコード、HDR、Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'スキップと自動再生';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => '高度な再生設定';
 
   @override
-  String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+  String get advancedPlaybackSubtitle => 'プレイヤーの割り当て、外部プレイヤー、mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer => '外部プレイヤーで開く';
 
   @override
-  String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+  String get advancedPlaybackTranscodeHigh => 'トランスコード再生: 高画質 (1080p)';
 
   @override
-  String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+  String get advancedPlaybackTranscodeMedium => 'トランスコード再生: 中画質 (720p)';
 
   @override
-  String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+  String get advancedPlaybackTranscodeLow => 'トランスコード再生: 低画質 (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'サインイン、PIN コード、キッズモード、ペアレンタルコントロール、設定の同期';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => '言語、時計、入力、パフォーマンス';
 
   @override
-  String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+  String get settingsAppearanceSubtitle => 'ナビゲーション、ホーム画面、ライブラリ、詳細ページ、テーマ';
 
   @override
-  String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+  String get settingsHomeScreenSubtitle => '行、メディアバー、外観、外部ソース';
 
   @override
-  String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+  String get settingsLibrariesEntrySubtitle => 'ライブラリの表示、順序、ライブラリページ';
 
   @override
-  String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+  String get settingsDetailsPageSubtitle => 'レイアウト、ボタン、セクション、評価、テーマ音楽';
 
   @override
-  String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+  String get settingsPlaybackSubtitle => 'プレイヤー、画質、音声、字幕、スキップ、ウォッチパーティー';
 
   @override
-  String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+  String get settingsStorageSubtitle => 'ダウンロード、保存場所、画像キャッシュ';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr と実績バッジ';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'サインイン';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'ファミリー';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'サーバー';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => '言語';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => '入力';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'モーション';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'コンテンツ';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'デザイン';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => '音声と字幕';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'スキップと再生キュー';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'SyncPlay 有効';
 
   @override
   String get settingsAdvancedSection => '詳細設定';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'デコードとレンダリング';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => '音声ストリーム';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'オーディオ出力';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => 'パススルー設定';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection => 'Seerr ホーム画面の行';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection => '保存済みのカスタムホーム行';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'もう一度視聴';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => '表示を切り替え';
 
   @override
-  String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+  String get playerSettingsSubtitle => 'コントロール、シーク、プレイヤーボタン、トリックプレイ';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => '新しいパスワードを設定';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'このアカウントには仮パスワードが設定されています。サインインを完了するには、新しいパスワードを設定してください。';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => '新しいパスワード';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => '新しいパスワードの確認';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'パスワードを変更';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: '$count文字以上で入力してください',
+      one: '1文字以上で入力してください',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'パスワードが長すぎます';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'パスワードが一致しません';
 
   @override
-  String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+  String get siloPasswordChangeSameAsTemporary => '仮パスワードとは異なるパスワードを設定してください';
 
   @override
-  String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+  String get siloPasswordChangeFailed => 'パスワードを変更できませんでした。もう一度お試しください。';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'このアカウントには仮パスワードが設定されていますが、このサーバーではここからの変更が許可されていません。Silo の Web アプリで変更してから、もう一度サインインしてください。';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'パスワードが変更されました。新しいパスワードでサインインしてください。';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'お使いのサーバーから';
 
   @override
   String get playlistSortReleaseDate => '発売日';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => '批評家評価';
 
   @override
   String get playlistSortRuntime => 'ランタイム';
@@ -17512,157 +17274,155 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlistSortLastPlayed => '最後にプレイした時間';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => '再生回数';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'ランダム';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count件適用中',
+      one: '1件適用中',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks => '適用中のフィルターに一致するトラックがありません';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'プレイリスト順';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => '追加日';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'エピソード追加日';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => '年齢制限';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => '自分の評価';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'アルバムアーティスト';
 
   @override
   String get librarySortAlbum => 'アルバム';
 
   @override
-  String get librarySortArtist => 'Artist';
+  String get librarySortArtist => 'アーティスト';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'トラック番号';
 
   @override
   String get librarySortGenre => 'ジャンル';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'フォルダーを優先';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => '再生時間';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'ホーム画面の背景画像';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => '全画面';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => '右上';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => '上部';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => '詳細画面の背景画像';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => '背景画像をシャッフル';
 
   @override
-  String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+  String get shuffleBackdropsDescription => '背景画像をサーバーの順序またはランダムに表示します';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => '背景画像の表示時間';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => '背景画像のサイズ';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => '全画面';
 
   @override
   String get detailsBackdropFit => 'フィット';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'ライブラリの背景画像';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'チャンネル';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => '番組';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => '理由';
 
   @override
-  String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+  String get playbackInfoServerCompatibilityCheck => 'サーバー互換性チェック';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'ビットレート取得不可';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => '品質上限';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'フレームレート';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => '配信方式';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'ファイル';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => '技術情報';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'デバイス';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'オーディオ出力先';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1サラウンド';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1サラウンド';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$countチャンネル';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'サーバーで焼き込み';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (オリジナル $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value ($source から変換)';
   }
 
   @override
@@ -17671,19 +17431,17 @@ class AppLocalizationsJa extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size、$source から変換)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay => '元のファイルをそのまま再生しています。';
 
   @override
-  String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+  String get playbackInfoNoteDirectStream => 'サーバーでファイルを変換せずに再パッケージ化しています。';
 
   @override
-  String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+  String get playbackInfoNoteLiveRelay => 'サーバーはチャンネルを変換せずに中継しています。';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -17691,31 +17449,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'ストリームヘッダー';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => '実測';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => 'サーバー';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'サーバーのフレームレート';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'スキャン方式';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'プログレッシブ';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'インターレース';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'テレシネ (フィールド反復)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'HDMI 出力';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -17723,242 +17481,233 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'レート補正回数';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => '出力';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'パススルー ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'デコード済み ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'このデバイスで再生できるよう、サーバーで映像を変換しています。';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'このデバイスで再生できるよう、サーバーで音声を変換しています。';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'このデバイスで再生できるよう、サーバーで映像と音声を変換しています。';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'このデバイスで再生できるよう、サーバーでこのファイルを変換しています。';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'ストリーミング上限を超えないように、サーバーで映像を変換しています。';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'ストリーミング上限を超えないように、サーバーで音声を変換しています。';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'ストリーミング上限を超えないように、サーバーで映像と音声を変換しています。';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'ストリーミング上限を超えないように、サーバーでこのファイルを変換しています。';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'ダウンロード済みのコピーを再生しています。';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced => '設定でトランスコードが強制されています';
 
   @override
-  String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+  String get playbackInfoWhyBitrate => 'ビットレートがストリーミング上限を超えています';
 
   @override
-  String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+  String get playbackInfoWhyContainer => 'このデバイスはこのファイル形式を再生できません';
 
   @override
-  String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+  String get playbackInfoWhyVideo => 'このデバイスはこの映像形式を再生できません';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr => 'このデバイスはこの HDR 形式を表示できません';
 
   @override
-  String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+  String get playbackInfoWhyAudio => 'このデバイスはこの音声形式を再生できません';
 
   @override
-  String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+  String get playbackInfoWhySubtitles => '字幕を映像に焼き込んでいます';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther => 'ファイルをダイレクト再生できませんでした';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return '$bitrate はストリーミング上限の $limit を超えています';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'このデバイスは $container ファイルを開けません';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'このデバイスは $codec の映像を再生できません';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'サーバーはこのストリームの $codec プロファイルを確認できませんでした。';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'このデバイスは $codec $profile の映像を再生できません';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'このデバイスは $codec レベル $level の映像を再生できません';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'このデバイスは $bits ビットの映像を再生できません';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'このデバイスは $resolution の映像を再生できません';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'このデバイスは $fps fps の映像を再生できません';
   }
 
   @override
-  String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+  String get playbackInfoWhyInterlaced => 'このデバイスはインターレース映像を再生できません';
 
   @override
-  String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+  String get playbackInfoWhyAnamorphic => 'このデバイスはアナモルフィック映像を再生できません';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'このデバイスは $range を表示できません';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'このデバイスは $format の音声を再生できません';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'このデバイスは $fullFormat を再生できません';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'このデバイスは $channels の音声を再生できません';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'このデバイスは $rate kHz の音声を再生できません';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'このデバイスは $bits ビットの音声を再生できません';
   }
 
   @override
-  String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+  String get playbackInfoWhyAudioExternal => '音声トラックが別ファイルになっています';
 
   @override
-  String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+  String get playbackInfoWhySecondaryAudio => 'このデバイスは最初の音声トラックのみ再生できます';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return '$format 字幕を映像に焼き込んでいます';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'ドロップフレーム数';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'サーバーから再生';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => '動画プレイヤー';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => '標準';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Apple 標準スタイル';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => '再生ボタン';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      '再生・スキップ・シークボタンを映像の中央に表示するか、下部のバーに配置するかを選択します';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => '画面中央';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => '下部固定';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => '不完全';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$expected分中 $recorded分';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return '$dateTime に完全版の放送を録画予約済み';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return '$dateTime に完全版を録画済み';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => '完全な放送が見つかりません';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => '完了として保持';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => '完了にしました';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => '完了済みにできませんでした';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return '$name を録画';
   }
 
   @override
@@ -17966,176 +17715,164 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+      other: 'この番組は$minutes分前に開始しているため、冒頭は録画されません。',
+      one: 'この番組は1分前に開始しているため、冒頭は録画されません。',
     );
     return '$_temp0';
   }
 
   @override
-  String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+  String get recordPromptAlsoRecordLater => '全編を録画するため、次回の放送も録画予約しますか？';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      '最初から最後まで完全に録画するため、今後の放送が見つかり次第、自動で録画しますか？';
 
   @override
   String get recordPromptNow => '今';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => '今後の放送予定';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes分放送済み',
+      one: '1分放送済み',
     );
     return '$_temp0';
   }
 
   @override
-  String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+  String get recordPromptUncertainMatch => 'タイトルと概要のみで一致しました。同じ番組かどうか確認してください。';
 
   @override
-  String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+  String get recordPromptDescriptionsDiffer => '説明が異なるため、別の番組の可能性があります。';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return '同じエピソード (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => '録画予約済み';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => '明日';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => '現在の放送のみ録画';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return '現在と $when を録画';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => '現在と今後の放送を録画';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return '$when のみ録画';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => '今後の放送のみ録画';
 
   @override
-  String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+  String get laterShowingOnlyRequested => '今後の放送回が録画されます。';
 
   @override
-  String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+  String get unableToRequestLaterShowingOnly => '今後の放送分を予約できなかったため、録画は行われません。';
 
   @override
-  String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+  String get laterShowingRequested => '録画を開始しました。今後の放送も録画されます。';
 
   @override
-  String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+  String get unableToRequestLaterShowing => '録画を開始しましたが、今後の放送の録画予約はできませんでした。';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'コードでサインイン';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'スマートフォンで QR コードを読み取るか、サインイン済みのデバイスで $address にアクセスして次のコードを入力してください:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'サインイン済みのデバイスの Silo で、次のコードを入力してください:';
 
   @override
-  String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+  String get siloCodeSignInOpened => 'コードを確認しました。もう一方のデバイスでサインインを承認してください。';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'このサインインは拒否されました。';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => '新しいコードを取得';
 
   @override
-  String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+  String get siloCodeSignInOff => 'このサーバーではコードでのサインインが無効になっています。';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'このアカウントには仮パスワードが設定されています。変更するため、一度パスワードでサインインしてください。';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'サインインを承認';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'もう一方のデバイスに表示されたコード';
 
   @override
   String get siloApproveSignInApprove => '承認する';
 
   @override
-  String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+  String get siloApproveSignInDone => '承認しました。もう一方のデバイスでサインインしています。';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'そのコードで待機中のサインインはありません。コードを確認するか、もう一方のデバイスで新しいコードを取得してください。';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Silo に直接接続しますか？';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'このアドレスは $serverName の Jellyfin 互換サービスです。Moonfin は $address から Silo に直接接続して、Silo 独自の機能を利用できます。';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Silo を使用';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Jellyfin のままにする';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'この Silo サーバーを使用するには、新しいバージョンの Moonfin が必要です。Moonfin をアップデートしてください。';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'この Silo サーバーは、このバージョンの Moonfin には古すぎます。Silo をアップデートしてください。';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts => '試行回数が多すぎます。しばらくしてからもう一度お試しください。';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return '試行回数が上限に達しました。$wait 後に再試行してください。';
   }
 
   @override
-  String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+  String get siloServerBusy => 'サーバーが混み合っているか、起動中です。しばらくしてから再試行してください。';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'サーバーが混み合っているか、起動中です。$wait 後に再試行してください。';
   }
 
   @override
@@ -18143,8 +17880,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count秒',
+      one: '1秒',
     );
     return '$_temp0';
   }
@@ -18154,200 +17891,192 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count分',
+      one: '1分',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+  String get siloPlaybackUnavailable => 'この Silo サーバーでは再生を利用できません。';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'この Silo サーバーで再生するには、新しいバージョンの Moonfin が必要です。';
 
   @override
-  String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+  String get siloPlaybackEndedOnServer => 'Silo サーバー側で再生が終了されました。';
 
   @override
-  String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+  String get siloPlaybackStoppedOnServer => 'Silo サーバーで再生が停止されました。';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return '$name の PIN';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'ロック解除';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'このデバイスで PIN を記憶する';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'PIN が正しくありません。';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked => 'PIN の誤入力が多すぎます。しばらくしてからもう一度お試しください。';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'PIN の誤入力が多すぎます。$wait後にもう一度お試しください。';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'PIN を確認できませんでした。もう一度お試しください。';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '予告編$count本',
+      one: '予告編1本',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return '予告編 $number';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => '字幕付き';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'RomM アカウント';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'RomM アカウントを連携すると、自分の RomM ライブラリからゲームをプレイし、セーブデータを RomM に保存できます。';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'RomM アカウントを連携';
 
   @override
-  String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+  String get rommLinkInstructions => 'RomM にサインインし、このコードを入力してアカウントを連携してください。';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'スマートフォンで QR コードを読み取るか、$url にアクセスしてください';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'RomM を開く';
 
   @override
-  String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+  String get rommWaitingForApproval => 'RomM でのコード承認を待っています...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return '$username として連携済み';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'RomM アカウントは連携済みです。';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      '連携を解除すると、Moonfin は RomM キーを使用しなくなります。キー自体は、RomM の API トークンから削除するまで残ります。';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => '連携を解除';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      '承認される前にコードの有効期限が切れました。もう一度連携して新しいコードを取得してください。';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied => 'RomM で連携が拒否されました。';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Moonfin から RomM に接続できませんでした。しばらくしてからもう一度お試しください。';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'このサーバーには RomM ライブラリがありません。';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'RomM アカウントを読み込めませんでした。';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'レビュー';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'レビュー';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: 'レビュー$count件',
+      one: 'レビュー1件',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'TMDB で読む';
 
   @override
-  String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+  String get addServerButtonSubtitle => 'アドレス指定、または Plex / Emby Connect アカウント';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => '接続方法を選択してください。';
 
   @override
-  String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+  String get addServerAddressChoice => 'ネットワーク内またはオンライン上の Jellyfin、Emby、Silo';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice => 'Plex アカウントを使用してサーバーを検索';
 
   @override
-  String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+  String get addServerAddressHelp => 'ポート番号を含め、ブラウザで開くときと同じアドレスを入力してください。';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Jellyfin、Emby、Silo に対応しています。Plex のアドレスを入力すると、Plex のサインイン画面が開きます。';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return '$address を確認しています';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'アドレスとポート、およびサーバーが起動していることを確認してください。';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'サーバーが見つかりました';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote => '続行してサインインするユーザーを選択してください。';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => '別のアドレスを使用';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count組',
+      one: '1組',
     );
     return '$_temp0';
   }
@@ -18357,8 +18086,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count曲',
+      one: '1曲',
     );
     return '$_temp0';
   }
@@ -18368,8 +18097,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count件',
+      one: '1件',
     );
     return '$_temp0';
   }
@@ -18379,70 +18108,69 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count回再生',
+      one: '1回再生',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'すべてのアーティスト';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Z → A';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => '年間';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'フィルター';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'ジャンルでフィルター';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'アルバムを開く';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'プレイリストを開く';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'すべての曲 A-Z';
 
   @override
-  String get musicMix => 'Mix';
+  String get musicMix => 'ミックス';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'すべて';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => 'ランダムな300曲';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => '再生回数の多い曲';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'あなたのトップ100';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => '新着楽曲';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => '最新の100曲';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => '再発見';
 
   @override
-  String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+  String get musicMixRediscoverSubtitle => 'しばらく再生していないお気に入り';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'アルバム数が多い順';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return '全$total冊中 $index冊目';
   }
 
   @override
@@ -18450,59 +18178,65 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count件',
+      one: '1件',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Z → A';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'タイトル数が多い順';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'おまかせで選ぶ';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'オーディオブックをシャッフル';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => '読み始める';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'その他の本';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Open Library を検索';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'LibriVox を検索';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => '注目作品';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'コントロールを自動で非表示';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'コントロールを常に表示';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'ライブプレビュー';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return '$screen のプレビューに表示されます';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'プレビューには表示されません';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'アルバム、アーティスト、オーディオプレイリストがすべてオフになっています。表示するには、「行」に移動し、$disabled にある $group を開いてオンにしてください。';
   }
 
   @override
@@ -18511,7 +18245,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'ホームにアルバム、アーティスト、オーディオプレイリストを表示するには、まず $setting をオンにしてください。その後、「行」に移動し、$disabled にある $group を開いていずれかをオンにしてください。';
   }
 
   @override
@@ -18519,7 +18253,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'コレクション行はオフになっています。表示するには、「行」で $disabled 内の $group を開き、オンにしてください。';
   }
 
   @override
@@ -18528,300 +18262,291 @@ class AppLocalizationsJa extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'ホームにコレクション行を表示するには、先に $setting をオンにしてください。次に「行」を開き、$disabled 内の $group を開いてオンにしてください。';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'キッズモードではこれらの行がホームから非表示になるため、この設定を変更しても反映されません。';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return '「行」で $disabled 内の行をオンにしてください';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return '$setting をオンにした後、「行」で表示する行をオンにしてください';
   }
 
   @override
-  String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+  String get settingsPreviewKeptOffByKidsMode => 'キッズモードではホームに表示されません';
 
   @override
-  String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+  String get settingsPreviewAudioRowsEmpty => '表示できる音楽がないため、ホームにこれらの行は表示されません。';
 
   @override
-  String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+  String get settingsPreviewRowsEmpty => 'これらの行に表示できる項目がないため、ホームでは非表示になります。';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      '表示できるコレクションがないため、ホームにこの行は表示されません。';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      '「行」で個別に追加したコレクションの行のみ変更されます。コレクション行の表示は変わりません。';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => '保存済み';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'スマート検索';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return '$seerr のスマート検索';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'カレンダー';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'カレンダーボタンを表示';
 
   @override
-  String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+  String get showCalendarButtonSubtitle => 'ナビゲーションバーに今後のエピソードや映画のカレンダーを表示します';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => '月間カレンダー';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => '今後の予定';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => '最近の放送・公開';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'リマインド';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'リマインド設定済み';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'リマインダーを保存できませんでした';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => '視聴可能';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => '今週の予定';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => '今後の予定はありません';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => '最近の放送はありません';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'この日の予定はありません';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => '開始まで';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => '日';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => '時間';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => '分';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => '終日';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'シリーズ初回';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => '新シーズン';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => '最終話';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => '前半最終話';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'シリーズ最終話';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => '新着';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'ライブラリに追加済み';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => '監視対象外';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => '映画の詳細';
 
   @override
-  String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+  String get calendarProblemAdminsOnly => 'このサーバーでは、カレンダーの利用は管理者に制限されています。';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'カレンダーを読み込むには、管理者が Moonfin で Seerr にサインインする必要があります。';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Sonarr または Radarr サーバーがまだ連携されていません。';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'カレンダーを読み込めませんでした。';
 
   @override
-  String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+  String get calendarSettingsSubtitle => 'カレンダーの表示スタイル、フィルター、操作';
 
   @override
   String get calendarSettingsView => 'ビュー';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'カレンダーのスタイル';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'カレンダーボタンで開く表示形式です。どちらを選んでも、ボタン1つで月間表示に切り替えられます。';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'スケジュール';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'カウントダウン';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => '週の開始曜日';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => '表示内容';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => '表示';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      '「マイシリーズ」では、お気に入りに追加したシリーズや視聴を開始したシリーズのみを表示します';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'すべて';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'マイシリーズ';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => '監視対象外を含める';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Sonarr や Radarr でダウンロード対象外のエピソードや映画も表示します';
 
   @override
   String get calendarSettingsSpecials => 'スペシャル';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      '特典映像やホリデースペシャルなどのシーズン 0 のエピソード';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => '初回・最終回タグ';
 
   @override
-  String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+  String get calendarSettingsBadgesSubtitle => '初回放送、最終話、新シーズンにタグを表示';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => '色分けの基準';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      '種類でエピソードと映画を色分けします。ステータスでは、ライブラリにある作品、今後の予定、未追加の作品を表示します。';
 
   @override
   String get calendarSettingsColorByType => 'タイプ';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'カード画像';
 
   @override
-  String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+  String get calendarSettingsImageTypeDescription => 'カウントダウン行に表示するアートワーク';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'ネタバレ防止';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      '視聴が追いついていない作品のエピソードタイトルとサムネイルを非表示にします';
 
   @override
   String get calendarSettingsActions => 'アクション';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => '項目の選択時';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'ライブラリにある作品で OK またはタップしたときの動作';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => '詳細を開く';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'ライブラリにある場合は再生';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'リクエストボタン';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      '未収録の映画やシーズンに Seerr のリクエストボタンを表示します';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'リマインダー';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      '作品がライブラリに追加されたときに通知を送る「リマインド」を表示します';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => '「すべて表示」カード';
 
   @override
-  String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+  String get calendarRowSeeAllSubtitle => '今後の予定行の末尾に、カレンダーを開くカードを追加します';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => '終了時に次回放送日を表示';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      '次のエピソードがまだライブラリにない場合、エピソード終了画面に放送予定日を表示します';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'After Hours がアンロックされました';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: 'あと$count回',
+      one: 'あと1回',
     );
     return '$_temp0';
   }
@@ -18831,8 +18556,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: 'あと$count回タップ',
+      one: 'あと1回タップ',
     );
     return '$_temp0';
   }
@@ -18841,681 +18566,649 @@ class AppLocalizationsJa extends AppLocalizations {
   String get afterHoursPlay => '再生';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'ランキング';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => 'トップ3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return '$server のスコア';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'このデバイスのスコア';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'ゲームオーバー';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return '新たに $rank 位にランクイン';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'もう一度プレイ';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'アーケードに戻る';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => 'アーケード';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote => 'プレイ中は横向きに回転します';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'タッチ';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => '新着';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'まだスコアがありません';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'パーフェクト';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'ボックスセット';
 
   @override
-  String get afterHoursBufferRun => 'Buffer Run';
+  String get afterHoursBufferRun => 'バッファラン';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre => '重力反転エンドレスランナー';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      '読み込み画面でおなじみのランナーがついに走り出します。2段ジャンプと重力反転で天井へ飛び移れます。';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK でジャンプ、空中でもう一度押すと上下反転。下でスライド。天井では上下が入れ替わります。';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'タップでジャンプ、空中で再タップすると上下反転。走っている側へスワイプでスライド。';
 
   @override
-  String get afterHoursFastForward => 'Fast Forward';
+  String get afterHoursFastForward => 'ファストフォワード';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => '3レーンランナー';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      '映画館のロビーにある3つの通路を駆け抜けます。低い障害物を飛び越えつつ、誰が来ても動いてくれないポップコーンワゴンには気をつけましょう。';
 
   @override
-  String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+  String get afterHoursFastForwardRemote => '上下ボタンでレーン変更、OK でジャンプ。';
 
   @override
-  String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+  String get afterHoursFastForwardTouch => '上下スワイプでレーン変更。タップでジャンプ。';
 
   @override
-  String get afterHoursCableCrawl => 'Cable Crawl';
+  String get afterHoursCableCrawl => 'ケーブルクロール';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'グリッドクローラー';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'HDMI ケーブルをテレビ台の裏側で操り、信号につなぎます。信号バーを取るたびにケーブルが長くなります。';
 
   @override
-  String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+  String get afterHoursCableCrawlRemote => '方向キーで方向転換。ケーブルは止まりません。';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'スワイプで方向転換。';
 
   @override
-  String get afterHoursCaseStack => 'Case Stack';
+  String get afterHoursCaseStack => 'ケーススタック';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'ワンボタンスタック';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'ライブラリの作品の Blu-ray ケースで、棚まで届くタワーを築きましょう。はみ出た部分は切り落とされるので、ぴったり重ねるのがコツです。';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'OK でケースを落とします。';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => '画面のどこでもタップでドロップ。';
 
   @override
-  String get afterHoursPixelPurge => 'Pixel Purge';
+  String get afterHoursPixelPurge => 'ピクセルパージ';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'ブロック崩し';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'エンコード不良でブロックノイズだらけになった画面が、1秒ごとに少しずつ迫ってきます。下に届く前に、再生ボタンをシークバーで跳ね返して消しましょう。';
 
   @override
-  String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+  String get afterHoursPixelPurgeRemote => '左右キーでシークバーを移動。ボールは自動で発射されます。';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch => 'ドラッグでシークバーを移動。';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => '遊び方';
 
   @override
   String get afterHoursStart => '開始';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'ゲームに戻る';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => '敵';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => '障害物';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'パワーアップ';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => '1回だけダメージを防ぐシールド。';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '1つ25ポイントです。';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'ラグバット';
 
   @override
-  String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+  String get afterHoursCastLagBatLine => '頭の高さで急降下。スライディングで回避。';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'ノイズグレムリン';
 
   @override
-  String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+  String get afterHoursCastGremlinLine => '床や天井を跳ねて接近。ジャンプで回避。';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'ケーブルコイル';
 
   @override
-  String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+  String get afterHoursCastCableLine => '床や天井にある低い障害物。ジャンプで回避。';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => '読み込みバナー';
 
   @override
-  String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+  String get afterHoursCastBannerLine => '看板の下をスライド。裏側の支柱は壁になります。';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'イントロをスキップ';
 
   @override
-  String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+  String get afterHoursCastSkipIntroLine => '3秒間のダッシュですべてを吹き飛ばす。';
 
   @override
-  String get afterHoursCastPopcorn => 'Popcorn';
+  String get afterHoursCastPopcorn => 'ポップコーン';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => '暴走リール';
 
   @override
-  String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+  String get afterHoursCastRollingReelLine => '走るより速くレーンを転がってきます。ジャンプで避けましょう。';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => '案内係';
 
   @override
-  String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+  String get afterHoursCastUsherLine => 'こちらへ歩いてきて、途中で1度だけレーンを変えます。';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'ベルベットロープ';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine => '低い障害物。ジャンプかレーン変更で避けましょう。';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'ポップコーンカート';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine => '高くて飛び越えられません。レーンを変えて避けましょう。';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => '最前列パス';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => 'マグネット';
 
   @override
-  String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+  String get afterHoursCastMagnetLine => '8秒間、すべてのレーンのチケットを引き寄せます。';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'チケット';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'ノイズバグ';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'ランダムに動き回ります。';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'もつれケーブル';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'プラグをゆっくり追いかけてきます。';
 
   @override
   String get afterHoursCastStatic => '固定';
 
   @override
-  String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+  String get afterHoursCastStaticLine => '通れないマス。シグナル3つごとに1つ現れます。';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => '電源アダプター';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => 'シグナル5つごとに2×2のブロックが現れます。';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'ゴースト';
 
   @override
-  String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+  String get afterHoursCastGhostLine => '5秒間、外枠以外のすべてをすり抜けられます。';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'カット';
 
   @override
-  String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+  String get afterHoursCastSnipLine => 'ケーブルを半分にカットしてボーナスポイントを獲得します。';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'シグナル';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'ポイントを獲得し、ケーブルが2つ伸びます。';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => '棚の猫';
 
   @override
-  String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+  String get afterHoursCastShelfCatLine => '近づくケースをたたいて速くスライドさせます。';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Blu-rayケース';
 
   @override
-  String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+  String get afterHoursCastBluCaseLine => 'ライブラリの作品。はみ出した部分は切り落とされます。';
 
   @override
-  String get afterHoursCastSteelbook => 'Steelbook';
+  String get afterHoursCastSteelbook => 'スチールブック';
 
   @override
-  String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+  String get afterHoursCastSteelbookLine => '10個ごとのケース。かなり速くスライドします。';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'パーフェクトドロップ';
 
   @override
-  String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+  String get afterHoursCastPerfectLine => 'ぴったり重ねると、ケースの幅が少し広がります。';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'ボックスセット';
 
   @override
-  String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+  String get afterHoursCastBoxSetLine => 'パーフェクトドロップを3回連続で決めると幅が大きく広がります。';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'ドット欠け';
 
   @override
-  String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+  String get afterHoursCastDeadPixelLine => '消したブロックから落下。受け取るとシークバーが縮みます。';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'マクロブロック';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => '1回当てるだけで消せます。';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'キーフレーム';
 
   @override
-  String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+  String get afterHoursCastKeyframeLine => '3回当てると消え、パワーアップを落とします。';
 
   @override
-  String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+  String get afterHoursCastHdrLine => '8秒間、シークバーの幅が2倍になります。';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => 'バッファ';
 
   @override
-  String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+  String get afterHoursCastBufferNetLine => 'シークバーの下にネットを張り、ミスを1回防ぎます。';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'タップでジャンプ、空中で再タップで上下反転。走っている側へスワイプでスライド。';
 
   @override
-  String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+  String get afterHoursPixelPurgeCardRemote => '左右でシークバーを動かします。';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'リモート再生通知';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'ほかのデバイスで視聴中にシステムのメディアコントロールを表示します';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Moonfin で視聴中';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Moonfin で再生中';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'クリックパッドでのシークを許可';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      '左右のクリックやタッチパッドのスワイプでシークできる条件を設定します。許可されていない場合は、最初の操作でコントロールが表示されます。';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'コントロール表示中のみ';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => '一時停止中のみ';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'トップバーのスタイル';
 
   @override
   String get topNavbarStyleClassic => 'クラシック';
 
   @override
-  String get topNavbarStyleTabline => 'Tabline';
+  String get topNavbarStyleTabline => 'タブライン';
 
   @override
-  String get topNavbarStyleAtlas => 'Atlas';
+  String get topNavbarStyleAtlas => 'アトラス';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => '標準のバー';
 
   @override
-  String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+  String get topNavbarStyleTablineHint => '枠なし・下線付きのテキストタブ';
 
   @override
-  String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+  String get topNavbarStyleAtlasHint => 'タブからショートカットとアートワークのパネルを表示';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'サイドバーのスタイル';
 
   @override
   String get sidebarStyleClassic => 'クラシック';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'リール';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'モザイク';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => '標準のサイドバー';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'メニューを回転させて切り替えるホイール形式';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => 'ライブラリのアートワークをタイル状に並べたパネル';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return '$section の視聴を続ける';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return '注目: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'メニューを開く';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint => 'スワイプで回転し、中央をタップして移動';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return '$genres がお好きなあなたに';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => '視聴した作品からのおすすめ';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return '「$title」を視聴したあなたに';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'あなたへのおすすめ';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => '隠れた名作';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary => 'ライブラリ内の高評価作品';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => '視聴中のシリーズの続き';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => '視聴履歴からのおすすめ';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'このサーバーで人気';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed => '似たプロフィールのユーザーに人気';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'ランダムピックアップ';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks => '最近追加されたオーディオブック';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => '最近追加された電子書籍';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return '$library に最近追加された項目';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => '最近追加されたマンガ';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => '最近追加された映画';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => '最近追加されたTV番組';
 
   @override
-  String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+  String get siloSectionRecentlyReleasedAudiobooks => '最近リリースされたオーディオブック';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => '最近リリースされた電子書籍';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return '$library で最近リリースされたエピソード';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return '$library で最近リリースされた項目';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => '最近リリースされたマンガ';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => '最近公開された映画';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'あなたへのおすすめ';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => '継続シリーズ';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => 'クリスマスの名作';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'クリスマスコメディ';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => '家族で楽しむクリスマス';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => 'クリスマスのお気に入り';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Hallmark クリスマス';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms => 'クリスマス・ラブコメ';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'イースターの物語';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'イースター映画';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites => '家族のお気に入り';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'ファミリー映画ナイト';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'ハロウィンアニメ';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => '家族で楽しむハロウィン';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => 'ハロウィンのお気に入り';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'ハロウィン・ホラー';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'ハロウィンTV';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => '新年の映画';
 
   @override
-  String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+  String get siloSectionSeasonalSaturdayMorningCartoons => '土曜朝のアニメ';
 
   @override
-  String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+  String get siloSectionSeasonalSaturdayMorningModern => '土曜朝のお気に入り';
 
   @override
-  String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+  String get siloSectionSeasonalSaturdayMorningNineties => '90年代の土曜の朝';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'アイルランド映画';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'アイルランドのTV番組';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => '夏の超大作';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer => '夏の名作映画';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => '夏のノスタルジー';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites => '感謝祭の映画';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood => '心温まるお気に入り';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites => 'バレンタインのおすすめ';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories => '名作ラブストーリー';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas => '恋愛ドラマ';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms => 'バレンタインのラブコメ';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => '季節のおすすめ';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return '人気の $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => '今日のおすすめ';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => '高評価の作品';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => '高評価の映画';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => '高評価のTV番組';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'サーバーで人気の作品';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => '今週のトレンド';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => '自分のみ';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => '全員';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'マイ録画';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => '予約した録画がここに表示されます。';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'マイ録画に追加';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'マイ録画に追加しました';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'シリーズをマイ録画に追加';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name が録画しています';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first と $second が録画しています';
   }
 
   @override
@@ -19523,19 +19216,19 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '他$count人のユーザーが録画中',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name もこれを待っています';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first と $second もこれを待っています';
   }
 
   @override
@@ -19543,19 +19236,19 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '他$count人のユーザーも待機中',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return '$name も「マイ録画」にこれを登録しています。キャンセルすると全員の録画が停止されます。';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return '$first と $second も「マイ録画」にこれを登録しています。キャンセルすると全員の録画が停止されます。';
   }
 
   @override
@@ -19563,20 +19256,19 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+      other: '他$count人のユーザーも「マイ録画」に登録しています。キャンセルすると全員の録画が停止します。',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name もマイ録画に追加しています。削除すると全員分から削除されます。';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first と $second もマイ録画に追加しています。削除すると全員分から削除されます。';
   }
 
   @override
@@ -19584,8 +19276,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+      other: '他$count人のユーザーも「マイ録画」に登録しています。削除すると全員分が削除されます。',
     );
     return '$_temp0';
   }
@@ -19594,199 +19285,198 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sharedKeep => '保つ';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => '全員分をキャンセル';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => '全員分を削除';
 
   @override
-  String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+  String get sharedSeriesChange => '他のユーザーもこのシリーズを録画しています。変更は全員に適用されます。';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => '変更しない';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => '全員分を変更';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => '原題を表示';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      '翻訳されたタイトルと異なる場合、詳細ページに原題を表示します';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      '翻訳されたタイトルと異なる場合、ライブラリの作品に原題を表示します';
 
   @override
   String get originalTitleModeOff => 'オフ';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => '原題を表示';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'サブタイトルとして表示';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => '括弧付きで表示';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => '単ページ';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => '見開き';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => '縦方向';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => '右から左 (マンガ)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => '左から右';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'サムネイル';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'ハイライト';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'ハイライトを保存しました';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'テキストを選択中';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'ドキュメント内を検索';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'コンテンツ';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'ハイライト';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'ハイライトはまだありません';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => '読書設定';
 
   @override
   String get readerThemeOriginal => 'オリジナル';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'ペーパー';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'クワイエット';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => '穏やか';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'ナイト';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'システム';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'セリフ';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'サンセリフ';
 
   @override
   String get readerFontMono => 'モノラル';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => '両端揃え';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => '太字';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'スクロール';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => '色を反転';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => '読了にする';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => '再読み込み';
 
   @override
   String get readerFontBook => '書籍';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'このリンクを開けませんでした';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'ページに合わせる';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => '幅に合わせる';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => '高さに合わせる';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'ズーム';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => '次号を読む';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword => '入力したパスワードでは PDF を開けません';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => '作品選びをおまかせ';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return '質問 $current / $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current / $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'あなたの回答';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => '変更';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return '質問 $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => '映画とシリーズ、どちらにしますか？';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'どちらかを選ぶか、おまかせにできます。';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => '映画';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'シリーズ';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'どちらでも';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'おまかせ';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => '映画・シリーズ';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -19797,8 +19487,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '映画$countString本',
+      one: '映画1本',
     );
     return '$_temp0';
   }
@@ -19812,8 +19502,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: 'シリーズ$countString作品',
+      one: 'シリーズ1作品',
     );
     return '$_temp0';
   }
@@ -19827,165 +19517,158 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString作品',
+      one: '1作品',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'どのライブラリから選びますか？';
 
   @override
-  String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+  String get shufflePickLibrarySubMovies => '映画が含まれるライブラリのみ表示しています。';
 
   @override
-  String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+  String get shufflePickLibrarySubShows => 'シリーズが含まれるライブラリのみ表示しています。';
 
   @override
-  String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+  String get shufflePickLibrarySubBoth => '映画またはシリーズが含まれるライブラリのみ表示しています。';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'すべてのライブラリ';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => '気になるジャンルはありますか？';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => '1つ選ぶか、指定なしにできます。';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'すべてのジャンル';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'どのくらいの時間がありますか？';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => '時間に合う映画だけを選びます。';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => '90分未満';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => '短時間で気軽に';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => '約2時間';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => '標準的な映画の長さ';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => '長編・大作';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'じっくり楽しめる長編';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => '指定なし';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => '長さは指定なし';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => '未視聴と視聴済み、どちらにしますか？';
 
   @override
-  String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+  String get shufflePickSeenSub => '新しい作品にするか、お気に入りの作品をもう一度楽しむか選べます。';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => '未視聴の作品';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'まだ視聴していない作品';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => '再視聴';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => '懐かしのお気に入り';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => '視聴状況は指定なし';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => '新しいシリーズと視聴中の続き、どちらにしますか？';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub => '新しいシリーズを始めるか、途中の作品から再開できます。';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => '新しく始める';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'まだ視聴を始めていないシリーズ';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => '続きを視聴';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => '前回の続きから再生';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => '未開始・視聴中';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'おまかせ';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'あなたへのおすすめ';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => '近い候補';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
-      one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+      other: 'すべての回答に一致する作品がなかったため、「$answers」の回答を除外して選びました。',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => '視聴状況';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => '開始状況';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => '時間';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'ジャンル';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'ライブラリ';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first と $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => '詳細を見る';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => '別の候補を見る';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'もう一度シャッフル';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => '最初からやり直す';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -19996,238 +19679,224 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: '$totalString件中 $current件目',
+      one: '1件中 $current件目',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'その他の候補';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => '視聴中';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => '候補が見つかりませんでした';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'サーバーから読み込めませんでした。';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => '音声に同期';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => '同期';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'タイミングをリセット';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => '元のタイミング';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'サーバーが音声を解析して字幕のタイミングを合わせます。長い動画では数分かかる場合があります。';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'サーバーの処理を待機中';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => '音声を解析しています';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => '字幕のタイミングを合わせています';
 
   @override
-  String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+  String get subtitleSyncAlreadySynced => '字幕はすでに音声と合っています。';
 
   @override
-  String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+  String get subtitleSyncNoMatch => 'この字幕は音声と一致しません。別のリリースの字幕である可能性があります。';
 
   @override
-  String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+  String get subtitleSyncNoAudio => 'サーバーがこの動画の音声を読み取れません。';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      '現在、サーバーで字幕を同期できません。しばらくしてからもう一度お試しください。';
 
   @override
-  String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+  String get subtitleSyncChanged => '同期中に字幕が変更されました。もう一度お試しください。';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => '字幕を同期できませんでした。';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => '元のタイミングに戻しました。';
 
   @override
-  String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+  String get subtitleSyncError => 'サーバーの字幕同期に接続できませんでした。';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden => 'このアカウントでは字幕を同期できません。';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return '同期済み ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'サーバーは同期を続けています。新しいタイミングは次回の字幕読み込み時に反映されます。';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'お気に入りの映画';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'お気に入りのシリーズ';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'お気に入りのエピソード';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'お気に入りの人物';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'お気に入りのアーティスト';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'お気に入りのミュージックビデオ';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'お気に入りのアルバム';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'お気に入りの曲';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb リスト';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'IMDb チャートの行を並べ替えます。';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB リスト';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'TMDB チャートの行を並べ替えます。';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'この機能を使用するには、Moonbase の設定で TMDB API キーを構成する必要があります。';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr 行';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Seerr のディスカバリー行を設定します。';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'カスタム行';
 
   @override
-  String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+  String get customRowsSubtitle => '上級者向け: さまざまなソースからホーム画面のカスタム行を設定します。';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'メディアタイプのバッジ';
 
   @override
-  String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+  String get mediaTypeBadgesSubtitle => 'ホーム画面の外部行カードに MOVIE / SERIES ラベルを表示';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'カスタム行を更新';
 
   @override
-  String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+  String get refreshCustomRowsSubtitle => 'カスタム行のキャッシュをすべて強制的に更新します。';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'カスタム行を更新中';
 
   @override
-  String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+  String get refreshCustomRowsProgressBody => 'カスタム行を再読み込みし、キャッシュを更新しています...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'カスタム行を更新しました。';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'カスタム行の更新に失敗しました: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'もう一度視聴';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => '再視聴の行を表示';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle => 'ホームセクションに「もう一度視聴」行を表示します。';
 
   @override
-  String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+  String get rewatchSortDescription => '視聴済みアイテムの並べ替え方法を選択します';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => '最近視聴した順';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'ランダム';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => '映画を含める';
 
   @override
-  String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+  String get rewatchIncludeMoviesSubtitle => '視聴済みの映画を「もう一度視聴」行に表示します';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'シリーズを含める';
 
   @override
-  String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+  String get rewatchIncludeShowsSubtitle => '視聴済みのシリーズを「もう一度視聴」行に表示します';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'コレクションを含める';
 
   @override
-  String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+  String get rewatchIncludeCollectionsSubtitle => '視聴済みのコレクションを「もう一度視聴」行に表示します';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'コレクション行';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return '$server のコレクション行';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'ジャンル行';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'プレイリスト行';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => '音声行';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      '指定数のエピソードを連続視聴した後、「視聴を続ける」の確認を表示します。';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => '再検出して推奨設定を適用';
 
   @override
-  String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+  String get audioRedetectSubtitle => 'オーディオ検出を再実行し、推奨設定にリセットします。';
 }

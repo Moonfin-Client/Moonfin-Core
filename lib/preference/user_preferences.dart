@@ -4635,10 +4635,11 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: 0.0,
   );
 
-  /// Hides the live preview above the phone's settings list.
-  static final settingsPreviewHidden = Preference(
-    key: 'pref_settings_preview_hidden',
-    defaultValue: false,
+  /// How much of a phone's screen the settings sheet covered when it was last
+  /// let go with its list showing.
+  static final settingsSheetShare = Preference(
+    key: 'pref_settings_sheet_share',
+    defaultValue: 0.52,
   );
 
   static final pluginSyncEnabled = Preference(

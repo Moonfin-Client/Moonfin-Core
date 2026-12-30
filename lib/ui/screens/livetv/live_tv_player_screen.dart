@@ -619,7 +619,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       while (_pendingMobileSystemVolume != null) {
         final next = _pendingMobileSystemVolume!;
         _pendingMobileSystemVolume = null;
-        await VolumeController.instance.setVolume(next);
+        await setSystemVolume(next);
       }
       if (syncFromSystem) {
         final actual = await VolumeController.instance.getVolume();

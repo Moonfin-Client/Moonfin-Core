@@ -27,6 +27,7 @@ import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../../widgets/focus/context_action.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
@@ -74,6 +75,7 @@ typedef _Poster = ({
   String? imageUrl,
   int? seerrStatus,
   VoidCallback open,
+  AggregatedItem? item,
 });
 
 /// A card of rows, under a heading when it has one.
@@ -486,13 +488,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   List<AggregatedItem> get _allEpisodes =>
       _vm.item?.type == 'Season' ? _vm.episodes : _vm.seriesEpisodes;
 
-  List<int> get _seasonNumbers =>
-      _allEpisodes
-          .map((episode) => episode.parentIndexNumber)
-          .whereType<int>()
-          .toSet()
-          .toList()
-        ..sort();
+  List<int> get _seasonNumbers => _vm.seasonsOf(_allEpisodes);
 
   /// OK on a show's season opens its page, so even one season gets a picker,
   /// but a season page's own season would only lead back to itself.
@@ -509,23 +505,17 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ..sort();
     }
     if (numbers.isEmpty) return null;
-    final item = _vm.item;
-    final current =
-        _season ??
-        (item?.type == 'Episode' ? item?.parentIndexNumber : null) ??
-        _vm.nextUp?.parentIndexNumber;
+    final start = _vm.item?.type == 'Episode' ? _vm.item : _vm.nextUp;
+    final current = _season ?? (start == null ? null : _vm.seasonOf(start));
     if (numbers.contains(current)) return current;
-    return numbers.firstWhere(
-      (number) => number > 0,
-      orElse: () => numbers.first,
-    );
+    return ItemDetailViewModel.firstRegularSeason(numbers);
   }
 
   List<AggregatedItem> get _episodes {
     final season = _shownSeason;
     return [
       for (final episode in _allEpisodes)
-        if (episode.parentIndexNumber == season) episode,
+        if (_vm.seasonOf(episode) == season) episode,
     ];
   }
 
@@ -585,6 +575,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               title: item.name,
             ),
           ),
+          item: null,
         )
       : _libraryPoster(item);
 
@@ -600,6 +591,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     seerrStatus: null,
     open: () =>
         context.push(Destinations.item(item.id, serverId: item.serverId)),
+    item: item,
   );
 
   List<_Poster> _collectionPosters() => [
@@ -637,6 +629,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               mediaType: item.mediaType ?? 'movie',
             ),
           ),
+          item: null,
         ),
     ];
   }
@@ -1513,6 +1506,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
       columns: true,
       columnTextScale: 1.3,
@@ -1920,10 +1914,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final l10n = AppLocalizations.of(context);
     return _segmentPicker(
       tab: _Tab.episodes,
-      labels: [
-        for (final number in numbers)
-          number == 0 ? l10n.specials : l10n.seasonNumber(number),
-      ],
+      labels: [for (final number in numbers) _vm.seasonLabel(l10n, number)],
       selected: numbers.indexOf(_shownSeason!),
       onPick: (index) {
         final number = numbers[index];
@@ -1991,6 +1982,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       focusNode: node,
       onFocusChange: (focused) => _remember(_Tab.episodes, node, focused),
       onSelect: () => _openEpisode(episode),
+      playItem: episode,
       onLeft: keys.left,
       onRight: keys.right,
       onUp: keys.up,
@@ -2572,6 +2564,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         }
       },
       onSelect: poster.open,
+      playItem: poster.item,
       onLeft: keys.left,
       onRight: keys.right,
       onUp: keys.up,
@@ -3020,6 +3013,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
       columns: true,
     );
@@ -3173,6 +3167,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 class _FrostFocus extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onSelect;
+  final AggregatedItem? playItem;
   final ValueChanged<bool>? onFocusChange;
   final VoidCallback? onLeft;
   final VoidCallback? onRight;
@@ -3184,6 +3179,7 @@ class _FrostFocus extends StatefulWidget {
   const _FrostFocus({
     this.focusNode,
     this.onSelect,
+    this.playItem,
     this.onFocusChange,
     this.onLeft,
     this.onRight,
@@ -3215,6 +3211,9 @@ class _FrostFocusState extends State<_FrostFocus> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (handlePlayKey(context, widget.playItem, event)) {
+      return KeyEventResult.handled;
+    }
     if (isActivateKey(event)) {
       widget.onSelect?.call();
       return widget.onSelect == null

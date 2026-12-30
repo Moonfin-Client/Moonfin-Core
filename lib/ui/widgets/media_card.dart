@@ -7,6 +7,7 @@ import 'package:flutter_tvos/flutter_tvos.dart'
 import 'package:moonfin_design/moonfin_design.dart';
 
 import 'seerr/seerr_media_type_badge.dart';
+import '../../data/models/aggregated_item.dart';
 import '../../preference/preference_constants.dart';
 import '../../util/artwork_request_size.dart';
 import '../../util/platform_detection.dart';
@@ -18,6 +19,7 @@ import '../../util/focus/scroll_utils.dart';
 import 'anime_marker_badge.dart';
 import 'bidi_text.dart';
 import 'bounded_network_image.dart';
+import 'focus/context_action.dart';
 import 'focus/glass_focus_halo.dart';
 import 'marquee_text.dart';
 import 'live_tv/incomplete_recording.dart';
@@ -120,6 +122,9 @@ class MediaCard extends StatefulWidget {
 
   /// Drawn in place of [imageUrl], for a card that paints its own artwork.
   final Widget? art;
+
+  /// Drawn when [imageUrl] fails to load, instead of an icon for the type.
+  final Widget? errorArt;
   final double width;
   final double aspectRatio;
   final VoidCallback? onTap;
@@ -142,6 +147,9 @@ class MediaCard extends StatefulWidget {
   final bool cardFocusExpansion;
   final FocusNode? focusNode;
   final KeyEventResult Function(FocusNode, KeyEvent)? onKeyEvent;
+
+  /// The title the remote's Play button starts while this card has focus.
+  final AggregatedItem? playItem;
   final bool? externalIsFocused;
   final bool autofocus;
   final bool suppressImageFocusBorder;
@@ -207,6 +215,7 @@ class MediaCard extends StatefulWidget {
     this.description,
     this.imageUrl,
     this.art,
+    this.errorArt,
     this.width = 150,
     this.aspectRatio = 2 / 3,
     this.onTap,
@@ -229,6 +238,7 @@ class MediaCard extends StatefulWidget {
     this.cardFocusExpansion = true,
     this.focusNode,
     this.onKeyEvent,
+    this.playItem,
     this.externalIsFocused,
     this.autofocus = false,
     this.suppressImageFocusBorder = false,
@@ -503,6 +513,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                     child: _CardImage(
                       imageUrl: widget.imageUrl,
                       art: widget.art,
+                      errorArt: widget.errorArt,
                       title: widget.title,
                       aspectRatio: widget.aspectRatio,
                       isFavorite: widget.isFavorite,
@@ -634,6 +645,9 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
               focusNode: widget.focusNode,
               autofocus: widget.autofocus,
               onKeyEvent: (node, event) {
+                if (handlePlayKey(context, widget.playItem, event)) {
+                  return KeyEventResult.handled;
+                }
                 if (widget.onLongPress != null) {
                   final handlerResult = _selectKeyHandler.handleKeyEvent(
                     event,
@@ -786,6 +800,7 @@ class _TvFocusParallaxState extends State<_TvFocusParallax>
 class _CardImage extends StatelessWidget {
   final String? imageUrl;
   final Widget? art;
+  final Widget? errorArt;
   final String? title;
   final double aspectRatio;
   final bool isFavorite;
@@ -814,6 +829,7 @@ class _CardImage extends StatelessWidget {
   const _CardImage({
     this.imageUrl,
     this.art,
+    this.errorArt,
     this.title,
     required this.aspectRatio,
     required this.isFavorite,
@@ -925,10 +941,12 @@ class _CardImage extends StatelessWidget {
                                 imageSourceAspectRatio ?? aspectRatio,
                               ),
                               sourceAspectRatio: imageSourceAspectRatio,
-                              errorBuilder: (_, _, _) => _PlaceholderIcon(
-                                itemType: itemType,
-                                title: title,
-                              ),
+                              errorBuilder: (_, _, _) =>
+                                  errorArt ??
+                                  _PlaceholderIcon(
+                                    itemType: itemType,
+                                    title: title,
+                                  ),
                             ),
                             ...imageUnderlays,
                             if (isGenreFallback) ...[

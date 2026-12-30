@@ -46,7 +46,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get animeMarkerPending => 'Ootel';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => 'Kokkuvõte';
 
   @override
   String get interfaceLanguage => 'Liidese keel';
@@ -58,7 +58,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get signIn => 'Logi sisse';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Sisselogimine...';
 
   @override
   String get empty => 'Tühi';
@@ -96,11 +96,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get timesUpTitle => 'Aeg on läbi';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'See konto pole praegu saadaval.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Kasutaja $name konto pole praegu saadaval.';
   }
 
   @override
@@ -108,25 +108,25 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Tagasi $minutes minuti pärast',
+      one: 'Tagasi 1 minuti pärast',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Saad seda uuesti kasutada täna kell $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Saad seda uuesti kasutada homme kell $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Saad seda uuesti kasutada: $day kell $time.';
   }
 
   @override
@@ -143,7 +143,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Selle kontoga ei saa praegu sisse logida. Konto võib olla väljaspool lubatud kasutusaega, lukustatud või keelatud. Proovi hiljem uuesti või pöördu administraatori poole.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +159,82 @@ class AppLocalizationsEt extends AppLocalizations {
   String get whosWatching => 'Kes vaatab?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Selles seadmes sisse logitud';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'Nõuab PIN-koodi';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Nõuab parooli';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Jätka kasutajana $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Lülitu kasutajale $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Sisse logitud kui $user serveris $server';
   }
 
   @override
   String get accountActive => 'Aktiivne';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Muuda pilti';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Eemalda pilt';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Muuda profiilipilti';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Seda pilti ei saa serveris $server profiilipildina kasutada';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Profiilipildi uuendamine ebaõnnestus';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Vali avatar';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Sellest saab sinu profiilipilt selles serveris.';
 
   @override
   String get avatarPickerPeople => 'Inimesed';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Loomad';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Kasuta seda avatari';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Profiilipilt on uuendatud';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Laadi foto üles';
 
   @override
   String get avatarPickerNow => 'Nüüd';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Uus';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Sinu praegune pilt';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Jäta praegune pilt';
 
   @override
   String get addUser => 'Lisa kasutaja';
@@ -314,7 +314,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Kasutatakse muusika, raamatute ja esitusloendite jaoks, kui teema $themeName paigutus on sisse lülitatud';
   }
 
   @override
@@ -324,54 +324,55 @@ class AppLocalizationsEt extends AppLocalizations {
   String get detailScreenStyleModern => 'Moodne';
 
   @override
-  String get detailScreenStyleSpotlight => 'Spotlight';
+  String get detailScreenStyleSpotlight => 'Fookus';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Rohkem toiminguid';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios =>
+      'Osatäitjad, võttemeeskond ja stuudiod';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'Peatükid ja lisamaterjalid';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Faili üksikasjad';
 
   @override
-  String get spotlightSimilarRecommendations => 'Similar and Recommendations';
+  String get spotlightSimilarRecommendations => 'Sarnased ja soovitused';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'Hooajad ja episoodid';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Rohkem episoode';
 
   @override
-  String get spotlightFilmography => 'Filmography';
+  String get spotlightFilmography => 'Filmograafia';
 
   @override
   String get spotlightCollectionsCard => 'Kollektsioonid';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'Esitusloendi järjekord';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Filmid ja sarjad';
 
   @override
-  String get spotlightSimilarSeerr => 'Similar (Seerr)';
+  String get spotlightSimilarSeerr => 'Sarnased (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'Soovitused (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count inimest',
+      one: '1 inimene',
     );
     return '$_temp0';
   }
@@ -381,8 +382,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count fakti',
+      one: '1 fakt',
     );
     return '$_temp0';
   }
@@ -392,8 +393,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count silti',
+      one: '1 silt',
     );
     return '$_temp0';
   }
@@ -403,8 +404,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: '$count stuudiot',
+      one: '1 stuudio',
     );
     return '$_temp0';
   }
@@ -414,8 +415,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count peatükki',
+      one: '1 peatükk',
     );
     return '$_temp0';
   }
@@ -425,8 +426,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count lisamaterjali',
+      one: '1 lisamaterjal',
     );
     return '$_temp0';
   }
@@ -436,8 +437,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count hooaega',
+      one: '1 hooaeg',
     );
     return '$_temp0';
   }
@@ -447,8 +448,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count episoodi',
+      one: '1 episood',
     );
     return '$_temp0';
   }
@@ -458,8 +459,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count filmi',
+      one: '1 film',
     );
     return '$_temp0';
   }
@@ -469,8 +470,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count sarja',
+      one: '1 sari',
     );
     return '$_temp0';
   }
@@ -480,8 +481,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count helirada',
+      one: '1 helirada',
     );
     return '$_temp0';
   }
@@ -491,8 +492,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count üksust',
+      one: '1 üksus',
     );
     return '$_temp0';
   }
@@ -502,7 +503,7 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
+      other: '$count albumit',
       one: '1 album',
     );
     return '$_temp0';
@@ -513,8 +514,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count kogu',
+      one: '1 kogu',
     );
     return '$_temp0';
   }
@@ -524,8 +525,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count teost',
+      one: '1 teos',
     );
     return '$_temp0';
   }
@@ -534,32 +535,32 @@ class AppLocalizationsEt extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMinimalist => 'Minimalist';
+  String get detailScreenStyleMinimalist => 'Minimalistlik';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Lava';
 
   @override
   String get detailScreenStylePremiere => 'Esietendus';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Kiirvaade';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'Härmatis';
 
   @override
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Ava kogu leht';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Sulgemiseks vajuta Tagasi';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played / $total';
   }
 
   @override
@@ -577,11 +578,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Näita bänneri kokkuvõttes koodeki, eraldusvõime ja voo teavet';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Kuva täpne kuupäev';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Kuva üksikasjade lehtedel ainult aasta asemel täpne ilmumis- või eetrikuupäev';
 
   @override
   String get recommendationSystem => 'Soovitussüsteem';
@@ -594,13 +595,13 @@ class AppLocalizationsEt extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin soovitab';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Serveri soovitused';
 
   @override
   String get recommendationSystemTmdb => 'TMDb sarnasus';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Hübriid';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -618,47 +619,47 @@ class AppLocalizationsEt extends AppLocalizations {
       'Automaatne kohandub sinu seadmega. Vali Apple või Material, et sundida kindlat välimust.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Rakenduse ikoon';
 
   @override
   String get appIconClassic => 'Klassikaline';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Süvameri';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Pärl';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Virmalised';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Videvik';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Hõõg';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Laguun';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Kullatud';
 
   @override
-  String get appIconNeon => 'Neon';
+  String get appIconNeon => 'Neoon';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Grafiit';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Õis';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Tähevalgus';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Moonfin sulgub, et ikooni vahetada. Ava see uuesti uue ikooni kaudu.';
 
   @override
   String get interfaceStyleAutomatic => 'Automaatne';
@@ -674,7 +675,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
+      'Asenda tuvastatud paigutus, kui seade tuntakse valesti ära. Muudatuste rakendamiseks taaskäivita Moonfin.';
 
   @override
   String get interfaceLayoutAutomatic => 'Automaatne';
@@ -722,7 +723,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Automaatrežiim hindab seda seadet ja hoiab vähese mäluga seadmetes ressursse kokku: mälus hoitakse vähem pilte ja treilerid jäävad staatilisteks piltideks. Rakendub täielikult järgmisel käivitamisel.';
 
   @override
   String get performanceModeAuto => 'Auto';
@@ -734,11 +735,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get performanceModeReduced => 'Vähendatud';
 
   @override
-  String get rendererMode => 'Renderer';
+  String get rendererMode => 'Renderdaja';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Automaatrežiim kasutab Impellerit seadmetes, mille graafika saab sellega sujuvalt hakkama, ja mujal Skiat. Vali Skia, kui animatsioonid või video kuvatakse valesti. Rakendub järgmisel käivitamisel.';
 
   @override
   String get rendererModeAuto => 'Automaatne';
@@ -762,14 +763,14 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kohandatud teemad muudavad Moonfini visuaalseid elemente kõikjal. Vali oma stiiliga sobiv variant.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Klaviatuuri stiil';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      'Süsteemi oma kasutab sinu teleri enda klaviatuuri. Klassikaline on algne Moonfini klaviatuur. Klaas on suuremate klahvidega matt paneel. Dokitud täidab ekraani alaosa ja näitab sisestatavat teksti klahvide kohal.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Süsteemi oma';
 
   @override
   String get keyboardStyleClassic => 'Klassikaline';
@@ -778,16 +779,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get keyboardStyleGlass => 'Klaas';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Dokitud';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'tühik';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'hoia lisatähtede jaoks';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'sulge';
 
   @override
   String get controller => 'Mängupult';
@@ -861,26 +862,26 @@ class AppLocalizationsEt extends AppLocalizations {
       'Võrgutõrge Emby Connecti või valitud serveriga ühenduse võtmisel';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Logi sisse teenusega Plex';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Ava mis tahes seadmes aadress plex.tv/link ja sisesta see kood';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'Ava plex.tv/link';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval => 'Ootame, kuni koodi kinnitad...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Logi sisse parooliga';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Kinnituskood';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers => 'Sellelt kontolt ei leitud ühtegi Plexi serverit';
 
   @override
   String get loadingLinkedServers => 'Lingitud serverite laadimine...';
@@ -928,17 +929,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get gameFastForward => 'Kiirkerimine';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Mängu ekraanisuund';
 
   @override
-  String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+  String get gameOrientationSubtitle => 'Ekraani suund mängimise ajal';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => 'Horisontaalne';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => 'Vertikaalne';
 
   @override
   String get gameEmulatorSettings => 'Emulaatori seaded';
@@ -951,20 +951,20 @@ class AppLocalizationsEt extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Hoia all, et avada menüü';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Jätka mängimist';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'Salvesta ja välju';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Välju mängust';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Salvestamine…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Olekut ei õnnestunud salvestada. Mäng jätkub.';
 
   @override
   String get gamePlaybackUnsupported =>
@@ -1075,7 +1075,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get ended => 'Lõppenud';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Ilmumata';
 
   @override
   String get sortAndFilter => 'Sorteeri ja filtreeri';
@@ -1108,10 +1108,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get extraLarge => 'Eriti suur';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Vanavanemad';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => 'Vanavanavanemad';
 
   @override
   String get scrollDirection => 'Kerimise Suund';
@@ -1381,10 +1381,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get latestAudiobooks => 'Uusimad audioraamatud';
 
   @override
-  String get latestComics => 'Latest Comics';
+  String get latestComics => 'Uusimad koomiksid';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'Koomiksid';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1404,14 +1404,14 @@ class AppLocalizationsEt extends AppLocalizations {
   String get bookFormatAudiobook => 'Audioraamat';
 
   @override
-  String get bookFormatComic => 'Comic';
+  String get bookFormatComic => 'Koomiks';
 
   @override
   String get noBooksFound => 'Selle autori jaoks ei leitud ühtegi raamatut.';
 
   @override
   String get noBooksFoundDescription =>
-      'This library does not contain any books, audiobooks, or comics yet.';
+      'Selles teegis pole veel ühtegi raamatut, audioraamatut ega koomiksit.';
 
   @override
   String bookPercentRead(int percent) {
@@ -1623,7 +1623,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get extras => 'Lisamaterjalid';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Täiendavad osad';
 
   @override
   String get behindTheScenes => 'Kaadri taga';
@@ -1754,7 +1754,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get goToArtist => 'Mine Artist';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Mine albumi või esitaja juurde';
 
   @override
   String get editMetadata => 'Redigeeri metaandmeid';
@@ -1843,7 +1843,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get audioTrack => 'Helirada';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Muid heliradasid pole';
 
   @override
   String get subtitleTrack => 'Subtiitrirada';
@@ -1865,7 +1865,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get searchingSubtitles => 'Otsin subtiitreid…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => 'Subtiitrite laadimine';
 
   @override
   String get downloadingSubtitle => 'Laen subtiitreid…';
@@ -1902,13 +1902,13 @@ class AppLocalizationsEt extends AppLocalizations {
   String get downloadQuality => 'Allalaadimise kvaliteet';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Kõrge';
 
   @override
   String get downloadQualityMedium => 'Keskmine';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Madal';
 
   @override
   String get downloadQualityMobile => 'Mobiilne';
@@ -1940,16 +1940,17 @@ class AppLocalizationsEt extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Kõik vaatamata filmid';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Kõik üksused';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Kõik vaatamata üksused';
 
   @override
   String get downloadScopeLoading => 'Laen sisu...';
 
   @override
-  String get downloadScopeLoadFailed => 'Could not load items to download';
+  String get downloadScopeLoadFailed =>
+      'Allalaaditavaid üksusi ei õnnestunud laadida';
 
   @override
   String downloadEstimateTotal(String size) {
@@ -2014,27 +2015,27 @@ class AppLocalizationsEt extends AppLocalizations {
   String get writers => 'STSENARISTID';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Episoodi režissöör';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (episoodi režissöör)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Episoodi stsenarist';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (episoodi stsenarist)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Külalisnäitleja';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (külalisnäitleja)';
   }
 
   @override
@@ -2112,7 +2113,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get shuffle => 'Juhuesitus';
 
   @override
-  String get shuffleAll => 'Shuffle All';
+  String get shuffleAll => 'Esita kõik juhuslikult';
 
   @override
   String get shuffleAllMusic => 'Esita kogu muusika juhuslikus järjekorras';
@@ -2124,13 +2125,13 @@ class AppLocalizationsEt extends AppLocalizations {
   String get carServerUnreachable => 'Serveriga ei saa ühendust';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Kuula kohe';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Hiljuti kuulatud';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Kiirmiks';
 
   @override
   String downloadsCount(int count) {
@@ -2248,13 +2249,13 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Esitusjärjekord';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Eelmine üksus järjekorras';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Järgmine üksus järjekorras';
 
   @override
   String get queueIsEmpty => 'Järjekord on tühi';
@@ -2302,7 +2303,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String bitrateValueKbps(int kbps) {
-    return '$kbps kbps';
+    return '$kbps kbit/s';
   }
 
   @override
@@ -2328,10 +2329,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get unknown => 'Tundmatu';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Tundmatu suurus';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Tundmatu koodek';
 
   @override
   String get playbackInformation => 'Taasesituse teave';
@@ -2343,59 +2344,59 @@ class AppLocalizationsEt extends AppLocalizations {
   String get hideMpvStats => 'Peida mpv Statistika (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Kuva taasesituse statistika';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Peida taasesituse statistika';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Võrguliiklus';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Puhvri seis';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Puhvermälu';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Taaspuhverdamised';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTitle => 'Kiirklahvid';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Rakenduse, videopleieri ja lugeja klahvid';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Vajuta video esitamise ajal klahvi ? või F1, et näha seda loendit pleierist lahkumata.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Kõikjal';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Igal ekraanil';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => 'Videopleier';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Kui video on avatud, esitamisel või peatatud';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Raamatu- ja koomiksilugeja';
 
   @override
   String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+      'Raamatu või koomiksi lugemise ajal';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => 'Nooleklahvid';
 
   @override
-  String get keyNameSpace => 'Space';
+  String get keyNameSpace => 'Tühik';
 
   @override
   String get keyNameEnter => 'Enter';
@@ -2404,7 +2405,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get keyNameEsc => 'Esc';
 
   @override
-  String get keyNameBackspace => 'Backspace';
+  String get keyNameBackspace => 'Tagasilükkeklahv';
 
   @override
   String get keyNameDelete => 'Kustuta';
@@ -2419,7 +2420,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get keyNameHome => 'Avaleht';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => 'Lõpp';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2431,105 +2432,108 @@ class AppLocalizationsEt extends AppLocalizations {
   String get keyNameAlt => 'Alt';
 
   @override
-  String get keyNameScrollWheel => 'Scroll wheel';
+  String get keyNameScrollWheel => 'Kerimisratas';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Liigu üksuste vahel';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => 'Ava valitud üksus';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Mine tagasi';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'Täisekraan sisse või välja';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Sulge Moonfin';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'Esita või peata';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+      'Kuva juhtnupud või esita/peata, kui need on nähtaval';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack =>
+      'Keri tagasi (suuremate hüpete jaoks hoia all)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward =>
+      'Keri edasi (suuremate hüpete jaoks hoia all)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Heli valjemaks';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Heli vaiksemaks';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'Vaigista või lülita heli sisse';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles => 'Subtiitrid sisse või välja';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Aeglusta';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => 'Kiirenda';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Kuva taasesituse teave';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'mpv statistika sisse või välja';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => 'Kärbi mustad ääred uuesti';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+      'Välju täisekraanist või lõpeta esitus, kui pole täisekraanil';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Peida juhtnupud';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Lõpeta taasesitus';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Järgmine üksus';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => 'Eelmine üksus';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment =>
+      'Jäta sissejuhatus või lõputiitrid vahele, kui valikut pakutakse';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'Kuva see loend';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Järgmine lehekülg';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => 'Eelmine lehekülg';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'Keri lehekülge (e-raamatud)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => 'Esimene lehekülg või peatüki algus';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => 'Viimane lehekülg või peatüki lõpp';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => 'Suumi sisse või välja (koomiksid)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'Lähtesta suum (koomiksid)';
 
   @override
   String get playback => 'Taasesitus';
@@ -2568,20 +2572,20 @@ class AppLocalizationsEt extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'Videorenderdaja';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'Eraldi aken tagab kõige sujuvama liikumise ja saadab HDR-i ekraanile muutmata kujul. Proovi teist valikut, kui video ei tööta korralikult.';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'Eraldi aken (soovitatav)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly => 'Eraldi aken ainult HDR-i jaoks';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'Rakendusesisene (vana)';
 
   @override
   String get track => 'Rada';
@@ -2613,11 +2617,12 @@ class AppLocalizationsEt extends AppLocalizations {
       'Rakendusesisene EPUB-i renderdamine pole sellel platvormil veel saadaval.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle =>
+      'Raamatuid ei saa Apple TV-s lugeda';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Lugemiseks ava see telefonis, tahvelarvutis või arvutis rakenduses Moonfin. Audioraamatuid saab siin endiselt kuulata.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2800,13 +2805,13 @@ class AppLocalizationsEt extends AppLocalizations {
   String get noChannelsFound => 'Ühtegi kanalit ei leitud';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => 'Saateinfo puudub';
 
   @override
   String get liveBadge => 'OTSE';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Mine otseülekandele';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2852,61 +2857,61 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Järgmine sarja salvestamine: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Sarja salvestamine on ajastatud, kuid telekavas pole tulevasi episoode';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Sarja salvestamine jätab selle näitamise vahele';
 
   @override
   String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+      'Millised episoodid salvestada?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Kõik episoodid';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Kõik näitamised, sh kordused';
 
   @override
   String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+      'Veel salvestamata episoodid';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Jätab teegis juba olemasolevad episoodid vahele ja salvestab iga episoodi ühe korra';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Ainult uued episoodid';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Ainult esmaesitused, ilma kordusteta';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Sarja seaded';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Sarja salvestamine uuendatud';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Sarja salvestamist ei õnnestunud uuendada';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Salvesta see episood';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'Salvesta see saade';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Tühista see salvestamine';
 
   @override
   String get cancelRecordingAction => 'Tühista salvestamine';
@@ -2921,30 +2926,30 @@ class AppLocalizationsEt extends AppLocalizations {
   String get unableToCreateRecording => 'Salvestist ei saa luua';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'Salvesta sari';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'Sarja salvestamine ajastatud';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'Sarja salvestamine tühistatud';
 
   @override
   String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+      'Sarja salvestamist ei õnnestunud luua';
 
   @override
   String get watch => 'Vaata';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'Vaata kanalit otse';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Vaata algusest';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Seda saadet salvestatakse, nii et saad seda algusest peale vaadata.';
 
   @override
   String get close => 'Sule';
@@ -2956,30 +2961,30 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+      'Taasesitus peatus ja seda ei õnnestunud taastada.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'See seade ei suuda selle video vormingut esitada. Proovi välist pleierit.';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return 'Taasühendumine… ($attempt/$total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Ekraani sobitamine kiirusele $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Voo laadimine...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Eelmise taasesituse lõpetamine...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Esituskoha taastamine...';
 
   @override
   String get failedToLoadRecordings => 'Salvestiste laadimine ebaõnnestus';
@@ -3057,7 +3062,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Otsimine jätkub: $sources';
   }
 
   @override
@@ -3151,7 +3156,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season:E$first-$last';
+    return 'H$season:E$first-$last';
   }
 
   @override
@@ -3161,7 +3166,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Episood $first-$last';
   }
 
   @override
@@ -3215,52 +3220,52 @@ class AppLocalizationsEt extends AppLocalizations {
   String get downloadedItems => 'Allalaaditud üksused';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'Aktiivsed allalaadimised';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count üksust',
+      one: '1 üksus',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used / $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => 'Vali üksused';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'Midagi pole veel salvestatud';
 
   @override
   String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+      'Alustatud allalaadimised ilmuvad siia ja neid saab esitada ilma ühenduseta.';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads => 'Praegu ei laadita midagi alla';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults => 'Ükski allalaadimine ei vasta otsingule';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => 'Esita algusest';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => 'Ava üksikasjad';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'Kustuta allalaadimine';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return 'Kustuta $season';
   }
 
   @override
@@ -3268,32 +3273,32 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Kustuta $count episoodi',
+      one: 'Kustuta 1 episood',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'Ava sari';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched => 'Esita järgmine vaatamata episood';
 
   @override
   String get savedMediaRead => 'Lugege';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'Tühista allalaadimine';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Suurus';
 
   @override
   String get sortByName => 'Nimi';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Lisamiskuupäev';
 
   @override
   String get storageLimit => 'Salvestuspiirang';
@@ -3337,7 +3342,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get settings => 'Seaded';
 
   @override
-  String get settingsSearchHint => 'Search settings';
+  String get settingsSearchHint => 'Otsi seadeid';
 
   @override
   String get authentication => 'Autentimine';
@@ -3420,23 +3425,23 @@ class AppLocalizationsEt extends AppLocalizations {
   String get focusBorderColor => 'Fookuse äärise värv';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Teema vaikeväärtus';
 
   @override
   String get watchedIndicators => 'Vaadatud indikaatorid';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Plakatisildid';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Kuva plakatitel silte, näiteks 4K või HDR.';
 
   @override
   String get always => 'Alati';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => 'Ainult segaridades';
 
   @override
   String get hideUnwatched => 'Peida jälgimata';
@@ -3488,38 +3493,38 @@ class AppLocalizationsEt extends AppLocalizations {
       'Visuaalsed efektid ja hooajalised kaunistused';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Laadimisanimatsioon';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Kohanda kogu Moonfinis kasutatavaid laadimisanimatsioone';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration => 'Laadimisanimatsiooni seadistus';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Pilt';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Moonfini logo';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'Laadimisratas';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Jooksja';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Kuu faasid';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
+  String get loadingAnimationImageMoonfinPhases => 'Moonfini faasid';
 
   @override
-  String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
+  String get loadingAnimationImageNeonfinPhases => 'Neonfini faasid';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Animatsiooni suurus';
 
   @override
   String get loadingAnimationSizeThumbnail => 'Pisipilt';
@@ -3534,58 +3539,58 @@ class AppLocalizationsEt extends AppLocalizations {
   String get loadingAnimationSizeLarge => 'Suur';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Animatsiooni asukoht';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Üleval vasakul';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Üleval keskel';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'Üleval paremal';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Keskel vasakul';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Keskel';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Keskel paremal';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'All vasakul';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'All keskel';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'All paremal';
 
   @override
   String get loadingAnimationPositionBouncing => 'Põrkuv';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Animatsiooni kiirus';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Aeglane';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Mõõdukas';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Kiire';
 
   @override
-  String get loadingAnimationSpeedUltra => 'Ultra';
+  String get loadingAnimationSpeedUltra => 'Ülikiire';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Näita teksti';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'Eelvaade';
 
   @override
   String get snow => 'Lumi';
@@ -3600,49 +3605,49 @@ class AppLocalizationsEt extends AppLocalizations {
   String get fallingLeaves => 'Langevad lehed';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Jõulud';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Kevadised õielehed';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Jaanimardikad';
 
   @override
   String get seasonalHalloween => 'Halloween';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Tihedus';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Hõre';
 
   @override
   String get seasonalDensityNormal => 'Tavaline';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Tihe';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Fookuse järgija';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Pühadekaunistus, näiteks Halloweeni planšett, järgib avalehel sinu valikut';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Pühadeelement, näiteks halloweeni planšett, asendab avalehel hiirekursorit';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => 'Hooajaline rida';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'Kuva rida sinu teegi pühadefilmidest koos Seerri soovitustega, kui need on saadaval.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Hooajaline';
 
   @override
   String get seasonalRowCountry => 'Riik';
@@ -3651,35 +3656,36 @@ class AppLocalizationsEt extends AppLocalizations {
   String get seasonalRowCountryAuto => 'Automaatne';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'Ameerika Ühendriigid';
 
   @override
-  String get countryCanada => 'Canada';
+  String get countryCanada => 'Kanada';
 
   @override
   String get seasonalRowCountryOther => 'muud';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Pühad';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint =>
+      'Rea peitmiseks eemalda püha eest linnuke.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Kuva aasta ringi';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Kuva pühade rida ka väljaspool pühadeaega – iga päev mõni teine märgitud püha.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => 'Uusaasta';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'Valentinipäev';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'Lihavõtted';
 
   @override
   String get holidayPride => 'Pride';
@@ -3688,13 +3694,13 @@ class AppLocalizationsEt extends AppLocalizations {
   String get holidayHalloween => 'Halloween';
 
   @override
-  String get holidayThanksgiving => 'Thanksgiving';
+  String get holidayThanksgiving => 'Tänupüha';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'Jõulufilmid';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => 'Kuu-uusaasta';
 
   @override
   String get holidayDiwali => 'Diwali';
@@ -3730,7 +3736,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get detailsBackgroundBlur => 'Üksikasjad Tausta hägu';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => 'Tausta läbipaistmatus';
 
   @override
   String pixelValue(int value) {
@@ -3775,37 +3781,37 @@ class AppLocalizationsEt extends AppLocalizations {
   String get autoCrop => 'Automaatne kärpimine';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => 'Kärbi musti ääri';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Tuvasta pärast taasesituse algust videosse kodeeritud mustad ääred, kärbi need ja täida ekraan. Uuesti kärpimiseks kasuta mängija suuminuppu.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => 'Uuesti kärpimise intervall';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => 'Üks kord alguses';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => 'Iga sekund';
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Järgi kuvasuhte muutusi taasesituse ajal.';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => 'Musti ääri kärbitakse uuesti';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Mustad ääred kärbitud';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Musti ääri ei leitud';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Musti ääri ei õnnestunud tuvastada. Proovi uuesti heledamas stseenis';
 
   @override
   String get stretch => 'Venitada';
@@ -3817,10 +3823,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get disabled => 'Keelatud';
 
   @override
-  String get manual => 'Manual';
+  String get manual => 'Käsitsi';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Automaattuvastus';
 
   @override
   String get scaleOnTv => 'Skaala teleris';
@@ -3836,37 +3842,37 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kuva otsimisel eelvaate pisipildid';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Üksik pisipilt';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'Filmiriba';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Täisekraan';
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+      'Eelvaate nägemiseks lohista liugurit';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'Eelvaate suurus';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Kaugus edenemisribast';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'Järgi kerimiskohta';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Eelvaade liigub kerimisel mööda edenemisriba, mitte ei püsi keskel';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'Peata kerimise ajal';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Taasesitus peatub kerimise ajaks ja jätkub esitusnupu vajutamisel. Lülita see välja, et jätkata esitamist ja hüpata otse uude kohta';
 
   @override
   String get showDescriptionOnPause => 'Kuva kirjeldus pausil';
@@ -3876,11 +3882,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Hämardage video ja kuvage ülevaateteksti peatamise ajal';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'Peatükimärgid';
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Tähista kerimisribal iga peatüki algus';
 
   @override
   String get osdLockButton => 'OSD lukustusnupp';
@@ -3890,139 +3896,140 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kuva lukustusnupp, mis blokeerib puutesisendi, kuni seda pikalt vajutatakse';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => 'Helitugevuse ja heleduse viiped';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'Heleduse muutmiseks libista mängijal vasakul ja helitugevuse muutmiseks paremal üles või alla';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Viibates kerimine';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Kui juhtnupud on peidetud, libista tagasi- või edasiliikumiseks mängijal vasakule või paremale';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Pööra žestinäidikud ümber';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Kuva heleduse ja helitugevuse näidikud viipega samal või vastasküljel';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Samal küljel';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Vastasküljel';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'Mängija nupud';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription =>
+      'Vali, milliseid nuppe mängijas kuvatakse';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      'Taasesituse juhtnupud on alati nähtavad. Kõik allolev on sinu valida ja igal seadmetüübil on oma loend.';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'Toimingunupud';
 
   @override
   String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+      'Vali, milliseid nuppe detailivaates kuvatakse';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      '„Esita” on alati esimene ja lukustatud nupud on alati nähtavad. Kõik muu on sinu valida ja igal seadmetüübil on oma loend.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Toimingunuppe ekraanil';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      'Määra, mitu toimingunuppu kuvatakse enne menüüsse „Rohkem toiminguid” koondamist.';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stiil Stage näitab kuni 5 nuppu, Quick Look 6 ja Frost olenevalt ekraanist 5 või 6. Ülejäänud asuvad jaotises „Rohkem”.';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => 'Automaatne (teema vaikeväärtus)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (ainult „Esita”)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'Kõik (horisontaalne kerimine)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Metaandmete rida';
 
   @override
   String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+      'Vali ja järjesta, milliseid metaandmeid detailivaates kuvatakse';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      'Lülita metaandmete väljad sisse või välja ja määra nende järjekord üksikasjade ekraanil. Igal seadmetüübil on oma loend.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Ilmumisaasta';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Vanusepiirang';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => 'Kestus ja hooajad';
 
   @override
   String get detailMetadataStatus => 'Sarja olek';
 
   @override
   String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+      'Näitab, kas sari on jätkuv, lõppenud või naasev';
 
   @override
   String get detailMetadataGenres => 'Žanrid';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Saadavus (Seerr)';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Näitab teenuse Seerr taotluste ja meedia saadavuse olekut';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Saabuvad episoodid';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Kasutab tulevaste ilmumiskuupäevade kuvamiseks teenuseid Sonarr ja TMDB';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Jaotised';
 
   @override
   String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+      'Vali, milliseid detailivaate osi kuvada';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      'Loetletud on ainult jaotised, mida praegune üksikasjade lehe stiil saab näidata. Jaotise peitmine peidab selle igas stiilis, kus see olemas on.';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'Päis';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Jaotised';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => 'Isikulehed';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'Kogu lehed';
 
   @override
   String get detailSectionGroupOther => 'muud';
@@ -4031,7 +4038,8 @@ class AppLocalizationsEt extends AppLocalizations {
   String get detailSectionLogo => 'Logo';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle =>
+      'Väljalülitatuna näitab pealkirja tekstina';
 
   @override
   String get detailSectionTagline => 'Tunnuslause';
@@ -4040,7 +4048,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get detailSectionPoster => 'Plakat';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'Versioonimärk';
 
   @override
   String get detailSectionUpNext => 'Järgmine Üles';
@@ -4052,10 +4060,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get detailSectionCast => 'Cast';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Ka kogude lehtedel';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Režissöörid ja stsenaristid';
 
   @override
   String get detailSectionStudios => 'Stuudiokorterid';
@@ -4074,164 +4082,166 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Ka sarnased albumid ja esitajad';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Rohkem episoode';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Episoodi lehtedel';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Meediateave';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+      'Fail, vood ja otseesituse kontroll';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'Žanrid ja sildid';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => 'Statistika';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Voogedastusteenused';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Vaadatav platvormidel';
 
   @override
   String get detailSectionSeerrRecommendations => 'Soovitused';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => 'Sarnased teosed';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'Kogu bänner';
 
   @override
   String get detailSectionSeerrPersonAppearances => 'Esinemised';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Võttemeeskonna rollid';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => 'Isikulehtedel';
 
   @override
   String get detailSectionBiography => 'Biograafia';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Sünnikoht';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Lingid';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB ja sotsiaalmeedia';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Kuvatakse lehtedel, mille Minimalist jätab stiilile Spotlight';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'Külalisesinemised';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'Muusikavideod';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'Esitusloendi järjekord';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => 'Raamatužanrid';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => 'Foto üksikasjad';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Järgmine: $date (S$season:E$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => 'Täna';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Homme';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Tulevased filmid (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Tulevased sarjad (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Saabuvad väljaanded';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Radarri ja Sonarri kalendrid';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Radarri kalender';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Sonarr: kalender';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: '$days päeva pärast',
+      one: 'Homme',
+      zero: 'Täna',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Kino';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'Digitaalne';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Füüsiline';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Tulevaste ilmumiste kalendrid';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Vali, mida Radarr- ja Sonarr-read kuvavad.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema => 'Näita tulevasi kinoesilinastusi';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital => 'Näita tulevasi digiväljalaskeid';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical =>
+      'Näita tulevasi füüsilisi väljalaskeid';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate => 'Kuva avalehel ilmumiskuupäeva';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'Peida juba serveris olevad filmid';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Kuva episoodi teavet';
 
   @override
   String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+      'Peida juba serveris olevad episoodid';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars =>
+      'Ühenda teenuste Sonarr ja Radarr kalendrid';
 
   @override
   String get moveUp => 'Liigu üles';
@@ -4241,17 +4251,17 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get buttonOrderHint =>
-      'Use the arrows to change the order. On a remote, left and right move the highlighted button. Switching one off drops it below the rest.';
+      'Järjekorra muutmiseks kasuta nooli. Puldiga liigutad esiletõstetud nuppu vasaku ja parema noolega. Väljalülitamisel liigub nupp teiste alla.';
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Kuvatakse ainult ühisvaatamise ajal';
 
   @override
-  String get orientationLock => 'Orientation Lock';
+  String get orientationLock => 'Ekraanisuuna lukustus';
 
   @override
-  String get fullscreen => 'Fullscreen';
+  String get fullscreen => 'Täisekraan';
 
   @override
   String get audioBehavior => 'Heli käitumine';
@@ -4270,7 +4280,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Enne keelte sobitamist vali helirada, mis on failis vaikerajaks märgitud.';
 
   @override
   String get preferAudioDescription => 'Eelista kirjeldustõlke radu';
@@ -4357,11 +4367,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Vali sihtvorming, millesse mitmekanaliline heli transkodeeritakse, kui lähtevoogu ei saa otse esitada ega läbi lasta.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Ümberkodeeritavad helikoodekid';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Server teisendab nendes vormingutes heli, mitte ei saada seda muutmata kujul.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4444,97 +4454,98 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      'Kuidas tihendatud ruumiheli sinu telerisse või ressiiverisse jõuab.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Heliviivitus (dekodeeritud)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Rakendatakse igale videole, kui heli dekodeerib see seade. Negatiivne väärtus esitab heli varem.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Heliviivitus (otseedastus)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Rakendatakse igale videole, kui heli saadetakse otseedastusega telerisse või ressiiverisse. Negatiivne väärtus esitab heli varem.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+      'Keelatud (dekodeeri alati selles seadmes)';
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Automaatne (seadme tuvastatud toe järgi)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+      'Käsitsi (vali vormingud allpool)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Sinu Apple\'i seade otsustab ise, milline heli jõuab ressiiverisse muutmata kujul. DTS ja TrueHD dekodeeritakse alati esmalt seadmes.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput => 'Otseedastuse väljund';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'Määrab, mis pakib bitivood HDMI-ühenduse jaoks. Kui otseedastus on selles seadmes vaikne või hakib, proovi rakenduse pakkijat.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      'Automaatne, süsteemi pakkija (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec =>
+      'Rakenduse pakkija (AudioTrack IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+  String get settingsAudioPassthroughOutputIecLabel => 'Rakendus (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Rakenduse pakkija ainult TrueHD jaoks';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Rakendus (ainult TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Töötab enamiku telerite ja ressiiveritega. Alusta siit.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Proovi seda, kui otseedastus on automaatse valikuga vaikne või hakib.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Proovi seda, kui TrueHD esitatakse automaatse valikuga ilma Atmos-helita, kuid teised vormingud ei käivitu rakenduse pakkijaga.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback => 'Dekodeeri vaikne otseedastus';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Kui väljund ei suuda otseedastuse helirada esitada ja jääb vaikseks, dekodeeri see hoopis selles seadmes.';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'Miksi kogu dekodeeritud heli kaheks kanaliks.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Edasta E-AC-3 bitivoona, sh Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'Edasta DTS-HD bitivoona, sh DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Edasta TrueHD bitivoona, sh Dolby Atmos.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD läbilase';
@@ -4694,19 +4705,19 @@ class AppLocalizationsEt extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Subtiitrite vaikekeel';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => 'Subtiitrite allalaadimiskeeled';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Subtiitrite allalaadimisel otsitavad keeled (kuni 5). Automaatne valik otsib üht keelt sinu subtiitrite vaikekeele või video põhjal.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Eelistatud teisene subtiitrite keel';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Kuva korraga ka teine subtiitrirada. Subtiitrimenüü küsib seejärel esmalt, kas valida esmane või teisene rada';
 
   @override
   String get defaultToNoSubtitles => 'Vaikimisi Subtiitreid pole';
@@ -4718,25 +4729,25 @@ class AppLocalizationsEt extends AppLocalizations {
   String get subtitleSize => 'Subtiitrite suurus';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Esmane rada';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Teisene rada';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Teisesed subtiitrid';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Teisese raja viivituse reguleerimine';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Vähenda: $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Suurenda: $setting';
   }
 
   @override
@@ -4839,16 +4850,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get semiTransparentBlack => 'Poolläbipaistev must';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => 'Poolläbipaistev valge';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'Helehall';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'Tumehall';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Sinine';
 
   @override
   String get magenta => 'Magenta';
@@ -4885,36 +4896,36 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return 'Kas lähtestada profiil $profile?';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'See kustutab serverist profiili $profile ja taastab selles seadmes kõigi sünkroonitud seadete vaikeväärtused.';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'See kustutab serverist kõik salvestatud profiilid ja taastab selles seadmes kõigi sünkroonitud seadete vaikeväärtused.';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return 'Profiili $profile vaikeväärtused taastati.';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle => 'Kas lähtestada hinnangud?';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      'See taastab kõigi hinnangute seadete vaikeväärtused, sealhulgas kuvatavad allikad ja nende järjekorra.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => 'Hinnangute vaikeväärtused taastati.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Profiili $profile lähtestamine ebaõnnestus.';
   }
 
   @override
@@ -4937,11 +4948,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get wifiOnlyDownloads => 'Allalaadimised ainult WiFi kaudu';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'Luba võrguühenduseta allalaadimised';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Kuva üksuste lehtedel allalaadimisvalikuid';
 
   @override
   String get reportDownloadsActivity => 'Näita allalaadimisi serveris';
@@ -4973,11 +4984,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get defaultLabel => 'Vaikimisi';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'SD-kaart';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Android lubab rakendusel Moonfin kirjutada ainult enda kaustadesse ja sellel seadmel puudub eemaldatav salvestusruum. Lülita ülal sisse „Salvesta kausta Allalaadimised”, et hoida allalaadimisi kohas, kuhu pääsevad ligi ka teised rakendused.';
 
   @override
   String get saveToDownloadsFolder => 'Salvestage kausta Allalaadimised';
@@ -5019,7 +5030,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+      'Ümberkodeerimine: jäänud aeg pole saadaval';
 
   @override
   String get enable => 'Luba';
@@ -5050,20 +5061,20 @@ class AppLocalizationsEt extends AppLocalizations {
   String get showFavoritesButton => 'Kuva lemmikute nupp';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Kuva Otse-TV nupp';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Kuva allalaadimiste nupp';
 
   @override
   String get showLibrariesInButton => 'Näita teeke tööriistaribal';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Kuva teegid eraldi';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Kuva iga teek navigeerimisribal eraldi nupuna menüü „Teegid” asemel';
 
   @override
   String get navbarAlwaysExpanded => 'Näita navigeerimisriba silte alati';
@@ -5078,10 +5089,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get navbarColor => 'Navbari värv';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Ülekatte värv';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Ülekatte läbipaistmatus';
 
   @override
   String get gray => 'Hall';
@@ -5143,57 +5154,57 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kuva kõigi ühendatud serverite teegid';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => 'Ühenda filmi- ja sarjateegid';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Kui mitme serveri teegid on sisse lülitatud, kuvatakse kõigi serverite kohta üks teek „Filmid” ja üks teek „Sarjad”. Mitmes serveris olevat teost kuvatakse ainult üks kord.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: '$count serveris',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Muudatus jäi tegemata: $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Hiljuti lisatud ja ilmunud';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Peida vaadatud';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Peida vaadatud sisu avalehe ridadelt „Hiljuti lisatud” ja „Hiljuti avaldatud”.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => 'Ühenda hiljutised read tüübi järgi';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Ühenda sama tüüpi eraldi teegid avalehe ridades „Hiljuti lisatud” ja „Hiljuti ilmunud”.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'Teegi vaade';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Videoteegi stiil';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'Klassikaline on algne ikooninuppudega päis. Moodne koondab otsingu ning siltidega sortimis-, rühmitamis- ja filtrinupud ühele ribale. Dokitud viib juhtnupud ja tähed külgpaneelile.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'Klassikaline on algne ikooninuppudega päis. Moodne lisab otsingu alla siltidega sortimis-, rühmitamis- ja filtrivalikud. Dokitud hoiab juhtnupud ekraani allservas ribal.';
 
   @override
   String get libraryStyleClassic => 'Klassikaline';
@@ -5202,66 +5213,66 @@ class AppLocalizationsEt extends AppLocalizations {
   String get libraryStyleModern => 'Moodne';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Dokitud';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Raamatuteegi stiil';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'Klassikaline kuvab algsed riiulid esiletõstetud teose all. Lugemissaal tõstab suurtel kaartidel esile selle, mida parajasti loed. Raamatupood võimaldab kogu teeki ruudustikus sirvida.';
 
   @override
   String get bookLibraryStyleClassic => 'Klassikaline';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Lugemissaal';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Raamatupood';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Muusikateegi stiil';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'Klassikaline kuvab algsed read kaardi „Jätka kuulamist” all. Kiirjuurdepääs algab sinu hiljutiste albumite ja esitusloendite ruudustikuga. Kaasahaarav algab albumiga, mida parajasti kuulad.';
 
   @override
   String get musicLibraryStyleClassic => 'Klassikaline';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Kiirjuurdepääs';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Kaasahaarav';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Jätka kuulamist';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Sinu esitusloendid';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Sellelt albumilt';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Otsi muusikat';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count sarja',
+      one: '1 sari',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count pooleli';
   }
 
   @override
@@ -5269,23 +5280,23 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Sirvi kõiki $count teost',
+      one: 'Sirvi 1 teost',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Otsi raamatuid';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => 'Kuva';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'A–Z';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Hüppa tähe juurde';
 
   @override
   String get groupItemsIntoCollections => 'Rühmita üksused kollektsioonidesse';
@@ -5315,21 +5326,22 @@ class AppLocalizationsEt extends AppLocalizations {
   String get showInLatestMedia => 'Näita uusimas meedias';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Teekide järjekord';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'Vali teekide järjekord';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'Sinu teegid kuvatakse selles järjekorras jaotises „Minu meedia”, ridades „Hiljuti lisatud” ja navigeerimisribal. Järjekord salvestatakse sinu serverikontole, nii et seda kasutavad ka teised rakendused, kuhu sisse logid.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Esiletõstetud teegi liigutamiseks vajuta vasakule või paremale.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed =>
+      'Teekide järjekorda ei õnnestunud salvestada';
 
   @override
   String get sourceLibraries => 'Allikate raamatukogud';
@@ -5368,11 +5380,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Valige erinevate meediariba stiilide vahel või lülitage meediariba välja';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Avalehe read allservas';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Näita meediariba allosas esimese rea ülemist poolt';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5384,10 +5396,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get mediaBarModeOff => 'Väljas';
 
   @override
-  String get mediaBarModeBookshelf => 'Bookshelf';
+  String get mediaBarModeBookshelf => 'Raamaturiiul';
 
   @override
-  String get mediaBarModeGallery => 'Gallery';
+  String get mediaBarModeGallery => 'Galerii';
 
   @override
   String get mediaBarModeBanner => 'Bänner';
@@ -5406,23 +5418,23 @@ class AppLocalizationsEt extends AppLocalizations {
   String get contentType => 'Sisu tüüp';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Allikas';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'Juhuslik';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Sortimisjärjekord';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Valitud meediariba slaidide kuvamise järjekord';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Allika vaikeväärtus';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Juhuslik';
 
   @override
   String get mediaBarSortDateAddedNewest => 'Lisamiskuupäev (uusimad enne)';
@@ -5431,69 +5443,69 @@ class AppLocalizationsEt extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => 'Lisamiskuupäev (vanimad enne)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'Ilmumiskuupäev (uuemad ees)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => 'Ilmumiskuupäev (vanemad ees)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Uue väljalaske bänner';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Kui kaua pärast episoodi eetrisse jõudmist loetakse seda veel uueks.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Uus sari';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Uus hooaeg';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Uus episood';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Uued episoodid';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Uus film';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Uued väljalasked';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Uued väljalasked';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Tähista uued sarjad, hooajad, episoodid ja filmid.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Sildid';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Uue episoodi ajavahemik';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Uue filmi ajavahemik';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Kui kaua püsib film pärast ilmumist uuena. Kinofilmid jõuavad serveritesse sageli mõni aeg pärast esilinastust, seega vali neile pikem ajavahemik kui episoodidele.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Kuva tunnuslauset';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'Kuva sildi „Uus film” all filmi tunnuslauset. Kui seda pole, jääb silt üksi.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Jälgitavad sarjad eespool';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Alustatud või lemmikuks märgitud sarjad kuvatakse esimesena.';
 
   @override
   String get moviesAndTvShows => 'Filmid ja telesaated';
@@ -5536,16 +5548,18 @@ class AppLocalizationsEt extends AppLocalizations {
   String get enableTrailerAudio => 'Luba treilerite heli meediaribal';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Treileri helitugevus';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Kui valjult esitatakse meediariba treilereid';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => 'Treileri subtiitrid';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription =>
+      'Kuva YouTube’i treileritel subtiitrid';
 
   @override
   String get episodePreview => 'Episoodi eelvaade';
@@ -5568,11 +5582,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get enablePreviewAudio => 'Lubage treileri ja jao eelvaate jaoks heli';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Eelvaate helitugevus';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Kui valjult esitatakse kaartidel meedia eelvaateid';
 
   @override
   String get latestMedia => 'Uusim meedia';
@@ -5581,11 +5595,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get recentlyReleased => 'Hiljuti välja antud';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType => 'Hiljuti ilmunud sarjade sortimine';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Sordi avalehe ridu „Hiljuti ilmunud sarjad” sarja, uusima hooaja või uusima episoodi eetrikuupäeva järgi';
 
   @override
   String get myMedia => 'Minu meedia';
@@ -5612,7 +5626,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get liveTV => 'Otse-TV';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Lemmikkanalid';
 
   @override
   String get resetToDefaults => 'Lähtestage vaikeseadetele';
@@ -5632,28 +5646,28 @@ class AppLocalizationsEt extends AppLocalizations {
   String get combineBothRows => 'Ühendage mõlemad read üheks koduosaks';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Vaiketoiming';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Mida teeb jaotise „Jätka vaatamist” või „Järgmisena” üksuse valimine';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Ava üksikasjad';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Esita kohe';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Maksimaalne päevade arv reas „Järgmisena”';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Kui kaua püsib sari jaotises Järgmisena pärast viimast vaatamist';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days päeva';
   }
 
   @override
@@ -5664,26 +5678,25 @@ class AppLocalizationsEt extends AppLocalizations {
       'Näita korraga ainult üht avaekraani rida';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Ridade vahe';
 
   @override
-  String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+  String get homeRowsPaddingDescription => 'Kohanda avalehe ridade vahet';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Klassikaliste ridade vahe';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Moodsate ridade vahe';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Žanrid ja stuudiod';
 
   @override
   String get homeRowsExternalLists => 'Välised loendid';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Voogedastusteenused';
 
   @override
   String get perRowSettings => 'Reapõhised sätted';
@@ -5729,11 +5742,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get enablePinCode => 'PIN-koodi lubamine';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'PIN sünkroonitud';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'Serveri PIN-koodi ei õnnestunud kustutada. Kui see on endiselt määratud, palu serveri administraatoril see eemaldada.';
 
   @override
   String get requirePinToAccess => 'Nõua oma kontole juurdepääsuks PIN-koodi';
@@ -5783,22 +5796,22 @@ class AppLocalizationsEt extends AppLocalizations {
   String get dimmingLevel => 'Hämardamise tase';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio => 'Kuva muusika ja audioraamatute ajal';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Lase ekraanisäästjal heli esitamise ajal käivituda, et kaanepilt ei püsiks tundide kaupa ekraanil.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'Lase teleril uinuda pärast';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Sulge Moonfin, kui selle aja jooksul ühtegi nuppu ei vajutata, et teleri enda ekraanisäästja ja unetaimer saaksid aktiveeruda. Kõik pausile pandud esitused lõpetatakse esmalt, et jätkamiskoht säiliks.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Kui selle aja jooksul ühtegi nuppu ei vajutata, antakse ekraan tagasi sinu Apple TV enda ekraanisäästjale ja unerežiimile. Moonfin jääb avatuks, et saaksid jätkata täpselt sealt, kus pooleli jäid.';
 
   @override
   String get maxAgeRating => 'Maksimaalne vanusepiirang';
@@ -5830,10 +5843,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get screensaverGeneralSettings => 'Üldsätted';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Visuaalsed elemendid';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Teegi sisu';
 
   @override
   String get screensaverBackdrop => 'Taust';
@@ -5845,34 +5858,34 @@ class AppLocalizationsEt extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Rahulik';
 
   @override
   String get screensaverBackdropNeonPulse => 'Neoonpulss';
 
   @override
-  String get screensaverBackdropAurora => 'Aurora';
+  String get screensaverBackdropAurora => 'Virmalised';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Lisakomponent';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Moonfini logo';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Jooksja';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Elemendi liikumine';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Elemendi asukoht';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Elemendi suurus';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Kõik (vaikeväärtus)';
 
   @override
   String get rottenTomatoesCritics => 'Rotten Tomatoes (kriitikud)';
@@ -5914,16 +5927,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get additionalRatings => 'Täiendavad hinnangud';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Vaadatakse teenuses MDBList';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return 'Vaatajaid: $count';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return 'Praegu vaatajaid: $users · filme: $movies · sarju: $shows';
   }
 
   @override
@@ -5932,7 +5945,7 @@ class AppLocalizationsEt extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return 'Täna vaatajaid: $users · filme: $movies · sarju: $shows';
   }
 
   @override
@@ -5975,47 +5988,47 @@ class AppLocalizationsEt extends AppLocalizations {
       'Serveri pistikprogrammi ei tuvastata praegu. Kohalikud seaded kasutavad endiselt oma salvestatud väärtusi või sisseehitatud vaikeseadeid.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Moonbase\'i aadress';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Ühendatud';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Ühendatud, versioon $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Sünkroonimine sees';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Sünkroonimine väljas';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'See seade sünkroonitakse valitud profiiliga, kuni valid teise.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Kehtib kõikjal';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Asendab üldseaded';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'See seade';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Laadi';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'Serverist sellesse seadmesse';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Sellest seadmest serverisse';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Lähtesta profiil: $profile';
   }
 
   @override
@@ -6061,10 +6074,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get seerrDiscoveryRows => 'Seerri avastamisread';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Seerr: Avasta-lehe read';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'Sinu vaatamisnimekiri';
 
   @override
   String get resetRowsToDefaults => 'Lähtestage read vaikeseadetele';
@@ -6088,28 +6101,28 @@ class AppLocalizationsEt extends AppLocalizations {
       'Peida tulemustes täiskasvanutele mõeldud sisu';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems => 'Kuva kogust puuduvad üksused';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Kaasa puuduvad üksused kogude lehtedel';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges => 'Kuva teenuse Seerr saadavusmärgid';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'Kuva teenuse Seerr olekut plakatitel ja hooaegadel kogu rakenduses';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Märgi stiil';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Märk asetab Seerri täpi nurka. Bänner näitab olekut plakati ülaservas.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Märk';
 
   @override
   String get seerrNotificationsSection => 'Teavitused';
@@ -6136,18 +6149,18 @@ class AppLocalizationsEt extends AppLocalizations {
       'Uued probleemid, vastused ja lahendused';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Uue meedia lisamine';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Kõik uus, mis serveri teeki lisatakse';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Saada testteavitus';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Kontrolli tõuketeatiste kohaletoimetamist rakenduses ja taustal';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6159,83 +6172,84 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString seadmesse',
+      one: '1 seadmesse',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Edastatud $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Rakendusesisene teavitus saadeti. Serveri tõuketeavitused pole lubatud.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed =>
+      'Testteavituse saatmine ebaõnnestus';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Serveri tõuketeatised';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Seadme tõuketeatised';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Registreeritud';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Pole registreeritud';
 
   @override
   String get notificationsTitle => 'Teavitused';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Serveri teated, vaikne aeg ja ajalugu';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Vali, milliseid teateid taotluste, probleemide ja teegi kohta saad';
 
   @override
   String get notificationsLibrarySection => 'Meediakogu';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Uued episoodid';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Filmide kohta saadetakse teavitus alati. Sarjad, mida vaatad, on need, mille oled lemmikutesse lisanud või mille vaatamist oled alustanud.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Kõik sarjad';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => 'Ainult sarjad, mida vaatan';
 
   @override
   String get notificationsRecordings => 'Salvestised';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Kui ajastatud salvestamine lõpeb või ebaõnnestub';
 
   @override
   String get notificationsOtherSection => 'muud';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Vaikne aeg';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Hoia telefoniteated ootel ja saada vaikse aja lõppedes üks kokkuvõte';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Algab';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Lõpeb';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Teavituste ajalugu';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6247,15 +6261,15 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString lugemata',
+      one: '1 lugemata',
+      zero: 'Lugemata teateid pole',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Teavitusi veel pole';
 
   @override
   String testNotificationSent(num count) {
@@ -6267,10 +6281,10 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString seadmesse',
+      one: '1 seadmesse',
     );
-    return 'Sent to $_temp0.';
+    return 'Saadetud $_temp0.';
   }
 
   @override
@@ -6283,8 +6297,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other: '$countString seadet pole enam registreeritud ja need eemaldati.',
+      one: '1 seade pole enam registreeritud ja see eemaldati.',
     );
     return '$_temp0';
   }
@@ -6299,39 +6313,39 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '$countString seadmega ei saadud ühendust.',
+      one: '1 seadmega ei saadud ühendust.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Rakendusesisene teavitus saadeti. Ühtegi seadet pole tõuketeavituste jaoks registreeritud.';
 
   @override
   String get notificationChannelGeneral => 'Üldine';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Uued taotlused';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Taotluste uuendused';
 
   @override
   String get notificationChannelIssues => 'Probleemid';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Uus meedia';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Meeldetuletused';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Serveri sõnumid';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Ühisvaatamised';
 
   @override
   String get notificationChannelRecordings => 'Salvestised';
@@ -6496,7 +6510,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Allalaadimine · $done / $total';
   }
 
   @override
@@ -6518,56 +6532,57 @@ class AppLocalizationsEt extends AppLocalizations {
   String get seerrImportingStatus => 'Importimine';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Alla laaditud, ootab importimist';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Seiskunud';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Allalaadimine nurjus';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Import blokeeritud';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Pole veel leitud';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Otsitakse indekseerijatest';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Pole veel leitud · otsitud $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Pole veel saadaval';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Saadaval: $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Järgmine episood: $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Hangi teine väljalase';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return '$service eemaldab väljalaske $release allalaadimiskliendist, blokeerib selle, et seda uuesti alla ei laaditaks, ning otsib teist väljalaset.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Eemaldatud. $service otsib teist väljalaset.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed =>
+      'Allalaadimist ei õnnestunud eemaldada';
 
   @override
   String itemsCount(int count) {
@@ -6581,28 +6596,28 @@ class AppLocalizationsEt extends AppLocalizations {
   String get requestMore => 'Küsi lisa';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Taotle veel (4K)';
 
   @override
   String get request => 'Taotlus';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => 'Taotle (4K)';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => '4K taotletud';
 
   @override
   String get cancelRequest => 'Tühista taotlus';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => 'Tühista 4K-taotlus';
 
   @override
   String get playInMoonfin => 'Mängi Moonfinis';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Taotleja';
 
   @override
   String requestedByName(String name) {
@@ -6610,13 +6625,13 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Halda taotlusi';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'Vaatamisnimekiri';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'Vaatamisnimekirjas';
 
   @override
   String get approve => 'Kinnita';
@@ -6644,25 +6659,25 @@ class AppLocalizationsEt extends AppLocalizations {
   String get keep => 'Hoidke';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Eemalda taotlus';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Sinu ebaõnnestunud taotlus („$title”) kustutatakse. Saad seda hiljem uuesti taotleda.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Taotlust ei eemaldatud. Seda prooviti uuesti või osa sellest jõudis juba kohale.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Kasutaja $name ebaõnnestunud taotlus („$title”) kustutatakse. Ta saab seda hiljem uuesti taotleda.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Taotlust ei õnnestunud eemaldada. Proovi uuesti.';
 
   @override
   String get itemNotFoundInLibrary => 'Üksust ei leitud teie Moonfini teegist';
@@ -6692,7 +6707,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return 'Taotle 4K-s: $type';
   }
 
   @override
@@ -6703,19 +6718,19 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'Sari jätkub · Tulevasi hooaegu saab taotleda';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Me ei suutnud seda sarja automaatselt sobitada. Vali altpoolt õige.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Me ei leidnud sellele sarjale vastet, seega ei saa seda taotleda.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Sonarr ei leidnud sellele sarjale vastet või polnud kättesaadav. Proovi uuesti või kontrolli sarja teenuses Seerr.';
 
   @override
   String get advancedOptions => 'Täpsemad suvandid';
@@ -6864,88 +6879,90 @@ class AppLocalizationsEt extends AppLocalizations {
   String get issueTypeAudio => 'Heli';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Andmed või kujundus';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Vale versioon või väljaanne';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Üksikasjad (valikuline)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Kirjelda probleemi, et sellest kategoorias „Muu” teatada.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Kasuta kuni $max tähemärki.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Sinu teadet näevad ainult sina ja administraatorid.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Sinu teadet näevad Silos ainult sina ja administraatorid. See saadetakse koos sinu nimega ka administraatorite kasutatavasse probleemihaldurisse.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Probleemist teatatud';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Tagasi lükatud';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count teadet',
+      one: '1 teade',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Teatajad: $name ja veel $count';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Kommentaarid saadetakse ka sinu serveri administraatorite kasutatavasse probleemihaldurisse.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Võta probleemiteade tagasi';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Kas võtta see probleemiteade tagasi? Sinu raport ja kommentaarid kustutatakse.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Kas kustutada see probleemiteade? Selle raportid ja ajajoon kustutatakse. Koopia probleemijälgijas jääb alles.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Probleemidest teatamine on selles serveris välja lülitatud.';
 
   @override
-  String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+  String get issueReportUnavailable => 'See teos pole sulle enam saadaval.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Sul on liiga palju lahendamata probleeme. Saad uutest teatada, kui mõned neist on lahendatud.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Praegu ei saa rohkem probleemidest teatada. Proovi hiljem uuesti.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Sellest probleemist ei õnnestunud teatada. Proovi uuesti.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Seda teadet ei õnnestunud uuendada. Proovi uuesti.';
 
   @override
   String get whatsWrong => 'Mis on valesti?';
@@ -7244,83 +7261,82 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Otse-TV vajab Emby Premiere\'i. Ilma selleta ei impordi server kanaleid ega salvesta midagi.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'Backup & Restore vajab pärast prooviperioodi lõppu Emby Premiere\'i.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Käivita server süsteemi käivitamisel';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Ava veebirakendus brauseris, kui server käivitub';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Avalehe bänneri tekst';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Kuvatakse kõigile kasutajatele nende avalehel';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Hooldusrežiim';
 
   @override
-  String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+  String get adminGeneralMaintenanceMode => 'Lülita server hooldusrežiimi';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Kasutajad näevad ainult hooldusteadet.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Hooldusteade';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Jäta tühjaks, et kuvada üldine teade iga kasutaja keeles.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Automaatsed uuendused';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Uuenda serverit automaatselt';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Taaskäivita uuenduste rakendamiseks automaatselt';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Server taaskäivitub ainult siis, kui ükski kasutaja pole aktiivne.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Pärast süsteemisündmust ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'Vajab pärast 14-päevast tasuta prooviperioodi Emby Premiere\'i';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Emby teeb varukoopiaid pistikprogrammi Backup & Restore kaudu.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Pistikprogramm Backup & Restore pole paigaldatud. Serveri varundamiseks paigalda see pistikprogrammide kataloogist.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Varunda kohe';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Täisvarukoopia';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Andmebaasi varukoopiad';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7329,1206 +7345,1215 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Kas taastada varukoopia $name? See asendab selle serveri teegid, seaded, kasutajad ja paroolid ning töö lõppedes lülitub server välja. Võib juhtuda, et pead selle ise uuesti käivitama.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'Taasta serveri ID';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Lülita see välja, kui taastad sama varukoopia rohkem kui ühele serverile.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Taastamine on lõppenud ja server lülitub välja. Kui see ise ei taaskäivitu, käivita see uuesti.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Peida kaugühenduse korral sisselogimisekraanidelt';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Peida sisselogimisekraanidelt seadmetes, kuhu kasutaja pole varem sisse loginud';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Piirab, mitut videot see kasutaja korraga esitada saab.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Piiramatu';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality =>
+      'Automaatne kaugühenduse kvaliteet (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Kasutatakse kaugühendusel, kui mängija on määratud automaatsele kvaliteedile. Automaatseks tuvastamiseks jäta tühjaks.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Luba kaamera üleslaadimine';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => 'Luba subtiitrite allalaadimine';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Luba meedia teisendamine';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Luba allalaadimised, mis vajavad ümberkodeerimist';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Luba esitusloendite jagamine teiste kasutajatega';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Luba oma parooli ja profiilipildi muutmine';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Sildirežiim';
 
   @override
   String get adminEmbyConnect => 'Emby Ühendage';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser =>
+      'Emby Connecti kasutajanimi või e-posti aadress';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Võimaldab sellel kasutajal mis tahes Emby rakendusest sisse logida ilma serveri aadressi teadmata.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Seo';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Eemalda seos';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Seotud teenusega Emby Connect';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Kutse saadetud. Konto seotakse, kui kasutaja selle vastu võtab.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked => 'Emby Connecti seos eemaldati';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Selle kasutajanime või e-posti aadressiga Emby Connecti kontot ei leitud.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Impordi esitusloendifailid';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Jäta üldotsingust välja';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly => 'Laadi alla ainult sundsubtiitrid';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Impordi kogud metaandmete allalaadijatest';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'Eelvaate pisipiltide intervall';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return 'Iga $count sekundi järel';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'Peatükitähiste juures';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Salvesta eelvaate pisipildid meediakaustadesse';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Sissejuhatuse tähised';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Tuvasta sissejuhatused';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Tuvasta sissejuhatused teegi skannimise ajal';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Emby telekava andmed';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Vali kanalipakett. Kui ühtegi pole loendis, kontrolli postiindeksit. Kanalipaketid vajavad Emby Premiere\'i.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Ärata server salvestamiseks';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Otse-TV kanalid';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Lülita kanaleid sisse ja välja ning määra nende järjekord';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Kanaleid pole veel. Need ilmuvad siia, kui tuuner on seadistatud ja server on selle kanalid importinud.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Täiustatud';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Täpsemates seadetes saad riistvarakoodekeid valida ja järjestada.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders => 'Eelistatud riistvaradekooderid';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => 'Eelistatud riistvarakooderid';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Koht, kus ümberkodeerija hoiab oma tööfaile. Serveri andmekausta kasutamiseks jäta tühjaks.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Aeglustab ümberkodeerimist, kui piisavalt andmeid on puhverdatud, et vähendada CPU kasutust.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Suurendab helitugevust heli allamiksimisel. Väärtus 1 säilitab algse helitugevuse.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Luba fontide reaalajas ekstraktimine';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution =>
+      'Ümberkodeerimise maksimaalne eraldusvõime';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Piirang igale ümberkodeerimisele, olenemata rakenduse küsitud kvaliteedist.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Toonikaardistus tarkvaralisel ümberkodeerimisel';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Toonikaardistus riistvaralisel ümberkodeerimisel';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Tagab, et HDR-video ei jääks ümberkodeerimisel tuhmiks ja luitunuks.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Kohalik IP-aadress';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Kohalik aadress, mille server rakendustele annab. Automaatseks tuvastamiseks jäta tühjaks.';
 
   @override
-  String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+  String get adminNetworkingBehindProxy => 'HTTPS-ühendust haldab pöördproksi';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Väline domeen';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Domeen või dünaamiline DNS-nimi kaugühenduste jaoks ilma protokolli ja pordita. Kohandatud sertifikaat vajab seda.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Luba automaatne pordisuunamine';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Üritab UPnP abil avaliku pordi kohalikule pordile suunata. Mõned ruuterid ei toeta seda.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Loe kliendiaadressid puhverserveri päistest';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Kasutab iga kliendi aadressi tuvastamiseks päiseid, nagu X-Forwarded-For. Lülita see sisse ainult pöördpuhverserveri taga.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Ainult siis, kui need sisaldavad kaugaadresse';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only =>
+      'Kasuta väljuvate päringute jaoks IPv4-protokolli';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Kui metaandmete pakkujad ja muud teenused pole IPv6 kaudu kättesaadavad.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Üks rea kohta';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit => 'Samaaegsete videovoogude ülempiir';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Mitu videot saab serveris korraga esitada. 0 tähendab, et piirangut pole.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Teisendustööd';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Allalaadimistööd';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Töid pole';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Tühista töö';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Kas tühistada töö $name ja eemaldada see loendist?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Teisendamine';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Edastamiseks valmis';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Edastamine';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Lõpetatud vigadega';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count üksust',
+      one: '1 üksus',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Andmebaas';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Vahemälu suurus ja hooldus';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Need on täpsemad valikud. Jäta need vaikeväärtustele, kui sul pole põhjust neid muuta.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize => 'Andmebaasi vahemälu suurus (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Kui suure osa igast andmebaasifailist server mälus hoiab. Suurem väärtus võib serverit kiirendada. Rakendub pärast taaskäivitamist.';
 
   @override
-  String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+  String get adminDatabaseOptimize => 'Optimeeri andmebaasi serveri sulgemisel';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Tavaliselt ei tee see midagi, kuid aeg-ajalt käivitab analüüsi, mis muudab serveri päringud tõhusamaks. Sulgemine võib võtta kauem aega.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Analüüsi ridade piirang';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Ligikaudu mitu rida igast indeksist optimeerimisetapp loeb. Rohkem ridu annab parema tulemuse, kuid võib sulgemist aeglustada.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum => 'Tihenda andmebaas järgmisel käivitamisel';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Loob andmebaasifaili uuesti, et see võtaks võimalikult vähe ruumi, mis võib jõudlust parandada. Toimingu ajal ei saa serverit kasutada ja edenemist ei kuvata, seega ära sulge seda sunniviisiliselt. Pärast seda käivitust lülitub valik ise välja.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Kinosissejuhatused';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros =>
+      'Treilerid ja sissejuhatused enne taasesitust';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Esita sissejuhatusi enne';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Kaasa uute ja tulevaste filmide treilerid';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => 'Kaasa vanemate filmide treilerid';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Kaasa minu teekides olevate filmide treilerid';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp =>
+      'Vajab kohalike treilerite seadistamist.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Esitatavate treilerite arv';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Nutikas vanemlik järelevalve';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Valib ainult selliseid treilereid, mille vanusepiirang on vaadatava sisuga sama või madalam.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Esita sissejuhatusi ainult enne vaatamata sisu';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Esita ainult vaadatava sisuga sarnaseid treilereid';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Põhineb ühistel žanritel, siltidel, stuudiotel jms.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Kohandatud sissejuhatused';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Kohandatud sissejuhatuste kaust';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Videote kaust. Üks video valitakse juhuslikult ja esitatakse pärast treilereid.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Koodeki sissejuhatuste kaust';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Videote kaust. Enne põhifilmi esitatakse video, mille failinimi vastab videokoodekile, helikoodekile, heliprofiilile või sildile.';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => '„Esita seadmes” ja DLNA-server';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'Luba DLNA „Esita seadmes”';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Emby leiab sinu võrgust seadmeid ja saab neid kaugjuhtida.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'Luba DLNA-server';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Võimaldab serveril meediat DLNA-seadmetesse voogedastada.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Vaikekasutaja';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Kelle teeke ühendatud seadmed näevad. Seadmeprofiil saab selle alistada.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'Luba DLNA-silumislogimine';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Loob suuri logifaile. Lülita see sisse ainult tõrkeotsingu ajal.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Kaamera üleslaadimine';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload => 'Kuhu telefonide fotod salvestatakse';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Kaamera üleslaadimise kaust';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Vaikekausta kasutamiseks jäta väli tühjaks. Kohandatud kaust tuleb lisada ka teegina.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders => 'Loo iga seadme jaoks alamkaust';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Teisendused';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions => 'Teisendatud meedia ja allalaadimised';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Ajutiste failide kaust';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Kus meediat teisendamise ajal hoitakse.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Teisenda täiskiirusel';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Koormuse madalana hoidmiseks toimuvad teisendused vaikimisi aeglaselt.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Litsentsi olek ja võti';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'Premiere on selles serveris aktiivne.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive => 'Sellel serveril pole Premiere\'i võtit.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Võti on määratud, kuid pole aktiivne. See võib olla valesti sisestatud või aegunud.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Praegune võti';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Uus võti';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Kleebi võti oma Emby Premiere\'i e-kirjast.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Salvesta võti';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Eemalda võti';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Emby salvestas võtme, kuid ei võtnud seda vastu.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed =>
+      'Premiere\'i olekut ei õnnestunud laadida';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Vajalik on Emby Premiere';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'See vajab serveris aktiivset Emby Premiere\'i tellimust.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'See vajab aktiivset Emby Premiere\'i tellimust. Emby jätab seade alles, kuid ei kasuta seda enne, kui Premiere on aktiivne.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Lisateave';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Salvesta ikkagi';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Sisesta võti';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Vajab Emby Premiere\'i. Server jätab selle seade alles, kuid ei kasuta seda enne, kui Premiere on aktiivne.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return '$name ID';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Isik';
 
   @override
-  String get adminExternalIdTypeArtist => 'Artist';
+  String get adminExternalIdTypeArtist => 'Esitaja';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Albumi esitaja';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Muu esitaja';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Väljalaskegrupp';
 
   @override
   String get adminExternalIdTypeBook => 'Raamat';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Riistvaraline kiirendus võib mõnes süsteemis olla ebastabiilne. Hoia operatsioonisüsteem ja videodraiverid ajakohased ning määra valikuks tagasi „Puudub”, kui video esitamine peatub.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Metaandmete seadete muudatused kehtivad uuele sisule. Olemasoleva sisu uuendamiseks värskenda seda üksikasjade lehel või tervet teeki.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Hankija seaded';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Pildivalikud: $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Hangi pildid';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops => 'Taustapiltide maksimumarv üksuse kohta';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth =>
+      'Allalaaditava taustapildi miinimumlaius';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Karp';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Karp (tagakülg)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Plaat';
 
   @override
   String get adminImageTypeMenu => 'Menüü';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Meedia üksikasjad';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'nt 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Algkeel';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Lisamiskuupäev';
 
   @override
   String get adminMetadataFieldArtists => 'Esitajad';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Albumi esitajad';
 
   @override
   String get adminMetadataFieldAlbum => 'Album';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Sarja nimi';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Episoodi number';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Hooaja number';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Loo number';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Plaadi number';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Eetriaeg';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Kestus minutites';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Sünnikoht';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Sünnikuupäev';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Sünniaasta';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Surmakuupäev';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Algne kuvasuhe';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => 'Eetris enne hooaega';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Eetris pärast hooaega';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => 'Eetris enne episoodi';
 
   @override
-  String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+  String get adminMetadataNamesHelp => 'Eralda mitu nime semikooloniga.';
 
   @override
   String get adminMetadataSectionRatings => 'Hinnangud';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Selle üksuse metaandmed on lukustatud. Enne tuvastamist ava need lukust.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired => 'Sisesta nimi või väline ID.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Metaandmete lugejad';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Sarnaste üksuste pakkujad: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'Meediasegmentide pakkujad';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Luba teek';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Teegi keelamine peidab selle kõigi kasutajate vaadetest.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Salvesta laulusõnad meediakaustadesse';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Kasuta kohandatud siltide eraldajat';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Kohandatud siltide eraldaja';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Märgid, mida kasutatakse siltide eraldamiseks.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Eraldajate lubamisloend';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Üksused, mis jäetakse siltide eraldamisest välja, üks rea kohta.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Allalaaditavad keeled';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Lisa sellesse teeki vähemalt üks kaust.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Teegi ümbernimetamisel kaovad kõik selle metaandmed. Jätka ettevaatlikult.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Kas eemaldada teek „$name”? Kettal olevaid faile ei kustutata.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Teegist eemaldatakse järgmised meediaasukohad:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Värskendusrežiim';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => 'Skanni uusi ja uuendatud faile';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Otsi puuduvaid metaandmeid';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages =>
+      'Asenda olemasolevad trickplay-pildid';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Metaandmeid värskendatakse juhtpaneelil lubatud seadete ja internetiteenuste alusel.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown / $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Tuunerid ja telekava';
 
   @override
   String get adminLiveTvTabRecordings => 'Salvestised';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Lisa tuuneriseade';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Muuda tuuneriseadet';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Tuuneri tüüp';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Tuvasta minu seadmed';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Uusi seadmeid ei leitud';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote => 'DRM-kaitsega kanaleid ei impordita.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Tuuner salvestatud';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Kustuta tuuneriseade';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Kas soovid selle tuuneriseadme kindlasti kustutada?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Kustuta telekava pakkuja';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Kas soovid selle telekava pakkuja kindlasti kustutada?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Telekava pakkuja salvestatud';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Lisa pakkuja';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Värskenda telekava andmeid';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Vastenda kanalid';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'Tuuneri kanaleid ei leitud';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'XMLTV-faili tee või URL. Server loeb seda ja kontrollib uuendusi. Faili loomise ja uuendamise eest vastutad ise.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Loo konto aadressil $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Logi sisse';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Kanalivalik';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Vali kanalivalik. Kui ühtegi pole loetletud, kontrolli kasutajanime, parooli ja postiindeksit.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays => 'Allalaaditava telekava pikkus (päevades)';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Rohkem päevi võimaldab pikemalt ette ajastada ja rohkem saateid näha, kuid allalaadimine kestab kauem. Automaatne valik määrab väärtuse kanalite arvu põhjal.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Salvestiste vaiketee';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Koht, kuhu salvestised salvestatakse. Kui see on tühi, kasutatakse serveri programmiandmete kausta.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Alusta võimalusel';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Lõpeta võimalusel';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'minutit varem';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'minutit hiljem';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Telekava andmed';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording => 'Salvestamise vaikeseaded';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Salvestiste metaandmed';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Viimane tegevus: $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Praegune parool';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Juurdepääs kanalitele';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Juurdepääs seadmetele';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Kõik teegid';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'See kasutaja on keelatud. Et ta saaks uuesti sisse logida, lülita jaotises „Õigused” välja valik „Keelatud”.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Uus parool ei tohi olla tühi';
 
   @override
-  String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+  String get adminScheduleStartBeforeEnd => 'Algusaeg peab olema enne lõpuaega';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Hoiatused';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Mine avalehele';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Ümberpakendamine';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Otsevoogesitus';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Otseesitus';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Jälgimine';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Silumine';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Teave';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Hoiatus';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Viga';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Kriitiline';
 
   @override
   String get adminLogLevelNone => 'Puudub';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Kõik kasutajad';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Viimati käivitatud: $time, kestis $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Ebaõnnestus';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Tühistatud';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Katkestatud serveri sulgemise tõttu';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$seconds s';
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Kustuta ülesande käivitaja';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Kas soovid selle ülesande käivitaja kindlasti kustutada?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return 'Iga $minutes minuti järel';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return 'Iga $hours tunni järel';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes minutit';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours tundi';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Ajapiirang (tundides)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor =>
+      'Luba riistvaraline dekodeerimine vormingutele';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Maksimaalne lõimede arv, mida ümberkodeerimine tohib kasutada. Väiksem arv vähendab protsessori kasutust, kuid võib olla sujuva taasesituse jaoks liiga aeglane.';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => 'Maksimum';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'FFmpeg-i tee';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'FFmpeg, mida server kasutab. See määratakse serveris, mitte siin.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Heli kerimisstrateegia';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Kuidas server käsitleb heli HLS-voos kerimisel.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Kärbi kopeeritud heli';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Kodeeri heli ümber';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Audioraamatu jätkamise alampiir (minutites)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Enne seda aega peatatud audioraamatud loetakse kuulamata olevaks.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Järelejäänud minutid audioraamatu jätkamiseks';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Kui peatamisel on jäänud vähem minuteid, loetakse audioraamat kuulatuks.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Käivituskuva';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Veebiklient';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Kohandatud pildid peaksid olema kuvasuhtega 16x9 ja vähemalt suurusega 1920x1080.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress => 'Serveri aadressi seaded';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'HTTPS-seaded';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess => 'Kaugjuurdepääsu seaded';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'IP-protokollid';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Võrgu avastamine';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall =>
+      'Tulemüüri ja puhverserveri seaded';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Kohalik HTTP-pordi number';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'HTTP-serveri TCP-pordi number.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Kuula HTTPS-porti. Selle jõustumiseks peab olema määratud ka kehtiv sertifikaat.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Kohalik HTTPS-pordi number';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'HTTPS-serveri TCP-pordi number.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Lisab serveri URL-ile alamkataloogi, näiteks https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'Seo kohaliku võrguaadressiga';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Asendab HTTP-serveri kohaliku IP-aadressi. Kõigi aadressidega sidumiseks jäta väli tühjaks. Muudatus vajab taaskäivitamist.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'Võrkude IP-aadressid või IP/võrgumaski kirjed, mida käsitletakse ribalaiuse ja kaugjuurdepääsu piirangute puhul kohalikena. Kõigi RFC1918-aadresside kohalikuks lugemiseks jäta väli tühjaks.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'Selle serveri ees olevate puhverserverite IP-aadressid või hostinimed. Vajalik päiste X-Forwarded-For lugemiseks. Muudatus vajab taaskäivitamist.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath => 'Kohandatud SSL-sertifikaadi tee';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Sertifikaati ja privaatvõtit sisaldava PKCS #12 faili tee TLS-i jaoks kohandatud domeenil.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Sisesta parool, kui sinu sertifikaat seda nõuab.';
 
   @override
-  String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+  String get adminNetworkingAllowRemote => 'Luba kaugühendused selle serveriga';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Kui see on välja lülitatud, blokeeritakse kõik kaugühendused.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'Kaugvõrkude IP-aadressid või IP/võrgumaski kirjed. Jäta tühjaks, et lubada kõik kaugaadressid.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Kaug-IP-aadresside filtrirežiim';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Avalik port, mis on vastendatud kohalikule HTTP-pordile.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Avalik port, mis on vastendatud kohalikule HTTPS-pordile.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel => 'Luba automaatne tuvastamine';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Võimaldab rakendustel selle serveri UDP-pordil 7359 üles leida.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Kasuta sise- ja välisjuurdepääsuks sama avaldatud serveri URI-d';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'Avaldatud serveri URI';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Asendab serveri edastatava URI vastavalt võrguliidesele või kliendi IP-aadressile.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'Sisemine URI';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'Avaldatud serveri URI sisejuurdepääsuks.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'Väline URI';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'Avaldatud serveri URI välisjuurdepääsuks.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'Muud avaldatud URI-d';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'Ühe alamvõrgu või võrguliidese URI-d kujul alamvõrk=URI.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Loo ja taasta serverist hetktõmmiseid. Need võivad sisaldada andmebaasi, metaandmeid, subtiitreid ja trickplay-pilte.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'Olenevalt teegi suurusest võib varundamine veidi aega võtta.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle => 'Ajastatud ülesanded on käimas';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Enne varukoopia loomist peata need ülesanded või oota, kuni need lõpevad.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Server ei leidnud seda varukoopiaarhiivi.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Taastamine on pooleli';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Oodatakse, kuni server on taas saadaval.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Taastamine lõpetatud';
 
   @override
   String get adminLogWatch => 'Vaata';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Lõpeta vaatamine';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle =>
+      'Kinnita pistikprogrammi paigaldamine';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Kolmanda osapoole pistikprogrammi paigaldamine on riskantne. See võib sisaldada ebastabiilset või pahatahtlikku koodi ning võib igal ajal muutuda. Paigalda ainult usaldusväärsete autorite pistikprogramme ja ole teadlik, mida need teha võivad – näiteks pärida väliseid teenuseid, aeglustada teegi skannimist või lisada taustatöid.';
 
   @override
   String get adminGroupOverview => 'Ülevaade';
@@ -8543,114 +8568,117 @@ class AppLocalizationsEt extends AppLocalizations {
   String get adminGroupPeople => 'Inimesed';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'Süsteem';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Haldusalad';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Lehed';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Serveri seisund, seansid ja hiljutine tegevus';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics => 'Teekide mahud, koodekid ja vormingud';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Kõik serveris toimunu';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks =>
+      'Skannimised, puhastused ja nende käivitajad';
 
   @override
   String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+      'Kaustad, skannerid ja metaandmete hankijad';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay => 'Kuidas teegid kasutajatele kuvatakse';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Vaikekeel, riik ja pildid';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Kodi NFO-failide lugemine ja salvestamine';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'Tuunerid, telekavaandmed ja salvestised';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Riistvaraline kiirendus, kodeerijad, toonikaardistus';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Millal üksused loetakse alustatuks või esitatuks';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'Kaugühenduse bitikiiruse piirang';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Kerimise eelvaatepisipildid';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Kontod, juurdepääs ja vanemlik järelevalve';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices => 'Sisse logitud seadmed ja nende nimed';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Võtmed rakendustele ja skriptidele';
 
   @override
-  String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+  String get adminPageDescSettings => 'Serveri nimi, keel, teed, jõudlus';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Sisselogimissõnum, kohandatud CSS, käivituskuva';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking =>
+      'Pordid, HTTPS, kohtvõrk ja kaugjuurdepääs';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Paigaldatud pistikprogrammid ja kataloog';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Kust pistikprogrammid pärinevad';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups =>
+      'Serveri varukoopiate loomine ja taastamine';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Serveri logifailid';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Otsi $count seadme seast';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Ükski seade ei vasta otsingule';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Tühjenda otsing';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Salvestamata muudatused';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Hülga';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Kas hüljata salvestamata muudatused?';
 
   @override
   String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+      'Sellel lehel tehtud muudatusi pole veel salvestatud.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Jätka muutmist';
 
   @override
   String get adminDashboardLoadFailed => 'Armatuurlaua laadimine ebaõnnestus';
@@ -10599,7 +10627,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Kriitika hinnang';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Kohandatud vanusepiirang';
 
   @override
   String get adminMetadataFieldTagline => 'Tunnuslause';
@@ -10608,154 +10636,154 @@ class AppLocalizationsEt extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Ülevaade';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Kuvamisjärjekord';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Eetrijärjekord';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate => 'Esmaeetri kuupäev';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => 'Absoluutne';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Digitaalne';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'Süžeeliin';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Tootmisjärjekord';
 
   @override
   String get adminMetadataDisplayOrderTv => 'TV';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Alternatiivne';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Piirkondlik';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'Alternatiivne DVD';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Muutmiskuupäev';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Sortimisnimi';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Väljalaskekuupäev';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Metaandmete seaded';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage => 'Eelistatud allalaadimiskeel';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Riik/piirkond';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Jäta see valikule „Vaikeväärtus”, et pärida seade ülemüksuselt või serveri vaikeväärtusest.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => '3D-vorming';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Näitleja';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Režissöör';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Helilooja';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Stsenarist';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'Külalistäht';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'Produtsent';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => 'Dirigent';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Sõnade autor';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => 'Arranžeerija';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'Heliinsener';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Miksija';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'Remiksija';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Looja';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Artist';
+  String get adminMetadataPersonKindArtist => 'Esitaja';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Albumi esitaja';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Autor';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Illustraator';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'Pliiatsijoonistaja';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'Tušijoonistaja';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'Kolorist';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'Kirjakujundaja';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Kaanekunstnik';
 
   @override
-  String get adminMetadataPersonKindEditor => 'Editor';
+  String get adminMetadataPersonKindEditor => 'Toimetaja';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Tõlkija';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Jutustaja';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Eetripäevad';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'Lukusta see üksus, et vältida metaandmete edasisi muudatusi';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Lubatud väljad';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'Välja lukustamiseks ja selle andmete muutmise takistamiseks eemalda märge.';
 
   @override
   String get adminMetadataLockFieldName => 'Nimi';
@@ -10767,17 +10795,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Žanrid';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Vanusepiirang';
 
   @override
   String get adminMetadataLockFieldCast => 'Inimesed';
 
   @override
-  String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+  String get adminMetadataLockFieldProductionLocations => 'Tootmiskohad';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Sünnikoht';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Kestus';
@@ -10906,7 +10933,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get adminPluginsRestart => 'Taaskäivitage';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Vajalik on taaskäivitus';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -10916,11 +10943,11 @@ class AppLocalizationsEt extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Pluginaid pole installitud';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Aktiivseid pistikprogramme pole';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Ükski pistikprogramm ei vaja serveri taaskäivitamist';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11731,13 +11758,14 @@ class AppLocalizationsEt extends AppLocalizations {
   String get syncPlayRepeat => 'Korda';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle => 'Korda ühte üksust või kogu järjekorda';
 
   @override
   String get syncPlayRepeatOne => 'Üks';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle =>
+      'Esita järjekorda järjest või juhuslikult';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Segatud';
@@ -11746,7 +11774,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Sorteeritud';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Sina';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11754,11 +11782,11 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'järjekorras pole veel midagi';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Teised saavad liituda oma SyncPlay ekraanilt seni, kuni see rühm on olemas.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11786,8 +11814,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get syncPlayCreateNewGroup => 'Looge uus grupp';
 
   @override
-  String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+  String get syncPlayCreateGroupSubtitle => 'Vaata koos kõigiga, kes liituvad';
 
   @override
   String get syncPlayGroupName => 'Grupi nimi';
@@ -11803,7 +11830,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Saadaolevad grupid · $count';
   }
 
   @override
@@ -11811,7 +11838,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Siin kuvatakse grupid, mille teised selles serveris loovad.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Kas liituda SyncPlay grupiga?';
@@ -11822,7 +11849,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Grupiga liitumine võib sinu praeguse taasesitusjärjekorra asendada.';
 
   @override
   String get syncPlayJoin => 'Liitu';
@@ -12012,146 +12039,148 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Lasterežiim';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Lihtsusta rakendust ja lukusta väljumine PIN-koodiga';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Välju lasterežiimist';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle =>
+      'Sisesta täisrakenduse taastamiseks oma PIN-kood';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Selles seadmes pole lasterežiimi PIN-koodi määratud, seega jääb lasterežiim sisse. Rakenduse andmete kustutamine lülitab selle välja.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Minu sarjad';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Ütle see';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Vali tähed';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Siin pole veel ühtegi sarja';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Vali täht';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Nimega „$letters” pole midagi';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother => 'Proovi teist tähte või vali üks neist';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Minu filmid';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Siin pole veel ühtegi filmi';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Minu mängud';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Siin pole veel ühtegi mängu';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Hei, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Küsi luba: $names';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Saadab neile sõnumi lasterežiimi väljalülitamiseks';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first või $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Ootame vastust: $names';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title ütles jah';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title ütles, et mitte praegu';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded =>
+      'Keegi ei vastanud. Saad hiljem uuesti küsida.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Sõnum ei läinud kohale. Proovi uuesti.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name soovib lasterežiimist väljuda';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Kinnitamine lülitab lasterežiimi välja seadmes, mida $name kasutab.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Lasterežiim lülitatakse kasutajal $name välja';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Lasterežiim jääb kasutajal $name sisse';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title on juba vastanud';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'See palve on lõppenud';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'See seade on lasterežiimis, seega peab täiskasvanu vastama oma seadmes.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Sisesta lasterežiimi PIN-kood, et lülituda kasutajale $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Sõnad ekraanil';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Peaaegu läbi!';
 
   @override
   String get pinIncorrect => 'Vale PIN-kood';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Liiga palju katseid. Ooteaeg enne uut katset: $wait.';
   }
 
   @override
@@ -12339,15 +12368,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get addToPlaylist => 'Lisa esitusloendisse';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Eemalda esitusloendist';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Kas eemaldada $item esitusloendist $playlist?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed =>
+      'Esitusloendist eemaldamine ebaõnnestus';
 
   @override
   String get lyricsNotAvailable => 'Laulusõnu pole saadaval';
@@ -12417,13 +12447,14 @@ class AppLocalizationsEt extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => 'Keela ujuk peal';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Pilt pildis';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'Välju pilt-pildis-režiimist';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Esitatakse pilt-pildis-režiimis';
 
   @override
   String get playerTooltipLockLandscape => 'Lukusta maastik';
@@ -12441,10 +12472,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get playerTooltipSeekForward => 'Otsige edasi';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'Minimeeri pleier';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Ava pleier';
 
   @override
   String get contextMenuMarkWatched => 'Märgi vaadatuks';
@@ -12459,7 +12490,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Eemalda lemmikutest';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Ava hooaeg';
 
   @override
   String get contextMenuGoToSeries => 'Minge seeriasse';
@@ -12475,15 +12506,15 @@ class AppLocalizationsEt extends AppLocalizations {
   String get contextMenuAddToCollection => 'Lisa kollektsiooni';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Eemalda kogust';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return 'Kas eemaldada $item kogust $collection? See jääb sinu teeki.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'Kogust eemaldamine ebaõnnestus';
 
   @override
   String get settingsAdministrationSubtitle =>
@@ -12519,100 +12550,100 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'Selle serveri sertifikaat pole usaldusväärne. Kui see on sinu enda server ja kasutab iseallkirjastatud või privaatset sertifikaati, saad selle siin lubada.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Kliendisertifikaat';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Sertifikaat hosti $host jaoks';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Vali fail';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Sertifikaadi parool';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Saada telefonist';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Skanni see kood telefoniga või ava aadress telefoni brauseris, seejärel vali fail ja sisesta selle parool.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Lõpeta ootamine';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData =>
+      'Faili ei õnnestunud lugeda. Proovi uuesti.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Failivalijat ei õnnestunud avada.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Üleslaadimislehte ei õnnestunud käivitada. Proovi uuesti.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Sellel seadmel pole turvalist salvestusruumi, mistõttu ei saa sertifikaati salvestada. Linuxis installi libsecret ja proovi uuesti.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Seda faili ei õnnestunud sertifikaadina lugeda. Veendu, et faili vorming on .p12 või .pfx.';
 
   @override
-  String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+  String get clientCertWrongPassword => 'See parool ei ava seda sertifikaati.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'See server vajab kliendisertifikaati (mTLS). Jätkamiseks lisa selle hosti sertifikaat.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Selle serveri sertifikaat aegus kuupäeval $date. Jätkamiseks asenda see.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Lisa kliendisertifikaat';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Kliendisertifikaadid';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Sertifikaadid, mida rakendus esitab neid nõudvatele serveritele (mTLS)';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Subjekt';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Aegub $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Asenda';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Lisa sertifikaat';
 
   @override
   String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+      'Milline serveri host vajab sertifikaati?';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'See pole saadaval';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Vanusepiirangu blokeerimine blokeerib ka kõik sellest rangemad piirangud.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Blokeerib ainult iseennast';
 
   @override
   String get settingsHomePage => 'Avaleht';
@@ -12625,20 +12656,20 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kasutage 24-tunnise kellaaja vormindamist kõikjal, kus kella kuvatakse';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Kuupäevavorming';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Vali kalendri- ja ilmumiskuupäevade jaoks kuu-päev, päev-kuu või piirkonna vaikeväärtus';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Piirkonna vaikeväärtus';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Kuu / päev (nov 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Päev / kuu (10 nov)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12654,7 +12685,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Kuva navigeerimisribal Otse-TV nupp, kui serveris on Otse-TV teek';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12683,74 +12714,75 @@ class AppLocalizationsEt extends AppLocalizations {
   String get settingsSeasonalSurprise => 'Hooajaline üllatus';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'Natiivne emuleerimine';
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'Mängi mänge veebipleieri EmulatorJS asemel natiivsete tuumadega';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'Emulaatorituumad';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle =>
+      'Laadi süsteemid alla, et mängida mänge natiivselt';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Vali, millised süsteemid installida. Tuumad pärinevad libretro projektist ja võimaldavad mängudel töötada brauserivaate asemel natiivselt.';
 
   @override
   String get emulatorCoreDownloading => 'Allalaadimine';
 
   @override
-  String get emulatorCoreUnavailable => 'Not available for this device';
+  String get emulatorCoreUnavailable => 'Pole sellel seadmel saadaval';
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'Tuuma ei õnnestunud alla laadida. Kontrolli ühendust ja proovi uuesti.';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return 'Lähtesta süsteemi $system seaded vaikeväärtustele';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset => 'Seaded lähtestati vaikeväärtustele.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Seadeid ei õnnestunud lähtestada. Kontrolli ühendust ja proovi uuesti.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Allalaaditud mängud';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle => 'Vabasta mängufailide kasutatav ruum';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'Mängud kopeeritakse enne mängimist sellesse seadmesse. Ruumi vabastamiseks eemalda need, mis on läbi mängitud. Salvestused jäävad serverisse ja neid ei kustutata.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Sellesse seadmesse pole veel ühtegi mängu alla laaditud.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return '$count mängu, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Eemalda kõik';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Kas eemaldada $title sellest seadmest? Järgmisel mängimisel laaditakse see uuesti alla.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Kas eemaldada kõik allalaaditud mängud sellest seadmest? Järgmisel mängimisel laaditakse need uuesti alla.';
 
   @override
   String get settingsHigh => 'Kõrge';
@@ -12844,7 +12876,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return 'Segmendid: $segment';
   }
 
   @override
@@ -12860,11 +12892,12 @@ class AppLocalizationsEt extends AppLocalizations {
   String get settingsNone => 'Puudub';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide =>
+      'Peida vahelejätmise nupp automaatselt';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Peida sissejuhatuse ja lõputiitrite vahelejätmise nupp mõne sekundi pärast automaatselt.';
 
   @override
   String get settingsPromptUser => 'Küsi kasutajat';
@@ -12901,29 +12934,29 @@ class AppLocalizationsEt extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (pärand)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Tuvasta ekraan uuesti';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'Küsi telerilt uuesti, milliseid HDR-vorminguid see toetab. Kasuta seda, kui Dolby Vision või HDR10 vormingus sisu kodeeritakse ümber, sest teler või ressiiver lülitati sisse hiljem.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'Minu teler ei toeta HDR-i';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'Lõpeta selle ekraani HDR-toe edastamine. Kasuta seda ainult siis, kui tuvastamine teatab pidevalt HDR-toest, mida sinu teler tegelikult ei kuva.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Ekraan tuvastati uuesti: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected => 'HDR-vorminguid ei tuvastatud';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Ekraan salvestati SDR-ina';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Visioni tagavara';
@@ -12988,18 +13021,18 @@ class AppLocalizationsEt extends AppLocalizations {
       'Mitu sekundit pärast edasikerimise nupu vajutamist edasi hüpata.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Peida juhtnupud pärast';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Kui kaua püsivad pleieri juhtnupud ekraanil pärast viimast nupuvajutust, puudutust või hiire liigutamist.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'Hämarda juhtnuppe HDR-režiimis';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'Valge tundub HDR-video kõrval palju heledam, seega hämardatakse mängija juhtnuppe esitamise ajal selle võrra.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13013,11 +13046,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Enne põhifunktsiooni esitage treilereid/eelreklaame';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'Kinorežiim episoodidele';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Esita eelklippe ka sarjaepisoodide ees';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13182,11 +13215,11 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Esita Dolby Vision ja HDR10+ sisu HDR10+ vormingus';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'Eemalda Dolby Vision kiht videotest, millel on ka HDR10+. Lülita see sisse, kui sellised videod esitatakse heliga, kuid pilt jääb mustaks.';
 
   @override
   String get subtitlesUseEmbeddedStyles =>
@@ -13212,11 +13245,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Näita valitud üksuse üksikasju kogulehtede ülaosas.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Pealkirjad plakatite all';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Kuva teegiruudustikes iga üksuse pealkiri ja üksikasjad selle pildi all.';
 
   @override
   String get useDetailedSubHeadings => 'Kasutage üksikasjalikke alapealkirju';
@@ -13264,7 +13297,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Seda teemat ei õnnestunud alla laadida. Kontrolli ühendust ja proovi uuesti.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13290,7 +13323,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Sinu serveri teemad ja teemapoest salvestatud teemad. Siin saab kustutada ainult teemapoe teemasid.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13305,50 +13338,50 @@ class AppLocalizationsEt extends AppLocalizations {
       'Hallake selles seadmes allalaaditud pistikprogrammide teemasid';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Eelvaade';
 
   @override
   String get themePreviewKeep => 'Hoidke';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Ennista';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return 'Teemal $themeName on oma paigutus';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Kas kasutada selle paigutust ka selles seadmes? See muudab: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Kasuta selle paigutust';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Jäta minu omad';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Taasta eelmine paigutus';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Üksikasjade lehe paigutus';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Meediariba paigutus';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Kasuta teema paigutust';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'Teema $themeName paigutab meediariba omal moel ülaltoodud režiimi asemel';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Teema $themeName paigutab selle lehe omal moel ülaltoodud stiili asemel';
   }
 
   @override
@@ -13370,7 +13403,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get homeRowsStyleModern => 'Kaasaegne';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Karussell';
 
   @override
   String get homeRowsSection => 'Kodu read';
@@ -13383,97 +13416,97 @@ class AppLocalizationsEt extends AppLocalizations {
       'Classic säilitab reapõhise pilditüübi ja teabe ülekatte. Modern kasutab portree-taustadekoratsiooni ridu.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow => 'Moodsad kaardid real „Minu meedia”';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Kuva kohandatavaid plakateid, mis fookuses suurenevad. Lülita välja, et näidata alati horisontaalset pisipilti.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Kõik read';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Seda kasutavad read, mille valik on „Järgi kõiki ridu”';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Kaardipilt ridadele, mille valik on „Järgi kõiki ridu”';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Üksikasjade paneel rea all';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription => 'Lühike teaberida kaardi all';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Vali pilditüüp, üksikasjad avalehe ülaosas';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Kaardid säilitavad oma kuju, ilma üksikasjadeta';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Sama mis „Kõik read”';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Praegu: $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Sama mis „Kõik read” ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Üksikasjad sees';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Üksikasjad väljas';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Kuva valitud üksuse üksikasjad rea all oleval paneelil';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Kuva valitud üksuse hinnangud ja ülevaade kaardi all';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Kuva valitud üksuse üksikasjad avalehe ülaosas';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Selle rea kaardipilt';
 
   @override
   String get homeRowOptions => 'Valikud';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Kuva avalehel';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Muusikaread kasutavad alati ruudukujulisi kaanepilte ega kuva kunagi üksikasju, seega pole siin valikuid „Karussell”, „Pilditüüp” ega „Üksikasjad”.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      '„Minu meedia” kasutab alati oma teegipaane ega kuva kunagi üksikasju, seega pole siin valikuid „Karussell”, „Pilditüüp” ega „Üksikasjad”.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Ühendatud reaga „Jätka vaatamist”, mis määrab selle rea välimuse.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Sortimisjärjekord';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Kasvav';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Kahanev';
 
   @override
   String get displayFavoritesRows => 'Kuva lemmikute read';
@@ -13491,7 +13524,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Sordi lemmikute ridu kasvavas või kahanevas järjekorras.';
 
   @override
   String get displayCollectionsRows => 'Kuva kogude read';
@@ -13509,14 +13542,14 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Sordi kogude ridu kasvavas või kahanevas järjekorras.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Kuva üksikud episoodid';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Laienda sarju, et kuvada iga episood eraldi.';
 
   @override
   String get displayGenresRows => 'Kuva Žanrid read';
@@ -13534,7 +13567,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Sordi žanrite ridu kasvavas või kahanevas järjekorras.';
 
   @override
   String get genresRowItems => 'Žanrid rea elemendid';
@@ -13544,122 +13577,123 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kuva filmid, seriaalid või mõlemad žanrite ridadel.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Kuva stuudiote rida';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'Kuva avalehe jaotistes stuudiote rida.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Kuna vaatasid';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Kuna vaatasid';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Kuna vaatasid „$title”';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Rida „Kuna vaatasid” $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows => 'Kuva read „Kuna vaatasid”';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Kuva ja kohanda ridu „Kuna vaatasid” avalehe jaotistes.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Soovituste allikas';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Vali soovituste allikas („Moonfin soovitab” kohandatud kohalik algoritm, „Server soovitab” sinu meediaserverist või TMDb sarnasusmõõdikud. Märkus: veebipõhised soovitused vajavad Seerr-integratsiooni).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin soovitab';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Serveri soovitused';
 
   @override
   String get sinceYouWatchedSourceOnline => 'TMDb sarnasus';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Allika tüüp';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Vali soovitatavate üksuste tüüp';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Allika üksus';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Vali, millisel lähteüksusel soovitused põhinevad';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Hiljuti vaadatud';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Lisatavate ridade arv';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Vali, mitu rida „Kuna vaatasid” kuvada (1–5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched => 'Kaasa varem vaadatud';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Kaasa soovitustes vaadatud üksused';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Stuudiote rea sortimine';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Stuudiorida nime, hiljuti lisatud sisu ja muu põhjal.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Vali kasvav või kahanev sortimisjärjestus.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Vali kaasatavad stuudiod';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Vali, millised stuudiod avalehe real kuvatakse.';
 
   @override
   String get selectAllStudios => 'Valige Kõik';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'Tühista kogu valik';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'Telestuudiod';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Filmistuudiod';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Valitud stuudiod';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Valimata stuudiod';
 
   @override
   String get filtersHeader => 'Filtrid';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => 'Kuva';
 
   @override
   String get displayPlaylistsRows => 'Näita esitusloendite ridu';
@@ -13677,14 +13711,14 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Sordi esitusloendite ridu kasvavas või kahanevas järjekorras.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Kuva üksikud episoodid';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Laienda sarju, et kuvada iga episood eraldi.';
 
   @override
   String get displayAudioRows => 'Näita heliridu';
@@ -13701,46 +13735,46 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Sordi jaotise „Heli” ridu kasvavas või kahanevas järjekorras.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Sortimine';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'IMDb ridade sortimine';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'Sordi IMDb ridu nime, ilmumiskuupäeva, hinnangu ja muu järgi.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'Sordi IMDb ridu kasvavas või kahanevas järjekorras.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'TMDB ridade sortimine';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'Sordi TMDB ridu nime, ilmumiskuupäeva, hinnangu ja muu järgi.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'Sordi TMDB ridu kasvavas või kahanevas järjekorras.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Seerri ridade sortimine';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Sordi Seerri ridu nime, ilmumiskuupäeva, hinnangu ja muu järgi.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Sordi Seerri ridu kasvavas või kahanevas järjekorras.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Vaikimisi (loendi järjekord)';
 
   @override
   String get externalRowSortName => 'Nimi';
@@ -13749,10 +13783,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get externalRowSortReleaseDate => 'Väljalaske kuupäev';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => 'Hinnang';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Populaarsus';
 
   @override
   String get externalRowSortShuffle => 'Juhuesitus';
@@ -13802,10 +13836,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get connection => 'Ühendus';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Kohalikult dekodeeritavad koodekid';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'Ümberkodeerimise sihtkoodekid';
 
   @override
   String get passthrough => 'Läbipääs';
@@ -13844,101 +13878,105 @@ class AppLocalizationsEt extends AppLocalizations {
       'Kasutage enne riistvaradekoodereid FFmpeg (heli) ja libgav1 (AV1). Keelake, kui HDMI-heli läbilaskevõime katkeb.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'HEVC otseesitus (tarkvaraline dekodeerimine)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Esita kuni 1080p HEVC-videot originaalfailist, selle asemel et lasta serveril see ümber kodeerida. See Apple TV dekodeerib seda tarkvaraliselt, seega võivad mahukad 10-bitised või suure bitikiirusega failid hakkida.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      '4K AV1 otseesitus (tarkvaraline dekodeerimine)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'Esita üle 1080p AV1-videot, sh HDR10, originaalfailist, selle asemel et lasta serveril see ümber kodeerida. See seade dekodeerib AV1 tarkvaraliselt, seega võivad mahukad 4K- või suure bitikiirusega failid hakkida.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => 'Sujuv 24 fps 60 Hz teleris';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Kui kaadrisageduse sobitamine on väljas, esitatakse 24 fps videot 0,1% aeglasemalt, et see sobiks teleriga ilma kaadrite kadumiseta. Ei kasutata, kui kasutusel on heli otseedastus ressiiverisse.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo =>
+      'Tõsta alla 1080p video eraldusvõimet';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Teravustab SD- ja 720p-videot ekraanile sobivaks. Vajab süsteemi iOS, tvOS või macOS 26 ning tarbib rohkem energiat. HDR ja Dolby Vision esitatakse nagu tavaliselt.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'Tõsta 1080p video eraldusvõimet';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Teravustab 1080p videot üle 1080p ekraanidel, näiteks 4K-teleris. Vajab süsteemi iOS, tvOS või macOS 26 ning tarbib rohkem energiat. Apple TV-s esitatakse Dolby Digital Plus vormingus Dolby Atmos tavalise ruumihelina.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt =>
+      'Tõsta anime eraldusvõimet (joongraafika)';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Kasutab joonistatud animatsioonile loodud skaleerijat animasarjade ja žanri „Anime” sisu puhul kuni eraldusvõimeni 1080p. Vajab süsteemi iOS, tvOS või macOS 26 ning tarbib rohkem energiat.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR-toonkaardistus';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Määra siin oma ekraani tippheledus ning eredamalt masterdatud HDR10 sisu toonid kaardistatakse ekraani asemel rakenduses Moonfin. Vajab süsteemi tvOS või macOS 26. Dolby Vision ja HDR10+ esitatakse nagu tavaliselt. Apple TV-s esitatakse Dolby Digital Plus vormingus Dolby Atmos tavalise ruumihelina.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Binauraalne heli kõrvaklappidele';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Esitab 5.1- ja 7.1-heli 3D-stereona, nii et ruumiheli kostab sinu ümbert. Kasutatakse ainult siis, kui kõrvaklapid on ühendatud.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos-kõlaripaigutus';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Säilitab Dolby Atmos heli videotes, mida Apple TV dekodeerib ise, näiteks AV1. Vali oma ressiiveri või heliriba kõlaripaigutus või jäta see välja, kui seadmel pole Atmos-tuge.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Helivaljuse sihtväärtus';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Tõstab vaikselt miksitud filmide ja sarjade heli ühtlasele valjusele. See ei keera kunagi midagi vaiksemaks. Kui see on sisse lülitatud, esitatakse Atmos tavalise ruumihelina ja otseedastus on väljas.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Standardne (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Vali (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Eelpuhver';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Kui palju videot taasesituse ajal ette laaditakse. Suurem väärtus aitab nõrga ühenduse korral, kuid kasutab rohkem salvestusruumi. See ei mõjuta Otse-TV-d ega ümberkodeeritud videoid.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Kogu video';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Lülita kaadrisageduse sobitamine sisse';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Seda videot ei saa sinu teleri praeguse värskendussagedusega sujuvalt esitada. Ava oma Apple TV-s Seaded > Video ja heli > Sisu sobitamine ja lülita sisse Sobita kaadrisagedust.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Või lülita rakenduses Moonfin jaotises Taasesitus > Kvaliteet ja dekodeerimine sisse Sujuv 24 fps 60 Hz teleris.';
 
   @override
   String get useExternalPlayer => 'Kasutage välist mängijat';
@@ -13948,11 +13986,11 @@ class AppLocalizationsEt extends AppLocalizations {
       'Avage Android TV valitud välisrakenduses video taasesitus.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Ainult Otse-TV';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Kasuta välist pleierit Otse-TV jaoks ja esita kõike muud sisseehitatud pleieris.';
 
   @override
   String get automaticQueuing => 'Automaatne järjekord';
@@ -13965,58 +14003,58 @@ class AppLocalizationsEt extends AppLocalizations {
       'Seadistage automaatsel valimisel prioriteediks SDH/CC subtiitrirajad.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Eelista tekstipõhiseid subtiitreid';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Eelista tekstipõhiseid subtiitreid (SRT, VTT) pildipõhistele vormingutele (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Eelista väliseid subtiitreid';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Eelistab väliseid subtiitrifaile sisseehitatud radadele.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Subtiitrid lühikesel tagasikerimisel';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Kui subtiitrid on välja lülitatud, kuvatakse neid 30 sekundit või vähem tagasi kerides, kuni taasesitus jõuab järele.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Subtiitrite kiirlülitus';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Kui juhtnupud on peidetud, vajuta noolt Üles või tee puldi CC-nupul lühike vajutus, et subtiitrid sisse või välja lülitada. Raja valimiseks hoia CC-nuppu all.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Subtiitrite sisse- või väljalülitamiseks puuduta subtiitrite nuppu. Raja valimiseks hoia seda all.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Subtiitrite sisse- või väljalülitamiseks vajuta klahvi C või klõpsa subtiitrite nupul. Raja valimiseks hoia nuppu all.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Subtiitrite lülitamise teavitus';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Kuva subtiitrite kiirlülitamisel lühike teavitus.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Subtiitrid: väljas';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Subtiitrid: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Subtiitrid pole saadaval';
 
   @override
   String get webDiagnostics => 'Veebi diagnostika';
@@ -14208,300 +14246,300 @@ class AppLocalizationsEt extends AppLocalizations {
   String get crewContributionsSeerr => 'Meeskonna panused (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Ametlik veebisait';
 
   @override
   String get watchWithGroup => 'Vaadake koos rühmaga';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Subtiitrid kõigile';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Igaühe enda valik';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'Ooteruumis';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Järgmisena';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Ruumi seaded';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Ruumi kood või kutselink';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Kopeeri kutselink';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Kutselink kopeeritud';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => 'Luba kõigil filmide üle hääletada';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Lisa filme, mille üle kõik saavad hääletada, ja esita seejärel soovitud film. Sarja episoodid valid endiselt sina.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Hääleta selle poolt, mida soovid vaadata. Ühe neist esitab korraldaja.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Otsi filme';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions => 'Hääletamiseks pole veel filme.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Lisatud ühisvaatamise hääletusse';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count häält',
+      one: '$count hääl',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'Ühisvaatamine';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable => 'See server ei paku ühisvaatamist.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Ruumi kood';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Alusta ühisvaatamist';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Ava film või sari ja vali „Vaata koos grupiga”, et otsustada, mida kõik vaatavad.';
 
   @override
   String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+      'Ootame, kuni korraldaja midagi valib.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Teised liituvad selle koodiga oma ühisvaatamise ekraanilt.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Ühenduse taastamine...';
 
   @override
-  String get watchPartyOffline => 'offline';
+  String get watchPartyOffline => 'ühenduseta';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Alusta kõigile';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Jätka kohast $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Alusta algusest';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Koht, kus $name pooleli jäi – varaseim punkt, kuhu siin on jõutud.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Varaseim koht, kuhu siinviibijatest on jõutud.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Sealt, kus pooleli jäid. Kõik alustavad samast kohast.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count inimest pole seda veel alustanud.',
+      one: '1 inimene pole seda veel alustanud.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Tagasi ooteruumi';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause => 'Külalised saavad esitada ja peatada';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Lõpeta kõigi jaoks';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Ühisvaatamine on lõppenud.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Valitud ühisvaatamiseks';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Järgmisena: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'SyncPlay lubatud';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Alusta ühisvaatamist teenusega';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Vestlus, reaktsioonid ja hääletamine. Töötab platvormil Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Jellyfini enda lahendus. Liituda saavad ka sõbrad teistest Jellyfini rakendustest.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Saad liituda mõlemat tüüpi ruumidega. See määrab vaid selle, mida ise alustad.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Ühisvaatamise ajal';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Kuva vestlus video peal';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Uusi sõnumeid näidatakse paar sekundit';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Ühisvaatamise teavitused';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Anna märku, kui keegi selles serveris ühisvaatamise alustab';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Liitu koodiga';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Selles serveris';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '$count selles serveris';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'Liitumiseks peab sul olema sisule juurdepääs. Ruum suletakse, kui viimane osaleja lahkub.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Siin kuvatakse ühisvaatamised, millega saad liituda. Kas said kelleltki koodi? Vali „Liitu koodiga”.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Siia saad kleepida ka kutselingi. Telefonis avab link Moonfini otse ühisvaatamises.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count vaatamas',
+      one: '$count vaatamas',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Ühisvaatamine: $name';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Kõik juhivad';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Hääletatakse, mida vaadata';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'Ühisvaatamised vajavad selles serveris pistikprogrammi Moonbase';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Palu serveri haldajal paigaldada pistikprogramm Moonbase. Jellyfinis töötab SyncPlay ka ilma selleta.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'See PIN-kood ei toiminud. Proovi uuesti.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => 'Liiga palju katseid. Oota minut.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'See ühisvaatamine on täis.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Selle koodiga tuba ei ole.';
 
   @override
   String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+      'Sul pole juurdepääsu sellele, mida nad vaatavad.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved => 'Korraldaja eemaldas su ühisvaatamisest.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Sinu ühisvaatamine';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Kleebi see ükskõik millisesse vestlusse. See avab selles serveris lehe, millel on nupp „Ava Moonfinis”.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Saada kutse';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Skanni telefoniga kutselink ja saada see sealt edasi. Või jaga lihtsalt koodi.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Esitus ootab kõigi mängijate valmisolekut kuni 10 sekundit ja loeb seejärel 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Sünkroonis';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Jõuab järele';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Puhverdab';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Ei vaata';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Valmis';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Liitumas';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Korraldaja';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Kasutaja $name mängija ootel';
   }
 
   @override
@@ -14509,89 +14547,90 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Oodatakse $count mängijat',
+      one: 'Oodatakse $count mängijat',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Algab igal juhul $seconds s pärast';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Alustame koos';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return '$name peatas';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return '$name jätkas';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return '$name liikus ajale $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return '$name liitus';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return '$name lahkus';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return '$name vahetas sisu: $title';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Oled nüüd korraldaja';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return '$name on nüüd korraldaja';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Nüüd saavad kõik taasesitust juhtida';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Nüüd juhib taasesitust ainult korraldaja';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Taasesitust saab juhtida ainult korraldaja.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting =>
+      'Ühenduse taastamine ühisvaatamisega...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Tagasi ühisvaatamises';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name lõpetas ühisvaatamise';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'Vestlus';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Saada ühisvaatamisse';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Sulgemiseks vajuta Tagasi';
 
   @override
   String get watchPartyType => 'Tüüp';
@@ -14600,65 +14639,65 @@ class AppLocalizationsEt extends AppLocalizations {
   String get watchPartyReplyHaha => 'Haha';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Ei või olla';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Paus, palun';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Kohe tagasi';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Veel kord!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Armastus';
 
   @override
   String get watchPartyReactionHaha => 'Haha';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Vau';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Kurb';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Tuli';
 
   @override
-  String get watchPartyReactionPopcorn => 'Popcorn';
+  String get watchPartyReactionPopcorn => 'Popkorn';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Määra korraldajaks';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls => 'Kõik saavad taasesitust juhtida';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Kõik saavad esitada, peatada ja kerida';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'Ruumi PIN';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'Küsi enne liitumist PIN-koodi';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4–8 numbrit';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Lahku';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Lahku · korraldajaks jääb $name';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return '$name alustas ühisvaatamist';
   }
 
   @override
@@ -14666,18 +14705,19 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count ooteruumis',
+      one: '$title · $count ooteruumis',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'See on avalehel ühisvaatamiste seas esimene';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'See kutse on mõeldud serverile, mida sa pole veel lisanud: $address. Liitumiseks lisa server ja logi sisse.';
   }
 
   @override
@@ -14687,37 +14727,37 @@ class AppLocalizationsEt extends AppLocalizations {
   String get openInBrowser => 'Avage brauseris';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Saavutusmärgid';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Vaatamise eest teenitud märgid, auastmed ja ülesanded';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Märgid';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$unlocked / $total märgist';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Märgi avamise teavitused';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Kuva teavitus, kui avad märgi';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Saavutus avatud';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count saavutust avatud',
+      one: '$count saavutus avatud',
     );
     return '$_temp0';
   }
@@ -14728,83 +14768,83 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Ülesanded';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count lõpetatud';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'Edetabel';
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Sinu võrdlus selle serveri teiste kasutajatega';
 
   @override
-  String get achievementsRecap => 'Recap';
+  String get achievementsRecap => 'Kokkuvõte';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => 'Mida hiljuti vaatasid';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Teegi läbimine';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$count teeki';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score punkti';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Punktid';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Kõrgeim auaste saavutatud';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points punkti auastmeni $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return '$days-päevane seeria';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Parim: $days päeva';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'Väljapanek';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Avatud';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Lukustatud';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Siin pole veel midagi.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Peidetud saavutus';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Avatud $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points p';
   }
 
   @override
@@ -14819,200 +14859,199 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'Loosi uued päevaülesanded';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'Loosi uued nädalaülesanded';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer => 'Vaheta see komplekt teise vastu';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Täna kasutatud, taastub südaööl (UTC)';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'Sel nädalal kasutatud, taastub esmaspäeval (UTC)';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'Kas loosida need ülesanded uuesti?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Sul on üks päevane ja üks iganädalane ümberloosimine ning see kulutab selle ära.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed =>
+      'Neid ülesandeid ei õnnestunud uuesti loosida.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Vaatamiseks soovitatud';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions =>
+      'Selle märgi jaoks pole midagi soovitada.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Edenemine';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'Varustus';
 
   @override
   String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+      'Kulutatavad punktid ja sinu võimendused';
 
   @override
   String get achievementsAppearance => 'Välimus';
 
   @override
-  String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+  String get achievementsAppearanceSubtitle => 'Profiili avatar ja tiitel';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Avatarid';
 
   @override
   String get achievementsTitles => 'Pealkirjad';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Kasutusel';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Olemas';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Teenitakse koguskooriga $score';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Sellel serveril pole kasutatavaid avatare ega tiitleid.';
 
   @override
   String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+      'Profiili välimust ei õnnestunud muuta.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Võimendid';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => 'Statistika';
 
   @override
-  String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+  String get achievementsStatsSubtitle => 'Sinu rekordid ja serveri seis';
 
   @override
   String get achievementsStatsWatched => 'Vaadatud';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Rekordid';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Harjumused';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Mitmekülgsus';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'See server';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Millal vaatad';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Vaadatud üksused';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Vaadatud filmid';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Lõpetatud sarjad';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Vaadatud tunnid';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Vaatamispäevad';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Uuestivaatamised';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Parim vaatamisseeria';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => 'Parim sisselogimisseeria';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => 'Enim episoode päevas';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Enim filme päevas';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Pikim üksus';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Parim kombo';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Hilisöised vaatamiskorrad';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Varahommikused seansid';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Nädalavahetuse seansid';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Sisselogimispäevad';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Külastatud teegid';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Vaadatud žanrid';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Vaadatud kümnendid';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Vaadatud riigid';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Vaadatud keeled';
 
   @override
   String get achievementsStatUsers => 'Kasutajad';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Teenitud märgid';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Teenitud punktid';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Kõige levinum märk';
 
   @override
   String get achievementsActivity => 'Tegevus';
 
   @override
-  String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+  String get achievementsActivitySubtitle => 'Mida server on hiljuti avanud';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user avas märgi $badge';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Pood';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle => 'Kuluta punkte lisavõimendustele';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15020,380 +15059,382 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => 'Praegu pole midagi müügis.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Kas osta see?';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+      'See võetakse otse sinu punktikontolt.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Ost ei õnnestunud.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Punktijääk';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'XP-võimendus';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Kahekordistab skoori üheks tunniks. Uuesti kasutamisel algab tund otsast peale.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Topeltarvestus';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Järgmine lõpetatud sisu läheb märkide arvestuses topelt.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Seeria külmutamine';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Katab ühe vahelejäänud päeva. Korraga saab varuks hoida ainult ühte.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: '$count olemas',
+      one: '1 olemas',
+      zero: 'Pole ühtegi',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Praegu aktiivne';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Kas kasutada seda võimendust?';
 
   @override
   String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+      'See kulutatakse kohe pärast kinnitamist.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed =>
+      'Seda võimendust ei õnnestunud kasutada.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Tunnid';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Seeria';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Nädal';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Kuu';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Aasta';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '$count päeva vaadatud';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return '$count märki teenitud';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Enim vaadatud režissöörid';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Enim vaadatud näitlejad';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed => 'Sinu saavutusi ei õnnestunud laadida.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Sõbrad';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Vaata, kes on võrgus, ja vestle selle serveri inimestega';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Kuva sõprade nupp';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Sõbrad ja vestlus pistikprogrammist Achievement Badges';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Sõnumid';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count lugemata sõnumit',
+      one: '1 lugemata sõnum',
+      zero: 'Lugemata sõnumeid pole',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Sõbrakutsed';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count ootab sinu vastust',
+      one: '1 ootab sinu vastust',
+      zero: 'Pole midagi ootel',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Lisa sõpru';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Leia inimesi sellest serverist';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'Privaatsus';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'Mida sinu sõbrad näevad';
 
   @override
-  String get friendsOnline => 'Online';
+  String get friendsOnline => 'Võrgus';
 
   @override
-  String get friendsOffline => 'Offline';
+  String get friendsOffline => 'Võrgust väljas';
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Sõpru pole veel. Lisa sellest serverist inimesi, et neid siin näha.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return 'Vaatab: $title';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Viimati vaadatud: $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Viimati nähtud: $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Laadimine ebaõnnestus. Kontrolli ühendust ja proovi uuesti.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'See ei õnnestunud. Proovi hetke pärast uuesti.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Ootab sind';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Sinu saadetud';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Sõbrakutseid pole.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Võta vastu';
 
   @override
   String get friendsDecline => 'Keeldumine';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Tühista taotlus';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return '$name soovib sõbraks saada';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return 'Kas tühistad kasutajale $name saadetud taotluse?';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Otsi inimesi';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Selle nimega ei leitud kedagi.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return 'Taotlus saadetud kasutajale $name';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Lisa sõbraks';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Saada sõnum';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Ava $title';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Eemalda sõber';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return 'Kas eemaldada $name sõprade hulgast? Saad ta hiljem uuesti lisada.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Blokeeri';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'Tühista blokeering';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return 'Kas blokeerida kasutaja $name? Kumbki teist ei saa teisele otsesõnumeid saata. Ühised grupivestlused jäävad avatuks.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return 'Kas tühistada kasutaja $name blokeering?';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Blokeeritud kasutajad';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return '$name hoiab oma profiili privaatsena.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Näi võrguühenduseta';
 
   @override
   String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+      'Sõbrad näevad sind alati võrguühenduseta olekus';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Peida, mida vaatan';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'Sõbrad näevad sind endiselt võrgus, kuid mitte seda, mida esitatakse';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => 'Peida viimati vaadatu';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Kui oled võrguühenduseta, ei näe sõbrad, mida viimati vaatasid';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Sõnumiteavitused';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Kuva bänner, kui sõber sulle sõnumi saadab';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'Vaigista taasesituse ajal';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Video või mängu ajal sõnumibännereid ei näidata';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => 'Sinu seadeid ei õnnestunud salvestada.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Uus sõnum';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Alusta vestlust sõbraga';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Uus grupp';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => 'Vestle mitme sõbraga korraga';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Sõnumeid pole veel.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Sina';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Sina: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Foto';
 
   @override
   String get chatEmoji => 'Emoji';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Otsi emojisid';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Hiljutisi emojisid pole';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Vaata fotot';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Kirjuta sõnum';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Saada foto';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'muudetud';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Nähtud';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Saadetud';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Sõnumi muutmine';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Sõnumi valikud';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Kas kustutada see sõnum kõigi jaoks?';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'Tühjenda vestlus';
 
   @override
   String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+      'Kas kustutada kõik selle vestluse sõnumid kõigi osalejate jaoks?';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Grupi teave';
 
   @override
   String get chatGroupName => 'Grupi nimi';
@@ -15403,57 +15444,57 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count liiget',
+      one: '1 liige',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'Omanik';
 
   @override
   String get chatAdmin => 'Logo';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Määra administraatoriks';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Eemalda administraatoriõigused';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Eemalda grupist';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Lisa inimesi';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Rohkem pole kedagi lisada.';
 
   @override
   String get chatLeave => 'Lahku rühmast';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Kas soovid sellest grupist lahkuda? Uuesti liitumiseks peab keegi su tagasi lisama.';
 
   @override
   String get chatCreate => 'Loo grupp';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Vali vähemalt kaks sõpra';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Uus sõnum saatjalt $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'See pilt on suurem kui 8 MB.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Saata saab ainult PNG-, JPEG-, GIF- ja WebP-pilte.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15539,17 +15580,17 @@ class AppLocalizationsEt extends AppLocalizations {
       'Ühtegi raamatukogu pole saadaval.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Sisu osakaal teekide kaupa';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Levinuim vanusepiirang';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Tüüpiline kestus';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '$percent% sisust';
   }
 
   @override
@@ -15835,7 +15876,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Kitsendatud ajajoon';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Täielik ajajoon';
 
   @override
   String get audiobookExportBookmarks => 'Ekspordi järjehoidjad';
@@ -16020,7 +16061,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Lisamiskuupäev: $date';
   }
 
   @override
@@ -16095,42 +16136,42 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Helikoodek ($codec) pole otse toetatud.';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Nõuanne: kui sinu ressiiver või ribakõlar toetab koodekit $codec, lülita heliseadetes sisse heli otseedastus.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Helikanalite arv ($channels kan.) ületab mängija piirangu.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Nõuanne: kohanda heliseadetes valikut „Maksimaalne helikanalite arv” või mitmekanalilise heli allamiksimist.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'ASS/SSA-subtiitrid vajavad ümberkodeerimist, kuna otseesitus on välja lülitatud.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Nõuanne: lülita taasesituse seadetes sisse „ASS/SSA otseesitus”, et esitada otse ilma ümberkodeerimiseta.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'PGS-subtiitrid nõuavad ümberkodeerimist, kuna otseesitus on välja lülitatud.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Nõuanne: lülita taasesituse seadetes sisse „PGS otseesitus”, et esitada otse ilma ümberkodeerimiseta.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'Subtiitrite vormingut ($codec) ei toetata otse ja see tuleb videosse põletada.';
   }
 
   @override
@@ -16138,7 +16179,7 @@ class AppLocalizationsEt extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'Faili bitikiirus ($fileBitrate) ületab seadistatud voogedastuspiirangu ($maxBitrate).';
   }
 
   @override
@@ -16146,75 +16187,75 @@ class AppLocalizationsEt extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Faili bitikiirus ($fileBitrate) ületab serveris määratud voogedastuspiirangu ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Nõuanne: otsevoogesituse lubamiseks suurenda taasesituse seadetes väärtust „Maksimaalne voogesituse bitikiirus”.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Nõuanne: otsevoogesituse lubamiseks suurenda taasesituse seadetes väärtust „Maksimaalne eraldusvõime”.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'See ekraan ei toeta video dünaamilist ulatust (nt Dolby Vision / HDR).';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Dolby Vision Profile 7 täiustuskihi otseesitus on keelatud.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Nõuanne: kui sinu ekraan seda toetab, lülita taasesituse seadetes sisse „Dolby Vision Profile 7 otseesitus”.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Kasutaja seadete kohaselt eelistatakse Dolby Visioni varurežiimina ümberkodeerimist.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Nõuanne: ümberkodeerimise vältimiseks määra taasesituse seadetes valiku „Dolby Visioni varurežiim” väärtuseks „Esita kui HDR10”.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'Ühendatud ekraan ei teata HDR-i ega Dolby Visioni toest.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'Ühendatud ekraanil puudub Dolby Visioni varurežiimi jaoks vajalik HDR10 tugi.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Heli diskreetimissagedus pole toetatud.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Heli bitisügavus pole toetatud.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'Video võrdluskaadrite arv ületab mängija piiranguid.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Anamorfne video pole toetatud.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'Ülerealaotusega videot ei toetata.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'Teisene helivoog nõuab ümberkodeerimist.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'Selle meediavormingu puhul otseesitust ei toetata.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Serveri järjekord';
 
   @override
   String get sortAlphabetical => 'Tähestikuline';
@@ -16230,7 +16271,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Sortimine: $option';
   }
 
   @override
@@ -16238,7 +16279,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Sortimine: $sort';
   }
 
   @override
@@ -16335,46 +16376,47 @@ class AppLocalizationsEt extends AppLocalizations {
   String get imdbTopEnglishMovies => 'IMDb parimad ingliskeelsed filmid';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Lisa vaatamisnimekirja';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'Eemalda vaatamisnimekirjast';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed =>
+      'Vaatamisnimekirja ei õnnestunud uuendada';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => 'Otsinguparameetrid';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => 'Praegused metaandmed';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Aasta';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => 'Asenda olemasolevad pildid';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => 'Tagasi otsingukriteeriumide juurde';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Rühmitamine';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Rühmita tüübi järgi';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Esitusloendi tüübid';
 
   @override
   String get playlistTypeVideo => 'Video';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'Muusikavideo';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Heli (muusika)';
 
   @override
   String get playlistTypeAudiobook => 'Audioraamat';
@@ -16383,154 +16425,154 @@ class AppLocalizationsEt extends AppLocalizations {
   String get playlistTypeBook => 'Raamat';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Foto';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => 'Segamini';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Videoesitusloendid';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection => 'Muusikavideote esitusloendid';
 
   @override
   String get audioPlaylistsSection => 'Heliesitusloendid';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Audioraamatute esitusloendid';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Raamatute esitusloendid';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Fotoesitusloendid';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Segaesitusloendid';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Praegune kellaaeg';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Edenemisriba aeg';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Vali, millised ajamärgised taasesituse edenemisriba ümber kuvatakse.';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => 'Kogukestus';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => 'Järelejäänud aeg';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => 'Lõpeb kell';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => 'Kulunud aeg';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => 'Videopleier';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'Muusikamängija';
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Vali, mida siin kuvatakse, või peida see.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Riba kohal, vasakul';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Riba kohal, keskel';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Riba kohal, paremal';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'Riba all, vasakul';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'Riba all, keskel';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'Riba all, paremal';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Vali, mida kuvatakse muusika edenemisriba paremal poolel.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Rühmitamine';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Kümnend (aasta)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Vanusepiirang';
 
   @override
-  String get groupByStudio => 'Studio';
+  String get groupByStudio => 'Stuudio';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Kuva tähestik';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Kaustavaade';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Isikliku hinnangu stiil';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Meeldib / ei meeldi';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 tärni';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => 'Numbriline hinnang 10-st';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Hinnangusamm';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Täisarv (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Pool (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Veerand (0,25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'Hinda';
 
   @override
-  String get like => 'Like';
+  String get like => 'Meeldib';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Ei meeldi';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'Eemalda hinnang';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Hinnatud';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Minu hinnang';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => 'Hinnangut ei õnnestunud salvestada';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Suurenda';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Vähenda';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16543,10 +16585,10 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Pooleli';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Ilmumata';
 
   @override
   String get filterTrailers => 'Treilerid';
@@ -16555,37 +16597,37 @@ class AppLocalizationsEt extends AppLocalizations {
   String get filterExtras => 'Lisamaterjalid';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Tunnusmuusika';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Tunnusvideod';
 
   @override
-  String get source => 'Source';
+  String get source => 'Allikas';
 
   @override
-  String get years => 'Years';
+  String get years => 'Aastad';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Heli keel';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Subtiitrite keel';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'Tühjenda filtrid';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Seerr: sirvimine';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Ilmunud';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Minimaalne hinnang';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Minimaalne häälte arv';
 
   @override
   String get seerrOriginalLanguage => 'Algkeel';
@@ -16594,175 +16636,222 @@ class AppLocalizationsEt extends AppLocalizations {
   String get seerrRuntime => 'Kestus';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Naasev';
+
+  @override
+  String get seerrStatusPlanned => 'Plaanitud';
+
+  @override
+  String get seerrStatusInProduction => 'Tootmises';
+
+  @override
+  String get seerrStatusCanceled => 'Tühistatud';
+
+  @override
+  String get seerrStatusPilot => 'Pilootepisood';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Eraldi HDR-stiil';
 
   @override
   String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+      'Valge on HDR-is palju eredam kui SDR-is, seega väldib tuhmim stiil siin pimestamist';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get subtitleBold => 'Paks kiri';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get subtitleStrokeWidth => 'Teksti äärejoone laius';
 
   @override
   String get subtitleFont => 'Font';
 
   @override
   String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
+      'Fondid laaditakse esimesel valimisel alla teenusest Google Fonts';
 
   @override
   String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+    return 'Fonti $font ei õnnestunud alla laadida';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String get subtitleShadow => 'Teksti vari';
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String get subtitleShadowIntensity => 'Varju tugevus';
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String get subtitleShadowOffset => 'Varju nihe';
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String get subtitleShadowBlur => 'Varju hägustus';
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String get scrollSensitivity => 'Kerimistundlikkus';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'Kui kaugele kerib üks hiireratta samm';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Meedia üksikasjad ja spoilerid';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally => 'Ava treilerid välises rakenduses';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Treilerid avatakse sisseehitatud mängija asemel YouTube’i rakenduses või brauseris';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Peida meedia kirjeldus';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Peida filmi või episoodi kirjeldus.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Muuda meediakirjelduste nähtavust';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Peida meediakirjeldused erinevatel üksikasjade lehtedel.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => 'Meediakirjelduste nähtavus';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Filmide lehed';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Peida kirjeldused filmide üksikasjade lehtedel';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Sarjade lehed';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Peida kirjeldused sarjade üksikasjade lehtedel';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Hooaegade lehed';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Peida kirjeldused hooaegade üksikasjade lehtedel';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Episoodide lehed';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Peida kirjeldused episoodide üksikasjade lehtedel, hooaja episoodiloendites ja mängija paneelil';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Kogude lehed';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Peida kirjeldused kogude ja komplektide lehtedel';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Kasuta sarja pisipilte';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'Asenda kõik pisipildid klassikalisel üksikasjade lehel sarja pisipildiga';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails =>
+      'Minimalistliku vaate episoodi üksikasjad';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Kuva minimalistliku stiili episoodikaartidel iga episoodi kirjeldus, kestus ja edenemine.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Peida meedia kirjeldus';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Peida filmi või episoodi kirjeldus.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Peida vaatamise edenemine';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Peida edenemisriba plakatitelt, mille vaatamist oled alustanud.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Peida vaatamata episoodide arv';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Peida märk, mis näitab, mitu episoodi on veel vaadata.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader => 'Jätka vaatamist ja Järgmisena';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Jäta seadistamine vahele';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Kuhu paigutada navigeerimisriba?';
 
   @override
   String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+      'Kuidas peaks avalehe ülaosa välja nägema?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion => 'Kuidas peaksid read välja nägema?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Kuidas peaks film või sari avamisel välja nägema?';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion =>
+      'Kõik on valmis. Vaata, mida siit veel leiab.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Taasesituse keeled';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Valikuline';
 
   @override
   String get setupStyleClassic => 'Klassikaline';
@@ -16771,86 +16860,87 @@ class AppLocalizationsEt extends AppLocalizations {
   String get setupStyleModern => 'Moodne';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint => 'Kompaktne. Korraga rohkem ridu ekraanil.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint =>
+      'Suuremad kaardid allolevate pealkirjadega.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Plakatid, mille all on suur üksikasjade paneel.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint => 'Kõik on joondatud keskele ühte veergu.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Kinolik, osatäitjate ja lisamaterjalide vahekaartidega.';
 
   @override
-  String get setupStyleSpotlight => 'Spotlight';
+  String get setupStyleSpotlight => 'Fookus';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Suur avapilt esiplaanil ning hüpikkaardid osatäitjate ja lisade jaoks.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
 
   @override
   String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+      'Täisekraanil, jaotised vahekaartide asemel üksteise all.';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'Minimalistlik';
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Kujundus, üks esitusnupp ja episoodid.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Lava';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Plakat on esiplaanil, esitusnupp selle all ja üksikasjad kõrval.';
 
   @override
   String get setupStylePremiere => 'Esietendus';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Pealkiri on täisekraani taustapildi keskel ja kõik muu asub lehel allpool.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Kiirvaade';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Paneel senise ekraani kohal esitamisnupu ja põhifunktsioonidega – täisleht on ühe vajutuse kaugusel.';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'Härmatis';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Pealkiri on hägustatud pildil asuvas klaasaknas, vahekaardid on nuppude all.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Valgustatud vahekaardid pealkirja kohal, piletikujuline esitusnupp ning lehe iga osa eraldi vahekaardil.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Praegu ekraanil';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Režissöörid ja stsenaristid';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Kuulub kogudesse';
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -16863,62 +16953,62 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Otseesitus selles seadmes';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Episoodi üksikasjad';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Ava hooaeg';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Praegu lugemisel';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, $number. raamat';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Peatükk $number/$count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Isik';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: '$count teoses',
+      one: '1 teoses',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Peagi tulekul';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Pole sinu teegis';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Taotletud: $date';
   }
 
   @override
-  String get marqueeArtist => 'Artist';
+  String get marqueeArtist => 'Esitaja';
 
   @override
   String marqueeItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count üksust',
+      one: '1 üksus',
     );
     return '$_temp0';
   }
@@ -16928,7 +17018,7 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
+      other: '$count filmi',
       one: '1 film',
     );
     return '$_temp0';
@@ -16936,396 +17026,401 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position / $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count sinu teegis';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Ümberkodeerimine selles seadmes';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion => 'Milline peaks alumine riba olema?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion =>
+      'Kuidas peaks ülariba välja nägema?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Kuidas peaks külgriba välja nägema?';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Hõljuv kapsel, millel on iga vahekaardi all silt.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'Otsingul on oma nupp ning riba tõmbub kerimisel kokku.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Täislaiuses riba ekraani alumises servas.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Vali välimus';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Seadetes ootab veelgi rohkem';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Taotlused teenuses Seerr';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Kohandatud teemad';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Võrguühenduseta allalaadimised';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'Ja palju muud';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Samm $current/$total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Praegune';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Lisa Moonbase oma serverisse';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Tasuta serveri pistikprogramm, mis avab rohkem Moonfini võimalusi';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Moonbase on tasuta ja töötab sinu serveris. Sellega saab Moonfin:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Seda saab installida ainult serveri administraator. Saada talle see link.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'Selle installimiseks serverisse tuleb teha paar sammu. Kõik juhised leiad sellelt lingilt.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Moonbase\'i installimine...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Moonbase on installitud. See aktiveerub serveri taaskäivitamisel, mis peatab kogu praeguse taasesituse.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Server taaskäivitub. Moonbase lülitub sisse, kui server on tagasi.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync => 'Seaded sünkroonitud kõigis sinu seadmetes';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => 'Lisahinnangud ja TMDB arvustused';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows => 'Kohandatud read sinu lemmikloenditest';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames => 'Retromängud sünkroonitud salvestustega';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Peagi saabuva sisu kalender';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections => 'Iga kogu oma järjestus';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages =>
+      'Sõnumid sinu serveri administraatorilt';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Moonbase\'i ei õnnestunud installida. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Üles ja alla eelvaateks · OK valimiseks · Kaks korda Tagasi vahelejätmiseks';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Vahekaardid ekraani ülaosas.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint => 'Kitsas ikooniriba vasakus servas.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Vahekaardid alumises servas, mugavalt pöidla ulatuses.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Suur taustapilt, mille peal on pealkiri, üksikasjad ja lühikirjeldus.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Suur taustapilt esiletõstetud pealkirjalogoga.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Teosed on riiulil raamatuselgadena, esiletõstetud teos on esikaanega väljapoole.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Esiletõstetud teos on avatud vaates, järgmised on selle kõrvale reastatud.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Madalam bänner ridade kohal, et ekraanile mahuks neid rohkem.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Kujundus esiplaanil raamitud paneelil, sinu read kohe selle all.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Esiletõstetud ala puudub. Avaleht näitab kohe sinu ridu.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Käivita seadistus uuesti';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Sõnumid';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Sinu serverilt pole veel sõnumeid';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Märgi kõik loetuks';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Näita sõnumite nuppu';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Lisab menüüsse nupu serveri administraatori saadetud sõnumitele';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Kuva raamatuteegi vahekaart „Avasta”';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Sirvi Open Library ja LibriVoxi teoseid oma raamatu- ja audioraamatuteekides';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Käsitle raamatukaustu sarjadena';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Käsitle raamatuid sisaldavaid kaustu sarjadena, selle asemel et tugineda üksikute raamatute metaandmetele';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes =>
+      'Laadi uued episoodid automaatselt alla';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Peata automaatne allalaadimine';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other:
+          'Laadib alla uued episoodid, korraga kuni $count vaatamata episoodi',
+      one: 'Laadib alla uued episoodid, korraga kuni 1 vaatamata episoodi',
+      zero: 'Laadib alla iga uue episoodi',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Sees • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Ümberkodeeritud kvaliteedivalikud laaditakse alla ainult siis, kui Moonfin on avatud. Algkvaliteet laaditakse alla ka taustal.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Ümberkodeeritud allalaadimisi ei saa katkestuse järel jätkata ja need algavad otsast peale. Algkvaliteediga allalaadimisi saab jätkata.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Laadib alla ainult siis, kui Moonfin on avatud';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Automaatse allalaadimise kvaliteet';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Automaatne allalaadimine on sisse lülitatud: $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Automaatne allalaadimine on peatatud: $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Nutikad allalaadimised';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Laadi järgmised episoodid alla';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Kui vaatad mõnes seadmes episoodi lõpuni, laadib Moonfin alla järgmised. Moonfini allalaaditud episoodid kustutatakse pärast vaatamist.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Allalaadituna hoitavad episoodid';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Hoiab järgmised $count episoodi allalaadituna',
+      one: 'Hoiab järgmise episoodi allalaadituna',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Juba allalaaditud episoodid jäävad sinu seadmesse. Uus arv kehtib tulevastele allalaadimistele.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Automaatsed allalaadimised';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Lülita automaatsed allalaadimised sisse';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Laadib alla jälgitavate sarjade uued episoodid. Olemasolevaid episoode saab endiselt käsitsi alla laadida.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Säilitatavad vaatamata episoodid';
 
   @override
   String get autoDownloadKeepAll => 'Kõik';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Kustuta allalaaditud episoodid';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Millal eemaldada jälgitavate sarjade jaoks allalaaditud episoodid pärast vaatamist';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Eemalda vaadatud allalaadimised';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Millal eemaldada enda allalaaditud episoodid ja filmid. Eemaldatakse ainult need, mida vaatad pärast selle sisselülitamist';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Küsi minult';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Kas kustutada see allalaadimine?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return '„$title” on lõpuni vaadatud. Kustuta allalaadimine ruumi vabastamiseks või jäta see alles ja ära enam küsi.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Mitte praegu';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Hoia allalaadituna';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Ära eemalda seda pärast vaatamist automaatselt';
 
   @override
   String get autoDownloadDeleteNever => 'Mitte kunagi';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Kohe pärast vaatamist';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 päev pärast vaatamist';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '1 nädal pärast vaatamist';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Kontrolli taustal';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Luba süsteemil uusi episoode perioodiliselt kontrollida, kui Moonfin on suletud';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Rakenduste taustal värskendamine on Moonfini jaoks keelatud. Luba see iOS-i seadetes.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Taustakasutus on Moonfini jaoks Androidi seadetes piiratud.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Kontrolli kohe';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Kontrollimine...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Pole veel kontrollitud';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued episoodi järjekorras',
+      one: '1 episood järjekorras',
+      zero: 'midagi uut pole',
     );
-    return 'Last check $when: $_temp0';
+    return 'Viimane kontroll $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Viimane kontroll ($when) ebaõnnestus: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Jälgitavad sarjad';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Ava sari ja vali selle allalaadimismenüüst „Laadi uued episoodid automaatselt alla”';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Lõpeta jälgimine';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Pole piisavalt salvestusruumi';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Ootab Wi-Fi-ühendust';
 
   @override
   String get downloadNotificationRunning => 'Allalaadimine';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Allalaadimine ($done/$total)';
   }
 
   @override
@@ -17352,15 +17447,15 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Allalaadimised lõpetatud',
+      one: 'Allalaadimine lõpetatud',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return '$name on võrguühenduseta vaatamiseks salvestatud';
   }
 
   @override
@@ -17368,8 +17463,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count üksust salvestatud võrguühenduseta kasutamiseks',
+      one: '1 üksus salvestatud võrguühenduseta kasutamiseks',
     );
     return '$_temp0';
   }
@@ -17379,14 +17474,14 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count episoodi',
+      one: '1 episood',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Allalaadimine nurjus';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17394,402 +17489,404 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Kaugsõnum';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Sõnum vastu võetud';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Salvestusruumi limiit on täis. Vabasta ruumi või suurenda limiiti.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Pole piisavalt salvestusruumi: vaja on $needed, vaba on $free';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Uute episoodide jaoks pole piisavalt salvestusruumi';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count episoodi ootab ruumi.',
+      one: '$name vajab $size ruumi.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Vabasta ruumi või tõsta allalaadimislimiiti.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Leheüleminekud';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Reguleerib hajumise kestust lehtede vahel liikumisel';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Navigeerimiskiirus';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Reguleerib, kui kiiresti fookusnäidik üksuste ja ridade vahel liigub';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed => 'Moodsate kaartide üleminekukiirus';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Reguleerib animatsiooni kiirust fookuses olevate moodsate kaartide laiendamisel';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Eriti aeglane';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Aeglane';
 
   @override
   String get animationSpeedMedium => 'Keskmine';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Kiire';
 
   @override
   String get animationSpeedOff => 'Väljas';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Hajumiseta';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Lühike hajumine';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Keskmine hajumine';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Pikk hajumine';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'Puuteplaadi libistamise tundlikkus';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Kui kaugele fookus iga Siri Remote\'i puuteplaadi libistamisega liigub';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Apple TV avakuva';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Mida Apple TV avakuva näitab Moonfini ikooni kohal, kui see on valitud. See valik jääb sellesse seadmesse.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Uusim meedia';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Moonfini bänner';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Hoia video Dynamic Islandist eemal';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'Rõhtpaigutuses katab kaameraava ekraani ühe serva. See hoiab pildi sellest eemal ja mõjutab ainult videoid, mis on piisavalt laiad, et sinnani ulatuda.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Alumise riba stiil';
 
   @override
-  String get bottomNavbarStyleDock => 'Dock';
+  String get bottomNavbarStyleDock => 'Dokk';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Jagatud';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Riba';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Alumise riba vahekaardid';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Kinnita avalehe ja vahekaardi Sina vahele kuni 3 vahekaarti. Kõik ülejäänu asub alumise navigeerimisriba menüüs.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Automaatne';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Kinnitatud';
 
   @override
   String get bottomNavbarTabsAvailable => 'Saadaval';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Lähtesta automaatseks';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Kinnitada saab kuni 3 vahekaarti. Teise kinnitamiseks eemalda üks.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Jaotises Nupud välja lülitatud';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Stiilis Jagatud on otsingul alati oma nupp.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Need määravad, mida kuvatakse alumise navigeerimisriba menüüs ja milliseid vahekaarte saad alumisele ribale kinnitada. Juba ribal olevaid vahekaarte siin ei kuvata.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Sina';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Kinorežiimi vahelejätmise nupp';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Kuva kinorežiimi treilerite, reklaamide ja muude eelklippide ajal nupp „Jäta vahele”.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Üksikasjade leht';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Salvestusruum ja allalaadimised';
 
   @override
   String get integrations => 'Integratsioonid';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Seadete sünkroonimine';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Moonbase\'i pistikprogrammi sünkroonimine ja kohandamisprofiilid';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Navigeerimisriba';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Read';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Korralda ridu';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Lülita ridu sisse ja välja ning liiguta neid vasaku ja parema noolenupuga';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Lülita ridu sisse või välja ja muuda nende järjekorda';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Ridade valikud';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Iga rea sortimine ja sisu';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Pilditüüp rea kohta';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Välised allikad';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Kvaliteet ja dekodeerimine';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Bitikiirus, eraldusvõime, dekodeerimine, HDR ja Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Vahelejätmine ja automaatesitus';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Täpsem taasesitus';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Mängija suunamine, välised mängijad ja mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer => 'Ava välises mängijas';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Ümberkodeeritud voog: kõrge kvaliteet (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Ümberkodeeritud voog: keskmine kvaliteet (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Ümberkodeeritud voog: madal kvaliteet (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Sisselogimine, PIN-kood, lasterežiim, vanemlik järelevalve ja seadete sünkroonimine';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Keel, kell, sisend ja jõudlus';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Navigeerimine, avaleht, teegid, üksikasjade leht ja teemad';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Read, meediariba, välimus ja välised allikad';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Teekide nähtavus, järjekord ja teegilehed';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Paigutus, nupud, jaotised, hinnangud ja tunnusmuusika';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Mängija, kvaliteet, heli, subtiitrid, vahelejätmine ja ühisvaatamine';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Allalaadimised, salvestuskoht ja piltide vahemälu';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr ja saavutusmärgid';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Sisselogimine';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Pere';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Serverid';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Keel';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Sisend';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Liikumine';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Sisu';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Välimus';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Heli ja subtiitrid';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Vahelejätmine ja järjekord';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'SyncPlay lubatud';
 
   @override
   String get settingsAdvancedSection => 'Täiustatud';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection =>
+      'Dekodeerimine ja renderdamine';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Helivoog';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Heliväljund';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => 'Otseedastuse seaded';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection => 'Seerri avalehe read';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Salvestatud kohandatud avalehe read';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Vaata uuesti';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Vaheta vaadet';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Juhtnupud, kerimine, pleieri nupud ja kiirkerimise eelvaade';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Vali uus parool';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Sellel kontol on ajutine parool. Sisselogimise lõpetamiseks vali uus parool.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Uus parool';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Kinnita uus parool';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Muuda parooli';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Kasuta vähemalt $count tähemärki',
+      one: 'Kasuta vähemalt 1 tähemärki',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'See parool on liiga pikk';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'Paroolid ei kattu';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Vali ajutisest paroolist erinev parool';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Parooli ei õnnestunud muuta. Proovi uuesti.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Sellel kontol on ajutine parool ja see server ei luba seda siin muuta. Muuda seda Silo veebirakenduses ja logi seejärel uuesti sisse.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Parool on muudetud. Logi sisse uue parooliga.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'Sinu serverist';
 
   @override
   String get playlistSortReleaseDate => 'Väljalaske kuupäev';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Kriitikute hinnang';
 
   @override
   String get playlistSortRuntime => 'Kestus';
@@ -17798,157 +17895,158 @@ class AppLocalizationsEt extends AppLocalizations {
   String get playlistSortLastPlayed => 'Viimati mängitud';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Esituste arv';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'Juhuslik';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count aktiivset',
+      one: '1 aktiivne',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Ükski rada ei vasta aktiivsetele filtritele';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'Esitusloendi järjekord';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Lisamiskuupäev';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Episoodi lisamiskuupäev';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Vanusepiirang';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Minu hinnang';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Albumi esitaja';
 
   @override
   String get librarySortAlbum => 'Album';
 
   @override
-  String get librarySortArtist => 'Artist';
+  String get librarySortArtist => 'Esitaja';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Loo number';
 
   @override
   String get librarySortGenre => 'Žanr';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Kaustad esimesena';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Pikkus';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Avalehe taustapilt';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => 'Täisekraan';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Nurk';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Ülaosa';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Üksikasjade vaate taustapilt';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Taustapiltide juhuesitus';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Kuva taustapilte serveri või juhuslikus järjekorras';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Taustapildi kestus';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Taustapildi suurus';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => 'Täisekraan';
 
   @override
   String get detailsBackdropFit => 'Sobivad';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Teegi taustapildid';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Kanal';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Saade';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Põhjus';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Serveri ühilduvuskontroll';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Bitikiirus pole saadaval';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Kvaliteedipiirang';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Kaadrisagedus';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Edastus';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Fail';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Tehniline teave';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'Seade';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Heliväljund';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1 ruumiline heli';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1 ruumiline heli';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count kanalit';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'Serveri poolt videosse põletatud';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (algne $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value (teisendatud, algne: $source)';
   }
 
   @override
@@ -17957,19 +18055,20 @@ class AppLocalizationsEt extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, teisendatud eraldusvõimest $source)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Algset faili esitatakse muutmata kujul.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Server pakib faili ümber ilma seda teisendamata.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'Server edastab kanalit ilma seda teisendamata.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -17977,31 +18076,31 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'voo päis';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'mõõdetud';
 
   @override
   String get playbackInfoRateSourceServer => 'server';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Serveri kaadrisagedus';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Laotus';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Järkjärguline';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Ülerealaotusega';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Telecine (korduvad väljad)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'HDMI-väljund';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18009,242 +18108,240 @@ class AppLocalizationsEt extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Sageduse korrigeerimised';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Väljund';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'Otseedastus ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Dekodeeritud ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Server teisendab video, et see seade saaks seda esitada.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Server teisendab heli, et see seade saaks seda esitada.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Server teisendab video ja heli, et see seade saaks neid esitada.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Server teisendab selle faili, et see seade saaks seda esitada.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Server teisendab videot, et mitte ületada voogedastuspiirangut.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Server teisendab heli, et mitte ületada voogedastuspiirangut.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Server teisendab videot ja heli, et mitte ületada voogedastuspiirangut.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Server teisendab seda faili, et mitte ületada voogedastuspiirangut.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Esitatakse allalaaditud koopiat.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced => 'Seadetes on nõutud ümberkodeerimine';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'Bitikiirus ületab voogedastuse piirangu';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'See seade ei saa seda failitüüpi esitada';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'See seade ei saa seda videovormingut esitada';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr => 'See seade ei saa seda HDR-vormingut kuvada';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'See seade ei saa seda helivormingut esitada';
 
   @override
-  String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+  String get playbackInfoWhySubtitles => 'Subtiitrid põletatakse videosse';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther => 'Faili ei saanud otse esitada';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return '$bitrate ületab voogedastuse piirmäära ($limit)';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'See seade ei saa avada faile vormingus $container';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'See seade ei saa esitada $codec videot';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Server ei suutnud selle voo koodekiprofiili ($codec) kinnitada.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'See seade ei saa esitada $codec $profile videot';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'See seade ei saa esitada $codec videot (tase $level)';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'See seade ei saa esitada $bits-bitist videot';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'See seade ei saa esitada $resolution videot';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'See seade ei saa esitada $fps fps videot';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'See seade ei saa esitada ülerealaotusega videot';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'See seade ei saa esitada anamorfset videot';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'See seade ei saa kuvada vormingut $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'See seade ei saa esitada $format heli';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'See seade ei saa esitada helivormingut $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'See seade ei saa esitada $channels heli';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'See seade ei saa esitada $rate kHz heli';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'See seade ei saa esitada $bits-bitist heli';
   }
 
   @override
-  String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+  String get playbackInfoWhyAudioExternal => 'Helirada asub eraldi failis';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'See seade saab esitada ainult esimest helirada';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return 'Vormingu $format subtiitrid põletatakse videosse';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Vahelejäänud kaadrid';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Esita serverist';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Videopleier';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Tavaline';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Apple\'i natiivne stiil';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Esitusnupud';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Kuva esitamise, vahelejätmise ja kerimise nuppe video keskel või alumisel ribal';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Ekraanil';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Dokitud';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Mittetäielik';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded/$expected min';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Täielik näitamine ajastatud: $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Täielik koopia salvestatud: $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Täielikku näitamist ei leitud';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Jäta täielikuna';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Märgitud lõpetatuks';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Ei õnnestunud lõpetatuks märkida';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Salvesta: $name';
   }
 
   @override
@@ -18253,175 +18350,175 @@ class AppLocalizationsEt extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'See saade algas $minutes minutit tagasi, seega jääb salvestisel algus puudu.',
+      one:
+          'See saade algas 1 minut tagasi, seega jääb salvestisel algus puudu.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Kas salvestada ka tulevane näitamine, et saada täielik salvestis?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Kas salvestada automaatselt ka tulevane eetrikord, kui see leitakse, et saada täielik salvestis?';
 
   @override
   String get recordPromptNow => 'Nüüd';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Tulevane esitus';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes min juba eetris olnud',
+      one: '1 min juba eetris olnud',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Leitud ainult pealkirja ja kirjelduse järgi. Kontrolli, kas see on sama saade.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Kirjeldused erinevad, seega võib see olla teine saade.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Sama episood (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Salvestamine on juba ajastatud';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => 'Homme';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Salvesta ainult praegune eetriaeg';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Salvesta praegu ja $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Salvesta praegune ja tulevane eetriaeg';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Salvesta ainult $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Salvesta ainult tulevane eetriaeg';
 
   @override
-  String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+  String get laterShowingOnlyRequested => 'Tulevane eetrikord salvestatakse.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Tulevast eetrikorda ei õnnestunud taotleda, seega midagi ei salvestata.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Salvestamine algas. Salvestatakse ka tulevane eetriaeg.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Salvestamine algas, kuid tulevast eetriaega ei õnnestunud taotleda.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Logi sisse koodiga';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Skanni QR-kood telefoniga või ava mõnes sisselogitud seadmes aadress $address ja sisesta see kood:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Sisesta see kood Silos mõnes seadmes, kus oled sisse logitud:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Kood leitud. Kinnita sisselogimine oma teises seadmes.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'See sisselogimine lükati tagasi.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Hangi uus kood';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Koodiga sisselogimine on selles serveris välja lülitatud.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Sellel kontol on ajutine parool. Selle asendamiseks logi üks kord parooliga sisse.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Kinnita sisselogimine';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'Teises seadmes kuvatav kood';
 
   @override
   String get siloApproveSignInApprove => 'Kinnita';
 
   @override
-  String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+  String get siloApproveSignInDone => 'Kinnitatud. Teine seade logib sisse.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Selle koodiga pole ühtegi ootel sisselogimist. Kontrolli koodi või hangi teises seadmes uus kood.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Kas luua otseühendus Siloga?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'See aadress on serveri $serverName Jellyfiniga ühilduv teenus. Moonfin saab luua otseühenduse Siloga aadressil $address, kasutades Silo enda funktsioone.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Kasuta Silo';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Jäta Jellyfin';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'See Silo server vajab Moonfini uuemat versiooni. Kasutamiseks uuenda Moonfini.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'See Silo server on selle Moonfini versiooni jaoks liiga vana. Kasutamiseks uuenda Silot.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts =>
+      'Liiga palju katseid. Proovi hiljem uuesti.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Liiga palju katseid. Ooteaeg enne uut katset: $wait.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Server on hõivatud või alles käivitub. Proovi hiljem uuesti.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Server on hõivatud või alles käivitub. Proovi uuesti (ooteaeg: $wait).';
   }
 
   @override
@@ -18429,8 +18526,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count sekundit',
+      one: '1 sekund',
     );
     return '$_temp0';
   }
@@ -18440,200 +18537,200 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count minutit',
+      one: '1 minut',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Taasesitus pole selles Silo serveris saadaval.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'See Silo server vajab taasesituseks rakenduse Moonfin uuemat versiooni.';
 
   @override
-  String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+  String get siloPlaybackEndedOnServer => 'Taasesitus lõpetati Silo serveris.';
 
   @override
-  String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+  String get siloPlaybackStoppedOnServer => 'Taasesitus peatati Silo serveris.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'PIN-kood profiilile $name';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'Ava lukust';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Jäta PIN selles seadmes meelde';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'See PIN-kood pole õige.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked =>
+      'Liiga palju valesid PIN-koode. Proovi hiljem uuesti.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Liiga palju valesid PIN-koode. Oota $wait ja proovi uuesti.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'PIN-koodi ei saanud kontrollida. Proovi uuesti.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count treilerit',
+      one: '1 treiler',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return 'Treiler $number';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'Subtiitritega';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'RomM-i konto';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Seo oma RomM-i konto, et mängida oma RomM-i teegist ja hoida mängusalvestisi RomM-is.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'Seo RomM-i konto';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Logi RomM-i sisse ja sisesta see kood konto sidumiseks.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Skanni QR-kood telefoniga või mine aadressile $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'Ava RomM';
 
   @override
-  String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+  String get rommWaitingForApproval => 'Koodi kinnitamise ootel RomM-is...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Seotud kontoga $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Sinu RomM-i konto on seotud.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Sidumise tühistamisel lõpetab Moonfin sinu RomM-i võtme kasutamise. Võti jääb RomM-i alles, kuni eemaldad selle sealt oma API-tunnuste alt.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Eemalda seos';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Kood aegus enne kinnitamist. Uue koodi saamiseks seo konto uuesti.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied =>
+      'Ühendamistaotlus lükati rakenduses RomM tagasi.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Moonfin ei saanud RomM-iga ühendust. Proovi hetke pärast uuesti.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Sellel serveril pole RomM-i teeki.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'RomM-i kontot ei saanud laadida.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Arvustused';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Arvustused';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count arvustust',
+      one: '1 arvustus',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Loe TMDB-s';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Aadressi järgi või Plexi või Emby Connecti kontoga';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Vali, kuidas soovid ühenduse luua.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin, Emby või Silo sinu võrgus või veebis';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice =>
+      'Kasuta oma Plex-kontot selle serverite leidmiseks';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Sama aadress, mille avaksid brauseris, koos pordiga.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Töötab serveritega Jellyfin, Emby ja Silo. Plexi aadress avab Plexi sisselogimise.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Aadressi $address kontrollimine';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Kontrolli aadressi ja porti ning veendu, et server töötab.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Server leitud';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote => 'Jätka, et valida, kes sisse logib.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Kasuta teist aadressi';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count esitajat',
+      one: '1 esitaja',
     );
     return '$_temp0';
   }
@@ -18643,8 +18740,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count laulu',
+      one: '1 laul',
     );
     return '$_temp0';
   }
@@ -18654,8 +18751,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count esitusloendit',
+      one: '1 esitusloend',
     );
     return '$_temp0';
   }
@@ -18665,70 +18762,70 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count esitust',
+      one: '1 esitus',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Kõik esitajad';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Z kuni A';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => 'Aasta';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'Filtreeri';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Filtreeri žanri järgi';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Ava album';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Ava esitusloend';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Kõik lood A–Z';
 
   @override
   String get musicMix => 'Mix';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Kõik';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 juhuslikku lugu';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Enim esitatud';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Sinu top 100';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Värsked tulijad';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => '100 uusimat lugu';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Avasta uuesti';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Lemmikud, mida sa pole viimasel ajal kuulanud';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Enim albumeid';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Raamat $index / $total';
   }
 
   @override
@@ -18736,59 +18833,65 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count lemmikut',
+      one: '1 lemmik',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Z kuni A';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Enim teoseid';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Üllata mind';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Esita audioraamatud juhuslikult';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Alusta lugemist';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Muud raamatud';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Otsi Open Libraryst';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Otsi LibriVoxist';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Esiletõstetud';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'Juhtnupud peidetakse automaatselt';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'Juhtnupud jäävad nähtavaks';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Reaalajas eelvaade';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Kuvatakse eelvaates: $screen';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Eelvaates ei kuvata';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Albumid, esitajad ja heliesitusloendid on kõik välja lülitatud. Mõne kuvamiseks mine jaotisesse Read, ava jaotises $disabled asuv $group ja lülita see sisse.';
   }
 
   @override
@@ -18797,7 +18900,7 @@ class AppLocalizationsEt extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Et näha avalehel albumeid, esitajaid või heliesitusloendeid, lülita esmalt sisse $setting. Seejärel mine jaotisesse Read, ava jaotises $disabled asuv $group ja lülita mõni neist sisse.';
   }
 
   @override
@@ -18805,7 +18908,7 @@ class AppLocalizationsEt extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Kogude rida on välja lülitatud. Selle kuvamiseks ava „Read”, vali jaotise „$disabled” alt „$group” ja lülita see sisse.';
   }
 
   @override
@@ -18814,300 +18917,299 @@ class AppLocalizationsEt extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Et näha avalehel kogude rida, lülita esmalt sisse „$setting”. Seejärel ava „Read”, vali jaotise „$disabled” alt „$group” ja lülita see sisse.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Lasterežiim hoiab need read avalehelt eemal, seega need seaded avalehte ei muuda.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Lülita ekraanil „Read” mõni rida sisse jaotise $disabled all';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'Lülita sisse $setting, seejärel lülita jaotises „Read” mõni rida sisse';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Lasterežiim hoiab selle avalehelt eemal';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Kuvatavat muusikat pole, seega ei näidata neid ridu avalehel.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'Nendes ridades pole midagi kuvada, seega jätab avaleht need välja.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Kuvatavaid kogusid pole, seega ei näidata seda rida avalehel.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'See muudab ainult jaotises „Read” lisatud üksiku kogu ridu. Kogude rida jääb samaks.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Salvestatud';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Nutikas otsing';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Nutikas otsing teenuses $seerr';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Kalender';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Kuva kalendrinupp';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Näita navigeerimisribal tulevaste episoodide ja filmide kalendrit';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Täiskalender';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Tulekul';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Hiljuti eetris';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Tuleta meelde';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Meeldetuletus määratud';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Meeldetuletust ei saanud salvestada';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Vaatamiseks valmis';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Sel nädalal tulemas';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Midagi pole tulemas';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Hiljuti ei läinud midagi eetrisse';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Sel päeval pole midagi';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Alguseni';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'päeva';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'h';
 
   @override
   String get calendarUnitMinutes => 'min';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day kell $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Kogu päev';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Sarja esilinastus';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Uus hooaeg';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Finaal';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Poolhooaja finaal';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Sarja finaal';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'UUS';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'Teegis';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Ei jälgita';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Filmi üksikasjad';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Selles serveris on kalender nähtav ainult administraatoritele.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Enne kalendri laadimist peab administraator Moonfinis Seerri sisse logima.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Sonarri ega Radarri serverit pole veel ühendatud.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Kalendrit ei õnnestunud laadida.';
 
   @override
-  String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+  String get calendarSettingsSubtitle => 'Kalendri stiil, filtrid ja toimingud';
 
   @override
   String get calendarSettingsView => 'Vaade';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Kalendri stiil';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Mida nupp „Kalender” avab. Täiskuuvaade on mõlemal juhul ühe nupuvajutuse kaugusel.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Ajakava';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Pöördloendus';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Nädala alguspäev';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Kuvatav sisu';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => 'Kuva';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      '„Minu sarjad” jätab alles sarjad, mille oled lemmikuks märkinud või mida oled vaatama hakanud';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Kõik';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Minu sarjad';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Kaasa jälgimata kirjed';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Kuva ka episoodid ja filmid, mida Sonarr ja Radarr pole allalaadimiseks määranud';
 
   @override
   String get calendarSettingsSpecials => 'Eripakkumised';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      '0. hooaja episoodid, näiteks lisamaterjalid ja pühade erisaated';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Esmaesituse ja finaali sildid';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Tähista esilinastused, finaalid ja uued hooajad';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Värvimise alus';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'Tüüp eristab episoode filmidest. Olek näitab, mis on teegis olemas, tulekul või puudu.';
 
   @override
   String get calendarSettingsColorByType => 'Tüüp';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Kaardi pilt';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Pöördloenduse ridade kujunduspilt';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Spoilerivaba';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Peida episoodide pealkirjad ja kaadripildid sarjadel, mille vaatamises oled maha jäänud';
 
   @override
   String get calendarSettingsActions => 'Tegevused';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Kirje valimine';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Mida teeb OK või puudutus juba sinu teegis oleva üksusega';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Ava üksikasjad';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'Esita, kui on teegis';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Taotlusnupp';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Kuva puuduvate filmide ja hooaegade juures Seerri taotlusnupp';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Meeldetuletused';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Kuva nupp „Tuleta meelde”, mis saadab teavituse, kui teos lisandub sinu teeki';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => 'Kaart „Kuva kõik”';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Lisa eelseisvate ridade lõppu kalendri avav kaart';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Järgmine eetriaeg lõpus';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Kui järgmine episood pole veel sinu teegis, näitab episoodi lõpukaart selle eetriaega';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'After Hours avatud';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: 'Veel $count vajutust',
+      one: 'Veel 1 vajutus',
     );
     return '$_temp0';
   }
@@ -19117,8 +19219,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: 'Veel $count puudutust',
+      one: 'Veel 1 puudutus',
     );
     return '$_temp0';
   }
@@ -19127,681 +19229,691 @@ class AppLocalizationsEt extends AppLocalizations {
   String get afterHoursPlay => 'Esita';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Edetabelid';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => 'Esikolmik';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Tulemused serverist $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Tulemused selles seadmes';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Mäng läbi';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Uus $rank. koht edetabelis';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Mängi uuesti';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Tagasi mängusaali';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => 'Arkaad';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote =>
+      'Pöörab mängimise ajaks horisontaalvaatesse';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Puutejuhtimine';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'UUS';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Tulemusi veel pole';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'TÄIUSLIK';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'KOGUMIK';
 
   @override
-  String get afterHoursBufferRun => 'Buffer Run';
+  String get afterHoursBufferRun => 'Puhvrijooks';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Lõputu jooksumäng gravitatsioonipöördega';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'Laadimisekraani jooksja pääseb lõpuks liikuma. Topelthüpe pöörab gravitatsiooni ümber ja viib ta lakke.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK hüppab, uuesti õhus vahetab poolt. Alla libiseb. Laes on Üles ja Alla vastupidi.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Puuduta hüppamiseks ja õhus uuesti pööramiseks. Tõmba libistamiseks jooksupoole suunas.';
 
   @override
-  String get afterHoursFastForward => 'Fast Forward';
+  String get afterHoursFastForward => 'Kiirkerimine';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Kolmerajaline jooksumäng';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Sprint läbi kolme kinofuajee vahekäigu. Hüppa madalatest takistustest üle ja pea meeles, et popkornikärud ei anna kellelegi teed.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'Üles- ja allanool vahetavad rada. OK hüppab.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Raja vahetamiseks tõmba üles või alla. Hüppamiseks puuduta.';
 
   @override
-  String get afterHoursCableCrawl => 'Cable Crawl';
+  String get afterHoursCableCrawl => 'Kaabliroomaja';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Ruudustikuroomaja';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Juhi HDMI-kaablit telerikapi taga ja ühenda see signaaliga. Iga signaalipulk teeb selle pikemaks.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Nooled pööravad. Kaabel ei peatu kunagi.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Pööramiseks tõmba.';
 
   @override
-  String get afterHoursCaseStack => 'Case Stack';
+  String get afterHoursCaseStack => 'Karbitorn';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Ühe nupuga tornimäng';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Ehita riiulikõrgune torn Blu-ray karpidest, millest igaüks on teos sinu enda teegist. Kõik üle ääre ulatuv lõigatakse ära, nii et aseta need täpselt paika.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'OK kukutab karbi.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'Kukutamiseks puuduta ükskõik kuhu.';
 
   @override
-  String get afterHoursPixelPurge => 'Pixel Purge';
+  String get afterHoursPixelPurge => 'Pikslitõrje';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Plokilõhkuja';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Kehv kodeering jättis pildi täis piksliklotse, mis roomavad iga sekundiga veidi allapoole. Põrgata esitusnuppu kerimisribalt, et need enne kohale jõudmist eemaldada.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Vasak ja parem nool liigutavad kerimisriba. Pall läheb ise liikvele.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch => 'Lohista kerimisriba liigutamiseks.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Kuidas mängida';
 
   @override
   String get afterHoursStart => 'Algus';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Tagasi mängu';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Vaenlased';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Takistused';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Võimendused';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Kilp, mis peab vastu ühele löögile.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 punkti tükk.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Viitenahkhiir';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Sööstab pea kõrguselt. Libise alt läbi.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Sahinagremlin';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Hüppab mööda põrandat või lage sinu poole. Hüppa üle.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Kaablirull';
 
   @override
-  String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+  String get afterHoursCastCableLine => 'Madalal põrandal või laes. Hüppa üle.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Puhverbänner';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Libise sildi alt läbi. Post on teisel pool seinaks.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Jäta sissejuhatus vahele';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Kolm sekundit sööstu, mis purustab kõik.';
 
   @override
-  String get afterHoursCastPopcorn => 'Popcorn';
+  String get afterHoursCastPopcorn => 'Popkorn';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Lahtine filmirull';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Veereb sinu rajal kiiremini kui jooksed. Hüppa üle.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Saaliteenindaja';
 
   @override
   String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+      'Kõnnib sulle vastu ja vahetab korra rada.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Sametköis';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Madal. Hüppa üle või vaheta rada.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Popkornikäru';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Üle hüppamiseks liiga kõrge. Vaheta rada.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Esirea pääse';
 
   @override
   String get afterHoursCastMagnet => 'Magnet';
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      'Tõmbab kaheksa sekundit pileteid igalt rajalt.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Pilet';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Häireputukas';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Hulgub juhuslikult ringi.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Kaablipusa';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Jälitab aeglaselt sinu pistikut.';
 
   @override
   String get afterHoursCastStatic => 'Paigal';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Surnud ruut. Ilmub iga kolmanda signaali järel.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Toiteplokk';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => '2×2 plokk iga viienda signaali järel.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Kummitus';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Viis sekundit pääsed kõigest peale serva läbi.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Lõige';
 
   @override
   String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+      'Lõikab kaabli pooleks ja annab boonuspunkte.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'Signaal';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Punktid ja kaks lisalüli.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Riiulikass';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Äigab saabuvale karbile, et see kiiremini libiseks.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Blu-ray-karp';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Teos sinu teegist. Üle ääre jääv osa lõigatakse ära.';
 
   @override
-  String get afterHoursCastSteelbook => 'Steelbook';
+  String get afterHoursCastSteelbook => 'Metallkarp';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Iga kümnes karp. Libiseb palju kiiremini.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Täiuslik asetus';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Aseta täpselt peale ja virn muutub veidi laiemaks.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Plaadikomplekt';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      '3 täiuslikku asetust järjest teevad virna palju laiemaks.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Surnud piksel';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Kukub purustatud plokkidest. Püüdes kahandab kerimisriba.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'Makroplokk';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Üks tabamus eemaldab selle.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'Võtmekaader';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+      'Vajab kolme tabamust ja kukutab võimenduse.';
 
   @override
   String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+      'Kaheksaks sekundiks kaks korda laiem kerimisriba.';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => 'Puhver';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Võrk kerimisriba all, mis päästab ühest möödalasust.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Puuduta hüppamiseks, õhus poole vahetamiseks. Libistamiseks tõmba oma poole.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Vasak ja Parem liigutavad kerimisriba.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'Kaugtaasesituse teavitus';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Kuva teises seadmes vaatamise ajal süsteemi meediajuhtnupud';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Vaatad Moonfinis';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Kuulad Moonfinis';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Luba klõpsupadjaga kerimine';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Määrab, millal vasak ja parem klõps ning puutepadja viiped videot kerivad. Vastasel juhul kuvab esimene vajutus juhtnupud.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'Kui juhtnupud on nähtaval';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Ainult pausi ajal';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Ülariba stiil';
 
   @override
   String get topNavbarStyleClassic => 'Klassikaline';
 
   @override
-  String get topNavbarStyleTabline => 'Tabline';
+  String get topNavbarStyleTabline => 'Joonriba';
 
   @override
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Tavapärane ülariba';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Allajoonitud tekstivahekaardid ilma taustata';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Vahekaardid avavad otseteede ja piltidega paneeli';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Küljeriba stiil';
 
   @override
   String get sidebarStyleClassic => 'Klassikaline';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'Rull';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'Mosaiik';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Tavapärane küljeriba';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'Jaotiste vahel pöörlev ratas';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => 'Teekide piltidega paaniruudustik';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Jätka jaotises $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Esiletõstetud: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Ava menüü';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint => 'Pööramiseks tõmba, avamiseks puuduta keskosa';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Kuna sulle meeldib: $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Kuna vaatasid';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Kuna vaatasid „$title”';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'Sulle';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Peidetud pärlid';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary => 'Kõrgelt hinnatud sinu teegis';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Järgmisena sinu sarjades';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Valitud sinu ajaloo põhjal';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Populaarne selles serveris';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Sinu sarnastele profiilidele meeldis';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Juhuslikud valikud';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Hiljuti lisatud audioraamatud';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => 'Hiljuti lisatud e-raamatud';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Hiljuti lisatud teegis $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Hiljuti lisatud mangad';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Hiljuti lisatud filmid';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Hiljuti lisatud sarjad';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Hiljuti ilmunud audioraamatud';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => 'Hiljuti ilmunud e-raamatud';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Hiljuti ilmunud episoodid teegis $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Hiljuti ilmunud teegis $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Hiljuti ilmunud mangad';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => 'Hiljuti ilmunud filmid';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Sulle soovitatud';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Naasvad sarjad';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => 'Jõuluklassika';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'Jõulukomöödiad';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Jõulud kogu perele';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => 'Jõululemmikud';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Hallmarki jõulud';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Romantilised jõulukomöödiad';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Lihavõttelood';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'Lihavõttefilmid';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Perelemmikud';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'Pere filmiõhtu';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'Animeeritud halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Halloween kogu perele';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => 'Halloweeni lemmikud';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Halloweeni õudus';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'Halloweeni sarjad';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Uusaastafilmid';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Laupäevahommikused multifilmid';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Laupäevahommikused lemmikud';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      '90ndate laupäevahommikud';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Iiri filmid';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Iiri TV';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => 'Suvised kassahitid';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer =>
+      'Klassikalised suvefilmid';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Suvenostalgia';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites => 'Tänupüha filmid';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood => 'Hea tuju lemmikud';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Valentinipäeva lemmikud';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Klassikalised armastuslood';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas =>
+      'Romantilised draamad';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Valentinipäeva romantilised komöödiad';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Hooajalised valikud';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return 'Parimad: $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Tänased tippvalikud';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Kõrgeima hinnanguga';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Kõrgeima hinnanguga filmid';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Kõrgeima hinnanguga sarjad';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Populaarsed serveris';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Sel nädalal populaarsed';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Minu';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Kõik';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Minu salvestused';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => 'Sinu ajastatud salvestused ilmuvad siia.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Lisa minu salvestustesse';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Lisatud minu salvestustesse';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Lisa sari minu salvestustesse';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name salvestab seda';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first ja $second salvestavad seda';
   }
 
   @override
@@ -19809,19 +19921,19 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count teist kasutajat salvestab seda',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return 'Seda ootab ka $name';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return 'Seda ootavad ka $first ja $second';
   }
 
   @override
@@ -19829,19 +19941,19 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: 'Ka $count teist kasutajat ootab seda',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'See on ka kasutajal $name jaotises Minu salvestused. Tühistamine peatab selle kõigi jaoks.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return 'See on jaotises Minu salvestused ka kasutajatel $first ja $second. Tühistamine peatab selle kõigi jaoks.';
   }
 
   @override
@@ -19850,19 +19962,19 @@ class AppLocalizationsEt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          'Ka $count teisel kasutajal on see jaotises „Minu salvestised“. Tühistamine peatab selle kõigi jaoks.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return 'Ka kasutajal $name on see loendis „Minu salvestused”. Kustutamine eemaldab selle kõigi jaoks.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return 'Ka kasutajatel $first ja $second on see loendis „Minu salvestused”. Kustutamine eemaldab selle kõigi jaoks.';
   }
 
   @override
@@ -19871,7 +19983,7 @@ class AppLocalizationsEt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          'Ka $count teisel kasutajal on see jaotises „Minu salvestised“. Kustutamine eemaldab selle kõigi jaoks.',
     );
     return '$_temp0';
   }
@@ -19880,199 +19992,199 @@ class AppLocalizationsEt extends AppLocalizations {
   String get sharedKeep => 'Hoidke';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Tühista kõigi jaoks';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Kustuta kõigi jaoks';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Ka teised kasutajad salvestavad seda sarja. Muudatused kehtivad kõigile.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Jäta muutmata';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Muuda kõigi jaoks';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Kuva originaalpealkiri';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Kuva üksikasjade lehtedel originaalpealkiri, kui see erineb lokaliseeritud pealkirjast';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Kuva teegi üksustel originaalpealkiri, kui see erineb lokaliseeritud pealkirjast';
 
   @override
   String get originalTitleModeOff => 'Väljas';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Kuva originaalpealkiri';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Kuva alapealkirjana';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Kuva sulgudes';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Üks leht';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Kaks lehte';
 
   @override
   String get readerLayoutVertical => 'Vertikaalne';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Paremalt vasakule (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Vasakult paremale';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Pisipildid';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Tõsta esile';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Esiletõste salvestatud';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Tekst valitud';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Otsi dokumendist';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Sisu';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Esiletõsted';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Esiletõsteid pole veel';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Lugemisseaded';
 
   @override
   String get readerThemeOriginal => 'Originaal';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Paber';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Rahulik';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Rahulik';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Öö';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Süsteem';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'Seriifidega';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Seriifideta';
 
   @override
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Rööpjoondus';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Paks kiri';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Kerimine';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Pööra värvid ümber';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Märgi loetuks';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Laadi uuesti';
 
   @override
   String get readerFontBook => 'Raamat';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Seda linki ei saanud avada';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Mahuta leht';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Mahuta laius';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Mahuta kõrgus';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Suumi';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Loe järgmist numbrit';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword => 'See parool ei ava seda PDF-i';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'AITA VALIDA';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Küsimus $current / $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current / $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'SINU VASTUSED';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Muuda';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'KÜSIMUS $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Film või sari?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Vali üks või jäta valik lahtiseks.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Film';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Sari';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Ükskõik kumb';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Kõik sobib';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Film või sari';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20083,8 +20195,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString filmi',
+      one: '1 film',
     );
     return '$_temp0';
   }
@@ -20098,8 +20210,8 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString sarja',
+      one: '1 sari',
     );
     return '$_temp0';
   }
@@ -20113,120 +20225,121 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString teost',
+      one: '1 teos',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Milline teek?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Kuvatakse ainult filme sisaldavad teegid.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Kuvatakse ainult sarju sisaldavad teegid.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Kuvatakse ainult filme või sarju sisaldavad teegid.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Kõik teegid';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Mõni kindel žanr?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Vali üks või jäta see lahtiseks.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Kõik žanrid';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Kui palju aega sul on?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => 'Valime ainult sobiva pikkusega filmid.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Alla 90 minuti';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Midagi kiiret';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Umbes 2 tundi';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Tavaline filmiõhtu';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Eepiline film';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Pikad filmid sobivad';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Pole vahet';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Ükskõik kui pikk';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Kas oled seda varem näinud?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Vali midagi uut või pöördu tagasi vana lemmiku juurde.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Midagi uut';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Pole veel vaadanud';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Kordusvaatamine';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Vana lemmik';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Vaadatud või vaatamata';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Midagi uut või jätkad vaatamist?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Alusta uut sarja või jätka pooleliolevat.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Alusta midagi uut';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Sarjad, mida pole veel alustanud';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Jätka vaatamist';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Jätka sealt, kus pooleli jäid';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Uus või pooleli';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Üllata mind';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'SULLE VALITUD';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'LÄHIM VASTE';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20234,44 +20347,44 @@ class AppLocalizationsEt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Ükski tulemus ei sobinud kõigi vastustega, seega jätab see soovitus sinu vastused ($answers) kõrvale.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Ükski tulemus ei sobinud kõigi vastustega, seega jätab see soovitus sinu vastuse ($answers) kõrvale.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'vaadatud või vaatamata';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'uus või pooleli';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'kestus';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'žanr';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'teek';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first ja $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Rohkem infot';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Mitte see';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Uus juhuslik valik';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Alusta uuesti';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20282,238 +20395,239 @@ class AppLocalizationsEt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Valik $current (kokku $totalString vastet)',
+      one: 'Valik $current (kokku 1 vaste)',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'SOBIB KA';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Pooleli';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Pole millegi vahel valida';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Serverist laadimine ebaõnnestus.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Sünkrooni heliga';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Sünkrooni';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Lähtesta ajastus';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Algne ajastus';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Server kuulab heli ja nihutab subtiitrid paika. Pika video puhul võib see võtta paar minutit.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Serveri ootel';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Heli kuulamine';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Subtiitrite sobitamine';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'Subtiitrid on heliga juba sünkroonis.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Need subtiitrid ei sobi heliga. Tõenäoliselt on need mõeldud teisele versioonile.';
 
   @override
-  String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+  String get subtitleSyncNoAudio => 'Server ei saa selle video heli lugeda.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Server ei saa praegu subtiitreid sünkroonida. Proovi hiljem uuesti.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Subtiitrid muutusid sünkroonimise ajal. Proovi uuesti.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Subtiitreid ei õnnestunud sünkroonida.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Algne ajastus taastati.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Serveri subtiitrite sünkroonimisega ei õnnestunud ühendust luua.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'See konto ei saa subtiitreid sünkroonida.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Sünkroonitud ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Server sünkroonib endiselt. Uus ajastus rakendub järgmisel subtiitrite laadimisel.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Lemmikfilmid';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Lemmiksarjad';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Lemmikepisoodid';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Lemmikinimesed';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Lemmikesitajad';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Lemmikmuusikavideod';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Lemmikalbumid';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Lemmiklood';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb loendid';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Sordi IMDb edetabeli ridu.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB loendid';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Sordi TMDB edetabeli ridu.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Selle funktsiooni kasutamiseks peab Moonbase\'i seadetes olema määratud TMDB API-võti.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerri read';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Seadista Seerri avastamisread.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Kohandatud read';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'EDASIJÕUDNUTELE: seadista kohandatud avalehe ridu erinevatest allikatest.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Meediatüübi märgid';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Kuva avalehe väliste ridade kaartidel silte FILM / SARI';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Värskenda kohandatud ridu';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Käivita kohandatud ridade vahemälude täielik värskendamine.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle =>
+      'Kohandatud ridade värskendamine';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Kohandatud ridade ja nende vahemälude värskendamine...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Kohandatud read on värskendatud.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Kohandatud ridade värskendamine ebaõnnestus: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Vaata uuesti';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Kuva kordusvaatamise rida';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Kuva avalehe jaotistes uuesti vaatamise rida.';
 
   @override
-  String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+  String get rewatchSortDescription => 'Vali lõpetatud üksuste sortimismeetod';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Hiljuti vaadatud';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Juhuslik';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Kaasa filmid';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Kuva uuesti vaatamise reas vaadatud filmid';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Kaasa sarjad';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Kuva uuesti vaatamise reas vaadatud sarjad';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Kaasa kogud';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Kuva uuesti vaatamise reas vaadatud kogud';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Kogude rida';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Kogude rida serverist $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Žanrite rida';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Esitusloendite rida';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Helirida';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Küsi, kas jätkata vaatamist pärast X järjestikust episoodi.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Tuvasta uuesti ja rakenda soovitused';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Tuvasta heli uuesti ja lähtesta soovitatud seadetele.';
 }

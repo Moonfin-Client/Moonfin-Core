@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,8 @@ import '../../../data/repositories/item_mutation_repository.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/utils/merged_copies.dart';
+import '../../../util/focus/dpad_keys.dart';
+import '../../../util/platform_detection.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../../util/server_url.dart';
 import '../../../l10n/app_localizations.dart';
@@ -86,7 +89,7 @@ bool canPlayFromServer(AggregatedItem item) =>
 /// Plays [item] from its details page, which keeps the next episode lookup for
 /// a series and the external player preference working the way the Play
 /// button does.
-Future<void> _playOnDetails(
+Future<void> playOnDetails(
   BuildContext context,
   AggregatedItem item, {
   bool fromStart = false,
@@ -105,6 +108,33 @@ Future<void> _playOnDetails(
     ),
   );
 }
+
+/// Plays [item] when a TV remote's Play button is pressed on its card, and
+/// says whether it took the key. While music is loaded the press is left for
+/// the player.
+bool handlePlayKey(
+  BuildContext context,
+  AggregatedItem? item,
+  KeyEvent event,
+) {
+  if (item == null ||
+      !event.logicalKey.isPlayKey ||
+      !event.isActionable ||
+      !PlatformDetection.isTV ||
+      !_playsFromCard(item) ||
+      GetIt.instance<PlaybackManager>().queueService.currentItem != null) {
+    return false;
+  }
+  if (event is KeyDownEvent) playOnDetails(context, item);
+  return true;
+}
+
+bool _playsFromCard(AggregatedItem item) =>
+    item.serverId != 'seerr' &&
+    !item.id.startsWith('tmdb:') &&
+    (isContextMediaType(item.type) ||
+        item.type == 'Video' ||
+        item.type == 'MusicVideo');
 
 /// Takes [item] off the server's resume list and keeps its progress where the
 /// server can do that (Emby), or clears the progress that keeps it there where
@@ -272,7 +302,7 @@ List<ItemContextAction> contextActionsFor(
       actions.add(ItemContextAction(
         icon: Icons.play_arrow,
         label: watchStateOf(item).hasProgress ? l10n.resume : l10n.play,
-        onSelect: () => _playOnDetails(context, item),
+        onSelect: () => playOnDetails(context, item),
       ));
     }
 
@@ -281,7 +311,7 @@ List<ItemContextAction> contextActionsFor(
       actions.add(ItemContextAction(
         icon: Icons.restart_alt,
         label: l10n.restart,
-        onSelect: () => _playOnDetails(context, item, fromStart: true),
+        onSelect: () => playOnDetails(context, item, fromStart: true),
       ));
     }
 

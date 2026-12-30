@@ -660,6 +660,7 @@ abstract class MusicCategoryState<T extends StatefulWidget>
                   : MusicGridCard(
                       focusNode: node('$id:$i'),
                       onTap: () => onSelect(items[i], i),
+                      playItem: items[i],
                       onFocus: onFocus == null ? null : () => onFocus(i),
                       edges: MusicGridEdges(
                         up: firstRow ? () => move(stop, true) : null,

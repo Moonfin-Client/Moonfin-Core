@@ -100,7 +100,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return 'Kontot för $name är tillfälligt otillgängligt.';
+    return '${name}s konto är inte tillgängligt just nu.';
   }
 
   @override
@@ -116,21 +116,21 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String timesUpResumesToday(String time) {
-    return 'Kontot blir tillgängligt igen i dag kl. $time.';
+    return 'Du kan använda den igen i dag kl. $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'Kontot blir tillgängligt igen i morgon kl. $time.';
+    return 'Du kan använda den igen imorgon kl. $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'Kontot blir tillgängligt igen $day kl. $time.';
+    return 'Du kan använda den igen den $day kl. $time.';
   }
 
   @override
-  String get waitingForAuthorization => 'Väntar på godkännande…';
+  String get waitingForAuthorization => 'Väntar på behörighet...';
 
   @override
   String get back => 'Tillbaka';
@@ -2974,13 +2974,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Läser in strömmen…';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Stoppar tidigare uppspelning...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Återställer position...';
 
   @override
   String get failedToLoadRecordings => 'Det gick inte att ladda inspelningar';
@@ -3869,7 +3869,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Förhandsvisningen följer reglaget när du drar det längs tidslinjen.';
+      'Förhandsgranska bilder längs tidslinjen när du drar, i stället för att förbli centrerad';
 
   @override
   String get trickplayPauseWhileScrubbing => 'Pausa när du drar i tidslinjen';
@@ -4360,7 +4360,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get enableDtsPassthrough =>
-      'Skicka DTS-ljudet oförändrat till hemmabioreceivern. Det kräver ett DTS-ljudspår och en receiver som stöder DTS.';
+      'Bitstream DTS-ljud endast till AVR; kräver stöd från mottagaren och DTS-källspår';
 
   @override
   String get settingsAudioFallbackCodec => 'Reservcodec för ljud';
@@ -4725,7 +4725,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Visa två undertextspår samtidigt. I undertextmenyn får du då först välja om du vill ändra det primära eller det sekundära spåret.';
+      'Visa ett andra undertextspår samtidigt. Undertextmenyn frågar då efter det primära eller sekundära spåret först';
 
   @override
   String get defaultToNoSubtitles => 'Inga undertexter som standard';
@@ -13509,11 +13509,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Välj bildtyp. Informationen visas högst upp på startsidan.';
+      'Välj en bildtyp, detaljer högst upp på Hem';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Korten behåller sin form. Ingen information visas.';
+      'Korten behåller sin form, inga detaljer';
 
   @override
   String get homeRowFollowAllRows => 'Följ inställningen för alla rader';
@@ -14942,11 +14942,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Dagens byte är förbrukat. Du får ett nytt vid midnatt UTC.';
+      'Använd idag, återställs vid midnatt UTC';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Veckans byte är förbrukat. Du får ett nytt på måndag UTC.';
+      'Används i veckan, kommer tillbaka måndag UTC';
 
   @override
   String get achievementsRerollConfirm => 'Vill du byta ut de här uppdragen?';
@@ -16711,6 +16711,51 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get seerrRuntime => 'Speltid';
+
+  @override
+  String get seerrStatusReturning => 'Återkommer';
+
+  @override
+  String get seerrStatusPlanned => 'Planerad';
+
+  @override
+  String get seerrStatusInProduction => 'Under produktion';
+
+  @override
+  String get seerrStatusCanceled => 'Avbruten';
+
+  @override
+  String get seerrStatusPilot => 'Pilotavsnitt';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Före $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under tiden $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from till $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Över $duration';
+  }
 
   @override
   String get subtitleHdrSeparate => 'Separat HDR-stil';
@@ -18924,6 +18969,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsLivePreview => 'Förhandsgranskning i realtid';
 
   @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
+
+  @override
   String settingsPreviewShowsOn(String screen) {
     return 'Visas i förhandsvisningen av $screen';
   }
@@ -20559,128 +20610,130 @@ class AppLocalizationsSv extends AppLocalizations {
   String get favoriteSongsRow => 'Favoritlåtar';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb-listor';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Sortera raderna med topplistor från IMDb.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB-listor';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Sortera raderna med topplistor från TMDB.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'TMDB-API-nyckeln måste konfigureras i Moonbase-inställningarna för att använda den här funktionen.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr rader';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Anpassa upptäcktsraderna från Seerr.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Egna rader';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'AVANCERAT: Konfigurera anpassade hemmappar från en mängd olika källor.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Mediatypbrickor';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Visa FLM / SERIE-etiketter på externa startskärmskortn korteilla';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Uppdatera Anpassade Rader';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Tvinga fram en fullständig uppdatering av cacheminnena för de anpassade raderna.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'Uppdaterar Anpassade Rader';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Uppdaterar dina anpassade rader och uppdaterar deras cacher...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Dina anpassade rader har uppdaterats.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Det gick inte att uppdatera anpassade rader: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Se om';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Visa raden Se igen';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Visa raden Titta igen i hemsektionerna.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Välj hur färdigsedda titlar ska sorteras';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Senast visade';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Slumpmässigt';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Ta med filmer';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Visa sedda filmer i raden Se igen';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Ta med serier';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Visa sedda tv-serier i raden Se igen';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Ta med samlingar';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Visa sedda samlingar i raden Se igen';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Samlingsrad';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Samlingsrad från $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Genrerad';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Spellisterad';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Ljudrad';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Fråga om du vill fortsätta titta efter X avsnitt i följd.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle =>
+      'Identifiera på nytt & tillämpa rekommenderade';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Kör ljudidentifiering igen och återställ till rekommenderade inställningar.';
 }

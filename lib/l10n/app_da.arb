@@ -21584,7 +21584,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Vis rækken Se igen i Hjem-sektioner",
+    "displayRewatchRowSubtitle": "Vis rækken Se igen i Hjem-sektioner.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21660,5 +21660,29 @@
     "audioRedetectSubtitle": "Kør lydregistrering igen, og nulstil til de anbefalede indstillinger.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "timesUpMessage": "Denne konto er ikke tilgængelig lige nu.",
+    "@timesUpMessage": {
+        "description": "Explanation on the Time's up screen"
+    },
+    "seerrStatusReturning": "Vender tilbage",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Planlagt",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "I produktion",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Annulleret",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Pilot",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
     }
 }

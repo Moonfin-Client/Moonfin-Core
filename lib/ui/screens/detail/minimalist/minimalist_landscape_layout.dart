@@ -7,14 +7,14 @@ import 'widgets/minimalist_rail_insets.dart';
 
 /// TV and desktop: the title and buttons sit low on the left over the artwork,
 /// with the episodes along the bottom. Nothing competes with them for the
-/// upper half, which is where the picture is.
+/// upper half, which is where the picture is. A phone held sideways is too
+/// short for all of it, so there the page scrolls.
 class MinimalistLandscapeLayout extends StatelessWidget {
   /// The share of the column the episodes may take.
   ///
   /// The title and the buttons are the fixed part and the rail is what gives,
   /// so the rail gets a ceiling rather than what it likes. Without one it
-  /// grows past the room below and the title block, which sits in an [Align]
-  /// that doesn't clip, paints straight over the season tabs.
+  /// grows past the room below and the page has to scroll.
   static const double _kEpisodesShare = 0.46;
 
   /// Below this the designed gaps are a real share of the screen, so they
@@ -92,36 +92,41 @@ class MinimalistLandscapeLayout extends StatelessWidget {
             ],
           );
 
-          return Padding(
-            padding: padding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: sides,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.bottomLeft,
-                            child: content,
+          return SingleChildScrollView(
+            clipBehavior: Clip.none,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: padding,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: sides,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomLeft,
+                              child: content,
+                            ),
                           ),
-                        ),
-                        if (aside != null) ...[
-                          const SizedBox(width: 48),
-                          Align(alignment: Alignment.bottomRight, child: aside!),
+                          if (aside != null) ...[
+                            const SizedBox(width: 48),
+                            aside!,
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
+                    if (episodesBox != null) ...[
+                      SizedBox(height: contentToEpisodes),
+                      MinimalistRailInsets(insets: sides, child: episodesBox),
+                    ],
+                  ],
                 ),
-                if (episodesBox != null) ...[
-                  SizedBox(height: contentToEpisodes),
-                  MinimalistRailInsets(insets: sides, child: episodesBox),
-                ],
-              ],
+              ),
             ),
           );
         },

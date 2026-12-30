@@ -169,7 +169,8 @@ List<Map<String, dynamic>> deinterlaceCodecProfiles() => [
 class PlaybackManager implements AudioOwnable {
   static const _mediaReadyPollInterval = Duration(milliseconds: 100);
   static const _defaultMediaReadyTimeout = Duration(seconds: 60);
-  static const _onlineStartupReadyTimeout = Duration(seconds: 15);
+  // For intros, and for stream recoveries, which try more than once.
+  static const _shortMediaReadyTimeout = Duration(seconds: 15);
 
   PlayerBackend? _backend;
   MediaStreamResolver? _resolver;
@@ -291,6 +292,7 @@ class PlaybackManager implements AudioOwnable {
   Future<int?> Function()? savedAutoBitrateProvider;
   DateTime? _playbackStartTime;
   bool _waitingForMedia = false;
+  bool _openFailed = false;
   SubtitleRendererMode _subtitleRendererMode = SubtitleRendererMode.native;
   bool _isAutoNexting = false;
   bool _isManualNexting = false;
@@ -321,6 +323,11 @@ class PlaybackManager implements AudioOwnable {
   bool _forceExternalPlayerOnce = false;
   bool _forceExternalChooserOnce = false;
   bool _streamRecoveryInFlight = false;
+
+  /// Whether the current stream is what the server gave when both direct
+  /// routes were refused. Asking again would only bring back the same stream,
+  /// unless the resolver can replan, which leaves out what already failed.
+  bool _directRoutesRefused = false;
   final Set<String> _vetoedAudioCodecs = <String>{};
 
   /// Video codecs this device failed to decode, kept off every later resolve
@@ -1540,11 +1547,13 @@ class PlaybackManager implements AudioOwnable {
 
   /// Empty unless the starts belong to the item playing now. This manager is
   /// one instance shared with the audio screens, which never set chapters, so
-  /// a song must not inherit a film's. An episode gets none either, so next
-  /// and previous move between episodes instead of through its chapters.
+  /// a song must not inherit a film's. An episode gets none either, nor does
+  /// a film queued with other titles, so next and previous move between them
+  /// instead of through chapters.
   List<Duration> get _currentChapterStarts =>
       identical(queueService.currentItem, _chapterStartsItem) &&
-          !_isEpisode(queueService.currentItem)
+          !_isEpisode(queueService.currentItem) &&
+          queueService.items.where((item) => !_isPreroll(item)).length < 2
       ? _chapterStarts
       : const [];
 
@@ -2320,10 +2329,8 @@ class PlaybackManager implements AudioOwnable {
 
   /// Records [resolution]'s video codec as one this device can't decode, so
   /// the recovery and every later resolve of the item get it re-encoded.
-  /// Only for a session the server can replan. H.264 stays, since it's what
-  /// the server transcodes to.
+  /// H.264 stays, since it's what the server transcodes to.
   void _vetoSourceVideoCodec(StreamResolutionResult resolution) {
-    if (_replannerFor(resolution) == null) return;
     final codec =
         _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
     if (codec == null || codec == 'h264') return;
@@ -2766,6 +2773,7 @@ class PlaybackManager implements AudioOwnable {
     }
 
     void emitFailedBringupState(String fallbackMessage) {
+      _openFailed = true;
       final message = event['message']?.toString().trim();
       _setBringupState(
         PlaybackBringupState(
@@ -2920,11 +2928,12 @@ class PlaybackManager implements AudioOwnable {
     bool canReResolve() =>
         resolution != null &&
         resolution.playMethod != StreamPlayMethod.transcode &&
+        (!_directRoutesRefused || _replannerFor(resolution) != null) &&
         !_isOfflinePlayback &&
         !_streamRecoveryInFlight;
 
     Future<void> recoverViaTranscode({
-      String reason = 'unsupported-audio-recovery',
+      String? reason,
       bool Function()? shouldProceed,
       bool Function()? autoPlayIntent,
       bool forceTranscode = true,
@@ -2947,7 +2956,7 @@ class PlaybackManager implements AudioOwnable {
           forceTranscode: forceTranscode,
           disableDirectPlay: disableDirectPlay,
           isErrorRecovery: true,
-          reason: reason,
+          reason: reason ?? '${kind?.replaceAll('_', '-')}-recovery',
           shouldProceed: shouldProceed,
           autoPlayIntent: autoPlayIntent,
           allowStartupRecovery: allowStartupRecovery,
@@ -3036,6 +3045,8 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
       _suppressNextGenericBackendError = true;
+      // A transcode can still copy the video, so the codec has to go too.
+      if (kind == 'unsupported_video') _vetoSourceVideoCodec(resolution!);
       await recoverViaTranscode();
       return;
     }
@@ -3068,7 +3079,11 @@ class PlaybackManager implements AudioOwnable {
         !_waitingForMedia &&
         !_streamRecoveryInFlight) {
       await recoverViaTranscode();
+      return;
     }
+
+    // Nothing is left to try, so the plain error that follows has to show.
+    _suppressNextGenericBackendError = false;
   }
 
   Future<void> _autoNext() async {
@@ -3918,6 +3933,7 @@ class PlaybackManager implements AudioOwnable {
     }
 
     _currentResolution = resolution;
+    _directRoutesRefused = forceTranscode;
     _ownedPlaySessionId = resolution.playSessionId;
     _streamsOutdatedItemId = null;
     _lastPlaybackItem = item;
@@ -4019,6 +4035,7 @@ class PlaybackManager implements AudioOwnable {
     _suppressNextGenericBackendError = false;
     _lastPlayerErrorKind = null;
     _waitingForMedia = true;
+    _openFailed = false;
     bool mediaReady = false;
     Object? startupError;
     StackTrace? startupStackTrace;
@@ -4153,7 +4170,9 @@ class PlaybackManager implements AudioOwnable {
         );
         mediaReady = await _waitForMediaReady(
           isTranscode: resolution.playMethod == StreamPlayMethod.transcode,
-          timeout: _onlineStartupReadyTimeout,
+          timeout: _isPreroll(item) || _suppressFailedBringupDuringRecovery
+              ? _shortMediaReadyTimeout
+              : _defaultMediaReadyTimeout,
         );
       } else {
         mediaReady = true;
@@ -4674,8 +4693,8 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<bool> _waitForMediaReady({
+    required Duration timeout,
     bool isTranscode = false,
-    Duration timeout = _defaultMediaReadyTimeout,
   }) async {
     bool isReady() {
       if (_backend!.duration > Duration.zero) return true;
@@ -4692,10 +4711,13 @@ class PlaybackManager implements AudioOwnable {
       return true;
     }
 
+    final sessionToken = _playbackSessionToken;
     final attempts =
         timeout.inMilliseconds ~/ _mediaReadyPollInterval.inMilliseconds;
     for (var i = 0; i < attempts; i++) {
+      if (_openFailed) return false;
       await Future.delayed(_mediaReadyPollInterval);
+      if (sessionToken != _playbackSessionToken) return false;
       if (isReady()) {
         return true;
       }
@@ -6101,6 +6123,7 @@ class PlaybackManager implements AudioOwnable {
 
     _playbackStartTime = clock();
     _waitingForMedia = true;
+    _openFailed = false;
     ++_playbackSessionToken;
     final offlineStreams =
         (_offlineMetadataByUrl[url]?['MediaStreams'] as List?)

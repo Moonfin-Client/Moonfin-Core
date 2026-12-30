@@ -200,6 +200,7 @@ class DetailSeasonsRow extends StatelessWidget {
             watchedBehavior: watchedBehavior,
             itemType: season.type,
             focusNode: index == 0 ? firstItemFocusNode : null,
+            playItem: season,
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),
@@ -469,6 +470,9 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
         focusNode: widget.focusNode,
         onFocusChange: (focused) => setFocused(focused),
         onKeyEvent: (_, event) {
+          if (handlePlayKey(context, widget.episode, event)) {
+            return KeyEventResult.handled;
+          }
           final customResult = widget.onKeyEvent?.call(event);
           if (customResult != null && customResult != KeyEventResult.ignored) {
             return customResult;
@@ -761,6 +765,9 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
         focusNode: widget.focusNode,
         onFocusChange: (focused) => setFocused(focused),
         onKeyEvent: (_, event) {
+          if (handlePlayKey(context, widget.episode, event)) {
+            return KeyEventResult.handled;
+          }
           final customResult = widget.onKeyEvent?.call(event);
           if (customResult != null && customResult != KeyEventResult.ignored) {
             return customResult;
@@ -1026,6 +1033,9 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
         focusNode: widget.focusNode,
         onFocusChange: (focused) => setFocused(focused),
         onKeyEvent: (node, event) {
+          if (handlePlayKey(context, widget.episode, event)) {
+            return KeyEventResult.handled;
+          }
           if (widget.onKeyEvent != null) {
             final res = widget.onKeyEvent!(node, event);
             if (res != KeyEventResult.ignored) return res;

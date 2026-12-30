@@ -581,6 +581,7 @@ class FilmographyRow extends StatelessWidget {
             watchedBehavior: watchedBehavior,
             itemType: item.type,
             focusNode: index == 0 ? firstFocusNode : null,
+            playItem: item,
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),

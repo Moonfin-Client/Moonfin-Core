@@ -492,6 +492,7 @@ class _SubtitleCustomizationScreenState
       ),
     );
     return SettingsPreviewReporter(
+      tile: true,
       describe: () => SettingsPreviewEntry(prefKey: previewKey, title: label),
       child: tile,
     );
@@ -580,6 +581,7 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
   @override
   Widget build(BuildContext context) {
     return SettingsPreviewReporter(
+      tile: true,
       describe: () => SettingsPreviewEntry(
         prefKey: widget.preference.key,
         title: widget.title,
@@ -688,6 +690,7 @@ class _BoldTileState extends State<_BoldTile> {
   @override
   Widget build(BuildContext context) {
     return SettingsPreviewReporter(
+      tile: true,
       describe: () => SettingsPreviewEntry(
         prefKey: widget.preference.key,
         title: widget.title,

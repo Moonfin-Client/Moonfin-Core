@@ -15021,7 +15021,7 @@
     "@mergeRadarrSonarrCalendars": {
         "description": "Shows the Radarr and Sonarr calendars as a single home row"
     },
-    "buttonShownInSyncPlayGroup": "Só aparece enquanto estiver num grupo de visualização",
+    "buttonShownInSyncPlayGroup": "Só aparece enquanto estiver numa sessão de grupo",
     "@buttonShownInSyncPlayGroup": {
         "description": "Hint under the SyncPlay and Watch with group buttons in the button settings, which only appear once the user has joined a group"
     },
@@ -17262,7 +17262,7 @@
     "@watchPartyNoSuggestions": {
         "description": "Shown when a Watch Party vote has no movies"
     },
-    "watchPartySuggested": "Adicionado à votação da Watch Party",
+    "watchPartySuggested": "Adicionado à votação da Sessão de Grupo",
     "@watchPartySuggested": {
         "description": "Snackbar after the host adds a movie to the Watch Party vote"
     },
@@ -17275,11 +17275,11 @@
             }
         }
     },
-    "watchParty": "Watch Party",
+    "watchParty": "Sessão de Grupo",
     "@watchParty": {
         "description": "Title of Silo's Watch Party screen"
     },
-    "watchPartyUnavailable": "Este servidor não disponibiliza Watch Party.",
+    "watchPartyUnavailable": "Este servidor não disponibiliza Sessões de Grupo.",
     "@watchPartyUnavailable": {
         "description": "Shown when the Silo server has no Watch Party rooms"
     },
@@ -17299,7 +17299,7 @@
     "@watchPartyWaitingForHost": {
         "description": "Shown to Watch Party guests before anything is picked"
     },
-    "watchPartyShareCode": "Os outros juntam-se com este código a partir do ecrã de Watch Party.",
+    "watchPartyShareCode": "Os outros juntam-se com este código a partir do ecrã da Sessão em Grupo",
     "@watchPartyShareCode": {
         "description": "Under a Watch Party room's code"
     },
@@ -17366,11 +17366,11 @@
     "@watchPartyEnd": {
         "description": "Host button that closes the Watch Party room for everyone"
     },
-    "watchPartyEnded": "A Watch Party terminou.",
+    "watchPartyEnded": "A Sessão em Grupo terminou.",
     "@watchPartyEnded": {
         "description": "Shown when the Watch Party room was closed"
     },
-    "watchPartyStaged": "Escolhido para a Watch Party",
+    "watchPartyStaged": "Escolhido para a Sessão em Grupo",
     "@watchPartyStaged": {
         "description": "Snackbar after the host picks an item for the Watch Party"
     },
@@ -17530,7 +17530,7 @@
     "@watchPartyStartsTogether": {
         "description": "Lobby note on how a party starts"
     },
-    "watchPartyStatusInSync": "Em sincronia",
+    "watchPartyStatusInSync": "Sincronizado",
     "@watchPartyStatusInSync": {
         "description": "Member status in a watch party"
     },
@@ -17649,7 +17649,7 @@
             }
         }
     },
-    "watchPartyToastYouAreHost": "Agora é o anfitrião",
+    "watchPartyToastYouAreHost": "Agora tu és o anfitrião",
     "@watchPartyToastYouAreHost": {
         "description": "Toast in a watch party"
     },
@@ -17678,7 +17678,7 @@
     "@watchPartyToastReconnecting": {
         "description": "Toast when the connection to the room drops"
     },
-    "watchPartyToastReconnected": "De volta à sala",
+    "watchPartyToastReconnected": "De volta à sessão",
     "@watchPartyToastReconnected": {
         "description": "Toast when the connection to the room is back"
     },
@@ -17703,7 +17703,7 @@
     "@watchPartyBackToClose": {
         "description": "TV hint on the watch party quick bar"
     },
-    "watchPartyReplyHaha": "Haha",
+    "watchPartyReplyHaha": "Ah Ah",
     "@watchPartyReplyHaha": {
         "description": "TV quick reply in a watch party chat"
     },
@@ -17727,7 +17727,7 @@
     "@watchPartyReactionLove": {
         "description": "Name of a watch party reaction"
     },
-    "watchPartyReactionHaha": "Haha",
+    "watchPartyReactionHaha": "Ah Ah",
     "@watchPartyReactionHaha": {
         "description": "Name of a watch party reaction"
     },
@@ -20155,7 +20155,7 @@
     "@afterHoursBackToArcade": {
         "description": "Button that leaves a finished game for the arcade menu"
     },
-    "afterHoursArcade": "Arcade",
+    "afterHoursArcade": "Arcada",
     "@afterHoursArcade": {
         "description": "Short button on a phone that leaves a finished game for the arcade menu"
     },
@@ -21733,5 +21733,90 @@
     "audioRedetectSubtitle": "Executar novamente a deteção de áudio e repor as definições recomendadas.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "Vai regressar",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Planeado",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "Em produção",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Cancelado",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Piloto",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrRuntimeBetween": "{from} a {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrReleasedDecade": "{year}s",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Antes de {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Menos de {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Mais de {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsHide": "Esconder definições",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Mostrar definições",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

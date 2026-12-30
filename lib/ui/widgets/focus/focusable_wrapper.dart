@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../../data/models/aggregated_item.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/focus/key_event_utils.dart';
+import 'context_action.dart';
 import 'focus_theme.dart';
 
 class FocusableWrapper extends StatefulWidget {
@@ -34,11 +36,17 @@ class FocusableWrapper extends StatefulWidget {
   final bool enableLongPress;
   final Duration longPressDuration;
   final FocusOnKeyEventCallback? onKeyEvent;
+
+  /// The title the remote's Play button starts.
+  final AggregatedItem? playItem;
   final String? semanticLabel;
   final bool suppressFocusGlow;
 
   /// Draws the focus border while a mouse is over it too.
   final bool highlightOnHover;
+
+  /// Draws the focus border around the child instead of over its edge.
+  final bool borderOutside;
 
   const FocusableWrapper({
     super.key,
@@ -65,9 +73,11 @@ class FocusableWrapper extends StatefulWidget {
     this.enableLongPress = false,
     this.longPressDuration = const Duration(milliseconds: 500),
     this.onKeyEvent,
+    this.playItem,
     this.semanticLabel,
     this.suppressFocusGlow = false,
     this.highlightOnHover = false,
+    this.borderOutside = false,
   });
 
   /// Whether the [FocusableWrapper] with [useBackgroundFocus] above [context]
@@ -182,6 +192,10 @@ class _FocusableWrapperState extends State<FocusableWrapper>
   }
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    if (handlePlayKey(context, widget.playItem, event)) {
+      return KeyEventResult.handled;
+    }
+
     final override = widget.onKeyEvent?.call(node, event);
     if (override != null && override != KeyEventResult.ignored) return override;
 
@@ -293,6 +307,9 @@ class _FocusableWrapperState extends State<FocusableWrapper>
                     borders.focusBorder.copyWith(
                       color: color,
                       width: borderWidth,
+                      strokeAlign: widget.borderOutside
+                          ? BorderSide.strokeAlignOutside
+                          : null,
                     ),
                   ),
                 ),
