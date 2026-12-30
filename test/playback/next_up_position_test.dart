@@ -93,4 +93,80 @@ void main() {
     expect(rect.right, screen.width - 24);
     expect(rect.bottom, screen.height - 120);
   });
+
+  testWidgets(
+    'shows top-left back arrow for exit separately from bottom-right dismiss X',
+    (tester) async {
+      var exited = 0;
+      var dismissed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Stack(
+            children: [
+              NextUpOverlay(
+                nextItem: const AggregatedItem(
+                  id: 'next',
+                  serverId: 'server',
+                  rawData: {'Name': 'Next Episode', 'SeriesId': 'series'},
+                ),
+                timeoutMs: 15000,
+                onPlayNext: () {},
+                onDismiss: () => dismissed++,
+                onExit: () => exited++,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final backFinder = find.byIcon(Icons.arrow_back_rounded);
+      final closeFinder = find.byIcon(Icons.close_rounded);
+      expect(backFinder, findsOneWidget);
+      expect(closeFinder, findsOneWidget);
+
+      await tester.tap(backFinder);
+      await tester.pump();
+      expect(exited, 1);
+      expect(dismissed, 0);
+
+      await tester.tap(closeFinder);
+      await tester.pump();
+      expect(exited, 1);
+      expect(dismissed, 1);
+
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('omits top-left back arrow when onExit is null', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Stack(
+          children: [
+            NextUpOverlay(
+              nextItem: const AggregatedItem(
+                id: 'next',
+                serverId: 'server',
+                rawData: {'Name': 'Next Episode', 'SeriesId': 'series'},
+              ),
+              timeoutMs: 15000,
+              onPlayNext: () {},
+              onDismiss: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }

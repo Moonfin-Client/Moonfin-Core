@@ -28,9 +28,11 @@ class NextUpOverlay extends StatefulWidget {
   final int timeoutMs;
   final VoidCallback? onPlayNext;
   final VoidCallback onDismiss;
+  final VoidCallback? onExit;
   final VoidCallback? onTimeout;
   final FocusNode? focusNode;
   final FocusNode? dismissFocusNode;
+  final FocusNode? exitFocusNode;
   final bool isMinimal;
 
   /// When the next episode airs, for the card shown when the library has no
@@ -55,9 +57,11 @@ class NextUpOverlay extends StatefulWidget {
     required this.timeoutMs,
     required VoidCallback this.onPlayNext,
     required this.onDismiss,
+    this.onExit,
     this.onTimeout,
     this.focusNode,
     this.dismissFocusNode,
+    this.exitFocusNode,
     this.isMinimal = false,
     this.countdown,
     this.countsDown = true,
@@ -82,7 +86,9 @@ class NextUpOverlay extends StatefulWidget {
     this.countsDown = true,
   }) : nextItem = null,
        imageUrl = null,
-       onPlayNext = null;
+       onPlayNext = null,
+       onExit = null,
+       exitFocusNode = null;
 
   @override
   State<NextUpOverlay> createState() => _NextUpOverlayState();
@@ -95,6 +101,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
   AppLifecycleListener? _lifecycle;
   bool _playFocused = false;
   bool _dismissFocused = false;
+  bool _exitFocused = false;
   bool _reminderSet = false;
   bool _reminderBusy = false;
 
@@ -231,6 +238,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 
     final eyebrow = Text(
       l10n.upNext,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: Colors.white.withValues(alpha: 0.85),
         fontSize: widget.isMinimal ? 11 : 12,
@@ -272,9 +281,92 @@ class _NextUpOverlayState extends State<NextUpOverlay>
       overflow: TextOverflow.ellipsis,
     );
 
+    final exitButton = widget.onExit != null
+        ? Focus(
+            focusNode: widget.exitFocusNode,
+            onFocusChange: (focused) {
+              if (_exitFocused != focused) {
+                setState(() => _exitFocused = focused);
+              }
+            },
+            onKeyEvent: (_, event) {
+              if (event is KeyDownEvent &&
+                  (event.logicalKey == LogicalKeyboardKey.select ||
+                      event.logicalKey == LogicalKeyboardKey.enter ||
+                      event.logicalKey == LogicalKeyboardKey.space)) {
+                widget.onExit!();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: Tooltip(
+              message: l10n.exit,
+              excludeFromSemantics: true,
+              child: Semantics(
+                button: true,
+                label: l10n.exit,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: widget.onExit,
+                    canRequestFocus: false,
+                    customBorder: const CircleBorder(),
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Center(
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _exitFocused
+                                ? AppColorScheme.accent
+                                : Colors.black.withValues(alpha: 0.45),
+                            border: _exitFocused
+                                ? Border.fromBorderSide(
+                                    ThemeRegistry.active.borders.focusBorder,
+                                  )
+                                : null,
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.arrow_back_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+        : null;
+
     final headerRow = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [eyebrow, ?countdownText],
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (exitButton != null) ...[
+                exitButton,
+                const SizedBox(width: 2),
+              ],
+              Flexible(child: eyebrow),
+            ],
+          ),
+        ),
+        if (countdownText != null) ...[
+          const SizedBox(width: 8),
+          countdownText,
+        ],
+      ],
     );
 
     final titleBlock = Column(
@@ -385,10 +477,11 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: 14,
-                        top: 12,
-                        right: 14,
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
+                        start: exitButton != null ? 8 : 14,
+                        top: exitButton != null ? 6 : 12,
+                        end: 14,
                         child: headerRow,
                       ),
                       Positioned(
