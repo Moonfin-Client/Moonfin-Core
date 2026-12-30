@@ -21765,5 +21765,13 @@
                 "type": "String"
             }
         }
+    },
+    "settingsHide": "Dölj inställningar",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Visa inställningar",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }
