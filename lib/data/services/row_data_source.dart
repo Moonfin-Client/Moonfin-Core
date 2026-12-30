@@ -3308,6 +3308,141 @@ class RowDataSource {
     );
   }
 
+  /// Titles of one library to follow [base], from the source picked for
+  /// recommendations.
+  Future<List<AggregatedItem>> loadLibraryRecommendations(
+    String parentId,
+    String serverId, {
+    required bool isSeries,
+    required AggregatedItem base,
+  }) async {
+    final source = GetIt.instance<UserPreferences>()
+        .effectiveRecommendationSystemSource;
+
+    var items = const <AggregatedItem>[];
+    try {
+      if (source == RecommendationSystemSource.server) {
+        final data = await _client.itemsApi.getSimilarItems(base.id, limit: 50);
+        items = _parseItems(data, serverId);
+      } else if (source != RecommendationSystemSource.local) {
+        final online = await getRecommendations(
+          serverId: serverId,
+          baseItem: base,
+          isLocal: false,
+          limit: 40,
+        );
+        // These carry a TMDB id as their own, which is what they match on.
+        final matched = await withLibraryCopies(serverId, [
+          for (final item in online)
+            AggregatedItem(
+              id: item.id,
+              serverId: item.serverId,
+              rawData: {
+                ...item.rawData,
+                'ProviderIds': {'Tmdb': item.id},
+              },
+            ),
+        ]);
+        items = [
+          for (final item in matched)
+            if (item.serverId == serverId) item,
+        ];
+      }
+      if (items.isNotEmpty) {
+        items = _filterServerRecommendations(
+          await _onlyIn(parentId, items, isSeries: isSeries),
+          base,
+        );
+      }
+    } catch (e) {
+      debugPrint('[RowDataSource] Library recommendations failed: $e');
+      items = const [];
+    }
+
+    // Too few to be worth a row, such as an online source with nothing set up.
+    if (items.length < _minRecommendations) {
+      final local = await getRecommendations(
+        serverId: serverId,
+        baseItem: base,
+        isLocal: true,
+        parentId: parentId,
+        limit: 20,
+      );
+      final known = {for (final item in items) item.id};
+      items = [
+        ...items,
+        for (final item in local)
+          if (!known.contains(item.id)) item,
+      ];
+    }
+    return items.take(20).toList();
+  }
+
+  static const _minRecommendations = 5;
+
+  /// What was watched last in a library, newest first and each title once, with
+  /// the genres and people that say what they have in common.
+  Future<List<AggregatedItem>> loadLibraryHistory(
+    String parentId,
+    String serverId, {
+    required bool isSeries,
+  }) async {
+    const fields = '$_fields,Tags,People,Studios,ProviderIds';
+    final response = await _getItemsWithFallback(
+      parentId: parentId,
+      includeItemTypes: [isSeries ? 'Episode' : 'Movie'],
+      filters: const ['IsPlayed'],
+      sortBy: 'DatePlayed',
+      sortOrder: 'Descending',
+      recursive: true,
+      limit: isSeries ? 60 : 20,
+      fields: isSeries ? _fields : fields,
+    );
+    final watched = _parseItems(response, serverId);
+    if (!isSeries) return watched;
+    final seriesIds = {for (final episode in watched) ?episode.seriesId};
+    final series = await Future.wait(
+      seriesIds.take(8).map((id) async {
+        try {
+          return AggregatedItem(
+            id: id,
+            serverId: serverId,
+            rawData: await _client.itemsApi.getItem(id, fields: fields),
+          );
+        } catch (_) {
+          return null;
+        }
+      }),
+    );
+    return withoutBlockedItems([...series.nonNulls]);
+  }
+
+  /// The [items] this library holds. Jellyfin leaves the library out of a
+  /// lookup by id, so it's asked for what it has from the same years instead.
+  Future<List<AggregatedItem>> _onlyIn(
+    String parentId,
+    List<AggregatedItem> items, {
+    required bool isSeries,
+  }) async {
+    final response = await _client.itemsApi.getItems(
+      parentId: parentId,
+      includeItemTypes: [isSeries ? 'Series' : 'Movie'],
+      years: {for (final item in items) ?item.productionYear}.toList(),
+      recursive: true,
+      collapseBoxSetItems: false,
+      fields: '',
+      enableUserData: false,
+      enableTotalRecordCount: false,
+    );
+    final held = {
+      for (final raw in _rawItems(response)) raw['Id']?.toString(),
+    };
+    return withoutBlockedItems([
+      for (final item in items)
+        if (held.contains(item.id)) item,
+    ]);
+  }
+
   Future<List<AggregatedItem>> getRecommendations({
     required String serverId,
     required AggregatedItem baseItem,
@@ -3315,6 +3450,7 @@ class RowDataSource {
     List<String>? candidateItemTypes,
     int limit = 15,
     bool? includeWatched,
+    String? parentId,
   }) async {
     final prefs = GetIt.instance<UserPreferences>();
     final itemDetail = baseItem.rawData;
@@ -3364,7 +3500,9 @@ class RowDataSource {
       // A pool gathered from a narrowed set of libraries is not the pool a
       // server wide sweep gives, so the scope belongs in the key or a toggled
       // library would keep answering from the cache.
-      final parentIds = await _visibleLibraryIds(types);
+      final parentIds = parentId != null
+          ? [parentId]
+          : await _visibleLibraryIds(types);
       final scope = parentIds?.join(',') ?? '';
 
       final candidatesMap = <String, Map<String, dynamic>>{};

@@ -58,6 +58,7 @@ class LibraryHeaderModel {
     this.onDisplay,
     this.onShuffle,
     this.hud,
+    this.suggestions,
   });
 
   final String title;
@@ -103,6 +104,9 @@ class LibraryHeaderModel {
 
   /// The focused item details, only on TV and desktop.
   final Widget? hud;
+
+  /// Null for a library that has no suggestions.
+  final LibrarySuggestionsToggle? suggestions;
 
   /// TV and desktop draw the letters in the header. Phones get the scrub rail.
   bool get showAlpha => alphabetApplies && alphabetOn;
@@ -191,6 +195,10 @@ class ModernLibraryHeader extends StatelessWidget {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
+                            if (m.suggestions case final toggle?) ...[
+                              LibrarySuggestionsButton(toggle: toggle),
+                              gap,
+                            ],
                             _Pill(
                               focusNode: m.sortFocusNode,
                               icon: Icons.sort,
@@ -325,6 +333,10 @@ class CompactLibraryHeader extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
+                  if (m.suggestions case final toggle?) ...[
+                    LibrarySuggestionsButton(toggle: toggle, compact: true),
+                    gap,
+                  ],
                   _Pill(
                     compact: true,
                     focusNode: m.sortFocusNode,
@@ -358,6 +370,13 @@ class CompactLibraryHeader extends StatelessWidget {
                   ],
                 ],
               ),
+            ),
+          ] else if (m.suggestions case final toggle?) ...[
+            // The Docked bar has no room left for it.
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LibrarySuggestionsButton(toggle: toggle, compact: true),
             ),
           ],
           const SizedBox(height: 4),
@@ -449,6 +468,19 @@ class DockedLibraryPanel extends StatelessWidget {
                 onTvKeyEvent: m.onTvSearchKey,
               ),
               SizedBox(height: 16 * scale),
+              if (m.suggestions case final toggle?) ...[
+                Semantics(
+                  selected: toggle.on,
+                  child: _PanelRow(
+                    focusNode: toggle.focusNode,
+                    icon: Icons.auto_awesome_outlined,
+                    label: l10n.suggestions,
+                    trailing: toggle.on ? Icons.check : null,
+                    onTap: toggle.onTap,
+                  ),
+                ),
+                rowGap,
+              ],
               _PanelRow(
                 focusNode: m.sortFocusNode,
                 icon: Icons.sort,
@@ -771,6 +803,147 @@ class _LibraryTitle extends StatelessWidget {
   }
 }
 
+/// Whether a library shows its suggestions, and the way to switch.
+@immutable
+class LibrarySuggestionsToggle {
+  const LibrarySuggestionsToggle({
+    required this.on,
+    required this.onTap,
+    required this.focusNode,
+    required this.onDown,
+  });
+
+  final bool on;
+  final VoidCallback onTap;
+  final FocusNode focusNode;
+
+  /// Down on a remote, when the header sits over the grid. Returns false to
+  /// leave the key alone.
+  final bool Function() onDown;
+}
+
+/// Swaps the grid for suggestions and back. It keeps its name in every style,
+/// since an icon alone wouldn't say what it opens.
+class LibrarySuggestionsButton extends StatelessWidget {
+  const LibrarySuggestionsButton({
+    super.key,
+    required this.toggle,
+    this.compact = false,
+    this.height,
+    this.onUp,
+  });
+
+  final LibrarySuggestionsToggle toggle;
+  final bool compact;
+
+  /// Before the UI scale, for a header with smaller buttons.
+  final double? height;
+  final VoidCallback? onUp;
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (!event.isActionable) return KeyEventResult.ignored;
+    if (event.logicalKey.isUpKey && onUp != null) {
+      onUp!();
+      return KeyEventResult.handled;
+    }
+    return event.logicalKey.isDownKey && toggle.onDown()
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: _onKey,
+    child: LibraryPillButton(
+      label: AppLocalizations.of(context).suggestions,
+      selected: toggle.on,
+      onTap: toggle.onTap,
+      focusNode: toggle.focusNode,
+      compact: compact,
+      height: height,
+    ),
+  );
+}
+
+/// A rounded button with a name, filled and checked while [selected].
+class LibraryPillButton extends StatelessWidget {
+  const LibraryPillButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.semanticLabel,
+    this.selected = false,
+    this.focusNode,
+    this.compact = false,
+    this.height,
+  });
+
+  final String label;
+
+  /// Read out in place of [label] when that leaves something out.
+  final String? semanticLabel;
+  final VoidCallback onTap;
+  final bool selected;
+  final FocusNode? focusNode;
+  final bool compact;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = compact ? 1.0 : _uiScale();
+    return Semantics(
+      selected: selected,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      onTap: semanticLabel != null ? onTap : null,
+      child: _Pressable(
+        focusNode: focusNode,
+        onTap: onTap,
+        builder: (focused, highlighted, focusColor) {
+          final fg = _foreground(focused);
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            height: (height ?? (compact ? 44 : 36)) * scale,
+            padding: EdgeInsets.symmetric(horizontal: 12 * scale),
+            decoration: _controlDecoration(
+              focused: focused,
+              highlighted: highlighted,
+              focusColor: focusColor,
+              radius: 22,
+              idle: selected
+                  ? AppColorScheme.accent.withValues(alpha: 0.42)
+                  : AppColorScheme.onSurface.withValues(alpha: 0.09),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected) ...[
+                  Icon(Icons.check, size: 16 * scale, color: fg),
+                  SizedBox(width: 6 * scale),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14 * scale,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: fg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _BarDivider extends StatelessWidget {
   const _BarDivider(this.scale);
 
@@ -972,6 +1145,16 @@ class _PanelRow extends StatelessWidget {
       onTap: onTap,
       builder: (focused, highlighted, focusColor) {
         final fg = _foreground(focused);
+        final name = Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 15 * scale,
+            fontWeight: FontWeight.w500,
+            color: fg,
+          ),
+        );
         return AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           height: 48 * scale,
@@ -986,27 +1169,25 @@ class _PanelRow extends StatelessWidget {
             children: [
               Icon(icon, size: 20 * scale, color: fg.withValues(alpha: 0.7)),
               SizedBox(width: 12 * scale),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15 * scale,
-                  fontWeight: FontWeight.w500,
-                  color: fg,
-                ),
-              ),
-              SizedBox(width: 8 * scale),
-              Expanded(
-                child: Text(
-                  value ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    fontSize: 14 * scale,
-                    color: fg.withValues(alpha: 0.6),
+              // A name with no value beside it has the row to itself.
+              if (value == null)
+                Expanded(child: name)
+              else ...[
+                name,
+                SizedBox(width: 8 * scale),
+                Expanded(
+                  child: Text(
+                    value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 14 * scale,
+                      color: fg.withValues(alpha: 0.6),
+                    ),
                   ),
                 ),
-              ),
+              ],
               if (trailing != null) ...[
                 SizedBox(width: 4 * scale),
                 Icon(trailing, size: 16 * scale, color: fg),

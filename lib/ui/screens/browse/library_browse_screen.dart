@@ -16,6 +16,7 @@ import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/utils/merged_copies.dart';
 import '../../../data/viewmodels/library_browse_view_model.dart';
+import '../../../data/viewmodels/library_suggestions_view_model.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
@@ -193,6 +194,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   final _searchFocusNode = FocusNode();
   final _homeButtonFocusNode = FocusNode(debugLabel: 'library_home_button');
   final _sortFocusNode = FocusNode(debugLabel: 'library_sort_button');
+  final _suggestionsFocusNode = FocusNode(
+    debugLabel: 'library_suggestions_button',
+  );
   final _dockedPanelScope = FocusScopeNode(debugLabel: 'library_docked_panel');
   final _groupChipFocusNodes = <String, FocusNode>{};
   bool? _hasSubtitlesCache;
@@ -277,6 +281,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     InlineBackInterceptor.remove(_backToAlphabet);
     _allLetterFocusNode.dispose();
     _gridAreaFocusNode.dispose();
+    _suggestions?.dispose();
+    for (final node in _suggestionFocusNodes.values) {
+      node.dispose();
+    }
+    _suggestionsFocusNode.dispose();
     _backdrop.dispose();
     _scrollController.dispose();
     _vm.removeListener(_onChanged);
@@ -320,6 +329,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       _lastGridItemsLength = -1;
     }
     _lastState = _vm.state;
+    _leaveSuggestionsForNewOrder();
+    _leaveSuggestionsForFilters();
     _hasSubtitlesCache = null;
     if (widget.previewStyle != null &&
         _vm.focused.value.item == null &&
@@ -410,7 +421,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }
 
   void _onScroll() {
-    if (_nearGridEnd) _vm.loadMore();
+    if (!_nearGridEnd) return;
+    if (_showsSuggestions) {
+      unawaited(_suggestions?.loadMore());
+    } else {
+      _vm.loadMore();
+    }
   }
 
   bool _fillCheckScheduled = false;
@@ -1029,6 +1045,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// sensible to land, and only the name sorts line up with the letters.
   bool get _alphabetApplies =>
       !_isSongsBrowse &&
+      !_showsSuggestions &&
       (_vm.isMusicBrowse ||
           _vm.sortBy == LibrarySortBy.name ||
           _vm.sortBy == LibrarySortBy.foldersFirst ||
@@ -1075,6 +1092,265 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   void _onBack() =>
       PlatformDetection.isWeb ? context.popOrHome() : context.pop();
 
+  LibrarySuggestionsViewModel? _suggestions;
+  final _suggestionFocusNodes = <(String, int), FocusNode>{};
+
+  /// The card each row was left on, so Up and Down return to it.
+  final _suggestionPositions = <String, int>{};
+  int _lastSuggestionRow = 0;
+  (LibrarySortBy, SortDirection, LibraryGroupBy)? _lastOrder;
+
+  /// Suggestions read one library on one server.
+  bool get _offersSuggestions =>
+      widget.previewStyle == null &&
+      _vm.isMovieOrSeriesLibrary &&
+      !_vm.isMergedBrowse &&
+      !_vm.isFilterBrowse &&
+      !_vm.favoritesOnly &&
+      !_vm.folderView;
+
+  late final _suggestionsPref = UserPreferences.librarySuggestions(
+    widget.libraryId,
+  );
+
+  /// A search asks for titles, so it brings the grid back for as long as it's
+  /// on. So does a filter, which also leaves the grid behind once cleared.
+  bool get _showsSuggestions =>
+      _offersSuggestions &&
+      _prefs.get(_suggestionsPref) &&
+      !_vm.hasActiveFilters &&
+      _vm.searchQuery.trim().isEmpty;
+
+  void _toggleSuggestions() {
+    final show = !_showsSuggestions;
+    if (show) {
+      if (_vm.searchQuery.isNotEmpty) {
+        _searchController.clear();
+        _vm.setSearchQuery('');
+      }
+      // First, since a filter still on would turn the suggestions off again.
+      if (_vm.hasActiveFilters) unawaited(_vm.clearFilters());
+    }
+    unawaited(_prefs.set(_suggestionsPref, show));
+  }
+
+  /// Clearing the filters then shows the whole library, not the suggestions.
+  void _leaveSuggestionsForFilters() {
+    if (_offersSuggestions &&
+        _vm.hasActiveFilters &&
+        _prefs.get(_suggestionsPref)) {
+      unawaited(_prefs.set(_suggestionsPref, false));
+    }
+  }
+
+  /// Sorting and grouping only show in the grid.
+  void _leaveSuggestionsForNewOrder() {
+    if (_vm.state != LibraryBrowseState.ready) return;
+    final order = (_vm.sortBy, _vm.sortDirection, _vm.groupBy);
+    final last = _lastOrder;
+    _lastOrder = order;
+    if (last != null && last != order && _showsSuggestions) {
+      unawaited(_prefs.set(_suggestionsPref, false));
+    }
+  }
+
+  /// The button for the header, null where there is nothing to suggest.
+  LibrarySuggestionsToggle? get _suggestionsToggle => _offersSuggestions
+      ? LibrarySuggestionsToggle(
+          on: _showsSuggestions,
+          onTap: _toggleSuggestions,
+          focusNode: _suggestionsFocusNode,
+          onDown: () =>
+              _showsSuggestions && _focusSuggestionRow(_lastSuggestionRow),
+        )
+      : null;
+
+  LibrarySuggestionsViewModel _suggestionsModel() {
+    final existing = _suggestions;
+    if (existing != null) return existing;
+    final model = LibrarySuggestionsViewModel(
+      libraryId: widget.libraryId,
+      isSeries: _vm.isSeriesLibrary,
+      client: GetIt.instance<MediaServerClientFactory>()
+          .clientForServerOrActive(widget.serverId),
+      loadGenres: () async {
+        await _vm.ensureFacetValuesLoaded();
+        return _vm.facetValues.genres;
+      },
+    );
+    model.addListener(() {
+      if (mounted) setState(() {});
+    });
+    unawaited(model.load());
+    return _suggestions = model;
+  }
+
+  FocusNode _suggestionNode(String row, int index) =>
+      _suggestionFocusNodes.putIfAbsent(
+        (row, index),
+        () => FocusNode(debugLabel: 'library_suggestion:$row:$index'),
+      );
+
+  /// Whether [row] is there to take the focus.
+  bool _focusSuggestionRow(int row) {
+    final rows = _suggestions?.rows ?? const <LibrarySuggestionRow>[];
+    if (row < 0 || row >= rows.length) return false;
+    final target = rows[row];
+    // One past the cards is See All.
+    final left = math.min(
+      _suggestionPositions[target.id] ?? 0,
+      target.items.length,
+    );
+    // A row that was scrolled away may not have built that far again.
+    for (final index in {left, 0}) {
+      final node = _suggestionNode(target.id, index);
+      if (!_isShown(node)) continue;
+      node.requestFocus();
+      return true;
+    }
+    return false;
+  }
+
+  String _suggestionTitle(LibrarySuggestionRow row, AppLocalizations l10n) =>
+      switch (row.kind) {
+        LibrarySuggestionKind.recentlyAdded => l10n.recentlyAdded,
+        LibrarySuggestionKind.unwatched => l10n.unwatched,
+        LibrarySuggestionKind.collections => l10n.collections,
+        LibrarySuggestionKind.becauseYouWatched =>
+          l10n.siloSectionBecauseYouWatchedTitle(row.name!),
+        LibrarySuggestionKind.becauseYouEnjoyGenre ||
+        LibrarySuggestionKind.becauseYouEnjoyPerson =>
+          l10n.siloSectionBecauseYouEnjoy(row.name!),
+        LibrarySuggestionKind.topRated => l10n.siloSectionTopRated,
+        LibrarySuggestionKind.genre => row.name!,
+      };
+
+  /// Opens the grid on what [row] is a taste of, or null where the grid has
+  /// nothing to match it.
+  VoidCallback? _seeAllOf(LibrarySuggestionRow row) {
+    final Future<void> Function()? show = switch (row.kind) {
+      LibrarySuggestionKind.recentlyAdded => () async {
+        await _prefs.set(_suggestionsPref, false);
+        await _vm.setSortBy(LibrarySortBy.dateAdded);
+        await _vm.setSortDirection(SortDirection.descending);
+      },
+      LibrarySuggestionKind.unwatched => () => _vm.setPlayedFilter(
+        PlayedStatusFilter.unwatched,
+      ),
+      LibrarySuggestionKind.genre ||
+      LibrarySuggestionKind.becauseYouEnjoyGenre => () => _vm.toggleGenreFilter(
+        row.name!,
+      ),
+      _ => null,
+    };
+    if (show == null) return null;
+    return () {
+      // The rows go away, so a remote lands on the button that brings them back.
+      if (!_isCompact(context)) _suggestionsFocusNode.requestFocus();
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
+      unawaited(show());
+    };
+  }
+
+  Widget _buildSuggestions() {
+    final model = _suggestionsModel();
+    final rows = model.rows;
+    if (rows.isEmpty) {
+      return model.isLoading
+          ? SkeletonLibraryGrid(
+              cardWidth: _cardWidth(),
+              aspectRatio: _gridBaseAspectRatio(),
+            )
+          : _buildNothingFound();
+    }
+    final l10n = AppLocalizations.of(context);
+    final isMobile = _isCompact(context);
+    final gridPadding = isMobile
+        ? 16.0
+        : _horizontalPadding * _desktopUiScaleFactor();
+    final cardWidth = _cardWidth() * _kGroupedRowCardScale;
+    final cardHeight = cardWidth / _gridBaseAspectRatio();
+    final textHeight = _showCardTitles
+        ? 42.0 * MediaQuery.textScalerOf(context).scale(1.0)
+        : 0.0;
+    final focusColor = Color(_prefs.get(UserPreferences.focusColor).colorValue);
+    final watchedBehavior = _prefs.get(
+      UserPreferences.watchedIndicatorBehavior,
+    );
+    // A focused card grows upward, so it needs room under the row's title.
+    final headroom = math.max(
+      12.0,
+      MediaCard.focusHeadroom(
+            cardHeight,
+            expansion: _prefs.get(UserPreferences.cardFocusExpansion),
+          ) +
+          MediaCard.focusRingOutset +
+          2,
+    );
+    return ListView.builder(
+      controller: _scrollController,
+      padding: EdgeInsets.only(bottom: _gridBottomPadding(gridPadding)),
+      // A remote moves a row at a time, so the next one has to be built.
+      scrollCacheExtent: const ScrollCacheExtent.viewport(1),
+      itemCount: rows.length,
+      itemBuilder: (context, rowIndex) {
+        final row = rows[rowIndex];
+        final seeAll = _seeAllOf(row);
+        // See All follows the last card on a TV.
+        final stops =
+            row.items.length +
+            (seeAll != null && PlatformDetection.isTV ? 1 : 0);
+        void moved(int index) {
+          _lastSuggestionRow = rowIndex;
+          _suggestionPositions[row.id] = index;
+          // The rows below arrive before a remote gets to them.
+          if (rowIndex >= rows.length - 2) unawaited(model.loadMore());
+        }
+
+        void up() {
+          if (!_focusSuggestionRow(rowIndex - 1)) _focusAboveGrid();
+        }
+
+        return _SuggestionRow(
+          key: PageStorageKey(row.id),
+          title: _suggestionTitle(row, l10n),
+          itemCount: row.items.length,
+          widthOf: (index) => cardHeight * _itemAspectRatio(row.items[index]),
+          height: cardHeight + textHeight + headroom + 24,
+          headroom: headroom,
+          artworkHeight: cardHeight,
+          gridPadding: gridPadding,
+          compact: isMobile,
+          onSeeAll: seeAll,
+          seeAllFocusNode: _suggestionNode(row.id, row.items.length),
+          onSeeAllFocused: () => moved(row.items.length),
+          onUp: up,
+          onDown: () => _focusSuggestionRow(rowIndex + 1),
+          buildCard: (index, width, reveal) => _buildGridCard(
+            item: row.items[index],
+            index: index,
+            focusNode: _suggestionNode(row.id, index),
+            positionInSection: index,
+            sectionCount: stops,
+            crossAxisCount: stops,
+            cellWidth: width,
+            itemAspectRatio: _itemAspectRatio(row.items[index]),
+            focusColor: focusColor,
+            watchedBehavior: watchedBehavior,
+            isMobile: isMobile,
+            paginateOnEdge: false,
+            onCardFocused: () {
+              moved(index);
+              reveal();
+            },
+            onTvUp: up,
+            onTvDown: () => _focusSuggestionRow(rowIndex + 1),
+          ),
+        );
+      },
+    );
+  }
+
   LibraryHeaderModel _headerModel(BuildContext context, bool isMobile) {
     final l10n = AppLocalizations.of(context);
     return LibraryHeaderModel(
@@ -1116,6 +1392,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       ),
       onLetter: _jumpToLetter,
       hud: _focusedItemHud(isMobile),
+      suggestions: _suggestionsToggle,
     );
   }
 
@@ -1158,6 +1435,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// Right out of the panel and Down from a group chip go back to the card
   /// focused last, or the first.
   void _focusGrid() {
+    if (_showsSuggestions) {
+      _focusSuggestionRow(_lastSuggestionRow);
+      return;
+    }
     final last = lastFocusedGridIndex;
     final remembered = last == null ? null : gridItemFocusNodes[last];
     final target = _isShown(remembered)
@@ -1171,6 +1452,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// The selected chip, or any chip still built once the row has scrolled the
   /// selected one away.
   bool _focusGroupChips() {
+    if (_showsSuggestions) return false;
     final selected =
         _groupChipFocusNodes[_vm.selectedCategoryTab ??
             _vm.groupedCategories.keys.firstOrNull];
@@ -1259,6 +1541,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             libraryName: _libraryTitle(context),
             totalCount: _vm.totalCount,
             hud: _focusedItemHud(isMobile),
+            suggestions: _suggestionsToggle,
             alphabetApplies: _alphabetApplies,
             letterFilter: _vm.letterFilter,
             allLetterFocusNode: _allLetterFocusNode,
@@ -1454,6 +1737,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }
 
   Widget _buildBody() {
+    if (_showsSuggestions) return _buildSuggestions();
     final showHorizChevrons =
         _horizontalGridIsScrollable &&
         _vm.state != LibraryBrowseState.error &&
@@ -1893,6 +2177,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       _focusDockedPanel();
     } else if (_alphabetBarShown) {
       _allLetterFocusNode.requestFocus();
+    } else if (_showsSuggestions && _isShown(_suggestionsFocusNode)) {
+      _suggestionsFocusNode.requestFocus();
     } else {
       _homeButtonFocusNode.requestFocus();
     }
@@ -1921,6 +2207,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     bool paginateOnEdge = true,
     VoidCallback? onTvUp,
     VoidCallback? onTvDown,
+    FocusNode? focusNode,
   }) {
     // Section headers throw off the uniform row maths in _scrollToGridRow, so a
     // grouped card asks the viewport to reveal it and needs its own context.
@@ -1942,7 +2229,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         aspectRatio: itemAspectRatio,
         isBanner: _vm.imageType == ImageType.banner,
         focusColor: focusColor,
-        focusNode: getGridItemFocusNode(index),
+        focusNode: focusNode ?? getGridItemFocusNode(index),
         playItem: item,
         cardFocusExpansion: _prefs.get(UserPreferences.cardFocusExpansion),
         isPlayed: item.isPlayed,
@@ -2383,6 +2670,7 @@ class _LibraryHeader extends StatelessWidget {
   final String libraryName;
   final int totalCount;
   final Widget? hud;
+  final LibrarySuggestionsToggle? suggestions;
   final bool alphabetApplies;
   final String letterFilter;
   final FocusNode? allLetterFocusNode;
@@ -2404,6 +2692,7 @@ class _LibraryHeader extends StatelessWidget {
     required this.libraryName,
     required this.totalCount,
     this.hud,
+    this.suggestions,
     required this.alphabetApplies,
     required this.letterFilter,
     this.allLetterFocusNode,
@@ -2512,6 +2801,24 @@ class _LibraryHeader extends StatelessWidget {
                   onTap: onSettings,
                   onUpKey: _focusSearch,
                 ),
+              ],
+              if (suggestions case final toggle?) ...[
+                SizedBox(width: 6 * desktopScale),
+                if (isMobile)
+                  Flexible(
+                    child: LibrarySuggestionsButton(
+                      toggle: toggle,
+                      compact: true,
+                      height: 36,
+                      onUp: _focusSearch,
+                    ),
+                  )
+                else
+                  LibrarySuggestionsButton(
+                    toggle: toggle,
+                    height: 30,
+                    onUp: _focusSearch,
+                  ),
               ],
               if (showInlineAlpha) ...[
                 SizedBox(width: 10 * desktopScale),
@@ -4113,6 +4420,201 @@ class _GroupedCategoryRowState extends State<_GroupedCategoryRow> {
                       );
                     },
                   ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One row of suggestions. See All sits by the title for touch and a pointer,
+/// and after the last card for a remote, where a stop by every title would
+/// double the presses down the page.
+class _SuggestionRow extends StatefulWidget {
+  const _SuggestionRow({
+    super.key,
+    required this.title,
+    required this.itemCount,
+    required this.widthOf,
+    required this.height,
+    required this.headroom,
+    required this.artworkHeight,
+    required this.gridPadding,
+    required this.compact,
+    required this.onSeeAll,
+    required this.seeAllFocusNode,
+    required this.onSeeAllFocused,
+    required this.onUp,
+    required this.onDown,
+    required this.buildCard,
+  });
+
+  final String title;
+  final int itemCount;
+  final double Function(int index) widthOf;
+  final double height;
+
+  /// Room over the cards for the one in focus.
+  final double headroom;
+  final double artworkHeight;
+  final double gridPadding;
+  final bool compact;
+  final VoidCallback? onSeeAll;
+  final FocusNode seeAllFocusNode;
+  final VoidCallback onSeeAllFocused;
+  final VoidCallback onUp;
+  final VoidCallback onDown;
+  final Widget Function(int index, double width, VoidCallback reveal) buildCard;
+
+  @override
+  State<_SuggestionRow> createState() => _SuggestionRowState();
+}
+
+class _SuggestionRowState extends State<_SuggestionRow> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _reveal(int index) {
+    if (!mounted) return;
+    if (_controller.hasClients) {
+      var start = 0.0;
+      for (var i = 0; i < index; i++) {
+        start += widget.widthOf(i) + _kGroupedRowCardGap;
+      }
+      unawaited(
+        _controller.animateTo(
+          start.clamp(0.0, _controller.position.maxScrollExtent),
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+    unawaited(
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.05,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  KeyEventResult _onSeeAllKey(FocusNode node, KeyEvent event) {
+    if (!event.isActionable) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key.isUpKey) {
+      widget.onUp();
+    } else if (key.isDownKey) {
+      widget.onDown();
+    } else if (!key.isRightKey) {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final seeAll = widget.onSeeAll;
+    final tv = PlatformDetection.isTV;
+    final seeAllAtEnd = seeAll != null && tv;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(widget.gridPadding, 8, widget.gridPadding, 0),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColorScheme.onSurface,
+                  ),
+                ),
+              ),
+              // Holds its height where there is nothing to open, so every row
+              // sits as far under its title, but leaves the title its width.
+              if (!tv)
+                Align(
+                  widthFactor: seeAll == null ? 0 : 1,
+                  child: Visibility.maintain(
+                    visible: seeAll != null,
+                    child: TextButton(
+                      onPressed: seeAll,
+                      child: Text(l10n.seeAll),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: widget.height,
+          child: ListView.builder(
+            // Keeps its place while the row is scrolled off the page.
+            key: const PageStorageKey('cards'),
+            controller: _controller,
+            scrollDirection: Axis.horizontal,
+            padding: withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(
+                widget.gridPadding,
+                widget.headroom,
+                widget.gridPadding,
+                12,
+              ),
+            ),
+            itemCount: widget.itemCount + (seeAllAtEnd ? 1 : 0),
+            itemBuilder: (_, index) {
+              if (index == widget.itemCount) {
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    height: widget.artworkHeight,
+                    child: Center(
+                      child: Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        onFocusChange: (focused) {
+                          if (!focused) return;
+                          widget.onSeeAllFocused();
+                          _reveal(index);
+                        },
+                        onKeyEvent: _onSeeAllKey,
+                        child: LibraryPillButton(
+                          compact: widget.compact,
+                          focusNode: widget.seeAllFocusNode,
+                          label: l10n.seeAll,
+                          semanticLabel: '${widget.title}: ${l10n.seeAll}',
+                          onTap: seeAll!,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+              final width = widget.widthOf(index);
+              return Padding(
+                padding: const EdgeInsets.only(right: _kGroupedRowCardGap),
+                child: SizedBox(
+                  width: width,
+                  child: widget.buildCard(index, width, () => _reveal(index)),
                 ),
               );
             },

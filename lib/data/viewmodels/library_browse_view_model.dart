@@ -1973,9 +1973,15 @@ class LibraryBrowseViewModel extends ChangeNotifier {
 
   /// Reads the values the library holds once per browse, so opening the filter
   /// picker does not wait on the network every time.
-  Future<void> ensureFacetValuesLoaded() async {
+  /// Joins the read already on its way, if there is one.
+  Future<void> ensureFacetValuesLoaded() =>
+      _facetsRequested ? _facetsLoad : _facetsLoad = _loadFacetValues();
+
+  Future<void> _facetsLoad = Future.value();
+
+  Future<void> _loadFacetValues() async {
     // A merged browse only knows its servers once the first load finishes.
-    if (_facetsRequested || (isMergedBrowse && _mergedSources.isEmpty)) return;
+    if (isMergedBrowse && _mergedSources.isEmpty) return;
     // Wait for the library's type, which picks the facet item types.
     if (includeItemTypes == null && !_collectionTypeChecked) {
       _facetsWaitingForType = true;
