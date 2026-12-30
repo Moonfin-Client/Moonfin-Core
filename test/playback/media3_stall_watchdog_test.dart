@@ -257,6 +257,158 @@ void main() {
     });
   });
 
+  group('a live stream that stops advancing', () {
+    late Media3PlayerBackend backend;
+    late int nowMs;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      final store = PreferenceStore();
+      await store.init();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_control, (_) async => null);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_events, (_) async => null);
+      backend = Media3PlayerBackend(UserPreferences(store));
+      nowMs = 1000000;
+      backend.watchdogClock = () => nowMs;
+    });
+
+    tearDown(() {
+      backend.dispose();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_control, null);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_events, null);
+    });
+
+    Future<void> state({
+      required int positionMs,
+      required bool playing,
+      bool buffering = false,
+    }) => _send(<String, dynamic>{
+      'event': 'state',
+      'positionMs': positionMs,
+      'durationMs': 0,
+      'bufferedMs': positionMs + 300,
+      'isPlaying': playing,
+      'isBuffering': buffering,
+      'playWhenReady': true,
+    });
+
+    /// Ready and buffering in turns while the position stands still, as
+    /// Media3 does once its byte budget is full with no audio queued.
+    Future<void> freeze({required int ticks}) async {
+      for (var i = 0; i < ticks; i++) {
+        nowMs += 2000;
+        await state(positionMs: 2310000, playing: i.isEven, buffering: i.isOdd);
+        backend.runWatchdogsForTest();
+      }
+      await pumpEventQueue();
+    }
+
+    Future<List<Map<String, dynamic>>> playFrozen({
+      required bool isLive,
+      int ticks = 10,
+      String? mediaType,
+    }) async {
+      final errors = <Map<String, dynamic>>[];
+      backend.errorStream.listen(errors.add);
+      await backend.play(<String, dynamic>{
+        'url': 'https://server.test/LiveTv/LiveStreamFiles/abc/stream.ts',
+        'isLive': isLive,
+        'mediaType': ?mediaType,
+      });
+      await _send(<String, dynamic>{'event': 'firstFrameRendered'});
+      await state(positionMs: 2310000, playing: true);
+      await freeze(ticks: ticks);
+      return errors;
+    }
+
+    test('keeps failing the stream while it stays frozen', () async {
+      final errors = await playFrozen(isLive: true, ticks: 16);
+
+      expect(errors, hasLength(2));
+      expect(errors.first['event'], 'error');
+      expect(errors.first['kind'], 'live_playback_frozen');
+    });
+
+    test('fails a rapidly flickering stream within a few seconds', () async {
+      final errors = await playFrozen(isLive: true, ticks: 1);
+
+      // About two flips a second, which steady buffering never shows.
+      for (var tick = 0; tick < 2; tick++) {
+        for (var i = 0; i < 4; i++) {
+          nowMs += 500;
+          await state(positionMs: 2310000, playing: i.isOdd, buffering: i.isEven);
+        }
+        backend.runWatchdogsForTest();
+      }
+      await pumpEventQueue();
+
+      expect(errors, hasLength(1));
+    });
+
+    test('an in-place resume gets a full window of its own', () async {
+      final errors = await playFrozen(isLive: true, ticks: 6);
+
+      expect(await backend.resumeLiveEdge(), isTrue);
+      await freeze(ticks: 7);
+      expect(errors, isEmpty);
+
+      await freeze(ticks: 1);
+      expect(errors, hasLength(1));
+    });
+
+    test('rewinding again and again is not a freeze', () async {
+      final errors = await playFrozen(isLive: true, ticks: 1);
+
+      for (var i = 1; i <= 10; i++) {
+        final target = 2310000 - i * 10000;
+        await backend.seekTo(Duration(milliseconds: target));
+        nowMs += 2000;
+        await state(positionMs: target + 2000, playing: true);
+        backend.runWatchdogsForTest();
+      }
+      await pumpEventQueue();
+
+      expect(errors, isEmpty);
+    });
+
+    test('a player released in the background is not a freeze', () async {
+      final errors = await playFrozen(isLive: true, ticks: 1);
+
+      await backend.appPaused();
+      await freeze(ticks: 30);
+      expect(errors, isEmpty);
+
+      await backend.appResumed();
+      await freeze(ticks: 7);
+      expect(errors, isEmpty);
+      await freeze(ticks: 1);
+      expect(errors, hasLength(1));
+    });
+
+    test('live audio is still watched in the background', () async {
+      final errors = await playFrozen(
+        isLive: true,
+        ticks: 1,
+        mediaType: 'audio',
+      );
+
+      await backend.appPaused();
+      await freeze(ticks: 9);
+
+      expect(errors, hasLength(1));
+    });
+
+    test('leaves a recorded item to the buffering watchdog', () async {
+      final errors = await playFrozen(isLive: false);
+
+      expect(errors, isEmpty);
+    });
+  });
+
   group('the stall payload through the manager', () {
     test('a wedged remote session fails instead of spinning', () async {
       final backend = _ErrorBackend();

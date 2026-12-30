@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/playback/live_progress_watch.dart';
 import 'package:playback_core/playback_core.dart';
 
 /// A backend whose completion and error streams a test drives by hand, so the
@@ -11,6 +12,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final _completed = StreamController<bool>.broadcast();
   final _playing = StreamController<bool>.broadcast();
   final _buffering = StreamController<bool>.broadcast();
+  final _positions = StreamController<Duration>.broadcast();
   final List<String> playedUrls = <String>[];
   int stopCalls = 0;
   int resumeLiveEdgeCalls = 0;
@@ -74,7 +76,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get isBuffering => buffering;
 
   @override
-  Stream<Duration> get positionStream => const Stream<Duration>.empty();
+  Stream<Duration> get positionStream => _positions.stream;
+
+  void emitPosition(Duration position) => _positions.add(position);
 
   @override
   Stream<Duration> get durationStream => const Stream<Duration>.empty();
@@ -118,6 +122,8 @@ class _TestBackend extends Fake implements PlayerBackend {
 
   /// A generic mid-stream source failure, e.g. the HTTP 502 a live direct
   /// play gets when the upstream hiccups.
+  void emitError(Map<String, dynamic> event) => _errors.add(event);
+
   void emitSourceError() => _errors.add(<String, dynamic>{
     'event': 'error',
     'errorCode': 2004,
@@ -210,6 +216,7 @@ class _TestBackend extends Fake implements PlayerBackend {
     _completed.close();
     _playing.close();
     _buffering.close();
+    _positions.close();
   }
 }
 
@@ -2405,6 +2412,200 @@ void main() {
 
           expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
           expect(manager.bringupState.error, liveStreamLostError);
+        } finally {
+          manager.dispose();
+        }
+      });
+    });
+
+    test('a channel flickering when the 20s is up has not proven itself', () {
+      fakeAsync((async) {
+        final backend = _TestBackend();
+        final resolver = _TestResolver();
+        final manager = fakeManager(backend, resolver, _TestService(), async);
+        try {
+          unawaited(manager.playItems(<dynamic>[_liveChannel]));
+          async.flushMicrotasks();
+          spendBudgetThenPlay(backend, async);
+
+          // Buffering and ready in turns, and ready as the 20s mark passes.
+          async.elapse(const Duration(milliseconds: 9750));
+          for (var i = 0; i < 24; i++) {
+            async.elapse(const Duration(milliseconds: 500));
+            i.isEven ? backend.emitNotPlaying() : backend.emitPlaying();
+            backend.emitBuffering(i.isEven);
+            async.flushMicrotasks();
+          }
+          backend.emitError(<String, dynamic>{
+            'event': 'error',
+            'kind': 'live_playback_frozen',
+          });
+          async.flushMicrotasks();
+
+          expect(backend.resumeLiveEdgeCalls, 1);
+          expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+        } finally {
+          manager.dispose();
+        }
+      });
+    });
+
+    for (final flickers in const [true, false]) {
+      test('a channel that freezes after every retune works through the ladder '
+          'and gives up, ${flickers ? 'flickering' : 'reporting ready'}', () {
+        fakeAsync((async) {
+          final backend = _TestBackend();
+          final resolver = _TestResolver();
+          final manager = fakeManager(backend, resolver, _TestService(), async);
+          // The Media3 watchdog's own judge, fed a player that never moves,
+          // starting over on each reopen.
+          final watch = LiveProgressWatch();
+          var opens = 0;
+          try {
+            unawaited(manager.playItems(<dynamic>[_liveChannel]));
+            async.flushMicrotasks();
+            for (var i = 0; i < 400; i++) {
+              if (manager.bringupState.phase == PlaybackBringupPhase.failed) break;
+              async.elapse(const Duration(milliseconds: 500));
+              final stalled = flickers && i.isEven;
+              stalled ? backend.emitNotPlaying() : backend.emitPlaying();
+              backend.emitBuffering(stalled);
+            watch.noteBuffering(stalled);
+              async.flushMicrotasks();
+              final nowOpens =
+                  backend.playedUrls.length + backend.resumeLiveEdgeCalls;
+              if (nowOpens != opens) {
+                opens = nowOpens;
+                watch.reset();
+              }
+              if (i % 4 == 0 &&
+                  watch.observe(
+                    nowMs: async.elapsed.inMilliseconds,
+                    positionMs: 5000,
+                    playWhenReady: true,
+                    sawFirstFrame: true,
+                  )) {
+                backend.emitError(<String, dynamic>{
+                  'event': 'error',
+                  'kind': 'live_playback_frozen',
+                });
+                async.flushMicrotasks();
+              }
+            }
+
+            expect(backend.resumeLiveEdgeCalls, 1);
+            expect(resolver.calls, 3);
+            expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+            expect(manager.bringupState.error, liveStreamLostError);
+          } finally {
+            manager.dispose();
+          }
+        });
+      });
+    }
+
+    for (final (name, moves) in <(String, bool Function(int))>[
+      ('never moves', (s) => false),
+      ('freezes just before the 20s is up', (s) => s <= 8),
+      ('stands still until just before the 20s is up', (s) => s >= 19),
+    ]) {
+      test('a ready channel that $name has not proven itself', () {
+        fakeAsync((async) {
+          final backend = _TestBackend();
+          final resolver = _TestResolver();
+          final manager = fakeManager(backend, resolver, _TestService(), async);
+          try {
+            unawaited(manager.playItems(<dynamic>[_liveChannel]));
+            async.flushMicrotasks();
+            // An engine that is known to report a live position.
+            backend.emitPosition(const Duration(seconds: 1));
+            spendBudgetThenPlay(backend, async);
+
+            for (var s = 1; s <= 22; s++) {
+              async.elapse(const Duration(seconds: 1));
+              if (moves(s)) backend.emitPosition(Duration(seconds: 1 + s));
+              backend.emitPlaying();
+              async.flushMicrotasks();
+            }
+            backend.emitCompleted();
+            async.flushMicrotasks();
+
+            expect(backend.resumeLiveEdgeCalls, 1);
+            expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+          } finally {
+            manager.dispose();
+          }
+        });
+      });
+    }
+
+    test('a channel that pauses for breath as the 20s ends proves itself later, '
+        'on an engine that only reports changes', () {
+      fakeAsync((async) {
+        final backend = _TestBackend();
+        final resolver = _TestResolver();
+        final manager = fakeManager(backend, resolver, _TestService(), async);
+        try {
+          unawaited(manager.playItems(<dynamic>[_liveChannel]));
+          async.flushMicrotasks();
+          spendBudgetThenPlay(backend, async);
+
+          // Stands still from 12s to 22s, then plays on. Playing and
+          // buffering never change, so only the position says so.
+          for (var i = 1; i <= 45; i++) {
+            async.elapse(const Duration(seconds: 1));
+            if (i < 12 || i > 22) backend.emitPosition(Duration(seconds: i));
+            async.flushMicrotasks();
+          }
+          backend.emitCompleted();
+          async.flushMicrotasks();
+
+          expect(backend.resumeLiveEdgeCalls, 2);
+          expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+        } finally {
+          manager.dispose();
+        }
+      });
+    });
+
+    test('a frozen channel that starts moving again drops its held retry', () {
+      fakeAsync((async) {
+        final backend = _TestBackend();
+        final resolver = _TestResolver();
+        final manager = fakeManager(backend, resolver, _TestService(), async);
+        void frozen() {
+          backend.emitError(<String, dynamic>{
+            'event': 'error',
+            'kind': 'live_playback_frozen',
+          });
+          async.flushMicrotasks();
+        }
+
+        try {
+          unawaited(manager.playItems(<dynamic>[_liveChannel]));
+          async.flushMicrotasks();
+          backend.emitPlaying();
+          frozen();
+          expect(backend.resumeLiveEdgeCalls, 1);
+
+          // Ready alone doesn't end the recovery.
+          backend.emitPlaying();
+          async.flushMicrotasks();
+          expect(manager.liveRecoveryStatus, isNotNull);
+
+          // Held for the second attempt's gap.
+          async.elapse(const Duration(seconds: 5));
+          frozen();
+          expect(resolver.calls, 1);
+
+          for (var i = 1; i <= 30; i++) {
+            backend.emitPosition(Duration(seconds: i));
+            backend.emitPlaying();
+            async.elapse(const Duration(seconds: 1));
+          }
+          expect(resolver.calls, 1);
+          expect(backend.resumeLiveEdgeCalls, 1);
+          expect(manager.liveRecoveryStatus, isNull);
         } finally {
           manager.dispose();
         }
