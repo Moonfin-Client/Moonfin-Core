@@ -680,7 +680,10 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         final currentConfigs = _withoutLeavingSoonWhenOff(
           _prefs.activeHomeSectionConfigs,
         );
-        final isStillActive = currentConfigs.any((c) => c.stableId == cfg.stableId);
+        // The fallback rows are never saved, so they stay active while nothing is.
+        final isStillActive = currentConfigs.isEmpty
+            ? fallbackUsed
+            : currentConfigs.any((c) => c.stableId == cfg.stableId);
         if (!isStillActive) return;
         // Cleanup runs even when the load failed, so the section's loading
         // placeholder is cleared instead of spinning forever.
