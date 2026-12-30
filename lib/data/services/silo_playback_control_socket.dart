@@ -23,13 +23,26 @@ typedef SiloControlCommandHandler = Future<void> Function(
 /// Runs an administrator's terminate of [sessionId]: Silo has already ended
 /// the session, so the player stops and says why ([reason] is the admin's
 /// text, if any).
-typedef SiloTerminateHandler =
-    Future<void> Function(String sessionId, String? reason);
+typedef SiloTerminateHandler = Future<void> Function(
+  String sessionId,
+  String? reason,
+);
 
 /// Runs an administrator's stop of [sessionId] that came with a [reason]:
 /// the player stops and shows it.
-typedef SiloStopWithReasonHandler =
-    Future<void> Function(String sessionId, String reason);
+typedef SiloStopWithReasonHandler = Future<void> Function(
+  String sessionId,
+  String reason,
+);
+
+/// Moonfin's stream index for the track Silo numbers [siloIndex] among the
+/// [kind] tracks of the session [following] plays, or null when it plays no
+/// such track.
+typedef SiloStreamIndexResolver = int? Function(
+  SiloPlaybackLifecycle following,
+  SiloTrackKind kind,
+  int siloIndex,
+);
 
 /// What the control socket needs from the server a session plays on.
 class SiloControlEndpoint {
@@ -76,8 +89,8 @@ class SiloControlEndpoint {
 /// (`/api/v2/playback/sessions/{id}/control/ws`, `silo.playback-control.v2`).
 ///
 /// Silo sends what it has for one playing session on this lane, not on the
-/// events socket: an administrator's message, pause, resume and stop, and a
-/// restart notice. Without it the dashboard can't send a message at all, and
+/// events socket: an administrator's message, pause, resume, seek, volume,
+/// audio and subtitle track and stop, and a restart notice. Without it the dashboard can't send a message at all, and
 /// a pause or stop ends the session once its deadline passes.
 ///
 /// The socket is extra, never something playback waits on. It opens after a
@@ -99,6 +112,7 @@ class SiloPlaybackControlSocket {
     required this._handle,
     this._terminate,
     this._stopWithReason,
+    SiloStreamIndexResolver? streamIndex,
     bool Function(String sessionId)? playedHere,
     WebSocketChannel Function(Uri uri, List<String> protocols)? connect,
     @visibleForTesting this.connectTimeout = const Duration(seconds: 15),
@@ -107,7 +121,8 @@ class SiloPlaybackControlSocket {
     @visibleForTesting this.stableAfter = const Duration(seconds: 30),
     @visibleForTesting this.retryDelay,
     @visibleForTesting DateTime Function()? clock,
-  }) : _playedHere = playedHere ?? ((_) => true),
+  }) : _streamIndex = streamIndex ?? _playingStreamIndex,
+       _playedHere = playedHere ?? ((_) => true),
        _clock = clock ?? DateTime.now,
        _connect =
            connect ??
@@ -146,6 +161,10 @@ class SiloPlaybackControlSocket {
     'pause',
     'unpause',
     'play_pause',
+    'seek',
+    'set_volume',
+    'set_audio_track',
+    'set_subtitle_track',
     'stop',
     'display_message',
     'server_restarting',
@@ -163,6 +182,7 @@ class SiloPlaybackControlSocket {
   final SiloControlCommandHandler _handle;
   final SiloTerminateHandler? _terminate;
   final SiloStopWithReasonHandler? _stopWithReason;
+  final SiloStreamIndexResolver _streamIndex;
   final bool Function(String) _playedHere;
   final DateTime Function() _clock;
   final WebSocketChannel Function(Uri, List<String>) _connect;
@@ -268,10 +288,7 @@ class SiloPlaybackControlSocket {
         return;
       }
 
-      final ticket = await endpoint.ticket(
-        sessionId,
-        following.installationId,
-      );
+      final ticket = await endpoint.ticket(sessionId, following.installationId);
       if (generation != _generation) return;
 
       final channel = opened = _connect(
@@ -528,9 +545,23 @@ class SiloPlaybackControlSocket {
       }
       return;
     }
-    final message = commandMessage(name, payload);
+    final following = _following;
+    final message = commandMessage(
+      name,
+      payload,
+      streamIndex: following == null || generation != _generation
+          ? null
+          : (kind, index) => _streamIndex(following, kind, index),
+    );
     if (message == null) {
-      reply('result', 'rejected', 'unsupported');
+      // A command Moonfin runs whose payload names nothing it can act on (no
+      // position, a track the session doesn't play) says so, apart from one
+      // it doesn't run at all.
+      reply(
+        'result',
+        'rejected',
+        supportedCommands.contains(name) ? 'invalid_payload' : 'unsupported',
+      );
       return;
     }
     reply('ack', 'accepted');
@@ -544,12 +575,45 @@ class SiloPlaybackControlSocket {
   }
 
   /// The remote message [name] stands for, as Jellyfin's socket would send
-  /// it, or null for a command Moonfin doesn't run.
+  /// it, or null for a command Moonfin doesn't run or whose payload it can't
+  /// act on. [streamIndex] turns a track in Silo's numbering into Moonfin's
+  /// stream index; without it no track command runs.
+  ///
+  /// Silo's issuers spell a payload more than one way, so each key the web
+  /// and Android players read is taken: a seek's `position_seconds`,
+  /// `position` or `seconds`, a volume's `volume` or `level` (0 to 1), and a
+  /// track's `audio_track_index` / `subtitle_track_index` or `index`, which
+  /// count as Silo does (an audio track's place in the version's audio
+  /// tracks, a subtitle's combined index; -1 turns subtitles off). Only
+  /// JSON numbers count: a quoted one is a malformed payload, not a value.
   @visibleForTesting
-  static ServerWebSocketMessage? commandMessage(String name, Map payload) {
+  static ServerWebSocketMessage? commandMessage(
+    String name,
+    Map payload, {
+    int? Function(SiloTrackKind kind, int siloIndex)? streamIndex,
+  }) {
     String? text(String key) {
       final value = payload[key];
       return value is String && value.trim().isNotEmpty ? value.trim() : null;
+    }
+
+    double? number(List<String> keys) {
+      for (final key in keys) {
+        final value = payload[key];
+        if (value is num && value.isFinite) return value.toDouble();
+      }
+      return null;
+    }
+
+    int? whole(List<String> keys) {
+      for (final key in keys) {
+        final value = payload[key];
+        if (value is int) return value;
+        if (value is double && value.isFinite && value == value.truncate()) {
+          return value.toInt();
+        }
+      }
+      return null;
     }
 
     switch (name) {
@@ -561,6 +625,47 @@ class SiloPlaybackControlSocket {
         return const PlaystateMessage(command: 'PlayPause');
       case 'stop':
         return const PlaystateMessage(command: 'Stop');
+      case 'seek':
+        final seconds = number(const [
+          'position_seconds',
+          'position',
+          'seconds',
+        ]);
+        if (seconds == null || seconds < 0) return null;
+        return PlaystateMessage(
+          command: 'Seek',
+          seekPositionTicks: (seconds * 10000000).round(),
+        );
+      case 'set_volume':
+        final level = number(const ['volume', 'level']);
+        if (level == null) return null;
+        // Jellyfin's SetVolume is a percentage, and Moonfin reads a value
+        // under 1 as a fraction of one, so a whole percent is sent.
+        final percent = (level.clamp(0, 1) * 100).round();
+        return GeneralCommandMessage(
+          name: 'SetVolume',
+          arguments: {'Volume': '$percent'},
+        );
+      case 'set_audio_track':
+        final index = whole(const ['audio_track_index', 'index']);
+        if (index == null || index < 0) return null;
+        final stream = streamIndex?.call(SiloTrackKind.audio, index);
+        if (stream == null) return null;
+        return GeneralCommandMessage(
+          name: 'SetAudioStreamIndex',
+          arguments: {'Index': '$stream'},
+        );
+      case 'set_subtitle_track':
+        final index = whole(const ['subtitle_track_index', 'index']);
+        if (index == null || index < -1) return null;
+        final stream = index == -1
+            ? -1
+            : streamIndex?.call(SiloTrackKind.subtitle, index);
+        if (stream == null) return null;
+        return GeneralCommandMessage(
+          name: 'SetSubtitleStreamIndex',
+          arguments: {'Index': '$stream'},
+        );
       case 'display_message' || 'server_restarting' || 'server_shutting_down':
         final body = text('message') ?? text('title');
         if (body == null) return null;
@@ -572,6 +677,20 @@ class SiloPlaybackControlSocket {
       default:
         return null;
     }
+  }
+
+  /// The stream index of a track of the session [following] plays, read
+  /// from the plan and source Moonfin keeps for it.
+  static int? _playingStreamIndex(
+    SiloPlaybackLifecycle following,
+    SiloTrackKind kind,
+    int siloIndex,
+  ) {
+    final session = SiloPlaybackSessions.of(
+      following.client,
+    )[following.sessionId];
+    if (session == null) return null;
+    return siloPlayerStreamIndex(session, kind, siloIndex);
   }
 
   /// Stops following the current session.

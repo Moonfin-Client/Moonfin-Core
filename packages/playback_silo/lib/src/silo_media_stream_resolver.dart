@@ -463,10 +463,10 @@ class SiloMediaStreamResolver
 
   /// Silo's combined index of subtitle [index] in the session's plan.
   static int? _planSubtitle(SiloPlaybackSession session, int index) =>
-      siloSubtitleIndexByCombined(session.plan, session.mediaSource).entries
-          .where((e) => e.value == index)
-          .map((e) => e.key)
-          .firstOrNull;
+      siloSubtitleIndexByCombined(
+        session.plan,
+        session.mediaSource,
+      ).entries.where((e) => e.value == index).map((e) => e.key).firstOrNull;
 
   /// Silo's combined index of the subtitle [request] picks when it was
   /// downloaded while [session] plays, so its plan doesn't list it yet.
@@ -752,8 +752,7 @@ class _SiloFile {
   /// re-resolve too, so an id alone doesn't say the viewer chose the
   /// default.
   bool pinned({required bool picked}) =>
-      sources.length > 1 &&
-      (picked || '${sources.first['Id']}' != fileId);
+      sources.length > 1 && (picked || '${sources.first['Id']}' != fileId);
 
   /// Its mapped `MediaSource`, when Moonfin has one.
   final Map<String, dynamic>? source;
@@ -777,6 +776,27 @@ Map<String, dynamic>? siloTrackIdentity(
   return {
     'id': 'file:$fileId:${kind.name}:${track.ordinal}',
     'index': track.ordinal,
+  };
+}
+
+/// Moonfin's stream index for the track Silo names by [siloIndex] in
+/// [session]'s plan, the reverse of [siloTrackIdentity]: an audio track's
+/// place in `audio_tracks`, or a subtitle's combined index. Null when the
+/// session plays no such track.
+int? siloPlayerStreamIndex(
+  SiloPlaybackSession session,
+  SiloTrackKind kind,
+  int siloIndex,
+) {
+  if (siloIndex < 0) return null;
+  final source = session.mediaSource;
+  return switch (kind) {
+    SiloTrackKind.subtitle => siloSubtitleIndexByCombined(
+      session.plan,
+      source,
+    )[siloIndex],
+    _ =>
+      source == null ? null : siloStreamIndexForTrack(source, kind, siloIndex),
   };
 }
 

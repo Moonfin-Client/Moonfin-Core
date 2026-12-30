@@ -144,38 +144,39 @@ void main() {
   late List<String> terminated;
   late List<String> stoppedWithReason;
 
-  SiloPlaybackControlSocket build({SiloPlaybackLifecycle? playingNow}) =>
-      SiloPlaybackControlSocket(
-        lifecycle: lifecycle.stream,
-        playingNow: playingNow,
-        endpointFor: (change) {
-          final server = change.client as _Server;
-          if (identical(server, _notSilo)) return null;
-          return SiloControlEndpoint(
-            capabilities: () async => SiloPlaybackControlCapabilities(
-              available: usable,
-              allowed: true,
-            ),
-            ticket: (sessionId, installationId) async {
-              ticketsFor.add('$sessionId/$installationId');
-              ticketServers.add(server.name);
-              final error = ticketError;
-              if (error != null) throw error;
-              return _ticket(ticketsFor.length);
-            },
-            uri: lane.uri,
-            clientVersion: '1.2.3',
-          );
+  SiloPlaybackControlSocket build({
+    SiloPlaybackLifecycle? playingNow,
+    SiloStreamIndexResolver? streamIndex,
+  }) => SiloPlaybackControlSocket(
+    lifecycle: lifecycle.stream,
+    playingNow: playingNow,
+    streamIndex: streamIndex,
+    endpointFor: (change) {
+      final server = change.client as _Server;
+      if (identical(server, _notSilo)) return null;
+      return SiloControlEndpoint(
+        capabilities: () async =>
+            SiloPlaybackControlCapabilities(available: usable, allowed: true),
+        ticket: (sessionId, installationId) async {
+          ticketsFor.add('$sessionId/$installationId');
+          ticketServers.add(server.name);
+          final error = ticketError;
+          if (error != null) throw error;
+          return _ticket(ticketsFor.length);
         },
-        handle: (message) => handler(message),
-        terminate: (sessionId, reason) async =>
-            terminated.add('$sessionId|$reason'),
-        stopWithReason: (sessionId, reason) async =>
-            stoppedWithReason.add('$sessionId|$reason'),
-        playedHere: (_) => playedHere,
-        closeGrace: const Duration(seconds: 2),
-        retryDelay: (_) => const Duration(milliseconds: 20),
+        uri: lane.uri,
+        clientVersion: '1.2.3',
       );
+    },
+    handle: (message) => handler(message),
+    terminate: (sessionId, reason) async =>
+        terminated.add('$sessionId|$reason'),
+    stopWithReason: (sessionId, reason) async =>
+        stoppedWithReason.add('$sessionId|$reason'),
+    playedHere: (_) => playedHere,
+    closeGrace: const Duration(seconds: 2),
+    retryDelay: (_) => const Duration(milliseconds: 20),
+  );
 
   setUp(() async {
     lane = _FakeLane();
@@ -215,7 +216,16 @@ void main() {
       expect(hello['client'], {'name': 'Moonfin', 'version': '1.2.3'});
       expect(
         (hello['capabilities'] as Map)['commands'],
-        containsAll(['display_message', 'pause', 'unpause', 'stop']),
+        containsAll([
+          'display_message',
+          'pause',
+          'unpause',
+          'stop',
+          'seek',
+          'set_volume',
+          'set_audio_track',
+          'set_subtitle_track',
+        ]),
       );
     },
   );
@@ -266,14 +276,59 @@ void main() {
       lifecycle.add(_playing);
       await lane.next((f) => f['type'] == 'hello');
 
-      lane.command('seek', payload: {'position': 10});
+      lane.command('play_media', payload: {'item_id': 'x'});
       final result = await lane.next((f) => f['type'] == 'result');
 
       expect(result['status'], 'rejected');
+      expect(result['error'], 'unsupported');
       expect(lane.of('ack'), isEmpty);
       expect(handled, isEmpty);
     },
   );
+
+  test('a seek reaches the player as a Playstate seek', () async {
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('seek', payload: {'position_seconds': 12.5});
+    final result = await lane.next((f) => f['type'] == 'result');
+
+    expect(result['status'], 'completed');
+    final message = handled.single as PlaystateMessage;
+    expect(message.command, 'Seek');
+    expect(message.seekPositionTicks, 125000000);
+  });
+
+  test('a track pick goes to the stream the session plays', () async {
+    socket.dispose();
+    final asked = <String>[];
+    socket = build(
+      streamIndex: (following, kind, index) {
+        asked.add('${following.sessionId}/${kind.name}/$index');
+        return index == 1 ? 7 : null;
+      },
+    );
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('set_audio_track', id: 'a', payload: {'index': 1});
+    await lane.next((f) => f['type'] == 'result' && f['command_id'] == 'a');
+    lane.command(
+      'set_subtitle_track',
+      id: 'b',
+      payload: {'subtitle_track_index': 3},
+    );
+    final missing = await lane.next(
+      (f) => f['type'] == 'result' && f['command_id'] == 'b',
+    );
+
+    expect(asked, ['s1/audio/1', 's1/subtitle/3']);
+    final message = handled.single as GeneralCommandMessage;
+    expect(message.name, 'SetAudioStreamIndex');
+    expect(message.arguments, {'Index': '7'});
+    expect(missing['status'], 'rejected');
+    expect(missing['error'], 'invalid_payload');
+  });
 
   test('a command for another session is ignored', () async {
     lifecycle.add(_playing);
@@ -549,18 +604,20 @@ void main() {
     expect(ticketsFor, hasLength(2));
   });
 
-  test('a renewal refused for its token reconnects when the old one closes',
-      () async {
-    lifecycle.add(_playing);
-    await lane.next((f) => f['type'] == 'hello');
-    ticketError = _refused(401);
-    socket.renewNow();
-    await _until(() => ticketsFor.length == 2);
+  test(
+    'a renewal refused for its token reconnects when the old one closes',
+    () async {
+      lifecycle.add(_playing);
+      await lane.next((f) => f['type'] == 'hello');
+      ticketError = _refused(401);
+      socket.renewNow();
+      await _until(() => ticketsFor.length == 2);
 
-    ticketError = null;
-    await lane.sockets.single.close();
-    await lane.next((f) => f['type'] == 'hello' && f['_on'] == 1);
-  });
+      ticketError = null;
+      await lane.sockets.single.close();
+      await lane.next((f) => f['type'] == 'hello' && f['_on'] == 1);
+    },
+  );
 
   test('a lane Silo refused is not asked for again on a replan', () async {
     ticketError = _refused(409);
@@ -572,8 +629,7 @@ void main() {
     expect(ticketsFor, hasLength(1));
   });
 
-  test('a lane refused for its token is asked for again on a replan',
-      () async {
+  test('a lane refused for its token is asked for again on a replan', () async {
     ticketError = _refused(401);
     lifecycle.add(_playing);
     await _until(() => ticketsFor.length == 1);
@@ -704,6 +760,101 @@ void main() {
         {'title': 'Shutting down'},
       ) as GeneralCommandMessage;
       expect(message.arguments, {'Text': 'Shutting down'});
+    });
+
+    test('a seek takes any of Silo\'s spellings in seconds', () {
+      for (final key in ['position_seconds', 'position', 'seconds']) {
+        final message = SiloPlaybackControlSocket.commandMessage('seek', {
+          key: 90,
+        }) as PlaystateMessage;
+        expect(message.command, 'Seek');
+        expect(message.seekPositionTicks, 900000000);
+      }
+      final start = SiloPlaybackControlSocket.commandMessage('seek', {
+        'position': 0,
+      }) as PlaystateMessage;
+      expect(start.seekPositionTicks, 0);
+    });
+
+    test('a seek without a usable position is not run', () {
+      for (final payload in <Map<String, Object?>>[
+        {},
+        {'position': '90'},
+        {'position': -1},
+      ]) {
+        expect(
+          SiloPlaybackControlSocket.commandMessage('seek', payload),
+          isNull,
+        );
+      }
+    });
+
+    test('a volume level becomes a percent', () {
+      String? volume(Object? level) =>
+          (SiloPlaybackControlSocket.commandMessage('set_volume', {
+            'volume': level,
+          }) as GeneralCommandMessage?)?.arguments['Volume'];
+      expect(volume(0.5), '50');
+      expect(volume(1), '100');
+      expect(volume(1.4), '100');
+      expect(volume(0), '0');
+      expect(volume('0.5'), isNull);
+      expect(volume(-0.1), '0');
+      final level = SiloPlaybackControlSocket.commandMessage('set_volume', {
+        'level': 0.25,
+      }) as GeneralCommandMessage;
+      expect(level.name, 'SetVolume');
+      expect(level.arguments, {'Volume': '25'});
+    });
+
+    test('a track pick is mapped to Moonfin\'s stream index', () {
+      int? resolve(SiloTrackKind kind, int index) =>
+          kind == SiloTrackKind.audio ? index + 10 : index + 20;
+
+      final audio = SiloPlaybackControlSocket.commandMessage(
+        'set_audio_track',
+        {'audio_track_index': 2},
+        streamIndex: resolve,
+      ) as GeneralCommandMessage;
+      expect(audio.name, 'SetAudioStreamIndex');
+      expect(audio.arguments, {'Index': '12'});
+
+      final subtitle = SiloPlaybackControlSocket.commandMessage(
+        'set_subtitle_track',
+        {'index': 1},
+        streamIndex: resolve,
+      ) as GeneralCommandMessage;
+      expect(subtitle.name, 'SetSubtitleStreamIndex');
+      expect(subtitle.arguments, {'Index': '21'});
+    });
+
+    test('subtitles off needs no mapping', () {
+      final off = SiloPlaybackControlSocket.commandMessage(
+        'set_subtitle_track',
+        {'subtitle_track_index': -1},
+      ) as GeneralCommandMessage;
+      expect(off.arguments, {'Index': '-1'});
+    });
+
+    test('a track pick that cannot be mapped is not run', () {
+      expect(
+        SiloPlaybackControlSocket.commandMessage('set_audio_track', {
+          'index': 0,
+        }),
+        isNull,
+      );
+      expect(
+        SiloPlaybackControlSocket.commandMessage('set_subtitle_track', {
+          'index': 4,
+        }, streamIndex: (_, _) => null),
+        isNull,
+      );
+      expect(
+        SiloPlaybackControlSocket.commandMessage('set_audio_track', {
+          'index': -2,
+        }, streamIndex: (_, index) => index),
+        isNull,
+      );
     });
 
     test('an empty message is not run', () {
