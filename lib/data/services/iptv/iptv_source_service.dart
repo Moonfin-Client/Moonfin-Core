@@ -81,7 +81,7 @@ class IptvSourceService extends ChangeNotifier {
     BaseOptions(
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 90),
-      headers: const {'User-Agent': 'Moonfin'},
+      headers: kIsWeb ? null : const {'User-Agent': 'Moonfin'},
     ),
   );
 

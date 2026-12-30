@@ -152,10 +152,11 @@ class _GuideGroupPickerPanelState extends State<_GuideGroupPickerPanel> {
                     ),
                   ),
                 ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                  child: Row(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
                     children: [
                       ChoiceChip(
                         label: Text('${l10n.guideAllSources} (${vm.totalChannelCount})'),
@@ -164,14 +165,11 @@ class _GuideGroupPickerPanelState extends State<_GuideGroupPickerPanel> {
                         visualDensity: VisualDensity.compact,
                       ),
                       for (final src in sources)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: ChoiceChip(
-                            label: Text('${src.name} (${src.count})'),
-                            selected: vm.selectedSourceId == src.id,
-                            onSelected: (_) => vm.setSelectedSource(src.id),
-                            visualDensity: VisualDensity.compact,
-                          ),
+                        ChoiceChip(
+                          label: Text('${src.name} (${src.count})'),
+                          selected: vm.selectedSourceId == src.id,
+                          onSelected: (_) => vm.setSelectedSource(src.id),
+                          visualDensity: VisualDensity.compact,
                         ),
                     ],
                   ),
