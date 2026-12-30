@@ -4096,7 +4096,7 @@
     "@checksLatestDesktopRelease": {
         "description": "Description for check for updates"
     },
-    "youAreUpToDate": "Jūs esate atnaujintas.",
+    "youAreUpToDate": "Naudojate naujausią versiją.",
     "@youAreUpToDate": {
         "description": "Message when app is up to date"
     },
