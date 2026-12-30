@@ -74,6 +74,9 @@ class MinimalistDetailContent extends StatefulWidget {
 class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
   final _episodesFocusNode = FocusNode(debugLabel: 'MinimalistEpisodes');
 
+  /// Keeps the buttons' state and focus as they move around the layout.
+  final _actionsKey = GlobalKey(debugLabel: 'MinimalistActions');
+
   ItemDetailViewModel get _vm => widget.viewModel;
 
   @override
@@ -106,6 +109,15 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
               branding: ({required narrow}) =>
                   _buildBranding(context, item, landscape, narrow: narrow),
               actions: actions,
+              actionsFit: (width) => DetailActionButtonsState.modernRowFits(
+                context,
+                width,
+                // Showing every button scrolls the row, so size for the default.
+                maxVisible:
+                    _maxVisibleActions(landscape) ??
+                    _defaultVisibleActions(landscape),
+                overflowAsMenu: _actionsOverflowAsMenu(landscape),
+              ),
               ratings: ratings,
               episodes: _hasEpisodes(item)
                   ? (maxHeight) =>
@@ -341,34 +353,31 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     );
   }
 
-  Widget _buildActions(bool landscape) {
+  /// How many buttons show before the rest go in the overflow menu, or null
+  /// when the viewer wants them all.
+  int? _maxVisibleActions(bool landscape) {
     // Kids Mode offers Play and three others, and they always fit, so there's
     // nothing for an overflow menu to hold. Passing no limit at all would read
     // the user's own cap, which is one of the settings the mode turns off.
-    if (widget.prefs.get(UserPreferences.kidsModeEnabled)) {
-      return _actionButtons(landscape, maxVisible: 4, overflowAsMenu: false);
-    }
+    if (widget.prefs.get(UserPreferences.kidsModeEnabled)) return 4;
 
     final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);
-    final int? maxVisibleOverride;
-    final bool overflowAsMenu;
-    if (prefLimit == -1) {
-      maxVisibleOverride = null;
-      overflowAsMenu = false;
-    } else if (prefLimit > 0) {
-      maxVisibleOverride = prefLimit + 1;
-      overflowAsMenu = true;
-    } else {
-      maxVisibleOverride = landscape ? 5 : 4;
-      overflowAsMenu = true;
-    }
-
-    return _actionButtons(
-      landscape,
-      maxVisible: maxVisibleOverride,
-      overflowAsMenu: overflowAsMenu,
-    );
+    if (prefLimit == -1) return null;
+    if (prefLimit > 0) return prefLimit + 1;
+    return _defaultVisibleActions(landscape);
   }
+
+  int _defaultVisibleActions(bool landscape) => landscape ? 5 : 4;
+
+  bool _actionsOverflowAsMenu(bool landscape) =>
+      _maxVisibleActions(landscape) != null &&
+      !widget.prefs.get(UserPreferences.kidsModeEnabled);
+
+  Widget _buildActions(bool landscape) => _actionButtons(
+    landscape,
+    maxVisible: _maxVisibleActions(landscape),
+    overflowAsMenu: _actionsOverflowAsMenu(landscape),
+  );
 
   Widget _actionButtons(
     bool landscape, {
@@ -393,7 +402,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
               sections.shows(DetailSection.collections) &&
               _vm.parentCollections.isNotEmpty;
 
-    return DetailActionButtons(
+    final buttons = DetailActionButtons(
       key: const ValueKey('minimalist-actions'),
       viewModel: _vm,
       itemId: _vm.item?.id,
@@ -414,6 +423,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
           ? null
           : collectionLabel(ownTitles, l10n),
     );
+    return KeyedSubtree(key: _actionsKey, child: buttons);
   }
 
   Future<void> _openExtrasModal() async {

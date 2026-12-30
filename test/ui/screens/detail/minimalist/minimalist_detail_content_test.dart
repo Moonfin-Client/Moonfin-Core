@@ -1054,6 +1054,98 @@ void main() {
     });
   }
 
+  Map<String, dynamic> episodeWithStill() => itemData('Episode')
+    ..['SeriesId'] = 'series-1'
+    ..['ParentIndexNumber'] = 1
+    ..['ImageTags'] = {'Primary': 'still-tag'};
+
+  testWidgets('the buttons keep focus when they move under the still', (
+    tester,
+  ) async {
+    seriesWithSeasons(3);
+    await pumpContent(
+      tester,
+      viewModel('Episode', data: episodeWithStill()),
+      size: const Size(860, 600),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final actions = find.byKey(const ValueKey('minimalist-actions'));
+    final still = find.byKey(const ValueKey('minimalist-episode-still'));
+    expect(
+      tester.getRect(actions).right,
+      lessThanOrEqualTo(tester.getRect(still).left),
+    );
+
+    final state = tester.state(actions);
+    final node = tester
+        .widgetList<Focus>(
+          find.descendant(of: actions, matching: find.byType(Focus)),
+        )
+        .map((focus) => focus.focusNode)
+        .nonNulls
+        .where((node) => node.canRequestFocus)
+        .last;
+    node.requestFocus();
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, same(node));
+
+    tester.view.physicalSize = const Size(780, 600);
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(actions).top,
+      greaterThanOrEqualTo(tester.getRect(still).bottom),
+    );
+    expect(tester.state(actions), same(state));
+    expect(FocusManager.instance.primaryFocus, same(node));
+  });
+
+  testWidgets('a longer button row goes under the still sooner', (
+    tester,
+  ) async {
+    Future<bool> under() async {
+      seriesWithSeasons(3);
+      await pumpContent(
+        tester,
+        viewModel('Episode', data: episodeWithStill()),
+        size: const Size(880, 600),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      return tester
+              .getRect(find.byKey(const ValueKey('minimalist-actions')))
+              .top >=
+          tester
+              .getRect(find.byKey(const ValueKey('minimalist-episode-still')))
+              .bottom;
+    }
+
+    expect(await under(), isFalse);
+    await prefs.set(UserPreferences.detailButtonsMaxVisible, 5);
+    expect(await under(), isTrue);
+  });
+
+  testWidgets('Kids Mode keeps its buttons beside the still while they fit', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    seriesWithSeasons(3);
+    await pumpContent(
+      tester,
+      viewModel('Episode', data: episodeWithStill()),
+      size: const Size(700, 600),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final actions = find.byKey(const ValueKey('minimalist-actions'));
+    final still = find.byKey(const ValueKey('minimalist-episode-still'));
+    expect(
+      tester.getRect(actions).right,
+      lessThanOrEqualTo(tester.getRect(still).left),
+    );
+  });
+
   testWidgets('a short phone held upright scrolls to the rail', (tester) async {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
     addTearDown(

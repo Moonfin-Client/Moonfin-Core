@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../util/platform_detection.dart';
@@ -21,15 +23,15 @@ class MinimalistLandscapeLayout extends StatelessWidget {
   /// tighten along with everything else.
   static const double _kShortCanvas = 640;
 
-  /// The width a full row of buttons takes on a phone or a tablet.
-  static const double _kButtonRow = 430;
-
   static const double _kAsideGap = 48;
 
   /// Built knowing whether the [aside] leaves the column beside it too narrow
   /// for a row of buttons.
   final Widget Function({required bool narrow}) branding;
   final Widget actions;
+
+  /// Whether [actions] stay in one row at a width.
+  final bool Function(double width) actionsFit;
 
   final Widget? ratings;
 
@@ -47,6 +49,7 @@ class MinimalistLandscapeLayout extends StatelessWidget {
     super.key,
     required this.branding,
     required this.actions,
+    required this.actionsFit,
     this.ratings,
     this.episodes,
     this.aside,
@@ -86,17 +89,21 @@ class MinimalistLandscapeLayout extends StatelessWidget {
             (column - contentToEpisodes) * _kEpisodesShare,
           );
 
+          const measure = BoxConstraints(maxWidth: 760);
           // The buttons go under the aside rather than wrap beside it.
           final narrow =
               aside != null &&
               !PlatformDetection.isTV &&
-              constraints.maxWidth -
+              !actionsFit(
+                math.min(
+                  measure.maxWidth,
+                  constraints.maxWidth -
                       sides.horizontal -
                       _kAsideGap -
-                      asideWidth <
-                  _kButtonRow;
+                      asideWidth,
+                ),
+              );
 
-          const measure = BoxConstraints(maxWidth: 760);
           final heading = [
             ConstrainedBox(
               constraints: measure,
