@@ -232,10 +232,16 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   int _pickerSelected = 0;
   bool get _pickerOpen => _pickerOption != null;
 
-  // The discs of a multi-disc game. Read once the game is running, and again
-  // each time the menu opens, since loading a state or restarting can change
-  // the disc in the drive. The disc list replaces the pause menu while open.
+  // The discs of a multi-disc game. Read once the game is running and again
+  // after loading a state, which can change the disc in the drive. A restart
+  // goes back to the first. The disc list replaces the pause menu while open.
   DiscInfo _discs = DiscInfo.none;
+
+  /// Set while a game that used to boot another disc than the first runs from
+  /// its playlist for the first time. A save state from before only works with
+  /// that disc in from the start, so the switch is only kept once a new state
+  /// replaces it.
+  ({File marker, String playlist})? _playlistSwitch;
   bool _discPickerOpen = false;
   int _discPickerSelected = 0;
 
@@ -1393,8 +1399,13 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         if (discSet && !_isPlaylist(existing)) {
           final playlist = await _extractedPlaylist(cacheDir);
           if (playlist != null) {
-            await marker.writeAsString(playlist);
-            return playlist;
+            if (playlist.discs.first != _baseName(existing)) {
+              if (!widget.startFresh && await _hasSavedState()) return existing;
+              _playlistSwitch = (marker: marker, playlist: playlist.path);
+              return playlist.path;
+            }
+            await marker.writeAsString(playlist.path);
+            return playlist.path;
           }
         }
         return existing;
@@ -1429,10 +1440,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
                 .where(
                   (entry) =>
                       _isPlaylist(entry.name) &&
-                      _playlistIsFlat(
-                        utf8.decode(entry.content, allowMalformed: true),
-                        {for (final file in files) _baseName(file.name)},
-                      ),
+                      entry.size <= _maxPlaylistBytes &&
+                      _playlistDiscs(entry.content, {
+                        for (final file in files) _baseName(file.name),
+                      }).isNotEmpty,
                 )
                 .firstOrNull ??
             discs
@@ -1474,33 +1485,50 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
 
   static bool _isPlaylist(String path) => path.toLowerCase().endsWith('.m3u');
 
-  /// Whether every disc a playlist names is a bare file name in [names]. The
-  /// core resolves the lines next to the playlist, and extraction flattens
-  /// folders, so a playlist pointing into subfolders would leave it with no
-  /// disc to load.
-  static bool _playlistIsFlat(String playlist, Set<String> names) {
-    final lines = playlist
+  /// Far above any real playlist, so a bad one is never read into memory.
+  static const _maxPlaylistBytes = 64 * 1024;
+
+  /// The discs a playlist lists, or none unless every line is the bare name of
+  /// a disc image in [names]. The core resolves the lines next to the playlist,
+  /// and extraction flattens folders, so a playlist pointing into subfolders
+  /// would leave it with no disc to load. The core also keeps stray spaces and
+  /// a byte order mark as part of the name, so neither is forgiven here.
+  static List<String> _playlistDiscs(List<int> bytes, Set<String> names) {
+    final hasByteOrderMark =
+        bytes.length >= 3 &&
+        bytes[0] == 0xEF &&
+        bytes[1] == 0xBB &&
+        bytes[2] == 0xBF;
+    if (hasByteOrderMark) return const [];
+    final lines = utf8
+        .decode(bytes, allowMalformed: true)
         .split(RegExp(r'\r?\n'))
-        .map((line) => line.trim())
         .where((line) => line.isNotEmpty && !line.startsWith('#'))
         .toList();
-    return lines.isNotEmpty &&
-        lines.every(
-          (line) => !line.contains(RegExp(r'[/\\]')) && names.contains(line),
-        );
+    final usable = lines.every(
+      (line) =>
+          names.contains(line) &&
+          isPlayStationDiscFile(line) &&
+          !_isPlaylist(line),
+    );
+    return usable ? lines : const [];
   }
 
   static String _baseName(String path) =>
       path.split(RegExp(r'[/\\]')).last.trim();
 
   /// The usable playlist already extracted into [cacheDir], if any.
-  static Future<String?> _extractedPlaylist(Directory cacheDir) async {
+  static Future<({String path, List<String> discs})?> _extractedPlaylist(
+    Directory cacheDir,
+  ) async {
     final files = await cacheDir.list().where((e) => e is File).toList();
     final names = {for (final file in files) _baseName(file.path)};
     for (final file in files) {
       if (!_isPlaylist(file.path)) continue;
-      final text = await File(file.path).readAsString();
-      if (_playlistIsFlat(text, names)) return file.path;
+      final playlist = File(file.path);
+      if (await playlist.length() > _maxPlaylistBytes) continue;
+      final discs = _playlistDiscs(await playlist.readAsBytes(), names);
+      if (discs.isNotEmpty) return (path: file.path, discs: discs);
     }
     return null;
   }
@@ -1717,7 +1745,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         _overlayOpen = true;
         _selected = 0;
       });
-      if (_discs.canChange) unawaited(_refreshDiscs());
       unawaited(AndroidGamepadChannel.setOverlayOpen(true));
     }
   }
@@ -2001,7 +2028,25 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final bytes = await _player.saveState();
     if (bytes == null || bytes.isEmpty || games == null) return false;
     await games.putSave(_stateKey, bytes);
+    final switched = _playlistSwitch;
+    _playlistSwitch = null;
+    try {
+      await switched?.marker.writeAsString(switched.playlist);
+    } on FileSystemException {
+      // The state is saved, which is what the caller asks about.
+    }
     return true;
+  }
+
+  Future<bool> _hasSavedState() async {
+    final games = _client.gamesApi;
+    if (games == null) return false;
+    final state = await loadGameStateWithMigration(
+      games,
+      widget.gameId,
+      widget.core,
+    );
+    return state != null && state.isNotEmpty;
   }
 
   Future<void> _saveState() async {
@@ -2044,7 +2089,11 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           ? null
           : await loadGameStateWithMigration(games, widget.gameId, widget.core);
       if (save != null && save.isNotEmpty) {
+        if (_playlistSwitch != null) {
+          throw StateError('This state was made on a disc booted on its own.');
+        }
         await _player.loadState(Uint8List.fromList(save));
+        await _refreshDiscs();
       }
     } catch (_) {
       _showTransientMessage('Could not load state.');
@@ -2063,6 +2112,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       }
       await _persistOptions();
       await _player.restart();
+      _discs = DiscInfo(count: _discs.count, current: 0);
     } on PlatformException catch (e) {
       _showTransientMessage(
         e.code == 'restart_unavailable'
@@ -2100,6 +2150,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       });
       await _persistOptions();
       await _player.restart();
+      _discs = DiscInfo(count: _discs.count, current: 0);
     } catch (_) {
       _showTransientMessage('Could not reset emulator settings.');
     } finally {
@@ -2769,12 +2820,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     try {
       if (_textureId != null && games != null) {
         if (!_savingForExit) setState(() => _savingForExit = true);
-        if (!stateSaved) {
-          final state = await _player.saveState();
-          if (state != null && state.isNotEmpty) {
-            await games.putSave(_stateKey, state);
-          }
-        }
+        if (!stateSaved) await _persistState();
         final options = await _player.getCurrentOptions();
         final coreId = libretroCoreId(widget.core);
         if (options.isNotEmpty && coreId != null) {

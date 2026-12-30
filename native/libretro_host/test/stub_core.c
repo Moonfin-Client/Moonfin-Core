@@ -290,7 +290,7 @@ void retro_set_environment(retro_environment_t cb) {
       {"stub_no_poll", "Never call input_poll; off|on"},
       {"stub_waits_report", "Report thread-waits state; off|on"},
       {"stub_thread_report", "Report the thread of each call; off|on"},
-      {"stub_disk", "Disk control; off|ext|legacy|incomplete"},
+      {"stub_disk", "Disk control; off|ext|legacy|incomplete|bad_disc|slow_tray"},
       {NULL, NULL},
   };
   env_cb(RETRO_ENVIRONMENT_SET_VARIABLES, (void *)vars);
@@ -537,12 +537,17 @@ void retro_set_input_state(retro_input_state_t cb) { input_state_cb = cb; }
 // pcsx_rearmed does. ext asks for the interface version first and uses the
 // _EXT struct when the host answers 1 or more, legacy registers the old
 // struct, and incomplete registers an _EXT struct with set_image_index
-// missing. Closing the tray reports what the host did, through SET_MESSAGE:
+// missing. bad_disc is ext with a disc 2 that won't load, and lets go of the
+// disc that was in before it fails, as pcsx_rearmed does. slow_tray is ext
+// with a tray that refuses to close the first time. Closing the tray reports what the host did, through SET_MESSAGE:
 // the disc now in, how many frames the tray was open, how many trays opened,
 // whether any disk call came from a thread other than retro_init's, and
 // whether the host changed the disc with the tray shut (libretro forbids it).
 #define STUB_DISK_COUNT 2u
 static unsigned disk_index;
+static int disk_loaded;
+static int disk_bad_disc;
+static int disk_refuse_closes;
 static bool disk_ejected;
 static int disk_uses_ext;
 static int disk_frames;
@@ -558,6 +563,10 @@ static void disk_note_thread(void) {
 static bool RETRO_CALLCONV stub_set_eject_state(bool ejected) {
   disk_note_thread();
   if (ejected == disk_ejected) return true;
+  if (!ejected && disk_refuse_closes > 0) {
+    disk_refuse_closes--;
+    return false;
+  }
   disk_ejected = ejected;
   if (ejected) {
     disk_ejects++;
@@ -566,9 +575,9 @@ static bool RETRO_CALLCONV stub_set_eject_state(bool ejected) {
   }
   char buf[160];
   snprintf(buf, sizeof(buf),
-           "stub disk inserted=%u gap=%d ejects=%d offthread=%d closedset=%d "
+           "stub disk inserted=%d gap=%d ejects=%d offthread=%d closedset=%d "
            "ext=%d",
-           disk_index, disk_frames - disk_eject_frame, disk_ejects,
+           disk_loaded, disk_frames - disk_eject_frame, disk_ejects,
            disk_off_thread, disk_closed_sets, disk_uses_ext);
   struct retro_message msg = {buf, 180};
   env_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
@@ -586,7 +595,12 @@ static bool RETRO_CALLCONV stub_set_image_index(unsigned index) {
   disk_note_thread();
   if (!disk_ejected) disk_closed_sets++;
   if (index >= STUB_DISK_COUNT) return false;
+  if (disk_bad_disc && index == 1) {
+    disk_loaded = -1;
+    return false;
+  }
   disk_index = index;
+  disk_loaded = (int)index;
   return true;
 }
 static unsigned RETRO_CALLCONV stub_get_num_images(void) {
@@ -603,6 +617,8 @@ static bool RETRO_CALLCONV stub_get_image_label(unsigned index, char *s,
 
 static void disk_register(void) {
   disk_index = 0;
+  disk_loaded = 0;
+  disk_bad_disc = disk_refuse_closes = 0;
   disk_ejected = false;
   disk_uses_ext = 0;
   disk_frames = disk_eject_frame = disk_ejects = 0;
@@ -610,6 +626,8 @@ static void disk_register(void) {
   struct retro_variable mode = {"stub_disk", NULL};
   env_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &mode);
   if (!mode.value || strcmp(mode.value, "off") == 0) return;
+  disk_bad_disc = strcmp(mode.value, "bad_disc") == 0;
+  disk_refuse_closes = strcmp(mode.value, "slow_tray") == 0;
   unsigned version = 0;
   if (strcmp(mode.value, "legacy") != 0 &&
       env_cb(RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION, &version) &&

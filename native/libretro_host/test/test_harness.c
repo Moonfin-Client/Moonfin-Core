@@ -1073,7 +1073,8 @@ static void test_disk_control(const char *core_path, const char *rom_path,
   memset(&r, 0, sizeof(r));
   CHECK(wait_disk_report(seen, 3000, &r), "the tray closes once frames run");
   CHECK(r.inserted == 1, "disc 2 goes in");
-  CHECK(r.gap >= 30, "the game sees the tray open for many frames");
+  CHECK(r.gap >= 60 && r.gap <= 62,
+        "the game sees the tray open for the whole window, 60 frames");
   CHECK(r.ejects == 1, "one eject per swap");
   CHECK(r.off_thread == 0, "every disk call runs on the emulation thread");
   CHECK(r.closed_sets == 0, "the disc never changes with the tray shut");
@@ -1110,6 +1111,44 @@ static void test_disk_control(const char *core_path, const char *rom_path,
 
   lh_stop(host);
   CHECK(lh_disk_count(host, NULL) == -1, "no discs once the session stops");
+  lh_destroy(host);
+}
+
+// A swap the core can't finish: the disc that was in goes back in, and a tray
+// that won't close at first is closed on a later try. [swap_ok] is what
+// lh_disk_swap should say, [inserted] the disc that ends up in the drive.
+static void test_disk_control_trouble(const char *core_path,
+                                      const char *rom_path,
+                                      const char *work_dir, const char *mode,
+                                      int swap_ok, int inserted, int min_gap,
+                                      const char *what) {
+  printf("disk control (%s):\n", mode);
+  const char *keys[] = {"stub_disk"};
+  const char *vals[] = {mode};
+  lh_host *host = lh_create(LH_FORMAT_RGBA8888, make_callbacks());
+  lh_av_info av;
+  int rc = lh_load(host, core_path, rom_path, work_dir, work_dir, "diskgame",
+                   keys, vals, 1, &av);
+  CHECK(rc == 0, "core loads");
+  if (rc == 0) {
+    lh_start(host);
+    lh_pause(host);
+    msleep(30);
+    int seen = g_disk_messages;
+    CHECK((lh_disk_swap(host, 1) == 0) == swap_ok,
+          swap_ok ? "the swap is accepted" : "the swap is refused");
+    lh_resume(host);
+    disk_report r;
+    memset(&r, 0, sizeof(r));
+    CHECK(wait_disk_report(seen, 5000, &r), "the tray closes");
+    CHECK(r.inserted == inserted && r.gap >= min_gap && r.ejects == 1 &&
+              r.closed_sets == 0,
+          what);
+    int current = -1;
+    CHECK(lh_disk_count(host, &current) == 2 && current == inserted,
+          "and reads back as current");
+    lh_stop(host);
+  }
   lh_destroy(host);
 }
 
@@ -2850,6 +2889,10 @@ int main(int argc, char **argv) {
   test_input_descriptors(core_path, rom_path, work_dir);
   test_disk_control(core_path, rom_path, work_dir, "ext");
   test_disk_control(core_path, rom_path, work_dir, "legacy");
+  test_disk_control_trouble(core_path, rom_path, work_dir, "bad_disc", 0, 0, 60,
+                            "a disc that won't load leaves the old one in");
+  test_disk_control_trouble(core_path, rom_path, work_dir, "slow_tray", 1, 1,
+                            120, "a refused close is tried again");
   test_disk_control_absent(core_path, rom_path, work_dir, "off",
                            "a core without disk control reports none");
   test_disk_control_absent(core_path, rom_path, work_dir, "incomplete",

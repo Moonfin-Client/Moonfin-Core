@@ -1399,12 +1399,18 @@ static int disk_swap(struct lh_host *h, unsigned index) {
     diagnostic_log("Disk control: the core would not open the tray");
     return 0;
   }
+  unsigned previous = dc->get_image_index();
   if (!dc->set_image_index(index)) {
-    // Put the disc that was there back in rather than leave the tray open.
+    // The core may have let go of the old disc before finding it can't load
+    // the new one (pcsx_rearmed does), so select the old one again before the
+    // tray closes.
     diagnostic_log("Disk control: the core refused image %u of %u", index + 1,
                    count);
-    dc->set_eject_state(false);
-    h->disk_insert_frames = 0;
+    if (!dc->set_image_index(previous)) {
+      diagnostic_log("Disk control: the core would not take image %u back",
+                     previous + 1);
+    }
+    h->disk_insert_frames = LH_DISK_INSERT_FRAMES;
     return 0;
   }
   char label[128] = "";
@@ -1420,11 +1426,13 @@ static int disk_swap(struct lh_host *h, unsigned index) {
 }
 
 // Called after every emulated frame. Closes the tray once a pending swap's
-// window has run out.
+// window has run out, and tries again a window later if the core refuses: a
+// tray left open would leave the game waiting for a disc.
 static void disk_insert_tick(struct lh_host *h) {
   if (h->disk_insert_frames <= 0 || --h->disk_insert_frames > 0) return;
   if (h->has_disk_control && !h->disk_control.set_eject_state(false)) {
-    diagnostic_log("Disk control: the core would not close the tray");
+    diagnostic_log("Disk control: the core would not close the tray yet");
+    h->disk_insert_frames = LH_DISK_INSERT_FRAMES;
   }
 }
 
