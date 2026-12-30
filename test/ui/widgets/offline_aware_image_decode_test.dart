@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/image_source.dart';
 import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 
@@ -126,6 +127,18 @@ void main() {
         (await decodedImageFor(ArtworkDecode.provider(url, width: 137)))?.width,
         137,
       );
+    });
+  });
+
+  testWidgets('a bounded image runs no animation once it has loaded', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(const BoundedNetworkImage(imageUrl: url)));
+      await settle(tester);
+
+      expect(imageCache.currentSize, 1);
+      expect(tester.hasRunningAnimations, isFalse);
     });
   });
 

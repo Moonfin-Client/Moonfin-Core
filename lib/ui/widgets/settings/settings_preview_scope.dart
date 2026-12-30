@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 
+import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import 'settings_section_header.dart';
 
@@ -21,14 +23,30 @@ class SettingsPreviewEntry {
   final List<String> options;
   final int Function()? currentIndex;
 
+  /// Saves the option at an index, for a picker whose [options] say all its
+  /// dialog would.
+  final void Function(int index)? pick;
+
+  /// Past this many the choices only fit in the picker's own dialog.
+  static const maxChips = 8;
+
   const SettingsPreviewEntry({
     required this.title,
     this.prefKey,
     this.description,
     this.options = const [],
     this.currentIndex,
+    this.pick,
   });
 }
+
+/// Draws what the preview knows about [entry] under its tile.
+typedef SettingsInlineDetail =
+    Widget Function(
+      BuildContext context,
+      SettingsPreviewController controller,
+      SettingsPreviewEntry entry,
+    );
 
 /// Shared by the settings list, its pickers and the live preview. Tiles report
 /// focus here, pickers report the option being looked at, and the preview reads
@@ -309,6 +327,22 @@ class SettingsPreviewController extends ChangeNotifier {
 
   SettingsPreviewEntry? get focused => _focused.value;
 
+  /// Set where the settings lie over the preview with no card to spell the
+  /// focused one out, as on a phone. Its tile shows this under itself instead.
+  SettingsInlineDetail? inlineDetail;
+
+  /// Whether the choices of the setting saved under [key] are already out
+  /// under its tile, so a tap needn't open the dialog for them too.
+  bool picksInline(String key) {
+    final entry = focused;
+    return inlineDetail != null &&
+        entry != null &&
+        entry.prefKey == key &&
+        entry.pick != null &&
+        entry.options.length <= SettingsPreviewEntry.maxChips &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.touch;
+  }
+
   /// Changes on every move, so the inspector keeps up with focus while the
   /// preview waits for it to rest.
   Listenable get focusedListenable => _focused;
@@ -439,42 +473,116 @@ T previewValue<T>(BuildContext context, Preference<T> preference) {
   return preference.defaultValue;
 }
 
+/// Where the preview draws the navbar: the position being tried, else the
+/// saved one.
+NavbarPosition previewNavbarPosition(SettingsPreviewController controller) =>
+    switch (controller.tryingValue(UserPreferences.navbarPosition.key)) {
+      final NavbarPosition tried => tried,
+      _ => GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition),
+    };
+
 /// Tells the live preview which setting has focus, hover or the last tap.
 /// Outside a settings preview it's just its child.
-class SettingsPreviewReporter extends StatelessWidget {
+class SettingsPreviewReporter extends StatefulWidget {
   final SettingsPreviewEntry Function() describe;
+
+  /// Whether [child] is one setting's tile, which can open up to show
+  /// [SettingsPreviewController.inlineDetail] under itself.
+  final bool tile;
   final Widget child;
 
   const SettingsPreviewReporter({
     super.key,
     required this.describe,
+    this.tile = false,
     required this.child,
   });
+
+  /// Whether [context] is in the tile that's open, for it to mark itself.
+  static bool isOpen(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_OpenTile>()?.open ?? false;
+
+  @override
+  State<SettingsPreviewReporter> createState() =>
+      _SettingsPreviewReporterState();
+}
+
+class _SettingsPreviewReporterState extends State<SettingsPreviewReporter> {
+  Offset? _down;
+
+  void _report(SettingsPreviewController controller) {
+    final entry = widget.describe();
+    controller.focus(entry, path: settingsPreviewPathAt(context, entry.title));
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = SettingsPreviewScope.maybeOf(context);
-    if (controller == null) return child;
-    void report() {
-      final entry = describe();
-      controller.focus(
-        entry,
-        path: settingsPreviewPathAt(context, entry.title),
-      );
-    }
-
-    return Focus(
+    if (controller == null) return widget.child;
+    final reporter = Focus(
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: (focused) {
-        if (focused) report();
+        // A page focuses its first tile as it opens, which on a phone would
+        // open that tile up before anybody touched it.
+        final asked =
+            controller.inlineDetail == null ||
+            FocusManager.instance.highlightMode ==
+                FocusHighlightMode.traditional;
+        if (focused && asked) _report(controller);
       },
       child: MouseRegion(
-        onEnter: (_) => report(),
-        child: Listener(onPointerDown: (_) => report(), child: child),
+        onEnter: (_) => _report(controller),
+        // Reported as the finger lifts and only if it stayed put, since a
+        // tile that opens up under a finger that scrolls would move the list.
+        child: Listener(
+          onPointerDown: (event) => _down = event.position,
+          onPointerMove: (event) {
+            final moved = event.position - (_down ?? event.position);
+            if (moved.distance <= kTouchSlop) return;
+            _down = null;
+            // Sideways is a slider being dragged.
+            if (moved.dx.abs() > moved.dy.abs()) _report(controller);
+          },
+          onPointerUp: (_) {
+            if (_down != null) _report(controller);
+          },
+          child: widget.child,
+        ),
       ),
     );
+    final detail = controller.inlineDetail;
+    if (detail == null || !widget.tile) return reporter;
+    return ListenableBuilder(
+      listenable: controller.focusedListenable,
+      child: reporter,
+      builder: (context, child) {
+        final entry = widget.describe();
+        final focused = controller.focused;
+        final open =
+            entry.prefKey != null &&
+            focused?.prefKey == entry.prefKey &&
+            focused?.title == entry.title;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _OpenTile(open: open, child: child!),
+            if (open) detail(context, controller, entry),
+          ],
+        );
+      },
+    );
   }
+}
+
+class _OpenTile extends InheritedWidget {
+  final bool open;
+
+  const _OpenTile({required this.open, required super.child});
+
+  @override
+  bool updateShouldNotify(_OpenTile oldWidget) => open != oldWidget.open;
 }
 
 /// Wraps one picker option so focusing or hovering it previews [onTry].

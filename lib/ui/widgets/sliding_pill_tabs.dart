@@ -33,17 +33,52 @@ const _kPanePadding = 5.0;
 /// The height of one segment.
 const _kSegmentHeight = 34.0;
 
+const _kSegmentPadding = EdgeInsets.symmetric(horizontal: 15, vertical: 7);
+
 /// How long the pill takes to settle onto a segment and to reshape its width.
 const _kSettleDuration = Duration(milliseconds: 350);
 
 /// Slightly quicker, so the pill reads as glass before it stops moving.
 const _kLiftDuration = Duration(milliseconds: 300);
 
+/// How wide [text] draws in [style], for a strip that sizes itself to whole
+/// labels before they're laid out.
+double pillTextWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  // A Text rounds its own box up to a whole pixel.
+  final width = painter.width.ceilToDouble();
+  painter.dispose();
+  return width;
+}
+
 class SlidingPillTabs extends StatefulWidget {
   /// How tall the strip lays out, for the layouts that reserve room for it
   /// before it's built. Fixed, so it doesn't grow with the user's scale the
   /// way the labels inside it do.
   static const double height = _kSegmentHeight + _kPanePadding * 2;
+
+  static const labelStyle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// How wide the strip is with room for all of [labels].
+  static double widthOf(BuildContext context, List<String> labels) =>
+      labels.fold(
+        _kPanePadding * 2,
+        (sum, label) =>
+            sum +
+            pillTextWidth(context, label, labelStyle) +
+            _kSegmentPadding.horizontal,
+      );
 
   final List<String> labels;
   final int selectedIndex;
@@ -407,20 +442,14 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
               }
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 7,
-              ),
+              padding: _kSegmentPadding,
               child: Text(
                 widget.labels[i],
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: i == selectedIndex
-                      ? FontWeight.w600
-                      : FontWeight.w500,
+                style: SlidingPillTabs.labelStyle.copyWith(
+                  fontWeight: i == selectedIndex ? null : FontWeight.w500,
                   color: i == selectedIndex
                       ? selectedTextColor
                       : onSurface.withValues(alpha: 0.75),
