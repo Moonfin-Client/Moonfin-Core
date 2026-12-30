@@ -20738,4 +20738,12 @@ class AppLocalizationsUg extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ئاۋاز بايقاشنى قايتا ئىجرا قىلىپ، تەڭشەكلەرنى تەۋسىيە قىلىنغان ھالىتىگە قايتۇرۇڭ.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

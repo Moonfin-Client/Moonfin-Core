@@ -20795,4 +20795,12 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Endesha tena utambuzi wa sauti na urejeshe mipangilio inayopendekezwa.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

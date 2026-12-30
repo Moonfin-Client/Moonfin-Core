@@ -20583,4 +20583,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ऑडियो की पहचान फिर से करें और अनुशंसित सेटिंग्स पर रीसेट करें।';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

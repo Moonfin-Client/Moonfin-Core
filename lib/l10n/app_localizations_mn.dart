@@ -20679,4 +20679,12 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Аудио илрүүлэлтийг дахин хийж, санал болгосон тохиргоо руу буцаах.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

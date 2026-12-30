@@ -21126,4 +21126,12 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Ponownie wykryj konfigurację dźwięku i przywróć zalecane ustawienia.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

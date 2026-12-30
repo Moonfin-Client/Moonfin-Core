@@ -19626,6 +19626,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get audioRedetectSubtitle => '重新运行音频检测并重置为推荐设置。';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

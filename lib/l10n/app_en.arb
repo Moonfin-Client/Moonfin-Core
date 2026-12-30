@@ -21198,5 +21198,18 @@
     "audioRedetectSubtitle": "Re-run audio detection and reset to the recommended settings.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "recentSearches": "Recent Searches",
+    "@recentSearches": {
+        "description": "Search page: heading above the person's last searches, shown before anything is typed"
+    },
+    "removeRecentSearch": "Remove \"{query}\" from recent searches",
+    "@removeRecentSearch": {
+        "description": "Search page: screen reader label and tooltip of the button that drops one recent search",
+        "placeholders": {
+            "query": {
+                "type": "String"
+            }
+        }
     }
 }

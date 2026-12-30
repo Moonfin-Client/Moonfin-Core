@@ -6,10 +6,19 @@ class RecentSearchesStore {
 
   final PreferenceStore _store;
 
-  RecentSearchesStore(this._store);
+  /// Whose searches these are. Each person has their own list, since the
+  /// search page shows it to whoever is signed in.
+  final String? Function()? _activeUserId;
+
+  RecentSearchesStore(this._store, {this._activeUserId});
+
+  String get _key {
+    final userId = _activeUserId?.call() ?? '';
+    return userId.isEmpty ? _storageKey : '${_storageKey}_$userId';
+  }
 
   List<String> get recent {
-    final values = _store.getStringList(_storageKey) ?? const <String>[];
+    final values = _store.getStringList(_key) ?? const <String>[];
     final normalized = <String>[];
     final seen = <String>{};
 
@@ -28,9 +37,12 @@ class RecentSearchesStore {
     return normalized;
   }
 
-  Future<void> add(String query) async {
+  /// Puts [query] first. [replacing] is dropped, for the few letters typed on
+  /// the way to it.
+  Future<void> add(String query, {String? replacing}) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return;
+    final replaced = replacing?.trim().toLowerCase();
 
     final current = recent;
     final next = <String>[trimmed];
@@ -38,7 +50,7 @@ class RecentSearchesStore {
 
     for (final value in current) {
       final key = value.toLowerCase();
-      if (seen.add(key)) {
+      if (key != replaced && seen.add(key)) {
         next.add(value);
       }
       if (next.length >= _maxEntries) {
@@ -46,10 +58,18 @@ class RecentSearchesStore {
       }
     }
 
-    await _store.setStringList(_storageKey, next);
+    await _store.setStringList(_key, next);
+  }
+
+  Future<void> remove(String query) async {
+    final key = query.trim().toLowerCase();
+    await _store.setStringList(_key, [
+      for (final value in recent)
+        if (value.toLowerCase() != key) value,
+    ]);
   }
 
   Future<void> clear() async {
-    await _store.remove(_storageKey);
+    await _store.remove(_key);
   }
 }

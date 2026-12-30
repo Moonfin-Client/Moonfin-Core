@@ -20799,4 +20799,12 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Znova spustiť rozpoznávanie zvuku a obnoviť odporúčané nastavenia.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

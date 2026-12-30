@@ -20610,4 +20610,12 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Chạy lại quá trình phát hiện âm thanh và đặt lại về cài đặt khuyến nghị.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

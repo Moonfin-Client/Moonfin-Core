@@ -19899,4 +19899,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get audioRedetectSubtitle => 'オーディオ検出を再実行し、推奨設定にリセットします。';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

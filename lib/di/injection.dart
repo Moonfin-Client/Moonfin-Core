@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart' as pkg;
 import 'package:server_core/server_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../auth/repositories/session_repository.dart';
 import '../auth/store/authentication_store.dart';
 import '../auth/store/client_certificate_store.dart';
 import '../data/database/database_connection.dart';
@@ -481,7 +482,10 @@ Future<void> configureDependencies() async {
 
   registerPreferenceModule(preferenceStore);
   getIt.registerLazySingleton<RecentSearchesStore>(
-    () => RecentSearchesStore(preferenceStore),
+    () => RecentSearchesStore(
+      preferenceStore,
+      activeUserId: () => getIt<SessionRepository>().activeUserId,
+    ),
   );
 
   registerOfflineStorage();

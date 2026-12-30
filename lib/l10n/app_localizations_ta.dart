@@ -20848,4 +20848,12 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ஒலி அமைப்பை மீண்டும் கண்டறிந்து, பரிந்துரைக்கப்பட்ட அமைப்புகளுக்கு மீட்டமைக்கவும்.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

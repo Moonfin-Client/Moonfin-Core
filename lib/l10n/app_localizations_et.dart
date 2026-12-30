@@ -20630,4 +20630,12 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Tuvasta heli uuesti ja lähtesta soovitatud seadetele.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

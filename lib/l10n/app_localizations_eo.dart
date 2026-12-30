@@ -20630,4 +20630,12 @@ class AppLocalizationsEo extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Relanĉu la detekton de aŭdio kaj restarigu la rekomenditajn agordojn.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

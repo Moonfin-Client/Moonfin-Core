@@ -20522,4 +20522,12 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'اجرای مجدد تشخیص صدا و بازنشانی به تنظیمات پیشنهادی.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

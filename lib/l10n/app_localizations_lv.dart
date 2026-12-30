@@ -20780,4 +20780,12 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Atkārtoti veikt audio noteikšanu un atiestatīt uz ieteicamajiem iestatījumiem.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

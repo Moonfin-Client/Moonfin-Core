@@ -20862,6 +20862,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Vuelve a ejecutar la detección de audio y restablece los ajustes recomendados.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

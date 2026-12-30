@@ -20627,4 +20627,12 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Ses algılamayı yeniden çalıştırın ve önerilen ayarlara sıfırlayın.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

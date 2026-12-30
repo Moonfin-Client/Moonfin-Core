@@ -20615,4 +20615,12 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Kjør lydgjenkjenning på nytt og tilbakestill til anbefalte innstillinger.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

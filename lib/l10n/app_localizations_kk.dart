@@ -20763,4 +20763,12 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Аудионы қайта анықтап, ұсынылған баптауларды қалпына келтіру.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

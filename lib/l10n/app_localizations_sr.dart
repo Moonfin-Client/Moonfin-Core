@@ -20815,4 +20815,12 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Поново покрени откривање звука и врати на препоручена подешавања.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

@@ -20736,4 +20736,12 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Kör ljudidentifiering igen och återställ till rekommenderade inställningar.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

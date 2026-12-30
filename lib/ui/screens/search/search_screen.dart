@@ -47,6 +47,7 @@ import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/scroll_gutter.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import 'recent_searches_list.dart';
 
 class SearchScreen extends StatefulWidget {
   final String? initialQuery;
@@ -79,6 +80,7 @@ class _SearchScreenState extends State<SearchScreen>
   final _voiceFocus = FocusNode();
   final _searchFocus = FocusNode();
   final _searchInputFocus = FocusNode();
+  final _recentSearchesKey = GlobalKey<RecentSearchesListState>();
   final _searchTvFieldKey = GlobalKey<CustomTVTextFieldState>();
   final _resultsScrollController = ScrollController();
   // Per-card focus nodes for the All tab's row layout, keyed 'row:col'.
@@ -153,6 +155,7 @@ class _SearchScreenState extends State<SearchScreen>
     _searchController.addListener(_onSearchTextChanged);
     _voiceFocus.addListener(_onFocusChanged);
     _searchFocus.addListener(_onFocusChanged);
+    _fieldNode.addListener(_onFieldLeft);
     _searchInputFocus.addListener(_onFocusChanged);
     _voiceController.addListener(_onVoiceControllerChanged);
 
@@ -331,13 +334,77 @@ class _SearchScreenState extends State<SearchScreen>
     }
   }
 
-  Future<void> _saveRecentSearch(String query) async {
-    await _recentSearchesStore.add(query);
+  Future<void> _saveRecentSearch(String query, {String? replacing}) async {
+    await _recentSearchesStore.add(query, replacing: replacing);
     if (!mounted) return;
     setState(() {
       _recentSearches = _recentSearchesStore.recent;
     });
   }
+
+  /// Results show while typing, so most searches end by opening one after a
+  /// few letters. Its title is what the viewer will recognize later, so that's
+  /// kept in place of what they typed.
+  void _rememberOpened(String title) {
+    _keptQuery = _searchController.text.trim();
+    unawaited(_saveRecentSearch(title, replacing: _vm.query));
+  }
+
+  /// The text in the field that's already in the recent searches, as typed or
+  /// as the title it led to.
+  String? _keptQuery;
+
+  /// Leaving the field keeps what was typed, as submitting it does. Going back
+  /// to finish a search that way replaces its first letters.
+  void _onFieldLeft() {
+    if (_fieldNode.hasFocus) return;
+    final query = _searchController.text.trim();
+    final kept = _keptQuery;
+    if (query.isEmpty || query == kept) return;
+    _keptQuery = query;
+    unawaited(
+      _saveRecentSearch(
+        query,
+        replacing: kept != null && query.startsWith(kept) ? kept : null,
+      ),
+    );
+  }
+
+  Future<void> _removeRecentSearch(String query) async {
+    await _recentSearchesStore.remove(query);
+    if (!mounted) return;
+    setState(() => _recentSearches = _recentSearchesStore.recent);
+    if (_recentSearches.isEmpty) _fieldNode.requestFocus();
+  }
+
+  Future<void> _clearRecentSearches() async {
+    await _recentSearchesStore.clear();
+    if (!mounted) return;
+    setState(() => _recentSearches = const []);
+    _fieldNode.requestFocus();
+  }
+
+  void _pickRecentSearch(String query) {
+    // The picked row goes away with the list, so focus moves first. A touch
+    // screen drops it instead, to keep the keyboard off the results.
+    if (PlatformDetection.isMobile) {
+      _searchInputFocus.unfocus();
+    } else {
+      _fieldNode.requestFocus();
+    }
+    _onSearchSubmitted(query);
+  }
+
+  /// Kids Mode leaves them out, since they can be a grown-up's.
+  bool get _showsRecentSearches =>
+      _recentSearches.isNotEmpty &&
+      _searchController.text.trim().isEmpty &&
+      _vm.state == SearchState.idle &&
+      !_userPreferences.get(UserPreferences.kidsModeEnabled);
+
+  bool _focusRecentSearches() =>
+      _showsRecentSearches &&
+      (_recentSearchesKey.currentState?.focusFirst() ?? false);
 
   void _onSearchSubmitted(String query) {
     final trimmed = query.trim();
@@ -348,6 +415,7 @@ class _SearchScreenState extends State<SearchScreen>
       offset: trimmed.length,
     );
     _vm.searchImmediate(trimmed);
+    _keptQuery = trimmed;
     unawaited(_saveRecentSearch(trimmed));
 
     if (PlatformDetection.isTV) {
@@ -612,6 +680,7 @@ class _SearchScreenState extends State<SearchScreen>
     _searchController.removeListener(_onSearchTextChanged);
     _voiceFocus.removeListener(_onFocusChanged);
     _searchFocus.removeListener(_onFocusChanged);
+    _fieldNode.removeListener(_onFieldLeft);
     _searchInputFocus.removeListener(_onFocusChanged);
     _voiceController.removeListener(_onVoiceControllerChanged);
     _voiceController.dispose();
@@ -793,7 +862,9 @@ class _SearchScreenState extends State<SearchScreen>
     }
     if (event.logicalKey.isDownKey) {
       if (_tabCount == 0) {
-        return KeyEventResult.ignored;
+        return _focusRecentSearches()
+            ? KeyEventResult.handled
+            : KeyEventResult.ignored;
       }
       _tabsFocusNode.requestFocus();
       return KeyEventResult.handled;
@@ -825,7 +896,11 @@ class _SearchScreenState extends State<SearchScreen>
       return KeyEventResult.ignored;
     }
     if (event.logicalKey.isDownKey) {
-      if (_tabCount == 0) return KeyEventResult.ignored;
+      if (_tabCount == 0) {
+        return _focusRecentSearches()
+            ? KeyEventResult.handled
+            : KeyEventResult.ignored;
+      }
       _tabsFocusNode.requestFocus();
       return KeyEventResult.handled;
     }
@@ -1115,7 +1190,16 @@ class _SearchScreenState extends State<SearchScreen>
   Widget _buildBody() {
     switch (_vm.state) {
       case SearchState.idle:
-        return const SizedBox.shrink();
+        if (!_showsRecentSearches) return const SizedBox.shrink();
+        return RecentSearchesList(
+          key: _recentSearchesKey,
+          searches: _recentSearches,
+          onPick: _pickRecentSearch,
+          onRemove: _removeRecentSearch,
+          onClear: _clearRecentSearches,
+          onExitUp: _fieldNode.requestFocus,
+          onExitLeft: _tryFocusSidebar,
+        );
       case SearchState.loading:
         if (_vm.results.isEmpty) {
           return const SkeletonLibraryGrid(
@@ -1699,15 +1783,18 @@ class _SearchScreenState extends State<SearchScreen>
       onTap: () => openPickedCopy(
         context,
         item,
-        (copy) => context.push(
-          Destinations.itemOrPhoto(
-            copy.id,
-            serverId: copy.serverId,
-            type: copy.type,
-            channelId: copy.channelId,
-          ),
-          extra: copy,
-        ),
+        (copy) {
+          _rememberOpened(copy.name);
+          context.push(
+            Destinations.itemOrPhoto(
+              copy.id,
+              serverId: copy.serverId,
+              type: copy.type,
+              channelId: copy.channelId,
+            ),
+            extra: copy,
+          );
+        },
       ),
       onLongPress: () => showContextMenu(
         context,
@@ -1745,16 +1832,16 @@ class _SearchScreenState extends State<SearchScreen>
       cardFocusExpansion: cardFocusExpansion,
       focusNode: focusNode,
       onKeyEvent: onNavKey,
-      onTap: () => switch (item.mediaType) {
-        'person' => context.push(Destinations.seerrPerson(item.id.toString())),
-        'collection' =>
-          context.push(Destinations.seerrCollection(item.id.toString())),
-        _ => context.push(
-          Destinations.seerrMedia(
+      onTap: () {
+        _rememberOpened(item.displayTitle);
+        context.push(switch (item.mediaType) {
+          'person' => Destinations.seerrPerson(item.id.toString()),
+          'collection' => Destinations.seerrCollection(item.id.toString()),
+          _ => Destinations.seerrMedia(
             item.id.toString(),
             mediaType: item.mediaType ?? 'movie',
           ),
-        ),
+        });
       },
     );
   }
@@ -1904,9 +1991,10 @@ class _SearchScreenState extends State<SearchScreen>
       cardFocusExpansion: cardFocusExpansion,
       focusNode: focusNode,
       onKeyEvent: onNavKey,
-      onTap: () => context.push(
-        Destinations.gameDetailOf(result.libraryId, game.id),
-      ),
+      onTap: () {
+        _rememberOpened(gameDisplayTitle(game.title, game.fileName));
+        context.push(Destinations.gameDetailOf(result.libraryId, game.id));
+      },
     );
   }
 

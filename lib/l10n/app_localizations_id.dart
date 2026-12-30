@@ -20617,4 +20617,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Jalankan ulang deteksi audio dan atur ulang ke pengaturan yang direkomendasikan.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/models/user.dart';
@@ -388,6 +389,167 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump();
     expect(micFocused(), isFalse);
+  });
+
+  RecentSearchesStore recents() => GetIt.instance<RecentSearchesStore>();
+
+  Future<void> openEmptySearch(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const SearchScreen(),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('recent searches show until something is typed', (tester) async {
+    await recents().add('alien');
+    await openEmptySearch(tester);
+    expect(find.text('Recent Searches'), findsOneWidget);
+    expect(find.text('alien'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'o');
+    await tester.pump();
+    expect(find.text('Recent Searches'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    itemsApi.people?.complete({'Items': []});
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('picking a recent search runs it and moves it to the top', (
+    tester,
+  ) async {
+    await recents().add('alien');
+    await recents().add('brazil');
+    await openEmptySearch(tester);
+
+    await tester.tap(find.text('alien'));
+    await tester.pump(const Duration(seconds: 1));
+    itemsApi.people?.complete({'Items': []});
+    await tester.pumpAndSettle();
+    expect(find.text('Movie One'), findsOneWidget);
+    expect(recents().recent, ['alien', 'brazil']);
+  });
+
+  testWidgets('opening a result keeps its title, not the letters typed', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const SearchScreen())],
+      errorBuilder: (_, _) => const SizedBox.shrink(),
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.enterText(find.byType(TextField), 'mo');
+    await tester.pump(const Duration(seconds: 1));
+    itemsApi.people?.complete({'Items': []});
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(recents().recent, ['mo']);
+
+    await tester.tap(find.text('Movie One'));
+    await tester.pumpAndSettle();
+    expect(recents().recent, ['Movie One']);
+  });
+
+  testWidgets('leaving the field keeps what was typed', (tester) async {
+    await openEmptySearch(tester);
+    Future<void> typeAndLeave(String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump(const Duration(seconds: 1));
+      if (itemsApi.people?.isCompleted == false) {
+        itemsApi.people!.complete({'Items': []});
+      }
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+    }
+
+    await typeAndLeave('mo');
+    expect(recents().recent, ['mo']);
+    await typeAndLeave('movie');
+    expect(recents().recent, ['movie']);
+    await typeAndLeave('alien');
+    expect(recents().recent, ['alien', 'movie']);
+    await typeAndLeave('');
+    expect(recents().recent, ['alien', 'movie']);
+  });
+
+  testWidgets('recent searches can be removed one by one or all at once', (
+    tester,
+  ) async {
+    for (final query in ['alien', 'brazil', 'casablanca']) {
+      await recents().add(query);
+    }
+    await openEmptySearch(tester);
+
+    await tester.tap(find.byTooltip('Remove "brazil" from recent searches'));
+    await tester.pumpAndSettle();
+    expect(find.text('brazil'), findsNothing);
+    expect(recents().recent, ['casablanca', 'alien']);
+
+    await tester.tap(find.text('Clear All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent Searches'), findsNothing);
+    expect(recents().recent, isEmpty);
+  });
+
+  testWidgets('Kids Mode leaves recent searches out', (tester) async {
+    await recents().add('alien');
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.kidsModeEnabled,
+      true,
+    );
+    await openEmptySearch(tester);
+    expect(find.text('alien'), findsNothing);
+  });
+
+  testWidgets('a TV remote walks the recent searches and back to the field', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    await recents().add('alien');
+    await recents().add('brazil');
+    await openEmptySearch(tester);
+    final field = FocusManager.instance.primaryFocus;
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(focused(), 'recent_search_0');
+    await press(LogicalKeyboardKey.arrowDown);
+    await press(LogicalKeyboardKey.arrowRight);
+    expect(focused(), 'recent_search_remove_1');
+    // Focus stays in the column when the last row goes.
+    await press(LogicalKeyboardKey.select);
+    expect(recents().recent, ['brazil']);
+    expect(focused(), 'recent_search_remove_0');
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(focused(), 'recent_searches_clear');
+    await press(LogicalKeyboardKey.arrowUp);
+    expect(focused(), 'recent_search_0');
+    await press(LogicalKeyboardKey.arrowUp);
+    expect(FocusManager.instance.primaryFocus, field);
   });
 
   /// TV search with the mic in focus, and the recognizer answering whether

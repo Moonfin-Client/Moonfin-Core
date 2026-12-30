@@ -20593,4 +20593,12 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'অডিও শনাক্তকরণ আবার চালিয়ে প্রস্তাবিত সেটিংসে রিসেট করুন।';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

@@ -20620,4 +20620,12 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ශ්රව්ය හඳුනාගැනීම නැවත සිදු කර නිර්දේශිත සැකසුම් වෙත යළි සකසන්න.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

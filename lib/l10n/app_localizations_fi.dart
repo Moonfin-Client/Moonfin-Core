@@ -20723,4 +20723,12 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Suorita äänentunnistus uudelleen ja palauta suositellut asetukset.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

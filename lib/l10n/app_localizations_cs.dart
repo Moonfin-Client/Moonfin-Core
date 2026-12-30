@@ -20809,4 +20809,12 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Znovu spustit detekci zvuku a obnovit doporučená nastavení.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

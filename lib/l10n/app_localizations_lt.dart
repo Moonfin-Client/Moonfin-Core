@@ -20827,4 +20827,12 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Iš naujo atlikti garso aptikimą ir atkurti rekomenduojamus nustatymus.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }
