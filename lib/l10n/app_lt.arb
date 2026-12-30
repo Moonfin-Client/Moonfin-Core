@@ -813,7 +813,7 @@
     "@openLinks": {
         "description": "Section header for external links"
     },
-    "librivoxPage": "„LibriVox“ puslapis",
+    "librivoxPage": "LibriVox puslapis",
     "@librivoxPage": {
         "description": "Button label for LibriVox external link"
     },
@@ -1731,7 +1731,7 @@
     "@bitrateOverride": {
         "description": "Label shown in stream info when a manual bitrate override is active"
     },
-    "audioDelay": "Garso uždelsimas",
+    "audioDelay": "Garso delsa",
     "@audioDelay": {
         "description": "Title for audio delay adjuster"
     },
@@ -1753,7 +1753,7 @@
             }
         }
     },
-    "subtitleDelay": "Subtitrų vėlavimas",
+    "subtitleDelay": "Subtitrų delsa",
     "@subtitleDelay": {
         "description": "Title for subtitle delay adjuster"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Nenustatyta. „Moonfin“ išbandys numatytąjį mpv.conf failą programų / duomenų aplankuose.",
+    "notSetMpvConf": "Nenustatytas. Moonfin išbandys numatytąjį mpv.conf failą programų / duomenų aplankuose.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3319,7 +3319,7 @@
     "@clearAllDownloads": {
         "description": "Button to clear all downloads"
     },
-    "original": "Originalus",
+    "original": "Originali",
     "@original": {
         "description": "Quality option: original"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite „Moonfin“, kad pakeitimai įsigaliotų.",
+    "libraryVisibilityDescription": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite Moonfin, kad pakeitimai įsigaliotų.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -4137,7 +4137,7 @@
             }
         }
     },
-    "updateNotifications": "Atnaujinti pranešimus",
+    "updateNotifications": "Atnaujinimo pranešimai",
     "@updateNotifications": {
         "description": "Setting for update notifications"
     },
@@ -5371,7 +5371,7 @@
     "adminCertificatePath": "Sertifikato kelias",
     "whitelist": "Baltasis sąrašas",
     "blacklist": "Juodasis sąrašas",
-    "notSet": "Nenustatyta",
+    "notSet": "Nenustatytas",
     "adminMetadataSaved": "Metaduomenys išsaugoti",
     "adminMetadataLoadFailed": "Nepavyko įkelti metaduomenų: {error}",
     "@adminMetadataLoadFailed": {
@@ -6062,7 +6062,7 @@
             }
         }
     },
-    "adminTrickplayDescription": "Sukonfigūruoti „trickplay“ vaizdų generavimą prasukimo peržiūros miniatiūroms.",
+    "adminTrickplayDescription": "Sukonfigūruoti Trickplay vaizdų generavimą prasukimo peržiūros miniatiūroms.",
     "adminNetworkingPublicHttpsPort": "Viešas HTTPS prievadas",
     "adminNetworkingBaseUrl": "Bazinis URL",
     "adminNetworkingBaseUrlHint": "pvz. /jellyfin",
@@ -6127,8 +6127,8 @@
     "syncPlayDisabledMessage": "Nustatymuose įjunkite SyncPlay, kad galėtumėte naudoti sinchronizuotą atkūrimą.",
     "syncPlayServerUnsupportedTitle": "Serveris nepalaikomas",
     "syncPlayServerUnsupportedMessage": "SyncPlay reikalingas Jellyfin serveris. Dabartinis serveris jo nepalaiko.",
-    "syncPlayGroupFallbackName": "„SyncPlay“ grupė",
-    "syncPlayGroupTooltip": "„SyncPlay“ grupė",
+    "syncPlayGroupFallbackName": "SyncPlay grupė",
+    "syncPlayGroupTooltip": "SyncPlay grupė",
     "syncPlayParticipantCount": "{count, plural, one {{count} dalyvis} few {{count} dalyviai} other {{count} dalyvių}}",
     "@syncPlayParticipantCount": {
         "description": "Participant count label shown in SyncPlay UI",
@@ -6161,7 +6161,7 @@
     "syncPlayPlayNow": "Leisti dabar",
     "syncPlayCreateNewGroup": "Sukurti naują grupę",
     "syncPlayGroupName": "Grupės pavadinimas",
-    "syncPlayDefaultGroupName": "Mano „SyncPlay“ grupė",
+    "syncPlayDefaultGroupName": "Mano SyncPlay grupė",
     "syncPlayCreateGroup": "Sukurti grupę",
     "syncPlayAvailableGroups": "Galimos grupės",
     "syncPlayNoGroupsAvailable": "Nėra pasiekiamų grupių",
@@ -6190,8 +6190,8 @@
             }
         }
     },
-    "syncPlayAccessDeniedTitle": "„SyncPlay“ prieiga uždrausta",
-    "syncPlayAccessDeniedMessage": "Neturite prieigos prie vieno ar daugiau elementų šioje „SyncPlay“ grupėje. Paprašykite grupės savininko patvirtinti bibliotekos leidimus arba pasirinkti kitą eilę.",
+    "syncPlayAccessDeniedTitle": "SyncPlay prieiga uždrausta",
+    "syncPlayAccessDeniedMessage": "Neturite prieigos prie vieno ar daugiau elementų šioje SyncPlay grupėje. Paprašykite grupės savininko patvirtinti bibliotekos leidimus arba pasirinkti kitą eilę.",
     "syncPlaySyncingPlaybackToGroup": "Sinchronizuojamas atkūrimas su {groupName}",
     "@syncPlaySyncingPlaybackToGroup": {
         "description": "Snackbar message shown when starting playback in a SyncPlay group",
@@ -6202,11 +6202,11 @@
         }
     },
     "voiceSearchUnavailable": "Paieška balsu nepasiekiama.",
-    "dolbyVisionDirectPlayFailedTitle": "„Dolby Vision Direct Play“ nepavyko",
-    "dolbyVisionDirectPlayFailedMessage": "Nepavyko pradėti tiesioginio šio „Dolby Vision“ srauto atkūrimo. Bandyti dar kartą naudoti serverio perkodavimą?",
+    "dolbyVisionDirectPlayFailedTitle": "Dolby Vision Direct Play nepavyko",
+    "dolbyVisionDirectPlayFailedMessage": "Nepavyko pradėti tiesioginio šio Dolby Vision srauto atkūrimo. Bandyti dar kartą naudoti serverio perkodavimą?",
     "retryWithTranscode": "Bandyti dar kartą naudojant perkodavimą",
-    "dolbyVisionNotSupportedTitle": "„Dolby Vision“ nepalaikoma",
-    "dolbyVisionNotSupportedMessage": "Šis įrenginys negali tiesiogiai iššifruoti „Dolby Vision“ turinio. Naudokite atsarginį HDR10 arba paprašykite serverio perkodavimo.",
+    "dolbyVisionNotSupportedTitle": "Dolby Vision nepalaikoma",
+    "dolbyVisionNotSupportedMessage": "Šis įrenginys negali tiesiogiai iššifruoti Dolby Vision turinio. Naudokite atsarginį HDR10 arba paprašykite serverio perkodavimo.",
     "rememberMyChoice": "Prisimink mano pasirinkimą",
     "playHdr10Fallback": "Atkurti HDR10 atsarginį variantą",
     "requestTranscode": "Prašyti perkoduoti",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką navigacijos juostoje",
     "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamų mygtuką navigacijos juostoje",
     "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką navigacijos juostoje",
-    "settingsLibraryVisibilitySubtitle": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite „Moonfin“, kad pakeitimai įsigaliotų.",
+    "settingsLibraryVisibilitySubtitle": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite Moonfin, kad pakeitimai įsigaliotų.",
     "settingsMediaBarAndLocalPreviews": "Medijos juosta ir vietinės peržiūros",
     "settingsVisualOverlays": "Vaizdiniai sluoksniai",
     "settingsSeasonalSurprise": "Sezoninė staigmena",
@@ -6557,13 +6557,13 @@
     "settingsPlaybackEngineAndroidTvDescription": "Pasirinkite numatytąjį atkūrimo variklį Android TV įrenginiuose. Pakeitimai bus pritaikyti kitos atkūrimo sesijos metu.",
     "settingsPlaybackEngineMedia3Recommended": "Media3 (rekomenduojama)",
     "settingsPlaybackEngineMpvLegacy": "mpv (senasis)",
-    "settingsDolbyVisionFallback": "„Dolby Vision“ atsarginis variantas",
+    "settingsDolbyVisionFallback": "Dolby Vision atsarginis variantas",
     "settingsDolbyVisionFallbackDescription": "Dolby Vision pavadinimų elgsena įrenginiuose be Dolby Vision dekodavimo.",
     "settingsAskEachTime": "Klauskite kiekvieną kartą",
     "settingsPreferHdr10Fallback": "Pirmenybę teikite atsarginiam HDR10",
     "settingsPreferServerTranscode": "Pirmenybė teikiama serverio perkodavimui",
-    "settingsDolbyVisionProfile7DirectPlay": "„Dolby Vision Profile 7“ tiesioginis paleidimas",
-    "settingsDolbyVisionProfile7DirectPlayDescription": "Valdo, ar „Dolby Vision“ profilio 7 patobulinimo sluoksnio srautai turi nukreipti grojimą.",
+    "settingsDolbyVisionProfile7DirectPlay": "Dolby Vision Profile 7 tiesioginis paleidimas",
+    "settingsDolbyVisionProfile7DirectPlayDescription": "Valdo, ar Dolby Vision profilio 7 patobulinimo sluoksnio srautai turi nukreipti grojimą.",
     "settingsAutoAftkrtEnabled": "Automatinis",
     "settingsEnabledOnThisDevice": "Įjungta",
     "settingsDisabledPreferTranscode": "Išjungta",
@@ -6600,18 +6600,18 @@
     "settingsSyncplayButton": "Rodyti „Bendri žiūrėjimai“ mygtuką",
     "settingsSyncplayButtonSubtitle": "Rodyti bendro žiūrėjimo mygtuką navigacijos juostoje",
     "settingsSyncplayAdvancedCorrection": "Išplėstinis koregavimas",
-    "settingsSyncplayAdvancedCorrectionSubtitle": "Vėlinimai ir papildomas poslinkis",
+    "settingsSyncplayAdvancedCorrectionSubtitle": "Delsimai ir papildomas poslinkis",
     "settingsSyncplaySyncCorrection": "Sinchronizavimo korekcija",
     "settingsSyncplaySyncCorrectionSubtitle": "Laikykite šį įrenginį sinchronizuotą su kambariu",
     "settingsSyncplaySpeedToSync": "Sinchronizavimo greitis",
     "settingsSyncplaySpeedToSyncSubtitle": "Leiskite šiek tiek greičiau arba lėčiau, kad pasivytumėte",
     "settingsSyncplaySkipToSync": "Peršokti, kad sutaptų",
     "settingsSyncplaySkipToSyncSubtitle": "Peršokti į priekį, kai atsilikimas per didelis",
-    "settingsSyncplayMinimumSpeedDelay": "Minimalus greičio delsimas",
-    "settingsSyncplayMaximumSpeedDelay": "Maksimalaus greičio delsa",
+    "settingsSyncplayMinimumSpeedDelay": "Mažiausia greičio delsa",
+    "settingsSyncplayMaximumSpeedDelay": "Didžiausia greičio delsa",
     "settingsSyncplaySpeedDuration": "Greičio trukmė",
-    "settingsSyncplayMinimumSkipDelay": "Minimali praleidimo delsa",
-    "settingsSyncplayExtraOffset": "SyncPlay Papildomas poslinkis",
+    "settingsSyncplayMinimumSkipDelay": "Mažiausia praleidimo delsa",
+    "settingsSyncplayExtraOffset": "SyncPlay papildomas poslinkis",
     "onNow": "Dabar",
     "collections": "Kolekcijos",
     "lastPlayed": "Paskutinį kartą leista",
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Riboti Moonfin Recommends pasiūlymus pagal pasirinktos medijos amžiaus cenzą",
+    "recommendationsApplyParentalRatingCapSubtitle": "Riboti „Moonfin rekomenduoja“ pasiūlymus pagal pasirinktos medijos amžiaus cenzą",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -9728,7 +9728,7 @@
             }
         }
     },
-    "autoDownloadDeleteAfterDay": "1 diena po žiūrėjimo",
+    "autoDownloadDeleteAfterDay": "1 diena po peržiūros",
     "@autoDownloadDeleteAfterDay": {
         "description": "Delete-after-watching option"
     },
@@ -10400,7 +10400,7 @@
     "@autoDownloadEnableSubtitle": {
         "description": "Explains the master switch"
     },
-    "smartDownloadsEnableDescription": "Kai baigiate žiūrėti epizodą bet kuriame įrenginyje, Moonfin atsisiunčia kitus epizodus. Atsisiųsti epizodai ištrinami, kai juos peržiūrite.",
+    "smartDownloadsEnableDescription": "Kai baigiate žiūrėti epizodą bet kuriame įrenginyje, Moonfin atsisiunčia kitus epizodus. Atsisiųsti epizodai ištrinami, kai juos peržiūrėjote.",
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
@@ -10412,11 +10412,11 @@
     "@smartDownloadsKeepReadyLowered": {
         "description": "Shown after lowering the episodes to keep downloaded, explaining nothing is deleted"
     },
-    "autoDownloadDeleteFollowedSubtitle": "Kada pašalinti jūsų sekamų serialų atsisiųstus epizodus, kai juos peržiūrite",
+    "autoDownloadDeleteFollowedSubtitle": "Kada pašalinti jūsų sekamų serialų atsisiųstus epizodus, kai juos peržiūrėjote",
     "@autoDownloadDeleteFollowedSubtitle": {
         "description": "Explains the delete-after-watching setting"
     },
-    "removeWatchedDownloadsSubtitle": "Kada pašalinti pačių atsisiųstus epizodus ir filmus. Pašalinami tik tie, kuriuos peržiūrite įjungę šią parinktį",
+    "removeWatchedDownloadsSubtitle": "Kada pašalinti jūsų atsisiųstus epizodus ir filmus. Pašalinami tik tie, kuriuos peržiūrėjote įjungę šią parinktį",
     "@removeWatchedDownloadsSubtitle": {
         "description": "Explains the remove-watched-downloads setting"
     },
@@ -11219,7 +11219,7 @@
     "@downloadQualityMedium": {
         "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
     },
-    "downloadQualityMobile": "Mobilusis",
+    "downloadQualityMobile": "Mobili",
     "@downloadQualityMobile": {
         "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
     },
@@ -11258,7 +11258,7 @@
     "@readerLayoutVertical": {
         "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
     },
-    "readerThemeOriginal": "Originalus",
+    "readerThemeOriginal": "Originali",
     "@readerThemeOriginal": {
         "description": "Book reader page color that follows the app light or dark theme"
     },
@@ -11406,7 +11406,7 @@
     "adminTranscodingAudioSeek": "Garso prasukimo būdas",
     "adminTranscodingAudioSeekHelp": "Kaip serveris tvarko garsą, kai prasukate HLS srautą.",
     "adminPageDescTrickplay": "Prasukimo peržiūros miniatiūros",
-    "playerSettingsSubtitle": "Valdikliai, prasukimas, leistuvo mygtukai ir „trickplay“",
+    "playerSettingsSubtitle": "Valdikliai, prasukimas, leistuvo mygtukai ir Trickplay",
     "@playerSettingsSubtitle": {
         "description": "Subtitle for the Player entry on the Playback settings screen"
     },
@@ -12795,7 +12795,7 @@
     "@showLibrariesIndividuallySubtitle": {
         "description": "Subtitle for the Show Libraries Individually setting"
     },
-    "friendsShowButtonSubtitle": "Draugai ir pokalbiai iš „Achievement Badges“ papildinio",
+    "friendsShowButtonSubtitle": "Draugai ir pokalbiai iš „Pasiekimų ženkliukai“ papildinio",
     "@friendsShowButtonSubtitle": {
         "description": "Subtitle of the setting that adds a Friends button"
     },
@@ -13598,7 +13598,7 @@
     "@readerThemeQuiet": {
         "description": "Book reader page color, a soft dark gray"
     },
-    "readerThemeCalm": "Calm",
+    "readerThemeCalm": "Rami",
     "@readerThemeCalm": {
         "description": "Book reader page color, a soft warm tone"
     },
@@ -14278,11 +14278,11 @@
     "@downloadedGamesSubtitle": {
         "description": "Subtitle for the Downloaded Games settings entry"
     },
-    "afterHoursBackToArcade": "Atgal į žaidimų automatų salę",
+    "afterHoursBackToArcade": "Atgal į žaidimų salę",
     "@afterHoursBackToArcade": {
         "description": "Button that leaves a finished game for the arcade menu"
     },
-    "afterHoursArcade": "Žaidimų automatų salė",
+    "afterHoursArcade": "Žaidimų salė",
     "@afterHoursArcade": {
         "description": "Short button on a phone that leaves a finished game for the arcade menu"
     },
@@ -15367,7 +15367,7 @@
     "@shortcutToggleFullscreen": {
         "description": "F11 and Alt+Enter anywhere, F in the player"
     },
-    "shortcutQuit": "Išeiti iš „Moonfin“",
+    "shortcutQuit": "Išeiti iš Moonfin",
     "@shortcutQuit": {
         "description": "What Ctrl+Q does on desktop"
     },
@@ -15905,7 +15905,7 @@
     "settingsAudioDelayPassthroughDescription": "Taikoma visiems vaizdo įrašams, kai garsas tiesiogiai perduodamas į jūsų televizorių arba imtuvą. Neigiama reikšmė garsą paleidžia anksčiau.",
     "settingsAudioPassthroughModeDisabled": "Išjungta (visada dekoduoti šiame įrenginyje)",
     "settingsAudioPassthroughModeManual": "Rankinis (pasirinkite formatus žemiau)",
-    "settingsAudioPassthroughSystemNote": "Jūsų „Apple“ įrenginys pats sprendžia, kuris garsas į imtuvą perduodamas nepakeistas. DTS ir TrueHD visada pirmiausia dekoduojami įrenginyje.",
+    "settingsAudioPassthroughSystemNote": "Jūsų Apple įrenginys pats sprendžia, kuris garsas į imtuvą perduodamas nepakeistas. DTS ir TrueHD visada pirmiausia dekoduojami įrenginyje.",
     "@settingsAudioPassthroughSystemNote": {
         "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
     },
@@ -15974,7 +15974,7 @@
     "@secondarySubtitleTrack": {
         "description": "Title of the picker for the secondary subtitle track"
     },
-    "secondaryDelayAdjustment": "Antrinės delsos reguliavimas",
+    "secondaryDelayAdjustment": "Antrinių subtitrų delsos koregavimas",
     "@secondaryDelayAdjustment": {
         "description": "Title of the secondary subtitle delay menu. This adjustment is added to the primary subtitle delay."
     },
@@ -16139,7 +16139,7 @@
     "@trailerCaptions": {
         "description": "Setting for YouTube trailer captions"
     },
-    "trailerCaptionsDescription": "Rodyti „YouTube“ anonsų subtitrus",
+    "trailerCaptionsDescription": "Rodyti YouTube anonsų subtitrus",
     "@trailerCaptionsDescription": {
         "description": "Description for YouTube trailer captions"
     },
@@ -16507,7 +16507,7 @@
     "@issueReportPrivate": {
         "description": "Note in Silo's Report Issue dialog"
     },
-    "issueReportSharedWithTracker": "Jūsų pranešimą „Silo“ matote tik jūs ir administratoriai. Jis taip pat kartu su jūsų vardu siunčiamas į administratorių naudojamą problemų sekimo sistemą.",
+    "issueReportSharedWithTracker": "Jūsų pranešimą Silo matote tik jūs ir administratoriai. Jis taip pat kartu su jūsų vardu siunčiamas į administratorių naudojamą problemų sekimo sistemą.",
     "@issueReportSharedWithTracker": {
         "description": "Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr"
     },
@@ -16552,7 +16552,7 @@
         "description": "Snackbar when resolving, reopening or deleting an issue fails"
     },
     "adminPremiereNoteLiveTv": "Tiesioginei TV reikia Emby Premiere. Be šios prenumeratos serveris neimportuoja kanalų ir nieko neįrašo.",
-    "adminPremiereNoteBackups": "Pasibaigus bandomajam laikotarpiui, „Backup & Restore“ funkcijai reikalinga „Emby Premiere“.",
+    "adminPremiereNoteBackups": "Pasibaigus bandomajam laikotarpiui, Backup & Restore funkcijai reikalinga Emby Premiere.",
     "adminGeneralRunAtStartup": "Paleisti serverį įjungiant sistemą",
     "adminGeneralLaunchWebApp": "Atidaryti žiniatinklio programą naršyklėje paleidus serverį",
     "adminGeneralBannerText": "Pagrindinio ekrano reklamjuostė tekstas",
@@ -16571,8 +16571,8 @@
         }
     },
     "adminPluginNeedsPremiere": "Reikia Emby Premiere pasibaigus 14 dienų nemokamam bandomajam laikotarpiui",
-    "adminEmbyBackupsHelp": "Emby atsargines kopijas kuria naudodamas įskiepį „Backup & Restore“.",
-    "adminEmbyBackupsNoPlugin": "Įskiepis „Backup & Restore“ neįdiegtas. Įdiekite jį iš įskiepių katalogo, kad galėtumėte kurti šio serverio atsargines kopijas.",
+    "adminEmbyBackupsHelp": "Emby atsargines kopijas kuria naudodamas įskiepį Backup & Restore.",
+    "adminEmbyBackupsNoPlugin": "Įskiepis Backup & Restore neįdiegtas. Įdiekite jį iš įskiepių katalogo, kad galėtumėte kurti šio serverio atsargines kopijas.",
     "adminEmbyBackupNow": "Kurti atsarginę kopiją dabar",
     "adminEmbyFullBackup": "Visa atsarginė kopija",
     "adminEmbyLightBackups": "Duomenų bazės atsarginės kopijos",
@@ -16612,7 +16612,7 @@
     "adminLibrarySectionMarkers": "Įžangos žymekliai",
     "adminLibIntroDetectionDuringScan": "Aptikti įžangas nuskaitant biblioteką",
     "adminProviderEmbyGuide": "Emby programos duomenys",
-    "adminLiveTvEmbyGuideSelectLineup": "Pasirinkite kanalų sąrašą. Jei nė vienas sąrašas nerodomas, patikrinkite pašto kodą. Kanalų sąrašams reikia „Emby Premiere“.",
+    "adminLiveTvEmbyGuideSelectLineup": "Pasirinkite kanalų sąrašą. Jei nė vienas sąrašas nerodomas, patikrinkite pašto kodą. Kanalų sąrašams reikia Emby Premiere.",
     "adminLiveTvWakeServer": "Pažadinti serverį įrašams",
     "adminDrawerLiveTvChannels": "Tiesioginės TV kanalai",
     "adminPageDescLiveTvChannels": "Įjungti ir išjungti kanalus bei nustatyti jų tvarką",
@@ -16685,7 +16685,7 @@
     "adminDlnaPlayToHelp": "Emby gali rasti įrenginius jūsų tinkle ir valdyti juos nuotoliniu būdu.",
     "adminDlnaServer": "Įjungti DLNA serverį",
     "adminDlnaServerHelp": "Leidžia serveriui transliuoti medijos turinį į DLNA įrenginius.",
-    "adminDlnaDebugLog": "Įjungti DLNA derinimo žurnalą",
+    "adminDlnaDebugLog": "Įjungti DLNA derinimo žurnalinimą",
     "adminDlnaDebugLogHelp": "Kuriami dideli žurnalų failai. Įjunkite tik šalinant triktis.",
     "adminDrawerCameraUpload": "Įkėlimas iš kameros",
     "adminPageDescCameraUpload": "Kur išsaugomos nuotraukos iš telefonų",
@@ -16778,7 +16778,7 @@
     "adminRefreshMode": "Atnaujinimo režimas",
     "adminRefreshModeScan": "Ieškoti naujų ir atnaujintų failų",
     "adminRefreshModeMissing": "Ieškoti trūkstamų metaduomenų",
-    "adminReplaceTrickplayImages": "Pakeisti esamus „trickplay“ vaizdus",
+    "adminReplaceTrickplayImages": "Pakeisti esamus Trickplay vaizdus",
     "adminRefreshDialogHelp": "Metaduomenys atnaujinami pagal valdymo skydelyje įjungtus nustatymus ir interneto paslaugas.",
     "adminLiveTvTabSources": "Imtuvai ir programa",
     "adminLiveTvEditTuner": "Redaguoti imtuvo įrenginį",
@@ -16880,7 +16880,7 @@
     "adminNetworkingBindAddress": "Susieti su vietiniu tinklo adresu",
     "adminNetworkingBindAddressHelp": "Pakeičia vietinį HTTP serverio IP adresą. Palikite tuščią, kad būtų susieta su visais adresais. Norint pritaikyti pakeitimą, reikia paleisti serverį iš naujo.",
     "adminNetworkingLanNetworksHelp": "Tinklų IP adresai arba IP/tinklo kaukės įrašai, laikomi vietiniais taikant pralaidumo ir nuotolinės prieigos ribojimus. Palikite tuščią, kad visi RFC1918 adresai būtų laikomi vietiniais.",
-    "adminNetworkingKnownProxiesHelp": "Tarpinių serverių, esančių prieš šį serverį, IP adresai arba mazgų vardai. Reikalinga „X-Forwarded-For“ antraštėms nuskaityti. Norint pritaikyti pakeitimą, reikia paleisti serverį iš naujo.",
+    "adminNetworkingKnownProxiesHelp": "Tarpinių serverių, esančių prieš šį serverį, IP adresai arba mazgų vardai. Reikalinga X-Forwarded-For antraštėms nuskaityti. Norint pritaikyti pakeitimą, reikia paleisti serverį iš naujo.",
     "adminNetworkingCertPasswordHelp": "Įveskite slaptažodį, jei jūsų sertifikatui jo reikia.",
     "adminNetworkingAllowRemote": "Leisti nuotolinius prisijungimus prie šio serverio",
     "adminNetworkingAllowRemoteHelp": "Išjungus visi nuotoliniai prisijungimai užblokuojami.",
@@ -17479,7 +17479,7 @@
     "@upscaleAnimationLineArt": {
         "description": "Apple player setting that upscales anime and other drawn animation with a scaler made for line art"
     },
-    "upscaleAnimationLineArtSubtitle": "Naudoja pieštai animacijai skirtą raiškos didinimo algoritmą animaciniams serialams ir viskam, kas priskirta „Anime“ žanrui, iki 1080p. Reikia iOS, tvOS arba macOS 26; naudoja daugiau energijos.",
+    "upscaleAnimationLineArtSubtitle": "Naudoja pieštai animacijai skirtą raiškos didinimo algoritmą animaciniams serialams ir viskam, kas priskirta Anime žanrui, iki 1080p. Reikia iOS, tvOS arba macOS 26 ir naudoja daugiau energijos.",
     "@upscaleAnimationLineArtSubtitle": {
         "description": "Subtitle for the line art upscaling setting. Anime and Animation are genre names from the media library"
     },
@@ -18787,7 +18787,7 @@
     "@subtitleStrokeWidth": {
         "description": "Setting for how thick the outline around subtitle text is."
     },
-    "subtitleFontDescription": "Šriftai atsisiunčiami iš „Google Fonts“ pirmą kartą juos pasirinkus",
+    "subtitleFontDescription": "Šriftai atsisiunčiami iš Google Fonts pirmą kartą juos pasirinkus",
     "@subtitleFontDescription": {
         "description": "Explains that subtitle fonts are not built in and are downloaded when chosen."
     },
@@ -19918,7 +19918,7 @@
             }
         }
     },
-    "siloCodeSignInInstructionNoLink": "Įrenginyje, kuriame esate prisijungę, įveskite šį kodą į „Silo“:",
+    "siloCodeSignInInstructionNoLink": "Įrenginyje, kuriame esate prisijungę, įveskite šį kodą į Silo:",
     "@siloCodeSignInInstructionNoLink": {
         "description": "Silo login screen, sign in with a code, when the server gave no page address"
     },
@@ -19958,11 +19958,11 @@
     "@siloApproveSignInNoRequest": {
         "description": "Shown when Silo has no pending sign-in for the typed code (unknown, expired, already used or declined)"
     },
-    "siloNativeOfferTitle": "Prisijungti prie „Silo“ tiesiogiai?",
+    "siloNativeOfferTitle": "Prisijungti prie Silo tiesiogiai?",
     "@siloNativeOfferTitle": {
         "description": "Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host"
     },
-    "siloNativeOfferMessage": "Šis adresas yra su „Jellyfin“ suderinama {serverName} paslauga. „Moonfin“ gali prisijungti prie „Silo“ tiesiogiai adresu {address} ir naudoti „Silo“ funkcijas.",
+    "siloNativeOfferMessage": "Šis adresas yra su Jellyfin suderinama {serverName} paslauga. Moonfin gali prisijungti prie Silo tiesiogiai adresu {address} ir naudoti Silo funkcijas.",
     "@siloNativeOfferMessage": {
         "description": "Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service",
         "placeholders": {
@@ -19974,11 +19974,11 @@
             }
         }
     },
-    "siloNativeOfferUse": "Naudoti „Silo“",
+    "siloNativeOfferUse": "Naudoti Silo",
     "@siloNativeOfferUse": {
         "description": "Button: add the Silo server through its native API"
     },
-    "siloNativeOfferKeep": "Palikti „Jellyfin“",
+    "siloNativeOfferKeep": "Palikti Jellyfin",
     "@siloNativeOfferKeep": {
         "description": "Button: add the address as a Jellyfin server, as entered"
     },
@@ -20079,19 +20079,19 @@
     "@subtitled": {
         "description": "Chip in the trailer picker on a trailer that has subtitles burned into the video"
     },
-    "rommAccount": "„RomM“ paskyra",
+    "rommAccount": "RomM paskyra",
     "@rommAccount": {
         "description": "Title of the screen, and the button on a game library, for linking the user's own RomM account"
     },
-    "rommAccountIntro": "Susiekite savo „RomM“ paskyrą, kad galėtumėte žaisti iš savo „RomM“ bibliotekos ir saugoti žaidimų pažangą „RomM“ sistemoje.",
+    "rommAccountIntro": "Susiekite savo RomM paskyrą, kad galėtumėte žaisti iš savo RomM bibliotekos ir saugoti žaidimų pažangą RomM sistemoje.",
     "@rommAccountIntro": {
         "description": "Explains what linking a RomM account does, shown above the Link button"
     },
-    "rommLinkAccount": "Susieti „RomM“ paskyrą",
+    "rommLinkAccount": "Susieti RomM paskyrą",
     "@rommLinkAccount": {
         "description": "Button that starts linking a RomM account"
     },
-    "rommLinkInstructions": "Prisijunkite prie „RomM“ ir įveskite šį kodą, kad susietumėte savo paskyrą.",
+    "rommLinkInstructions": "Prisijunkite prie RomM ir įveskite šį kodą, kad susietumėte savo paskyrą.",
     "@rommLinkInstructions": {
         "description": "Instructions above the code while a RomM link waits for approval"
     },
@@ -20104,19 +20104,19 @@
             }
         }
     },
-    "rommOpen": "Atidaryti „RomM“",
+    "rommOpen": "Atidaryti RomM",
     "@rommOpen": {
         "description": "Button that opens the RomM approval page in the browser with the code filled in"
     },
-    "rommWaitingForApproval": "Laukiama, kol patvirtinsite kodą „RomM“ sistemoje...",
+    "rommWaitingForApproval": "Laukiama, kol patvirtinsite kodą RomM sistemoje...",
     "@rommWaitingForApproval": {
         "description": "Status shown while the app waits for the RomM code to be approved"
     },
-    "rommLinked": "Jūsų „RomM“ paskyra susieta.",
+    "rommLinked": "Jūsų RomM paskyra susieta.",
     "@rommLinked": {
         "description": "Shown when the user's RomM account is linked and the server sent no user name"
     },
-    "rommUnlinkNote": "Atsiejus „Moonfin“ nustos naudoti jūsų „RomM“ raktą. Raktas liks „RomM“ sistemoje, kol jį ten pašalinsite iš API prieigos raktų.",
+    "rommUnlinkNote": "Atsiejus Moonfin nustos naudoti jūsų RomM raktą. Raktas liks RomM sistemoje, kol jį ten pašalinsite iš API prieigos raktų.",
     "@rommUnlinkNote": {
         "description": "Explains what Unlink does on the RomM account screen"
     },
@@ -20132,15 +20132,15 @@
     "@rommLinkDenied": {
         "description": "Error when the user declined the RomM link request"
     },
-    "rommUnreachable": "„Moonfin“ nepavyko pasiekti „RomM“. Netrukus bandykite dar kartą.",
+    "rommUnreachable": "Moonfin nepavyko pasiekti RomM. Netrukus bandykite dar kartą.",
     "@rommUnreachable": {
         "description": "Error when the server couldn't reach RomM while linking"
     },
-    "rommNotAvailable": "Šiame serveryje nėra „RomM“ bibliotekos.",
+    "rommNotAvailable": "Šiame serveryje nėra RomM bibliotekos.",
     "@rommNotAvailable": {
         "description": "Shown on the RomM account screen when the server has no RomM library"
     },
-    "rommAccountLoadFailed": "Nepavyko įkelti jūsų „RomM“ paskyros.",
+    "rommAccountLoadFailed": "Nepavyko įkelti jūsų RomM paskyros.",
     "@rommAccountLoadFailed": {
         "description": "Error when the RomM account status couldn't be loaded from the server"
     },
@@ -20353,7 +20353,7 @@
     "@smartSearch": {
         "description": "Title of the search results row with library titles the server's natural-language search matched to a vague query"
     },
-    "smartSearchOnSeerr": "Išmanioji paieška per „{seerr}“",
+    "smartSearchOnSeerr": "Išmanioji paieška per {seerr}",
     "@smartSearchOnSeerr": {
         "description": "Title of the search results row with titles not in the library that the server's natural-language search found, which open in Seerr",
         "placeholders": {
@@ -20916,11 +20916,11 @@
     "@remoteMediaNotificationSubtitle": {
         "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
     },
-    "remoteActivityWatching": "Žiūrima per „Moonfin“",
+    "remoteActivityWatching": "Žiūrima per Moonfin",
     "@remoteActivityWatching": {
         "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name"
     },
-    "remoteActivityListening": "Klausomasi per „Moonfin“",
+    "remoteActivityListening": "Klausytis per Moonfin",
     "@remoteActivityListening": {
         "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name"
     },
@@ -21538,11 +21538,11 @@
     "@tmdbListsSubtitle": {
         "description": "Settings: subtitle of the TMDB Lists tile"
     },
-    "tmdbListsNeedsKey": "Norint naudoti šią funkciją, „Moonbase“ nustatymuose turi būti sukonfigūruotas TMDB API raktas.",
+    "tmdbListsNeedsKey": "Norint naudoti šią funkciją, Moonbase nustatymuose turi būti sukonfigūruotas TMDB API raktas.",
     "@tmdbListsNeedsKey": {
         "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
     },
-    "seerrRowsTitle": "„Seerr“ eilutės",
+    "seerrRowsTitle": "Seerr eilutės",
     "@seerrRowsTitle": {
         "description": "Settings: page and tile for the Seerr rows on the home screen"
     },
@@ -21692,5 +21692,62 @@
     "settingsShow": "Rodyti nustatymus",
     "@settingsShow": {
         "description": "Button that brings the settings back over the live preview"
+    },
+    "seerrReleasedDecade": "{year}m.",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Iki {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Iki {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "{from} iki {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Virš {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
     }
 }
