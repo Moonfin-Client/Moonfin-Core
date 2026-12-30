@@ -64,6 +64,30 @@ void main() {
         ),
       );
     expect(await PlexItemsApi(failing(404)).missingItems(['2']), {'2'});
+
+    final strict = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          final found = options.path == '/library/metadata/1';
+          final response = Response(
+            requestOptions: options,
+            statusCode: found ? 200 : 404,
+            data: {
+              'MediaContainer': {
+                'Metadata': [
+                  {'ratingKey': '1', 'type': 'movie', 'title': 'Zootopia 2'},
+                ],
+              },
+            },
+          );
+          found
+              ? handler.resolve(response)
+              : handler.reject(
+                  DioException(requestOptions: options, response: response),
+                );
+        }),
+      );
+    expect(await PlexItemsApi(strict).missingItems(['1', '2']), {'2'});
     await expectLater(
       PlexItemsApi(failing(503)).missingItems(['2']),
       throwsA(isA<DioException>()),

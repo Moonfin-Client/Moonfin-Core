@@ -646,8 +646,12 @@ class PlexItemsApi implements ItemsApi, MissingItemsApi {
       final held = {for (final item in found['Items'] as List) item['Id']};
       return ids.toSet().difference(held);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404) return ids.toSet();
-      rethrow;
+      if (e.response?.statusCode != 404) rethrow;
+      if (ids.length == 1) return ids.toSet();
+      final each = await Future.wait([
+        for (final id in ids) missingItems([id]),
+      ]);
+      return {for (final gone in each) ...gone};
     }
   }
 
