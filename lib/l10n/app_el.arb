@@ -6649,7 +6649,7 @@
     "@desktopUiScale": {
         "description": "Setting for desktop UI scale"
     },
-    "nextUpDisplay": "Επόμενη Επόμενη Εμφάνιση",
+    "nextUpDisplay": "Εμφάνιση επόμενου επεισοδίου",
     "@nextUpDisplay": {
         "description": "Setting for next up behavior"
     },
