@@ -313,15 +313,16 @@ class MediaBarViewModel extends ChangeNotifier {
       final missing = await _missingFrom(
         ids,
       ).timeout(const Duration(minutes: 1));
+      if (missing.isEmpty) return;
+      _dropped.addAll(missing);
+      final cacheKey = _shownKey ?? _cacheKey();
+      unawaited(_cache.drop(cacheKey, missing));
       final current = items;
       final kept = [
         for (final item in current)
           if (item.isExternal || !missing.contains(item.itemId)) item,
       ];
       if (kept.length == current.length) return;
-      _dropped.addAll(missing);
-      final cacheKey = _shownKey ?? _cacheKey();
-      unawaited(_cache.drop(cacheKey, missing));
       if (kept.isEmpty) {
         _noneLeft = true;
         unawaited(load(force: true));

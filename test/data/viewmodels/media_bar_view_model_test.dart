@@ -435,6 +435,34 @@ void main() {
       viewModel.dispose();
     });
 
+    test('stay out of a save still waiting when they left the bar', () async {
+      answer = () async => held(['cached', 'kept']);
+      final first = await ready(const [cached, kept]);
+      first.dispose();
+      final labels = <Completer<Map<String, MediaBarNewReleaseInfo>>>[];
+      when(() => repository.loadNewReleases(any())).thenAnswer((_) {
+        labels.add(Completer());
+        return labels.last.future;
+      });
+      final reply = Completer<Map<String, dynamic>>();
+      answer = () => reply.future;
+      final viewModel = create(itemsApi: itemsApi);
+      unawaited(viewModel.load());
+      await pumpEventQueue();
+      loads.removeLast().complete(const MediaBarReady([cached, fresh]));
+      await pumpEventQueue();
+      unawaited(viewModel.load(force: true));
+      loads.removeLast().complete(const MediaBarReady([kept]));
+      await pumpEventQueue();
+      reply.complete(held(['kept']));
+      await pumpEventQueue();
+      labels.first.complete(const {});
+      await pumpEventQueue();
+
+      expect(cache.saved.values.single.map((s) => s.itemId), ['fresh']);
+      viewModel.dispose();
+    });
+
     test('leave the saved slides of the source they came from', () async {
       final reply = Completer<Map<String, dynamic>>();
       answer = () => reply.future;
