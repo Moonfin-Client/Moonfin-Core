@@ -706,6 +706,7 @@ void main() {
           rawData: {
             'Name': 'Seerr series',
             'Type': 'Series',
+            'PosterPath': 'https://silo.test/poster.jpg',
             'SeerrMediaType': 'tv',
           },
         ),
@@ -726,14 +727,17 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Seerr title'), findsOneWidget);
     expect(find.text('Available'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is OfflineAwareImage &&
-            widget.imageUrl == '$seerrPosterBase/poster.jpg',
-      ),
-      findsOneWidget,
-    );
+    for (final url in [
+      '$seerrPosterBase/poster.jpg',
+      'https://silo.test/poster.jpg',
+    ]) {
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is OfflineAwareImage && widget.imageUrl == url,
+        ),
+        findsOneWidget,
+      );
+    }
 
     await tester.tap(find.text('Seerr series'));
     await tester.pumpAndSettle();

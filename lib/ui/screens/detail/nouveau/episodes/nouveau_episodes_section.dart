@@ -977,7 +977,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
         return NouveauPosterCard(
           imageUrl: poster == null || poster.isEmpty
               ? null
-              : '$seerrPosterLargeBase$poster',
+              : seerrImageUrl(seerrPosterLargeBase, poster),
           title: season.name,
           width: width,
           height: width * 3 / 2,
@@ -1152,7 +1152,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     final posterPath = item.rawData['PosterPath'] as String?;
 
     if (posterPath != null && posterPath.isNotEmpty) {
-      return '$seerrPosterBase$posterPath';
+      return seerrImageUrl(seerrPosterBase, posterPath);
     }
 
     final profilePath = item.rawData['ProfilePath'] as String?;

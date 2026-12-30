@@ -317,7 +317,10 @@ class DetailSimilarRow extends StatelessWidget {
                   )
                 : (item.rawData['PosterPath'] != null &&
                           (item.rawData['PosterPath'] as String).isNotEmpty
-                      ? 'https://image.tmdb.org/t/p/w342${item.rawData['PosterPath']}'
+                      ? seerrImageUrl(
+                          seerrPosterBase,
+                          item.rawData['PosterPath'] as String,
+                        )
                       : null),
             width: cardWidth,
             aspectRatio: ar,

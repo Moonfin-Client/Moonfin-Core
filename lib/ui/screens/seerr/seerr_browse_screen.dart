@@ -24,13 +24,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/quick_return_wrapper.dart';
+import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/seerr/seerr_status_dot.dart';
 import '../../widgets/seerr/seerr_status_pill.dart';
 import '../../widgets/status_pill.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../preference/seerr_preferences.dart';
 
-const _tmdbPosterBase = 'https://image.tmdb.org/t/p/w342';
 Color get _navyBackground => AppColorScheme.background;
 Color get _seerrAccent => AppColorScheme.statusDownloading;
 const _horizontalPadding = 60.0;
@@ -299,7 +299,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     subtitle: _cardSubtitle(item, l10n),
                     imageUrl:
                         item.posterPath != null
-                            ? '$_tmdbPosterBase${item.posterPath}'
+                            ? seerrImageUrl(seerrPosterBase, item.posterPath!)
                             : null,
                     width: double.infinity,
                     aspectRatio: 2 / 3,

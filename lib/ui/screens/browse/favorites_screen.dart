@@ -358,7 +358,9 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       if (_vm.imageType != ImageType.poster && backdrop.isNotEmpty) {
         return '$seerrBackdropSmallBase$backdrop';
       }
-      return poster.isEmpty ? null : '$seerrPosterLargeBase$poster';
+      return poster.isEmpty
+          ? null
+          : seerrImageUrl(seerrPosterLargeBase, poster);
     }
     final api = _vm.imageApi;
     if (_vm.imageType == ImageType.banner) {
