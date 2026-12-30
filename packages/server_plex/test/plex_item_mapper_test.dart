@@ -385,13 +385,24 @@ void main() {
   });
 
   test('turns a library section into a view', () {
-    expect(plexSectionToView({'key': '2', 'type': 'show', 'title': 'TV'}), {
+    final view = plexSectionToView({
+      'key': '2',
+      'type': 'show',
+      'title': 'TV',
+      'updatedAt': 1792104622,
+    });
+    expect(view, {
       'Id': 'section-2',
       'Name': 'TV',
       'Type': 'CollectionFolder',
       'CollectionType': 'tvshows',
       'IsFolder': true,
-      'ImageTags': <String, dynamic>{},
+      'PrimaryImageAspectRatio': 16 / 9,
+      'ImageTags': {
+        'Primary':
+            '/library/sections/2/composite/1792104622'
+            '?width=1280&height=720&media=art',
+      },
     });
   });
 

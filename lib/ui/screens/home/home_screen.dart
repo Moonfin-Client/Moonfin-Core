@@ -6817,6 +6817,9 @@ class HomeRowListState extends State<HomeRowList>
                     subtitleWidget: cardSubtitleWidget,
                     imageUrl: imageUrl,
                     art: libraryArt,
+                    errorArt: row.rowType == HomeRowType.libraryTiles
+                        ? LibraryCardArt(item: item)
+                        : null,
                     width: width,
                     aspectRatio: ar,
                     // Safe to compare doubles here, since ar is assigned

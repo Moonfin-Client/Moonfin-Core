@@ -122,6 +122,9 @@ class MediaCard extends StatefulWidget {
 
   /// Drawn in place of [imageUrl], for a card that paints its own artwork.
   final Widget? art;
+
+  /// Drawn when [imageUrl] fails to load, instead of an icon for the type.
+  final Widget? errorArt;
   final double width;
   final double aspectRatio;
   final VoidCallback? onTap;
@@ -212,6 +215,7 @@ class MediaCard extends StatefulWidget {
     this.description,
     this.imageUrl,
     this.art,
+    this.errorArt,
     this.width = 150,
     this.aspectRatio = 2 / 3,
     this.onTap,
@@ -509,6 +513,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                     child: _CardImage(
                       imageUrl: widget.imageUrl,
                       art: widget.art,
+                      errorArt: widget.errorArt,
                       title: widget.title,
                       aspectRatio: widget.aspectRatio,
                       isFavorite: widget.isFavorite,
@@ -795,6 +800,7 @@ class _TvFocusParallaxState extends State<_TvFocusParallax>
 class _CardImage extends StatelessWidget {
   final String? imageUrl;
   final Widget? art;
+  final Widget? errorArt;
   final String? title;
   final double aspectRatio;
   final bool isFavorite;
@@ -823,6 +829,7 @@ class _CardImage extends StatelessWidget {
   const _CardImage({
     this.imageUrl,
     this.art,
+    this.errorArt,
     this.title,
     required this.aspectRatio,
     required this.isFavorite,
@@ -934,10 +941,12 @@ class _CardImage extends StatelessWidget {
                                 imageSourceAspectRatio ?? aspectRatio,
                               ),
                               sourceAspectRatio: imageSourceAspectRatio,
-                              errorBuilder: (_, _, _) => _PlaceholderIcon(
-                                itemType: itemType,
-                                title: title,
-                              ),
+                              errorBuilder: (_, _, _) =>
+                                  errorArt ??
+                                  _PlaceholderIcon(
+                                    itemType: itemType,
+                                    title: title,
+                                  ),
                             ),
                             ...imageUnderlays,
                             if (isGenreFallback) ...[
