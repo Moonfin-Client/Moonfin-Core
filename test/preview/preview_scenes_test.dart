@@ -41,6 +41,8 @@ import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/expandable_icon_button.dart';
 import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
 import 'package:moonfin/ui/widgets/settings/settings_sheet.dart';
+import 'package:moonfin/ui/widgets/vertical_bar_column.dart';
+import 'package:moonfin/util/device_hinge.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -182,7 +184,9 @@ void main() {
             theme: AppTheme.buildTheme(ThemeRegistry.active),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            builder: profile == 'tv' ? tvAppBuilder : null,
+            builder: (context, child) => DeviceHingeScope(
+              child: profile == 'tv' ? tvAppBuilder(context, child) : child!,
+            ),
             routerConfig: appRouter,
           ),
         ),
@@ -403,6 +407,43 @@ void main() {
           closeTo(844 - 300, 1),
         );
         tester.view.resetViewInsets();
+        await tester.pump();
+
+        // A status bar column takes the sheet's buttons, and the sheet stays.
+        final sheetElement = tester.element(sheet);
+        DeviceHinge.debugVerticalBar = const VerticalBar(
+          edge: VerticalBarEdge.right,
+          items: Rect.fromLTRB(334, 120, 382, 600),
+        );
+        addTearDown(() => DeviceHinge.debugVerticalBar = null);
+        await tester.pump();
+        final column = find.byType(VerticalBarColumn);
+        expect(
+          find.descendant(of: column, matching: find.byIcon(Icons.close)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheet, matching: find.byIcon(Icons.close)),
+          findsNothing,
+        );
+        // Search is still open, so only Close is there.
+        expect(
+          find.descendant(of: column, matching: find.byIcon(Icons.search)),
+          findsNothing,
+        );
+        expect(tester.element(sheet), same(sheetElement));
+        await tester.tap(
+          find.descendant(
+            of: sheet,
+            matching: find.byIcon(Icons.keyboard_arrow_up),
+          ),
+        );
+        await tester.pump();
+        expect(
+          find.descendant(of: column, matching: find.byIcon(Icons.search)),
+          findsOneWidget,
+        );
+        DeviceHinge.debugVerticalBar = null;
         await tester.pump();
         expect(tester.takeException(), isNull);
       }

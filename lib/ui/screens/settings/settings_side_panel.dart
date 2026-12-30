@@ -53,6 +53,7 @@ import '../../../util/app_distribution.dart';
 import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
+import '../../widgets/vertical_bar_column.dart';
 import '../../widgets/pin_entry_dialog.dart';
 import '../../widgets/scroll_gutter.dart';
 import '../../widgets/kids_ask_dialog.dart';
@@ -332,6 +333,9 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
 
   bool get _tv => PlatformDetection.useLeanbackUi;
   bool get _phone => PlatformDetection.useMobileUi;
+
+  /// The status bar column the header's buttons move into, set each build.
+  Rect? _barSlot;
 
   /// Turns Kids Mode off once the PIN checks out. The PIN is the whole
   /// boundary, so a missing one leaves the mode on rather than opening it up.
@@ -874,14 +878,27 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       onClear: _searchController.clear,
     );
 
+    _barSlot = _phone ? DeviceHinge.verticalBarSlot(context) : null;
     return SettingsPreviewScope(
       controller: _preview,
       child: Material(
         // Solid, so the GPU can skip everything behind it.
         color: AppColorScheme.background.withValues(alpha: 1),
-        child: _phone
-            ? _buildTouch(context, l10n, search, list)
-            : _buildWide(context, l10n, search, list),
+        child: Stack(
+          children: [
+            _phone
+                ? _buildTouch(context, l10n, search, list)
+                : _buildWide(context, l10n, search, list),
+            if (_barSlot case final slot?)
+              VerticalBarColumn(
+                slot: slot,
+                children: [
+                  _closeButton(context),
+                  if (!_searchOpen && !_hidden) _searchButton(l10n),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1204,9 +1221,9 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   Widget _touchHeader(BuildContext context, AppLocalizations l10n) => Row(
     spacing: 8,
     children: [
-      _closeButton(context),
+      if (_barSlot == null) _closeButton(context),
       Expanded(child: SettingsPreviewScenes(controller: _preview)),
-      _searchButton(l10n),
+      if (_barSlot == null) _searchButton(l10n),
     ],
   );
 
@@ -1446,9 +1463,9 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                               Row(
                                 spacing: 8,
                                 children: [
-                                  _closeButton(context),
+                                  if (_barSlot == null) _closeButton(context),
                                   Expanded(child: _title(l10n, 19)),
-                                  _searchButton(l10n),
+                                  if (_barSlot == null) _searchButton(l10n),
                                   hide,
                                 ],
                               ),
@@ -1526,12 +1543,12 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                   : Row(
                       spacing: 10,
                       children: [
-                        _closeButton(context),
+                        if (_barSlot == null) _closeButton(context),
                         _title(l10n, 19),
                         Expanded(
                           child: SettingsPreviewScenes(controller: _preview),
                         ),
-                        _searchButton(l10n),
+                        if (_barSlot == null) _searchButton(l10n),
                       ],
                     ),
               list,
