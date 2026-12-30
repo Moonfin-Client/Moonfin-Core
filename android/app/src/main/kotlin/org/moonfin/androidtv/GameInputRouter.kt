@@ -83,15 +83,52 @@ internal class GameInputRouter(
     }
 
     /**
-     * True when this key is a pad button driving the UI while the user has
-     * turned that off. Only the codes Android reserves for pad buttons count,
-     * so a remote can't be caught by it whatever it reports itself as, and a
-     * pad's d-pad keeps working like any other d-pad. Only outside a game: a
-     * running game owns its pad, and what it lets fall through still has to
-     * reach Android.
+     * True when this key is a pad driving the UI while the user has turned
+     * that off: a pad button, or a d-pad key from a device with sticks. A TV
+     * remote's d-pad is never caught (see [blocksNavigationFor]). Only
+     * outside a game: a running game owns its pad, and what it lets fall
+     * through still has to reach Android.
      */
     fun blocksNavigation(event: KeyEvent): Boolean =
-        !gameActive && !navigationEnabled && KeyEvent.isGamepadButton(event.keyCode)
+        blocksNavigationFor(
+            gameActive = gameActive,
+            navigationEnabled = navigationEnabled,
+            isGamepadButton = KeyEvent.isGamepadButton(event.keyCode),
+            isDpad = isPadNavigationKey(event.keyCode),
+            fromPad = event.device?.let(::isPadWithStick) == true,
+        )
+
+    /** A pad key that moves or selects in the UI: its d-pad, centre included. */
+    internal fun isPadNavigationKey(keyCode: Int): Boolean = keyCode in PAD_NAVIGATION_KEY_CODES
+
+    /**
+     * Whether a key is dropped before the UI sees it. The gate covers a pad's
+     * buttons always, and its d-pad too when the event comes from a real pad:
+     * Android reports TV remotes as KEYBOARD|DPAD without a joystick source,
+     * so their d-pad keeps steering the UI while a controller's does not.
+     * Pure, with the platform predicates passed in, so the rule is unit
+     * tested without Android event objects.
+     */
+    internal fun blocksNavigationFor(
+        gameActive: Boolean,
+        navigationEnabled: Boolean,
+        isGamepadButton: Boolean,
+        isDpad: Boolean,
+        fromPad: Boolean,
+    ): Boolean {
+        if (gameActive || navigationEnabled) return false
+        if (isGamepadButton) return true
+        return fromPad && isDpad
+    }
+
+    /**
+     * A device that reports analog sticks: a controller, not a TV remote. The
+     * shared classifier would also catch stickless pads, but a Bluetooth
+     * remote with A/B/X/Y would pass it too, and gating that remote's d-pad
+     * would leave the UI with nothing to move focus.
+     */
+    private fun isPadWithStick(device: InputDevice): Boolean =
+        device.sources and InputDevice.SOURCE_JOYSTICK != 0
 
     fun gamepadDevices(): List<Map<String, String>> =
         InputDevice.getDeviceIds()
@@ -359,6 +396,13 @@ internal class GameInputRouter(
             KeyEvent.KEYCODE_DPAD_LEFT,
             KeyEvent.KEYCODE_DPAD_RIGHT,
         )
+        /**
+         * A pad's d-pad, centre included: some pads send their confirm button
+         * as DPAD_CENTER, and with navigation off it mustn't select either.
+         * Only ever checked for devices with sticks, so a remote's OK is
+         * untouched.
+         */
+        val PAD_NAVIGATION_KEY_CODES = DPAD_KEY_CODES + KeyEvent.KEYCODE_DPAD_CENTER
         val EMULATOR_JS_KEYS = mapOf(
             KeyEvent.KEYCODE_BACK to BACK,
             KeyEvent.KEYCODE_DPAD_UP to "DPAD_UP",
