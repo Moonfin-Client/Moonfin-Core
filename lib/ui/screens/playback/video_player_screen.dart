@@ -95,12 +95,14 @@ import '../../widgets/playback/skip_segment_overlay.dart';
 import '../../widgets/playback/next_up_overlay.dart';
 import '../../widgets/playback/still_watching_dialog.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
+import '../../widgets/playback/smart_xray_panel.dart';
 import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../playback/smart_xray_controller.dart';
 import '../../../util/audio_track_logic.dart';
 import '../../../util/language_matching.dart';
 import '../../../util/playback_track_selection.dart';
@@ -376,6 +378,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool _isStopping = false;
   bool _readyToPop = false;
   bool _isMinimizing = false;
+  final _smartXRay = SmartXRayController();
+  Timer? _smartXRayTimer;
+  String? _smartXRayProbedItemId;
+  SmartXRayAvailability? _lastSmartXRayAvailability;
+  bool _smartXRayPanelOpen = false;
+  bool _smartXRayPointerInside = false;
   VoidCallback? _cancelPopAfterBackKeyUp;
   DateTime? _suppressTvLifecycleExitUntil;
   bool _isOsdLocked = false;
@@ -973,6 +981,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _partyHoldsStart = _partyHolding;
     _watchParty?.addListener(_onWatchPartyChanged);
     _prefs.addListener(_onPlaybackPrefsChanged);
+    _smartXRay.addListener(_onSmartXRayChanged);
     _castChanges.addListener(_onCastChanged);
     _syncMediaQueuingPreference();
     _applySubtitleStyle();
@@ -1045,6 +1054,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (PlatformDetection.useNativeVideoSurface) {
         _syncSubtitleActive();
       }
+      unawaited(_ensureSmartXRayAvailability());
       _showBringupFailureIfAny(_bringupState);
       unawaited(_pushMedia3UiMetadata());
       unawaited(_syncAutoHdrSwitching());
@@ -1074,6 +1084,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
     }
     _queueSub = _queue.queueChangedStream.listen((_) {
+      // A new item (including the next episode) gets its own availability
+      // probe; the open panel keeps running and picks up the new item.
+      _smartXRayProbedItemId = null;
+      if (_smartXRayPanelOpen && _isPrerollQueueItem(_queue.currentItem)) {
+        _closeSmartXRayPanel(restoreFocus: false);
+      }
       // A quick seek's target belongs to the item it started on.
       _directSeekSettle?.cancel();
       _directSeekTarget = null;
@@ -1211,6 +1227,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // awake from here.
     if (!_isMinimizing) _screensaverController.setPlaybackActive(false);
     _prefs.removeListener(_onPlaybackPrefsChanged);
+    _smartXRay.removeListener(_onSmartXRayChanged);
+    _smartXRayTimer?.cancel();
+    _smartXRayTimer = null;
+    _smartXRay.close();
+    _smartXRay.dispose();
     _syncPlayManager?.removeListener(_onSyncPlayChanged);
     _watchParty?.removeListener(_onWatchPartyChanged);
     _castChanges.removeListener(_onCastChanged);
@@ -2399,6 +2420,215 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
   }
 
+  SmartXRayApi? _smartXRayApiForCurrent() {
+    if (_manager.isOfflinePlayback || _isCurrentPreroll) return null;
+    final item = _queue.currentItem;
+    if (item == null) return null;
+    final client = _clientForQueueItem(item);
+    if (client is SmartXRayClient) {
+      return (client as SmartXRayClient).smartXRayApi;
+    }
+    return null;
+  }
+
+  String? _smartXRayAudioLanguage(int? audioIndex) {
+    if (audioIndex == null) {
+      // After a transcode there may be no active stream index left. The last
+      // explicit choice still names the language the viewer is hearing; with
+      // no choice, the omitted parameter lets the server use its session.
+      final explicit = _manager.lastExplicitAudioLanguage?.trim();
+      if (explicit == null ||
+          explicit.isEmpty ||
+          explicit.toLowerCase() == 'und') {
+        return null;
+      }
+      return explicit;
+    }
+    for (final stream in _currentPlaybackMediaStreams()) {
+      if (stream['Type'] != 'Audio' || stream['Index'] != audioIndex) {
+        continue;
+      }
+      final language = stream['Language']?.toString().trim();
+      if (language == null ||
+          language.isEmpty ||
+          language.toLowerCase() == 'und') {
+        return null;
+      }
+      return language;
+    }
+    return null;
+  }
+
+  int? _smartXRayAudioIndex() {
+    final direct =
+        _manager.audioStreamIndex ??
+        _manager.currentResolution?.selectedAudioStreamIndex;
+    if (direct != null) return direct;
+    final audioStreams = _currentPlaybackMediaStreams()
+        .where((stream) => stream['Type'] == 'Audio')
+        .toList();
+    // A transcode or remux can leave one audio stream and no index. That one
+    // is unambiguous; never guess between several.
+    if (audioStreams.length == 1) {
+      return (audioStreams.single['Index'] as num?)?.toInt();
+    }
+    return null;
+  }
+
+  SmartXRayPlaybackInfo? _smartXRayPlaybackInfo() {
+    final item = _queue.currentItem;
+    if (item == null || _isPrerollQueueItem(item)) return null;
+    final itemId = _itemIdForQueueItem(item);
+    if (itemId == null || itemId.isEmpty) return null;
+    final resolution = _manager.currentResolution;
+    final audioIndex = _smartXRayAudioIndex();
+    final duration = _state.duration > Duration.zero
+        ? _state.duration
+        : (resolution?.declaredDuration ?? Duration.zero);
+    return SmartXRayPlaybackInfo(
+      itemId: itemId,
+      mediaSourceId: resolution?.mediaSourceId,
+      positionMs: _state.position.inMilliseconds,
+      durationMs: duration.inMilliseconds,
+      audioStreamIndex: audioIndex,
+      audioLanguage: _smartXRayAudioLanguage(audioIndex),
+    );
+  }
+
+  /// One request per playback decides whether Smart X-Ray is installed.
+  /// Nothing is probed while the panel is closed after that.
+  Future<void> _ensureSmartXRayAvailability() async {
+    final api = _smartXRayApiForCurrent();
+    final info = _smartXRayPlaybackInfo();
+    if (api == null || info == null) return;
+    if (_smartXRayProbedItemId == info.itemId) return;
+    _smartXRayProbedItemId = info.itemId;
+    await _smartXRay.ensureAvailable(api: api, info: info);
+  }
+
+  void _onSmartXRayChanged() {
+    if (!mounted) return;
+    final availability = _smartXRay.availability;
+    if (availability == _lastSmartXRayAvailability) return;
+    _lastSmartXRayAvailability = availability;
+    setState(() {});
+  }
+
+  bool get _smartXRayButtonVisible {
+    final info = _smartXRayPlaybackInfo();
+    if (info == null || _smartXRayProbedItemId != info.itemId) return false;
+    return _smartXRay.availability.offersButton &&
+        _smartXRayApiForCurrent() != null;
+  }
+
+  Future<void> _refreshSmartXRayIfOpen() async {
+    if (!_smartXRayPanelOpen) return;
+    final info = _smartXRayPlaybackInfo();
+    final api = _smartXRayApiForCurrent();
+    if (info == null || api == null) return;
+    await _smartXRay.update(api: api, info: info, open: true);
+  }
+
+  void _openSmartXRay() {
+    if (_smartXRayPanelOpen) {
+      _closeSmartXRayPanel();
+      return;
+    }
+    _showControls();
+    setState(() => _smartXRayPanelOpen = true);
+    _smartXRayTimer?.cancel();
+    unawaited(_refreshSmartXRayIfOpen());
+    // The controller only talks to the server when its one-second check
+    // finds a new scene, jump, or audio track. Closed, this timer is gone.
+    _smartXRayTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => unawaited(_refreshSmartXRayIfOpen()),
+    );
+  }
+
+  void _closeSmartXRayPanel({bool restoreFocus = true}) {
+    if (!_smartXRayPanelOpen) return;
+    _smartXRayTimer?.cancel();
+    _smartXRayTimer = null;
+    _smartXRayPointerInside = false;
+    _smartXRay.close();
+    if (!mounted) return;
+    setState(() => _smartXRayPanelOpen = false);
+    _showControls();
+    if (restoreFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          _overlayFocus.requestFocus();
+        }
+      });
+    }
+  }
+
+  Widget _buildSmartXRayOverlay(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final media = MediaQuery.of(context);
+    final wide = media.size.width >= 760;
+    final panelWidth = wide ? math.min(440.0, media.size.width - 32) : null;
+    final bottomInset =
+        math.max(_bottomOverlayHeight ?? 132, 132) + media.padding.bottom + 12;
+    return Positioned(
+      top: media.padding.top + 16,
+      bottom: bottomInset,
+      left: wide ? null : media.padding.left + 12,
+      right: wide ? media.padding.right + 16 : media.padding.right + 12,
+      width: panelWidth,
+      child: MouseRegion(
+        onEnter: (_) => _smartXRayPointerInside = true,
+        onExit: (_) => _smartXRayPointerInside = false,
+        child: GestureDetector(
+          // Taps in the panel must not reach the player's play/pause surface.
+          behavior: HitTestBehavior.opaque,
+          onTap: () {},
+          onSecondaryTap: () {},
+          child: playerDialogPanel(
+            constraints: BoxConstraints(
+              maxWidth: panelWidth ?? double.infinity,
+            ),
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 8, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.smartXRay,
+                          style: playerDialogTitleStyle,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.close,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 40,
+                        ),
+                        onPressed: _closeSmartXRayPanel,
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: Colors.white.withValues(alpha: 0.72),
+                          size: 22,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: SmartXRayPanel(controller: _smartXRay)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _onPositionUpdate(Duration position) {
     if (!mounted || _isSeeking || _isRestoringPosition) return;
     if (PlatformDetection.useNativeVideoSurface) {
@@ -2407,6 +2637,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _refreshTrickplayIfNeeded();
     _refreshChaptersIfNeeded();
     _refreshCastPeopleIfNeeded();
+    unawaited(_ensureSmartXRayAvailability());
     _handleTrickplayAmbientPrefetch(position);
     _syncAirPlayPlaybackState(position: position);
     if (PlatformDetection.isIOS) {
@@ -3266,6 +3497,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   bool _dismissControlsOrOverlays() {
+    if (_smartXRayPanelOpen) {
+      _closeSmartXRayPanel();
+      return true;
+    }
     if (_isCinemaSkipVisible) {
       _dismissCinemaSkip();
       return true;
@@ -4412,7 +4647,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               child: MouseRegion(
                 cursor: PlatformDetection.useDesktopUi &&
                         !_controlsVisible &&
-                        !_isCinemaSkipVisible
+                        !_isCinemaSkipVisible &&
+                        !_smartXRayPanelOpen
                     ? SystemMouseCursors.none
                     : SystemMouseCursors.basic,
                 onHover: (_) {
@@ -4526,6 +4762,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                             ),
                           ),
                         ),
+                      // The X-Ray panel is a non-modal overlay, so the video,
+                      // seek bar and track pickers stay usable while it is
+                      // open. It sits above the OSD and below player dialogs.
+                      if (_smartXRayPanelOpen) _buildSmartXRayOverlay(context),
                       // Above the controls so the dim doesn't cover it.
                       ?_buildPlaybackStatsOverlay(
                         context,
@@ -6428,6 +6668,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               extent: secondaryExtent,
               tooltip: l10n.audio,
             ),
+          if (shows(OsdButton.smartXRay) && _smartXRayButtonVisible)
+            OsdButton.smartXRay: _controlButton(
+              Icons.person_search_rounded,
+              onPressed: _openSmartXRay,
+              size: secondaryIconSize,
+              extent: secondaryExtent,
+              tooltip: l10n.smartXRay,
+            ),
           if (hasCast && shows(OsdButton.castAndCrew))
             OsdButton.castAndCrew: _controlButton(
               Icons.people_outline_rounded,
@@ -6773,6 +7021,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _handleScrollSignal(PointerSignalEvent event) {
+    // The panel is inside the player's hit-test subtree on purpose so the
+    // video stays interactive. A scroll over the panel belongs to its list,
+    // never to the player's volume/seek wheel action.
+    if (_smartXRayPointerInside) return;
     if (event is! PointerScrollEvent) return;
     final dy = event.scrollDelta.dy;
     if (dy == 0) return;

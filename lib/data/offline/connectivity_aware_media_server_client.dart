@@ -30,7 +30,7 @@ bool shouldUseOfflineCatalog() {
 /// per-call, so user-scoped singletons that captured this wrapper at
 /// construction keep working across connectivity flips.
 class ConnectivityAwareMediaServerClient
-    implements MediaServerClient, ProfileAwareClient {
+    implements MediaServerClient, ProfileAwareClient, SmartXRayClient {
   final MediaServerClient _online;
   final bool Function() _useOffline;
 
@@ -205,6 +205,15 @@ class ConnectivityAwareMediaServerClient
 
   @override
   GamesApi? get gamesApi => _online.gamesApi;
+
+  @override
+  SmartXRayApi? get smartXRayApi {
+    final online = _online;
+    if (online is SmartXRayClient) {
+      return (online as SmartXRayClient).smartXRayApi;
+    }
+    return null;
+  }
 
   @override
   void dispose() => _online.dispose();

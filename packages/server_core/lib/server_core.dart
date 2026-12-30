@@ -67,6 +67,8 @@ export 'src/models/plugin_models.dart';
 export 'src/api/games_api.dart';
 export 'src/api/moonbase_games_api.dart';
 export 'src/models/games_models.dart';
+export 'src/api/smart_xray_api.dart';
+export 'src/models/smart_xray_models.dart';
 export 'src/feature/feature_detector.dart';
 export 'src/diagnostics/server_log_sink.dart';
 export 'src/network/configure_server_dio.dart';

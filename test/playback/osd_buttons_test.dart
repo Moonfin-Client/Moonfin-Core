@@ -33,6 +33,7 @@ void main() {
       OsdButton.chapters.id,
       OsdButton.episodes.id,
       OsdButton.queue.id,
+      OsdButton.smartXRay.id,
       OsdButton.castAndCrew.id,
       OsdButton.quality.id,
       OsdButton.zoom.id,
@@ -71,6 +72,7 @@ void main() {
         OsdButton.subtitles.id,
         // These follow the button they were declared after.
         OsdButton.audio.id,
+        OsdButton.smartXRay.id,
         OsdButton.castAndCrew.id,
         OsdButton.quality.id,
         OsdButton.zoom.id,

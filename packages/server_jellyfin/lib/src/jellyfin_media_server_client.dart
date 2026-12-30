@@ -26,9 +26,11 @@ import 'api/jellyfin_admin_live_tv_api.dart';
 import 'api/jellyfin_admin_items_api.dart';
 import 'api/jellyfin_client_log_api.dart';
 import 'api/jellyfin_syncplay_api.dart';
+import 'api/jellyfin_smart_xray_api.dart';
 import 'jellyfin_language.dart';
 
-class JellyfinMediaServerClient extends MediaServerClient {
+class JellyfinMediaServerClient extends MediaServerClient
+    implements SmartXRayClient {
   final Dio _dio;
   final String Function()? _acceptLanguage;
 
@@ -242,6 +244,9 @@ class JellyfinMediaServerClient extends MediaServerClient {
   @override
   late final GamesApi gamesApi = MoonbaseGamesApi(
       _dio, () => _baseUrl, () => _accessToken, ServerType.jellyfin);
+
+  @override
+  late final SmartXRayApi smartXRayApi = JellyfinSmartXRayApi(_dio);
 
   @override
   void dispose() {

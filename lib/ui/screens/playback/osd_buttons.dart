@@ -25,6 +25,7 @@ enum OsdButton {
   queue('queue'),
   subtitles('subtitles'),
   audio('audio'),
+  smartXRay('smartXRay'),
   castAndCrew('castAndCrew'),
   cast('cast'),
   // Follows the cast switch and sits beside it in the row, so it gets no
@@ -47,6 +48,13 @@ enum OsdButton {
   /// never gets drawn here isn't worth offering a switch for.
   bool get isOffered => switch (this) {
     OsdButton.castControls => false,
+    // The native Apple player builds its own button row in Swift and does not
+    // know this control yet. The Flutter player still draws it where it is
+    // selected, but the customization list must not offer a dead switch.
+    OsdButton.smartXRay =>
+      !PlatformDetection.isIOS &&
+          !PlatformDetection.isMacOS &&
+          !PlatformDetection.isAppleTV,
     OsdButton.cast => !PlatformDetection.isTV,
     OsdButton.volume => PlatformDetection.useDesktopUi,
     OsdButton.orientation => PlatformDetection.isMobile,
@@ -68,6 +76,7 @@ enum OsdButton {
     OsdButton.queue => Icons.playlist_play_rounded,
     OsdButton.subtitles => Icons.subtitles_outlined,
     OsdButton.audio => Icons.audiotrack_outlined,
+    OsdButton.smartXRay => Icons.person_search_rounded,
     OsdButton.castAndCrew => Icons.people_outline_rounded,
     OsdButton.cast => Icons.cast,
     OsdButton.castControls => Icons.cast_connected,
@@ -90,6 +99,7 @@ enum OsdButton {
     OsdButton.queue => l10n.playerQueue,
     OsdButton.subtitles => l10n.subtitles,
     OsdButton.audio => l10n.audio,
+    OsdButton.smartXRay => l10n.smartXRay,
     OsdButton.castAndCrew => l10n.castAndCrew,
     OsdButton.cast => l10n.cast,
     OsdButton.castControls => l10n.playerTooltipCastControls,

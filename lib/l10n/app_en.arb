@@ -21198,5 +21198,155 @@
     "audioRedetectSubtitle": "Re-run audio detection and reset to the recommended settings.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "smartXRay": "Smart X-Ray",
+    "@smartXRay": {
+        "description": "Smart X-Ray plugin feature: the player button, tooltip and panel title"
+    },
+    "smartXRayInScene": "In this scene",
+    "@smartXRayInScene": {
+        "description": "Smart X-Ray: heading when the server returned the cast of the current scene"
+    },
+    "smartXRayGeneralCast": "General cast",
+    "@smartXRayGeneralCast": {
+        "description": "Smart X-Ray: heading when no scene data is available and the general cast is shown"
+    },
+    "smartXRayNoScene": "No scene assignment",
+    "@smartXRayNoScene": {
+        "description": "Smart X-Ray: subtitle for the general cast fallback"
+    },
+    "smartXRayAudio": "Audio {language}",
+    "@smartXRayAudio": {
+        "description": "Smart X-Ray: active audio language shown in the panel header",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "smartXRayEdition": "Version: {edition}",
+    "@smartXRayEdition": {
+        "description": "Smart X-Ray: the resolved media version returned by the server",
+        "placeholders": {
+            "edition": {
+                "type": "String"
+            }
+        }
+    },
+    "smartXRayLoading": "Loading cast…",
+    "@smartXRayLoading": {
+        "description": "Smart X-Ray: placeholder while the scene data is loading"
+    },
+    "smartXRayUnavailable": "Smart X-Ray is not available for this title.",
+    "@smartXRayUnavailable": {
+        "description": "Smart X-Ray: the plugin, route or title is unavailable (401, 403 or 404)"
+    },
+    "smartXRayConnectionError": "Connection interrupted. Trying again shortly.",
+    "@smartXRayConnectionError": {
+        "description": "Smart X-Ray: a temporary network or server error; the panel retries"
+    },
+    "smartXRayRequestError": "Smart X-Ray could not load the cast.",
+    "@smartXRayRequestError": {
+        "description": "Smart X-Ray: a request failed for a reason retrying will not fix"
+    },
+    "smartXRayNoCast": "No cast information available.",
+    "@smartXRayNoCast": {
+        "description": "Smart X-Ray: the server returned an empty cast list"
+    },
+    "smartXRayEstimatedScene": "Scene estimated",
+    "@smartXRayEstimatedScene": {
+        "description": "Smart X-Ray: the current scene's presence data comes from estimates"
+    },
+    "smartXRayAssignmentConfirmed": "Assignment confirmed",
+    "@smartXRayAssignmentConfirmed": {
+        "description": "Smart X-Ray: the performer/character mapping is confirmed"
+    },
+    "smartXRayAssignmentEstimated": "Assignment estimated",
+    "@smartXRayAssignmentEstimated": {
+        "description": "Smart X-Ray: the performer/character mapping is estimated"
+    },
+    "smartXRayMasked": "Masked",
+    "@smartXRayMasked": {
+        "description": "Smart X-Ray: a masked or fully costumed character"
+    },
+    "smartXRayTwin": "Twin role",
+    "@smartXRayTwin": {
+        "description": "Smart X-Ray: a role belonging to a documented twin group"
+    },
+    "smartXRayMultipleRoles": "Multiple roles",
+    "@smartXRayMultipleRoles": {
+        "description": "Smart X-Ray: one performer appears as several characters in this list"
+    },
+    "smartXRayMultipleActors": "Multiple actors",
+    "@smartXRayMultipleActors": {
+        "description": "Smart X-Ray: one character is played by several performers in this list"
+    },
+    "smartXRayOriginalVoice": "Original voice",
+    "@smartXRayOriginalVoice": {
+        "description": "Smart X-Ray: label for a documented original voice"
+    },
+    "smartXRayDubVoice": "Dub voice",
+    "@smartXRayDubVoice": {
+        "description": "Smart X-Ray: label for a documented dub voice matching the active audio track"
+    },
+    "smartXRayAliases": "Alternate names: {aliases}",
+    "@smartXRayAliases": {
+        "description": "Smart X-Ray: alternate character names",
+        "placeholders": {
+            "aliases": {
+                "type": "String"
+            }
+        }
+    },
+    "smartXRayCharacter": "Character: {name}",
+    "@smartXRayCharacter": {
+        "description": "Smart X-Ray: canonical character name when it differs from the role label",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "smartXRaySource": "Source",
+    "@smartXRaySource": {
+        "description": "Smart X-Ray: label for the source of a scene entry"
+    },
+    "smartXRaySimilarity": "Similarity {value}",
+    "@smartXRaySimilarity": {
+        "description": "Smart X-Ray: face-similarity score for an estimated appearance",
+        "placeholders": {
+            "value": {
+                "type": "String"
+            }
+        }
+    },
+    "smartXRayMatch": "{value} match",
+    "@smartXRayMatch": {
+        "description": "Smart X-Ray: confidence percentage for a documented appearance",
+        "placeholders": {
+            "value": {
+                "type": "String"
+            }
+        }
+    },
+    "smartXRayActorPortrait": "Performer portrait",
+    "@smartXRayActorPortrait": {
+        "description": "Smart X-Ray: accessibility label for a performer portrait"
+    },
+    "smartXRayCharacterPortrait": "Character portrait",
+    "@smartXRayCharacterPortrait": {
+        "description": "Smart X-Ray: accessibility label for a character portrait"
+    },
+    "smartXRayRefreshFailed": "Update failed. Showing the last result.",
+    "@smartXRayRefreshFailed": {
+        "description": "Smart X-Ray: a refresh failed while the previous result still applies"
+    },
+    "smartXRayTmdbRequired": "This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.",
+    "@smartXRayTmdbRequired": {
+        "description": "Smart X-Ray: required TMDB attribution shown when the server used TMDB display data"
+    },
+    "smartXRayTmdbHint": "Cast and images partly from TMDB. Not endorsed or certified by TMDB.",
+    "@smartXRayTmdbHint": {
+        "description": "Smart X-Ray: short TMDB source hint under the attribution"
     }
 }

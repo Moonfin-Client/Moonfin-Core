@@ -91,4 +91,20 @@ void main() {
       ),
     });
   });
+
+  test('forwards the optional Smart X-Ray API only for Jellyfin', () {
+    final jellyfin = JellyfinMediaServerClient(
+      baseUrl: 'https://jf.example',
+      deviceInfo: _device,
+    );
+    final wrappedJellyfin = wrap(jellyfin);
+    expect(wrappedJellyfin.smartXRayApi, same(jellyfin.smartXRayApi));
+
+    final silo = SiloMediaServerClient(
+      baseUrl: 'https://silo.example',
+      deviceInfo: _device,
+    );
+    final wrappedSilo = wrap(silo);
+    expect(wrappedSilo.smartXRayApi, isNull);
+  });
 }
